@@ -61,6 +61,7 @@ overlay_u1c_script_store_al_3190.c,flat,no,no
 overlay_u1c_search_2dd3_cpu.c,flat,no,no
 overlay_u1c_setup_monster_03b4.c,flat,no,no
 overlay_u1c_sprite_off_2aa2.c,flat,no,no
+overlay_u1c_store_four_13d7.c,flat,no,no
 overlay_u1c_surprise_16c9.c,flat,no,no
 overlay_u1c_text_2e7d_cpu.c,bus,yes-with-ega-oracle,yes
 overlay_u1c_vertical_menu_null_head_0f73.c,flat,no,no
