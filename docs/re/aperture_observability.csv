@@ -69,6 +69,7 @@ overlay_u1c_vertical_menu_one_node_0f73.c,flat,no,no
 overlay_u1c_vertical_menu_prefix_0f08.c,flat,no,no
 overlay_u1c_vertical_menu_two_node_0f73.c,flat,no,no
 overlay_u1c_who_2b33.c,flat,no,no
+overlay_u1e_cure_confirm_0013_cpu.c,flat,no,no
 overlay_u1e_stone_to_flesh_0928_cpu.c,flat,no,no
 overlay_u20_list_walk_11ac_cpu.c,flat,no,no
 overlay_u20_party_award_0355_cpu.c,flat,no,no
