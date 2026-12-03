@@ -21,4 +21,19 @@ pr_u38_1699_status pr_u38_roll_dispatch_1699(
     uint8_t *ram, size_t ram_size, pr_u38_101d_cpu *cpu,
     pr_u38_1699_call call, void *context);
 
+typedef enum {
+    PR_U38_16BB_RETURNED = 0,
+    PR_U38_16BB_ARGUMENT,
+    PR_U38_16BB_CALLEE_STOP,
+    PR_U38_16BB_TRANSFER
+} pr_u38_16bb_status;
+
+/* U38 public entry 56, [16BB,16E6). At the optional +15EB call, use the
+ * +1699 callback convention: on success the callback leaves the live
+ * frame for RETF 8. A missing or failing callback stops at the callee.
+ * An altered return preserves the target and stack after RETF 8. */
+pr_u38_16bb_status pr_u38_roll_dispatch_16bb(
+    uint8_t *ram, size_t ram_size, pr_u38_101d_cpu *cpu,
+    pr_u38_1699_call call, void *context);
+
 #endif
