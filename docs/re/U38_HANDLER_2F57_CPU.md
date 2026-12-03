@@ -2,8 +2,9 @@
 
 `pr_u38_handler_2f57_cpu` in `src/recovered/overlay_u38_handler_18b5_cpu.c`
 models U38 public entry 112, next after +2EDA in corrected #1019 order
-(audit 7138557725, correction 7138832812). The original U9E installer
-writes stub `0041:0250` to `DS:[6A34h]` for dispatch slot 131. This is
+(audit 7138557725, correction 7138832812). The original U38 +31A2
+installer writes stub `0041:0250` to U9E dispatch slot 131 at
+`DS:[6A34h]`, mapping it to U38 public entry 112 (+2F57). This is
 one game callable. The resident `RES_00BA_2F57` is a separate routine.
 
 | Pinned input or span | SHA-256 |
