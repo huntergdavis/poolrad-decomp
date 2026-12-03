@@ -1,5 +1,6 @@
-/* GAME.OVR U1E [0249,02CF), [0751,081E), [083A,090A), and [0928,09B5).
- * Evidence: docs/re/U1E_CURE_BLINDNESS_0249_CPU.md, docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,
+/* GAME.OVR U1E [0249,02CF), [02ED,03C6), [0751,081E), [083A,090A), and [0928,09B5).
+ * Evidence: docs/re/U1E_CURE_BLINDNESS_0249_CPU.md, docs/re/U1E_CURE_DISEASE_02ED_CPU.md,
+ * docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,
  * docs/re/U1E_REMOVE_CURSE_083A_CPU.md, and docs/re/U1E_STONE_TO_FLESH_0928_CPU.md. */
 #include "poolrad/recovered/overlay_u1e_stone_to_flesh_0928_cpu.h"
 
@@ -249,23 +250,26 @@ static pr_u1e_0928_status scan_inventory(uint8_t *ram, pr_system_leaf_cpu *cpu,
     }
 }
 
-static void push_member_key(uint8_t *ram, pr_system_leaf_cpu *cpu, uint8_t key)
+static void push_member(uint8_t *ram, pr_system_leaf_cpu *cpu)
 {
     push_word(ram, cpu, read_word(ram, physical(cpu->ds, 0x5D94u)));
     push_word(ram, cpu, read_word(ram, physical(cpu->ds, 0x5D92u)));
+}
+
+static void push_member_key(uint8_t *ram, pr_system_leaf_cpu *cpu, uint8_t key)
+{
+    push_member(ram, cpu);
     cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | key);
     push_word(ram, cpu, cpu->ax);
 }
 
-static pr_u1e_0928_status find_sidecar(uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
-                                      unsigned loopbacks, uint16_t site,
-                                      uint8_t key, uint16_t cursor)
+static pr_u1e_0928_status call_sidecar_lookup(uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
+                                             unsigned loopbacks, uint16_t site, uint16_t cursor)
 {
     const uint16_t caller = cpu->cs;
     pr_res_2199_cpu inner;
     pr_res_2199_status status;
 
-    push_member_key(ram, cpu, key);
     cpu->di = (uint16_t)(cpu->bp - cursor);
     push_word(ram, cpu, cpu->ss);
     push_word(ram, cpu, cpu->di);
@@ -280,6 +284,13 @@ static pr_u1e_0928_status find_sidecar(uint8_t *ram, size_t size, pr_system_leaf
     if (status != PR_RES_2199_OK)
         return PR_U1E_0928_CALLEE_STOP;
     return expected_return(cpu, caller, (uint16_t)(site + 5u));
+}
+
+static pr_u1e_0928_status find_sidecar(uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
+                                      unsigned loopbacks, uint16_t site, uint8_t key, uint16_t cursor)
+{
+    push_member_key(ram, cpu, key);
+    return call_sidecar_lookup(ram, size, cpu, loopbacks, site, cursor);
 }
 
 pr_u1e_0928_status pr_u1e_remove_curse_083a_cpu(
@@ -343,15 +354,13 @@ pr_u1e_0928_status pr_u1e_remove_curse_083a_cpu(
     return return_service(ram, cpu);
 }
 
-static pr_u1e_0928_status release_sidecar(uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
-                                         const pr_u9e_0026_limits *limits,
-                                         uint16_t site, uint8_t key)
+static pr_u1e_0928_status call_sidecar_release(uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
+                                              const pr_u9e_0026_limits *limits, uint16_t site)
 {
     const uint16_t caller = cpu->cs;
     pr_u9e_0026_cpu inner;
     pr_u9e_0026_status status;
 
-    push_member_key(ram, cpu, key);
     cpu->ax = 0u;
     cpu->dx = 0u;
     (void)equal_after_cmp(cpu, 0u, 0u); /* XOR AX,AX and XOR DX,DX. */
@@ -370,6 +379,14 @@ static pr_u1e_0928_status release_sidecar(uint8_t *ram, size_t size, pr_system_l
     if (status != PR_U9E_0026_OK)
         return PR_U1E_0928_CALLEE_STOP;
     return expected_return(cpu, caller, (uint16_t)(site + 5u));
+}
+
+static pr_u1e_0928_status release_sidecar(uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
+                                         const pr_u9e_0026_limits *limits,
+                                         uint16_t site, uint8_t key)
+{
+    push_member_key(ram, cpu, key);
+    return call_sidecar_release(ram, size, cpu, limits, site);
 }
 
 pr_u1e_0928_status pr_u1e_neutralize_poison_0751_cpu(
@@ -472,6 +489,110 @@ pr_u1e_0928_status pr_u1e_cure_blindness_0249_cpu(
         status = release_sidecar(ram, size, cpu, &io->release, 0x02C6u, 0x21u);
         if (status != PR_U1E_0928_RETURNED)
             return status;
+    }
+    return return_service(ram, cpu);
+}
+
+static void push_disease_key(uint8_t *ram, pr_system_leaf_cpu *cpu)
+{
+    push_member(ram, cpu);
+    cpu->di = ram[frame(cpu, -0x106)];
+    (void)equal_after_cmp(cpu, 0u, 0u); /* XOR AH,AH supersedes any INC flags. */
+    cpu->ax = ram[physical(cpu->ds, (uint16_t)(0x0113u + cpu->di))];
+    push_word(ram, cpu, cpu->ax);
+}
+
+static pr_u1e_0928_status lookup_diseases(uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
+                                         const pr_u1e_02ed_io *io)
+{
+    for (size_t visit = 0u;; ++visit) {
+        pr_u1e_0928_status status;
+
+        if (visit == io->lookup_visits) {
+            cpu->ip = visit == 0u ? 0x030Eu : 0x030Au;
+            return PR_U1E_SERVICE_LIMIT;
+        }
+        if (visit != 0u)
+            ++ram[frame(cpu, -0x106)];
+        push_disease_key(ram, cpu);
+        status = call_sidecar_lookup(ram, size, cpu, io->sidecars.sidecar_loopbacks, 0x0328u, 4u);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
+        if ((uint8_t)cpu->ax != 0u)
+            ram[frame(cpu, -0x107)] = 1u;
+        /* CMP supersedes the lookup result's OR flags. */
+        if (equal_after_cmp(cpu, ram[frame(cpu, -0x106)], 6u))
+            return PR_U1E_0928_RETURNED;
+    }
+}
+
+static pr_u1e_0928_status release_diseases(uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
+                                          const pr_u1e_02ed_io *io)
+{
+    for (size_t visit = 0u;; ++visit) {
+        pr_u1e_0928_status status;
+
+        if (visit == io->release_visits) {
+            cpu->ip = visit == 0u ? 0x0396u : 0x0392u;
+            return PR_U1E_SERVICE_LIMIT;
+        }
+        if (visit != 0u)
+            ++ram[frame(cpu, -0x106)];
+        push_disease_key(ram, cpu);
+        status = call_sidecar_release(ram, size, cpu, &io->sidecars.release, 0x03B1u);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
+        if (equal_after_cmp(cpu, ram[frame(cpu, -0x106)], 6u))
+            return PR_U1E_0928_RETURNED;
+    }
+}
+
+pr_u1e_0928_status pr_u1e_cure_disease_02ed_cpu(
+    uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_02ed_io *io)
+{
+    pr_u1e_0928_status status;
+
+    if (!ram || size != PR_SYSTEM_LEAF_RAM_SIZE || !cpu || !io || cpu->ip != 0x02EDu)
+        return PR_U1E_0928_ARGUMENT;
+
+    push_word(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = subtract_flags(cpu, cpu->sp, 0x118u, 0xFFFFu, 0x8000u);
+    ram[frame(cpu, -0x107)] = 0u;
+    ram[frame(cpu, -0x104)] = 0u;
+    ram[frame(cpu, -0x105)] = 0x59u;
+    ram[frame(cpu, -0x106)] = 1u;
+    status = lookup_diseases(ram, size, cpu, io);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    if (equal_after_cmp(cpu, ram[frame(cpu, -0x107)], 0u)) {
+        status = load_prompt(ram, size, cpu, 0x034Fu, 0x02CFu, 0x118u);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
+        status = call_ui(ram, size, cpu, io->sidecars.host, io->sidecars.context, 0x0355u, 0x0013u);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
+        ram[frame(cpu, -0x105)] = (uint8_t)cpu->ax;
+    }
+    if (!equal_after_cmp(cpu, ram[frame(cpu, -0x105)], 0x59u))
+        return return_service(ram, cpu);
+
+    status = load_prompt(ram, size, cpu, 0x036Eu, 0x02E0u, 0x114u);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    cpu->ax = 0x03E8u;
+    push_word(ram, cpu, cpu->ax);
+    status = call_ui(ram, size, cpu, io->sidecars.host, io->sidecars.context, 0x0378u, 0x00BFu);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    ram[frame(cpu, -0x105)] = (uint8_t)cpu->ax;
+    if (equal_after_cmp(cpu, ram[frame(cpu, -0x105)], 0x59u)) {
+        ram[physical(cpu->ds, 0x681Fu)] = 1u;
+        ram[frame(cpu, -0x106)] = 1u;
+        status = release_diseases(ram, size, cpu, io);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
+        ram[physical(cpu->ds, 0x681Fu)] = 0u;
     }
     return return_service(ram, cpu);
 }
