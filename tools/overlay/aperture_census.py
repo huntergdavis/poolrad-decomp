@@ -64,6 +64,9 @@ SOURCES = {
 
 # Per-pair refinements where one caller mixes sources (a pair listed here overrides the caller's coarse entry above).
 PAIR_SOURCES = {
+    ("overlay_u1e_cure_payment_00bf_cpu.c", "pr_system_strcat_0b98"): ("code-literal+local", "read", "The quote appends CS:0076/0087 and the local decimal string to BP-0208h. The caller uses a flat-only bus."),
+    ("overlay_u1e_cure_payment_00bf_cpu.c", "pr_system_strload_0b0b"): ("code-literal+local", "read", "StrLoad copies the local service name and then CS literals to body-frame locals. The caller uses a flat-only bus."),
+    ("overlay_u1e_cure_payment_00bf_cpu.c", "pr_system_strstore_0b25"): ("caller-argument+local", "read", "The first StrStore copies the far service name at BP+8 into a local; the second stores the local quote. The caller uses a flat-only bus."),
     ("resident_0709_time_0c3f_cpu.c", "pr_dos_gettime_00a2"): ("local", "read", "four far pointers to SS:BP locals are built by the clock; the EGA-attached profile guards the entire stack footprint before GetTime"),
     ("resident_08ae_time_0000_cpu.c", "pr_dos_gettime_00a2"): ("local", "read", "four far pointers to SS:BP locals are built by the clock; the entry rejects any attached EGA"),
     ("resident_00ba_word_string_1073_cpu.c", "pr_system_str_1366"): ("code-literal+local", "read", "Str writes a body-built SS:BP-0100h string and reads its CS power table; both flat windows are guarded with EGA attached"),

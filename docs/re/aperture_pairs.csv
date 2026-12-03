@@ -4,6 +4,12 @@ overlay_u1c_text_2e7d_cpu.c,pr_system_fillchar_16a8,yes,global,header,can-reach-
 overlay_u1c_text_2e7d_cpu.c,pr_u25_load_operands_0000,yes,global,header,can-reach-under-a-corrupt-pointer,yes
 overlay_u1c_text_2e7d_cpu.c,pr_u25_load_word_0e0c,yes,global,header,can-reach-under-a-corrupt-pointer,yes
 overlay_u1c_text_2e7d_cpu.c,pr_u25_word_06af,no,-,-,no-pointer,yes
+overlay_u1e_cure_payment_00bf_cpu.c,pr_system_strcat_0b98,yes,code-literal+local,read,unreachable-by-construction,yes
+overlay_u1e_cure_payment_00bf_cpu.c,pr_system_strload_0b0b,yes,code-literal+local,read,unreachable-by-construction,yes
+overlay_u1e_cure_payment_00bf_cpu.c,pr_system_strstore_0b25,yes,caller-argument+local,read,can-reach-under-a-corrupt-pointer,yes
+overlay_u1e_cure_payment_00bf_cpu.c,pr_u1e_cure_payment_00bf_cpu,no,-,-,no-pointer,yes
+overlay_u1e_cure_payment_00bf_cpu.c,pr_u77_weighted_28be_cpu,no,-,-,no-pointer,yes
+overlay_u1e_cure_payment_00bf_cpu.c,pr_u7f_weighted_00a8_cpu,no,-,-,no-pointer,yes
 overlay_u23_append_0239_cpu.c,pr_ovl0077_275b_cpu,no,-,-,no-pointer,yes
 overlay_u23_append_0239_cpu.c,pr_res00ba_0bb8_cpu,no,-,-,no-pointer,yes
 overlay_u23_append_0239_cpu.c,pr_system_getmem_023f,yes,callee-returned,read,can-reach-under-a-corrupt-pointer,yes
