@@ -1,4 +1,5 @@
-/* GAME.OVR U38 [165D,1671), 20 bytes. Evidence: docs/re/U38_HANDLER_165D_CPU.md. */
+/* GAME.OVR U38 [165D,1671) and [1671,1685), 20 bytes each.
+ * Evidence: docs/re/U38_HANDLER_165D_CPU.md and docs/re/U38_HANDLER_1671_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_165d_cpu.h"
 
 #define RAM_MASK (PR_U38_001F_RAM_SIZE - 1u)
@@ -30,13 +31,14 @@ static uint16_t pop16(const uint8_t *ram, pr_u38_001f_cpu *cpu)
     return value;
 }
 
-pr_u38_165d_status pr_u38_handler_165d_cpu(
+static pr_u38_165d_status run_handler(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
-    pr_u38_165d_call call_1545, void *context)
+    pr_u38_165d_call call_1545, void *context, uint16_t entry, uint8_t selector)
 {
+    const uint16_t return_ip = (uint16_t)(entry + 0x10u);
     uint16_t caller_cs;
 
-    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != 0x165Du)
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != entry)
         return PR_U38_165D_ARGUMENT;
 
     caller_cs = cpu->cs;
@@ -44,15 +46,15 @@ pr_u38_165d_status pr_u38_handler_165d_cpu(
     cpu->bp = cpu->sp;
     push16(ram, cpu, read16(ram, cpu->ss, (uint16_t)(cpu->bp + 0x0Eu)));
     push16(ram, cpu, read16(ram, cpu->ss, (uint16_t)(cpu->bp + 0x0Cu)));
-    cpu->ax &= 0xFF00u; /* MOV AL,0 keeps AH and FLAGS. */
+    cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | selector); /* MOV AL,imm8 */
     push16(ram, cpu, cpu->ax);
     push16(ram, cpu, caller_cs);
-    push16(ram, cpu, 0x166Du);
+    push16(ram, cpu, return_ip);
     cpu->ip = 0x1545u;
 
     if (!call_1545 || call_1545(context, ram, size, cpu))
         return PR_U38_165D_CALLEE_STOP;
-    if (cpu->cs != caller_cs || cpu->ip != 0x166Du)
+    if (cpu->cs != caller_cs || cpu->ip != return_ip)
         return PR_U38_165D_TRANSFER;
 
     cpu->bp = pop16(ram, cpu);
@@ -60,4 +62,18 @@ pr_u38_165d_status pr_u38_handler_165d_cpu(
     cpu->cs = pop16(ram, cpu);
     cpu->sp = (uint16_t)(cpu->sp + 10u);
     return PR_U38_165D_RETURNED;
+}
+
+pr_u38_165d_status pr_u38_handler_165d_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_165d_call call_1545, void *context)
+{
+    return run_handler(ram, size, cpu, call_1545, context, 0x165Du, 0u);
+}
+
+pr_u38_165d_status pr_u38_handler_1671_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_165d_call call_1545, void *context)
+{
+    return run_handler(ram, size, cpu, call_1545, context, 0x1671u, 4u);
 }
