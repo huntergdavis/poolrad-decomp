@@ -64,6 +64,7 @@ SOURCES = {
 
 # Per-pair refinements where one caller mixes sources (a pair listed here overrides the caller's coarse entry above).
 PAIR_SOURCES = {
+    ("overlay_u77_wealth_050d_cpu.c", "pr_system_strstore_0b25"): ("global+local", "read", "StrStore copies the DS:0FFAh denomination label selected by the live index to SS:[BP-2Bh]. The caller uses a flat-only bus."),
     ("overlay_u1e_cure_payment_00bf_cpu.c", "pr_system_strcat_0b98"): ("code-literal+local", "read", "The quote appends CS:0076/0087 and the local decimal string to BP-0208h. The caller uses a flat-only bus."),
     ("overlay_u1e_cure_payment_00bf_cpu.c", "pr_system_strload_0b0b"): ("code-literal+local", "read", "StrLoad copies the local service name and then CS literals to body-frame locals. The caller uses a flat-only bus."),
     ("overlay_u1e_cure_payment_00bf_cpu.c", "pr_system_strstore_0b25"): ("caller-argument+local", "read", "The first StrStore copies the far service name at BP+8 into a local; the second stores the local quote. The caller uses a flat-only bus."),
