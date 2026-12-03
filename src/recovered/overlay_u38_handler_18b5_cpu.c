@@ -1,7 +1,7 @@
 /* GAME.OVR U38 [18B5,1928), [1935,19D9), [1CAD,1E63), [1E77,2002),
  * [23EC,2490), [2556,25A2), [2610,264B), [2730,27D9), [2866,28A5),
  * [28BF,2901), [2901,2915), [2C1C,2D38), [2EDA,2F4B), [2F57,30A5),
- * and [30A5,311B).
+ * [30A5,311B), and [317A,319B).
  * Evidence: docs/re/U38_HANDLER_18B5_CPU.md,
  * docs/re/U38_HANDLER_1935_CPU.md, docs/re/U38_HANDLER_1CAD_CPU.md,
  * docs/re/U38_HANDLER_1E77_CPU.md, docs/re/U38_HANDLER_23EC_CPU.md,
@@ -9,7 +9,8 @@
  * docs/re/U38_HANDLER_2730_CPU.md, docs/re/U38_HANDLER_2866_CPU.md,
  * docs/re/U38_HANDLER_28BF_CPU.md, docs/re/U38_HANDLER_2901_CPU.md,
  * docs/re/U38_HANDLER_2C1C_CPU.md, docs/re/U38_HANDLER_2EDA_CPU.md,
- * docs/re/U38_HANDLER_2F57_CPU.md, and docs/re/U38_HANDLER_30A5_CPU.md. */
+ * docs/re/U38_HANDLER_2F57_CPU.md, docs/re/U38_HANDLER_30A5_CPU.md,
+ * and docs/re/U38_HANDLER_317A_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_18b5_cpu.h"
 
 #include "poolrad/recovered/overlay_u3c2_entry5_0422.h"
@@ -1625,6 +1626,31 @@ pr_u38_18b5_status pr_u38_handler_30a5_cpu(
         }
     }
     cpu->sp = cpu->bp;
+    return_outer(ram, cpu);
+    return PR_U38_18B5_RETURNED;
+}
+
+pr_u38_18b5_status pr_u38_handler_317a_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u9e_0026_limits *limits)
+{
+    pr_u38_18b5_status status;
+
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || !limits || cpu->ip != 0x317Au)
+        return PR_U38_18B5_ARGUMENT;
+
+    push16(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    if (subtract_flags(cpu, ram[frame(cpu, 6)], 0u, 0xFFu, 0x80u) != 0u) {
+        push_actor(ram, cpu);
+        push_al(ram, cpu, 0x17u);
+        zero_ax(cpu);
+        cpu->dx = 0u;
+        push16(ram, cpu, cpu->dx);
+        push16(ram, cpu, cpu->ax);
+        status = release_sidecar(ram, size, cpu, limits, 0x3192u);
+        if (status != PR_U38_18B5_RETURNED)
+            return status;
+    }
     return_outer(ram, cpu);
     return PR_U38_18B5_RETURNED;
 }
