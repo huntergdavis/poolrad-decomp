@@ -1,5 +1,6 @@
-/* GAME.OVR U38 [176F,18B5) and [1A19,1A4C).
- * Evidence: docs/re/U38_HANDLER_176F_CPU.md and docs/re/U38_HANDLER_1A19_CPU.md. */
+/* GAME.OVR U38 [176F,18B5), [1A19,1A4C), and [1A4C,1A7F).
+ * Evidence: docs/re/U38_HANDLER_176F_CPU.md, docs/re/U38_HANDLER_1A19_CPU.md,
+ * and docs/re/U38_HANDLER_1A4C_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_176f_cpu.h"
 
 #include "poolrad/recovered/overlay_u9e_entry9_roll_latch_0e2e.h"
@@ -291,15 +292,15 @@ finish:
 }
 
 static pr_u38_176f_status roll_effect(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
-                                      unsigned max_system_calls)
+                                      unsigned max_system_calls, uint16_t call_site)
 {
     const uint16_t caller_cs = cpu->cs;
-    const size_t site = physical(caller_cs, 0x1A37u);
+    const size_t site = physical(caller_cs, call_site);
     size_t stub;
     pr_roll_chain_cpu inner;
     pr_roll_chain_status status;
 
-    cpu->ip = 0x1A37u;
+    cpu->ip = call_site;
     if (ram[site] != 0x9Au || read_word(ram, (site + 1u) & RAM_MASK) != 0x004Du)
         return PR_U38_176F_CODE;
     stub = physical(read_word(ram, (site + 3u) & RAM_MASK), 0x004Du);
@@ -307,7 +308,7 @@ static pr_u38_176f_status roll_effect(uint8_t *ram, size_t size, pr_u38_001f_cpu
         return PR_U38_176F_CODE;
 
     push16(ram, cpu, caller_cs);
-    push16(ram, cpu, 0x1A3Cu);
+    push16(ram, cpu, (uint16_t)(call_site + 5u));
     cpu->cs = read_word(ram, (stub + 3u) & RAM_MASK);
     cpu->ip = 0x0E2Eu;
     _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (roll latch)");
@@ -316,36 +317,45 @@ static pr_u38_176f_status roll_effect(uint8_t *ram, size_t size, pr_u38_001f_cpu
     memcpy(cpu, &inner, sizeof inner);
     if (status == PR_ROLL_CHAIN_TRANSFER)
         return PR_U38_176F_TRANSFER;
-    return check_return(cpu, status != PR_ROLL_CHAIN_RETURNED, caller_cs, 0x1A37u);
+    return check_return(cpu, status != PR_ROLL_CHAIN_RETURNED, caller_cs, call_site);
 }
 
-pr_u38_176f_status pr_u38_handler_1a19_cpu(
+typedef struct {
+    uint16_t entry;
+    uint8_t effect_state;
+    uint8_t dice_count;
+    uint8_t dice_sides;
+} roll_effect_entry;
+
+/* These two original bodies differ only in the state, count and sides. */
+static pr_u38_176f_status run_roll_and_effect(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
-    unsigned max_system_calls, pr_u38_176f_call effect, void *context)
+    unsigned max_system_calls, pr_u38_176f_call effect, void *context,
+    const roll_effect_entry *body)
 {
     pr_u38_176f_status status;
 
-    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != 0x1A19u ||
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != body->entry ||
         cpu->sp < 0x40u || cpu->sp > 0xFFF2u)
         return PR_U38_176F_ARGUMENT;
 
     push16(ram, cpu, cpu->bp);
     cpu->bp = cpu->sp;
-    ram[physical(cpu->ds, 0x6819u)] = 9u;
+    ram[physical(cpu->ds, 0x6819u)] = body->effect_state;
     load_far(ram, cpu, frame(cpu, 0x0C));
     load_far(ram, cpu, field(cpu, 0x0108u));
     push16(ram, cpu, read_word(ram, field(cpu, 0x000Cu)));
     push16(ram, cpu, read_word(ram, field(cpu, 0x000Au)));
-    push_al(ram, cpu, 2u);
-    push_al(ram, cpu, 10u);
-    status = roll_effect(ram, size, cpu, max_system_calls);
+    push_al(ram, cpu, body->dice_count);
+    push_al(ram, cpu, body->dice_sides);
+    status = roll_effect(ram, size, cpu, max_system_calls, (uint16_t)(body->entry + 0x1Eu));
     if (status != PR_U38_176F_RETURNED)
         return status;
 
     push16(ram, cpu, cpu->ax);
     push_al(ram, cpu, 0u);
     push_al(ram, cpu, 0u);
-    status = call_host(ram, size, cpu, effect, context, 0x1A43u, 0x007Fu);
+    status = call_host(ram, size, cpu, effect, context, (uint16_t)(body->entry + 0x2Au), 0x007Fu);
     if (status != PR_U38_176F_RETURNED)
         return status;
 
@@ -354,4 +364,24 @@ pr_u38_176f_status pr_u38_handler_1a19_cpu(
     cpu->cs = pop16(ram, cpu);
     cpu->sp = (uint16_t)(cpu->sp + 10u);
     return PR_U38_176F_RETURNED;
+}
+
+pr_u38_176f_status pr_u38_handler_1a19_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    unsigned max_system_calls, pr_u38_176f_call effect, void *context)
+{
+    static const roll_effect_entry body = {
+        .entry = 0x1A19u, .effect_state = 9u, .dice_count = 2u, .dice_sides = 10u
+    };
+    return run_roll_and_effect(ram, size, cpu, max_system_calls, effect, context, &body);
+}
+
+pr_u38_176f_status pr_u38_handler_1a4c_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    unsigned max_system_calls, pr_u38_176f_call effect, void *context)
+{
+    static const roll_effect_entry body = {
+        .entry = 0x1A4Cu, .effect_state = 0x10u, .dice_count = 1u, .dice_sides = 4u
+    };
+    return run_roll_and_effect(ram, size, cpu, max_system_calls, effect, context, &body);
 }

@@ -35,4 +35,10 @@ pr_u38_176f_status pr_u38_handler_1a19_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     unsigned max_system_calls, pr_u38_176f_call effect, void *context);
 
+/* Enter at +1A4C under the same frame and callback contract. The
+ * roll binding guard is at +1A6A and the effect call is at +1A76. */
+pr_u38_176f_status pr_u38_handler_1a4c_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    unsigned max_system_calls, pr_u38_176f_call effect, void *context);
+
 #endif
