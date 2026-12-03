@@ -4,12 +4,12 @@
 #define RAM_MASK (PR_U38_101D_RAM_SIZE - 1u)
 #define ARITH_FLAGS 0x08D5u /* OF SF ZF AF PF CF */
 
-static size_t physical(uint16_t seg, uint16_t off)
+static size_t physical(uint16_t seg, size_t off)
 {
     return (((size_t)seg << 4) + off) & RAM_MASK;
 }
 
-static uint16_t read16(const uint8_t *ram, uint16_t seg, uint16_t off)
+static uint16_t read16(const uint8_t *ram, uint16_t seg, size_t off)
 {
     size_t a = physical(seg, off);
     return (uint16_t)(ram[a] | ((uint16_t)ram[(a + 1u) & RAM_MASK] << 8));
@@ -88,7 +88,8 @@ static void load_far(const uint8_t *ram, pr_u38_101d_cpu *cpu,
                      uint16_t segment, uint16_t offset)
 {
     cpu->di = read16(ram, segment, offset);
-    cpu->es = read16(ram, segment, (uint16_t)(offset + 2u));
+    /* LES reads adjacent linear bytes after forming its 16-bit effective offset. */
+    cpu->es = read16(ram, segment, (size_t)offset + 2u);
 }
 
 static void compare_two(pr_u38_101d_cpu *cpu, uint8_t value)

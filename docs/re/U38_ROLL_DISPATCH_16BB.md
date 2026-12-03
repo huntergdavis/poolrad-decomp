@@ -28,3 +28,13 @@ and call frame. Separate C cases covered a missing callback and an
 altered return. The host uses flat A20-off RAM and a synthetic +0x15EB
 callback. The helper's body and live game reachability remain outside
 the measured boundary.
+
+Each LES forms a 16-bit effective offset and reads four adjacent linear
+bytes with 20-bit physical aliasing. In the Unicorn original-byte oracle,
+`5100:FFFE` loaded `6100:0311` and skipped +0x15EB. The held model read
+the segment-base decoy `6200` and took the call. The fixed model matched
+the oracle there and at `F000:FFFF`. An independent `F000:FFFD` case
+crossed 1 MiB within a word without an effective-offset carry; aliasing
+selected `6100`, while a separate upper bank selected `6400`.
+DOSBox-X normal/386 selected the segment-base decoy at `FFFE` and
+confirmed A20 aliasing with the gate disabled. The flat profile uses the adjacent reads measured in Unicorn.
