@@ -1,5 +1,6 @@
-/* GAME.OVR U38 [165D,1671) and [1671,1685), 20 bytes each.
- * Evidence: docs/re/U38_HANDLER_165D_CPU.md and docs/re/U38_HANDLER_1671_CPU.md. */
+/* GAME.OVR U38 [165D,1671), [1671,1685), and [1685,1699), 20 bytes each.
+ * Evidence: docs/re/U38_HANDLER_165D_CPU.md, docs/re/U38_HANDLER_1671_CPU.md,
+ * and docs/re/U38_HANDLER_1685_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_165d_cpu.h"
 
 #define RAM_MASK (PR_U38_001F_RAM_SIZE - 1u)
@@ -76,4 +77,11 @@ pr_u38_165d_status pr_u38_handler_1671_cpu(
     pr_u38_165d_call call_1545, void *context)
 {
     return run_handler(ram, size, cpu, call_1545, context, 0x1671u, 4u);
+}
+
+pr_u38_165d_status pr_u38_handler_1685_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_165d_call call_1545, void *context)
+{
+    return run_handler(ram, size, cpu, call_1545, context, 0x1685u, 2u);
 }
