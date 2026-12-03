@@ -79,4 +79,22 @@ typedef struct {
 pr_u38_18b5_status pr_u38_handler_1e77_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_1e77_io *io);
 
+typedef struct {
+    unsigned lookup_loopbacks;
+    unsigned heap_steps;
+    size_t links;
+    unsigned roll_system_calls;
+    void *context;
+    pr_u38_1935_window window;
+} pr_u38_23ec_io;
+
+/* Enter +23EC with five argument words, flat 1 MiB A20-off RAM,
+ * immutable relocated code/literal and distinct CPU, RAM and IO.
+ * Reached return IP/CS pairs fit in the stack segment, including
+ * after the window callback. Lookup, two appends and dice use their
+ * existing raw limits. The host gets the original resident :16EC
+ * frame and applies its effects and RETF 0Ch. */
+pr_u38_18b5_status pr_u38_handler_23ec_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_23ec_io *io);
+
 #endif
