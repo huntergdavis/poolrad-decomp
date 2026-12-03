@@ -278,6 +278,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/ecl_helpers.c
                                     src/recovered/overlay_u1c_run_3171_cpu.c
                                     src/recovered/overlay_u1c_search_2dd3_cpu.c
+                                    src/recovered/overlay_u1e_stone_to_flesh_0928_cpu.c
                                     src/recovered/candidate_ecl_doubles.c
                                     src/recovered/overlay_u1c_save_0292_cpu.c
                                     src/recovered/overlay_u1c_save_table_0ebc_cpu.c
