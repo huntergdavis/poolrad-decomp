@@ -97,4 +97,13 @@ typedef struct {
 pr_u38_18b5_status pr_u38_handler_23ec_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_23ec_io *io);
 
+/* Enter +2556 with five argument words, separate CPU/RAM and flat
+ * 1 MiB A20-off memory. Uses immutable relocated code/literal and
+ * stack-contained reached return IP/CS pairs, including after host
+ * changes. The +0000 helper and StrLoad are raw models. The host
+ * receives the resident :16EC window frame on the text path. */
+pr_u38_18b5_status pr_u38_handler_2556_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_1935_window window, void *context);
+
 #endif
