@@ -29,4 +29,14 @@ typedef enum {
 pr_u38_18b5_status pr_u38_handler_18b5_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_18b5_io *io);
 
+/* The +1935 sibling uses the same bounds and dispatcher. It loads the
+ * literal at CS:1928 and passes the original resident :16EC window frame
+ * to the host with io->context. Zero means effects and RETF 0Ch applied. */
+typedef int (*pr_u38_1935_window)(void *context, uint8_t *ram, size_t size,
+                                pr_u38_001f_cpu *cpu);
+
+pr_u38_18b5_status pr_u38_handler_1935_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    const pr_u38_18b5_io *io, pr_u38_1935_window window);
+
 #endif
