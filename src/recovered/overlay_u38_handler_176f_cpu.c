@@ -1,10 +1,11 @@
-/* GAME.OVR U38 [176F,18B5), [1A19,1A4C), and [1A4C,1A7F).
+/* GAME.OVR U38 [176F,18B5), [1A19,1A4C), [1A4C,1A7F), and [1AAA,1B91).
  * Evidence: docs/re/U38_HANDLER_176F_CPU.md, docs/re/U38_HANDLER_1A19_CPU.md,
- * and docs/re/U38_HANDLER_1A4C_CPU.md. */
+ * docs/re/U38_HANDLER_1A4C_CPU.md, and docs/re/U38_HANDLER_1AAA_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_176f_cpu.h"
 
 #include "poolrad/recovered/overlay_u9e_entry9_roll_latch_0e2e.h"
 #include "poolrad/recovered/resident_00ba_target_reset_2637_cpu.h"
+#include "poolrad/recovered/resident_00ba_zero_test_23b7_cpu.h"
 #include "poolrad/recovered/system_string_leaves_cpu.h"
 
 #include <string.h>
@@ -384,4 +385,151 @@ pr_u38_176f_status pr_u38_handler_1a4c_cpu(
         .entry = 0x1A4Cu, .effect_state = 0x10u, .dice_count = 1u, .dice_sides = 4u
     };
     return run_roll_and_effect(ram, size, cpu, max_system_calls, effect, context, &body);
+}
+
+static pr_u38_176f_status test_record(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu)
+{
+    const uint16_t caller_cs = cpu->cs;
+    pr_res_23b7_cpu inner;
+    pr_res_23b7_status status;
+
+    push_record(ram, cpu, 0x0C);
+    enter_call(ram, cpu, 0x1ADCu, 0x23B7u);
+    _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (resident zero test)");
+    memcpy(&inner, cpu, sizeof inner);
+    status = pr_res_00ba_zero_test_23b7_cpu(ram, size, &inner);
+    memcpy(cpu, &inner, sizeof inner);
+    if (status == PR_RES_23B7_TRANSFER)
+        return PR_U38_176F_TRANSFER;
+    return check_return(cpu, status != PR_RES_23B7_RETURNED, caller_cs, 0x1ADCu);
+}
+
+static uint8_t notification_key(pr_u38_001f_cpu *cpu, uint8_t value)
+{
+    (void)subtract_flags(cpu, value, 0u, 0xFFu, 0x80u);
+    if ((value & 0x80u) == 0u) {
+        (void)subtract_flags(cpu, value, 3u, 0xFFu, 0x80u);
+        if (value <= 3u)
+            return 0x34u;
+    }
+    if (subtract_flags(cpu, value, 4u, 0xFFu, 0x80u) == 0u)
+        return 2u;
+    if (subtract_flags(cpu, value, 5u, 0xFFu, 0x80u) == 0u)
+        return 2u;
+    return 0u;
+}
+
+static pr_u38_176f_status notify_record(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+                                        pr_u38_176f_call call, void *context, uint8_t key)
+{
+    const uint16_t caller_cs = cpu->cs;
+    const uint16_t copy_site = key == 0x34u ? 0x1B34u : 0x1B6Bu;
+    const uint16_t literal = key == 0x34u ? 0x1A7Fu : 0x1A96u;
+    const uint16_t local = key == 0x34u ? 0x1Cu : 0x19u;
+    pr_system_leaf_cpu inner;
+    pr_system_leaf_status result;
+    pr_u38_176f_status status;
+
+    push_record(ram, cpu, -4);
+    push_al(ram, cpu, key);
+    cpu->ax = 0u;
+    cpu->flags = (uint16_t)((cpu->flags & ~ARITH_FLAGS) | 0x0044u);
+    push16(ram, cpu, cpu->ax);
+    push_al(ram, cpu, 0x0Cu);
+    push_al(ram, cpu, 0u);
+    push_al(ram, cpu, 1u);
+    push_al(ram, cpu, ram[frame(cpu, -5)]);
+    cpu->di = (uint16_t)(cpu->bp - local);
+    push16(ram, cpu, cpu->ss);
+    push16(ram, cpu, cpu->di);
+    cpu->di = literal;
+    push16(ram, cpu, cpu->cs);
+    push16(ram, cpu, cpu->di);
+    enter_call(ram, cpu, copy_site, 0x0B0Bu);
+    _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (SYSTEM StrLoad)");
+    memcpy(&inner, cpu, sizeof inner);
+    result = pr_system_strload_0b0b(ram, size, &inner);
+    memcpy(cpu, &inner, sizeof inner);
+    status = check_return(cpu, result != PR_SYSTEM_LEAF_RETURNED, caller_cs, copy_site);
+    if (status != PR_U38_176F_RETURNED)
+        return status;
+    return call_host(ram, size, cpu, call, context, (uint16_t)(copy_site + 5u), 0x0084u);
+}
+
+static pr_u38_176f_status visit_record(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+                                       pr_u38_176f_call call, void *context)
+{
+    pr_u38_176f_status status;
+    uint8_t kind, key;
+
+    load_far(ram, cpu, frame(cpu, -4));
+    if (subtract_flags(cpu, ram[field(cpu, 0x010Du)], 0u, 0xFFu, 0x80u) == 0u)
+        return PR_U38_176F_RETURNED;
+
+    status = test_record(ram, size, cpu);
+    if (status != PR_U38_176F_RETURNED)
+        return status;
+    load_far(ram, cpu, frame(cpu, -4));
+    if (subtract_flags(cpu, (uint8_t)cpu->ax, ram[field(cpu, 0x010Eu)], 0xFFu, 0x80u) != 0u)
+        return PR_U38_176F_RETURNED;
+
+    push_record(ram, cpu, -4);
+    push_al(ram, cpu, 4u);
+    push_al(ram, cpu, 0u);
+    status = call_host(ram, size, cpu, call, context, 0x1AFAu, 0x0043u);
+    if (status != PR_U38_176F_RETURNED)
+        return status;
+    ram[frame(cpu, -5)] = (uint8_t)cpu->ax;
+    load_far(ram, cpu, frame(cpu, -4));
+    kind = ram[field(cpu, 0x0073u)];
+    cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | kind);
+    key = notification_key(cpu, kind);
+    if (key == 0u)
+        return PR_U38_176F_RETURNED;
+    return notify_record(ram, size, cpu, call, context, key);
+}
+
+pr_u38_176f_status pr_u38_handler_1aaa_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    size_t max_records, pr_u38_176f_call call, void *context)
+{
+    pr_u38_176f_status status;
+
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != 0x1AAAu)
+        return PR_U38_176F_ARGUMENT;
+
+    push16(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = (uint16_t)(cpu->sp - 0x1Cu);
+    cpu->ax = read_word(ram, physical(cpu->ds, 0x5D96u));
+    cpu->dx = read_word(ram, physical(cpu->ds, 0x5D98u));
+    write_word(ram, frame(cpu, -4), cpu->ax);
+    write_word(ram, frame(cpu, -2), cpu->dx);
+
+    for (;;) {
+        cpu->ax = (uint16_t)(read_word(ram, frame(cpu, -4)) | read_word(ram, frame(cpu, -2)));
+        /* Subtracting zero gives the stored flags of OR AX,[BP-2]. */
+        if (subtract_flags(cpu, cpu->ax, 0u, 0xFFFFu, 0x8000u) == 0u)
+            break;
+        if (max_records == 0u) {
+            cpu->ip = 0x1AC8u;
+            return PR_U38_176F_LIMIT;
+        }
+        --max_records;
+        status = visit_record(ram, size, cpu, call, context);
+        if (status != PR_U38_176F_RETURNED)
+            return status;
+        load_far(ram, cpu, frame(cpu, -4));
+        cpu->ax = read_word(ram, field(cpu, 0x0104u));
+        cpu->dx = read_word(ram, field(cpu, 0x0106u));
+        write_word(ram, frame(cpu, -4), cpu->ax);
+        write_word(ram, frame(cpu, -2), cpu->dx);
+    }
+
+    cpu->sp = cpu->bp;
+    cpu->bp = pop16(ram, cpu);
+    cpu->ip = pop16(ram, cpu);
+    cpu->cs = pop16(ram, cpu);
+    cpu->sp = (uint16_t)(cpu->sp + 10u);
+    return PR_U38_176F_RETURNED;
 }

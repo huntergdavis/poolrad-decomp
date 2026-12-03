@@ -8,7 +8,8 @@ typedef enum {
     PR_U38_176F_ARGUMENT,
     PR_U38_176F_CALLEE_STOP,
     PR_U38_176F_TRANSFER,
-    PR_U38_176F_CODE
+    PR_U38_176F_CODE,
+    PR_U38_176F_LIMIT
 } pr_u38_176f_status;
 
 /* Receives the original far-call entry and return frame. Return zero
@@ -40,5 +41,18 @@ pr_u38_176f_status pr_u38_handler_1a19_cpu(
 pr_u38_176f_status pr_u38_handler_1a4c_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     unsigned max_system_calls, pr_u38_176f_call effect, void *context);
+
+/* Enter at +1AAA with five argument words. The limit counts non-null
+ * records and stops at +1AC8 before examining the next record. Resident
+ * +23B7 and SYSTEM StrLoad use their existing raw models. At every
+ * reached +23B7 entry, actual SP must be in 0004h..FFF8h, including
+ * after host frame changes. A rejected resident frame stops at +23B7.
+ * The host gets the original frames for U9E stubs :0043 and :0084.
+ * Uses flat A20-off RAM and immutable relocated code and literals.
+ * Reached return IP/CS pairs fit in SS:0000..FFFF, including after
+ * host frame changes. */
+pr_u38_176f_status pr_u38_handler_1aaa_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    size_t max_records, pr_u38_176f_call call, void *context);
 
 #endif
