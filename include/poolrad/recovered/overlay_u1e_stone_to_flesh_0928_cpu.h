@@ -104,4 +104,20 @@ typedef struct {
 pr_u1e_0928_status pr_u1e_treat_wounds_0401_cpu(
     uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_0401_io *io);
 
+typedef struct {
+    pr_u9e_0026_limits release;
+    pr_u1e_0928_host_call host;
+    void *context;
+} pr_u1e_0510_io;
+
+/* Enter +0510 after PUSH CS / CALL with no arguments and the +0928
+ * memory profile. The notice host receives +056A at +0013 (RETF 4)
+ * and payment receives +0590 at +00BF (RETF 6), with response in AL.
+ * Revival uses the member and eligibility saved in the live frame.
+ * Both raw +0026 calls require actual entry SP 0040h..FFF2h after
+ * any host frame change. Release limits, FreeMem stops and pending
+ * dispatch follow the +0751 contract. */
+pr_u1e_0928_status pr_u1e_raise_dead_0510_cpu(
+    uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_0510_io *io);
+
 #endif

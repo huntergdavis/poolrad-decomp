@@ -1,7 +1,8 @@
-/* GAME.OVR U1E [0249,02CF), [02ED,03C6), [0401,04F8), [0751,081E),
- * [083A,090A), and [0928,09B5).
+/* GAME.OVR U1E [0249,02CF), [02ED,03C6), [0401,04F8), [0510,072E),
+ * [0751,081E), [083A,090A), and [0928,09B5).
  * Evidence: docs/re/U1E_CURE_BLINDNESS_0249_CPU.md, docs/re/U1E_CURE_DISEASE_02ED_CPU.md,
- * docs/re/U1E_TREAT_WOUNDS_0401_CPU.md, docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,
+ * docs/re/U1E_TREAT_WOUNDS_0401_CPU.md, docs/re/U1E_RAISE_DEAD_0510_CPU.md,
+ * docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,
  * docs/re/U1E_REMOVE_CURSE_083A_CPU.md, and docs/re/U1E_STONE_TO_FLESH_0928_CPU.md. */
 #include "poolrad/recovered/overlay_u1e_stone_to_flesh_0928_cpu.h"
 
@@ -716,4 +717,157 @@ pr_u1e_0928_status pr_u1e_treat_wounds_0401_cpu(
     (void)return_service(ram, cpu);
     cpu->sp = (uint16_t)(cpu->sp + 2u);
     return PR_U1E_0928_RETURNED;
+}
+
+static size_t revival_member_field(const uint8_t *ram, pr_system_leaf_cpu *cpu,
+                                   uint16_t offset)
+{
+    load_far(ram, cpu, frame(cpu, -0x10D));
+    return field(cpu, offset);
+}
+
+static uint8_t revival_class_level(const uint8_t *ram, pr_system_leaf_cpu *cpu)
+{
+    cpu->ax = ram[frame(cpu, -0x109)];
+    load_far(ram, cpu, frame(cpu, -0x10D));
+    cpu->di = (uint16_t)(cpu->di + cpu->ax);
+    return ram[field(cpu, 0x96u)];
+}
+
+static void apply_revival_penalty(uint8_t *ram, pr_system_leaf_cpu *cpu)
+{
+    const size_t constitution = revival_member_field(ram, cpu, 0x14u);
+    uint8_t hp, baseline, divisor, loss, con;
+
+    if (ram[constitution] != 0u)
+        --ram[constitution];
+    hp = ram[revival_member_field(ram, cpu, 0x32u)];
+    cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | hp);
+    baseline = ram[revival_member_field(ram, cpu, 0xB1u)];
+    if (hp > baseline) {
+        cpu->dx = baseline;
+        cpu->ax = (uint16_t)(hp - baseline);
+        ram[frame(cpu, -0x107)] = (uint8_t)cpu->ax;
+    } else {
+        ram[frame(cpu, -0x107)] = 0u;
+    }
+    ram[frame(cpu, -0x108)] = 0u;
+    con = ram[revival_member_field(ram, cpu, 0x14u)];
+    (void)subtract_flags(cpu, con, 14u, 0xFFu, 0x80u);
+    if (con < 14u)
+        return;
+
+    ram[frame(cpu, -0x109)] = 0u;
+    for (;;) {
+        uint8_t level = revival_class_level(ram, cpu);
+        if (level != 0u && level < 0x80u) {
+            if (ram[frame(cpu, -0x109)] == 2u) {
+                uint32_t product;
+                cpu->dx = revival_class_level(ram, cpu);
+                con = ram[revival_member_field(ram, cpu, 0x14u)];
+                product = (uint32_t)(uint16_t)(con - 14u) * cpu->dx;
+                cpu->ax = (uint16_t)product;
+                cpu->dx = (uint16_t)(product >> 16u);
+                level = (uint8_t)cpu->ax;
+            } else {
+                con = ram[revival_member_field(ram, cpu, 0x14u)];
+                level = revival_class_level(ram, cpu);
+                cpu->ax = (con > 15u) ? (uint16_t)(2u * level) : level;
+                level = (uint8_t)cpu->ax;
+            }
+            ram[frame(cpu, -0x108)] += level;
+        }
+        if (ram[frame(cpu, -0x109)] == 7u)
+            break;
+        ++ram[frame(cpu, -0x109)];
+    }
+
+    divisor = ram[frame(cpu, -0x108)];
+    if (divisor != 0u) {
+        loss = ram[frame(cpu, -0x107)];
+        cpu->cx = divisor;
+        cpu->ax = (uint16_t)(loss / divisor);
+        cpu->dx = (uint16_t)(loss % divisor);
+        ram[frame(cpu, -0x107)] = (uint8_t)cpu->ax;
+    }
+
+    con = ram[revival_member_field(ram, cpu, 0x14u)];
+    if (con >= 17u) {
+        uint8_t level = ram[revival_member_field(ram, cpu, 0x98u)];
+        (void)subtract_flags(cpu, level, 0u, 0xFFu, 0x80u);
+        if (level == 0u || level >= 0x80u)
+            return;
+    }
+    loss = ram[frame(cpu, -0x107)];
+    cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | loss);
+    const size_t hp_field = revival_member_field(ram, cpu, 0x32u);
+    ram[hp_field] = (uint8_t)subtract_flags(cpu, ram[hp_field], loss, 0xFFu, 0x80u);
+}
+
+pr_u1e_0928_status pr_u1e_raise_dead_0510_cpu(
+    uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_0510_io *io)
+{
+    static const struct {
+        uint16_t site;
+        uint8_t key;
+    } releases[] = {{0x05C1u, 0x20u}, {0x05D7u, 0x37u}};
+    pr_u1e_0928_status status;
+
+    if (!ram || size != PR_SYSTEM_LEAF_RAM_SIZE || !cpu || !io || cpu->ip != 0x0510u)
+        return PR_U1E_0928_ARGUMENT;
+
+    push_word(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = (uint16_t)(cpu->sp - 0x11Au); /* CMP supersedes the SUB flags. */
+    cpu->ax = read_word(ram, physical(cpu->ds, 0x5D92u));
+    cpu->dx = read_word(ram, physical(cpu->ds, 0x5D94u));
+    write_word(ram, frame(cpu, -0x10D), cpu->ax);
+    write_word(ram, frame(cpu, -0x10B), cpu->dx);
+    ram[frame(cpu, -0x106)] = 0u;
+    ram[frame(cpu, -0x104)] = 0u;
+    ram[frame(cpu, -0x105)] = 0x59u;
+    const uint8_t member_status = ram[revival_member_field(ram, cpu, 0x10Cu)];
+    if (member_status == 6u || member_status == 1u)
+        ram[frame(cpu, -0x106)] = 1u;
+
+    if (equal_after_cmp(cpu, ram[frame(cpu, -0x106)], 0u)) {
+        status = load_prompt(ram, size, cpu, 0x0564u, 0x04F8u, 0x11Au);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
+        status = call_ui(ram, size, cpu, io->host, io->context, 0x056Au, 0x0013u);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
+        ram[frame(cpu, -0x105)] = (uint8_t)cpu->ax;
+    }
+    if (!equal_after_cmp(cpu, ram[frame(cpu, -0x105)], 0x59u))
+        return return_service(ram, cpu);
+
+    status = load_prompt(ram, size, cpu, 0x0586u, 0x0505u, 0x118u);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    cpu->ax = 0x157Cu;
+    push_word(ram, cpu, cpu->ax);
+    status = call_ui(ram, size, cpu, io->host, io->context, 0x0590u, 0x00BFu);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    ram[frame(cpu, -0x105)] = (uint8_t)cpu->ax;
+    if (!equal_after_cmp(cpu, ram[frame(cpu, -0x105)], 0x59u) ||
+        equal_after_cmp(cpu, ram[frame(cpu, -0x106)], 0u))
+        return return_service(ram, cpu);
+
+    ram[physical(cpu->ds, 0x681Fu)] = 1u;
+    for (size_t i = 0u; i < sizeof(releases) / sizeof(releases[0]); ++i) {
+        push_word(ram, cpu, read_word(ram, frame(cpu, -0x10B)));
+        push_word(ram, cpu, read_word(ram, frame(cpu, -0x10D)));
+        push_low_byte(ram, cpu, releases[i].key);
+        status = call_sidecar_release(ram, size, cpu, &io->release, releases[i].site);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
+    }
+    ram[physical(cpu->ds, 0x681Fu)] = 0u;
+    ram[revival_member_field(ram, cpu, 0x11Bu)] = 1u;
+    ram[revival_member_field(ram, cpu, 0x10Cu)] = 0u;
+    ram[revival_member_field(ram, cpu, 0x10Du)] = 1u;
+    apply_revival_penalty(ram, cpu);
+    return return_service(ram, cpu);
 }
