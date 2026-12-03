@@ -244,4 +244,12 @@ typedef struct {
 pr_u38_18b5_status pr_u38_handler_30a5_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_30a5_io *io);
 
+/* Enter +317A with five argument words, flat 1 MiB A20-off RAM,
+ * immutable relocated code and stack-contained return pairs.
+ * Nonzero low mode composes raw +0026 with the supplied limits.
+ * Its actual entry SP must be 0040h..FFF2h. The pending-dispatch
+ * stop leaves the reached CPU and RAM for the caller to inspect. */
+pr_u38_18b5_status pr_u38_handler_317a_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u9e_0026_limits *limits);
+
 #endif
