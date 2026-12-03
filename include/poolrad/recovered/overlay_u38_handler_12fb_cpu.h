@@ -32,4 +32,9 @@ typedef enum {
 pr_u38_12fb_status pr_u38_handler_12fb_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_12fb_io *io);
 
+/* U38:14EB has the same frame, callbacks and statuses. Its gated append
+ * passes key 3Eh and payload 003Ch. Enter at IP 14EB. */
+pr_u38_12fb_status pr_u38_handler_14eb_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_12fb_io *io);
+
 #endif
