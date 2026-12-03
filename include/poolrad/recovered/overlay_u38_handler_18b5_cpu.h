@@ -2,6 +2,7 @@
 #define POOLRAD_RECOVERED_OVERLAY_U38_HANDLER_18B5_CPU_H
 
 #include "poolrad/recovered/overlay_u38_gated_append_001f_cpu.h"
+#include "poolrad/recovered/overlay_u9e_list_release_0026_cpu.h"
 
 typedef struct {
     size_t slot_visits;
@@ -115,5 +116,24 @@ pr_u38_18b5_status pr_u38_handler_2556_cpu(
 pr_u38_18b5_status pr_u38_handler_2610_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     pr_u38_18b5_host_call notice, void *context);
+
+typedef struct {
+    unsigned roll_system_calls;
+    unsigned heap_steps;
+    size_t links;
+    pr_u9e_0026_limits release;
+    void *context;
+    pr_u38_18b5_host_call probe;
+} pr_u38_2730_io;
+
+/* Enter +2730 with the same five-word argument and memory profile as
+ * +2610. IO is separate from CPU/RAM. The host receives U9E :008E at
+ * call site +278B and applies its effects and RETF 6. Dice, append and
+ * removal compose the existing raw models with their inherited limits.
+ * Actual reached +0026 entry SP is 0040h..FFF2h, including after host
+ * changes. The removal's dynamic-dispatch boundary stops with reached
+ * state. All reached return IP/CS pairs fit in their stack segment. */
+pr_u38_18b5_status pr_u38_handler_2730_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2730_io *io);
 
 #endif
