@@ -1,8 +1,9 @@
 /* GAME.OVR U38 [18B5,1928), [1935,19D9), [1CAD,1E63), [1E77,2002),
- * [23EC,2490), and [2556,25A2). Evidence: docs/re/U38_HANDLER_18B5_CPU.md,
+ * [23EC,2490), [2556,25A2), and [2610,264B).
+ * Evidence: docs/re/U38_HANDLER_18B5_CPU.md,
  * docs/re/U38_HANDLER_1935_CPU.md, docs/re/U38_HANDLER_1CAD_CPU.md,
  * docs/re/U38_HANDLER_1E77_CPU.md, docs/re/U38_HANDLER_23EC_CPU.md,
- * and docs/re/U38_HANDLER_2556_CPU.md. */
+ * docs/re/U38_HANDLER_2556_CPU.md, and docs/re/U38_HANDLER_2610_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_18b5_cpu.h"
 
 #include "poolrad/recovered/overlay_u3c2_entry5_0422.h"
@@ -888,6 +889,43 @@ pr_u38_18b5_status pr_u38_handler_2556_cpu(
             if (status != PR_U38_18B5_RETURNED)
                 return status;
         }
+    }
+
+    cpu->sp = cpu->bp;
+    return_outer(ram, cpu);
+    return PR_U38_18B5_RETURNED;
+}
+
+pr_u38_18b5_status pr_u38_handler_2610_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_18b5_host_call notice, void *context)
+{
+    pr_u38_18b5_status status;
+    uint16_t caller_cs;
+
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != 0x2610u)
+        return PR_U38_18B5_ARGUMENT;
+
+    push16(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = (uint16_t)(cpu->sp - 0x0Cu); /* CMP replaces the SUB flags. */
+    load_far(ram, cpu, frame(cpu, 8));
+    ram[field(cpu, 4u)] = 0u;
+    load_far(ram, cpu, frame(cpu, 0x0C));
+    if (subtract_flags(cpu, ram[field(cpu, 0x010Du)], 0u, 0xFFu, 0x80u) != 0u) {
+        caller_cs = cpu->cs;
+        push_actor(ram, cpu);
+        push_al(ram, cpu, 6u);
+        status = copy_literal(ram, size, cpu, 0x0Bu, 0x2605u, 0x263Cu);
+        if (status != PR_U38_18B5_RETURNED)
+            return status;
+        status = enter_near_call(ram, cpu, 0x2642u, 0x0058u);
+        if (status != PR_U38_18B5_RETURNED)
+            return status;
+        status = check_return(cpu, !notice || notice(context, 0x2642u, ram, size, cpu),
+                              caller_cs, 0x2645u);
+        if (status != PR_U38_18B5_RETURNED)
+            return status;
     }
 
     cpu->sp = cpu->bp;

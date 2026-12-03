@@ -106,4 +106,14 @@ pr_u38_18b5_status pr_u38_handler_2556_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     pr_u38_1935_window window, void *context);
 
+/* Enter +2610 with five argument words: an unused word and two far
+ * pointers (offset then segment). Uses flat 1 MiB A20-off RAM, separate
+ * CPU/RAM, immutable relocated code/literal and stack-contained reached
+ * return IP/CS pairs, including after host changes. The gated notice
+ * uses raw StrLoad, then presents +0058 with its original five-word
+ * frame at site +2642. The host applies its effects and RETF 0Ah. */
+pr_u38_18b5_status pr_u38_handler_2610_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_18b5_host_call notice, void *context);
+
 #endif
