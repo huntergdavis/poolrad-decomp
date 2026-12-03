@@ -1,6 +1,7 @@
 #ifndef POOLRAD_RECOVERED_OVERLAY_U1E_STONE_TO_FLESH_0928_CPU_H
 #define POOLRAD_RECOVERED_OVERLAY_U1E_STONE_TO_FLESH_0928_CPU_H
 
+#include "poolrad/recovered/overlay_u9e_list_release_0026_cpu.h"
 #include "poolrad/recovered/system_runtime_leaves_cpu.h"
 
 typedef enum {
@@ -9,7 +10,8 @@ typedef enum {
     PR_U1E_0928_CODE,
     PR_U1E_0928_CALLEE_STOP,
     PR_U1E_0928_TRANSFER,
-    PR_U1E_083A_LIMIT
+    PR_U1E_SERVICE_LIMIT,
+    PR_U1E_083A_LIMIT = PR_U1E_SERVICE_LIMIT
 } pr_u1e_0928_status;
 
 typedef int (*pr_u1e_0928_host_call)(void *context, uint16_t site,
@@ -40,5 +42,23 @@ typedef struct {
  * or RETF respectively. Both UI calls return their response in AL. */
 pr_u1e_0928_status pr_u1e_remove_curse_083a_cpu(
     uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_083a_io *io);
+
+typedef struct {
+    unsigned sidecar_loopbacks;
+    pr_u9e_0026_limits release;
+    pr_u1e_0928_host_call host;
+    void *context;
+} pr_u1e_0751_io;
+
+/* Enter +0751 after PUSH CS / CALL with no arguments and the +0928
+ * memory profile. The UI host receives +079D at +0013 and +07C0 at
+ * +00BF, with RETF 4 and RETF 6 frames and response in AL.
+ * Each raw +0026 call requires actual entry SP 0040h..FFF2h,
+ * including after host frame changes. Stops preserve the reached
+ * state and the pending dispatch frame. Lookup and list budgets
+ * return PR_U1E_SERVICE_LIMIT. A nested FreeMem stop reports
+ * PR_U1E_0928_CALLEE_STOP. */
+pr_u1e_0928_status pr_u1e_neutralize_poison_0751_cpu(
+    uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_0751_io *io);
 
 #endif
