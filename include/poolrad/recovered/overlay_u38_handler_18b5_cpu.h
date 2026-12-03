@@ -3,6 +3,7 @@
 
 #include "poolrad/recovered/overlay_u38_gated_append_001f_cpu.h"
 #include "poolrad/recovered/overlay_u3c6_1298_cpu.h"
+#include "poolrad/recovered/overlay_u9e_dispatch_0000_cpu.h"
 #include "poolrad/recovered/overlay_u9e_list_release_0026_cpu.h"
 
 typedef struct {
@@ -193,5 +194,22 @@ typedef struct {
  * 0040h..FFF2h. Reached return pairs are stack-contained. */
 pr_u38_18b5_status pr_u38_handler_2c1c_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2c1c_io *io);
+
+typedef struct {
+    size_t dispatch_steps;
+    pr_u9e_0000_limits dispatch;
+    pr_u9e_0026_limits release;
+} pr_u38_2eda_io;
+
+/* Enter +2EDA under the same memory and return-frame profile as +2730.
+ * The first of five argument words supplies the mode byte. Append uses
+ * dispatch.heap_steps and dispatch.links. Removal uses its actual
+ * entry SP 0040h..FFF2h and retains its pending dispatch stop. The
+ * dispatcher uses a per-call copy of dispatch_steps and its existing
+ * slot (1..139), live binding, alias and actual entry SP (0200h..FFEEh)
+ * contract. Outside-domain entries and unresolved slots retain their
+ * reached stops. No dynamic callback is invoked. */
+pr_u38_18b5_status pr_u38_handler_2eda_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2eda_io *io);
 
 #endif
