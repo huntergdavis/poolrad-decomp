@@ -304,6 +304,7 @@ overlay_u5e_caller_32e6.c,flat,no,no
 overlay_u5e_direction_263d.c,flat,no,no
 overlay_u5e_direction_gate_17f6.c,flat,no,no
 overlay_u5e_direction_match_2574.c,flat,no,no
+overlay_u5e_effect_39d2_cpu.c,flat,no,no
 overlay_u5e_effect_predicate_1085_cpu.c,flat,no,no
 overlay_u5e_entry2_0123.c,flat,no,no
 overlay_u5e_half_0e52.c,flat,no,no
