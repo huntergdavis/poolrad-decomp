@@ -1,10 +1,12 @@
-/* GAME.OVR U38 [18B5,1928), [1935,19D9), [1CAD,1E63), and [1E77,2002).
- * Evidence: docs/re/U38_HANDLER_18B5_CPU.md, docs/re/U38_HANDLER_1935_CPU.md,
- * docs/re/U38_HANDLER_1CAD_CPU.md, and docs/re/U38_HANDLER_1E77_CPU.md. */
+/* GAME.OVR U38 [18B5,1928), [1935,19D9), [1CAD,1E63), [1E77,2002),
+ * and [23EC,2490). Evidence: docs/re/U38_HANDLER_18B5_CPU.md,
+ * docs/re/U38_HANDLER_1935_CPU.md, docs/re/U38_HANDLER_1CAD_CPU.md,
+ * docs/re/U38_HANDLER_1E77_CPU.md, and docs/re/U38_HANDLER_23EC_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_18b5_cpu.h"
 
 #include "poolrad/recovered/overlay_u3c2_entry5_0422.h"
 #include "poolrad/recovered/overlay_u3c6_slot_getters_cpu.h"
+#include "poolrad/recovered/overlay_u9e_entry8_fullstate_compose_0de3.h"
 #include "poolrad/recovered/overlay_u9e_list_append_0e52_cpu.h"
 #include "poolrad/recovered/resident_00ba_sidecar_lookup_2199_cpu.h"
 #include "poolrad/recovered/system_string_leaves_cpu.h"
@@ -124,7 +126,7 @@ static pr_u38_18b5_status get_slot(uint8_t *ram, size_t size, pr_u38_001f_cpu *c
 }
 
 static pr_u38_18b5_status append(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
-                                 const pr_u38_18b5_io *io, uint16_t site)
+                                 unsigned heap_steps, size_t links, uint16_t site)
 {
     uint16_t caller_cs = cpu->cs;
     pr_u9e_0e52_cpu inner;
@@ -135,7 +137,7 @@ static pr_u38_18b5_status append(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu
         return status;
     _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (append)");
     memcpy(&inner, cpu, sizeof inner);
-    result = pr_u9e_list_append_0e52_cpu(ram, size, &inner, io->heap_steps, io->links, NULL);
+    result = pr_u9e_list_append_0e52_cpu(ram, size, &inner, heap_steps, links, NULL);
     memcpy(cpu, &inner, sizeof inner);
     if (result == PR_U9E_0E52_TRANSFER)
         return PR_U38_18B5_TRANSFER;
@@ -182,7 +184,7 @@ static pr_u38_18b5_status run_effect(uint8_t *ram, size_t size, pr_u38_001f_cpu 
 
     push16(ram, cpu, cpu->ax);
     push_al(ram, cpu, 1u);
-    status = append(ram, size, cpu, io, first_append_site);
+    status = append(ram, size, cpu, io->heap_steps, io->links, first_append_site);
     if (status != PR_U38_18B5_RETURNED)
         return status;
 
@@ -192,7 +194,7 @@ static pr_u38_18b5_status run_effect(uint8_t *ram, size_t size, pr_u38_001f_cpu 
     push16(ram, cpu, cpu->ax);
     push_al(ram, cpu, 0xFFu);
     push_al(ram, cpu, 0u);
-    status = append(ram, size, cpu, io, second_append_site);
+    status = append(ram, size, cpu, io->heap_steps, io->links, second_append_site);
     if (status != PR_U38_18B5_RETURNED)
         return status;
 
@@ -711,6 +713,101 @@ pr_u38_18b5_status pr_u38_handler_1e77_cpu(
         if (status != PR_U38_18B5_RETURNED)
             return status;
     }
+
+finish:
+    cpu->sp = cpu->bp;
+    return_outer(ram, cpu);
+    return PR_U38_18B5_RETURNED;
+}
+
+static pr_u38_18b5_status roll_for_append(uint8_t *ram, size_t size,
+                                          pr_u38_001f_cpu *cpu,
+                                          unsigned max_system_calls)
+{
+    const uint16_t caller_cs = cpu->cs;
+    pr_u9e_entry8_compose_cpu inner;
+    pr_u9e_entry8_compose_status result;
+    pr_u38_18b5_status status;
+
+    push_al(ram, cpu, 1u);
+    push_al(ram, cpu, 6u);
+    status = enter_call(ram, cpu, 0x2451u, 0x0048u, 0x0DE3u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (U9E +0DE3)");
+    memcpy(&inner, cpu, sizeof inner);
+    result = pr_u9e_entry8_fullstate_compose_0de3(ram, size, &inner, max_system_calls);
+    memcpy(cpu, &inner, sizeof inner);
+    if (result == PR_U9E_ENTRY8_COMPOSE_SYSTEM_TRANSFER ||
+        result == PR_U9E_ENTRY8_COMPOSE_RETURN_TRANSFER)
+        return PR_U38_18B5_TRANSFER;
+    return check_return(cpu, result != PR_U9E_ENTRY8_COMPOSE_RETURNED, caller_cs, 0x2456u);
+}
+
+pr_u38_18b5_status pr_u38_handler_23ec_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_23ec_io *io)
+{
+    pr_u38_18b5_status status;
+    uint16_t caller_cs;
+
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || !io || cpu->ip != 0x23ECu)
+        return PR_U38_18B5_ARGUMENT;
+
+    push16(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = subtract_flags(cpu, cpu->sp, 0x10u, 0xFFFFu, 0x8000u);
+    load_target(ram, cpu);
+    push_target(ram, cpu);
+    push_al(ram, cpu, 0x32u);
+    push_local_address(ram, cpu, -4);
+    status = lookup_sidecar(ram, size, cpu, io->lookup_loopbacks, 0x2419u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    if (subtract_flags(cpu, (uint8_t)cpu->ax, 0u, 0xFFu, 0x80u) != 0u)
+        goto finish;
+
+    push_target(ram, cpu);
+    push_al(ram, cpu, 0x32u);
+    cpu->ax = 0x3840u;
+    push16(ram, cpu, cpu->ax);
+    push_al(ram, cpu, 0xFFu);
+    push_al(ram, cpu, 1u);
+    status = append(ram, size, cpu, io->heap_steps, io->links, 0x2437u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+
+    push_target(ram, cpu);
+    push_al(ram, cpu, 0x39u);
+    cpu->ax = 0xA8C0u;
+    push16(ram, cpu, cpu->ax);
+    status = roll_for_append(ram, size, cpu, io->roll_system_calls);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    cpu->cx = (uint16_t)((cpu->cx & 0xFF00u) | 4u);
+    cpu->ax = (uint16_t)(((uint16_t)(uint8_t)cpu->ax << 4u) + 0x0Fu);
+    /* ADD replaces XOR/SHL flags. The zero-extended byte shifted by
+     * four has no carry, auxiliary carry or overflow on adding 0Fh. */
+    (void)subtract_flags(cpu, cpu->ax, 0u, 0xFFFFu, 0x8000u);
+    push16(ram, cpu, cpu->ax);
+    push_al(ram, cpu, 1u);
+    status = append(ram, size, cpu, io->heap_steps, io->links, 0x2463u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+
+    push_target(ram, cpu);
+    status = copy_literal(ram, size, cpu, 0x10u, 0x23E0u, 0x247Au);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    push_al(ram, cpu, 0x0Au);
+    push_al(ram, cpu, 1u);
+    caller_cs = cpu->cs;
+    status = enter_call(ram, cpu, 0x2485u, 0x16ECu, 0u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    status = check_return(cpu, !io->window || io->window(io->context, ram, size, cpu),
+                          caller_cs, 0x248Au);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
 
 finish:
     cpu->sp = cpu->bp;
