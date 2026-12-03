@@ -50,4 +50,10 @@ pr_u38_165d_status pr_u38_handler_23a4_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     pr_u38_165d_call call_2122, void *context);
 
+/* Same memory and callback contract as +23A4. Enter at +23C2 to
+ * pass selector AH:02h and return IP 23DCh to CS:2122. */
+pr_u38_165d_status pr_u38_handler_23c2_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_165d_call call_2122, void *context);
+
 #endif
