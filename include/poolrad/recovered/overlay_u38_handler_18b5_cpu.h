@@ -2,6 +2,7 @@
 #define POOLRAD_RECOVERED_OVERLAY_U38_HANDLER_18B5_CPU_H
 
 #include "poolrad/recovered/overlay_u38_gated_append_001f_cpu.h"
+#include "poolrad/recovered/overlay_u3c6_1298_cpu.h"
 #include "poolrad/recovered/overlay_u9e_list_release_0026_cpu.h"
 
 typedef struct {
@@ -151,5 +152,20 @@ typedef struct {
  * pairs fit in their stack segment. */
 pr_u38_18b5_status pr_u38_handler_2866_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2866_io *io);
+
+typedef struct {
+    pr_u3c6_1298_cpu_hooks record;
+    void *context;
+    pr_u38_18b5_host_call display;
+} pr_u38_28bf_io;
+
+/* Enter +28BF with the same five-word argument and memory profile as
+ * +2610. Raw U3C6 +1298 uses its own code/LES profile, contiguous RETF
+ * and the supplied +0996 hook. Raw StrLoad copies the literal at
+ * +28A5. The display host receives U9E :0057 at site +28F6 and applies
+ * its effects and RETF 0Ah. Reached return IP/CS pairs fit in their
+ * stack segment, including after host changes. CPU/RAM/IO are separate. */
+pr_u38_18b5_status pr_u38_handler_28bf_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_28bf_io *io);
 
 #endif
