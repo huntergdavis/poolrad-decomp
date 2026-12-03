@@ -33,4 +33,24 @@ typedef enum {
 pr_u38_1399_status pr_u38_handler_1399_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_1399_io *io);
 
+typedef struct {
+    unsigned heap_steps;
+    size_t links;
+    void *context;
+    /* Entered at relocated U9E stub :008E with the original call frame.
+     * Return zero after applying the probe, RETF 6 and its cleanup. */
+    int (*probe)(void *context, uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu);
+} pr_u38_19d9_io;
+
+/* Enter at IP 19D9 after a far call with five argument words. The outer
+ * IP/CS pair must fit within SS:0000..FFFF (SP <= FFFC at RETF, after
+ * POP BP). On the zero-probe path, a balanced probe return places the
+ * +001F entry SP at (outer entry SP - 12h) modulo 64 KiB. The inherited
+ * +001F SP range [0040h,FFF2h], frame bounds and budgets apply to its
+ * actual entry frame, including after host changes to the stack.
+ * Uses flat A20-off RAM and immutable relocated code. Stops and
+ * unexpected returns preserve the reached CPU and RAM. */
+pr_u38_1399_status pr_u38_handler_19d9_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_19d9_io *io);
+
 #endif
