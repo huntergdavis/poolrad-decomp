@@ -40,15 +40,17 @@ pr_u38_18b5_status pr_u38_handler_1935_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     const pr_u38_18b5_io *io, pr_u38_1935_window window);
 
+/* Receives the reached callee and its original far frame. Return zero
+ * after applying the callee's effects, return and stack cleanup. */
+typedef int (*pr_u38_18b5_host_call)(void *context, uint16_t site,
+                                     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu);
+
 typedef struct {
     size_t slot_visits;
     unsigned lookup_loopbacks;
     size_t list_visits;
     void *context;
-    /* Receives a reached display or U9E :0043 call at its original far
-     * frame. Zero means effects and the callee's return were applied. */
-    int (*call)(void *context, uint16_t site, uint8_t *ram, size_t size,
-                pr_u38_001f_cpu *cpu);
+    pr_u38_18b5_host_call call;
 } pr_u38_1cad_io;
 
 /* Enter +1CAD with five argument words, flat 1 MiB A20-off RAM, separate
@@ -58,5 +60,23 @@ typedef struct {
  * stops at +1D77 before inspecting the next eligible node. */
 pr_u38_18b5_status pr_u38_handler_1cad_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_1cad_io *io);
+
+typedef struct {
+    size_t slot_visits;
+    unsigned lookup_loopbacks;
+    size_t line_iterations;
+    void *context;
+    pr_u38_18b5_host_call call;
+} pr_u38_1e77_io;
+
+/* Enter +1E77 with five argument words under the same memory and reached
+ * return-frame contract as +1CAD. The raw getters require actual entry
+ * SP 0020h..FFF8h and the U3C2 line check requires 0054h..FFE8h with its
+ * stack/code-alias constraints, including after host frame changes.
+ * Getter, line and lookup limits apply at their inherited boundaries.
+ * U5E :0048, resident :16EC/:19DE/:1A29 and U9E :0043/:0084/:0025
+ * receive their original host frames. */
+pr_u38_18b5_status pr_u38_handler_1e77_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_1e77_io *io);
 
 #endif
