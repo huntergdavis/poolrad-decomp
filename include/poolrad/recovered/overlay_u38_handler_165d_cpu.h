@@ -1,0 +1,25 @@
+#ifndef POOLRAD_RECOVERED_OVERLAY_U38_HANDLER_165D_CPU_H
+#define POOLRAD_RECOVERED_OVERLAY_U38_HANDLER_165D_CPU_H
+
+#include "poolrad/recovered/overlay_u38_gated_append_001f_cpu.h"
+
+typedef enum {
+    PR_U38_165D_RETURNED = 0,
+    PR_U38_165D_ARGUMENT,
+    PR_U38_165D_CALLEE_STOP,
+    PR_U38_165D_TRANSFER
+} pr_u38_165d_status;
+
+/* Enter +165D after a far call, with five argument words on SS. The
+ * callback receives the live CS:1545 entry, including its return frame,
+ * selector and record pointer. Zero means it applied the callee and its
+ * RETF 6. Missing/failing callbacks or unexpected returns keep the state
+ * at the reached boundary. Uses flat 1 MiB A20-off RAM. */
+typedef int (*pr_u38_165d_call)(
+    void *context, uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu);
+
+pr_u38_165d_status pr_u38_handler_165d_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_165d_call call_1545, void *context);
+
+#endif
