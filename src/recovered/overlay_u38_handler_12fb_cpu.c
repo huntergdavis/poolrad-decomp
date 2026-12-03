@@ -1,4 +1,5 @@
-/* GAME.OVR U38 [12FB,133F), 68 bytes. Evidence: docs/re/U38_HANDLER_12FB_CPU.md. */
+/* GAME.OVR U38 [12FB,133F) and [14EB,152F), 68 bytes each.
+ * Evidence: docs/re/U38_HANDLER_12FB_CPU.md and docs/re/U38_HANDLER_14EB_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_12fb_cpu.h"
 
 #define RAM_MASK (PR_U38_001F_RAM_SIZE - 1u)
@@ -78,35 +79,38 @@ static pr_u38_12fb_status call_host(uint8_t *ram, size_t size, pr_u38_001f_cpu *
     return PR_U38_12FB_RETURNED;
 }
 
-pr_u38_12fb_status pr_u38_handler_12fb_cpu(
-    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_12fb_io *io)
+/* Both bodies have the same frame instructions and relative call sites. */
+static pr_u38_12fb_status run_handler(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_12fb_io *io,
+    uint16_t entry, uint8_t key, uint16_t payload)
 {
+    const uint16_t after_gate = (uint16_t)(entry + 0x1Cu);
     uint16_t caller_cs;
     pr_u38_001f_status gate;
     pr_u38_12fb_status status;
 
-    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != 0x12FBu || !io)
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != entry || !io)
         return PR_U38_12FB_ARGUMENT;
 
     caller_cs = cpu->cs;
     push16(ram, cpu, cpu->bp);
     cpu->bp = cpu->sp;
     push_record(ram, cpu);
-    push_al(ram, cpu, 0x32u);
+    push_al(ram, cpu, key);
     cpu->di = read16(ram, cpu->ss, (uint16_t)(cpu->bp + 8u));
     cpu->es = read16(ram, cpu->ss, (uint16_t)(cpu->bp + 10u));
     push_al(ram, cpu, ram[physical(cpu->es, (uint16_t)(cpu->di + 3u))]);
-    cpu->ax = 0x3840u;
+    cpu->ax = payload;
     push16(ram, cpu, cpu->ax);
     push16(ram, cpu, caller_cs);
-    push16(ram, cpu, 0x1317u);
+    push16(ram, cpu, after_gate);
     cpu->ip = 0x001Fu;
     gate = pr_u38_gated_append_001f_cpu(ram, size, cpu, io->heap_steps, io->links, NULL);
     if (gate == PR_U38_001F_TRANSFER)
         return PR_U38_12FB_TRANSFER;
     if (gate != PR_U38_001F_OK)
         return PR_U38_12FB_CALLEE_STOP;
-    if (cpu->cs != caller_cs || cpu->ip != 0x1317u)
+    if (cpu->cs != caller_cs || cpu->ip != after_gate)
         return PR_U38_12FB_TRANSFER;
 
     if (or_al(cpu) != 0u) {
@@ -114,14 +118,14 @@ pr_u38_12fb_status pr_u38_handler_12fb_cpu(
         push_al(ram, cpu, 1u);
         push_al(ram, cpu, 1u);
         status = call_host(ram, size, cpu, io, PR_U38_12FB_U9E_175D,
-                           0x132Au, 0x0089u, 0x132Cu);
+                           (uint16_t)(entry + 0x2Fu), 0x0089u, (uint16_t)(entry + 0x31u));
         if (status != PR_U38_12FB_RETURNED)
             return status;
 
         if (or_al(cpu) != 0u) {
             push_record(ram, cpu);
             status = call_host(ram, size, cpu, io, PR_U38_12FB_RES_234A,
-                               0x1339u, 0x234Au, 0x133Bu);
+                               (uint16_t)(entry + 0x3Eu), 0x234Au, (uint16_t)(entry + 0x40u));
             if (status != PR_U38_12FB_RETURNED)
                 return status;
         }
@@ -132,4 +136,16 @@ pr_u38_12fb_status pr_u38_handler_12fb_cpu(
     cpu->cs = pop16(ram, cpu);
     cpu->sp = (uint16_t)(cpu->sp + 10u);
     return PR_U38_12FB_RETURNED;
+}
+
+pr_u38_12fb_status pr_u38_handler_12fb_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_12fb_io *io)
+{
+    return run_handler(ram, size, cpu, io, 0x12FBu, 0x32u, 0x3840u);
+}
+
+pr_u38_12fb_status pr_u38_handler_14eb_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_12fb_io *io)
+{
+    return run_handler(ram, size, cpu, io, 0x14EBu, 0x3Eu, 0x003Cu);
 }
