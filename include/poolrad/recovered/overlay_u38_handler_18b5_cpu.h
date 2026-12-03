@@ -136,4 +136,20 @@ typedef struct {
 pr_u38_18b5_status pr_u38_handler_2730_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2730_io *io);
 
+typedef struct {
+    unsigned heap_steps;
+    size_t links;
+    void *context;
+    pr_u38_18b5_host_call probe;
+} pr_u38_2866_io;
+
+/* Enter +2866 with the same five-word argument and memory profile as
+ * +2610. IO is separate from CPU/RAM. The host receives U9E :008E at
+ * +287A and applies its effects and RETF 6. When AL is zero, raw U38
+ * +001F uses its existing heap/link limits and actual reached entry SP
+ * 0040h..FFF2h, including after host changes. Reached return IP/CS
+ * pairs fit in their stack segment. */
+pr_u38_18b5_status pr_u38_handler_2866_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2866_io *io);
+
 #endif

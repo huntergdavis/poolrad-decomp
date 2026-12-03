@@ -1,10 +1,10 @@
 /* GAME.OVR U38 [18B5,1928), [1935,19D9), [1CAD,1E63), [1E77,2002),
- * [23EC,2490), [2556,25A2), [2610,264B), and [2730,27D9).
+ * [23EC,2490), [2556,25A2), [2610,264B), [2730,27D9), and [2866,28A5).
  * Evidence: docs/re/U38_HANDLER_18B5_CPU.md,
  * docs/re/U38_HANDLER_1935_CPU.md, docs/re/U38_HANDLER_1CAD_CPU.md,
  * docs/re/U38_HANDLER_1E77_CPU.md, docs/re/U38_HANDLER_23EC_CPU.md,
  * docs/re/U38_HANDLER_2556_CPU.md, docs/re/U38_HANDLER_2610_CPU.md,
- * and docs/re/U38_HANDLER_2730_CPU.md. */
+ * docs/re/U38_HANDLER_2730_CPU.md, and docs/re/U38_HANDLER_2866_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_18b5_cpu.h"
 
 #include "poolrad/recovered/overlay_u3c2_entry5_0422.h"
@@ -1022,6 +1022,52 @@ pr_u38_18b5_status pr_u38_handler_2730_cpu(
         return status;
 
 finish:
+    cpu->sp = cpu->bp;
+    return_outer(ram, cpu);
+    return PR_U38_18B5_RETURNED;
+}
+
+pr_u38_18b5_status pr_u38_handler_2866_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2866_io *io)
+{
+    pr_u38_18b5_status status;
+
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || !io || cpu->ip != 0x2866u)
+        return PR_U38_18B5_ARGUMENT;
+
+    push16(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = subtract_flags(cpu, cpu->sp, 2u, 0xFFFFu, 0x8000u);
+    push_actor(ram, cpu);
+    load_far(ram, cpu, frame(cpu, 0x0C));
+    push_al(ram, cpu, ram[field(cpu, 0x32u)]);
+    status = call_host(ram, size, cpu, io->probe, io->context, 0x287Au, 0x008Eu);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+
+    /* OR AL,AL produces the same modeled flags as subtracting zero. */
+    if (subtract_flags(cpu, (uint8_t)cpu->ax, 0u, 0xFFu, 0x80u) == 0u) {
+        const uint16_t caller_cs = cpu->cs;
+        pr_u38_001f_status result;
+
+        push_actor(ram, cpu);
+        push_al(ram, cpu, 0x66u);
+        load_far(ram, cpu, frame(cpu, 8));
+        push_al(ram, cpu, ram[field(cpu, 3u)]);
+        cpu->ax = 1u;
+        push16(ram, cpu, cpu->ax);
+        status = enter_near_call(ram, cpu, 0x2899u, 0x001Fu);
+        if (status != PR_U38_18B5_RETURNED)
+            return status;
+        result = pr_u38_gated_append_001f_cpu(ram, size, cpu, io->heap_steps, io->links, NULL);
+        if (result == PR_U38_001F_TRANSFER)
+            return PR_U38_18B5_TRANSFER;
+        status = check_return(cpu, result != PR_U38_001F_OK, caller_cs, 0x289Cu);
+        if (status != PR_U38_18B5_RETURNED)
+            return status;
+        ram[frame(cpu, -1)] = (uint8_t)cpu->ax;
+    }
+
     cpu->sp = cpu->bp;
     return_outer(ram, cpu);
     return PR_U38_18B5_RETURNED;
