@@ -64,6 +64,8 @@ overlay_u77_party_0901_cpu.c,pr_system_strstore_0b25,yes,local+code-literal+call
 overlay_u77_split_17ed_cpu.c,pr_system_getmem_023f,yes,caller-argument+callee-returned,header,can-reach-under-a-corrupt-pointer,yes
 overlay_u77_split_17ed_cpu.c,pr_system_move_1685,yes,caller-argument+callee-returned,header,can-reach-under-a-corrupt-pointer,yes
 overlay_u77_split_17ed_cpu.c,pr_system_strload_0b0b,yes,code-literal,header,unreachable-by-construction,yes
+overlay_u77_wealth_050d_cpu.c,pr_system_strstore_0b25,yes,global+local,read,can-reach-under-a-corrupt-pointer,yes
+overlay_u77_wealth_050d_cpu.c,pr_u77_wealth_050d_cpu,no,-,-,no-pointer,yes
 overlay_u7d_entry_05f0_cpu.c,pr_system_strload_0b0b,yes,code-literal,header,unreachable-by-construction,yes
 overlay_u7d_entry_05f0_cpu.c,pr_u7d_two_digits_0565_cpu,no,-,-,no-pointer,yes
 overlay_u7f_0054_cpu.c,pr_u7f_entry0_0000_cpu,no,-,-,no-pointer,yes
