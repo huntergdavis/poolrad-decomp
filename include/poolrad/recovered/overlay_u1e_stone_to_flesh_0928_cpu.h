@@ -72,4 +72,21 @@ pr_u1e_0928_status pr_u1e_neutralize_poison_0751_cpu(
 pr_u1e_0928_status pr_u1e_cure_blindness_0249_cpu(
     uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_sidecar_service_io *io);
 
+typedef struct {
+    size_t lookup_visits;
+    size_t release_visits;
+    pr_u1e_sidecar_service_io sidecars;
+} pr_u1e_02ed_io;
+
+/* Enter +02ED after PUSH CS / CALL with no arguments and the +0928
+ * memory profile. Each pass uses the live member and a key indexed
+ * by the live byte at BP-0106h into DS:[0113h+index]. Visit caps stop
+ * before the first key at +030E/+0396 or a later INC at +030A/+0392.
+ * The UI host receives +0355 at +0013 (RETF 4) and +0378 at +00BF
+ * (RETF 6), returning its response in AL. The actual +0026 entry SP
+ * must be 0040h..FFF2h, including after host frame changes. Sidecar
+ * limits, FreeMem and pending dispatch preserve reached state. */
+pr_u1e_0928_status pr_u1e_cure_disease_02ed_cpu(
+    uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_02ed_io *io);
+
 #endif
