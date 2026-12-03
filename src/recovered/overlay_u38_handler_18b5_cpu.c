@@ -1,18 +1,21 @@
 /* GAME.OVR U38 [18B5,1928), [1935,19D9), [1CAD,1E63), [1E77,2002),
  * [23EC,2490), [2556,25A2), [2610,264B), [2730,27D9), [2866,28A5),
- * [28BF,2901), [2901,2915), [2C1C,2D38), and [2EDA,2F4B).
+ * [28BF,2901), [2901,2915), [2C1C,2D38), [2EDA,2F4B), and [2F57,30A5).
  * Evidence: docs/re/U38_HANDLER_18B5_CPU.md,
  * docs/re/U38_HANDLER_1935_CPU.md, docs/re/U38_HANDLER_1CAD_CPU.md,
  * docs/re/U38_HANDLER_1E77_CPU.md, docs/re/U38_HANDLER_23EC_CPU.md,
  * docs/re/U38_HANDLER_2556_CPU.md, docs/re/U38_HANDLER_2610_CPU.md,
  * docs/re/U38_HANDLER_2730_CPU.md, docs/re/U38_HANDLER_2866_CPU.md,
  * docs/re/U38_HANDLER_28BF_CPU.md, docs/re/U38_HANDLER_2901_CPU.md,
- * docs/re/U38_HANDLER_2C1C_CPU.md, and docs/re/U38_HANDLER_2EDA_CPU.md. */
+ * docs/re/U38_HANDLER_2C1C_CPU.md, docs/re/U38_HANDLER_2EDA_CPU.md,
+ * and docs/re/U38_HANDLER_2F57_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_18b5_cpu.h"
 
 #include "poolrad/recovered/overlay_u3c2_entry5_0422.h"
 #include "poolrad/recovered/overlay_u3c6_slot_getters_cpu.h"
 #include "poolrad/recovered/overlay_u38_helper_cluster_cpu.h"
+#include "poolrad/recovered/overlay_u9e_character_pair_115c_cpu.h"
+#include "poolrad/recovered/overlay_u9e_entry17_110d.h"
 #include "poolrad/recovered/overlay_u9e_entry8_fullstate_compose_0de3.h"
 #include "poolrad/recovered/overlay_u9e_entry9_roll_latch_0e2e.h"
 #include "poolrad/recovered/overlay_u9e_list_append_0e52_cpu.h"
@@ -1381,6 +1384,182 @@ pr_u38_18b5_status pr_u38_handler_2eda_cpu(
         push16(ram, cpu, cpu->ax);
         status = dispatch_2eda(ram, size, cpu, io);
     }
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+
+    cpu->sp = cpu->bp;
+    return_outer(ram, cpu);
+    return PR_U38_18B5_RETURNED;
+}
+
+static pr_u38_18b5_status decode_2f57(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu)
+{
+    const uint16_t caller_cs = cpu->cs;
+    pr_u9e_110d_cpu inner;
+    pr_u9e_110d_status result;
+    pr_u38_18b5_status status;
+
+    push16(ram, cpu, read_word(ram, frame(cpu, -7)));
+    push16(ram, cpu, read_word(ram, frame(cpu, -9)));
+    push_local_address(ram, cpu, -2);
+    push_local_address(ram, cpu, -3);
+    status = enter_call(ram, cpu, 0x2FC1u, 0x0075u, 0x110Du);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (U9E +110D)");
+    memcpy(&inner, cpu, sizeof inner);
+    result = pr_u9e_entry17_110d(ram, size, &inner);
+    memcpy(cpu, &inner, sizeof inner);
+    return check_return(cpu, result != PR_U9E_110D_OK, caller_cs, 0x2FC6u);
+}
+
+static int matches_2f57(const uint8_t *ram, pr_u38_001f_cpu *cpu)
+{
+    if (subtract_flags(cpu, ram[frame(cpu, -4)], 0u, 0xFFu, 0x80u) != 0u) {
+        load_far(ram, cpu, frame(cpu, -9));
+        (void)subtract_flags(cpu, ram[field(cpu, 0u)], 0x80u, 0xFFu, 0x80u);
+        if ((cpu->flags & 1u) != 0u)
+            return 1;
+    }
+    return subtract_flags(cpu, ram[frame(cpu, -2)], 0x12u, 0xFFu, 0x80u) == 0u &&
+           subtract_flags(cpu, ram[frame(cpu, -3)], 0x64u, 0xFFu, 0x80u) == 0u &&
+           subtract_flags(cpu, ram[frame(cpu, -4)], 0u, 0xFFu, 0x80u) == 0u;
+}
+
+static pr_u38_18b5_status scan_2f57(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+                                    const pr_u38_2f57_io *io)
+{
+    size_t remaining = io->scan_visits;
+    pr_u38_18b5_status status;
+
+    ram[frame(cpu, -5)] = 0u;
+    load_far(ram, cpu, frame(cpu, 0x0C));
+    cpu->ax = read_word(ram, field(cpu, 0x7Fu));
+    cpu->dx = read_word(ram, field(cpu, 0x81u));
+    write_word(ram, frame(cpu, -9), cpu->ax);
+    write_word(ram, frame(cpu, -7), cpu->dx);
+    load_far(ram, cpu, frame(cpu, 0x0C));
+    if (ram[field(cpu, 0x10u)] == 0x12u) {
+        load_far(ram, cpu, frame(cpu, 0x0C));
+        ram[frame(cpu, -4)] = ram[field(cpu, 0x16u)] == 0x64u;
+    } else {
+        ram[frame(cpu, -4)] = 0u;
+    }
+
+    for (;;) {
+        cpu->ax = (uint16_t)(read_word(ram, frame(cpu, -9)) | read_word(ram, frame(cpu, -7)));
+        if (subtract_flags(cpu, cpu->ax, 0u, 0xFFFFu, 0x8000u) == 0u ||
+            subtract_flags(cpu, ram[frame(cpu, -5)], 0u, 0xFFu, 0x80u) != 0u)
+            return PR_U38_18B5_RETURNED;
+        if (remaining == 0u) {
+            cpu->ip = 0x2FA8u;
+            return PR_U38_18B5_LIMIT;
+        }
+        --remaining;
+
+        load_far(ram, cpu, frame(cpu, -9));
+        if (subtract_flags(cpu, ram[field(cpu, 0u)], 0x26u, 0xFFu, 0x80u) == 0u) {
+            status = decode_2f57(ram, size, cpu);
+            if (status != PR_U38_18B5_RETURNED)
+                return status;
+            if (matches_2f57(ram, cpu)) {
+                push_actor(ram, cpu);
+                push_al(ram, cpu, 0x26u);
+                push16(ram, cpu, read_word(ram, frame(cpu, -7)));
+                push16(ram, cpu, read_word(ram, frame(cpu, -9)));
+                status = release_sidecar(ram, size, cpu, &io->release, 0x2FF6u);
+                if (status != PR_U38_18B5_RETURNED)
+                    return status;
+                ram[frame(cpu, -5)] = 1u;
+            }
+        }
+        load_far(ram, cpu, frame(cpu, -9));
+        cpu->ax = read_word(ram, field(cpu, 5u));
+        cpu->dx = read_word(ram, field(cpu, 7u));
+        write_word(ram, frame(cpu, -9), cpu->ax);
+        write_word(ram, frame(cpu, -7), cpu->dx);
+    }
+}
+
+static pr_u38_18b5_status replace_pair_2f57(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+                                           size_t pair_steps)
+{
+    const uint16_t caller_cs = cpu->cs;
+    pr_u9e_10e4_cpu inner;
+    pr_res00ba_status result;
+    pr_u38_18b5_status status;
+
+    push_actor(ram, cpu);
+    push_al(ram, cpu, 0x12u);
+    push_al(ram, cpu, 0x64u);
+    push_local_address(ram, cpu, -1);
+    status = enter_call(ram, cpu, 0x3026u, 0x007Au, 0x115Cu);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (U9E +115C)");
+    memcpy(&inner, cpu, sizeof inner);
+    result = pr_u9e_character_pair_115c(ram, size, &inner,
+                                        read_word(ram, physical(cpu->cs, 0x1266u)), &pair_steps);
+    memcpy(cpu, &inner, sizeof inner);
+    if (result == PR_RES00BA_TRANSFER)
+        return PR_U38_18B5_TRANSFER;
+    if (result == PR_RES00BA_LIMIT)
+        return PR_U38_18B5_LIMIT;
+    return check_return(cpu, result != PR_RES00BA_OK, caller_cs, 0x302Bu);
+}
+
+static pr_u38_18b5_status apply_2f57(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+                                     const pr_u38_2f57_io *io)
+{
+    pr_u38_18b5_status status = replace_pair_2f57(ram, size, cpu, io->pair_steps);
+
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    if (subtract_flags(cpu, (uint8_t)cpu->ax, 0u, 0xFFu, 0x80u) != 0u) {
+        const int changed_mode =
+            subtract_flags(cpu, ram[physical(cpu->ds, 0x49F3u)], 5u, 0xFFu, 0x80u) == 0u;
+
+        if (changed_mode)
+            ram[physical(cpu->ds, 0x49F3u)] = 2u;
+        push_actor(ram, cpu);
+        status = copy_literal(ram, size, cpu, 0x15u, 0x2F4Bu, changed_mode ? 0x304Bu : 0x3072u);
+        if (status != PR_U38_18B5_RETURNED)
+            return status;
+        push_al(ram, cpu, 0x0Au);
+        push_al(ram, cpu, 1u);
+        status = call_host(ram, size, cpu, io->window, io->context,
+                           changed_mode ? 0x3056u : 0x307Du, 0x16ECu);
+        if (status != PR_U38_18B5_RETURNED)
+            return status;
+        if (changed_mode)
+            ram[physical(cpu->ds, 0x49F3u)] = 5u;
+    }
+
+    ram[physical(cpu->ds, 0x6821u)] = 1u;
+    push_actor(ram, cpu);
+    push_al(ram, cpu, 0x26u);
+    zero_ax(cpu);
+    push16(ram, cpu, cpu->ax);
+    push_al(ram, cpu, ram[frame(cpu, -1)]);
+    push_al(ram, cpu, 1u);
+    return append(ram, size, cpu, io->heap_steps, io->links, 0x309Au);
+}
+
+pr_u38_18b5_status pr_u38_handler_2f57_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2f57_io *io)
+{
+    pr_u38_18b5_status status;
+
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || !io || cpu->ip != 0x2F57u)
+        return PR_U38_18B5_ARGUMENT;
+
+    push16(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = (uint16_t)(cpu->sp - 0x16u); /* CMP replaces the SUB flags. */
+    if (subtract_flags(cpu, ram[frame(cpu, 6)], 0u, 0xFFu, 0x80u) == 0u)
+        status = apply_2f57(ram, size, cpu, io);
+    else
+        status = scan_2f57(ram, size, cpu, io);
     if (status != PR_U38_18B5_RETURNED)
         return status;
 
