@@ -168,4 +168,13 @@ typedef struct {
 pr_u38_18b5_status pr_u38_handler_28bf_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_28bf_io *io);
 
+/* Enter +2901 with five argument words, separate CPU/RAM, immutable
+ * relocated code and flat 1 MiB A20-off RAM. The host receives +0FAC
+ * at call site +290E with its original frame and applies the effects
+ * and RETF 6. The epilogue pops from the reached SS:SP. Reached return
+ * IP/CS pairs fit in their stack segment, including after host changes. */
+pr_u38_18b5_status pr_u38_handler_2901_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_18b5_host_call linked_effect, void *context);
+
 #endif
