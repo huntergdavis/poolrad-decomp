@@ -26,6 +26,23 @@ host frames for U9E :0043 and :0084. The caller's record budget
 stops at +1AC8 before examining the next non-null record. The flat
 A20-off profile uses immutable relocated code and both literals,
 with reached return IP/CS pairs confined to the stack segment.
+Each reached resident +23B7 entry must have actual SP in
+[0004h, FFF8h], including after a host changes the stack frame.
+With balanced callbacks the resident entry SP is outer entry SP
+minus 26h modulo 64 KiB. On later calls, the two argument words
+and far return pair use the stack left by the prior calls.
+A resident frame outside this range produces a callee stop at
++23B7 with the reached CPU and RAM.
+
+Eight focused comparisons confirmed this boundary. At outer SP
+0026h on a marked record, the original reaches +23B7 with SP
+0000h and returns. The model stops at that callee entry, matching
+the reached CPU and RAM. Both inclusive endpoints matched through
+return, including 0004h after a host moved the stack. The original
+also returned at 0003h and FFF9h, where the model stopped, including
+a later FFF9h after a host frame change. At outer SP 0026h an
+unmarked record bypassed the resident and matched through return.
+
 Full U9E effects and live gameplay reachability remain unverified.
 
 Twenty-one Unicorn comparisons matched CPU, full RAM, ordered
