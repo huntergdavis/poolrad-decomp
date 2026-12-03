@@ -1,9 +1,11 @@
-/* GAME.OVR U1E [0249,02CF), [02ED,03C6), [0751,081E), [083A,090A), and [0928,09B5).
+/* GAME.OVR U1E [0249,02CF), [02ED,03C6), [0401,04F8), [0751,081E),
+ * [083A,090A), and [0928,09B5).
  * Evidence: docs/re/U1E_CURE_BLINDNESS_0249_CPU.md, docs/re/U1E_CURE_DISEASE_02ED_CPU.md,
- * docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,
+ * docs/re/U1E_TREAT_WOUNDS_0401_CPU.md, docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,
  * docs/re/U1E_REMOVE_CURSE_083A_CPU.md, and docs/re/U1E_STONE_TO_FLESH_0928_CPU.md. */
 #include "poolrad/recovered/overlay_u1e_stone_to_flesh_0928_cpu.h"
 
+#include "poolrad/recovered/overlay_u9e_entry8_fullstate_compose_0de3.h"
 #include "poolrad/recovered/resident_00ba_sidecar_lookup_2199_cpu.h"
 #include "poolrad/recovered/system_string_leaves_cpu.h"
 
@@ -595,4 +597,123 @@ pr_u1e_0928_status pr_u1e_cure_disease_02ed_cpu(
         ram[physical(cpu->ds, 0x681Fu)] = 0u;
     }
     return return_service(ram, cpu);
+}
+
+typedef struct {
+    uint16_t literal, local, fee;
+    uint16_t load_site, payment_site, roll_site, heal_site;
+    uint8_t bonus;
+} wound_treatment;
+
+static void push_low_byte(uint8_t *ram, pr_system_leaf_cpu *cpu, uint8_t value)
+{
+    cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | value);
+    push_word(ram, cpu, cpu->ax);
+}
+
+static pr_u1e_0928_status roll_treatment_dice(uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
+                                             unsigned calls, uint16_t site, uint8_t dice)
+{
+    const uint16_t caller = cpu->cs;
+    pr_u9e_entry8_compose_cpu inner;
+    pr_u9e_entry8_compose_status status;
+
+    push_low_byte(ram, cpu, dice);
+    push_low_byte(ram, cpu, 8u);
+    if (!enter_far_call(ram, cpu, site, 0x0048u, 0x0DE3u))
+        return PR_U1E_0928_CODE;
+    _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (U9E dice)");
+    memcpy(&inner, cpu, sizeof inner);
+    status = pr_u9e_entry8_fullstate_compose_0de3(ram, size, &inner, calls);
+    memcpy(cpu, &inner, sizeof inner);
+    if (status == PR_U9E_ENTRY8_COMPOSE_SYSTEM_TRANSFER ||
+        status == PR_U9E_ENTRY8_COMPOSE_RETURN_TRANSFER)
+        return PR_U1E_0928_TRANSFER;
+    if (status == PR_U9E_ENTRY8_COMPOSE_LIMIT)
+        return PR_U1E_SERVICE_LIMIT;
+    if (status != PR_U9E_ENTRY8_COMPOSE_RETURNED)
+        return PR_U1E_0928_CALLEE_STOP;
+    return expected_return(cpu, caller, (uint16_t)(site + 5u));
+}
+
+static void add_treatment_bonus(pr_system_leaf_cpu *cpu, uint8_t bonus)
+{
+    const uint16_t amount = (uint8_t)cpu->ax;
+
+    /* XOR AH,AH clears CF before INC; ADD on this range also has no
+     * carry or signed overflow. AF records a carry out of the low nibble. */
+    cpu->ax = (uint16_t)(amount + bonus);
+    (void)subtract_flags(cpu, cpu->ax, 0u, 0xFFFFu, 0x8000u);
+    if (((amount ^ bonus ^ cpu->ax) & 0x0010u) != 0u)
+        cpu->flags |= 0x0010u;
+}
+
+static pr_u1e_0928_status apply_treatment(uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
+                                         const pr_u1e_0401_io *io, const wound_treatment *tier,
+                                         uint8_t dice)
+{
+    pr_u1e_0928_status status;
+    uint16_t caller;
+
+    status = load_prompt(ram, size, cpu, tier->load_site, tier->literal, tier->local);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    cpu->ax = tier->fee;
+    push_word(ram, cpu, cpu->ax);
+    status = call_ui(ram, size, cpu, io->host, io->context, tier->payment_site, 0x00BFu);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    ram[frame(cpu, -2)] = (uint8_t)cpu->ax;
+    if (!equal_after_cmp(cpu, ram[frame(cpu, -2)], 0x59u))
+        return PR_U1E_0928_RETURNED;
+
+    status = roll_treatment_dice(ram, size, cpu, io->roll_system_calls, tier->roll_site, dice);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    if (tier->bonus != 0u)
+        add_treatment_bonus(cpu, tier->bonus);
+    ram[frame(cpu, -1)] = (uint8_t)cpu->ax;
+    push_member(ram, cpu);
+    push_low_byte(ram, cpu, ram[frame(cpu, -1)]);
+    push_low_byte(ram, cpu, 0u);
+    caller = cpu->cs;
+    if (!enter_far_call(ram, cpu, tier->heal_site, 0x0089u, 0u))
+        return PR_U1E_0928_CODE;
+    if (!io->host || io->host(io->context, tier->heal_site, ram, size, cpu))
+        return PR_U1E_0928_CALLEE_STOP;
+    status = expected_return(cpu, caller, (uint16_t)(tier->heal_site + 5u));
+    if (status == PR_U1E_0928_RETURNED)
+        ram[frame(cpu, -3)] = (uint8_t)cpu->ax;
+    return status;
+}
+
+pr_u1e_0928_status pr_u1e_treat_wounds_0401_cpu(
+    uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_0401_io *io)
+{
+    static const wound_treatment tiers[] = {
+        {0x03C6u, 0x15u, 100u, 0x0418u, 0x0422u, 0x0434u, 0x044Bu, 0u},
+        {0x03D8u, 0x17u, 350u, 0x0464u, 0x046Eu, 0x0480u, 0x049Au, 1u},
+        {0x03ECu, 0x18u, 600u, 0x04B2u, 0x04BCu, 0x04CEu, 0x04EAu, 3u},
+    };
+    uint8_t selector;
+
+    if (!ram || size != PR_SYSTEM_LEAF_RAM_SIZE || !cpu || !io || cpu->ip != 0x0401u)
+        return PR_U1E_0928_ARGUMENT;
+
+    push_word(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = (uint16_t)(cpu->sp - 0x18u); /* CMP supersedes the SUB flags. */
+    selector = ram[frame(cpu, 6)];
+    cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | selector);
+    for (uint8_t tier = 1u; tier <= sizeof(tiers) / sizeof(tiers[0]); ++tier) {
+        if (equal_after_cmp(cpu, selector, tier)) {
+            pr_u1e_0928_status status = apply_treatment(ram, size, cpu, io, &tiers[tier - 1u], tier);
+            if (status != PR_U1E_0928_RETURNED)
+                return status;
+            break;
+        }
+    }
+    (void)return_service(ram, cpu);
+    cpu->sp = (uint16_t)(cpu->sp + 2u);
+    return PR_U1E_0928_RETURNED;
 }

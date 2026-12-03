@@ -89,4 +89,19 @@ typedef struct {
 pr_u1e_0928_status pr_u1e_cure_disease_02ed_cpu(
     uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_02ed_io *io);
 
+typedef struct {
+    unsigned roll_system_calls;
+    pr_u1e_0928_host_call host;
+    void *context;
+} pr_u1e_0401_io;
+
+/* Enter +0401 after PUSH CS / CALL with one selector word, using the
+ * +0928 memory profile. The low byte selects treatment. Payment
+ * enters same-CS +00BF with RETF 6; healing enters the relocated
+ * U9E :0089 stub for +175D with RETF 8. The host supplies AL and the
+ * reached return frame. The raw dice SYSTEM-call limit preserves
+ * the reached frame; the outer caller returns with RETF 2. */
+pr_u1e_0928_status pr_u1e_treat_wounds_0401_cpu(
+    uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_0401_io *io);
+
 #endif
