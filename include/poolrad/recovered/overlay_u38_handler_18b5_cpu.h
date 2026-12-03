@@ -177,4 +177,21 @@ pr_u38_18b5_status pr_u38_handler_2901_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     pr_u38_18b5_host_call linked_effect, void *context);
 
+typedef struct {
+    unsigned roll_system_calls;
+    size_t slot_visits;
+    pr_u9e_0026_limits release;
+    void *context;
+    pr_u38_18b5_host_call call;
+} pr_u38_2c1c_io;
+
+/* Enter +2C1C with five argument words and the memory profile of +2730.
+ * The host applies effects and returns for resident :255B/:16EC/:19DE/
+ * :1A29 and U9E :0043/:007F. Raw limits apply at each reached entry,
+ * including after host changes: :2637 SP 0004h..FFF8h, getters
+ * 0020h..FFF8h, +0E2E 0020h..FFFCh, and both +0026 calls
+ * 0040h..FFF2h. Reached return pairs are stack-contained. */
+pr_u38_18b5_status pr_u38_handler_2c1c_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2c1c_io *io);
+
 #endif
