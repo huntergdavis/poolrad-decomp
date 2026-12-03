@@ -28,4 +28,10 @@ pr_u38_165d_status pr_u38_handler_1671_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     pr_u38_165d_call call_1545, void *context);
 
+/* Same frame and callback contract as +165D, with selector two and
+ * the +1685 entry and return addresses. Enter at IP 1685. */
+pr_u38_165d_status pr_u38_handler_1685_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_165d_call call_1545, void *context);
+
 #endif
