@@ -34,4 +34,10 @@ pr_u38_165d_status pr_u38_handler_1685_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     pr_u38_165d_call call_1545, void *context);
 
+/* Same frame and callback contract as +165D. Enter at IP 170B with
+ * selector FEh forwarded to +1545 and return IP 171B. */
+pr_u38_165d_status pr_u38_handler_170b_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_165d_call call_1545, void *context);
+
 #endif
