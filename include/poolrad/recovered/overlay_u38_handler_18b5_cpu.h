@@ -212,4 +212,23 @@ typedef struct {
 pr_u38_18b5_status pr_u38_handler_2eda_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2eda_io *io);
 
+typedef struct {
+    size_t scan_visits, pair_steps;
+    unsigned heap_steps;
+    size_t links;
+    pr_u9e_0026_limits release;
+    void *context;
+    pr_u38_18b5_host_call window;
+} pr_u38_2f57_io;
+
+/* Enter +2F57 with five argument words and the memory profile of +2730.
+ * A nonzero mode byte scans at most scan_visits nodes, stopping at +2FA8
+ * before examining another eligible node. Raw removal requires actual
+ * entry SP 0040h..FFF2h and preserves pending dispatch. Zero mode uses
+ * the raw pair replacement with pair_steps, and supplies resident
+ * :16EC at the reached site if the pair changes. The window callback
+ * applies RETF 0Ch. Reached return pairs remain stack-contained. */
+pr_u38_18b5_status pr_u38_handler_2f57_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2f57_io *io);
+
 #endif
