@@ -231,4 +231,17 @@ typedef struct {
 pr_u38_18b5_status pr_u38_handler_2f57_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_2f57_io *io);
 
+typedef struct {
+    void *context;
+    pr_u38_18b5_host_call call;
+} pr_u38_30a5_io;
+
+/* Enter +30A5 with five argument words, flat 1 MiB A20-off RAM and
+ * stack-contained return pairs at each reached call or return.
+ * The host receives +30F6 at resident :2B88 with a RETF frame, and
+ * +310B at the U9E :007F stub for +1344 with a RETF 0Ah frame.
+ * A missing, refusing or transferring host leaves the reached state. */
+pr_u38_18b5_status pr_u38_handler_30a5_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_30a5_io *io);
+
 #endif
