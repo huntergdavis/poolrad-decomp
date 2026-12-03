@@ -1,8 +1,9 @@
-/* GAME.OVR U38 [18B5,1928), [1935,19D9), and [1CAD,1E63).
+/* GAME.OVR U38 [18B5,1928), [1935,19D9), [1CAD,1E63), and [1E77,2002).
  * Evidence: docs/re/U38_HANDLER_18B5_CPU.md, docs/re/U38_HANDLER_1935_CPU.md,
- * and docs/re/U38_HANDLER_1CAD_CPU.md. */
+ * docs/re/U38_HANDLER_1CAD_CPU.md, and docs/re/U38_HANDLER_1E77_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_18b5_cpu.h"
 
+#include "poolrad/recovered/overlay_u3c2_entry5_0422.h"
 #include "poolrad/recovered/overlay_u3c6_slot_getters_cpu.h"
 #include "poolrad/recovered/overlay_u9e_list_append_0e52_cpu.h"
 #include "poolrad/recovered/resident_00ba_sidecar_lookup_2199_cpu.h"
@@ -348,13 +349,14 @@ static size_t field(const pr_u38_001f_cpu *cpu, uint16_t offset)
 }
 
 static pr_u38_18b5_status call_host(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
-                                    const pr_u38_1cad_io *io, uint16_t site, uint16_t entry)
+                                    pr_u38_18b5_host_call call, void *context,
+                                    uint16_t site, uint16_t entry)
 {
     const uint16_t caller_cs = cpu->cs;
     pr_u38_18b5_status status = enter_call(ram, cpu, site, entry, 0u);
     if (status != PR_U38_18B5_RETURNED)
         return status;
-    return check_return(cpu, !io->call || io->call(io->context, site, ram, size, cpu),
+    return check_return(cpu, !call || call(context, site, ram, size, cpu),
                         caller_cs, (uint16_t)(site + 5u));
 }
 
@@ -379,47 +381,48 @@ static pr_u38_18b5_status push_slot_words(uint8_t *ram, size_t size, pr_u38_001f
     return PR_U38_18B5_RETURNED;
 }
 
-static pr_u38_18b5_status show_comparison(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
-                                         const pr_u38_1cad_io *io, int reverse)
+static pr_u38_18b5_status show_comparison(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, size_t slot_visits,
+    pr_u38_18b5_host_call call, void *context, const uint16_t sites[5], int reverse)
 {
-    static const uint16_t forward_sites[] = {0x1CF8u, 0x1D04u, 0x1D12u, 0x1D20u, 0x1D2Cu};
-    static const uint16_t reverse_sites[] = {0x1DCCu, 0x1DDAu, 0x1DE6u, 0x1DF2u, 0x1DFEu};
-    const uint16_t *sites = reverse ? reverse_sites : forward_sites;
     pr_u38_18b5_status status;
 
-    status = push_slot_words(ram, size, cpu, io->slot_visits,
+    status = push_slot_words(ram, size, cpu, slot_visits,
                              reverse ? push_target : push_actor, sites[0], sites[1]);
     if (status != PR_U38_18B5_RETURNED)
         return status;
-    status = push_slot_words(ram, size, cpu, io->slot_visits,
+    status = push_slot_words(ram, size, cpu, slot_visits,
                              reverse ? push_actor : push_target, sites[2], sites[3]);
     if (status != PR_U38_18B5_RETURNED)
         return status;
     push_al(ram, cpu, 4u);
     push_al(ram, cpu, 0x2Du);
-    return call_host(ram, size, cpu, io, sites[4], 0x1A29u);
+    return call_host(ram, size, cpu, call, context, sites[4], 0x1A29u);
+}
+
+static void push_local_address(uint8_t *ram, pr_u38_001f_cpu *cpu, int offset)
+{
+    cpu->di = (uint16_t)(cpu->bp + offset);
+    push16(ram, cpu, cpu->ss);
+    push16(ram, cpu, cpu->di);
 }
 
 static pr_u38_18b5_status lookup_sidecar(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
-                                        unsigned lookup_loopbacks)
+                                        unsigned lookup_loopbacks, uint16_t site)
 {
     const uint16_t caller_cs = cpu->cs;
     pr_res_2199_cpu inner;
     pr_res_2199_status result;
     pr_u38_18b5_status status;
 
-    push_record_key(ram, cpu, 0x7Fu);
-    cpu->di = (uint16_t)(cpu->bp - 9u);
-    push16(ram, cpu, cpu->ss);
-    push16(ram, cpu, cpu->di);
-    status = enter_call(ram, cpu, 0x1D3Fu, 0x2199u, 0u);
+    status = enter_call(ram, cpu, site, 0x2199u, 0u);
     if (status != PR_U38_18B5_RETURNED)
         return status;
     _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (resident sidecar lookup)");
     memcpy(&inner, cpu, sizeof inner);
     result = pr_res_00ba_2199_cpu(ram, size, &inner, lookup_loopbacks);
     memcpy(cpu, &inner, sizeof inner);
-    return check_return(cpu, result != PR_RES_2199_OK, caller_cs, 0x1D44u);
+    return check_return(cpu, result != PR_RES_2199_OK, caller_cs, (uint16_t)(site + 5u));
 }
 
 static void save_scan_link(uint8_t *ram, pr_u38_001f_cpu *cpu, uint16_t offset)
@@ -443,6 +446,7 @@ static int scan_record_matches(const uint8_t *ram, pr_u38_001f_cpu *cpu)
 static pr_u38_18b5_status scan_target(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
                                       const pr_u38_1cad_io *io)
 {
+    static const uint16_t reverse_sites[] = {0x1DCCu, 0x1DDAu, 0x1DE6u, 0x1DF2u, 0x1DFEu};
     size_t remaining = io->list_visits;
     pr_u38_18b5_status status;
 
@@ -466,10 +470,11 @@ static pr_u38_18b5_status scan_target(uint8_t *ram, size_t size, pr_u38_001f_cpu
                 return status;
             push_al(ram, cpu, 0x0Cu);
             push_al(ram, cpu, 0u);
-            status = call_host(ram, size, cpu, io, 0x1DBFu, 0x16ECu);
+            status = call_host(ram, size, cpu, io->call, io->context, 0x1DBFu, 0x16ECu);
             if (status != PR_U38_18B5_RETURNED)
                 return status;
-            status = show_comparison(ram, size, cpu, io, 1);
+            status = show_comparison(ram, size, cpu, io->slot_visits,
+                                     io->call, io->context, reverse_sites, 1);
             if (status != PR_U38_18B5_RETURNED)
                 return status;
             ram[frame(cpu, -5)] = 1u;
@@ -510,6 +515,7 @@ static pr_u38_18b5_status call_final_notice(uint8_t *ram, size_t size, pr_u38_00
 pr_u38_18b5_status pr_u38_handler_1cad_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_1cad_io *io)
 {
+    static const uint16_t forward_sites[] = {0x1CF8u, 0x1D04u, 0x1D12u, 0x1D20u, 0x1D2Cu};
     pr_u38_18b5_status status;
 
     if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || !io || cpu->ip != 0x1CADu)
@@ -526,17 +532,20 @@ pr_u38_18b5_status pr_u38_handler_1cad_cpu(
 
     push_al(ram, cpu, 0x0Au);
     push_al(ram, cpu, 0u);
-    status = call_host(ram, size, cpu, io, 0x1CE5u, 0x16ECu);
+    status = call_host(ram, size, cpu, io->call, io->context, 0x1CE5u, 0x16ECu);
     if (status != PR_U38_18B5_RETURNED)
         return status;
     push_al(ram, cpu, 0x12u);
-    status = call_host(ram, size, cpu, io, 0x1CEDu, 0x19DEu);
+    status = call_host(ram, size, cpu, io->call, io->context, 0x1CEDu, 0x19DEu);
     if (status != PR_U38_18B5_RETURNED)
         return status;
-    status = show_comparison(ram, size, cpu, io, 0);
+    status = show_comparison(ram, size, cpu, io->slot_visits,
+                             io->call, io->context, forward_sites, 0);
     if (status != PR_U38_18B5_RETURNED)
         return status;
-    status = lookup_sidecar(ram, size, cpu, io->lookup_loopbacks);
+    push_record_key(ram, cpu, 0x7Fu);
+    push_local_address(ram, cpu, -9);
+    status = lookup_sidecar(ram, size, cpu, io->lookup_loopbacks, 0x1D3Fu);
     if (status != PR_U38_18B5_RETURNED)
         return status;
     if (subtract_flags(cpu, (uint8_t)cpu->ax, 0u, 0xFFu, 0x80u) != 0u) {
@@ -548,7 +557,7 @@ pr_u38_18b5_status pr_u38_handler_1cad_cpu(
     push_target(ram, cpu);
     push_al(ram, cpu, 1u);
     push_al(ram, cpu, 0u);
-    status = call_host(ram, size, cpu, io, 0x1E36u, 0x0043u);
+    status = call_host(ram, size, cpu, io->call, io->context, 0x1E36u, 0x0043u);
     if (status != PR_U38_18B5_RETURNED)
         return status;
     if (subtract_flags(cpu, (uint8_t)cpu->ax, 0u, 0xFFu, 0x80u) == 0u) {
@@ -557,6 +566,153 @@ pr_u38_18b5_status pr_u38_handler_1cad_cpu(
             return status;
     }
 
+    cpu->sp = cpu->bp;
+    return_outer(ram, cpu);
+    return PR_U38_18B5_RETURNED;
+}
+
+static pr_u38_18b5_status check_line(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+                                    const pr_u38_1e77_io *io)
+{
+    const uint16_t caller_cs = cpu->cs;
+    pr_u3c2_0422_cpu inner;
+    pr_u3c2_0422_status result;
+    pr_u38_18b5_status status;
+
+    status = push_slot_words(ram, size, cpu, io->slot_visits, push_actor, 0x1ED4u, 0x1EE0u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    push_local_address(ram, cpu, -7);
+    push_local_address(ram, cpu, -8);
+    push_local_address(ram, cpu, -2);
+    push16(ram, cpu, read_word(ram, physical(cpu->ds, 0x6718u)));
+    push16(ram, cpu, read_word(ram, physical(cpu->ds, 0x6716u)));
+    status = enter_call(ram, cpu, 0x1EFDu, 0x0039u, 0x0422u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (U3C2 line check)");
+    memcpy(&inner, cpu, sizeof inner);
+    result = pr_u3c2_line_check_0422(ram, size, &inner, io->line_iterations);
+    memcpy(cpu, &inner, sizeof inner);
+    return check_return(cpu, result != PR_U3C2_0422_OK, caller_cs, 0x1F02u);
+}
+
+static pr_u38_18b5_status show_line_effect(uint8_t *ram, size_t size,
+                                           pr_u38_001f_cpu *cpu,
+                                           const pr_u38_1e77_io *io)
+{
+    static const uint16_t comparison_sites[] = {0x1F37u, 0x1F43u, 0x1F51u, 0x1F5Fu, 0x1F6Bu};
+    pr_u38_18b5_status status;
+    uint16_t amount;
+
+    push_actor(ram, cpu);
+    status = copy_literal(ram, size, cpu, 0x11u, 0x1E63u, 0x1F19u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    push_al(ram, cpu, 0x0Au);
+    push_al(ram, cpu, 0u);
+    status = call_host(ram, size, cpu, io->call, io->context, 0x1F24u, 0x16ECu);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    push_al(ram, cpu, 0x12u);
+    status = call_host(ram, size, cpu, io->call, io->context, 0x1F2Cu, 0x19DEu);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    status = show_comparison(ram, size, cpu, io->slot_visits,
+                             io->call, io->context, comparison_sites, 0);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+
+    ram[physical(cpu->ds, 0x681Bu)] = 0x0Au;
+    push_target(ram, cpu);
+    push_al(ram, cpu, 0x0Bu);
+    push16(ram, cpu, 0u);
+    load_far(ram, cpu, frame(cpu, 0x0C));
+    amount = ram[field(cpu, 0x010Eu)];
+    if ((amount & 0x80u) != 0u)
+        amount |= 0xFF00u;
+    cpu->cx = (uint16_t)((cpu->cx & 0xFF00u) | 7u);
+    cpu->ax = (uint16_t)(((uint32_t)amount << 7u) + 0x0Cu);
+    /* ADD AX,0Ch has no carry, auxiliary carry or overflow for these
+     * shifted signed bytes. Its flags replace the XOR and SHL flags. */
+    (void)subtract_flags(cpu, cpu->ax, 0u, 0xFFFFu, 0x8000u);
+    push16(ram, cpu, cpu->ax);
+    push_al(ram, cpu, 1u);
+    push_al(ram, cpu, 1u);
+    load_far(ram, cpu, frame(cpu, 0x0C));
+    load_far(ram, cpu, field(cpu, 0x0108u));
+    push16(ram, cpu, read_word(ram, field(cpu, 0x0Cu)));
+    push16(ram, cpu, read_word(ram, field(cpu, 0x0Au)));
+    push_al(ram, cpu, 4u);
+    push_al(ram, cpu, 0xFEu);
+    status = call_host(ram, size, cpu, io->call, io->context, 0x1FB0u, 0x0043u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    push16(ram, cpu, cpu->ax);
+    status = copy_literal(ram, size, cpu, 0x13u, 0x1E6Cu, 0x1FC0u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    return call_host(ram, size, cpu, io->call, io->context, 0x1FC5u, 0x0084u);
+}
+
+pr_u38_18b5_status pr_u38_handler_1e77_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_1e77_io *io)
+{
+    pr_u38_18b5_status status;
+
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || !io || cpu->ip != 0x1E77u)
+        return PR_U38_18B5_ARGUMENT;
+
+    push16(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = subtract_flags(cpu, cpu->sp, 0x14u, 0xFFFFu, 0x8000u);
+    load_target(ram, cpu);
+    push_target(ram, cpu);
+    status = get_slot(ram, size, cpu, io->slot_visits, 0x1E9Cu, 0x005Cu, 0x0BE7u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    ram[frame(cpu, -7)] = (uint8_t)cpu->ax;
+    push_target(ram, cpu);
+    status = get_slot(ram, size, cpu, io->slot_visits, 0x1EACu, 0x0061u, 0x0C0Fu);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    ram[frame(cpu, -8)] = (uint8_t)cpu->ax;
+
+    push_actor(ram, cpu);
+    push_target(ram, cpu);
+    status = call_host(ram, size, cpu, io->call, io->context, 0x1EC2u, 0x0048u);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    if (subtract_flags(cpu, (uint8_t)cpu->ax, 0u, 0xFFu, 0x80u) == 0u)
+        goto finish;
+
+    status = check_line(ram, size, cpu, io);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    if (subtract_flags(cpu, (uint8_t)cpu->ax, 0u, 0xFFu, 0x80u) == 0u)
+        goto finish;
+    status = show_line_effect(ram, size, cpu, io);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+
+    push_target(ram, cpu);
+    push_al(ram, cpu, 0x0Bu);
+    push_local_address(ram, cpu, -6);
+    status = lookup_sidecar(ram, size, cpu, io->lookup_loopbacks, 0x1FDAu);
+    if (status != PR_U38_18B5_RETURNED)
+        return status;
+    if (subtract_flags(cpu, (uint8_t)cpu->ax, 0u, 0xFFu, 0x80u) != 0u) {
+        push_al(ram, cpu, 0x0Bu);
+        push_target(ram, cpu);
+        push16(ram, cpu, read_word(ram, frame(cpu, -4)));
+        push16(ram, cpu, read_word(ram, frame(cpu, -6)));
+        push_al(ram, cpu, 0u);
+        status = call_host(ram, size, cpu, io->call, io->context, 0x1FF7u, 0x0025u);
+        if (status != PR_U38_18B5_RETURNED)
+            return status;
+    }
+
+finish:
     cpu->sp = cpu->bp;
     return_outer(ram, cpu);
     return PR_U38_18B5_RETURNED;
