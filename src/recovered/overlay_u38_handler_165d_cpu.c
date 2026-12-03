@@ -1,7 +1,8 @@
-/* GAME.OVR U38 [165D,1671), [1671,1685), [1685,1699), [170B,171F), [23A4,23C2).
+/* GAME.OVR U38 [165D,1671), [1671,1685), [1685,1699), [170B,171F),
+ * [23A4,23C2), and [23C2,23E0).
  * Evidence: docs/re/U38_HANDLER_165D_CPU.md, docs/re/U38_HANDLER_1671_CPU.md,
  * docs/re/U38_HANDLER_1685_CPU.md, docs/re/U38_HANDLER_170B_CPU.md,
- * and docs/re/U38_HANDLER_23A4_CPU.md. */
+ * docs/re/U38_HANDLER_23A4_CPU.md, and docs/re/U38_HANDLER_23C2_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_165d_cpu.h"
 
 #define RAM_MASK (PR_U38_001F_RAM_SIZE - 1u)
@@ -110,11 +111,11 @@ pr_u38_165d_status pr_u38_handler_170b_cpu(
     return run_handler(ram, size, cpu, call_1545, context, 0x170Bu, 0xFEu);
 }
 
-pr_u38_165d_status pr_u38_handler_23a4_cpu(
+static pr_u38_165d_status run_sidecar_selector(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
-    pr_u38_165d_call call_2122, void *context)
+    pr_u38_165d_call call_2122, void *context, uint16_t entry, uint8_t selector)
 {
-    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != 0x23A4u)
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != entry)
         return PR_U38_165D_ARGUMENT;
 
     push16(ram, cpu, cpu->bp);
@@ -123,7 +124,22 @@ pr_u38_165d_status pr_u38_handler_23a4_cpu(
     load_far(ram, cpu, physical(cpu->es, (uint16_t)(cpu->di + 0x0108u)));
     push16(ram, cpu, read16(ram, cpu->es, (uint16_t)(cpu->di + 0x0Cu)));
     push16(ram, cpu, read16(ram, cpu->es, (uint16_t)(cpu->di + 0x0Au)));
-    cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | 1u);
+    cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | selector);
     push16(ram, cpu, cpu->ax);
-    return call_and_return(ram, size, cpu, call_2122, context, 0x2122u, 0x23BEu);
+    return call_and_return(ram, size, cpu, call_2122, context,
+                           0x2122u, (uint16_t)(entry + 0x1Au));
+}
+
+pr_u38_165d_status pr_u38_handler_23a4_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_165d_call call_2122, void *context)
+{
+    return run_sidecar_selector(ram, size, cpu, call_2122, context, 0x23A4u, 1u);
+}
+
+pr_u38_165d_status pr_u38_handler_23c2_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_165d_call call_2122, void *context)
+{
+    return run_sidecar_selector(ram, size, cpu, call_2122, context, 0x23C2u, 2u);
 }
