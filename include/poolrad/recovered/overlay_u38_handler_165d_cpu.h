@@ -40,4 +40,14 @@ pr_u38_165d_status pr_u38_handler_170b_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     pr_u38_165d_call call_1545, void *context);
 
+/* Enter +23A4 with five argument words. The host receives CS:2122
+ * with return IP 23BEh, selector AH:01h and the far character pointer.
+ * Zero means it applied the callee and RETF 6. LES uses physically
+ * contiguous reads in flat 1 MiB A20-off RAM after 16-bit effective
+ * address calculation. CPU and RAM are distinct. Reached return IP/CS
+ * pairs fit in the stack segment, including after host frame changes. */
+pr_u38_165d_status pr_u38_handler_23a4_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    pr_u38_165d_call call_2122, void *context);
+
 #endif
