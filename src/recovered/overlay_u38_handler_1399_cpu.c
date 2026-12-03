@@ -178,6 +178,7 @@ pr_u38_1399_status pr_u38_handler_1399_cpu(
     cpu->ax >>= 4u; /* CMP below replaces all arithmetic flags from XOR and SHR. */
     (void)subtract_flags(cpu, cpu->ax, 1u, 0xFFFFu, 0x8000u);
     if (cpu->ax > 1u) {
+        pr_u38_001f_status gate;
         uint8_t *cell = record_field(ram, cpu, 8u, 3u);
         *cell = (uint8_t)subtract_flags(cpu, *cell, 0x10u, 0x00FFu, 0x0080u);
         push_record(ram, cpu);
@@ -186,9 +187,10 @@ pr_u38_1399_status pr_u38_handler_1399_cpu(
         cpu->ax = 0xA8C0u;
         push16(ram, cpu, cpu->ax);
         enter_call(ram, cpu, caller_cs, 0x001Fu, 0x142Au);
-        status = check_return(cpu, pr_u38_gated_append_001f_cpu(
-            ram, size, cpu, io->heap_steps, io->links, NULL) != PR_U38_001F_OK,
-            caller_cs, 0x142Au);
+        gate = pr_u38_gated_append_001f_cpu(ram, size, cpu, io->heap_steps, io->links, NULL);
+        if (gate == PR_U38_001F_TRANSFER)
+            return PR_U38_1399_TRANSFER;
+        status = check_return(cpu, gate != PR_U38_001F_OK, caller_cs, 0x142Au);
         if (status != PR_U38_1399_RETURNED)
             return status;
         /* OR AL,AL publishes stored flags. Either branch reaches the epilogue. */
