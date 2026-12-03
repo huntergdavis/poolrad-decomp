@@ -7,7 +7,8 @@ typedef enum {
     PR_U38_176F_RETURNED = 0,
     PR_U38_176F_ARGUMENT,
     PR_U38_176F_CALLEE_STOP,
-    PR_U38_176F_TRANSFER
+    PR_U38_176F_TRANSFER,
+    PR_U38_176F_CODE
 } pr_u38_176f_status;
 
 /* Receives the original far-call entry and return frame. Return zero
@@ -23,5 +24,15 @@ typedef int (*pr_u38_176f_call)(void *context, uint16_t call_site,
 pr_u38_176f_status pr_u38_handler_176f_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     pr_u38_176f_call call, void *context);
+
+/* Enter at +1A19 with five argument words and SP in [0040h,FFF2h].
+ * The existing +0E2E roll chain uses max_system_calls and its immutable
+ * loaded bindings. A malformed roll call or stub stops at +1A37.
+ * The host receives the relocated effect stub :007F and its original
+ * far frame. All reached return IP/CS pairs fit in SS:0000..FFFF,
+ * including after host frame changes. A20-off RAM and stops as above. */
+pr_u38_176f_status pr_u38_handler_1a19_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    unsigned max_system_calls, pr_u38_176f_call effect, void *context);
 
 #endif
