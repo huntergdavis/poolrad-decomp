@@ -2,6 +2,7 @@
 #define POOLRAD_RECOVERED_OVERLAY_U38_HANDLER_176F_CPU_H
 
 #include "poolrad/recovered/overlay_u38_gated_append_001f_cpu.h"
+#include "poolrad/recovered/overlay_u9e_list_release_0026_cpu.h"
 
 typedef enum {
     PR_U38_176F_RETURNED = 0,
@@ -54,5 +55,23 @@ pr_u38_176f_status pr_u38_handler_1a4c_cpu(
 pr_u38_176f_status pr_u38_handler_1aaa_cpu(
     uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
     size_t max_records, pr_u38_176f_call call, void *context);
+
+typedef struct {
+    size_t max_records;
+    pr_u9e_0026_limits release;
+    unsigned max_roll_system_calls;
+} pr_u38_1ba8_limits;
+
+/* Enter at +1BA8 with five argument words. Flat 1 MiB A20-off RAM,
+ * immutable relocated code and literals, nonwrapping reached return
+ * IP/CS pairs, and separate CPU, RAM and limits storage. The outer record
+ * limit stops at +1BC6. Release +0026 (entry SP 0040h..FFF2h), resident +23B7
+ * (0004h..FFF8h), and the +0DE3 dice/SYSTEM chain use their existing
+ * bounds at the actual reached frames, including after host changes.
+ * Invalid release/dice stub bindings stop at the original call site.
+ * The host receives the original frames for U9E :0043 and :0084. */
+pr_u38_176f_status pr_u38_handler_1ba8_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    const pr_u38_1ba8_limits *limits, pr_u38_176f_call call, void *context);
 
 #endif
