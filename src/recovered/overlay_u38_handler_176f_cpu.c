@@ -1,6 +1,8 @@
-/* GAME.OVR U38 [176F,18B5). Evidence: docs/re/U38_HANDLER_176F_CPU.md. */
+/* GAME.OVR U38 [176F,18B5) and [1A19,1A4C).
+ * Evidence: docs/re/U38_HANDLER_176F_CPU.md and docs/re/U38_HANDLER_1A19_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_176f_cpu.h"
 
+#include "poolrad/recovered/overlay_u9e_entry9_roll_latch_0e2e.h"
 #include "poolrad/recovered/resident_00ba_target_reset_2637_cpu.h"
 #include "poolrad/recovered/system_string_leaves_cpu.h"
 
@@ -281,6 +283,72 @@ pr_u38_176f_status pr_u38_handler_176f_cpu(
 
 finish:
     cpu->sp = cpu->bp;
+    cpu->bp = pop16(ram, cpu);
+    cpu->ip = pop16(ram, cpu);
+    cpu->cs = pop16(ram, cpu);
+    cpu->sp = (uint16_t)(cpu->sp + 10u);
+    return PR_U38_176F_RETURNED;
+}
+
+static pr_u38_176f_status roll_effect(uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+                                      unsigned max_system_calls)
+{
+    const uint16_t caller_cs = cpu->cs;
+    const size_t site = physical(caller_cs, 0x1A37u);
+    size_t stub;
+    pr_roll_chain_cpu inner;
+    pr_roll_chain_status status;
+
+    cpu->ip = 0x1A37u;
+    if (ram[site] != 0x9Au || read_word(ram, (site + 1u) & RAM_MASK) != 0x004Du)
+        return PR_U38_176F_CODE;
+    stub = physical(read_word(ram, (site + 3u) & RAM_MASK), 0x004Du);
+    if (ram[stub] != 0xEAu || read_word(ram, (stub + 1u) & RAM_MASK) != 0x0E2Eu)
+        return PR_U38_176F_CODE;
+
+    push16(ram, cpu, caller_cs);
+    push16(ram, cpu, 0x1A3Cu);
+    cpu->cs = read_word(ram, (stub + 3u) & RAM_MASK);
+    cpu->ip = 0x0E2Eu;
+    _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (roll latch)");
+    memcpy(&inner, cpu, sizeof inner);
+    status = pr_u9e_roll_latch_0e2e_cpu(ram, size, &inner, max_system_calls, NULL);
+    memcpy(cpu, &inner, sizeof inner);
+    if (status == PR_ROLL_CHAIN_TRANSFER)
+        return PR_U38_176F_TRANSFER;
+    return check_return(cpu, status != PR_ROLL_CHAIN_RETURNED, caller_cs, 0x1A37u);
+}
+
+pr_u38_176f_status pr_u38_handler_1a19_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu,
+    unsigned max_system_calls, pr_u38_176f_call effect, void *context)
+{
+    pr_u38_176f_status status;
+
+    if (!ram || size != PR_U38_001F_RAM_SIZE || !cpu || cpu->ip != 0x1A19u ||
+        cpu->sp < 0x40u || cpu->sp > 0xFFF2u)
+        return PR_U38_176F_ARGUMENT;
+
+    push16(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    ram[physical(cpu->ds, 0x6819u)] = 9u;
+    load_far(ram, cpu, frame(cpu, 0x0C));
+    load_far(ram, cpu, field(cpu, 0x0108u));
+    push16(ram, cpu, read_word(ram, field(cpu, 0x000Cu)));
+    push16(ram, cpu, read_word(ram, field(cpu, 0x000Au)));
+    push_al(ram, cpu, 2u);
+    push_al(ram, cpu, 10u);
+    status = roll_effect(ram, size, cpu, max_system_calls);
+    if (status != PR_U38_176F_RETURNED)
+        return status;
+
+    push16(ram, cpu, cpu->ax);
+    push_al(ram, cpu, 0u);
+    push_al(ram, cpu, 0u);
+    status = call_host(ram, size, cpu, effect, context, 0x1A43u, 0x007Fu);
+    if (status != PR_U38_176F_RETURNED)
+        return status;
+
     cpu->bp = pop16(ram, cpu);
     cpu->ip = pop16(ram, cpu);
     cpu->cs = pop16(ram, cpu);
