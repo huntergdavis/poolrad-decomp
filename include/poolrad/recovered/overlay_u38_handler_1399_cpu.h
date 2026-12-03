@@ -1,0 +1,36 @@
+#ifndef POOLRAD_RECOVERED_OVERLAY_U38_HANDLER_1399_CPU_H
+#define POOLRAD_RECOVERED_OVERLAY_U38_HANDLER_1399_CPU_H
+
+#include "poolrad/recovered/overlay_u38_gated_append_001f_cpu.h"
+
+typedef enum {
+    PR_U38_1399_WINDOW_16EC,
+    PR_U38_1399_MESSAGE_0058
+} pr_u38_1399_target;
+
+typedef struct {
+    unsigned heap_steps;
+    size_t links;
+    void *context;
+    /* Entered with the original far-call frame. Return zero after
+     * applying callee effects, RETF and argument cleanup. */
+    int (*call)(void *context, pr_u38_1399_target target,
+                uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu);
+} pr_u38_1399_io;
+
+typedef enum {
+    PR_U38_1399_RETURNED = 0,
+    PR_U38_1399_ARGUMENT,
+    PR_U38_1399_CALLEE_STOP,
+    PR_U38_1399_TRANSFER
+} pr_u38_1399_status;
+
+/* Enter at IP 1399 with the far return address and five argument words
+ * stacked. Uses flat A20-off RAM and immutable relocated code, including
+ * the two Pascal literals in the loaded overlay. The +001F frame and
+ * budget contract applies. Missing/failing calls and changed return
+ * addresses preserve the reached CPU and RAM. */
+pr_u38_1399_status pr_u38_handler_1399_cpu(
+    uint8_t *ram, size_t size, pr_u38_001f_cpu *cpu, const pr_u38_1399_io *io);
+
+#endif
