@@ -9,7 +9,8 @@ typedef enum {
     PR_U5E_1B1E_CODE,
     PR_U5E_1B1E_HOST_STOP,
     PR_U5E_1B1E_TRANSFER,
-    PR_U5E_1B1E_CALLEE_STOP
+    PR_U5E_1B1E_CALLEE_STOP,
+    PR_U5E_1B1E_DIVIDE_ERROR
 } pr_u5e_1b1e_status;
 
 typedef int (*pr_u5e_1b1e_roll)(void *context, uint8_t *ram, size_t size,
@@ -23,7 +24,8 @@ typedef int (*pr_u5e_1b1e_roll)(void *context, uint8_t *ram, size_t size,
  * changes, inherits SP 0004h..FFF8h and its loaded code contract.
  * Flat 1 MiB A20-off RAM, immutable code, stack-contained return pairs
  * and the pinned DOSBox-X LES offset rules apply. Stops preserve the
- * CPU and RAM at the reached boundary. */
+ * CPU and RAM at the reached boundary. DIVIDE_ERROR stops at
+ * the faulting DIV at +1B66, before exception-vector delivery. */
 pr_u5e_1b1e_status pr_u5e_attack_modifier_1b1e_cpu(
     uint8_t *ram, size_t size, pr_res_2e03_cpu *cpu,
     pr_u5e_1b1e_roll roll, void *context);

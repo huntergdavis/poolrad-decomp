@@ -103,7 +103,7 @@ static int enter_far(attack_frame *frame, uint16_t site, uint16_t target)
     return 1;
 }
 
-static uint8_t linked_threshold(attack_frame *frame)
+static int set_linked_threshold(attack_frame *frame)
 {
     pr_res_2e03_cpu *cpu = frame->cpu;
     uint8_t table;
@@ -112,11 +112,22 @@ static uint8_t linked_threshold(attack_frame *frame)
     load_far(frame, cpu->es, (uint16_t)(cpu->di + 0xCCu));
     cpu->di = (uint16_t)(frame->ram[physical(cpu->es, (uint16_t)(cpu->di + 0x2Eu))] << 4u);
     table = frame->ram[physical(cpu->ds, (uint16_t)(cpu->di + 0x558Eu))];
-    cpu->cx = 3u;
 
-    /* +2E03 accepted this live table byte as above one. Its only later
-     * memory write, the true result, can leave an aliased byte at one. */
-    return (uint8_t)((table - 1u) / 3u);
+    /* The resident result can alias the index and change the table slot.
+     * XOR AH clears CF, DEC preserves it, and CWD supplies the high word. */
+    cpu->ax = subtract_flags(cpu, table, 1u, 0xFFFFu, 0x8000u);
+    cpu->flags &= (uint16_t)~0x0001u;
+    cpu->dx = (cpu->ax & 0x8000u) != 0u ? 0xFFFFu : 0u;
+    cpu->cx = 3u;
+    if (cpu->dx >= cpu->cx) {
+        cpu->ip = 0x1B66u;
+        return 0;
+    }
+
+    /* On success only the quotient byte survives the next AX/DX/FLAGS
+     * assignments. A nonzero table byte makes the high word zero. */
+    frame->ram[local(cpu, -1)] = (uint8_t)(cpu->ax / cpu->cx);
+    return 1;
 }
 
 static void increase_attack(attack_frame *frame, unsigned amount)
@@ -181,8 +192,12 @@ pr_u5e_1b1e_status pr_u5e_attack_modifier_1b1e_cpu(
     if (cpu->cs != caller || cpu->ip != 0x1B43u)
         return PR_U5E_1B1E_TRANSFER;
 
-    ram[local(cpu, -1)] = (uint8_t)cpu->ax != 0u ?
-        linked_threshold(&frame) : ram[local(cpu, -2)];
+    if ((uint8_t)cpu->ax != 0u) {
+        if (!set_linked_threshold(&frame))
+            return PR_U5E_1B1E_DIVIDE_ERROR;
+    } else {
+        ram[local(cpu, -1)] = ram[local(cpu, -2)];
+    }
     increase_attack(&frame, 2u);
     increase_attack(&frame, 3u);
 

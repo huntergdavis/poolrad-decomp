@@ -42,12 +42,22 @@ frame. The synthetic host covers +255B's ABI only.
 The native +255B effects and live combat remain outside
 the verified slice.
 
-The original-byte differential passed 30 cases across
-all 77 caller instruction starts, 28 matching synthetic
-host frames and 25 reached +2E03 entries. RAM, registers,
-and flags matched in every case. The matrix covered
-the table threshold, byte wrap, live attack-byte and
-table aliases, the A20 seam, a mirrored LES segment-word
-seam, and reached SP 0004h, FFF8h and FFF9h after
-relocating the host frame. The existing +2E03 C regression
-passed its link, table, wrap and guard cases.
+The +2E03 result byte can alias the linked record's index.
+In the reproduced case it changes index 1Bh to 1, whose
+table byte is zero. DEC and CWD leave DX:AX FFFF:FFFF
+with CX 0003h, so the 16-bit quotient overflows. The
+model returns DIVIDE_ERROR at the reached +1B66 with the
+pre-vector CPU and RAM state. The threshold byte and
+attack byte receive no subsequent stores on this path.
+
+The original-byte differential passed 35 cases across
+all 77 caller instruction starts, 33 matching synthetic
+host frames and 30 reached +2E03 entries. RAM, registers,
+and flags matched in every case. Two cases executed the
+original DIV and intercepted vector 0 before delivery.
+With the same index alias, table bytes 1, 2 and 4 returned
+normally. The matrix also covered byte wrap, live aliases,
+the A20 seam, a mirrored LES segment-word seam, and
+reached SP 0004h, FFF8h and FFF9h after host relocation.
+The existing +2E03 C regression passed its link, table,
+wrap and guard cases.
