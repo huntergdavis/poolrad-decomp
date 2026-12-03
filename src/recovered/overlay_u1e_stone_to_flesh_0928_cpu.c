@@ -1,5 +1,5 @@
-/* GAME.OVR U1E [0751,081E), [083A,090A), and [0928,09B5).
- * Evidence: docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,
+/* GAME.OVR U1E [0249,02CF), [0751,081E), [083A,090A), and [0928,09B5).
+ * Evidence: docs/re/U1E_CURE_BLINDNESS_0249_CPU.md, docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,
  * docs/re/U1E_REMOVE_CURSE_083A_CPU.md, and docs/re/U1E_STONE_TO_FLESH_0928_CPU.md. */
 #include "poolrad/recovered/overlay_u1e_stone_to_flesh_0928_cpu.h"
 
@@ -426,6 +426,52 @@ pr_u1e_0928_status pr_u1e_neutralize_poison_0751_cpu(
             }
             ram[physical(cpu->ds, 0x681Fu)] = 0u;
         }
+    }
+    return return_service(ram, cpu);
+}
+
+pr_u1e_0928_status pr_u1e_cure_blindness_0249_cpu(
+    uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_sidecar_service_io *io)
+{
+    pr_u1e_0928_status status;
+
+    if (!ram || size != PR_SYSTEM_LEAF_RAM_SIZE || !cpu || !io || cpu->ip != 0x0249u)
+        return PR_U1E_0928_ARGUMENT;
+
+    push_word(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = subtract_flags(cpu, cpu->sp, 0x114u, 0xFFFFu, 0x8000u);
+    ram[frame(cpu, -0x104)] = 0u;
+    ram[frame(cpu, -0x105)] = 0x59u;
+    status = find_sidecar(ram, size, cpu, io->sidecar_loopbacks, 0x026Au, 0x21u, 4u);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    /* OR AL,AL has the same stored flags as this comparison with zero. */
+    if (equal_after_cmp(cpu, (uint8_t)cpu->ax, 0u)) {
+        status = load_prompt(ram, size, cpu, 0x027Eu, 0x022Cu, 0x113u);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
+        status = call_ui(ram, size, cpu, io->host, io->context, 0x0284u, 0x0013u);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
+        ram[frame(cpu, -0x105)] = (uint8_t)cpu->ax;
+    }
+    if (!equal_after_cmp(cpu, ram[frame(cpu, -0x105)], 0x59u))
+        return return_service(ram, cpu);
+
+    status = load_prompt(ram, size, cpu, 0x029Du, 0x023Au, 0x114u);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    cpu->ax = 0x03E8u;
+    push_word(ram, cpu, cpu->ax);
+    status = call_ui(ram, size, cpu, io->host, io->context, 0x02A7u, 0x00BFu);
+    if (status != PR_U1E_0928_RETURNED)
+        return status;
+    ram[frame(cpu, -0x105)] = (uint8_t)cpu->ax;
+    if (equal_after_cmp(cpu, ram[frame(cpu, -0x105)], 0x59u)) {
+        status = release_sidecar(ram, size, cpu, &io->release, 0x02C6u, 0x21u);
+        if (status != PR_U1E_0928_RETURNED)
+            return status;
     }
     return return_service(ram, cpu);
 }

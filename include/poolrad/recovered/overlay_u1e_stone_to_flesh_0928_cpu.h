@@ -48,7 +48,9 @@ typedef struct {
     pr_u9e_0026_limits release;
     pr_u1e_0928_host_call host;
     void *context;
-} pr_u1e_0751_io;
+} pr_u1e_sidecar_service_io;
+
+typedef pr_u1e_sidecar_service_io pr_u1e_0751_io;
 
 /* Enter +0751 after PUSH CS / CALL with no arguments and the +0928
  * memory profile. The UI host receives +079D at +0013 and +07C0 at
@@ -60,5 +62,14 @@ typedef struct {
  * PR_U1E_0928_CALLEE_STOP. */
 pr_u1e_0928_status pr_u1e_neutralize_poison_0751_cpu(
     uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_0751_io *io);
+
+/* Enter +0249 after PUSH CS / CALL with no arguments and the +0928
+ * memory profile. The UI host receives +0284 at +0013 and +02A7 at
+ * +00BF, with RETF 4 and RETF 6 frames and response in AL.
+ * The raw +0026 call requires actual reached SP 0040h..FFF2h,
+ * including after host frame changes. Lookup and release limits and
+ * pending-dispatch stops follow the sidecar service contract above. */
+pr_u1e_0928_status pr_u1e_cure_blindness_0249_cpu(
+    uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu, const pr_u1e_sidecar_service_io *io);
 
 #endif
