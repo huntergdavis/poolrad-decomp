@@ -624,6 +624,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_bestow_curse_2604_cpu.c
                                     src/recovered/overlay_u86_paralysis_message_2f99_cpu.c
                                     src/recovered/overlay_u86_invisibility_message_302a_cpu.c
+                                    src/recovered/overlay_u86_status_1162_full.c
                                     src/recovered/overlay_u86_prayer_24d6_cpu.c
                                     src/recovered/overlay_u86_cause_blindness_225d_cpu.c
                                     src/recovered/overlay_u86_cause_disease_234c_cpu.c
@@ -3752,6 +3753,12 @@ if(BUILD_TESTING)
                           PRIVATE poolrad_recovered)
     add_test(NAME poolrad_system_textassign_insert_cpu_tests
              COMMAND poolrad_system_textassign_insert_cpu_tests)
+    add_executable(poolrad_overlay_u86_status_1162_full_tests
+                   tests/recovered/test_overlay_u86_status_1162_full.c)
+    target_link_libraries(poolrad_overlay_u86_status_1162_full_tests PRIVATE poolrad_recovered)
+    add_test(NAME poolrad_overlay_u86_status_1162_full_tests
+             COMMAND poolrad_overlay_u86_status_1162_full_tests)
+
     add_executable(poolrad_system_string_leaves_cpu_tests
                    tests/recovered/test_system_string_leaves_cpu.c)
     target_link_libraries(poolrad_system_string_leaves_cpu_tests
