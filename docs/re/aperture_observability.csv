@@ -409,6 +409,7 @@ overlay_u7f_roll_prefix_0fd2.c,flat,no,no
 overlay_u7f_roll_return_0fe3.c,flat,no,no
 overlay_u7f_state_flags_0f7e.c,flat,no,no
 overlay_u7f_weighted_00a8_cpu.c,flat,no,no
+overlay_u86_bestow_curse_2604_cpu.c,flat,no,no
 overlay_u86_cause_blindness_225d_cpu.c,flat,no,no
 overlay_u86_cause_disease_234c_cpu.c,flat,no,no
 overlay_u86_cure_blindness_2217_cpu.c,flat,no,no
