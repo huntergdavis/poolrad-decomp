@@ -377,6 +377,7 @@ overlay_u77_weighted_28be_cpu.c,flat,no,no
 overlay_u7d_carry_02f2.c,flat,no,no
 overlay_u7d_entry1.c,flat,no,no
 overlay_u7d_entry_05f0_cpu.c,bus,yes-with-ega-oracle,yes
+overlay_u7d_heal_0871_cpu.c,flat,no,no
 overlay_u7d_list_timer_0000_cpu.c,flat,no,no
 overlay_u7d_two_digits_0565_cpu.c,flat,no,no
 overlay_u7d_update_03a3.c,flat,no,no
