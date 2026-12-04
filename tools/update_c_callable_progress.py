@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Apply an independently reviewed callable credit to the Desk manifest."""
+
+import argparse
+import json
+from pathlib import Path
+
+MANIFEST = Path(__file__).resolve().parents[1] / "docs/re/progress.json"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--expected", type=int, required=True,
+                        help="merged count from the PR's main base")
+    parser.add_argument("--credit", type=int, required=True,
+                        help="number of bounded callables approved for this PR")
+    args = parser.parse_args()
+
+    progress = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    current = progress["merged_c_callables"]
+    denominator = progress["locked_denominator"]
+    if type(current) is not int or denominator != 813 or not 0 <= current <= denominator:
+        parser.error("invalid callable progress manifest")
+    if current != args.expected:
+        parser.error(f"expected {args.expected} merged callables, found {current}")
+    if not 1 <= args.credit <= denominator - current:
+        parser.error("credit must be positive and fit within the locked denominator")
+
+    progress["merged_c_callables"] = current + args.credit
+    MANIFEST.write_text(json.dumps(progress, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
