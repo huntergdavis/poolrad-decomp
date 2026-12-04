@@ -628,6 +628,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_curse_1040_cpu.c
                                     src/recovered/overlay_u86_protection_1123_cpu.c
                                     src/recovered/overlay_u86_silence_1822_cpu.c
+                                    src/recovered/overlay_u86_detection_10e9_cpu.c
                                     src/recovered/overlay_u86_resist_fire_17e9_cpu.c
                                     src/recovered/overlay_u86_reading_message_30a2_cpu.c
                                     src/recovered/overlay_u86_status_1162_full.c
