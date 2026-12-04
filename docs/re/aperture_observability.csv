@@ -414,6 +414,7 @@ overlay_u86_list_build_059c_cpu.c,flat,no,no
 overlay_u86_procvars_3413.c,flat,no,no
 overlay_u86_record_predicate_323d.c,flat,no,no
 overlay_u86_roll_value_07d6.c,flat,no,no
+overlay_u86_shocking_grasp_14c7_cpu.c,flat,no,no
 overlay_u86_sidecar_gate_051c_cpu.c,flat,no,no
 overlay_u86_sidecar_list_044e.c,flat,no,no
 overlay_u86_status_1499_full.c,flat,no,no
