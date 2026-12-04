@@ -1,0 +1,128 @@
+/* GAME.OVR U86 [2F99,2FC6); docs/re/U86_PARALYSIS_MESSAGE_2F99_CPU.md. */
+#include "poolrad/recovered/overlay_u86_paralysis_message_2f99_cpu.h"
+
+#define MASK (PR_SYSTEM_LEAF_RAM_SIZE - 1u)
+
+static size_t physical(uint16_t segment, uint16_t offset)
+{
+    return (((size_t)segment << 4u) + offset) & MASK;
+}
+
+static uint16_t word_at(const uint8_t *ram, size_t at)
+{
+    return (uint16_t)(ram[at] | ((uint16_t)ram[(at + 1u) & MASK] << 8u));
+}
+
+static uint16_t subtract_flags(pr_u86_2f99_cpu *cpu, uint16_t left, uint16_t right,
+                               uint16_t mask, uint16_t sign)
+{
+    const uint16_t result = (uint16_t)((left - right) & mask);
+    uint16_t flags = (uint16_t)(cpu->flags & ~0x08D5u);
+    uint8_t parity = (uint8_t)result;
+
+    parity ^= (uint8_t)(parity >> 4u);
+    parity ^= (uint8_t)(parity >> 2u);
+    parity ^= (uint8_t)(parity >> 1u);
+    if ((parity & 1u) == 0u) flags |= 0x0004u;
+    if (left < right) flags |= 0x0001u;
+    if (((left ^ right ^ result) & 0x10u) != 0u) flags |= 0x0010u;
+    if (result == 0u) flags |= 0x0040u;
+    if ((result & sign) != 0u) flags |= 0x0080u;
+    if (((left ^ right) & (left ^ result) & sign) != 0u) flags |= 0x0800u;
+    cpu->flags = flags;
+    return result;
+}
+
+static void push_word(uint8_t *ram, pr_u86_2f99_cpu *cpu, uint16_t value)
+{
+    size_t at;
+
+    cpu->sp = (uint16_t)(cpu->sp - 2u);
+    at = physical(cpu->ss, cpu->sp);
+    ram[at] = (uint8_t)value;
+    ram[(at + 1u) & MASK] = (uint8_t)(value >> 8u);
+}
+
+static uint16_t pop_word(const uint8_t *ram, pr_u86_2f99_cpu *cpu)
+{
+    const uint16_t value = word_at(ram, physical(cpu->ss, cpu->sp));
+
+    cpu->sp = (uint16_t)(cpu->sp + 2u);
+    return value;
+}
+
+static pr_u86_2f99_status load_message(uint8_t *ram, size_t ram_size,
+                                       pr_u86_2f99_cpu *cpu)
+{
+    const uint16_t caller = cpu->cs;
+    const size_t at = physical(caller, 0x2FB9u);
+    uint16_t segment;
+
+    cpu->di = (uint16_t)(cpu->bp - 0x0Du);
+    push_word(ram, cpu, cpu->ss);
+    push_word(ram, cpu, cpu->di);
+    cpu->di = 0x2F8Cu;
+    push_word(ram, cpu, caller);
+    push_word(ram, cpu, cpu->di);
+
+    cpu->ip = 0x2FB9u;
+    if (ram[at] != 0x9Au || word_at(ram, (at + 1u) & MASK) != 0x0B0Bu)
+        return PR_U86_2F99_CODE;
+    segment = word_at(ram, (at + 3u) & MASK);
+    push_word(ram, cpu, caller);
+    push_word(ram, cpu, 0x2FBEu);
+    cpu->cs = segment;
+    cpu->ip = 0x0B0Bu;
+    if (pr_system_strload_0b0b(ram, ram_size, cpu) != PR_SYSTEM_LEAF_RETURNED)
+        return PR_U86_2F99_CALLEE_STOP;
+    return cpu->cs == caller && cpu->ip == 0x2FBEu ? PR_U86_2F99_RETURNED : PR_U86_2F99_TRANSFER;
+}
+
+pr_u86_2f99_status pr_u86_paralysis_message_2f99_cpu(
+    uint8_t *ram, size_t ram_size, pr_u86_2f99_cpu *cpu,
+    pr_u86_2f99_host host, void *context)
+{
+    pr_u86_2f99_status status;
+    uint16_t caller, ret_ip, ret_cs;
+    size_t site;
+
+    if (!ram || ram_size != PR_SYSTEM_LEAF_RAM_SIZE || !cpu ||
+        cpu->ip != 0x2F99u || cpu->sp < 0x0026u || cpu->sp > 0xFFFCu)
+        return PR_U86_2F99_ARGUMENT;
+
+    push_word(ram, cpu, cpu->bp);
+    cpu->bp = cpu->sp;
+    cpu->sp = subtract_flags(cpu, cpu->sp, 0x0Eu, 0xFFFFu, 0x8000u);
+
+    cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | ram[physical(cpu->ds, 0x681Bu)]);
+    push_word(ram, cpu, cpu->ax);
+    cpu->ax &= 0xFF00u;
+    push_word(ram, cpu, cpu->ax);
+    push_word(ram, cpu, cpu->ax);
+    push_word(ram, cpu, cpu->ax);
+    push_word(ram, cpu, cpu->ax);
+    status = load_message(ram, ram_size, cpu);
+    if (status != PR_U86_2F99_RETURNED)
+        return status;
+
+    caller = cpu->cs;
+    push_word(ram, cpu, caller);
+    cpu->ip = 0x2FBFu;
+    site = physical(caller, cpu->ip);
+    if (ram[site] != 0xE8u || word_at(ram, (site + 1u) & MASK) != 0xD901u)
+        return PR_U86_2F99_CODE;
+    push_word(ram, cpu, 0x2FC2u);
+    cpu->ip = 0x08C3u;
+    if (!host || host(context, ram, ram_size, cpu))
+        return PR_U86_2F99_HOST_STOP;
+    if (cpu->cs != caller || cpu->ip != 0x2FC2u)
+        return PR_U86_2F99_TRANSFER;
+
+    cpu->sp = cpu->bp;
+    cpu->bp = pop_word(ram, cpu);
+    ret_ip = pop_word(ram, cpu);
+    ret_cs = pop_word(ram, cpu);
+    cpu->ip = ret_ip;
+    cpu->cs = ret_cs;
+    return PR_U86_2F99_RETURNED;
+}
