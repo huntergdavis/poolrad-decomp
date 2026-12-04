@@ -409,6 +409,7 @@ overlay_u7f_roll_prefix_0fd2.c,flat,no,no
 overlay_u7f_roll_return_0fe3.c,flat,no,no
 overlay_u7f_state_flags_0f7e.c,flat,no,no
 overlay_u7f_weighted_00a8_cpu.c,flat,no,no
+overlay_u86_cause_blindness_225d_cpu.c,flat,no,no
 overlay_u86_entry3_0729.c,flat,no,no
 overlay_u86_invisibility_1a16_cpu.c,flat,no,no
 overlay_u86_knock_1a4f_cpu.c,flat,no,no
