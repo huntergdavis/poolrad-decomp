@@ -370,6 +370,7 @@ overlay_u77_spell_299c.c,flat,no,no
 overlay_u77_split_17ed.c,flat,no,no
 overlay_u77_split_17ed_cpu.c,bus,yes-with-ega-oracle,yes
 overlay_u77_stack_189d.c,flat,no,no
+overlay_u77_trade_1734_cpu.c,flat,no,no
 overlay_u77_wealth_050d_cpu.c,bus,yes-with-ega-oracle,yes
 overlay_u77_weighted_28be.c,flat,no,no
 overlay_u77_weighted_28be_cpu.c,flat,no,no
