@@ -414,6 +414,7 @@ overlay_u86_burning_hands_1190_cpu.c,flat,no,no
 overlay_u86_cause_blindness_225d_cpu.c,flat,no,no
 overlay_u86_cause_disease_234c_cpu.c,flat,no,no
 overlay_u86_cause_light_wounds_10a7_cpu.c,flat,no,no
+overlay_u86_coordinate_effect_2f4d_cpu.c,flat,no,no
 overlay_u86_cure_blindness_2217_cpu.c,flat,no,no
 overlay_u86_cure_light_wounds_106b_cpu.c,flat,no,no
 overlay_u86_curse_1040_cpu.c,flat,no,no
