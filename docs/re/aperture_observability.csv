@@ -413,6 +413,7 @@ overlay_u86_bestow_curse_2604_cpu.c,flat,no,no
 overlay_u86_cause_blindness_225d_cpu.c,flat,no,no
 overlay_u86_cause_disease_234c_cpu.c,flat,no,no
 overlay_u86_cure_blindness_2217_cpu.c,flat,no,no
+overlay_u86_curse_1040_cpu.c,flat,no,no
 overlay_u86_entry3_0729.c,flat,no,no
 overlay_u86_invisibility_1a16_cpu.c,flat,no,no
 overlay_u86_invisibility_message_302a_cpu.c,flat,no,no
