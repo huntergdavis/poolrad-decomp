@@ -648,6 +648,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
     src/recovered/overlay_u86_healing_2fd0_cpu.c
     src/recovered/overlay_u86_healing_2e4d_cpu.c
     src/recovered/overlay_u86_strengthen_2ee5_cpu.c
+    src/recovered/overlay_u86_restoration_2c43_cpu.c
     src/recovered/overlay_u86_coordinate_effect_2f4d_cpu.c
     src/recovered/overlay_u86_lightning_bolt_2bb7_cpu.c
                                     src/recovered/overlay_u86_status_1499_full.c
