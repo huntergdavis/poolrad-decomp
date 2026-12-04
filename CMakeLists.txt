@@ -644,6 +644,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_mirror_image_1a8a_cpu.c
                                     src/recovered/overlay_u86_effect_3058_cpu.c
                                     src/recovered/overlay_u86_cause_light_wounds_10a7_cpu.c
+                                    src/recovered/overlay_u86_magic_missile_1439_cpu.c
     src/recovered/overlay_u86_cure_light_wounds_106b_cpu.c
     src/recovered/overlay_u86_healing_2fd0_cpu.c
     src/recovered/overlay_u86_healing_2e4d_cpu.c
