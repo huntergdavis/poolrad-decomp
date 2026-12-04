@@ -622,6 +622,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_knock_1a4f_cpu.c
                                     src/recovered/overlay_u86_ray_of_enfeeblement_1acc_cpu.c
                                     src/recovered/overlay_u86_bestow_curse_2604_cpu.c
+                                    src/recovered/overlay_u86_prayer_24d6_cpu.c
                                     src/recovered/overlay_u86_cause_blindness_225d_cpu.c
                                     src/recovered/overlay_u86_cause_disease_234c_cpu.c
                                     src/recovered/overlay_u86_stinking_cloud_1b11_cpu.c
