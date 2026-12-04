@@ -437,6 +437,7 @@ overlay_u86_ray_of_enfeeblement_1acc_cpu.c,flat,no,no
 overlay_u86_reading_message_30a2_cpu.c,flat,no,no
 overlay_u86_record_predicate_323d.c,flat,no,no
 overlay_u86_resist_fire_17e9_cpu.c,flat,no,no
+overlay_u86_restoration_2c43_cpu.c,flat,no,no
 overlay_u86_roll_value_07d6.c,flat,no,no
 overlay_u86_shocking_grasp_14c7_cpu.c,flat,no,no
 overlay_u86_sidecar_gate_051c_cpu.c,flat,no,no
