@@ -412,6 +412,7 @@ overlay_u7f_weighted_00a8_cpu.c,flat,no,no
 overlay_u86_bestow_curse_2604_cpu.c,flat,no,no
 overlay_u86_cause_blindness_225d_cpu.c,flat,no,no
 overlay_u86_cause_disease_234c_cpu.c,flat,no,no
+overlay_u86_cause_light_wounds_10a7_cpu.c,flat,no,no
 overlay_u86_cure_blindness_2217_cpu.c,flat,no,no
 overlay_u86_curse_1040_cpu.c,flat,no,no
 overlay_u86_effect_3058_cpu.c,flat,no,no
