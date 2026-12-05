@@ -201,6 +201,9 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res00ba_helpless_0b73_cpu_audit.py": {
+    "args": []
+  },
   "tools/overlay/res00ba_level_2f57_cpu_audit.py": {
     "args": []
   },
