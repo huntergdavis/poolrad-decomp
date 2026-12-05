@@ -1,11 +1,11 @@
 {
   "artifacts_sha256": {
     "classification": "4875145ec9cf65eb4df5a00030ce022630c970521c3bad3dc02fd301674fd6e3",
-    "full_c_map": "e6aab9045b9e77b6d35b646e129a4b1d5a121d2c194b37462033c1dca87b2c88",
+    "full_c_map": "66adc3a0c458515f4457dce1e811196335986ae4ad0e023313c2e8c6a890ebbf",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "ba3c3703dfb20172777eafa171b8885db9b6e7a68740dda905ecd0bbf481d111",
+    "resident_audit": "265089b496cff49b7f38b5d9eefa582cced922d3b95bc7a40ebcf30be389ea7e",
     "reviewed_identities": "8874c7598e76a8e94ad341ea5f5686d1dc3e029aa9ba493137a6de860feb5704"
   },
   "inputs": {
@@ -13,37 +13,43 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "0d86b611ed9ffc013d3feda52fd16376dd9539496f4f22beccaa40953dabfb6e",
+  "queue_sha256": "0108e1853c6e5d6ca4a9fe079aeb751f5fe0340c1e8ea960d778529845b1267d",
   "reviewed_change": {
-    "approval_reference": "Present one-time 11AC identity reconciliation: vp-poolrad-11ac-identity-reconcile, relayed by Coordinator on the exact base. Independent two-factor review task 77a45e6b-4472-4467-8800-ee4785839105. Historical PR references establish the implementation body and existing credit; the identity authorization is this decision. Historical source-unit authorship remains unresolved.",
+    "approval_message_id": "message:mcp:8e0ccb21-097a-465b-a0c1-2ed0074ec0ff:thread-send:vp-2102-095d-identity-and-one-strict-credit",
+    "approval_reference": "vp-2102-095d-identity-and-one-strict-credit: present VP approval to record the prior resident game ownership determination once and grant exactly one strict full-C credit for #2102. Historical source-unit authorship remains unresolved.",
     "approved_by": "VP",
-    "body_bytes": 252,
-    "body_sha256": "87b20686c110afeba83ea8f33c74623e20b187cf2d9d74b69d29e6dbd295e851",
-    "evidence_doc": "docs/re/U20_LIST_WALK_11AC_CPU.md",
-    "existing_credit_merge": "a913e1ee512f1ab511219cbfdbb8bf8f27468597",
+    "body_bytes": 11,
+    "body_sha256": "13477f07f12a705a2d81da71b7a8c095ddaa2b0862535095dd2be3a6d3b24d54",
+    "evidence_doc": "docs/re/RES_0802_SELECTOR_RESTORE_095D_CPU.md",
     "game_identity": true,
-    "implementation_merge": "3248ae96ac22f330cbf8dc43f44d49acb36648c3",
-    "implementation_pr": 1289,
-    "independent_identity_review_task": "77a45e6b-4472-4467-8800-ee4785839105",
-    "original_id": "OVL_0020_11AC",
-    "review_base": "234bb5408e362a2fc115936b53d0c501d1264c27",
-    "review_pr": 1635,
-    "reviewed_commit": "c61556541f801c3554e3d5eaacb6fbe548b0c0bb",
+    "implementation_merge": "906216190e5c85f90056519be2fa7eecc4b5a586",
+    "independent_review_tasks": [
+      "43980225-d69c-4b0e-98fc-d5860a4866a1",
+      "b79ca884-167e-4ee0-806f-e38899a9a974"
+    ],
+    "media_main": "70c754451d5b2f1a04ef90ebc7faece143d5eed8",
+    "media_receipt_sha256": "e579af07ae89f3aa5f6a15267066cdec7605c0698138378deb89a3ae46a3d37a",
+    "original_id": "RES_IMAGE_0897D",
+    "ownership_receipt": "sheep-recall:chunk:357161",
+    "resident_alias": "RES_0802_095D",
+    "review_pr": 2102,
+    "reviewed_commit": "e77be11efb8b45e9a66c6336ebc96c4a55d3fed1",
+    "reviewed_diff_sha256": "f002cc25e0ea65d6f2212d858046e5ace6c98f16c320ea6feed7b1c966aed2b7",
     "status": "approved",
-    "strict_credit_delta": 0,
-    "strict_full_c": false
+    "strict_credit_delta": 1,
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 244,
-    "resident": 47
-  },
-  "strict_full_c_originals": 291,
-  "unknown_ownership": 473,
-  "verified_game_by_domain": {
-    "overlay": 288,
     "resident": 48
   },
-  "verified_game_identities": 336,
+  "strict_full_c_originals": 292,
+  "unknown_ownership": 472,
+  "verified_game_by_domain": {
+    "overlay": 288,
+    "resident": 49
+  },
+  "verified_game_identities": 337,
   "whole_game_denominator": "unknown"
 }
