@@ -247,6 +247,7 @@ RES_00BA_0000,checker,u9e_character_pair_115c_audit.py
 RES_00BA_01FB,checker,u9e_character_pair_115c_audit.py
 RES_00BA_0282,checker,u9e_character_pair_115c_audit.py
 RES_00BA_03A0,checker,u9e_character_pair_115c_audit.py
+RES_00BA_0B73,checker,res00ba_helpless_0b73_cpu_audit.py
 RES_00BA_0BB8,checker,u9e_character_pair_115c_audit.py
 RES_00BA_1037,checker,system_str_res1037_audit.py
 RES_00BA_10E6,checker,u9e_character_pair_115c_audit.py
