@@ -805,6 +805,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/system_longmul_0a5b_cpu.c
                                     src/recovered/system_real_cpu.c
                                     src/recovered/overlay_u25_entry20_1cc3_cpu.c
+                                    src/recovered/overlay_u25_item_loss_1df0_cpu.c
                                     src/recovered/system_getmem_023f_cpu.c
                                     src/recovered/system_textassign_insert_cpu.c
                                     src/recovered/system_freemem_0254_cpu.c
