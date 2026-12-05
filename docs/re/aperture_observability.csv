@@ -89,6 +89,7 @@ overlay_u25_entry5_0411.c,flat,no,no
 overlay_u25_entry5_0411_cpu.c,bus,yes-with-ega-oracle,yes
 overlay_u25_entry7_0511.c,flat,no,no
 overlay_u25_init_01b6.c,flat,no,no
+overlay_u25_item_loss_1df0_cpu.c,flat,no,no
 overlay_u25_load_word_0e0c.c,flat,no,no
 overlay_u25_loader_0000.c,flat,no,no
 overlay_u25_move.c,flat,no,no
