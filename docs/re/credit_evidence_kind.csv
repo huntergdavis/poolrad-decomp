@@ -287,6 +287,7 @@ RES_0802_050F,checker,res0802_050f_cpu_audit.py
 RES_0802_05CD,checker,res0802_05cd_cpu_audit.py
 RES_0802_06E7,checker,res0802_06e7_cpu_audit.py
 RES_0802_0716,checker,res0802_0716_composed_audit.py;res0802_0716_cpu_audit.py
+RES_0802_095D,checker,res0802_selector_restore_095d_cpu_audit.py
 RES_0899_0000,checker,res0899_quit_0000_cpu_audit.py
 RES_0899_0059,checker,res0899_readkey_0059_cpu_audit.py
 RES_0899_0104,audit,tools/overlay/res0768_pure_callees_cpu_audit.py
