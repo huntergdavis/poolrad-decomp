@@ -1,11 +1,11 @@
 {
   "artifacts_sha256": {
     "classification": "4875145ec9cf65eb4df5a00030ce022630c970521c3bad3dc02fd301674fd6e3",
-    "full_c_map": "37e980ef9880a0db76365b92c98ba1e0c25b58d1e9eaf4ff62b7b29bb3f9f7e6",
+    "full_c_map": "87c9dae5998f65344729685e742b3c0f29064ab878e4c3881e34ed9115ff8b8b",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "0fe7e838d027e70bdeb776ad0a6ebd78c95741bf59110307b37091036887601d",
+    "resident_audit": "06b9e485eda0c47dd54f1db77a659859ba22ac733e31ecffe8c1a0a4c4d25914",
     "reviewed_identities": "8874c7598e76a8e94ad341ea5f5686d1dc3e029aa9ba493137a6de860feb5704"
   },
   "inputs": {
@@ -13,37 +13,32 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "e71f81f0aa350e43628d7c566ef28e7f3c581ebc50eeb9de961b6d36fb7051fc",
+  "queue_sha256": "a6aeb71163d97b08042483fde7adc847a8083e446f54a1d80f0b02601333b045",
   "reviewed_change": {
-    "approval_message_id": "message:provider:codex:native-item:msg_037468898059565f016b14370c550487d097d18dfecf16a480",
-    "approval_reference": "vp-2107-0b73-identity-and-one-strict-credit: direct VP rebind in thread 767cce1d-b331-4c36-8040-d2c0569e6cf6 supersedes the prior diff approval and records prior resident game ownership once and exactly one strict full-C credit on verified merge. Historical source-unit authorship remains unresolved.",
+    "approval_message_id": "message:provider:codex:native-item:msg_0e086abe248db6e7016b147ab2ed4887d08241886b94a3381a",
+    "approval_reference": "vp-2119-0d68-identity-and-one-strict-credit: direct VP decision in thread 767cce1d-b331-4c36-8040-d2c0569e6cf6 to record prior resident game ownership once and grant exactly one strict full-C credit on verified merge within the fixed-BIOS loaded-entry EGA contract. Physical EGA latch behavior, live IRQ timing, and native activation remain outside the proof. Historical source-unit authorship remains unresolved.",
     "approved_by": "VP",
-    "body_bytes": 69,
-    "body_sha256": "873ee7d7b10087ce6d12ee07c80798ae0ac74dc5917ba355222ca6fa3f068ac1",
-    "checker_merge": "4eb3ca8553f2434815cebe716c4ffb2f09d46751",
-    "checker_pr": 2115,
-    "checker_reviewed_commit": "85da0f72beb145765d5cd5c06245e565effddcb7",
-    "evidence_doc": "docs/re/RES_00BA_HELPLESS_0B73_CPU.md",
+    "body_bytes": 86,
+    "body_sha256": "71f6cb1365940a88acaf2cd986d4a09918c14871a4d52a44a11fcc7f5d53030b",
+    "checker_merge": "f5d4cc917b6c7877f5175b73ac7ada8b5449dc45",
+    "checker_pr": 2121,
+    "checker_reviewed_commit": "86c5ffa984dfc8cabb715fa7f248a5c8f6c70008",
+    "evidence_doc": "docs/re/RES_0709_TIMED_MESSAGE_0D68_CPU.md",
     "game_identity": true,
-    "implementation_merge": "70c754451d5b2f1a04ef90ebc7faece143d5eed8",
-    "implementation_pr": 2107,
-    "independent_citation_delta_reviews": [
-      "run:thread:team-f1dda4e792c51166030e85dfdbf18548:ordinal:26",
-      "run:thread:team-2e221c3de5f92159d8cfed5173caae9c:ordinal:9"
-    ],
+    "implementation_merge": "cb129e769d18b7fc09f2f444948d35cade0ff31e",
+    "implementation_pr": 2119,
     "independent_review_tasks": [
-      "33825903-beed-471e-9a0c-2f968257b435",
-      "83f5cc60-239f-4df0-9861-b1fd5fae18f5"
+      "2e59c856-109c-41f8-acce-b6afc73006d9",
+      "7b5c2639-bced-4418-93d5-89773eb8223c"
     ],
-    "media_main": "4d6c40ad4b1d0addad4334fac3d24607537bc260",
-    "media_receipt_sha256": "929fa34691cf5bfca8cddd6bcd4b9a554c3f25213118d4c7939773a95261ab93",
-    "original_id": "RES_IMAGE_01713",
-    "ownership_receipt": "sheep-recall:chunk:355344",
-    "prior_approval_delta_review_task": "90e38eb5-16dc-496f-894d-88523b83793e",
-    "resident_alias": "RES_00BA_0B73",
-    "review_pr": 2107,
-    "reviewed_commit": "d759a8dfb11e9a1bde26363741f861e03db05d3b",
-    "reviewed_diff_sha256": "0f75351bbf5cd89617a3f7d58de428831823fca53828341ee3403235f99149b2",
+    "media_main": "f5d4cc917b6c7877f5175b73ac7ada8b5449dc45",
+    "media_receipt_sha256": "5bb4f1015f11dc51f036e7750dfce905bf1a13e9267b36c769f5a89000fe3dda",
+    "original_id": "RES_IMAGE_07DF8",
+    "ownership_receipt": "sheep-recall:chunk:356922",
+    "resident_alias": "RES_0709_0D68",
+    "review_pr": 2119,
+    "reviewed_commit": "ac54c445248c1c0e8f6dffc86ba40edb93bc9e32",
+    "reviewed_diff_sha256": "be233e03645e2814e938f286867abfb851899e7f4106ee1080053d53ce294065",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true
@@ -51,14 +46,14 @@
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 244,
-    "resident": 51
-  },
-  "strict_full_c_originals": 295,
-  "unknown_ownership": 469,
-  "verified_game_by_domain": {
-    "overlay": 288,
     "resident": 52
   },
-  "verified_game_identities": 340,
+  "strict_full_c_originals": 296,
+  "unknown_ownership": 468,
+  "verified_game_by_domain": {
+    "overlay": 288,
+    "resident": 53
+  },
+  "verified_game_identities": 341,
   "whole_game_denominator": "unknown"
 }
