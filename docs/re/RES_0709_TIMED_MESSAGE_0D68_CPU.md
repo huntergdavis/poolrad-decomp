@@ -34,3 +34,13 @@ BIOS progression and other video modes.
 This change adds no accounting or progress entries. The existing
 maintainer author placeholder requires Writer re-attribution before
 release.
+
+The retained proof `tools/overlay/res0709_timed_message_0d68_cpu_audit.py`
+runs the same five fixtures from pinned START.EXE. Its registered
+default profile takes no arguments. Use `--media` to select the owner
+media directory, or `--compile-only` for a strict build and symbol bind
+without media. The merged implementation was reviewed at
+`ac54c445248c1c0e8f6dffc86ba40edb93bc9e32` in #2119, with independent
+reviews f4412426-68eb-4feb-869b-f3319ed0eadf and
+3230bb3c-83a4-4402-a91b-448444ba35fc. This retains the existing proof
+scope and makes no strict accounting decision.
