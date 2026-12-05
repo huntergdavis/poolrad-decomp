@@ -542,6 +542,7 @@ resident_0709_skip_spaces_0714_cpu.c,flat,no,no
 resident_0709_space_05eb_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0709_text_06a7_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0709_time_0c3f_cpu.c,bus,yes-with-ega-oracle,yes
+resident_0709_timed_message_0d68_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0802_0000_cpu.c,flat,no,no
 resident_0802_0020_cpu.c,flat,no,no
 resident_0802_0040_cpu.c,flat,no,no
