@@ -28,3 +28,8 @@ One bounded callable on merge. The call-free original-byte proof is
 available for a separate strict proposal. This patch changes no strict
 ledger or ownership totals. The maintainer author placeholder
 requires Writer re-attribution before release.
+
+The retained checker `tools/overlay/res00ba_level_2f57_cpu_audit.py`
+verifies both media hashes, packed provenance, reachable instruction
+closure, and the original ingress. Run with `--media` to supply owner
+media or `--compile-only` for the media-free strict public consumer.
