@@ -26,19 +26,17 @@ typedef struct {
 } pr_u86_1162_full_cpu;
 
 typedef enum {
-    PR_U86_1162_FULL_0B0B = 0,           /* lcall 0xAF8:0x0B0B at +1182; the callee ends in retf 4 */
-    PR_U86_1162_FULL_08C3                /* push cs; call +08C3 at +1187/+1188; the callee ends in retf 0xE */
+    PR_U86_1162_FULL_0B0B = 0,           /* far call at +1182, nominally 0xAF8:0x0B0B; the callee ends in retf 4 */
+    PR_U86_1162_FULL_08C3                /* push cs and near call at +1187/+1188, nominally +08C3; the callee ends in retf 0xE */
 } pr_u86_1162_full_call;
 
-/* Call hook. The lcall is raw: the model pushes the caller CS and the return
- * IP (+1187) and enters 0xAF8:0x0B0B as stored in the instruction (the
- * loader's relocation is outside this body); the hook sees that entry state
- * and runs the callee including its own retf 4; the model then requires
- * caller CS:+1187. The near-far call: the model executes `push cs` and the
- * near `call`, the hook sees IP = +08C3 with SS:SP = return IP +118B, CS,
- * the arguments, supplies the callee's effects except its return, and the
- * model performs its retf 0xE from the live stack. A foreign return is
- * TRANSFER; returning 0 aborts with the CPU as the hook left it. */
+/* Call hooks receive the live instruction destination in CS:IP. For the
+ * far call, the model reads the loaded operand and pushes caller CS and
+ * return IP +1187. The hook runs the callee including its RETF 4.
+ * For the near call, the model pushes CS, reads the live displacement, and
+ * pushes return IP +118B. The hook supplies the callee effects and the model
+ * performs RETF 0Eh from the live stack. A foreign return is TRANSFER.
+ * Returning 0 aborts with the CPU as the hook left it. */
 typedef int (*pr_u86_1162_full_external)(void *context, uint8_t *ram, size_t ram_size,
                                          pr_u86_1162_full_cpu *cpu, pr_u86_1162_full_call call);
 

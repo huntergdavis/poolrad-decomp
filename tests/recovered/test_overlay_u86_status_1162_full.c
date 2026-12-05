@@ -46,6 +46,8 @@ static void setup(pr_u86_1162_full_cpu *cpu, hooks_t *h)
     put16(0xE000u, 0x8000u, 0x1234u); put16(0xE000u, 0x8002u, 0xD000u);
     ram[phys(0x3000u, 0x681Bu)] = 0x5Au;
     cpu->ax = 0xAAAAu; cpu->bp = 0x7777u; cpu->sp = 0x8000u; cpu->cs = 0x6000u;
+    put16(cpu->cs, 0x1183u, 0x0B0Bu); put16(cpu->cs, 0x1185u, 0x0AF8u);
+    put16(cpu->cs, 0x1189u, 0xF738u);
     cpu->ds = 0x3000u; cpu->es = 0x1111u; cpu->ss = 0xE000u; cpu->flags = 0x0002u;
 }
 
@@ -63,6 +65,23 @@ int main(void)
     CHECK(get16(0xE000u, 0x7FEAu) == 0xAA5Au && get16(0xE000u, 0x7FE8u) == 0xAA00u);
     CHECK(cpu.ip == 0x1234u && cpu.cs == 0xD000u && cpu.sp == 0x8004u && cpu.bp == 0x7777u);
     CHECK(cpu.ax == 0xAA00u && cpu.di == 0x1150u && cpu.es == 0x1111u && cpu.flags == 0x0002u);
+    setup(&cpu, &h);
+    put16(cpu.cs, 0x1183u, 0x0B2Bu); put16(cpu.cs, 0x1185u, 0x131Cu);
+    put16(cpu.cs, 0x1189u, 0x0100u);
+    CHECK(pr_u86_status_1162_full(ram, sizeof ram, &cpu, hook, &h) == PR_U86_1162_FULL_OK);
+    CHECK(h.cs[0] == 0x131Cu && h.ip[0] == 0x0B2Bu && h.w[0][0] == 0x1187u);
+    CHECK(h.cs[1] == 0x6000u && h.ip[1] == 0x128Bu && h.w[1][0] == 0x118Bu);
+    CHECK(cpu.cs == 0xD000u && cpu.ip == 0x1234u && cpu.sp == 0x8004u);
+    /* Odd stack with SS=CS aliases both call operands. */
+    setup(&cpu, &h);
+    cpu.ss = cpu.cs;
+    cpu.sp = 0x11ADu;
+    put16(cpu.ss, 0x11ADu, 0x1234u);
+    put16(cpu.ss, 0x11AFu, 0xD000u);
+    CHECK(pr_u86_status_1162_full(ram, sizeof ram, &cpu, hook, &h) == PR_U86_1162_FULL_OK);
+    CHECK(h.cs[0] == 0x0AF8u && h.ip[0] == 0x0B0Bu && h.w[0][0] == 0x1187u);
+    CHECK(h.cs[1] == 0x6000u && h.ip[1] == 0x718Bu && h.w[1][0] == 0x118Bu);
+    CHECK(cpu.cs == 0xD000u && cpu.ip == 0x1234u && cpu.sp == 0x11B1u);
     /* aborts and foreign returns */
     setup(&cpu, &h); h.abort_at = 1;
     CHECK(pr_u86_status_1162_full(ram, sizeof ram, &cpu, hook, &h) == PR_U86_1162_FULL_CALL_ABORT && cpu.cs == 0x0AF8u && cpu.ip == 0x0B0Bu && cpu.sp == 0x7FD6u);

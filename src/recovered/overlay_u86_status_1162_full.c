@@ -67,7 +67,7 @@ pr_u86_1162_full_status pr_u86_status_1162_full(
     uint8_t *ram, size_t ram_size, pr_u86_1162_full_cpu *cpu,
     pr_u86_1162_full_external external, void *context)
 {
-    uint16_t source_cs;
+    uint16_t source_cs, target_off, target_seg;
     int i;
     if (ram == NULL || cpu == NULL || external == NULL ||
         ram_size < PR_U86_1162_FULL_RAM_SIZE)
@@ -90,17 +90,21 @@ pr_u86_1162_full_status pr_u86_status_1162_full(
     push16(ram, cpu, cpu->cs);                                    /* +1180 push cs */
     push16(ram, cpu, cpu->di);                                    /* +1181 push di */
 
-    source_cs = cpu->cs;                                          /* +1182 lcall 0xAF8:0x0B0B */
+    source_cs = cpu->cs;                                          /* +1182 lcall ptr16:16 */
+    target_off = read16(ram, source_cs, 0x1183u);
+    target_seg = read16(ram, source_cs, 0x1185u);
     push16(ram, cpu, source_cs);
     push16(ram, cpu, 0x1187u);
-    cpu->cs = 0x0AF8u;
-    cpu->ip = 0x0B0Bu;
+    cpu->cs = target_seg;
+    cpu->ip = target_off;
     if (!external(context, ram, ram_size, cpu, PR_U86_1162_FULL_0B0B)) return PR_U86_1162_FULL_CALL_ABORT;
     if (cpu->cs != source_cs || cpu->ip != 0x1187u) return PR_U86_1162_FULL_TRANSFER;
 
     push16(ram, cpu, source_cs);                                  /* +1187 push cs */
-    push16(ram, cpu, 0x118Bu);                                    /* +1188 call +08C3 */
-    cpu->ip = 0x08C3u;
+    /* +1188 fetches rel16 after PUSH CS, which can alias the operand. */
+    target_off = (uint16_t)(0x118Bu + read16(ram, source_cs, 0x1189u));
+    push16(ram, cpu, 0x118Bu);
+    cpu->ip = target_off;
     if (!external(context, ram, ram_size, cpu, PR_U86_1162_FULL_08C3)) return PR_U86_1162_FULL_CALL_ABORT;
     cpu->ip = pop16(ram, cpu);                                    /* the callee's retf 0xE */
     cpu->cs = pop16(ram, cpu);
