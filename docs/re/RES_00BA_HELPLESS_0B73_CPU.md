@@ -32,3 +32,14 @@ this evidence. One bounded callable is eligible on merge. The complete
 caller and lookup support a separate proposed strict credit, subject
 to independent accounting approval. The prior game +1/unknown -1
 ownership transfer counts once. Physical and library totals are unchanged.
+
+The retained checker `tools/overlay/res00ba_helpless_0b73_cpu_audit.py`
+pins the original caller and its sole dependency, 00BA:[2199,2208),
+packed START.EXE [02E15,02E84), SHA-256
+`721e86627eac3e72deed41d2a26283e7c95444d99fc4f762a9714b11504dfa9c`.
+It verifies the nine original ingress sites and runs the real lookup on
+both sides. `--media` selects ignored owner media and `--compile-only`
+builds the shared checker and strict consumer without reading media.
+
+The original implementation attribution is preserved. The maintainer
+author placeholder requires Writer re-attribution before release.
