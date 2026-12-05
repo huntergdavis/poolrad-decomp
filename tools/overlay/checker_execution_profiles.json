@@ -255,6 +255,9 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res00ba_word_string_1073_audit.py": {
+    "args": []
+  },
   "tools/overlay/res00ba_zero_test_23b7_cpu_audit.py": {
     "args": [
       "--unicorn"
@@ -360,6 +363,9 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res0709_time_0c3f_cpu_audit.py": {
+    "args": []
+  },
   "tools/overlay/res0802_0000_cpu_audit.py": {
     "args": [
       "--unicorn"
@@ -426,6 +432,9 @@
     ]
   },
   "tools/overlay/res0802_selector_094a_cpu_audit.py": {
+    "args": []
+  },
+  "tools/overlay/res0802_selector_restore_095d_cpu_audit.py": {
     "args": []
   },
   "tools/overlay/res0899_quit_0000_cpu_audit.py": {

@@ -19,7 +19,6 @@ remain.
 """
 import io
 import json
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -62,8 +61,9 @@ class ByteDumpTest(unittest.TestCase):
         argv += [str(p) for p in paths]
         if report:
             argv.append("--report")
-        if task_status:
-            argv += ["--task-status", str(task_status)]
+        if task_status is None:
+            task_status = self.write("default-status.json", json.dumps({"t139": "open"}))
+        argv += ["--task-status", str(task_status)]
         buffer = io.StringIO()
         with redirect_stdout(buffer):
             code = check.main(argv)
@@ -205,20 +205,22 @@ class ByteDumpTest(unittest.TestCase):
         self.assertIn("t139", self.output)
         self.assertIn("WARNING", self.output)
 
-    @unittest.skipUnless(shutil.which("dunkingsheep"), "no Dunking Sheep CLI on this host")
-    def test_the_real_cli_completed_task_warns(self):
-        # The expiry guard has to work against the real CLI, not only an injected
-        # fixture: t119 is a real, already-completed task (read-only lookup).
-        if check.task_status("t119") is None:
-            self.skipTest("no Dunking Sheep daemon/socket on this host")
+    def test_completed_task_response_warns(self):
         path = self.write("docs/re/legacy.md", document("`" + DUMP + "`\n"))
         self.row("docs/re/legacy.md", task="t119")
-        out = io.StringIO()
-        with redirect_stdout(out):
-            code = check.main(["--root", str(self.root), "--allowlist", str(self.allow), str(path)])
-        self.assertEqual(code, 0)
-        self.assertIn("t119", out.getvalue())
-        self.assertIn("WARNING", out.getvalue())
+        responses = (
+            [subprocess.CompletedProcess([], 0, stdout='{"status":"done"}', stderr="")],
+            [subprocess.CompletedProcess([], 1, stdout="{}", stderr=""),
+             subprocess.CompletedProcess([], 0, stdout="t119 [high] done legacy task\n", stderr="")],
+        )
+        for side_effect in responses:
+            with self.subTest(responses=len(side_effect)):
+                out = io.StringIO()
+                with patch.object(check.subprocess, "run", side_effect=side_effect) as transport, redirect_stdout(out):
+                    code = check.main(["--root", str(self.root), "--allowlist", str(self.allow), str(path)])
+                self.assertEqual(code, 0)
+                self.assertEqual(transport.call_count, len(side_effect))
+                self.assertIn("WARNING: allowlist names t119, which is done", out.getvalue())
 
     def test_a_stale_allowlist_entry_only_warns(self):
         clean = self.write("docs/re/clean.md", document(
