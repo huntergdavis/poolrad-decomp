@@ -1,43 +1,49 @@
 {
   "artifacts_sha256": {
-    "classification": "68504e0e6a17aa1383477197fbe2b5f86fe1e0ad982968e04d5b72f18c5ed885",
-    "full_c_map": "01846bc2d7f1a72495d49f8d618f83128260662ba6a57add30ba73d5d8376d50",
+    "classification": "4875145ec9cf65eb4df5a00030ce022630c970521c3bad3dc02fd301674fd6e3",
+    "full_c_map": "e6aab9045b9e77b6d35b646e129a4b1d5a121d2c194b37462033c1dca87b2c88",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "ba3c3703dfb20172777eafa171b8885db9b6e7a68740dda905ecd0bbf481d111",
-    "reviewed_identities": "0f786be1e9a679635ccfc7a8370e1204a6e29bcbe3fe5870a950862fac6ecc24"
+    "reviewed_identities": "8874c7598e76a8e94ad341ea5f5686d1dc3e029aa9ba493137a6de860feb5704"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "ce7a5462da1f8f8b85c187c1d476a3b8fc8c4ddd0a6877ab5b5c638520ca3049",
+  "queue_sha256": "0d86b611ed9ffc013d3feda52fd16376dd9539496f4f22beccaa40953dabfb6e",
   "reviewed_change": {
-    "approval_reference": "PM i23493(1)/(A), i23539; t82 non-author par-c certification; t83 grant assignment, VP instruction to codex lane. Reviewer pi-review-2; no author merge.",
-    "approved_by": "PM",
-    "body_bytes": 186,
-    "body_sha256": "90be6f52f15970e5c8564d6adcde2b95a7fc4d7c3a188c5c3773d90b0e113b17",
-    "evidence_doc": "docs/re/OVL_0038_0400_CPU.md",
+    "approval_reference": "Present one-time 11AC identity reconciliation: vp-poolrad-11ac-identity-reconcile, relayed by Coordinator on the exact base. Independent two-factor review task 77a45e6b-4472-4467-8800-ee4785839105. Historical PR references establish the implementation body and existing credit; the identity authorization is this decision. Historical source-unit authorship remains unresolved.",
+    "approved_by": "VP",
+    "body_bytes": 252,
+    "body_sha256": "87b20686c110afeba83ea8f33c74623e20b187cf2d9d74b69d29e6dbd295e851",
+    "evidence_doc": "docs/re/U20_LIST_WALK_11AC_CPU.md",
+    "existing_credit_merge": "a913e1ee512f1ab511219cbfdbb8bf8f27468597",
     "game_identity": true,
-    "original_id": "OVL_0038_0400",
-    "review_pr": 1548,
-    "reviewed_commit": "f4d9946bb07dd6a61f5431d53d244bc2c738510c",
+    "implementation_merge": "3248ae96ac22f330cbf8dc43f44d49acb36648c3",
+    "implementation_pr": 1289,
+    "independent_identity_review_task": "77a45e6b-4472-4467-8800-ee4785839105",
+    "original_id": "OVL_0020_11AC",
+    "review_base": "234bb5408e362a2fc115936b53d0c501d1264c27",
+    "review_pr": 1635,
+    "reviewed_commit": "c61556541f801c3554e3d5eaacb6fbe548b0c0bb",
     "status": "approved",
-    "strict_full_c": true
+    "strict_credit_delta": 0,
+    "strict_full_c": false
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 243,
+    "overlay": 244,
     "resident": 47
   },
-  "strict_full_c_originals": 290,
-  "unknown_ownership": 474,
+  "strict_full_c_originals": 291,
+  "unknown_ownership": 473,
   "verified_game_by_domain": {
-    "overlay": 287,
+    "overlay": 288,
     "resident": 48
   },
-  "verified_game_identities": 335,
+  "verified_game_identities": 336,
   "whole_game_denominator": "unknown"
 }

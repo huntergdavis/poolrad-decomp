@@ -81,9 +81,9 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x20:0x0c06,0x20,0x0c06,24964,B,0,game_evidenced,provisional,0,,1,2,4,1,1,1,1,0,0,305,306
 0x20:0x0d38,0x20,0x0d38,25270,B,0,game_evidenced,provisional,2,active_char,3,2,13,2,6,3,2,0,0,405,405
 0x20:0x0ecd,0x20,0x0ecd,25675,B,0,game_evidenced,provisional,8,active_char,6,2,29,12,10,6,1,0,0,735,735
-0x20:0x11ac,0x20,0x11ac,26410,B,0,game_evidenced,provisional,0,active_char;party;win1,1,5,2,1,1,0,0,0,0,316,316
+0x20:0x11ac,0x20,0x11ac,26410,B,0,game_verified,verified,0,active_char;party;win1,1,5,2,1,1,0,0,0,1,316,316
 0x20:0x12e8,0x20,0x12e8,26726,B,0,game_evidenced,provisional,2,party,0,2,9,6,1,2,0,0,0,575,575
-0x20:0x1527,0x20,0x1527,27301,A,2,game_evidenced,provisional,3,ecl_stop;win1;window,0,12,12,4,0,3,5,0,0,330,330
+0x20:0x1527,0x20,0x1527,27301,A,2,game_evidenced,provisional,3,ecl_stop;win1;window,1,12,12,4,0,3,5,0,0,330,330
 0x20:0x1671,0x20,0x1671,27631,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
 0x23:0x0030,0x23,0x0030,27908,B,0,game_evidenced,provisional,3,,0,2,9,6,1,2,0,0,0,518,521
 0x23:0x0239,0x23,0x0239,28429,A,1,game_verified,verified,1,active_char,1,2,8,5,1,2,0,0,1,296,296
