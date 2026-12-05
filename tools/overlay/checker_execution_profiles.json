@@ -250,6 +250,9 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res00ba_spell_slot_clear_148b_cpu_audit.py": {
+    "args": []
+  },
   "tools/overlay/res00ba_window_16ec_cpu_audit.py": {
     "args": [
       "--unicorn"

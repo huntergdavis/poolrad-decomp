@@ -23,7 +23,11 @@ Original-byte replay matched in 304 cases across all 24 instruction starts, CPU,
 and full RAM, including every ID, all match positions, duplicates,
 misses, pointer and frame aliases, relocation, A20 wrapping and
 stack bounds. The strict public C11 consumer compiles, links and
-runs. The external audit reads pinned media privately. Its
+runs. The retained checker
+`tools/overlay/res00ba_spell_slot_clear_148b_cpu_audit.py` reads pinned
+owner media from `resources/DOS/POOLRAD` by default or an explicit
+`--media` directory. `--compile-only` builds the checker library and
+runs the strict public consumer without reading media. Original-byte
 comparisons start at the loaded entry and assume immutable code,
 flat A20-off RAM and nonwrapping stack offsets. Native caller
 activation and device effects are outside this evidence.
