@@ -549,6 +549,7 @@ resident_0802_05cd_cpu.c,flat,no,no
 resident_0802_06e7_cpu.c,flat,no,no
 resident_0802_0716_composed_cpu.c,flat,no,no
 resident_0802_0716_cpu.c,flat,no,no
+resident_0802_selector_restore_095d_cpu.c,flat,no,no
 resident_0899_idle_0104_cpu.c,flat,no,no
 resident_0899_quit_0000_cpu.c,flat,no,no
 resident_0899_readkey_0059_cpu.c,flat,no,no
