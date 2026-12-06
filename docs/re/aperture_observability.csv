@@ -516,6 +516,7 @@ resident_00ba_party_count_23db_cpu.c,flat,no,no
 resident_00ba_sidecar_lookup_2199_cpu.c,flat,no,no
 resident_00ba_sidecar_remove_1509_cpu.c,bus,yes-with-ega-oracle,yes
 resident_00ba_spell_slot_clear_148b_cpu.c,flat,no,no
+resident_00ba_target_filter_2433_cpu.c,flat,no,no
 resident_00ba_target_reset_2637_cpu.c,flat,no,no
 resident_00ba_window_16ec_cpu.c,bus,yes-with-ega-oracle,yes
 resident_00ba_word_string_1073_cpu.c,bus,yes-with-ega-oracle,yes
