@@ -94,7 +94,7 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x25:0x0136,0x25,0x0136,30217,A,52,game_verified,verified,0,,2,0,2,0,0,0,2,0,1,128,128
 0x25:0x01b6,0x25,0x01b6,30345,A,2,game_verified,verified,0,ecl_flag;ecl_pc;ecl_stack;slot_hi;slot_lo;win0;win1,5,24,12,2,0,0,10,0,1,394,395
 0x25:0x0341,0x25,0x0341,30740,A,2,game_evidenced,provisional,3,ecl_buf,0,3,12,8,2,2,0,0,0,208,208
-0x25:0x0411,0x25,0x0411,30948,A,1,game_or_other_library_unresolved,unresolved,0,,0,0,2,1,1,0,0,0,0,113,113
+0x25:0x0411,0x25,0x0411,30948,A,1,game_evidenced,provisional,0,,1,0,2,1,1,0,0,0,0,113,113
 0x25:0x0482,0x25,0x0482,31061,A,3,game_verified,verified,0,win0;win1,1,2,1,0,1,0,0,0,1,143,143
 0x25:0x0511,0x25,0x0511,31204,A,1,game_or_other_library_unresolved,unresolved,0,,0,3,2,0,2,0,0,0,0,61,61
 0x25:0x054e,0x25,0x054e,31265,A,8,game_evidenced,provisional,2,ecl_flag;win1,0,11,10,2,7,0,1,0,0,353,353
@@ -406,8 +406,8 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x6f:0x0482,0x6f,0x0482,124008,A,9,game_evidenced,provisional,2,active_char,3,5,16,6,3,5,2,0,0,539,540
 0x6f:0x069e,0x6f,0x069e,124548,A,2,game_evidenced,provisional,7,,1,1,57,48,1,5,3,0,0,1101,1102
 0x6f:0x0aec,0x6f,0x0aec,125650,A,1,game_evidenced,provisional,6,,0,3,47,40,0,7,0,0,0,984,984
-0x6f:0x0ec4,0x6f,0x0ec4,126634,A,1,game_evidenced,provisional,6,,2,2,32,24,2,6,0,0,0,926,926
-0x6f:0x1262,0x6f,0x1262,127560,A,1,game_evidenced,provisional,0,win1,7,1,11,2,6,0,3,0,0,484,484
+0x6f:0x0ec4,0x6f,0x0ec4,126634,A,1,game_verified,verified,6,,2,2,32,24,2,6,0,0,1,926,926
+0x6f:0x1262,0x6f,0x1262,127560,A,1,game_evidenced,provisional,0,win1,8,1,11,2,6,0,3,0,0,484,484
 0x6f:0x1446,0x6f,0x1446,128044,A,2,game_verified,verified,0,active_char;party;win1,1,5,3,2,1,0,0,0,1,444,444
 0x6f:0x1602,0x6f,0x1602,128488,A,1,game_evidenced,provisional,12,active_char;ecl_buf;party;win0;win1;win2,3,13,90,65,7,13,5,0,0,1877,1878
 0x6f:0x1d58,0x6f,0x1d58,130366,A,3,game_evidenced,provisional,12,ecl_buf;party;win0;win1;win2,0,13,72,60,3,7,2,0,0,1404,1405
