@@ -275,6 +275,7 @@ RES_00BA_2F57,checker,res00ba_level_2f57_cpu_audit.py
 RES_03F1_0137,checker,res03f1_clear_0137_cpu_audit.py
 RES_0464_2595,checker,res0464_bitmap_release_2595_audit.py
 RES_0709_00A0,checker,res0709_page_select_00a0_cpu_audit.py
+RES_0709_00B7,checker,res0709_rect_fill_00b7_cpu_audit.py
 RES_0709_01DF,checker,res0709_glyph_01df_cpu_audit.py
 RES_0709_05EB,checker,res0709_space_05eb_cpu_audit.py
 RES_0709_0626,checker,res0709_printer_0626_cpu_audit.py

@@ -36,7 +36,7 @@ def renamed_audit(classification="unresolved"):
 
 # Reviewed near-only bodies granted game_verified by their acceptance (par-e). Exact set: each grant
 # commit adds one, deliberately.
-GRANTED_NEAR_ONLY = frozenset({(0xBA, 0x0000), (0xBA, 0x01FB), (0xBA, 0x0282), (0xBA, 0x03A0), (0xBA, 0x10E6), (0xBA, 0x11EA), (0xBA, 0x1282), (0xBA, 0x1325), (0x709, 0x06A7), (0x709, 0x0714), (0x802, 0x0040), (0x802, 0x0105), (0x802, 0x0193), (0x802, 0x050F), (0x802, 0x05CD), (0x802, 0x06E7), (0x709, 0x00A0)})
+GRANTED_NEAR_ONLY = frozenset({(0xBA, 0x0000), (0xBA, 0x01FB), (0xBA, 0x0282), (0xBA, 0x03A0), (0xBA, 0x10E6), (0xBA, 0x11EA), (0xBA, 0x1282), (0xBA, 0x1325), (0x709, 0x06A7), (0x709, 0x0714), (0x802, 0x0040), (0x802, 0x0105), (0x802, 0x0193), (0x802, 0x050F), (0x802, 0x05CD), (0x802, 0x06E7), (0x709, 0x00A0), (0x709, 0x00B7)})
 
 
 class QueueNamingTest(unittest.TestCase):
@@ -173,22 +173,22 @@ class AuditTest(unittest.TestCase):
         self.assertEqual(self.base["summary"]["game_verified"], 38 + len(GRANTED_NEAR_ONLY))
 
     def test_ownership_comes_only_from_game_specific_targets(self):
-        # Simulate one more grant: the first reviewed body (either door) that is not yet granted. Every near-only name is
-        # granted since 0714 (par-e), so the pick now reaches the loader-called door; it moves with the grants.
-        start, target = next((s, t) for s, t in sorted(rc.REVIEWED_RESIDENTS.items()) if t not in ri.GAME_SPECIFIC_TARGETS)
-        grant = ri.GAME_SPECIFIC_TARGETS | {target}
-        with mock.patch.object(rc, "GAME_SPECIFIC_TARGETS", grant):
+        # Remove the loader-called body's ownership while leaving its reviewed name intact.
+        start = 0x7147
+        target = rc.REVIEWED_LOADER_CALLED[start]
+        without_target = ri.GAME_SPECIFIC_TARGETS - {target}
+        with mock.patch.object(rc, "GAME_SPECIFIC_TARGETS", without_target):
             changed = rc.audit_coverage(self.exe, self.ovr)
         before, after = self.other(), self.other(changed)
         self.assertEqual({s for s in before if before[s]["classification"] != after[s]["classification"]}, {start})
-        self.assertEqual(after[start]["classification"], "game_verified")
-        self.assertEqual(changed["summary"]["game_verified"], self.base["summary"]["game_verified"] + 1)
-        self.assertEqual(changed["summary"]["unresolved"], self.base["summary"]["unresolved"] - 1)
+        self.assertEqual(after[start]["classification"], "unresolved")
+        self.assertEqual(changed["summary"]["game_verified"], self.base["summary"]["game_verified"] - 1)
+        self.assertEqual(changed["summary"]["unresolved"], self.base["summary"]["unresolved"] + 1)
 
     def test_the_loader_called_door_is_one_entry_with_its_own_condition(self):
         rows = self.other()
         row = rows[0x7147]
-        self.assertEqual((row["id"], row["discovery_id"], row["classification"]), ("RES_0709_00B7", "RPRO_07147", "unresolved"))
+        self.assertEqual((row["id"], row["discovery_id"], row["classification"]), ("RES_0709_00B7", "RPRO_07147", "game_verified"))
         self.assertGreater(row["loader_far_sites"], 0)               # reached by far calls relocated inside the image
         self.assertEqual(row["overlay_far_sites"], 0)                # and by no overlay
         # The conditions are per door: a near-only body cannot ride the loader-called list, nor the reverse.
