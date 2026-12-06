@@ -1,59 +1,55 @@
 {
   "artifacts_sha256": {
-    "classification": "4875145ec9cf65eb4df5a00030ce022630c970521c3bad3dc02fd301674fd6e3",
-    "full_c_map": "87c9dae5998f65344729685e742b3c0f29064ab878e4c3881e34ed9115ff8b8b",
+    "classification": "f380221c15c60ddd143374e50f08d03f4953e3b51d1fa809b63acdac5d028fdb",
+    "full_c_map": "0fdb73bde53147542d4a3f044a1da7ea8d9ddc31c5e9abd90aa190dba803551f",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "06b9e485eda0c47dd54f1db77a659859ba22ac733e31ecffe8c1a0a4c4d25914",
-    "reviewed_identities": "8874c7598e76a8e94ad341ea5f5686d1dc3e029aa9ba493137a6de860feb5704"
+    "reviewed_identities": "c6726cbd8c4c7abbec3c58fdb7ac4f4ebe87629399dceb88a4de3e13b5f2b970"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "a6aeb71163d97b08042483fde7adc847a8083e446f54a1d80f0b02601333b045",
+  "queue_sha256": "5288b0ca9b280cd518820ebc7a26585704411f942ddef6c157a7604bdbe282ab",
   "reviewed_change": {
-    "approval_message_id": "message:provider:codex:native-item:msg_0e086abe248db6e7016b147ab2ed4887d08241886b94a3381a",
-    "approval_reference": "vp-2119-0d68-identity-and-one-strict-credit: direct VP decision in thread 767cce1d-b331-4c36-8040-d2c0569e6cf6 to record prior resident game ownership once and grant exactly one strict full-C credit on verified merge within the fixed-BIOS loaded-entry EGA contract. Physical EGA latch behavior, live IRQ timing, and native activation remain outside the proof. Historical source-unit authorship remains unresolved.",
+    "approval_message_id": "message:mcp:8e0ccb21-097a-465b-a0c1-2ed0074ec0ff:thread-send:vp-0b97-identity-and-one-strict-credit",
+    "approval_reference": "vp-0b97-identity-and-one-strict-credit: direct VP decision to record prior game ownership once and grant one strict full-C credit within the immutable-code A20-off loaded-entry contract. Undefined intermediate MUL flags follow the documented comparator scope. Natural gameplay activation and native planar EGA behavior remain unverified.",
     "approved_by": "VP",
-    "body_bytes": 86,
-    "body_sha256": "71f6cb1365940a88acaf2cd986d4a09918c14871a4d52a44a11fcc7f5d53030b",
-    "checker_merge": "f5d4cc917b6c7877f5175b73ac7ada8b5449dc45",
-    "checker_pr": 2121,
-    "checker_reviewed_commit": "86c5ffa984dfc8cabb715fa7f248a5c8f6c70008",
-    "evidence_doc": "docs/re/RES_0709_TIMED_MESSAGE_0D68_CPU.md",
+    "body_bytes": 71,
+    "body_sha256": "75c464f3df7839fc6a44ab167138b0addb4a329758a775b3255c50a35108b52a",
+    "conditional_diff_sha256": "578b60ddb0fe11de031fcbc507ab959273036e100192c7c21233c3dc6c106fca",
+    "corroborating_merge": "ed300204e67c5692a46572e69296761e80bc2de4",
+    "corroborating_pr": 849,
+    "evidence_doc": "docs/re/OVL_0033_0B97_CPU.md",
     "game_identity": true,
-    "implementation_merge": "cb129e769d18b7fc09f2f444948d35cade0ff31e",
-    "implementation_pr": 2119,
-    "independent_review_tasks": [
-      "2e59c856-109c-41f8-acce-b6afc73006d9",
-      "7b5c2639-bced-4418-93d5-89773eb8223c"
+    "independent_reviews": [
+      "7e87402b-a236-45c5-8f2c-19edf445ccea",
+      "9d747bc0-8562-4b52-a7d0-20b612531020"
     ],
-    "media_main": "f5d4cc917b6c7877f5175b73ac7ada8b5449dc45",
-    "media_receipt_sha256": "5bb4f1015f11dc51f036e7750dfce905bf1a13e9267b36c769f5a89000fe3dda",
-    "original_id": "RES_IMAGE_07DF8",
-    "ownership_receipt": "sheep-recall:chunk:356922",
-    "resident_alias": "RES_0709_0D68",
-    "review_pr": 2119,
-    "reviewed_commit": "ac54c445248c1c0e8f6dffc86ba40edb93bc9e32",
-    "reviewed_diff_sha256": "be233e03645e2814e938f286867abfb851899e7f4106ee1080053d53ce294065",
+    "media_main": "f25afe0f6ecb2e6d535133d04d4a0ddc91d01134",
+    "media_receipt_sha256": "fb5c25f5a0466dfaf71766bf5d1dd4ecf01f23a7094fcf76739a5aa4aaa53786",
+    "original_id": "OVL_0033_0B97",
+    "ownership_receipt": "sheep-recall:chunk:359059",
+    "review_pr": 1424,
+    "reviewed_commit": "132e1ea1acb301f485b40920a306505665124499",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 244,
+    "overlay": 245,
     "resident": 52
   },
-  "strict_full_c_originals": 296,
-  "unknown_ownership": 468,
+  "strict_full_c_originals": 297,
+  "unknown_ownership": 467,
   "verified_game_by_domain": {
-    "overlay": 288,
+    "overlay": 289,
     "resident": 53
   },
-  "verified_game_identities": 341,
+  "verified_game_identities": 342,
   "whole_game_denominator": "unknown"
 }

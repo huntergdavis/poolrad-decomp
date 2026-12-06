@@ -49,6 +49,7 @@ OVL_0033_040F,audit,tools/overlay/u33_grid_pattern_040f_audit.py
 OVL_0033_0615,audit,tools/overlay/u33_grid_pattern_0615_audit.py
 OVL_0033_0810,checker,u33_neighbourhood_0810_audit.py
 OVL_0033_08A4,checker,u33_byte_flags_08a4_audit.py
+OVL_0033_0B97,checker,ovl_0033_0b97_cpu_audit.py
 OVL_0033_0BDE,audit,tools/overlay/u33_grid_driver_11b4_audit.py
 OVL_0033_0D13,checker,u33_grid_pair_0d13_audit.py
 OVL_0033_0E9E,checker,u33_grid_pair_0d13_audit.py
