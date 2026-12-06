@@ -1,19 +1,19 @@
 {
   "artifacts_sha256": {
-    "classification": "b1a80de94623aa3d95c613a29537df1da2a7876104ff2d3b913a228c045a7890",
+    "classification": "873416e3f325b6917536db5d28ae1e82157b11f1bba959321cc201a2de19230e",
     "full_c_map": "ab266ddc449db45d944d21d6eef3a8acf21fdba4df900990d56783c69506ad0f",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "a4115291b9013a0ac6f8f771f97cd9718afb14024c6d5c29ec5323dd4445bf15",
-    "reviewed_identities": "3a2b3a0a6364a623fb43825532587353e0261531d4619abdaf9328acccdcd122"
+    "reviewed_identities": "8d87e65f97aed41fe28abd344a50611599aebe0529256555258b37071da18e2c"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "0ea719141f67d0b8cb1479c970a3fef3fe749dd0ea0fca1225bf613636d3b87b",
+  "queue_sha256": "b9f11f90bcc600091fe4067ec453919e60e1caa984c8b9c401a93ccafcb855cb",
   "reviewed_change": {
     "approval_message_id": "message:mcp:8e0ccb21-097a-465b-a0c1-2ed0074ec0ff:thread-send:60f254c7-8308-4e43-8a79-c7f6c82c3423",
     "approval_reference": "Direct VP decisions in run 2148 record prior game ownership once and grant one strict full-C credit within the documented loaded-entry contract with real 03CE:+00F1, 0464:+08D4 and SYSTEM Move. Natural activation, overlay-manager execution and physical display behavior remain unverified.",
@@ -43,11 +43,11 @@
     "resident": 57
   },
   "strict_full_c_originals": 304,
-  "unknown_ownership": 460,
+  "unknown_ownership": 459,
   "verified_game_by_domain": {
-    "overlay": 291,
+    "overlay": 292,
     "resident": 58
   },
-  "verified_game_identities": 349,
+  "verified_game_identities": 350,
   "whole_game_denominator": "unknown"
 }
