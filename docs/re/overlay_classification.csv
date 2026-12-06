@@ -415,7 +415,7 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x6f:0x23e0,0x6f,0x23e0,132038,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
 0x75:0x0006,0x75,0x0006,132771,B,0,game_evidenced,provisional,0,,1,4,10,3,3,4,0,0,0,667,670
 0x75:0x02a4,0x75,0x02a4,133441,A,1,game_evidenced,provisional,14,win1,0,9,58,24,0,31,3,0,0,1039,1039
-0x75:0x06b3,0x75,0x06b3,134480,A,2,game_or_other_library_unresolved,unresolved,0,,0,4,16,0,3,13,0,0,0,579,579
+0x75:0x06b3,0x75,0x06b3,134480,A,2,game_evidenced,provisional,0,,3,4,16,0,3,13,0,0,0,579,579
 0x75:0x08f6,0x75,0x08f6,135059,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
 0x77:0x004a,0x77,0x004a,135300,A,3,game_evidenced,provisional,12,active_char,1,6,51,25,1,22,3,0,0,1219,1219
 0x77:0x050d,0x77,0x050d,136519,A,1,game_evidenced,provisional,0,active_char,0,1,5,1,0,4,0,0,0,251,251
@@ -602,9 +602,9 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x3b4:0x00c7,0x3b4,0x00c7,187470,B,0,game_verified,verified,0,,0,0,0,0,0,0,0,0,1,52,52
 0x3b4:0x00fb,0x3b4,0x00fb,187522,B,0,game_verified,verified,0,,0,0,0,0,0,0,0,0,1,52,52
 0x3b4:0x012f,0x3b4,0x012f,187574,B,0,game_verified,verified,0,,0,0,0,0,0,0,0,0,1,62,62
-0x3b4:0x016d,0x3b4,0x016d,187636,A,10,game_evidenced,provisional,0,win0,5,14,8,0,4,0,4,0,0,307,307
+0x3b4:0x016d,0x3b4,0x016d,187636,A,10,game_evidenced,provisional,0,win0,6,14,8,0,4,0,4,0,0,307,307
 0x3b4:0x02a0,0x3b4,0x02a0,187943,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
-0x3b6:0x0000,0x3b6,0x0000,187960,A,4,game_evidenced,provisional,0,win0,0,1,1,0,1,0,0,0,0,518,519
+0x3b6:0x0000,0x3b6,0x0000,187960,A,4,game_verified,verified,0,win0,0,1,1,0,1,0,0,0,1,518,519
 0x3b6:0x0207,0x3b6,0x0207,188479,A,0,game_or_other_library_unresolved,unresolved,0,,0,0,6,3,0,3,0,0,0,124,124
 0x3b6:0x0283,0x3b6,0x0283,188603,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
 0x3b9:0x0000,0x3b9,0x0000,188622,A,4,game_or_other_library_unresolved,unresolved,0,,0,2,3,0,0,3,0,0,0,80,80
