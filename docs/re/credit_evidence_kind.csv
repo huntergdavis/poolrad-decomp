@@ -17,6 +17,7 @@ OVL_0023_0239,checker,u23_append_0239_cpu_audit.py
 OVL_0025_0000,audit,tools/overlay/u25_loader_0000_audit.py
 OVL_0025_0136,checker,u25_slot_value_0136_audit.py
 OVL_0025_01B6,checker,u25_init_01b6_audit.py
+OVL_0025_0341,checker,ovl_0025_0341_cpu_audit.py
 OVL_0025_0482,audit,tools/overlay/u25_step_probe_0482_composed_audit.py
 OVL_0025_06AF,checker,ecl_helpers_original_audit.py
 OVL_0025_06D3,checker,ecl_helpers_original_audit.py;u25_06d3_06fb_cpu_audit.py
