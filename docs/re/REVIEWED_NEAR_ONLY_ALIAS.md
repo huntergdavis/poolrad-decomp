@@ -155,6 +155,7 @@ third hand-made mechanism. par-e counted 18 loader-called rows on main (`RPRO_03
 
 | id | evidence | body_sha256 | body_bytes |
 | --- | --- | --- | ---: |
+| RES_0709_00A0 | docs/re/RES_0709_PAGE_SELECT_00A0_CPU.md | 6b28b416d116890c77ab785a4763866b260b60a9b0f540f224b5db1b64c3760d | 23 |
 | RES_0709_00B7 | docs/re/RES_0709_RECT_FILL_00B7_CPU.md | f26747c1e8836399f118763dfee5a2bdeace551495f75b5533772b888fa65ff5 | 186 |
 
 `RES_0709_00B7` (`RPRO_07147`, image `[7147,7201)`) is the rectangle fill on the game's draw page; par-a's pass 4 rules it

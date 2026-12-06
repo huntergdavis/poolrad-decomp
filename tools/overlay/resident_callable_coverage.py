@@ -41,7 +41,7 @@ REVIEWED_NEAR_ONLY = {0x8060: (0x802, 0x0040), 0x8125: (0x802, 0x0105), 0x81B3: 
                       # Nested bodies of the printer 0709:0768 (par-a, NEAR_ONLY_GAME_SEGMENT_IDENTITY.md): 06A7 and 0714 (limited).
                       0x7737: (0x709, 0x06A7), 0x77A4: (0x709, 0x0714)}
 # Second door: loader-called only. 0709:00B7 is called by two loader-relocated far calls inside credited RES_03F1_0137.
-REVIEWED_LOADER_CALLED = {0x7147: (0x709, 0x00B7)}
+REVIEWED_LOADER_CALLED = {0x7130: (0x709, 0x00A0), 0x7147: (0x709, 0x00B7)}
 REVIEWED_RESIDENTS = {**REVIEWED_NEAR_ONLY, **REVIEWED_LOADER_CALLED}
 # Where each entry's body hash is recorded: a table row `| RES_xxxx_yyyy | ... | <sha256> | <bytes> |` in one of these.
 IDENTITY_ARGUMENTS = ("docs/re/RES_0802_IDENTITY_ARGUMENTS.md", "docs/re/REVIEWED_NEAR_ONLY_ALIAS.md")
