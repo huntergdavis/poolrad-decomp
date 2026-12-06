@@ -1,11 +1,11 @@
 {
   "artifacts_sha256": {
     "classification": "f380221c15c60ddd143374e50f08d03f4953e3b51d1fa809b63acdac5d028fdb",
-    "full_c_map": "0ba37f7645217309b771b37fcfc97e458f58ec1c06a2dc9713d89ea4aee8c39a",
+    "full_c_map": "07b22f71cf11510b411bcc96bb0b748eb27c6d61f99a195ca6c004a28c951c0c",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "23c3951c610dd2a4b89e3961bdd8b34ad9417406c367de01d4f8592e3daecc0d",
+    "resident_audit": "6c7cacea120731b8551641b1005392a91b4b9db0b9614ad03c3d9adc0ad5a5a8",
     "reviewed_identities": "c6726cbd8c4c7abbec3c58fdb7ac4f4ebe87629399dceb88a4de3e13b5f2b970"
   },
   "inputs": {
@@ -13,30 +13,30 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "de77a95ed302294b4c52237b2dd26439243f799ade5ea171932f70c6ff0bd970",
+  "queue_sha256": "9d5c7379038c463aced96f726a156acac686fca8d1dc8f444eba589136c17faa",
   "reviewed_change": {
-    "approval_message_id": "message:mcp:8e0ccb21-097a-465b-a0c1-2ed0074ec0ff:thread-send:vp-00a0-row757-identity-and-one-strict-credit",
-    "approval_reference": "vp-00a0-row757-identity-and-one-strict-credit: direct VP decision in run 2128 to record prior game ownership once and grant one strict full-C credit within the documented flat A20-off loaded-entry leaf contract. Natural activation, physical EGA behavior, interrupts and caller closure remain outside the proof.",
+    "approval_message_id": "message:mcp:8e0ccb21-097a-465b-a0c1-2ed0074ec0ff:thread-send:e7e0a8f8-fc41-4486-a858-21e5c64ac172",
+    "approval_reference": "Direct VP decisions in run 2137 record prior game ownership once and grant one strict full-C credit within the documented loaded-entry EGA and flat RAM contract. Final physical latch state, unwritten EGA registers and natural activation remain unverified.",
     "approved_by": "VP",
-    "body_bytes": 23,
-    "body_sha256": "6b28b416d116890c77ab785a4763866b260b60a9b0f540f224b5db1b64c3760d",
-    "conditional_diff_sha256": "2bc72089307bff162213c28405db1540631857ed3b7789a209bf7ab11c2a3d46",
+    "body_bytes": 186,
+    "body_sha256": "f26747c1e8836399f118763dfee5a2bdeace551495f75b5533772b888fa65ff5",
+    "conditional_diff_sha256": "139f637a6e34498d36df67f5a017bf48d9d96b313e2e2c85f3b72d95589932cc",
     "corroborating_merge": "7cd205e221b19ccf00d58526d0e6d5576be0bc10",
-    "discovery_alias": "RPRO_07130",
-    "evidence_doc": "docs/re/RES_0709_PAGE_SELECT_00A0_CPU.md",
+    "discovery_alias": "RPRO_07147",
+    "evidence_doc": "docs/re/RES_0709_RECT_FILL_00B7_CPU.md",
     "game_identity": true,
-    "implementation_merge": "b547afe46babc57c8daec01b37e5c8731eb0926e",
+    "implementation_merge": "e46c37261a647b00d1f83fec33d6939e975d8065",
     "independent_reviews": [
-      "936708ea-c947-4a21-be0f-be568b1c80bb",
-      "8fc9408d-05e4-4547-981e-c5d72c773454"
+      "0cd8b139-b385-4942-94bd-3a43ee8ba53f",
+      "c5c38ad0-62e3-4efc-abea-42d6a076fcb5"
     ],
-    "media_main": "5b866ef3e29e4c645dd57b8eb661de729c3caa57",
-    "media_receipt_sha256": "baa9514bfd5a443b12e84e38549b97d8925214fdb2e9ab1629beae3fff5e7089",
-    "original_id": "RES_IMAGE_07130",
-    "ownership_receipt": "sheep-recall:chunk:356648",
-    "resident_alias": "RES_0709_00A0",
-    "review_pr": 1039,
-    "reviewed_commit": "7448643bd1d8e447cc8da091858ef24c894242d6",
+    "media_main": "bc60650aa118ef587db7fca21d22e657915c6e1a",
+    "media_receipt_sha256": "7d67f1e1f6c7c40c7e76cb2d189db20fafcbcb664dda7914ca8982674bffcf8c",
+    "original_id": "RES_IMAGE_07147",
+    "ownership_receipt": "sheep-recall:chunk:356653",
+    "resident_alias": "RES_0709_00B7",
+    "review_pr": 1051,
+    "reviewed_commit": "e18e7bdd49bb0d29ba56b65f62f6fe05b9276091",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true
@@ -44,14 +44,14 @@
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 245,
-    "resident": 54
-  },
-  "strict_full_c_originals": 299,
-  "unknown_ownership": 465,
-  "verified_game_by_domain": {
-    "overlay": 289,
     "resident": 55
   },
-  "verified_game_identities": 344,
+  "strict_full_c_originals": 300,
+  "unknown_ownership": 464,
+  "verified_game_by_domain": {
+    "overlay": 289,
+    "resident": 56
+  },
+  "verified_game_identities": 345,
   "whole_game_denominator": "unknown"
 }
