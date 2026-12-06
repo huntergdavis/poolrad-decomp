@@ -149,3 +149,9 @@ Counted strictly over the 17: **10 PASS** (the eight, `06A7`, `0714`), **5 FAIL*
 | BLOCKED | 1 | `007B`, behind the parked `1E5C` and the unresolved callers of `2632` |
 
 **Entries argued along the way:** `27D9`, `0768`, `02A5`, `04FC`, `1892`, `15C7` and `00B7`. Of these, `00B7` has a direct credited caller and an existing evidence doc.
+
+## Loader-called draw-page selector
+
+| Body | Bytes | Factor 1 | Factor 2 | Verdict |
+| --- | ---: | --- | --- | --- |
+| `RES_0709_00A0` | 23 | Startup EGA path `042B:+01BF` has a loader-relocated segment at image `04472`. Game rectangle fill `0709:+00B7` also calls at `+00FC` and `+0168` with far-compatible frames. | Stores the active draw-page segment at `DS:4A18`, consumed independently by the glyph renderer at `+0430/+0449` and rectangle fill at `+0124`. | **PASS** for game ownership per Sheep Recall 356648, recorded once. Historical source-unit authorship remains unresolved. [Body and proof](RES_0709_PAGE_SELECT_00A0_CPU.md). |

@@ -24,7 +24,7 @@ SIX_0802 = {"RES_0802_0040", "RES_0802_0105", "RES_0802_0193", "RES_0802_050F", 
 EIGHT_00BA = {f"RES_00BA_{o}" for o in ("0000", "01FB", "0282", "03A0", "10E6", "11EA", "1282", "1325")}
 TWO_0709 = {"RES_0709_06A7", "RES_0709_0714"}
 NINE_NEAR_ONLY = SIX_0802 | EIGHT_00BA | TWO_0709           # the sixteen near-only entries (name kept from the first change)
-LOADER_CALLED = {"RES_0709_00B7"}                              # the second door
+LOADER_CALLED = {"RES_0709_00A0", "RES_0709_00B7"}                              # the second door
 ALL_NAMED = NINE_NEAR_ONLY | LOADER_CALLED
 
 
@@ -36,7 +36,7 @@ def renamed_audit(classification="unresolved"):
 
 # Reviewed near-only bodies granted game_verified by their acceptance (par-e). Exact set: each grant
 # commit adds one, deliberately.
-GRANTED_NEAR_ONLY = frozenset({(0xBA, 0x0000), (0xBA, 0x01FB), (0xBA, 0x0282), (0xBA, 0x03A0), (0xBA, 0x10E6), (0xBA, 0x11EA), (0xBA, 0x1282), (0xBA, 0x1325), (0x709, 0x06A7), (0x709, 0x0714), (0x802, 0x0040), (0x802, 0x0105), (0x802, 0x0193), (0x802, 0x050F), (0x802, 0x05CD), (0x802, 0x06E7)})
+GRANTED_NEAR_ONLY = frozenset({(0xBA, 0x0000), (0xBA, 0x01FB), (0xBA, 0x0282), (0xBA, 0x03A0), (0xBA, 0x10E6), (0xBA, 0x11EA), (0xBA, 0x1282), (0xBA, 0x1325), (0x709, 0x06A7), (0x709, 0x0714), (0x802, 0x0040), (0x802, 0x0105), (0x802, 0x0193), (0x802, 0x050F), (0x802, 0x05CD), (0x802, 0x06E7), (0x709, 0x00A0)})
 
 
 class QueueNamingTest(unittest.TestCase):
