@@ -1,55 +1,53 @@
 {
   "artifacts_sha256": {
-    "classification": "f6858d1092a878ef4db239018664263df96cf76d3fa680e0bfd62a0aff2a7888",
-    "full_c_map": "d5950de89558fdd1fa4f4d19bc79317cac26bbd0f80fd1c917a9805bd5d7473e",
+    "classification": "b1a80de94623aa3d95c613a29537df1da2a7876104ff2d3b913a228c045a7890",
+    "full_c_map": "ab266ddc449db45d944d21d6eef3a8acf21fdba4df900990d56783c69506ad0f",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "a4115291b9013a0ac6f8f771f97cd9718afb14024c6d5c29ec5323dd4445bf15",
-    "reviewed_identities": "7409546a8f57a20f1da244adfdc083660407bb444e1207422412be9a7d6ef47c"
+    "reviewed_identities": "3a2b3a0a6364a623fb43825532587353e0261531d4619abdaf9328acccdcd122"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "055d7080511e3df3cf6c07d51a13a196352292b385ff7a91151efab4280f3e5b",
+  "queue_sha256": "0ea719141f67d0b8cb1479c970a3fef3fe749dd0ea0fca1225bf613636d3b87b",
   "reviewed_change": {
-    "approval_message_id": "message:mcp:8e0ccb21-097a-465b-a0c1-2ed0074ec0ff:thread-send:38d1f952-e3e3-41fb-8759-dc2a21c95c30",
-    "approval_reference": "Direct VP decisions in run 2145 record prior game ownership once and grant one strict full-C credit within the documented loaded-entry contract with real dice binding, scripted DOS/BIOS and independent Python EGA. Natural activation, native message and keyboard paths, overlay manager behavior and physical device behavior remain unverified.",
+    "approval_message_id": "message:mcp:8e0ccb21-097a-465b-a0c1-2ed0074ec0ff:thread-send:60f254c7-8308-4e43-8a79-c7f6c82c3423",
+    "approval_reference": "Direct VP decisions in run 2148 record prior game ownership once and grant one strict full-C credit within the documented loaded-entry contract with real 03CE:+00F1, 0464:+08D4 and SYSTEM Move. Natural activation, overlay-manager execution and physical display behavior remain unverified.",
     "approved_by": "VP",
-    "body_bytes": 926,
-    "body_sha256": "1160665fef6397a88b922ce115836e5cf4b55f09b5c4db04e765e8a02f08f747",
-    "conditional_diff_sha256": "f8523f3f039832badb699b4606c2b8cf9dfbe66a115b4fccafd7dd3dc8c068b7",
-    "corroborating_merge": "fa042d7d5f7be1f67a4cf05726d1d659a98a0d57",
-    "corroborating_pr": 1367,
-    "evidence_doc": "docs/re/OVL_006F_0EC4_CPU.md",
+    "body_bytes": 518,
+    "body_sha256": "6316ad01f85e280bec408abd755be41a14d50af5a37ed646f0188a865624c634",
+    "conditional_diff_sha256": "c02f3e802c7766224762a0bb0c080953379273eee7efc762bc2c4cdea401eda1",
+    "evidence_doc": "docs/re/OVL_03B6_0000_CPU.md",
     "game_identity": true,
     "independent_reviews": [
-      "e61f949e-20e3-4e5e-b577-6fe6368cbf93",
-      "b1eec4d7-39ee-4a14-bff4-1b9d2cc9faa0"
+      "2dafe0b4-5992-41b0-bc4d-4c97b588cf41",
+      "8daeb6ad-0705-49e4-b005-b170b88937e9"
     ],
-    "media_main": "3a343a048594da47d43f979e11d703049b372c1a",
-    "media_receipt_sha256": "2444cbace1d1f6cff228bad3e344f1d9db2a16471c762e2dcabd5ebab5003f99",
-    "original_id": "OVL_006F_0EC4",
-    "ownership_receipt": "sheep-recall:chunk:362757; sheep-recall:chunk:362766",
-    "review_pr": 1384,
-    "reviewed_commit": "1cbbb86403db96c26338a7a313471b5946f817d1",
+    "media_main": "ac6931c1cbf5464b8b54f1c428a7e851b4753c9e",
+    "media_receipt_sha256": "d47a40f7d8205fbab84926e322c9df75f7bcdc0b158c8c2a27e9479085165fd3",
+    "original_id": "OVL_03B6_0000",
+    "ownership_receipt": "sheep-recall:chunk:353935",
+    "review_pr": 1508,
+    "reviewed_commit": "5b4887d1d2812ab119c182c41d018023ed2ddad7",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 246,
+    "overlay": 247,
     "resident": 57
   },
-  "strict_full_c_originals": 303,
-  "unknown_ownership": 461,
+  "strict_full_c_originals": 304,
+  "unknown_ownership": 460,
   "verified_game_by_domain": {
-    "overlay": 290,
+    "overlay": 291,
     "resident": 58
   },
-  "verified_game_identities": 348,
+  "verified_game_identities": 349,
   "whole_game_denominator": "unknown"
 }
