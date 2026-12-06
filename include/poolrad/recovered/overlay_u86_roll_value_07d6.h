@@ -16,7 +16,8 @@ typedef enum {
     PR_U86_07D6_ARGUMENT,  /* null RAM/CPU or RAM that is not exactly 1 MiB; nothing changed */
     PR_U86_07D6_CODE,      /* a reached far-call site, or the 00B0:0048 stub it names, is not in its loaded form */
     PR_U86_07D6_CALLEE,    /* the composed U9E +0DE3 chain stopped; *callee_status holds its status */
-    PR_U86_07D6_TRANSFER   /* a composed callee returned to a CS:IP other than its call's next instruction */
+    PR_U86_07D6_TRANSFER   /* a composed callee returned to a CS:IP other than its call's next instruction */,
+    PR_U86_07D6_PENDING  /* opt-in only: entered the original unloaded dice stub */
 } pr_u86_07d6_status;
 
 /* Raw-CPU, full-state model of the complete GAME.OVR unit 0x86:+07D6..+08C2
@@ -46,5 +47,9 @@ typedef enum {
  * receives the last composed model's status, or -1 when none ran. */
 pr_u86_07d6_status pr_u86_roll_value_07d6(uint8_t *ram, size_t ram_size, pr_u86_07d6_cpu *cpu,
                                           unsigned max_system_calls, int *callee_status);
+
+/* As above, but enter a verified INT 3F dice stub with the original far frame and stop before INT 3F. */
+pr_u86_07d6_status pr_u86_roll_value_07d6_allow_pending(uint8_t *ram, size_t ram_size, pr_u86_07d6_cpu *cpu,
+                                                        unsigned max_system_calls, int *callee_status);
 
 #endif

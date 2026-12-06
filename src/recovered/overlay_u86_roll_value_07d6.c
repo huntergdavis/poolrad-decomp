@@ -121,7 +121,7 @@ static void note(int *callee_status, int status)
 
 /* MOV AL,n; PUSH AX; MOV AL,s; PUSH AX; LCALL through the loaded 00B0:0048 stub to U9E +0DE3; XOR AH,AH. */
 static pr_u86_07d6_status roll(uint8_t *ram, size_t ram_size, pr_u86_07d6_cpu *cpu, uint16_t entry, uint16_t site,
-                               uint8_t count, uint8_t sides, unsigned max_system_calls, int *callee_status)
+                               uint8_t count, uint8_t sides, unsigned max_system_calls, int *callee_status, int allow_pending)
 {
     uint16_t caller_cs = cpu->cs, at = (uint16_t)(entry + (uint16_t)(site - 0x07D6u)), return_ip = (uint16_t)(at + 5u);
     uint16_t stub_segment;
@@ -134,6 +134,15 @@ static pr_u86_07d6_status roll(uint8_t *ram, size_t ram_size, pr_u86_07d6_cpu *c
     if (read8(ram, cpu->cs, at) != 0x9Au || read16(ram, cpu->cs, (uint16_t)(at + 1u)) != STUB_OFFSET)
         return PR_U86_07D6_CODE;
     stub_segment = read16(ram, cpu->cs, (uint16_t)(at + 3u));
+    if (allow_pending && read16(ram, stub_segment, STUB_OFFSET) == 0x3FCDu &&
+            read16(ram, stub_segment, STUB_OFFSET + 2u) == ENTRY8_IP &&
+            read8(ram, stub_segment, STUB_OFFSET + 4u) == 0u) {
+        push16(ram, cpu, caller_cs);
+        push16(ram, cpu, return_ip);
+        cpu->cs = stub_segment;
+        cpu->ip = STUB_OFFSET;
+        return PR_U86_07D6_PENDING;
+    }
     if (read8(ram, stub_segment, STUB_OFFSET) != 0xEAu || read16(ram, stub_segment, STUB_OFFSET + 1u) != ENTRY8_IP)
         return PR_U86_07D6_CODE;
     push16(ram, cpu, cpu->cs);
@@ -185,8 +194,8 @@ static pr_u86_07d6_status lookup(uint8_t *ram, size_t ram_size, pr_u86_07d6_cpu 
     return PR_U86_07D6_OK;
 }
 
-pr_u86_07d6_status pr_u86_roll_value_07d6(uint8_t *ram, size_t ram_size, pr_u86_07d6_cpu *cpu,
-                                          unsigned max_system_calls, int *callee_status)
+static pr_u86_07d6_status roll_value(uint8_t *ram, size_t ram_size, pr_u86_07d6_cpu *cpu,
+                                     unsigned max_system_calls, int *callee_status, int allow_pending)
 {
     uint16_t entry;
     uint8_t k;
@@ -204,7 +213,7 @@ pr_u86_07d6_status pr_u86_roll_value_07d6(uint8_t *ram, size_t ram_size, pr_u86_
     k = (uint8_t)cpu->ax;
     cmp8(cpu, k, 0x28u);
     if (k == 0x28u) {                                                     /* +07E3: 10 * roll(1, 6) */
-        status = roll(ram, ram_size, cpu, entry, 0x07E9u, 1u, 6u, max_system_calls, callee_status);
+        status = roll(ram, ram_size, cpu, entry, 0x07E9u, 1u, 6u, max_system_calls, callee_status, allow_pending);
         if (status != PR_U86_07D6_OK) return status;
         cpu->dx = 0x0Au;
         mul16(cpu, cpu->dx);
@@ -215,14 +224,14 @@ pr_u86_07d6_status pr_u86_roll_value_07d6(uint8_t *ram, size_t ram_size, pr_u86_
     if (k != 0x39u)
         cmp8(cpu, k, 0x3Du);
     if (k == 0x39u || k == 0x3Du) {                                       /* +0803: roll(5, 4) */
-        status = roll(ram, ram_size, cpu, entry, 0x0809u, 5u, 4u, max_system_calls, callee_status);
+        status = roll(ram, ram_size, cpu, entry, 0x0809u, 5u, 4u, max_system_calls, callee_status, allow_pending);
         if (status != PR_U86_07D6_OK) return status;
         write16(ram, cpu->ss, (uint16_t)(cpu->bp - 4u), cpu->ax);
         goto tail;
     }
     cmp8(cpu, k, 0x3Bu);
     if (k == 0x3Bu) {                                                     /* +081A: 10 * roll(1, 4) + 28h */
-        status = roll(ram, ram_size, cpu, entry, 0x0820u, 1u, 4u, max_system_calls, callee_status);
+        status = roll(ram, ram_size, cpu, entry, 0x0820u, 1u, 4u, max_system_calls, callee_status, allow_pending);
         if (status != PR_U86_07D6_OK) return status;
         cpu->dx = 0x0Au;
         mul16(cpu, cpu->dx);
@@ -235,12 +244,12 @@ pr_u86_07d6_status pr_u86_roll_value_07d6(uint8_t *ram, size_t ram_size, pr_u86_
         uint8_t mode = read8(ram, cpu->ds, 0x49F3u);                      /* +0839 CMP BYTE [49F3],5 */
         cmp8(cpu, mode, 5u);
         if (mode == 5u) {                                                 /* +0840: 10 * roll(2, 0Ah) */
-            status = roll(ram, ram_size, cpu, entry, 0x0846u, 2u, 0x0Au, max_system_calls, callee_status);
+            status = roll(ram, ram_size, cpu, entry, 0x0846u, 2u, 0x0Au, max_system_calls, callee_status, allow_pending);
             if (status != PR_U86_07D6_OK) return status;
             cpu->dx = 0x0Au;
             mul16(cpu, cpu->dx);
         } else {                                                          /* +0857: 10 * (roll(1, 0Ah) + 0Ah) */
-            status = roll(ram, ram_size, cpu, entry, 0x085Du, 1u, 0x0Au, max_system_calls, callee_status);
+            status = roll(ram, ram_size, cpu, entry, 0x085Du, 1u, 0x0Au, max_system_calls, callee_status, allow_pending);
             if (status != PR_U86_07D6_OK) return status;
             add_ax(cpu, 0x0Au);
             cpu->dx = 0x0Au;
@@ -279,4 +288,16 @@ tail:
     cpu->cs = read16_at(ram, (at + 2u) & MASK);
     cpu->sp = (uint16_t)(cpu->sp + 4u + 2u);
     return PR_U86_07D6_OK;
+}
+
+pr_u86_07d6_status pr_u86_roll_value_07d6(uint8_t *ram, size_t ram_size, pr_u86_07d6_cpu *cpu,
+                                         unsigned max_system_calls, int *callee_status)
+{
+    return roll_value(ram, ram_size, cpu, max_system_calls, callee_status, 0);
+}
+
+pr_u86_07d6_status pr_u86_roll_value_07d6_allow_pending(uint8_t *ram, size_t ram_size, pr_u86_07d6_cpu *cpu,
+                                                        unsigned max_system_calls, int *callee_status)
+{
+    return roll_value(ram, ram_size, cpu, max_system_calls, callee_status, 1);
 }
