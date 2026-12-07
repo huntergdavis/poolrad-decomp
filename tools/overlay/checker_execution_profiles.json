@@ -1,4 +1,8 @@
 {
+  "tools/overlay/u7f_record_subtract_0020_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true
+  },
   "tests/recovered/check_overlay_u38_effect_match_12b2.py": {
     "args": []
   },

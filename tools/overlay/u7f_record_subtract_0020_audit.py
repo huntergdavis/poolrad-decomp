@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Full-state original-byte and synthetic native parity for u7f +0020."""
 import argparse
+import ctypes
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -10,15 +11,55 @@ import subprocess
 import tempfile
 from capstone import Cs,CS_ARCH_X86,CS_MODE_16
 from overlay_inventory import find_units,parse_mz
-from party_reorder_oracle import check,build_c,run_c
-from u5e_party_value_2879_audit import Cpu,EXE_SHA,OVR_SHA,physical,put16
 
+ROOT = Path(__file__).resolve().parents[2]
+CHECKER_ROWS = ("OVL_007F_0020",)
+SOURCES = ("overlay_u7f_record_subtract_0020.c",)
+EXE_SHA = "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+OVR_SHA = "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614"
 RAM_SIZE=1 << 20
 ENTRY,END=0x0020,0x003A
 DIGEST="f1e091b372c0401a7b90dac9e6a32f12c64b898c8f0039a69df380669e24e13a"
-TARGET={"symbol":"pr_u7f_record_subtract_0020","source":"overlay_u7f_record_subtract_0020.c"}
 WORDS=[0,1,7,8,15,16,127,128,255,256,0x7FFE,0x7FFF,0x8000,0x8001,0xFFFE,0xFFFF]
 NATIVE_COUNT=512
+
+class Cpu(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_uint16) for name in
+                "ax bx cx dx si di bp sp cs ip ds es ss flags".split()]
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def physical(segment, offset):
+    return ((segment << 4) + offset) & (RAM_SIZE - 1)
+
+
+def put16(memory, segment, offset, value):
+    at = physical(segment, offset)
+    memory[at] = value & 0xFF
+    memory[(at + 1) & (RAM_SIZE - 1)] = value >> 8
+
+
+def build_c(directory):
+    path = directory / "0020.so"
+    subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+                    "-shared", "-fPIC", "-Wl,--no-undefined", "-I", str(ROOT / "include"),
+                    *[str(ROOT / "src/recovered" / source) for source in SOURCES],
+                    "-o", str(path)], check=True)
+    function = ctypes.CDLL(str(path)).pr_u7f_record_subtract_0020
+    function.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t, ctypes.POINTER(Cpu)]
+    function.restype = ctypes.c_int
+    return function
+
+
+def run_c(function, memory, cpu):
+    ram = (ctypes.c_uint8 * RAM_SIZE).from_buffer_copy(memory)
+    check(function(ram, RAM_SIZE, ctypes.byref(cpu)) == 0, "C rejected fixture")
+    return bytes(ram), cpu
+
 
 def source_audit(root, exe_path=None, ovr_path=None):
     exe=(exe_path or root/"resources/DOS/POOLRAD/START.EXE").read_bytes()
@@ -521,14 +562,21 @@ def native_wrap_audit(root,body,function):
     print("native wrap result SHA-256 "+sha256(result).hexdigest())
 
 def main():
-    root=Path(__file__).resolve().parents[2]
+    root=ROOT
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--unicorn",action="store_true")
     parser.add_argument("--native",action="store_true")
-    args=parser.parse_args();body,decoded=source_audit(root)
+    parser.add_argument("--compile-only", action="store_true")
+    args=parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="poolrad-u7f-subtract-") as temp:
-        function=build_c(root,Path(temp),TARGET)
-        if args.unicorn:differential(body,decoded,function)
+        function=build_c(Path(temp))
+        if args.compile_only:
+            print("CHECKER_BUILD_OK")
+            return
+        body,decoded=source_audit(root)
+        if args.unicorn:
+            differential(body,decoded,function)
+            print("ROW_EXECUTED OVL_007F_0020 PASS")
         if args.native:
             native_audit(root,body,function)
             native_wrap_audit(root,body,function)

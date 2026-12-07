@@ -180,3 +180,9 @@ PYTHONPATH=/tmp/poolrad-capstone:/tmp/poolrad-unicorn timeout 180s \
 | `score` | 4/4 evidence checks passed; checklist rather than probability |
 | `verdict` | `match` under the immutable-code, A20-off RAM/CPU contract |
 | `review_notes` | Defined SUB flags survive; separate wrapped RETF pops are proven natively; PUSH BP and record-write aliases affect live returns; native caller is synthetic; pP's adjacent leaf untouched |
+
+The registered owner-host checker runs the existing 558-case original-byte
+Unicorn differential with `--unicorn`. Its media-free `--compile-only`
+uses the same one-source strict C build and binds the public leaf symbol.
+The optional native checks retain their original synthetic scope, including
+the two return-stack wrap cases outside the Unicorn differential.
