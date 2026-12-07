@@ -6,4 +6,6 @@ The loaded far frame holds IP, CS, destination offset and segment, and source of
 
 Six owner-host Unicorn comparisons ran the original through the outer return with modes 0, 1 and 2 and auxiliary masks absent and present. All six matched all 14 modeled CPU words, raw FLAGS and every byte of RAM. The fixtures use the admitted loaded entry, disjoint off-screen buffers and ordinary stack windows. The comparator uses original Move and original transform bodies on the oracle side, with no synthetic returns or masked bits. These comparisons cover the exercised bitmap and mask paths under the pinned emulator. They leave native activation, planar aperture effects, and other stack or object alias configurations unverified.
 
+Run the registered proof with `python3 tools/overlay/res0464_mirror_15c7_cpu_audit.py --unicorn`. The same six-source build and public symbol binding run without media under `--compile-only`. The per-target call counts are checked for recovered `1484`, private `1509`, private `1596` and SYSTEM Move.
+
 The configured project maintainer placeholder represents the sole Writer lane pending verification of author attribution before release. The two private transforms carry zero separate credit. Accounting and census remain parked.

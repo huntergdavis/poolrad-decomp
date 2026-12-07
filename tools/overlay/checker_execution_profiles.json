@@ -322,6 +322,11 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res0464_mirror_15c7_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ]
+  },
   "tools/overlay/res0464_video_mode_cpu_audit.py": {
     "args": [
       "--unicorn"
