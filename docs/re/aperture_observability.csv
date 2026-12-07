@@ -461,6 +461,7 @@ overlay_u86_slow_2c09_cpu.c,flat,no,no
 overlay_u86_slow_poison_185b_cpu.c,flat,no,no
 overlay_u86_snake_charm_190f_cpu.c,flat,no,no
 overlay_u86_speedy_2e02_cpu.c,flat,no,no
+overlay_u86_spell_worker_08c3_cpu.c,flat,no,no
 overlay_u86_spiritual_hammer_19c3_cpu.c,flat,no,no
 overlay_u86_status_100f_full.c,flat,no,no
 overlay_u86_status_1162_full.c,flat,no,no
