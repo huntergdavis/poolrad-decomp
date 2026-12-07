@@ -493,6 +493,7 @@ overlay_u9e_entry9_roll_latch_0e2e.c,flat,no,no
 overlay_u9e_entry_1081.c,flat,no,no
 overlay_u9e_list_append_0e52_cpu.c,flat,no,no
 overlay_u9e_list_release_0026_cpu.c,flat,no,no
+overlay_u9e_member_effect_1656_cpu.c,flat,no,no
 overlay_u9e_sidecar_0160_cpu.c,flat,no,no
 overlay_u9e_sidecar_groups_02fa_cpu.c,flat,no,no
 overlay_unit38_effects.c,flat,no,no
