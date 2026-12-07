@@ -129,6 +129,22 @@ class SourceSelectionTest(unittest.TestCase):
         self.assertEqual(receipt['sources'], ['src/recovered/a.c', 'src/recovered/b.c'])
         self.assertTrue(receipt['conservative'])
 
+    def test_local_compiler_counts_use_only_parsed_argv(self):
+        (self.root / execution.PROFILES).write_text(json.dumps({
+            str(self.a): {'args': [], 'local_compiler_source_counts': [1]}}))
+        (self.root / self.a).write_text(
+            'import b\nsubprocess.run(["cc", "src/recovered/a.c"])\n')
+        (self.root / self.b).write_text('subprocess.run(["cc", *unknown_sources])\n')
+        receipt = execution.source_map(self.root, [self.a], gate._cc_commands)[self.a]
+        self.assertEqual(receipt, dict(sources=['src/recovered/a.c'], conservative=[]))
+        with self.assertRaisesRegex(ValueError, 'opaque expanded compiler inputs'):
+            (self.root / self.a).write_text('subprocess.run(["cc", *unknown_sources])\n')
+            execution.source_map(self.root, [self.a], gate._cc_commands)
+        with self.assertRaisesRegex(ValueError, 'counts or union differ'):
+            (self.root / self.a).write_text(
+                'subprocess.run(["cc", "src/recovered/a.c", "src/recovered/b.c"])\n')
+            execution.source_map(self.root, [self.a], gate._cc_commands)
+
     def test_cli_all_touching_uses_derived_selection(self):
         import json
         from unittest.mock import patch

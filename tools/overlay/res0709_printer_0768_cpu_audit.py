@@ -32,11 +32,50 @@ BASE = Q.BASE
 TEXT, CRT, IDLE = BASE + 0x0709, BASE + 0x0A40, BASE + 0x0899
 STR_SEG, FONT_SEG, SS_ = 0x5000, 0x6000, 0x7000
 RETURN_TO = (0x9001, 0x7000)
-import res0709_text_06a7_cpu_audit as T06A7
-import res0709_clear_0dd3_cpu_audit as C0DD3
-SOURCES = list(dict.fromkeys(['resident_0709_printer_0768_cpu', 'resident_0709_skip_spaces_0714_cpu', 'resident_0899_idle_0104_cpu',
-                              'system_set_expand_0d12_cpu', 'system_runtime_leaves_cpu', 'system_string_leaves_cpu',
-                              'system_strstore_fullstate_0b25'] + list(T06A7.SOURCES) + list(C0DD3.SOURCES)))
+SOURCES = [
+    'resident_0709_printer_0768_cpu.c',
+    'resident_0709_skip_spaces_0714_cpu.c',
+    'resident_0899_idle_0104_cpu.c',
+    'system_set_expand_0d12_cpu.c',
+    'system_runtime_leaves_cpu.c',
+    'system_string_leaves_cpu.c',
+    'system_strstore_fullstate_0b25.c',
+    'resident_0709_text_06a7_cpu.c',
+    'resident_a40_delay_029c_cpu.c',
+    'resident_0709_glyph_01df_cpu.c',
+    'memory_bus.c',
+    'ega_hw.c',
+    'resident_0709_clear_0dd3_cpu.c',
+    'resident_0709_rect_fill_00b7_cpu.c',
+    'resident_0709_page_select_00a0_cpu.c',
+    'resident_0709_ega_reset_0000_cpu.c',
+    'system_fillchar_bus_16a8_cpu.c',
+]
+PROMPT_SOURCES = [
+    'resident_0899_quit_0000_cpu.c',
+    'resident_08ae_driver_cpu.c',
+    'resident_08ae_dispatch_00dc_cpu.c',
+    'resident_08ae_entry_017b_cpu.c',
+    'resident_08ae_vector_137c_cpu.c',
+    'resident_08ae_vector_13b1_cpu.c',
+    'resident_08ae_table_1742_cpu.c',
+    'resident_08ae_table_17ae_cpu.c',
+    'resident_08ae_byte_181a_cpu.c',
+    'resident_08ae_delay_006c_cpu.c',
+    'resident_08ae_time_0000_cpu.c',
+    'dos_gettime_00a2_cpu.c',
+    'system_longmul_0a5b_cpu.c',
+    'dos_intr_000b_cpu.c',
+    'resident_0899_readkey_0059_cpu.c',
+    'crt_keypressed_02fd_cpu.c',
+    'crt_readkey_030f_cpu.c',
+    'system_paramstr_16bc_cpu.c',
+    'system_string_move_leaves_cpu.c',
+    'resident_0709_msgbox_0bf5_cpu.c',
+    'resident_0709_space_05eb_cpu.c',
+    'resident_0709_printer_0626_cpu.c',
+]
+COMBINED_SOURCES = SOURCES + PROMPT_SOURCES
 FAR_SITES = [0x077E, 0x0848, 0x084D, 0x0880, 0x0885, 0x08E0, 0x08E5, 0x0990, 0x0999]
 NEAR_SITES = {0x07E4: 0x0DD3, 0x0955: 0x06A7, 0x0964: 0x0714, 0x0999: 0x0BF5, 0x09B2: 0x0DD3, 0x09B7: 0x06A7, 0x09BE: 0x06A7}
 STATUS = {0: 'RETURN', 1: 'ARGUMENT', 2: 'STOP_BF5', 3: 'LIMIT', 4: 'CALLEE'}
@@ -96,9 +135,14 @@ def source(image):
 
 def library(directory, continuous=False):
     path = directory / 'r0768.so'
-    sources = list(dict.fromkeys(SOURCES + Prompt.SOURCES)) if continuous else SOURCES
-    subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared', '-I', str(ROOT / 'include')]
-                   + [str(ROOT / f'src/recovered/{n}.c') for n in sources] + ['-o', str(path)], check=True)
+    options = ['-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared',
+          '-I', str(ROOT / 'include')]
+    if continuous:
+        subprocess.run(['cc'] + options + [str(ROOT / 'src/recovered' / name) for name in COMBINED_SOURCES] +
+                       ['-o', str(path)], check=True)
+    else:
+        subprocess.run(['cc'] + options + [str(ROOT / 'src/recovered' / name) for name in SOURCES] +
+                       ['-o', str(path)], check=True)
     lib = ctypes.CDLL(str(path)); f = lib.pr_r0709_printer_0768_cpu
     f.argtypes = [ctypes.POINTER(Bus), ctypes.c_size_t, ctypes.POINTER(Cpu), ctypes.POINTER(Budget), ctypes.POINTER(Diag)]
     f.restype = ctypes.c_int

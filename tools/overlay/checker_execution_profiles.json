@@ -376,7 +376,8 @@
     "args": [
       "--unicorn",
       "--continuous"
-    ]
+    ],
+    "local_compiler_source_counts": [17, 39]
   },
   "tools/overlay/res0709_rect_fill_00b7_cpu_audit.py": {
     "args": [
