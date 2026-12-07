@@ -374,7 +374,8 @@
   },
   "tools/overlay/res0709_printer_0768_cpu_audit.py": {
     "args": [
-      "--unicorn"
+      "--unicorn",
+      "--continuous"
     ]
   },
   "tools/overlay/res0709_rect_fill_00b7_cpu_audit.py": {

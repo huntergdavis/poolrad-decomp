@@ -84,12 +84,14 @@ def ownership(image):
     return dict(far_transfers_in_resident_image=[hex(i - 1) for i in far], overlay_far_call_sites=direct)
 
 
+SOURCES = list(R.SOURCES) + ['resident_0709_msgbox_0bf5_cpu', 'resident_0709_space_05eb_cpu', 'resident_0709_printer_0626_cpu', 'resident_0709_glyph_01df_cpu',
+                                 'system_strstore_fullstate_0b25', 'system_runtime_leaves_cpu', 'memory_bus', 'ega_hw']
+
+
 def library(directory):
     path = directory / 'r0709_0bf5.so'
-    sources = list(R.SOURCES) + ['resident_0709_msgbox_0bf5_cpu', 'resident_0709_space_05eb_cpu', 'resident_0709_printer_0626_cpu', 'resident_0709_glyph_01df_cpu',
-                                 'system_strstore_fullstate_0b25', 'system_runtime_leaves_cpu', 'memory_bus', 'ega_hw']
     subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared', '-I', str(ROOT / 'include')] +
-                   [str(ROOT / f'src/recovered/{s}.c') for s in dict.fromkeys(sources)] + ['-o', str(path)], check=True)
+                   [str(ROOT / f'src/recovered/{s}.c') for s in dict.fromkeys(SOURCES)] + ['-o', str(path)], check=True)
     lib = ctypes.CDLL(str(path))
     f = lib.pr_r0709_msgbox_0bf5
     f.argtypes = [ctypes.POINTER(Bus), ctypes.c_size_t, ctypes.POINTER(Cpu), ctypes.POINTER(Env0BF5), ctypes.POINTER(Diag0BF5)]
@@ -138,7 +140,7 @@ def new_device():
     return PythonEga()
 
 
-def run_unicorn(name, m, c, envspec, keys, body_ips):
+def run_unicorn(name, m, c, envspec, keys, body_ips, *, return_to=RETURN_TO, typeahead=True, observe=None):
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_INTR, UC_HOOK_INSN
     from unicorn import x86_const as RR
     env = Q.Env(**envspec); script = list(keys); device = new_device()
@@ -166,7 +168,9 @@ def run_unicorn(name, m, c, envspec, keys, body_ips):
             s['stop'] = 'EXIT'; return uc.emu_stop()
         if (cs, ip) == (BASE + R.CRT, 0x014B):
             s['stop'] = 'BREAK'; return uc.emu_stop()
-        if (cs, ip) == RETURN_TO:
+        if observe is not None:
+            observe(uc, cs, ip)
+        if (cs, ip) == return_to:
             s['stop'] = 'RETURN'; return uc.emu_stop()
         if cs not in known:
             s['stop'] = 'TRANSFER'; return uc.emu_stop()
@@ -188,8 +192,8 @@ def run_unicorn(name, m, c, envspec, keys, body_ips):
             check(ah in (0x00, 0x01), f'ENV refusal {name}: INT 16h AH {ah:#x}')
             fl = uc.reg_read(RR.UC_X86_REG_EFLAGS)
             if ah == 0x01:
-                env.log.append(('16', 1, script[0] if script else None))
-                if script:
+                env.log.append(('16', 1, script[0] if typeahead and script else None))
+                if typeahead and script:
                     uc.reg_write(RR.UC_X86_REG_AX, script[0]); uc.reg_write(RR.UC_X86_REG_EFLAGS, fl & ~0x40)
                 else:
                     uc.reg_write(RR.UC_X86_REG_EFLAGS, fl | 0x40)
