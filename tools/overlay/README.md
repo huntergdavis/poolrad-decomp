@@ -1,5 +1,24 @@
 # tools/overlay
 
+## Writer per-function workflow
+
+Run `python3 tools/overlay/write_vm_function.py RES_0464_1B52` from a media checkout.
+For a new ledger ID the command generates a bus-aware C body, header, manifest
+and checker, then compares the C with the original instructions in Unicorn.
+Use repeated `--with-row` arguments for game callees that belong in the same
+lift. The shared Borland runtime supplies its registered calls. An existing
+registered row runs its own checker intact. For a new row, if any destination exists,
+the command picks the next available numbered name for all four files. VM checkers also load matching
+entry states from the private `resources/corpus/retained_index.jsonl` when
+available. Standalone generated checkers declare `FIXTURE_ROWS`. The Writer reuses them
+until a registered checker is available. The execution registry selects only
+explicit `CHECKER_ROWS` declarations. Generated checkers report fixture agreement and the observed/expected
+instruction starts. Pass `--require-full-coverage` to a generated checker to
+require all reachable starts. A fixture run alone earns zero strict credits.
+Add row-specific cases for uncovered paths and observable effects.
+Existing manual translation and evidence routes remain available.
+
+
 Python 3 (standard library only) tools for the Turbo Pascal overlay system of the DOS build.
 They read the owner-supplied `START.EXE` and `GAME.OVR` from the ignored `resources/` tree and
 write addresses, sizes, and counts only. Keep JSON outputs outside the repository.

@@ -327,6 +327,12 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res0464_flush_1b52_cpu_audit.py": {
+    "observe": true,
+    "args": [
+      "--unicorn"
+    ]
+  },
   "tools/overlay/res0464_mirror_15c7_cpu_audit.py": {
     "args": [
       "--unicorn"
