@@ -298,6 +298,7 @@ RES_0709_0626,checker,res0709_printer_0626_cpu_audit.py
 RES_0709_06A7,checker,res0709_text_06a7_cpu_audit.py
 RES_0709_0714,checker,res0709_skip_spaces_0714_cpu_audit.py
 RES_0709_0768,checker,res0709_printer_0768_cpu_audit.py
+RES_0709_09E3,checker,res0709_line_editor_09e3_cpu_audit.py
 RES_0709_0BF5,checker,res0709_msgbox_0bf5_cpu_audit.py
 RES_0709_0CAB,checker,res0709_screen_0cab_cpu_audit.py
 RES_0709_0D68,checker,res0709_timed_message_0d68_cpu_audit.py

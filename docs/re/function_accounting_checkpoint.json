@@ -1,11 +1,11 @@
 {
   "artifacts_sha256": {
     "classification": "0fe3363b2635cc0610c74b4c7762d319215c51ef288861547fc2ff8756fa7c91",
-    "full_c_map": "836314675e521ff15c3cf04084b64d233b4f462e1fcd79b5dfcb9a82e63a0b50",
+    "full_c_map": "8afc73b0c865be97e0beda55d4052e46c2ae2d2badcbc79fab2de58e6cab4e7c",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "f767b41d464fd563dce5c98a61e9f98b72cdbea8722a5f890f86e39cae66d582",
+    "resident_audit": "1d595cc5a8408e35bfcba46614e0a49b64410c2eb3dbe38d8ffb28672315b2e3",
     "reviewed_identities": "e93c7a743dc625621c8f698b3733f2c64858754064754bbaaafa4df660687cd5"
   },
   "inputs": {
@@ -13,23 +13,23 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "4ba8c68a715dd0371c84013049daceb0029c4b772a8e4d2a4e999637e9be5a2c",
+  "queue_sha256": "461b8de1a4a0f9c9c0b1fec995a70953348b45a6e812dfcf22cab1e5e9e5b750",
   "reviewed_change": {
     "approval_message_id": "message:mcp:f746df43-e1c6-4f16-9312-845f8e1c4133:thread-send:517baf63-26fe-4be3-ac49-666027bc21bd",
-    "approval_reference": "Direct VP standing decision run 2304 authorizes qualifying strict full-C credit after independent exact-pin reviews and passing checks. Independent PASS/ACCEPT verdicts 8dfd2b76-0af3-4cd5-b04e-78b280ea7b60 and 53f83b67-f96f-4439-bd0b-baae463f2ad8 bind conditional diff SHA-256 4a9a260b41477d63f91f6a859084bd963028e5a26cb6988a13f0aa24e21e7e5f on fff05663618f2ce98c892cb60e28aa5351649224. Sole grant RES_IMAGE_077F8 / RES_0709_0768 uses prior ownership sheep-recall:chunk:356736 and the documented loaded-entry, scripted DOS/BIOS and modeled EGA proof. Existing 0BF5 credit is unchanged. Final-head review, green CI and verified broker merge remain required.",
+    "approval_reference": "Direct VP standing decision run 2304 authorizes qualifying strict full-C credit after independent exact-pin review and passing checks. Independent conditional PASSes fd260e0f-7d24-42b8-9bf4-4026b5fdc856 and 46232ca6-9939-411d-94fb-8af91e388b39 bind diff SHA-256 30b72b37b78114336ada7c77f984fc7fa5ca5a952317fa12af111d685cf412aa on ae61ed22228ee62aa0a8fadef7d2a00d18c43d48. Sole grant RES_IMAGE_07A73 / RES_0709_09E3 uses prior ownership sheep-recall:chunk:356742 and the documented loaded-entry scripted BIOS and modeled EGA proof, including modeled Quit and CRT Break. Final-head review, green CI and verified broker merge remain required.",
     "approved_by": "VP standing rule (run 2304)",
-    "body_bytes": 635,
-    "body_sha256": "baedd54c715b714b38db85632ef9dfa9314e01e1749adf29544af9c765576668",
-    "evidence_doc": "docs/re/RES_0709_PRINTER_0768_CPU.md",
+    "body_bytes": 387,
+    "body_sha256": "822b4aeac02e3396c177fbdb18187c6040862ec3595d7ffde16b8eb221565baf",
+    "evidence_doc": "docs/re/RES_0709_LINE_EDITOR_09E3_CPU.md",
     "game_identity": true,
-    "implementation_merge": "fff05663618f2ce98c892cb60e28aa5351649224",
-    "media_main": "fff05663618f2ce98c892cb60e28aa5351649224",
-    "media_receipt_sha256": "3fda9b631d9ff965a30fe77a833c5ef5f55a7268f155ffbc16ea34a36c1f424b",
-    "original_id": "RES_IMAGE_077F8",
-    "ownership_receipt": "sheep-recall:chunk:356736",
-    "resident_alias": "RES_0709_0768",
-    "review_pr": 2162,
-    "reviewed_commit": "4beedb2e74a94cbce5758ccf920078cdc26ea040",
+    "implementation_merge": "d23c15432d51d4a85f46a5277c97579fc70a7947",
+    "media_main": "ae61ed22228ee62aa0a8fadef7d2a00d18c43d48",
+    "media_receipt_sha256": "6601f427b125a4daa732b03da6d2350163bd10e6560be700d43cae734fa93e5f",
+    "original_id": "RES_IMAGE_07A73",
+    "ownership_receipt": "sheep-recall:chunk:356742",
+    "resident_alias": "RES_0709_09E3",
+    "review_pr": 2165,
+    "reviewed_commit": "32fd464db22bb910f032af816eab36a22bccda5f",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true
@@ -37,14 +37,14 @@
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 255,
-    "resident": 63
-  },
-  "strict_full_c_originals": 318,
-  "unknown_ownership": 446,
-  "verified_game_by_domain": {
-    "overlay": 299,
     "resident": 64
   },
-  "verified_game_identities": 363,
+  "strict_full_c_originals": 319,
+  "unknown_ownership": 445,
+  "verified_game_by_domain": {
+    "overlay": 299,
+    "resident": 65
+  },
+  "verified_game_identities": 364,
   "whole_game_denominator": "unknown"
 }
