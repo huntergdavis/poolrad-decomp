@@ -535,6 +535,7 @@ resident_0709_delay_wrapper_0dbe.c,flat,no,no
 resident_0709_delay_wrapper_0dbe_cpu.c,flat,no,no
 resident_0709_ega_reset_0000_cpu.c,flat,no,no
 resident_0709_glyph_01df_cpu.c,bus,yes-with-ega-oracle,yes
+resident_0709_line_editor_09e3_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0709_msgbox_0bf5_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0709_page_select_00a0_cpu.c,flat,no,no
 resident_0709_printer_0626_cpu.c,bus,yes-with-ega-oracle,yes

@@ -357,6 +357,12 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res0709_line_editor_09e3_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "local_compiler_source_counts": [28]
+  },
   "tools/overlay/res0709_msgbox_0bf5_cpu_audit.py": {
     "args": [
       "--unicorn"
