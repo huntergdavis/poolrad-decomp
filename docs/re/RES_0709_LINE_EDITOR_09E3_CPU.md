@@ -26,13 +26,23 @@ uppercase result, empty and nonempty backspace, ignored input, and explicit
 length-limit rejection. Comparison through the outer return includes
 CPU14 with raw FLAGS, the entire 1 MiB backing RAM, the remaining result
 pointer, scripted keyboard events, ordered EGA OUTs and VRAM write operands,
-and final modeled EGA state. The coverage guard requires all 165 parent
-instruction starts and 18 ReadKey entries. The selected frame uses immutable
+and final modeled EGA state. The returning fixtures retain the coverage guard for all 165 parent
+instruction starts and 18 ReadKey entries.
+
+Two additional fixtures run through real ReadKey using the credited
+[0BF5 prompt's modeled stop environments](RES_0709_MSGBOX_0BF5_CPU.md):
+Ctrl-C with ParamStr STING stops at relocated SYSTEM:+00E9 (EXIT), and
+pending CRT Break stops at relocated CRT:+014B (BREAK). Both compare
+CPU14 with raw FLAGS, all backing RAM, scripted events, ordered EGA
+effects and final modeled EGA state at the stop. The parent reports KEY at
++0A2B with the corresponding child status. Neither original path resumes
+at +0A30, executes the final result assignment or reaches the outer RETF.
+Both leave the entire 41-byte output window unchanged. The selected frame uses immutable
 loaded code, ordinary nonwrapping stack and disjoint ordinary-RAM argument
 windows outside the EGA aperture. The scripted BIOS exposes one blocking
 key per iteration and empty typeahead. Native activation of these fixtures,
-actual hardware IRQ timing, physical EGA behavior, aliasing and Quit/Break
-behavior at the parent boundary remain unverified. Intermediate flag
+actual hardware IRQ timing, physical EGA behavior and aliasing remain
+unverified. The nonreturn fixtures establish modeled stops only. Intermediate flag
 producers are not individually witness-checked.
 
 This work introduces no accounting or separate credit for dependencies.

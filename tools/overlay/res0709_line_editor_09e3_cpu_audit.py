@@ -1,4 +1,4 @@
-"""Original-through-return RES_0709_09E3 with a scripted keyboard and modeled EGA."""
+"""Original return and ReadKey stop parity for RES_0709_09E3."""
 import argparse
 import ctypes
 from hashlib import sha256
@@ -22,6 +22,12 @@ CASES = (
      {0x0AA5, 0x0AC4, 0x0AE6}),
     ('length-limit', (ord('a'), ord('b'), ord('c'), 13), 2, b'AB', {0x0A47, 0x0A9F}),
     ('ignored-key', (1, ord('z'), 27), 40, b'Z', {0x0AA1, 0x0AF8}),
+)
+# Use the same nonreturn environments as the credited 0BF5 prompt audit.
+NONRETURN_CASES = (
+    ('quit', dict(keys=(prompt.R.K['c'],), tail=b' STING', cur=2, saved=1),
+     'EXIT', (prompt.BASE + prompt.SEG['system'], 0x00E9)),
+    ('crt-break', dict(keys=(prompt.R.K['a'],), brk=1), 'BREAK', prompt.R.BREAK_AT),
 )
 SOURCES = [
     'src/recovered/resident_0899_quit_0000_cpu.c',
@@ -121,8 +127,12 @@ def differential(lib, entry):
     relocated = prompt.Q.relocate(image, fixups, prompt.BASE)
     covered = set()
     totals = dict(keyboard=0, outs=0, writes=0)
-    for name, keys, limit, output, required in CASES:
-        memory, cpu, spec, keys = prompt.build(relocated, dict(msg=b'Test: ', keys=keys))
+    returning = [(name, dict(keys=keys), limit, output, required, 'RETURN', prompt.RETURN_TO)
+                 for name, keys, limit, output, required in CASES]
+    nonreturning = [(name, opts, 40, None, {0x0A2B}, stop, target)
+                    for name, opts, stop, target in NONRETURN_CASES]
+    for name, options, limit, output, required, want_stop, target in returning + nonreturning:
+        memory, cpu, spec, keys = prompt.build(relocated, dict(msg=b'Test: ', **options))
         cpu.ip = ENTRY
         for index, value in enumerate((limit, 0x0E, 0x0100, prompt.MSG_SEG, OUTPUT[1], OUTPUT[0])):
             put16(memory, cpu.ss, cpu.sp + 4 + 2 * index, value)
@@ -139,10 +149,17 @@ def differential(lib, entry):
         original, backing, original_env, stop, _, _, device, outs, _, _ = prompt.run_unicorn(
             name, memory, cpu, spec, keys, set(), typeahead=False, observe=observe)
         status, actual, ram, actual_env, diag, out, writes, state = run_c(lib, entry, memory, cpu, spec, keys)
-        assert stop == 'RETURN' and status == 0, (name, stop, status, diag.site, diag.callee_status, diag.key_status)
-        assert observed[-1] == 0x0B63 and actual.sp == cpu.sp + 12
-        assert (actual.cs, actual.ip) == prompt.RETURN_TO
+        assert stop == want_stop, (name, stop, want_stop)
+        assert (actual.cs, actual.ip) == target, (name, (actual.cs, actual.ip), target)
         assert required <= set(observed) and len(blocked) == len(keys)
+        if want_stop == 'RETURN':
+            assert status == 0 and observed[-1] == 0x0B63 and actual.sp == cpu.sp + 12
+        else:
+            # Same numeric parent KEY status used by the 0BF5 shared ABI.
+            assert prompt.STATUS.get(status) == 'KEY' and diag.site == 0x0A2B
+            assert prompt.R.STATUS.get(diag.key_status) == want_stop
+            assert observed[-1] == 0x0A2B
+            assert {0x0A30, 0x0B5B, 0x0B63}.isdisjoint(observed)
         if name == 'length-limit':
             assert observed.count(0x0A47) == 3 and observed.count(0x0A55) == 2
         for (field, _), register in zip(Cpu._fields_, REGISTERS):
@@ -153,19 +170,24 @@ def differential(lib, entry):
             differences = [(hex(i), a, b) for i, (a, b) in enumerate(zip(ram, expected_ram)) if a != b]
             raise AssertionError((name, 'RAM differences', len(differences), differences[:12]))
         at = physical(*OUTPUT)
-        assert ram[at:at + len(output) + 1] == bytes([len(output)]) + output
         assert out == outs and writes == device.writes and state == device.packed()
         assert actual_env.log == original_env.log
-        covered.update(observed)
-        totals['keyboard'] += len(blocked)
-        totals['outs'] += len(out)
-        totals['writes'] += len(writes)
-        print(f'{name}: exact outer RETF 8, {len(blocked)} keyboard calls, {len(set(observed))} starts', flush=True)
+        if want_stop == 'RETURN':
+            assert ram[at:at + len(output) + 1] == bytes([len(output)]) + output
+            covered.update(observed)
+            totals['keyboard'] += len(blocked)
+            totals['outs'] += len(out)
+            totals['writes'] += len(writes)
+            print(f'{name}: exact outer RETF 8, {len(blocked)} keyboard calls, {len(set(observed))} starts', flush=True)
+        else:
+            assert ram[at:at + 41] == memory[at:at + 41]
+            print(f'{name}: exact ReadKey {stop} at {target[0]:04X}:{target[1]:04X}; '
+                  'parent KEY, no outer RETF or result write', flush=True)
     assert covered == starts and totals['keyboard'] == 18
     assert totals['outs'] > 0 and totals['writes'] > 0
     print(f"AGREE {len(CASES)} outer returns; 165/165 parent starts; "
           f"{totals['keyboard']} ReadKey entries, {totals['outs']} EGA OUTs, "
-          f"{totals['writes']} VRAM write operands", flush=True)
+          f"{totals['writes']} VRAM write operands; {len(NONRETURN_CASES)} exact nonreturns", flush=True)
 
 
 def main():
