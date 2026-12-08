@@ -86,6 +86,7 @@ PAIR_SOURCES = {
     ("overlay_u7f_044c_cpu.c", "pr_system_strload_0b0b"): ("code-literal+local", "read", "StrLoad of the 10-byte message at CS:0441 into the body-frame temporary [BP-0Bh]"),
     ("overlay_u77_split_17ed_cpu.c", "pr_system_strload_0b0b"): ("code-literal", "header", "StrLoad of the 188D literal in the caller's own segment"),
     ("overlay_u25_entry4_0341_cpu.c", "pr_system_fillchar_16a8"): ("global", "read", "FillChar of the 1E00h buffer at DS:[49DE]; the declared limit in OVL_0025_0341_CPU.md (the --demo shows the aperture divergence)"),
+    ("resident_0464_mirror_15c7_cpu.c", "pr_system_move_1685"): ("caller-argument+local", "read", "Move copies between caller-provided bitmap or mask records and, on mode 0, a frame-local word. The mirror rejects attached EGA."),
     ("overlay_u25_entry4_0341_cpu.c", "pr_system_move_1685"): ("global", "read", "Move into the buffer at DS:[49DE]; same declared limit"),
     ("overlay_u25_entry4_0341_cpu.c", "pr_system_str_1366"): ("local", "read", "Str into a body-frame string slot"),
     ("overlay_u25_entry4_0341_cpu.c", "pr_system_strcat_0b98"): ("local", "read", "StrCat on body-frame string slots"),
