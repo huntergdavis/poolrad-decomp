@@ -90,3 +90,31 @@ The static checker requires Capstone and performs no emulator import, C build
 or execution. Omitting --static-only runs the historical 60-case Unicorn
 checker and requires an explicit PM execution slot while the host hold applies.
 Original media and all extracted bytes remain under ignored resources.
+
+## Registered loaded-entry comparison
+
+The registered `--unicorn` profile keeps the existing 60 directed cases and
+compares all 14 CPU words, raw FLAGS and full 1 MiB RAM through RETF 2.
+`--compile-only` builds and resolves the same C symbol without media or
+emulator dependencies. The original-byte fixtures use SP 8000, 9001 and
+0000 with fixed, separate code and stack windows. The zero-input XOR leaves
+AF architecturally undefined. Raw equality in this emulator profile carries
+no native AF guarantee. The archived native return-wrap observations at
+FFFE/FFFF cover CPU and selected frame bytes. They are outside the registered
+full-RAM result, as are natural activation and physical device behavior.
+
+## Scoped overlay ownership evidence
+
+Census row 633 identifies one original body, U03C2:[0000,002E), exported by
+STUB_03DB_0025. Sheep Recall 354555 records ten direct ingress sites and the
+earlier unresolved source attribution. The method-C comparison uses GAME.OVR
+placement and compares the exact 46-byte signature against 18 hash-verified
+Borland SYSTEM body spans in 0AF8h of expanded START.EXE. Offset/length
+pairs match the corpus documented in U3BD_IN_GRID_031F.md. The retained
+runtime manifest SHA-256 is
+`74383e05bb672e79fc7321b4c4542f6db2498cf758b146a870053218d2c61bd1`.
+All 18 spans and the separate complete expanded resident image search yielded
+zero exact matches. The expanded image SHA-256 is
+`a42a57e68d3f7815831821cc9365bb917befda45a58e958544451fc7a878df8e`.
+The corpus is the runtime available in this title. External vendor libraries,
+compiler and relocation variants are outside the exact-byte comparison.
