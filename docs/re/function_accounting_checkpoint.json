@@ -1,49 +1,50 @@
 {
   "artifacts_sha256": {
-    "classification": "1703f7b260dd1fb69d55d24ae8d6bb9e0e0f090b926c10a84dd15c702d982ef4",
-    "full_c_map": "d46ec1d56622807184474743828cabcf7521943d6a26d1fcbf7ad2e077785b48",
+    "classification": "0045b87507896ca1244f2588607151418983ac8e5ac40dc5ba53d531a07b5ef2",
+    "full_c_map": "b1f20df2609592941a127035581b205431a49f183c7013b3abb1160e082ccb59",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "a4115291b9013a0ac6f8f771f97cd9718afb14024c6d5c29ec5323dd4445bf15",
-    "reviewed_identities": "98b14a8b0787a875b1c4c7917c95ff05baf9c68fc32134292aea51efdb8d3d74"
+    "reviewed_identities": "d60eb70ec25c80a8a913a1ee0e5196b3a01afba4e31ce77a5dd34bd1650c4f82"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "c03ea25dd1a76861052c814215411ba2434364fc653f96cecc92786266758de7",
+  "queue_sha256": "89bc8f103f415bc93292f18055f9a4bd55db3e8e1ef09dec5fb1031a3bab82a9",
   "reviewed_change": {
     "approval_message_id": "message:mcp:f746df43-e1c6-4f16-9312-845f8e1c4133:thread-send:517baf63-26fe-4be3-ac49-666027bc21bd",
-    "approval_reference": "Direct VP standing decision run 2304 authorizes qualifying strict full-C credit after independent exact-pin review and green CI. Direct VP method-C ruling message:mcp:bcdf5d9e-dd73-4120-8424-d98d7b1a8c6c:thread-send:2a486db5-63bd-4df6-b0e1-a28b79c1cd9c extends scoped overlay ownership to the remaining run-705 overlay bodies. For OVL_03B0_06FB the comparison used original GAME.OVR placement and exact-byte non-match against the 18 hash-verified SYSTEM body spans in retained Researcher manifest SHA-256 74383e05bb672e79fc7321b4c4542f6db2498cf758b146a870053218d2c61bd1, plus a separate expanded START.EXE image search. Manifest overlay stubs, external corpora and compiler or relocation variants were outside the body-span comparison. Independent PASSes 9ec020de-6109-473e-8b79-edbdf01e521b and cd93c2d6-e141-4f20-9d32-c421da5f17f5 bind conditional diff SHA-256 81c07308d8c385d4ca668a4fcf1f70dec309ba3824f6a2adaa8168d5dd640658 for one ownership record and one strict credit. Final-head review, green CI and verified broker merge remain required.",
+    "approval_reference": "Direct VP standing decision run 2304 authorizes qualifying strict full-C credit after independent exact-pin reviews and green CI. Direct VP method-C ruling message:mcp:bcdf5d9e-dd73-4120-8424-d98d7b1a8c6c:thread-send:2a486db5-63bd-4df6-b0e1-a28b79c1cd9c extends scoped overlay ownership to the remaining run-705 overlay bodies. OVL_03C2_0000 uses pinned original GAME.OVR placement, an exact-byte non-match against 18 hash-verified title-local Borland SYSTEM spans, and a separate expanded START.EXE search. Independent ACCEPT verdicts 0f04f799-9428-436e-92e1-66d18bece801 and 9dff1c78-c494-40b0-b9da-6e340cf988ac bind conditional diff SHA-256 53b29f4403dcc4a25a68147ea40008aadd26aa3bfa8d1e416b5ab05e908b9f26 for one ownership record and one strict credit. Final-head review, green CI and verified broker merge remain required.",
     "approved_by": "VP standing rule (run 2304)",
-    "body_bytes": 22,
-    "body_sha256": "b306a980ebf183c4dd57a62414c019d47d68787e6f6577d61da8bec63e9fc09b",
-    "evidence_doc": "docs/re/U3B0_ROW_CLEAR_06FB_CPU.md",
+    "body_bytes": 46,
+    "body_sha256": "5e8e5fc8a5907fee2efd922fc4f96682fd1f2e8e58cbebcd058d3f025948e5bf",
+    "evidence_doc": "docs/re/U3C2_ENTRY1_SIGN_0000.md",
     "game_identity": true,
-    "media_main": "bf896bd5291d76792b661b44418ff962edb7b3e8",
-    "media_receipt_sha256": "406df6c920d08be3011b195f39727bc99340f37e5b03019b62c0c719b62a8fc9",
-    "original_id": "OVL_03B0_06FB",
-    "ownership_receipt": "sheep-recall:chunk:384628",
-    "proof_followup_commit": "a2c7f8caaf1995b018e9e4398cf175cdfe877dfc",
-    "review_pr": 1116,
-    "reviewed_commit": "265d7077c38651f98959729429a55801ef8635a3",
+    "media_main": "8faa98bdbb7f1c6f63ccc5266642c355d248b31d",
+    "media_receipt_sha256": "d26116a8fe0e5d464791af97da4e224c17bceb27f5b4b81c0caa560a069accee",
+    "original_id": "OVL_03C2_0000",
+    "ownership_receipt": "sheep-recall:chunk:354555",
+    "proof_followup_commit": "01e7c2e4f44cfb6b0208a893199e066d30144a77",
+    "proof_followup_pr": 2147,
+    "review_pr": 747,
+    "reviewed_commit": "63e9a93d7037d2dbad17cc9f1be4709117263ec9",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 253,
+    "overlay": 254,
     "resident": 57
   },
-  "strict_full_c_originals": 310,
-  "unknown_ownership": 454,
+  "strict_full_c_originals": 311,
+  "unknown_ownership": 453,
   "verified_game_by_domain": {
-    "overlay": 297,
+    "overlay": 298,
     "resident": 58
   },
-  "verified_game_identities": 355,
+  "verified_game_identities": 356,
   "whole_game_denominator": "unknown"
 }
