@@ -22,6 +22,8 @@ from pathlib import Path
 from capstone import Cs, CS_ARCH_X86, CS_MODE_16
 from res0709_ega_reset_0000_cpu_audit import Cpu, Env, OUT_FN, IN_FN, ROOT, SIZE, REGISTERS, physical, put16, check
 import res0899_quit_0000_cpu_audit as Q
+import res0899_readkey_0059_cpu_audit as ReadKey
+import res0709_msgbox_0bf5_cpu_audit as Prompt
 import res0802_0716_cpu_audit as A716
 CHECKER_ROWS = ('RES_0709_0768',)
 ENTRY, END = 0x0768, 0x09E3
@@ -30,11 +32,52 @@ BASE = Q.BASE
 TEXT, CRT, IDLE = BASE + 0x0709, BASE + 0x0A40, BASE + 0x0899
 STR_SEG, FONT_SEG, SS_ = 0x5000, 0x6000, 0x7000
 RETURN_TO = (0x9001, 0x7000)
-import res0709_text_06a7_cpu_audit as T06A7
-import res0709_clear_0dd3_cpu_audit as C0DD3
-SOURCES = list(dict.fromkeys(['resident_0709_printer_0768_cpu', 'resident_0709_skip_spaces_0714_cpu', 'resident_0899_idle_0104_cpu',
-                              'system_set_expand_0d12_cpu', 'system_runtime_leaves_cpu', 'system_string_leaves_cpu',
-                              'system_strstore_fullstate_0b25'] + list(T06A7.SOURCES) + list(C0DD3.SOURCES)))
+LEGACY_C_SOURCES = [
+    'resident_0709_printer_0768_cpu.c',
+    'resident_0709_skip_spaces_0714_cpu.c',
+    'resident_0899_idle_0104_cpu.c',
+    'system_set_expand_0d12_cpu.c',
+    'system_runtime_leaves_cpu.c',
+    'system_string_leaves_cpu.c',
+    'system_strstore_fullstate_0b25.c',
+    'resident_0709_text_06a7_cpu.c',
+    'resident_a40_delay_029c_cpu.c',
+    'resident_0709_glyph_01df_cpu.c',
+    'memory_bus.c',
+    'ega_hw.c',
+    'resident_0709_clear_0dd3_cpu.c',
+    'resident_0709_rect_fill_00b7_cpu.c',
+    'resident_0709_page_select_00a0_cpu.c',
+    'resident_0709_ega_reset_0000_cpu.c',
+    'system_fillchar_bus_16a8_cpu.c',
+]
+PROMPT_SOURCES = [
+    'resident_0899_quit_0000_cpu.c',
+    'resident_08ae_driver_cpu.c',
+    'resident_08ae_dispatch_00dc_cpu.c',
+    'resident_08ae_entry_017b_cpu.c',
+    'resident_08ae_vector_137c_cpu.c',
+    'resident_08ae_vector_13b1_cpu.c',
+    'resident_08ae_table_1742_cpu.c',
+    'resident_08ae_table_17ae_cpu.c',
+    'resident_08ae_byte_181a_cpu.c',
+    'resident_08ae_delay_006c_cpu.c',
+    'resident_08ae_time_0000_cpu.c',
+    'dos_gettime_00a2_cpu.c',
+    'system_longmul_0a5b_cpu.c',
+    'dos_intr_000b_cpu.c',
+    'resident_0899_readkey_0059_cpu.c',
+    'crt_keypressed_02fd_cpu.c',
+    'crt_readkey_030f_cpu.c',
+    'system_paramstr_16bc_cpu.c',
+    'system_string_move_leaves_cpu.c',
+    'resident_0709_msgbox_0bf5_cpu.c',
+    'resident_0709_space_05eb_cpu.c',
+    'resident_0709_printer_0626_cpu.c',
+]
+COMBINED_SOURCES = LEGACY_C_SOURCES + PROMPT_SOURCES
+# Other checkers consume the legacy list as filename stems.
+SOURCES = [name.removesuffix('.c') for name in LEGACY_C_SOURCES]
 FAR_SITES = [0x077E, 0x0848, 0x084D, 0x0880, 0x0885, 0x08E0, 0x08E5, 0x0990, 0x0999]
 NEAR_SITES = {0x07E4: 0x0DD3, 0x0955: 0x06A7, 0x0964: 0x0714, 0x0999: 0x0BF5, 0x09B2: 0x0DD3, 0x09B7: 0x06A7, 0x09BE: 0x06A7}
 STATUS = {0: 'RETURN', 1: 'ARGUMENT', 2: 'STOP_BF5', 3: 'LIMIT', 4: 'CALLEE'}
@@ -92,10 +135,16 @@ def source(image):
     return body, {i.address: i for i in ins}, conds
 
 
-def library(directory):
+def library(directory, continuous=False):
     path = directory / 'r0768.so'
-    subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared', '-I', str(ROOT / 'include')]
-                   + [str(ROOT / f'src/recovered/{n}.c') for n in SOURCES] + ['-o', str(path)], check=True)
+    options = ['-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared',
+          '-I', str(ROOT / 'include')]
+    if continuous:
+        subprocess.run(['cc'] + options + [str(ROOT / 'src/recovered' / name) for name in COMBINED_SOURCES] +
+                       ['-o', str(path)], check=True)
+    else:
+        subprocess.run(['cc'] + options + [str(ROOT / 'src/recovered' / name) for name in LEGACY_C_SOURCES] +
+                       ['-o', str(path)], check=True)
     lib = ctypes.CDLL(str(path)); f = lib.pr_r0709_printer_0768_cpu
     f.argtypes = [ctypes.POINTER(Bus), ctypes.c_size_t, ctypes.POINTER(Cpu), ctypes.POINTER(Budget), ctypes.POINTER(Diag)]
     f.restype = ctypes.c_int
@@ -428,21 +477,140 @@ def differential(reloc, stub, decoded, conds, lib):
                 cpu_words=14, ram_bytes=SIZE, flag_masks=0)
 
 
+# Returning fixtures from the existing matrix. Counts include each prompt
+# invocation even when the same call site is reached several times.
+CONTINUOUS_PROMPTS = {
+    'hello': 0, 'last-char-overflow': 1, 'long-word': 1, 'exact-fit': 1,
+    'window-full': 1, 'window-full-twice': 3, 'word-budget-after-bf5': 3,
+    'random0': 0, 'random1': 1, 'random2': 0, 'random3': 1,
+    'random4': 0, 'random5': 0, 'random6': 0, 'random7': 1,
+}
+
+
+def continuous_model(lib, initial, cpu, spec, envspec):
+    keep = []
+    driver, environment = Q.c_env(envspec, keep)
+    blocking = ReadKey.keyboard(environment, spec['keys'], keep)
+
+    def keyboard(ctx, before, after):
+        if before[0].ax >> 8 != 1:
+            return blocking(ctx, before, after)
+        environment.log.append(('16', 1, None))
+        state = Cpu.from_buffer_copy(before[0])
+        state.ip = (state.ip + 2) & 65535
+        state.flags |= 0x40
+        after[0] = state
+        return 0
+
+    keyboard_callback = ReadKey.KB_FN(keyboard)
+    key = ReadKey.KeyEnv(driver, keyboard_callback, None, 64)
+    prompt_env = Prompt.Env0BF5(key, 65536, 65536, 65536)
+    ram = (ctypes.c_uint8 * SIZE).from_buffer_copy(initial)
+    ega = Ega()
+    lib.pr_ega_reset(ctypes.byref(ega))
+    for index in range(4):
+        ctypes.memset(ctypes.addressof(ega.plane[index]), 0x31 + index * 0x27, 65536)
+    events, writes, seams = [], [], []
+
+    def out(ctx, port, value, size, cs, ip):
+        events.append((port, value, size, cs, ip))
+        return 0
+
+    out_callback = OUT_FN(out)
+    write_callback = WRITE_FN(lambda ctx, off, value: writes.append((off, value)))
+    ports = Env(None, out_callback, IN_FN())
+    bus = Bus(ram, ctypes.pointer(ega), ctypes.pointer(ports), write_callback, None)
+    budget = Budget(65536, 65536, 65536, 65536, 10**8, 65536, spec['word'], spec['scan'])
+    prompt = lib.pr_r0709_msgbox_0bf5
+    prompt.argtypes = [ctypes.POINTER(Bus), ctypes.c_size_t, ctypes.POINTER(Cpu),
+                       ctypes.POINTER(Prompt.Env0BF5), ctypes.POINTER(Prompt.Diag0BF5)]
+    prompt.restype = ctypes.c_int
+    pd, md = Diag(), Prompt.Diag0BF5()
+    for _ in range(16):
+        status = lib.pr_r0709_printer_0768_cpu(ctypes.byref(bus), SIZE, ctypes.byref(cpu),
+                                                 ctypes.byref(budget), ctypes.byref(pd))
+        if status == 0:
+            return bytes(cpu), bytes(ram), bytes(ega), environment.log, events, writes, seams
+        check(status == 2 and (cpu.cs, cpu.ip) == (TEXT, Prompt.ENTRY), f'printer stopped: {status} at {pd.site:04x}')
+        sp = cpu.sp
+        check(0x016A <= sp <= 0xFFF6, f'prompt stack {sp:04x}')
+        frame = struct.unpack_from('<5H', ram, physical(cpu.ss, sp))
+        check(frame[:2] == (0x0999, TEXT) and frame[4] & 255 == 0x0D, f'prompt frame {frame}')
+        seams.append((bytes(cpu), frame))
+        status = prompt(ctypes.byref(bus), SIZE, ctypes.byref(cpu), ctypes.byref(prompt_env), ctypes.byref(md))
+        check(status == 0, f'prompt stopped: {status} at {md.site:04x}, key status {md.key_status}')
+        check((cpu.cs, cpu.ip, cpu.sp) == (TEXT, 0x0999, sp + 10), 'prompt return frame')
+        seams.append((bytes(cpu), None))
+    raise ValueError('continuous prompt cap exhausted')
+
+
+def continuous(reloc, lib, body_ips):
+    envspec = dict(table={8: (0x0123, 0xF000)}, in61=0xB0, time_start=4736147, time_step=7)
+    reports = []
+    for name, opts in cases():
+        if name not in CONTINUOUS_PROMPTS:
+            continue
+        print(f'continuous {name}: start', file=sys.stderr, flush=True)
+        initial, cpu, spec = build(reloc, Q.INT10_STUB, **opts)
+        original_seams = []
+        check(not spec['typeahead'], 'continuous fixture requires empty typeahead')
+
+        def observe(uc, cs, ip):
+            if cs != TEXT or ip not in (Prompt.ENTRY, 0x0999):
+                return
+            state = Cpu(*(uc.reg_read(reg) & 65535 for reg in REGISTERS))
+            frame = None
+            if ip == Prompt.ENTRY:
+                frame = struct.unpack('<5H', uc.mem_read(physical(state.ss, state.sp), 10))
+            original_seams.append((bytes(state), frame))
+
+        uc, backing, env, stop, seen, _, device, original_out, _, _ = Prompt.run_unicorn(
+            name, initial, cpu, envspec, spec['keys'], body_ips,
+            return_to=spec['ret'], typeahead=False, observe=observe)
+        check(stop == 'RETURN', f'{name}: original stopped at {stop}')
+        end, ram, ega, log, out, writes, seams = continuous_model(lib, initial, Cpu.from_buffer_copy(cpu), spec, envspec)
+        expected_cpu = Cpu(*(uc.reg_read(reg) & 65535 for reg in REGISTERS))
+        n = CONTINUOUS_PROMPTS[name]
+        check(len(seams) == len(original_seams) == 2 * n and len(seen) == (38 if n else 0),
+              f'{name}: unexpected prompt entry or return count')
+        check(seams == original_seams, f'{name}: prompt entry or return state differs')
+        check(end == bytes(expected_cpu), f'{name}: outer CPU differs')
+        check(ram == bytes(backing), f'{name}: outer backing RAM differs')
+        check(log == env.log, f'{name}: scripted device calls differ')
+        check(out == original_out, f'{name}: ordered EGA OUTs differ')
+        check(writes == device.writes and ega == device.packed(), f'{name}: EGA writes or state differ')
+        reports.append(dict(case=name, prompt_entries=n, prompt_returns=n, out=len(out), writes=len(writes)))
+        print(f'continuous {name}: return, {n} prompts', file=sys.stderr, flush=True)
+    check({r['case'] for r in reports} == set(CONTINUOUS_PROMPTS), 'continuous fixture set drift')
+    result = dict(fixtures=len(reports), prompt_fixtures=sum(bool(r['prompt_returns']) for r in reports),
+                  prompt_entries=sum(r['prompt_entries'] for r in reports),
+                  prompt_returns=sum(r['prompt_returns'] for r in reports),
+                  out=sum(r['out'] for r in reports), writes=sum(r['writes'] for r in reports))
+    check(result == dict(fixtures=15, prompt_fixtures=9, prompt_entries=13, prompt_returns=13,
+                         out=40926, writes=80704), f'continuous totals drift: {result}')
+    return dict(**result, cases=reports, cpu_words=14, ram_bytes=SIZE, flag_masks=0)
+
+
 def main():
     p = argparse.ArgumentParser()
-    for flag in ('--compile-only', '--unicorn'):
+    for flag in ('--compile-only', '--unicorn', '--continuous'):
         p.add_argument(flag, action='store_true')
     p.add_argument('--output', type=Path); a = p.parse_args()
     with tempfile.TemporaryDirectory(prefix='r0768-') as tmp:
-        lib = library(Path(tmp))
+        lib = library(Path(tmp), continuous=a.continuous)
         if a.compile_only:
             print('CHECKER_BUILD_OK'); return
         image, sites = Q.load_image()
         body, decoded, conds = source(image)
         report = dict(target=dict(span='0709:[0768,09E3)', bytes=len(body), instructions=len(decoded), sha256=DIGEST,
                                   image_sha256=Q.IMAGE_DIGEST, relocations=len(sites)))
+        if a.unicorn or a.continuous:
+            reloc = Q.relocate(image, sites, BASE)
         if a.unicorn:
-            report['unicorn'] = differential(Q.relocate(image, sites, BASE), Q.INT10_STUB, decoded, conds, lib)
+            report['unicorn'] = differential(reloc, Q.INT10_STUB, decoded, conds, lib)
+        if a.continuous:
+            _, prompt_body = Prompt.source(image, sites)
+            report['continuous'] = continuous(reloc, lib, set(prompt_body))
     if a.output:
         a.output.write_text(json.dumps(report, sort_keys=True, indent=2) + '\n')
     print(json.dumps(report, sort_keys=True))

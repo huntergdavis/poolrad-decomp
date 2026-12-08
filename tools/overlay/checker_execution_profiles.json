@@ -1,4 +1,28 @@
 {
+  "tools/overlay/ovl_0025_1df0_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "local_compiler_source_counts": [39]
+  },
+  "tests/recovered/check_overlay_u3c2_sign_entry1_0000.py": {
+    "args": ["--unicorn"],
+    "observe": true
+  },
+  "tests/recovered/check_overlay_u3bd_in_grid_031f.py": {
+    "args": ["--unicorn"],
+    "observe": true
+  },
+  "tests/recovered/check_overlay_u3c2_entry3_02cc.py": {
+    "args": ["--unicorn"],
+    "observe": true
+  },
+  "tests/recovered/check_resident_464_reverse_1484_x86.py": {
+    "args": []
+  },
+  "tools/overlay/u7f_record_subtract_0020_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true
+  },
   "tests/recovered/check_overlay_u38_effect_match_12b2.py": {
     "args": []
   },
@@ -251,6 +275,9 @@
       "RES_00BA_2E8B"
     ]
   },
+  "tools/overlay/res00ba_damage_2228_cpu_audit.py": {
+    "args": []
+  },
   "tools/overlay/res00ba_sidecar_remove_1509_cpu_audit.py": {
     "args": [
       "--unicorn"
@@ -295,7 +322,21 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res0464_sprite_0d71_cpu_audit.py": {
+    "args": []
+  },
   "tools/overlay/res0464_compose_08d4_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ]
+  },
+  "tools/overlay/res0464_flush_1b52_cpu_audit.py": {
+    "observe": true,
+    "args": [
+      "--unicorn"
+    ]
+  },
+  "tools/overlay/res0464_mirror_15c7_cpu_audit.py": {
     "args": [
       "--unicorn"
     ]
@@ -330,6 +371,12 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res0709_line_editor_09e3_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "local_compiler_source_counts": [28]
+  },
   "tools/overlay/res0709_msgbox_0bf5_cpu_audit.py": {
     "args": [
       "--unicorn"
@@ -347,8 +394,10 @@
   },
   "tools/overlay/res0709_printer_0768_cpu_audit.py": {
     "args": [
-      "--unicorn"
-    ]
+      "--unicorn",
+      "--continuous"
+    ],
+    "local_compiler_source_counts": [17, 39]
   },
   "tools/overlay/res0709_rect_fill_00b7_cpu_audit.py": {
     "args": [

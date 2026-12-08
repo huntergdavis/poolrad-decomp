@@ -10,6 +10,7 @@ font_8x8d_201.c,flat,no,no
 memory_bus.c,bus,yes-with-ega-oracle,yes
 overlay_0077_275b_cpu.c,flat,no,no
 overlay_ecl_store_hook.c,flat,no,no
+overlay_u1c_add_npc_2b7e.c,flat,no,no
 overlay_u1c_and_or_0def.c,flat,no,no
 overlay_u1c_approach_0817.c,flat,no,no
 overlay_u1c_arith_01a3.c,flat,no,no
@@ -505,6 +506,7 @@ resident_00ba_character_0bb8_cpu.c,flat,no,no
 resident_00ba_character_helpers_cpu.c,flat,no,no
 resident_00ba_class_value_26c2_cpu.c,flat,no,no
 resident_00ba_clear_17e3_cpu.c,bus,yes-with-ega-oracle,yes
+resident_00ba_damage_2228_cpu.c,flat,no,yes
 resident_00ba_display_1693_cpu.c,bus,yes-with-ega-oracle,yes
 resident_00ba_display_1816_cpu.c,bus,yes-with-ega-oracle,yes
 resident_00ba_guard_2686_cpu.c,flat,no,no
@@ -526,12 +528,16 @@ resident_03f1_clear_0137_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0464_bitmap_release_2595_cpu.c,flat,no,no
 resident_0464_blit_1951_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0464_compose_08d4_cpu.c,bus,yes-with-ega-oracle,yes
+resident_0464_flush_1b52_cpu.c,bus,yes-with-ega-oracle,no
+resident_0464_mirror_15c7_cpu.c,bus,yes-with-ega-oracle,yes
+resident_0464_sprite_0d71_cpu.c,flat,no,yes
 resident_0464_video_mode_cpu.c,flat,no,no
 resident_0709_clear_0dd3_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0709_delay_wrapper_0dbe.c,flat,no,no
 resident_0709_delay_wrapper_0dbe_cpu.c,flat,no,no
 resident_0709_ega_reset_0000_cpu.c,flat,no,no
 resident_0709_glyph_01df_cpu.c,bus,yes-with-ega-oracle,yes
+resident_0709_line_editor_09e3_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0709_msgbox_0bf5_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0709_page_select_00a0_cpu.c,flat,no,no
 resident_0709_printer_0626_cpu.c,bus,yes-with-ega-oracle,yes

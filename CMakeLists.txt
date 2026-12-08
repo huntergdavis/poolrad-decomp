@@ -429,10 +429,17 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_0899_readkey_0059_cpu.c
                                     src/recovered/resident_0464_blit_1951_cpu.c
                                     src/recovered/resident_0464_compose_08d4_cpu.c
+                                    src/recovered/resident_0464_flush_1b52_cpu.c
+                                    src/recovered/resident_0464_mirror_15c7_cpu.c
+                                    src/recovered/resident_0464_sprite_0d71_cpu.c
+                                    src/vm/pr_vm.c
+                                    src/vm/pr_vm_harness.c
+                                    src/vm/pr_borland_rtl.c
                                     src/recovered/resident_0464_video_mode_cpu.c
                                     src/recovered/resident_0709_printer_0626_cpu.c
                                     src/recovered/resident_0709_timed_message_0d68_cpu.c
                                     src/recovered/resident_0709_msgbox_0bf5_cpu.c
+                                    src/recovered/resident_0709_line_editor_09e3_cpu.c
                                     src/recovered/resident_00ba_sidecar_remove_1509_cpu.c
                                     src/recovered/resident_00ba_spell_slot_clear_148b_cpu.c
                                     src/recovered/resident_00ba_guard_2686_cpu.c
@@ -723,6 +730,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u5e_effect_39d2_cpu.c
                                     src/recovered/overlay_u1c_arith_01a3.c
                                     src/recovered/overlay_u1c_gettable_0e5e.c
+                                    src/recovered/overlay_u1c_add_npc_2b7e.c
                                     src/recovered/overlay_u1c_party_surprise_1629.c
                                     src/recovered/overlay_u1c_surprise_16c9.c
                                     src/recovered/overlay_u1c_setup_monster_03b4.c
@@ -807,6 +815,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u1c_compare_0126_cpu.c
                                     src/recovered/overlay_u1c_text_2e7d_cpu.c
                                     src/recovered/system_runtime_leaves_cpu.c
+                                    src/recovered/resident_00ba_damage_2228_cpu.c
                                     src/recovered/overlay_u31_table_value_128d_cpu.c
                                     src/recovered/overlay_u77_party_0901_cpu.c
                                     src/recovered/overlay_u77_weighted_28be_cpu.c
@@ -3312,6 +3321,11 @@ if(BUILD_TESTING)
     target_link_libraries(poolrad_overlay_u1c_gettable_0e5e_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_overlay_u1c_gettable_0e5e_tests
              COMMAND poolrad_overlay_u1c_gettable_0e5e_tests)
+    add_executable(poolrad_overlay_u1c_add_npc_2b7e_tests
+                   tests/recovered/test_overlay_u1c_add_npc_2b7e.c)
+    target_link_libraries(poolrad_overlay_u1c_add_npc_2b7e_tests PRIVATE poolrad_recovered)
+    add_test(NAME poolrad_overlay_u1c_add_npc_2b7e_tests
+             COMMAND poolrad_overlay_u1c_add_npc_2b7e_tests)
     add_executable(poolrad_overlay_u1c_party_surprise_1629_tests
                    tests/recovered/test_overlay_u1c_party_surprise_1629.c)
     target_link_libraries(poolrad_overlay_u1c_party_surprise_1629_tests PRIVATE poolrad_recovered)
@@ -4854,6 +4868,22 @@ if(BUILD_TESTING)
     target_link_libraries(poolrad_u68_roll_gate_0294_cpu_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_u68_roll_gate_0294_cpu_tests
              COMMAND poolrad_u68_roll_gate_0294_cpu_tests)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(poolrad_pr_vm_tests
+                   tests/vm/test_pr_vm.c)
+    target_link_libraries(poolrad_pr_vm_tests PRIVATE poolrad_recovered)
+    add_test(NAME poolrad_pr_vm_tests
+             COMMAND poolrad_pr_vm_tests)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(poolrad_res0464_flush_1b52_cpu_tests
+                   tests/recovered/test_resident_0464_flush_1b52_cpu.c)
+    target_link_libraries(poolrad_res0464_flush_1b52_cpu_tests PRIVATE poolrad_recovered)
+    add_test(NAME poolrad_res0464_flush_1b52_cpu_tests
+             COMMAND poolrad_res0464_flush_1b52_cpu_tests)
 endif()
 
 # ---------------------------------------------------------------------------

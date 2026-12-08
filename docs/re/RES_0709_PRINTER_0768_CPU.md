@@ -28,10 +28,11 @@ The header carries the decode-faithful outline. The parts a reader needs:
   and each callee must come back to the instruction after its call, or the model stops CALLEE.
 - **Separators.** `0D12` expands the 4-byte set at `DS:0D16` (`02 70 00 8C`, chars 32..63), which is `!,-.:;?`. The audit
   derives that set from the media and prints it (`separators` in the receipt).
-- **One named stop: `STOP_BF5`.** `0BF5` is not yet modelled; par-c's model will compose here. The model executes
+- **One named stop: `STOP_BF5`.** The printer model executes
   `PUSH CS; CALL 0BF5` (diagnostic site `0996`) with its two arguments on the stack: the word `0Dh` and the far pointer
   `SS:BP-11Fh` to the copied literal. The caller runs `0BF5` and resumes the model at `IP 0999h` with the post-callee
-  state. The audit compares at the callee entry and resumes from the original's own post-`0BF5` snapshot.
+  state. The legacy differential compares at the callee entry and resumes from the original's own post-`0BF5` snapshot.
+  The registered continuous mode calls the recovered +0BF5 model and resumes from its actual C state.
 - **Loop budgets (VP i20444: "a model loop is one of ours and it needs a budget").** Every loop-back JMP of this body counts
   against a declared budget that is fresh on each entry: `word_loopbacks` for `09C8 JMP 081A`, and `scan_loopbacks` for
   `0858`, `089F` and `08F0` together. When a JMP would run past its budget, the model stops LIMIT with IP at that JMP and none
@@ -155,6 +156,24 @@ A mutant that hits the cap is reported as "not terminated", never left running. 
 
 The source was restored byte-identical after each mutant (cmp with a saved copy).
 
+### Continuous prompt proof
+
+The registered command now runs both the original coverage and LIMIT matrix and the continuous comparison.
+The latter uses 15 retained fixtures, including all nine original prompt-return fixtures, and checks 13 actual
+prompt entries and 13 returns on each side. It compares the five entry-frame words and CPU14 at both sides of
+each prompt. The final outer comparison covers unmasked CPU14, 1 MiB backing RAM, scripted environment events,
+40,926 ordered EGA OUTs, 80,704 VRAM write operands, and final independent modeled EGA state.
+The budget-one fixture returns after three prompts with fresh per-entry budgets. DOS and BIOS are scripted with
+empty keyboard typeahead and a separate blocking-key queue. The evidence covers loaded-entry behavior and does
+not establish native activation, physical video latches or hardware IRQ timing.
+
+Canonical queue row 765 is `RES_IMAGE_077F8` with sole alias `RES_0709_0768`. On base
+`29f2610a1eeaa222ab729dfeb207785912a49493`, the exported queue SHA-256 is
+`3deb3de289ed20b939e1eecbe946966d570b80012949ae3b62fe07382570d64d`, matching the accounting
+checkpoint. The row has three resident and 27 overlay far ingress sites. Sheep Recall 356736 ties those
+original calls and the persistent cursor writes to the ECL printer. The printer is one original. Existing
++0BF5 credit is separate, and this proof does not modify any accounting.
+
 **Native DOSBox-X corroboration: a named limit, not a result.** No native run of 0768 exists, for any path: RETURN,
 `STOP_BF5`/resume, or LIMIT. The leaves `06A7`, `0DD3`, `01DF`, `0626` and `05EB` each have their own native runs (see their
 documents, including the packaged-dosbox caveat), so the code under 0768 has been run on DOSBox-X, but 0768 composed has not.
@@ -173,8 +192,8 @@ returns to `09C8` until the Nth time. Building a native harness for the RETURN p
 ## Reproduction
 
 ```
-poolrad-heavy.sh .venv/bin/python3 -u tools/overlay/res0709_printer_0768_cpu_audit.py --unicorn --output resources/0709-0768/final2.json
-.venv/bin/python3 tools/overlay/res0709_printer_0768_cpu_audit.py --compile-only     # CHECKER_BUILD_OK, no media
+poolrad-heavy.sh .venv/bin/python3 -u tools/overlay/res0709_printer_0768_cpu_audit.py --unicorn --continuous --output resources/0709-0768/combined.json
+.venv/bin/python3 tools/overlay/res0709_printer_0768_cpu_audit.py --compile-only --continuous  # CHECKER_BUILD_OK, no media
 ctest -R poolrad_resident_0709_printer_0768_cpu_tests
 ```
 

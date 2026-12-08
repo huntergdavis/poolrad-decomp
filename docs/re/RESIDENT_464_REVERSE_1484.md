@@ -54,11 +54,37 @@ Tests compare all 16 fields in the existing CPU container and the complete
 1 MiB synthetic RAM image with Unicorn executing the original bytes.
 The CPU contract covers 16-bit general/segment registers, IP and FLAGS;
 FPU, hidden CPU state, hardware devices and instruction timing are excluded.
-Game use is callgraph-confirmed, but the resident classifier still says
-`game_or_other_library_unresolved`. No game-specific/full-C accounting
-increment is proposed without independent ownership review.
+Census row 743 identifies this body once as `RES_IMAGE_05AC4`, with
+`RPRO_05AC4` as its census alias. The standalone checker registers only
+one checker ID, `RES_0464_1484`, using the registry’s segment-and-offset
+format. The same leaf is a dependency of the mirror at +15C7.
+Neither the alias nor that dependency use adds a second body or credit.
+
+The mode-1 parent reads the primary bitplane byte at +17A5 and the
+auxiliary mask byte at +1838 before passing them to this leaf at
++17AB and +183D. The original mirror callers at U03CE:+0592 and
+00BA:+1901 read the same DS:5E5A picture-pair table written via the
+DAX bitmap loader by [the game picture producer](U3CE_ENTRY4_01C8.md).
+The [picture merge](U6F_032F_PICTURE_MERGE.md) independently ties this
+table to game pictures. The producer-to-argument join supports
+operational game ownership for these original paths. It leaves the
+defining source unit and native mirror entry unresolved. Sheep Recall
+356227 records the earlier source-ownership screen. Canonical identity
+and strict accounting remain unchanged by this registration.
 
 ## Reproduction
+
+The registered default executes the same 256 low-byte cases with the
+owner START.EXE. It verifies the original far return to 0C88:17AE
+and SP=37A6, then compares the final CPU and full RAM against C.
+The media-free build uses the same three C sources.
+
+```sh
+python3 tools/overlay/check_checker_builds.py RES_0464_1484
+python3 tools/overlay/check_checker_builds.py --execute RES_0464_1484
+```
+
+The explicit library and static-audit commands remain available:
 
 ```sh
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -shared -fPIC -Iinclude \

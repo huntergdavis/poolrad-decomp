@@ -8,8 +8,7 @@ pointer BY CONSTRUCTION: a green differential on a flat model is NOT evidence th
 in a machine-readable column (`aperture_observable` = no) beside coverage rather than leaving the absence of evidence to read as a pass.
 
 Outputs (written with --write, checked by default and by the test; a new model source without a row fails closed,
-unless --allow-missing is passed: that tolerates ABSENT rows only, for a body PR whose row is written by the
-refresh job on main instead - see docs/re/APERTURE_CENSUS.md):
+unless --allow-missing is passed: that tolerates absent rows only for manual diagnosis; CI requires exact CSVs):
   docs/re/aperture_observability.csv   one row per recovered model source: kind (bus | flat), aperture_observable, declared_exclusion
   docs/re/aperture_pairs.csv           every (bus-aware caller, FLAT callee) pair: the 0411 shape, with the pointer's source class
 """
@@ -64,6 +63,11 @@ SOURCES = {
 
 # Per-pair refinements where one caller mixes sources (a pair listed here overrides the caller's coarse entry above).
 PAIR_SOURCES = {
+    ("resident_0709_line_editor_09e3_cpu.c", "pr_system_strstore_0b25"): ("caller-argument+local", "read", "Prompt source and result destination are caller far pointers; intermediate Pascal strings are built on SS. The admitted profile excludes the aperture."),
+    ("resident_0709_line_editor_09e3_cpu.c", "pr_system_strload_0b0b"): ("local", "read", "StrLoad copies between the editor input and append buffers on SS."),
+    ("resident_0709_line_editor_09e3_cpu.c", "pr_system_charstr_0c3b"): ("local", "read", "CharStr writes a one-byte Pascal string into the editor stack temporary."),
+    ("resident_0709_line_editor_09e3_cpu.c", "pr_system_strcat_0b98"): ("local", "read", "StrCat appends one character using two Pascal strings on SS."),
+    ("resident_0709_line_editor_09e3_cpu.c", "pr_system_strcopy_0b57"): ("local", "read", "StrCopy deletes the last character by copying into a stack temporary."),
     ("resident_0709_timed_message_0d68_cpu.c", "pr_system_strstore_0b25"): ("caller-argument+local", "read", "StrStore reads the live caller Pascal source and writes the bounded local; both segment windows exclude the EGA aperture."),
     ("overlay_u77_wealth_050d_cpu.c", "pr_system_strstore_0b25"): ("global+local", "read", "StrStore copies the DS:0FFAh denomination label selected by the live index to SS:[BP-2Bh]. The caller uses a flat-only bus."),
     ("overlay_u1e_cure_payment_00bf_cpu.c", "pr_system_strcat_0b98"): ("code-literal+local", "read", "The quote appends CS:0076/0087 and the local decimal string to BP-0208h. The caller uses a flat-only bus."),
@@ -87,6 +91,7 @@ PAIR_SOURCES = {
     ("overlay_u7f_044c_cpu.c", "pr_system_strload_0b0b"): ("code-literal+local", "read", "StrLoad of the 10-byte message at CS:0441 into the body-frame temporary [BP-0Bh]"),
     ("overlay_u77_split_17ed_cpu.c", "pr_system_strload_0b0b"): ("code-literal", "header", "StrLoad of the 188D literal in the caller's own segment"),
     ("overlay_u25_entry4_0341_cpu.c", "pr_system_fillchar_16a8"): ("global", "read", "FillChar of the 1E00h buffer at DS:[49DE]; the declared limit in OVL_0025_0341_CPU.md (the --demo shows the aperture divergence)"),
+    ("resident_0464_mirror_15c7_cpu.c", "pr_system_move_1685"): ("caller-argument+local", "read", "Move copies between caller-provided bitmap or mask records and, on mode 0, a frame-local word. The mirror rejects attached EGA."),
     ("overlay_u25_entry4_0341_cpu.c", "pr_system_move_1685"): ("global", "read", "Move into the buffer at DS:[49DE]; same declared limit"),
     ("overlay_u25_entry4_0341_cpu.c", "pr_system_str_1366"): ("local", "read", "Str into a body-frame string slot"),
     ("overlay_u25_entry4_0341_cpu.c", "pr_system_strcat_0b98"): ("local", "read", "StrCat on body-frame string slots"),
@@ -174,10 +179,8 @@ def write(path, rows):
 def compare(have, want, allow_missing=False):
     """How a committed CSV differs from the sources: 'current', 'missing' or 'stale'.
 
-    'missing' means every committed row is exactly a row the sources produce and only rows are ABSENT. That is
-    the state a body PR is in when it adds a model without carrying the census row, and it is tolerated where the
-    row is written by the refresh job on main instead (`--allow-missing`, docs/re/APERTURE_CENSUS.md). A row with a
-    WRONG value is always 'stale': the tolerance is about absent rows, never about a disagreement.
+    'missing' means every committed row is exactly a row the sources produce and only rows are ABSENT. The manual diagnostic
+    tolerates this state. A row with a wrong value is always 'stale'.
     """
     wanted = [{k: str(v) for k, v in r.items()} for r in want]
     if have == wanted:
@@ -204,7 +207,7 @@ def main():
         verdict = compare(have, want, allow_missing=allow_missing)
         if verdict == "missing":
             absent = len(want) - len(have)
-            print(f"missing {absent} row(s) in {path.name}: tolerated here, the census refresh job writes them on main")
+            print(f"missing {absent} row(s) in {path.name}: manual diagnostic only; regenerate before review")
             continue
         if verdict == "stale":
             print(f"STALE or missing: {path.name} (run with --write)")

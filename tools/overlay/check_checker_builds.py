@@ -24,23 +24,23 @@ ROW_ID = re.compile(r"(?:OVL|RES)_[0-9A-F]{4}_[0-9A-F]{4}\Z")
 MANIFEST = "docs/re/partial_callee_models.csv"
 
 
-def discover(root):
+def discover(root, declaration="CHECKER_ROWS"):
     registry = {}
     for folder in ("tests/recovered", "tools/overlay"):
         for path in sorted((root / folder).glob("*.py")):
             source = path.read_text()
-            if "CHECKER_ROWS" not in source:
+            if declaration not in source:
                 continue
             for node in ast.parse(source, filename=str(path)).body:
                 if not isinstance(node, ast.Assign) or not any(
-                        isinstance(t, ast.Name) and t.id == "CHECKER_ROWS"
+                        isinstance(t, ast.Name) and t.id == declaration
                         for t in node.targets):
                     continue
                 rows = ast.literal_eval(node.value)
                 if not isinstance(rows, tuple) or not rows or any(
                         not isinstance(row, str) or not ROW_ID.fullmatch(row)
                         for row in rows) or len(set(rows)) != len(rows):
-                    raise ValueError(f"invalid CHECKER_ROWS in {path}")
+                    raise ValueError(f"invalid {declaration} in {path}")
                 for row in rows:
                     registry.setdefault(row, []).append(path.relative_to(root))
     return registry

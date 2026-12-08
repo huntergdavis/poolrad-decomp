@@ -117,3 +117,14 @@ Capstone is required for the static audit. Omitting --static-only runs the
 archival 88-case Unicorn path and requires an explicitly approved execution
 slot while the host hold applies. Native gameplay reach and strict credit
 remain separate PM gates.
+
+## Registered current-main replay
+
+The existing 88 original-byte cases passed again on main
+`d940df51b8b5e80f01089f15187fed140d4ff0aa`, comparing all 14 CPU words,
+raw FLAGS and 1 MiB RAM. The checker registers only `OVL_03C2_02CC`.
+The explicit `--unicorn` profile runs the same fixtures, while
+`--compile-only` builds the same single C source and binds the model
+without media or an emulator. The historical native scope and loaded-entry
+limits above remain applicable. Sheep Recall 354576 supplies the separate
+game-facing-table ownership evidence. This registration applies no credit.

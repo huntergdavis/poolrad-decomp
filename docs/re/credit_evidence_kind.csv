@@ -17,6 +17,8 @@ OVL_0023_0239,checker,u23_append_0239_cpu_audit.py
 OVL_0025_0000,audit,tools/overlay/u25_loader_0000_audit.py
 OVL_0025_0136,checker,u25_slot_value_0136_audit.py
 OVL_0025_01B6,checker,u25_init_01b6_audit.py
+OVL_0025_0341,checker,ovl_0025_0341_cpu_audit.py
+OVL_0025_0411,checker,ovl_0025_0411_cpu_audit.py
 OVL_0025_0482,audit,tools/overlay/u25_step_probe_0482_composed_audit.py
 OVL_0025_06AF,checker,ecl_helpers_original_audit.py
 OVL_0025_06D3,checker,ecl_helpers_original_audit.py;u25_06d3_06fb_cpu_audit.py
@@ -32,6 +34,7 @@ OVL_0025_18EB,checker,ecl_helpers_original_audit.py;u25_compare_words_18eb_cpu_a
 OVL_0025_1951,audit,tools/overlay/u25_alloc_1951_cpu_audit.py
 OVL_0025_19DB,checker,ovl_0025_19db_cpu_audit.py;u25_move_original_audit.py
 OVL_0025_1CC3,checker,u25_entry20_1cc3_cpu_audit.py
+OVL_0025_1DF0,checker,ovl_0025_1df0_cpu_audit.py
 OVL_0025_1EA6,audit,tools/overlay/u25_skip_1ea6_audit.py
 OVL_0025_1FB1,checker,u25_1fb1_composed_audit.py
 OVL_002F_0131,audit,tools/overlay/u33_grid_roll_0000_audit.py
@@ -81,6 +84,7 @@ OVL_0038_0BAC,unit-test,poolrad_overlay_unit38_effects_tests
 OVL_0038_0C06,checker,ecl_helpers_original_audit.py
 OVL_0038_0C15,checker,ecl_helpers_original_audit.py
 OVL_0038_0C26,unit-test,poolrad_overlay_unit38_effects_tests
+OVL_0038_0CC3,checker,ovl_0038_0cc3_cpu_audit.py
 OVL_0038_101D,checker,u38_target_selector_cpu_audit.py
 OVL_0038_10C1,unit-test,poolrad_overlay_unit38_effects_tests
 OVL_0038_11F9,checker,u38_character_loop_11f9_audit.py
@@ -172,6 +176,7 @@ OVL_007D_047A,checker,u7d_update_047a_cpu_audit.py
 OVL_007D_0565,checker,u7d_two_digits_0565_cpu_audit.py
 OVL_007D_05F0,checker,u7d_entry_05f0_cpu_audit.py
 OVL_007F_0000,checker,ovl_007f_0000_cpu_audit.py
+OVL_007F_0020,checker,u7f_record_subtract_0020_audit.py
 OVL_007F_003A,checker,u7f_record_word_add_003a_audit.py
 OVL_007F_0054,checker,ovl_007f_0054_cpu_audit.py
 OVL_007F_00A8,checker,u7f_weighted_00a8_audit.py
@@ -210,6 +215,7 @@ OVL_03B0_0000,audit,tests/recovered/check_overlay_u3b0_entry1_0000.py;tools/over
 OVL_03B0_0067,audit,tests/recovered/check_overlay_u3b0_leaf_0067.py;tools/overlay/u3b0_leaf_0067_native.py
 OVL_03B0_00CB,checker,u3b0_item_split_00cb_audit.py
 OVL_03B0_01DA,checker,u3b0_entry_01da_cpu_audit.py
+OVL_03B0_06FB,checker,u3b0_row_clear_06fb_cpu_audit.py
 OVL_03B0_0711,audit,tests/recovered/check_overlay_u3b0_leaf_0711.py;tools/overlay/u3b0_leaf_0711_native.py
 OVL_03B0_07A4,checker,u3b0_entry_07a4_cpu_audit.py
 OVL_03B0_08D7,audit,tools/overlay/u3b0_space_scan_audit.py
@@ -226,11 +232,14 @@ OVL_03B4_012F,audit,tools/overlay/u3b4_case_maps_audit.py
 OVL_03B6_0000,checker,ovl03b6_0000_cpu_audit.py
 OVL_03B9_048F,checker,u3b9_bitmap_set_release_048f_audit.py
 OVL_03BD_0155,checker,ovl_03bd_0155_cpu_audit.py
+OVL_03BD_031F,checker,check_overlay_u3bd_in_grid_031f.py
 OVL_03BD_0350,checker,u33_cell_lookup_012b_audit.py
 OVL_03BD_047B,checker,u33_cell_lookup_012b_audit.py
 OVL_03BD_057A,checker,ovl_03bd_057a_cpu_audit.py
+OVL_03C2_0000,checker,check_overlay_u3c2_sign_entry1_0000.py
 OVL_03C2_002E,checker,u3c2_record_sort_002e_audit.py
 OVL_03C2_01A0,audit,tools/overlay/u3c2_line_init_01a0_audit.py
+OVL_03C2_02CC,checker,check_overlay_u3c2_entry3_02cc.py
 OVL_03C2_0422,audit,tools/overlay/u3c2_line_check_0422_audit.py
 OVL_03C2_057B,audit,tools/overlay/u5e_direction_263d_audit.py
 OVL_03C2_0909,checker,u3c2_caller_0909_audit.py
@@ -245,6 +254,7 @@ OVL_03C6_0C37,unit-test,poolrad_overlay_u9e_0160_tests
 OVL_03C6_0C5F,unit-test,poolrad_overlay_u9e_0160_tests
 OVL_03C6_0CB9,checker,u3c6_scan_0cb9_audit.py
 OVL_03C6_10A7,checker,u3c6_caller_10a7_cpu_audit.py
+OVL_03CE_00F1,checker,ovl03b6_0000_cpu_audit.py
 OVL_03CE_014E,checker,u3ce_bitmap_pair_release_014e_audit.py
 RES_00BA_0000,checker,u9e_character_pair_115c_audit.py
 RES_00BA_01FB,checker,u9e_character_pair_115c_audit.py
@@ -267,6 +277,7 @@ RES_00BA_1693,checker,res00ba_display_1693_cpu_audit.py
 RES_00BA_17E3,checker,res00ba_clear_17e3_cpu_audit.py
 RES_00BA_1816,checker,res00ba_display_1816_cpu_audit.py
 RES_00BA_2199,checker,resident_2199_cpu_audit.py
+RES_00BA_2228,checker,res00ba_damage_2228_cpu_audit.py
 RES_00BA_23B7,checker,res00ba_rec_models_audit.py;res00ba_zero_test_23b7_cpu_audit.py
 RES_00BA_23DB,checker,res00ba_party_count_23db_cpu_audit.py;res00ba_rec_models_audit.py
 RES_00BA_2637,checker,res00ba_rec_models_audit.py
@@ -276,6 +287,10 @@ RES_00BA_2E46,checker,res00ba_link_flags_2e46_cpu_audit.py;res00ba_rec_models_au
 RES_00BA_2E8B,checker,res00ba_rec_models_audit.py
 RES_00BA_2F57,checker,res00ba_level_2f57_cpu_audit.py
 RES_03F1_0137,checker,res03f1_clear_0137_cpu_audit.py
+RES_0464_08D4,checker,res0464_compose_08d4_cpu_audit.py
+RES_0464_0D71,checker,res0464_sprite_0d71_cpu_audit.py
+RES_0464_15C7,checker,res0464_mirror_15c7_cpu_audit.py
+RES_0464_1951,checker,res0464_blit_1951_cpu_audit.py
 RES_0464_2595,checker,res0464_bitmap_release_2595_audit.py
 RES_0709_00A0,checker,res0709_page_select_00a0_cpu_audit.py
 RES_0709_00B7,checker,res0709_rect_fill_00b7_cpu_audit.py
@@ -284,6 +299,8 @@ RES_0709_05EB,checker,res0709_space_05eb_cpu_audit.py
 RES_0709_0626,checker,res0709_printer_0626_cpu_audit.py
 RES_0709_06A7,checker,res0709_text_06a7_cpu_audit.py
 RES_0709_0714,checker,res0709_skip_spaces_0714_cpu_audit.py
+RES_0709_0768,checker,res0709_printer_0768_cpu_audit.py
+RES_0709_09E3,checker,res0709_line_editor_09e3_cpu_audit.py
 RES_0709_0BF5,checker,res0709_msgbox_0bf5_cpu_audit.py
 RES_0709_0CAB,checker,res0709_screen_0cab_cpu_audit.py
 RES_0709_0D68,checker,res0709_timed_message_0d68_cpu_audit.py
@@ -303,3 +320,4 @@ RES_0802_095D,checker,res0802_selector_restore_095d_cpu_audit.py
 RES_0899_0000,checker,res0899_quit_0000_cpu_audit.py
 RES_0899_0059,checker,res0899_readkey_0059_cpu_audit.py
 RES_0899_0104,audit,tools/overlay/res0768_pure_callees_cpu_audit.py
+RES_0464_1B52,checker,res0464_flush_1b52_cpu_audit.py

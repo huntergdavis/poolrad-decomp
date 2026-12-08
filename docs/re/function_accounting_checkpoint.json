@@ -1,53 +1,50 @@
 {
   "artifacts_sha256": {
-    "classification": "b1a80de94623aa3d95c613a29537df1da2a7876104ff2d3b913a228c045a7890",
-    "full_c_map": "ab266ddc449db45d944d21d6eef3a8acf21fdba4df900990d56783c69506ad0f",
+    "classification": "b2c95946064acc75595bdc83e325c81696a86555dc867ef8ecf6d17eb43e1ac7",
+    "full_c_map": "1f555511fb9df1c38d97c723b561a35b16883efaf9c5b0fd833be618fa8f7e1a",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "a4115291b9013a0ac6f8f771f97cd9718afb14024c6d5c29ec5323dd4445bf15",
-    "reviewed_identities": "3a2b3a0a6364a623fb43825532587353e0261531d4619abdaf9328acccdcd122"
+    "resident_audit": "3fab61625b4ba4a76a4204689249446e2fbcf929553450980350e869b8086969",
+    "reviewed_identities": "65006a36fd8860b78be0c6f7d572ecf71fa555d9653907eebc0b8a0131679a9e"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "0ea719141f67d0b8cb1479c970a3fef3fe749dd0ea0fca1225bf613636d3b87b",
+  "queue_sha256": "e8c9450bb286b58ce6e30f01723f4c764214e8744239b7a1940b95f6a23ba700",
   "reviewed_change": {
-    "approval_message_id": "message:mcp:8e0ccb21-097a-465b-a0c1-2ed0074ec0ff:thread-send:60f254c7-8308-4e43-8a79-c7f6c82c3423",
-    "approval_reference": "Direct VP decisions in run 2148 record prior game ownership once and grant one strict full-C credit within the documented loaded-entry contract with real 03CE:+00F1, 0464:+08D4 and SYSTEM Move. Natural activation, overlay-manager execution and physical display behavior remain unverified.",
-    "approved_by": "VP",
-    "body_bytes": 518,
-    "body_sha256": "6316ad01f85e280bec408abd755be41a14d50af5a37ed646f0188a865624c634",
-    "conditional_diff_sha256": "c02f3e802c7766224762a0bb0c080953379273eee7efc762bc2c4cdea401eda1",
-    "evidence_doc": "docs/re/OVL_03B6_0000_CPU.md",
+    "approval_message_id": "message:mcp:f746df43-e1c6-4f16-9312-845f8e1c4133:thread-send:517baf63-26fe-4be3-ac49-666027bc21bd",
+    "approval_reference": "Direct VP standing decision run 2304 authorizes qualifying strict full-C credit after independent exact-pin review and passing checks. Conditional SUPPORTED verdicts Claude 05eab818-08f4-405a-9c6f-27c9e9ea4aaa and Codex 91c3da82-3d03-432f-a3f7-e383f44184ce bind conditional SHA-256 c985f6d521d1538799d334f9b0e74cfe03d7ed091365ade8b0ba8feddf51737b over dfc9556a6afb03cb0210ea2cd424d2d1ce3a9e97. Sole grant RES_IMAGE_06192 / RES_0464_1B52 records prior ownership sheep-recall:chunk:356480 and sheep-recall:chunk:356508 once. Registered proof ticket 289 and exact-main media ticket 291. Final-head review, green CI and verified broker merge remain required.",
+    "approved_by": "VP standing rule (run 2304)",
+    "body_bytes": 778,
+    "body_sha256": "7b5347e6e6af0127e2d089c495dcf0e67e8882338e2a792e44a318d82b2c228c",
+    "evidence_doc": "docs/re/RES_0464_FLUSH_1B52_CPU.md",
     "game_identity": true,
-    "independent_reviews": [
-      "2dafe0b4-5992-41b0-bc4d-4c97b588cf41",
-      "8daeb6ad-0705-49e4-b005-b170b88937e9"
-    ],
-    "media_main": "ac6931c1cbf5464b8b54f1c428a7e851b4753c9e",
-    "media_receipt_sha256": "d47a40f7d8205fbab84926e322c9df75f7bcdc0b158c8c2a27e9479085165fd3",
-    "original_id": "OVL_03B6_0000",
-    "ownership_receipt": "sheep-recall:chunk:353935",
-    "review_pr": 1508,
-    "reviewed_commit": "5b4887d1d2812ab119c182c41d018023ed2ddad7",
+    "implementation_merge": "0da18f8d7d320a0d4cecd1524bd99522cb6a93ac",
+    "media_main": "dfc9556a6afb03cb0210ea2cd424d2d1ce3a9e97",
+    "media_receipt_sha256": "fcd99207bc2fceb7868fc8a5f89766b9af9e0b037cdc849e7d2fadb49ecba7e5",
+    "original_id": "RES_IMAGE_06192",
+    "ownership_receipt": "sheep-recall:chunk:356480; sheep-recall:chunk:356508",
+    "resident_alias": "RES_0464_1B52",
+    "review_pr": 2170,
+    "reviewed_commit": "1141b52a148f1c3852a1ad625979eed62a0f174f",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 247,
-    "resident": 57
+    "overlay": 257,
+    "resident": 65
   },
-  "strict_full_c_originals": 304,
-  "unknown_ownership": 460,
+  "strict_full_c_originals": 322,
+  "unknown_ownership": 442,
   "verified_game_by_domain": {
-    "overlay": 291,
-    "resident": 58
+    "overlay": 301,
+    "resident": 66
   },
-  "verified_game_identities": 349,
+  "verified_game_identities": 367,
   "whole_game_denominator": "unknown"
 }

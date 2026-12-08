@@ -1,9 +1,7 @@
 name: Aperture census refresh
 
-# t582: the census rows are derived from the sources, so a body PR must not carry them. Six open PRs each
-# regenerated docs/re/aperture_observability.csv, every merge staled the others, and head-bound reviews made the
-# churn quadratic. This job owns the CSVs on main instead: a body PR may add a model without the row (PR CI
-# tolerates ABSENT rows only), and the row is written here after the merge.
+# PRs that change census inputs carry the generated CSV changes. This job
+# repairs unexpected drift on main and normally finds the census current.
 #
 # What this job does NOT do, on purpose: it cannot push to main. main requires two approving reviews and the
 # `dunkingsheep/review` status with enforce_admins on, so the job files (or updates) one refresh PR and enables

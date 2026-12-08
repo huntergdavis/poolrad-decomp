@@ -31,3 +31,41 @@ frames. The removal effect is synthetic. Native C loading,
 activation and downstream removal remain unverified. The
 already credited dice and removal callees add zero credit.
 One bounded callable is eligible on merge. Strict full-C credit is zero.
+
+## Registered real removal comparisons
+
+`tools/overlay/ovl_0025_1df0_cpu_audit.py` retains the 32 directed
+parent cases above. They use synthetic removal effects and check the
+parent boundary contract. A separate directed case uses the credited
+`RES_00BA_1509` checker's linked-inventory and SYSTEM heap layout. It
+starts with one allocated item of cost zero, chance 100 and seed zero.
+The original executes relocated +1509 and SYSTEM +0254, and the C
+callback invokes the corresponding real C composition on the same RAM.
+The checker requires one removal and one FreeMem, a changed heap
+free-list pointer and an unlinked item. CPU, raw FLAGS and all 1 MiB of
+RAM match at +1E91 after the child RETF 8 and at the parent RETF 6 return.
+The original head-removal fixture covers 45 parent starts.
+
+The non-head fixture reuses that heap with two allocated, linked
+cost-zero items. Seed 1 gives rolls 57 and 30 at chance 50.
+The model must keep the first item, pass the second to real +1509,
+take the original predecessor-write site +15CD, and free the second
+allocation through real SYSTEM +0254. The checker asserts the member
+head stays on the first item, the first item's next link becomes null,
+and the second item becomes the head of the free list. It compares
+CPU, raw FLAGS and full RAM at the child and parent returns.
+
+For this admitted contract every traversed item is a non-null allocated
+node in the same live character list. The parent takes the item from
+that list, and real dice and Random do not mutate it. Earlier successful
+removals unlink only their own node and preserve the saved successor.
+Consequently the child's null-target and target-not-found prompts are
+outside the contract, respectively requiring a null pointer or a node
+absent from the live chain. FreeMem's error branch requires an invalid
+free or inconsistent heap, also excluded. The nominal fixture exercises
+one legal heap layout. Repeated removals and other valid free-list transitions remain outside
+these two directed cases.
+No native activation, error-path composition, or strict credit is claimed.
+
+Run the row with
+`python3 tools/overlay/check_checker_builds.py --execute OVL_0025_1DF0`.
