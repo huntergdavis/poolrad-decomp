@@ -118,8 +118,34 @@ def source_map(root, paths, compiler_commands):
         cache[path] = direct, reasons, targets
         return cache[path]
 
+    # A checker whose native builds are all local may pin the number of
+    # source arguments per build. Derive the paths from strict compiler argv
+    # instead of pulling in build recipes from imported oracle helpers.
+    profiles = load_profiles(root) if (root / PROFILES).is_file() else {}
     result = {}
     for path in paths:
+        counts = profiles.get(str(path), {}).get('local_compiler_source_counts')
+        if counts is not None:
+            tree = ast.parse((root / path).read_text(), filename=str(path))
+            builds = []
+            for argv in compiler_commands(tree, root, strict=True):
+                inputs = []
+                for arg in argv:
+                    if isinstance(arg, str) and arg.endswith('.c'):
+                        candidate = Path(arg)
+                        if candidate.is_absolute():
+                            candidate = candidate.relative_to(root)
+                        if candidate not in universe:
+                            raise ValueError(f'{path}: unregistered local compiler input {candidate}')
+                        inputs.append(candidate)
+                if len(inputs) != len(set(inputs)):
+                    raise ValueError(f'{path}: duplicate local compiler input')
+                builds.append(set(inputs))
+            sources = set().union(*builds)
+            if sorted(map(len, builds)) != counts or len(sources) != counts[-1]:
+                raise ValueError(f'{path}: local compiler input counts or union differ from profile')
+            result[path] = dict(sources=sorted(map(str, sources)), conservative=[])
+            continue
         pending, visited, sources, reasons = [root / path], set(), set(), set()
         while pending:
             current = pending.pop().resolve()
@@ -156,6 +182,10 @@ def load_profiles(root):
         waived = profile.get('waive_not_covered')
         if waived is not None and (not isinstance(waived, list) or any(not isinstance(r, str) for r in waived)):
             raise ValueError(f'invalid waived-rows list: {path}')
+        counts = profile.get('local_compiler_source_counts')
+        if counts is not None and (not isinstance(counts, list) or not counts or
+                                   any(type(n) is not int or n <= 0 for n in counts) or counts != sorted(counts)):
+            raise ValueError(f'invalid local compiler source counts: {path}')
         observe = profile.get('observe')
         if observe is not None and not isinstance(observe, bool):
             raise ValueError(f'invalid observe flag: {path}')
