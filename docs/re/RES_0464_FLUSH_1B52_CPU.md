@@ -6,7 +6,7 @@ Census row 748, `RES_IMAGE_06192` / `RES_0464_1B52`, identifies one uncredited r
 
 | Span | Location | Extent | Instructions | Return | SHA-256 |
 | --- | --- | ---: | ---: | --- | --- |
-| `START.EXE` | owner media | 67,129 B | — | — | `d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd` |
+| `START.EXE` | owner media | 65,231 B | — | — | `d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd` |
 | Expanded resident image | `rlm.unpack(START.EXE)` | 68,592 B | — | — | `a42a57e68d3f7815831821cc9365bb917befda45a58e958544451fc7a878df8e` |
 | `RES_0464_1B52` | `0464:[1B52,1E5C)` / image `[06192,0649C)` | 778 B | 305 | `RETF` (`+1E5B`) | `7b5347e6e6af0127e2d089c495dcf0e67e8882338e2a792e44a318d82b2c228c` |
 | `System.Move` (`0AF8:1685`) | `0AF8:[1685,16A8)` / image `[0C605,0C628)` | 35 B | 16 | `RETF 0Ah` | `1941e7e4eafb9300636ac7ff777605d8ea0b96654893d1198ca3d5f0bfd93972` |
@@ -27,7 +27,7 @@ Registered checker `tools/overlay/res0464_flush_1b52_cpu_audit.py` (`CHECKER_ROW
 4. **Other-mode skip (`DS:4A1E = 3` and `0xFF`)**: dirty rows pre-seeded, verifying `+1DBA JNE +1E25` skips all transfers (`0` `Move` calls, `0` EGA events) while still resetting all 168 rows via the three real `FillChar` calls.
 5. **16 randomized multi-mode full-1MiB+EGA trials**.
 
-Every case asserts exact equality across all 14 16-bit CPU registers, **unmasked raw 16-bit `FLAGS` (`0xFFFF`)**, every byte of ordinary 1 MiB RAM, zero backing-RAM writes inside `A0000..AFFFF`, all `4 x 64 KiB` EGA planes, 4 latches, Sequencer and Graphics Controller registers, ordered device effects (`OUT` + VRAM writes), runtime `Move`/`FillChar` entry and return sequences, and **exact `305 / 305` (100%) original-instruction-start coverage** with zero exclusions. Scope excludes native DOS gameplay activation, overlapping stack/table aliasing, and mid-instruction intermediate FLAGS. No strict accounting credit is recorded in this commit.
+Every case asserts exact equality across 13 16-bit CPU register fields, **unmasked raw 16-bit `FLAGS` (`0xFFFF`)**, every byte of ordinary 1 MiB RAM, zero backing-RAM writes inside `A0000..AFFFF`, all `4 x 64 KiB` EGA planes, 4 latches, Sequencer and Graphics Controller registers, ordered device effects (`OUT` + VRAM writes), runtime `Move`/`FillChar` entry and return sequences, and the runtime return state. Across all cases the checker reaches **305 / 305 original instruction starts** with zero exclusions. Scope excludes native DOS gameplay activation, overlapping stack/table aliasing, and mid-instruction intermediate FLAGS. No strict accounting credit is recorded in this commit.
 
 ## Writer reproduction
 

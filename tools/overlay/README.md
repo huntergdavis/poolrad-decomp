@@ -9,7 +9,10 @@ Use repeated `--with-row` arguments for game callees that belong in the same
 lift. The shared Borland runtime supplies its registered calls. An existing
 registered row runs its own checker intact. VM checkers also load matching
 entry states from the private `resources/corpus/retained_index.jsonl` when
-available. Add row-specific cases for uncovered paths and observable effects.
+available. Generated checkers report fixture agreement and the observed/expected
+instruction starts. Pass `--require-full-coverage` to a generated checker to
+require all reachable starts. A fixture run alone earns zero strict credits.
+Add row-specific cases for uncovered paths and observable effects.
 Existing manual translation and evidence routes remain available.
 
 

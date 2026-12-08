@@ -5,7 +5,7 @@
 Compiles a private shared library for registered pr_vm modules and compares C execution against real DOS v1.3 8086 bytes in Unicorn 2.1.4
 across directed boundary cases, optional Pillar 3 recorded corpus fixtures, and
 randomized trials:
-  - All 14 16-bit registers (AX..SS)
+  - All 13 16-bit register fields (AX..SS)
   - Raw 16-bit 8086 FLAGS (0xFFFF default; explicit mask only when declared)
   - Complete 1 MiB ordinary RAM byte-for-byte comparison + A0000..AFFFF backing-RAM non-contamination
   - Complete 4x64 KiB EGA planar VRAM, 4 latches, and Sequencer/GC register state
@@ -647,7 +647,7 @@ def _build_callee_entry_map(all_rows_by_addr: dict, loader: MediaImageLoader,
 
 def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C,
                     target_ids=None, corpus_jsonl: Path = None,
-                    enforce_coverage=True, post_case_hook=None):
+                    enforce_coverage=False, post_case_hook=None):
     manifests = [json.loads(Path(p).read_text()) for p in manifest_paths]
     c_sources = list(extra_sources) + [m["c_source"] for m in manifests]
     reg_syms = [m["register_symbol"] for m in manifests]
@@ -874,7 +874,13 @@ def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C
                 "flags_mask": f"0x{flags_mask:04X}",
                 "status": "PASS",
             })
-            print(f"ROW_EXECUTED {fid} PASS", flush=True)
+            if enforce_coverage:
+                print(f"ROW_EXECUTED {fid} PASS", flush=True)
+            else:
+                coverage = "partial" if missing_starts else "complete"
+                print(f"FIXTURE_AGREEMENT {fid}: {len(cases)} cases, {coverage} coverage "
+                      f"({len(runner.observed_body_pcs)}/{len(expected_starts)} starts); "
+                      "strict eligibility unassessed", flush=True)
     return summary
 
 
@@ -885,7 +891,12 @@ def main():
     parser.add_argument("--corpus", type=Path, default=None, help="Optional Pillar 3 corpus JSONL file")
     parser.add_argument("--target-id", action="append", default=None, help="Verify only selected function ID(s)")
     parser.add_argument("--trials", type=int, default=16)
-    parser.add_argument("--allow-partial-coverage", action="store_true", help="Do not fail on unreached random branches")
+    coverage = parser.add_mutually_exclusive_group()
+    coverage.add_argument("--require-full-coverage", action="store_true",
+                          help="Fail if a reachable instruction start is missing")
+    coverage.add_argument("--allow-partial-coverage", action="store_false",
+                          dest="require_full_coverage", help="Report fixture coverage (default)")
+    parser.set_defaults(require_full_coverage=False)
     parser.add_argument("--compile-only", action="store_true")
     args = parser.parse_args()
 
@@ -904,7 +915,7 @@ def main():
         trials=args.trials,
         target_ids=t_ids,
         corpus_jsonl=args.corpus,
-        enforce_coverage=not args.allow_partial_coverage,
+        enforce_coverage=args.require_full_coverage,
     )
     print(
         f"UNICORN_DIFFERENTIAL_OK: verified {res['functions_verified']} functions "
