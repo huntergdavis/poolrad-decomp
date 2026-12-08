@@ -47,7 +47,7 @@ RES_03F1_02E8,overlay_called,0x041F8,0x0423A,exact_pascal_prologue,27,7,0,0,unre
 RES_0464_00FF,overlay_called,0x0473F,0x04778,exact_pascal_prologue,9,2,0,0,unresolved,unresolved
 RES_0464_0111,overlay_called,0x04751,0x0478A,exact_pascal_prologue,19,0,0,0,unresolved,unresolved
 RES_0464_02A5,overlay_called,0x048E5,0x0491E,exact_pascal_prologue,1,0,1,0,unresolved,unresolved
-RES_0464_08D4,overlay_called,0x04F14,0x04F4D,exact_pascal_prologue,3,0,0,0,unresolved,unresolved
+RES_0464_08D4,overlay_called,0x04F14,0x04F4D,exact_pascal_prologue,3,0,0,0,game_verified,verified
 RES_0464_0D71,overlay_called,0x053B1,0x053EA,exact_pascal_prologue,10,6,0,0,unresolved,unresolved
 RES_0464_15C7,overlay_called,0x05C07,0x05C40,exact_pascal_prologue,1,1,0,0,unresolved,unresolved
 RES_0464_1951,overlay_called,0x05F91,0x05FCA,exact_pascal_prologue,4,0,0,0,game_verified,verified
