@@ -1,4 +1,8 @@
 {
+  "tests/recovered/check_overlay_u3c2_entry3_02cc.py": {
+    "args": ["--unicorn"],
+    "observe": true
+  },
   "tools/overlay/u7f_record_subtract_0020_audit.py": {
     "args": ["--unicorn"],
     "observe": true
