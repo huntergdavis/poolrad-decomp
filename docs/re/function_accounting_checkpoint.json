@@ -1,11 +1,11 @@
 {
   "artifacts_sha256": {
     "classification": "0fe3363b2635cc0610c74b4c7762d319215c51ef288861547fc2ff8756fa7c91",
-    "full_c_map": "18ab6ac5d409abcc9b1269df27259d7e9875cae082eeb7efaa8882240914c850",
+    "full_c_map": "25ab6a825a1834041f8d2835358854995ab268821257e4927f15e5af325b019c",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "a0397f4b574e7c2c30a3bf4009227ec714b143ad4e509b8763da9e9a2afe53d3",
+    "resident_audit": "3176ccf1c10de9965ec0beebc1ce8f60035fa0c334cfa1450915a426c1945426",
     "reviewed_identities": "e93c7a743dc625621c8f698b3733f2c64858754064754bbaaafa4df660687cd5"
   },
   "inputs": {
@@ -13,23 +13,23 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "3e47b5a3d15757de4d3b86d2eb74b260b2dd373009399d99b751428aa7f847ec",
+  "queue_sha256": "9b9bca5395d5d7e67552275ed7a96f5e390a32b0913df4db4a0ed536139ec030",
   "reviewed_change": {
     "approval_message_id": "message:mcp:f746df43-e1c6-4f16-9312-845f8e1c4133:thread-send:517baf63-26fe-4be3-ac49-666027bc21bd",
-    "approval_reference": "Direct VP standing decision run 2304 authorizes qualifying strict full-C credit after independent exact-pin reviews and green CI. Resident ownership for RES_IMAGE_05F91 / RES_0464_1951 rests on sheep-recall:chunk:356429, four original relocation-backed callers and the game-initialized video selector and bitmap layout. Independent ACCEPT/AGREE verdicts 40357b73-83fb-4943-934b-c0fb849866ef and c74a051d-3d0a-4713-b85c-c2c822d35043 bind conditional diff SHA-256 9dd80838a7f92c229f26c3cd7c91c105824672bce2babc226fddff3a64d25038 for one ownership record and one strict credit. The proof covers the admitted loaded-entry contract, including ordered OUT and aperture write replay. Continuous EGA plane/latch parity and aperture-crossing SYSTEM Move are outside scope. Final-head review, green CI and verified broker merge remain required.",
+    "approval_reference": "Direct VP standing decision run 2304 authorizes qualifying strict full-C credit after independent exact-pin reviews and green CI. Resident ownership for RES_IMAGE_04F14 / RES_0464_08D4 rests on sheep-recall:chunk:356202, three original relocation-backed callers and the game-specific video selector, dirty-row flags and extents. Independent AGREE verdicts fd2b8347-f939-4d8d-8536-ba6545e1574a and c256b38d-3cbf-47c6-8046-b95f0c7212a4 bind conditional diff SHA-256 43502cb9f5f07e113bea61c1e0352a89f2c5146e0982b53027afc28520cde7b1 for one ownership record and one strict credit. The proof covers immutable loaded entry, flat A20-off RAM and real SYSTEM Move. Attached-EGA aperture effects, hardware behavior and natural activation are outside scope. Final-head review, green CI and verified broker merge remain required.",
     "approved_by": "VP standing rule (run 2304)",
-    "body_bytes": 513,
-    "body_sha256": "d64bb18e4503a5679481894c5ddaad44b3c0f703b00d1810afbbba8e9f358de3",
-    "evidence_doc": "docs/re/RES_0464_BLIT_1951_CPU.md",
+    "body_bytes": 1181,
+    "body_sha256": "9a486dce6109d9a6c2241339b9ae1f088829d4bd5b1a8128a21b1a32de1ec9fe",
+    "evidence_doc": "docs/re/RES_0464_COMPOSE_08D4_CPU.md",
     "game_identity": true,
-    "implementation_merge": "3f1d230703971d9843476ab08e339e84652e7615",
-    "media_main": "f067beddb52065c82e61dd2a01dc7ac1702117f9",
-    "media_receipt_sha256": "115517be09f96d2655cb2a88d165d915faf093116626467192251eaa726cab4c",
-    "original_id": "RES_IMAGE_05F91",
-    "ownership_receipt": "sheep-recall:chunk:356429",
-    "resident_alias": "RES_0464_1951",
-    "review_pr": 1213,
-    "reviewed_commit": "9e4a36c6259775d5f17cfe89dfafd4dcd31a2cab",
+    "implementation_merge": "51ff5b05305f072817ec92c5a3bbcc3656bdd896",
+    "media_main": "63e6c09936368484e9f377722b27aae9c1f060bc",
+    "media_receipt_sha256": "166de0cf6358e00370d018ddcdb59d879e88a866dcde66de777276433d199149",
+    "original_id": "RES_IMAGE_04F14",
+    "ownership_receipt": "sheep-recall:chunk:356202",
+    "resident_alias": "RES_0464_08D4",
+    "review_pr": 1413,
+    "reviewed_commit": "1f98764eb6e70025b9c95e85464cc9dba8e8b837",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true
@@ -37,14 +37,14 @@
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 255,
-    "resident": 58
-  },
-  "strict_full_c_originals": 313,
-  "unknown_ownership": 451,
-  "verified_game_by_domain": {
-    "overlay": 299,
     "resident": 59
   },
-  "verified_game_identities": 358,
+  "strict_full_c_originals": 314,
+  "unknown_ownership": 450,
+  "verified_game_by_domain": {
+    "overlay": 299,
+    "resident": 60
+  },
+  "verified_game_identities": 359,
   "whole_game_denominator": "unknown"
 }

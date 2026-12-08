@@ -284,6 +284,7 @@ RES_00BA_2E46,checker,res00ba_link_flags_2e46_cpu_audit.py;res00ba_rec_models_au
 RES_00BA_2E8B,checker,res00ba_rec_models_audit.py
 RES_00BA_2F57,checker,res00ba_level_2f57_cpu_audit.py
 RES_03F1_0137,checker,res03f1_clear_0137_cpu_audit.py
+RES_0464_08D4,checker,res0464_compose_08d4_cpu_audit.py
 RES_0464_1951,checker,res0464_blit_1951_cpu_audit.py
 RES_0464_2595,checker,res0464_bitmap_release_2595_audit.py
 RES_0709_00A0,checker,res0709_page_select_00a0_cpu_audit.py
