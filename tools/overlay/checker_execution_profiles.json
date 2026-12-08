@@ -1,4 +1,8 @@
 {
+  "tests/recovered/check_overlay_u3bd_in_grid_031f.py": {
+    "args": ["--unicorn"],
+    "observe": true
+  },
   "tests/recovered/check_overlay_u3c2_entry3_02cc.py": {
     "args": ["--unicorn"],
     "observe": true
