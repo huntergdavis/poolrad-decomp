@@ -252,6 +252,7 @@ OVL_03C6_0C37,unit-test,poolrad_overlay_u9e_0160_tests
 OVL_03C6_0C5F,unit-test,poolrad_overlay_u9e_0160_tests
 OVL_03C6_0CB9,checker,u3c6_scan_0cb9_audit.py
 OVL_03C6_10A7,checker,u3c6_caller_10a7_cpu_audit.py
+OVL_03CE_00F1,checker,ovl03b6_0000_cpu_audit.py
 OVL_03CE_014E,checker,u3ce_bitmap_pair_release_014e_audit.py
 RES_00BA_0000,checker,u9e_character_pair_115c_audit.py
 RES_00BA_01FB,checker,u9e_character_pair_115c_audit.py
