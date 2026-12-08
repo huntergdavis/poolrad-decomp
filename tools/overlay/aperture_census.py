@@ -8,8 +8,7 @@ pointer BY CONSTRUCTION: a green differential on a flat model is NOT evidence th
 in a machine-readable column (`aperture_observable` = no) beside coverage rather than leaving the absence of evidence to read as a pass.
 
 Outputs (written with --write, checked by default and by the test; a new model source without a row fails closed,
-unless --allow-missing is passed: that tolerates ABSENT rows only, for a body PR whose row is written by the
-refresh job on main instead - see docs/re/APERTURE_CENSUS.md):
+unless --allow-missing is passed: that tolerates absent rows only for manual diagnosis; CI requires exact CSVs):
   docs/re/aperture_observability.csv   one row per recovered model source: kind (bus | flat), aperture_observable, declared_exclusion
   docs/re/aperture_pairs.csv           every (bus-aware caller, FLAT callee) pair: the 0411 shape, with the pointer's source class
 """
@@ -174,10 +173,8 @@ def write(path, rows):
 def compare(have, want, allow_missing=False):
     """How a committed CSV differs from the sources: 'current', 'missing' or 'stale'.
 
-    'missing' means every committed row is exactly a row the sources produce and only rows are ABSENT. That is
-    the state a body PR is in when it adds a model without carrying the census row, and it is tolerated where the
-    row is written by the refresh job on main instead (`--allow-missing`, docs/re/APERTURE_CENSUS.md). A row with a
-    WRONG value is always 'stale': the tolerance is about absent rows, never about a disagreement.
+    'missing' means every committed row is exactly a row the sources produce and only rows are ABSENT. The manual diagnostic
+    tolerates this state. A row with a wrong value is always 'stale'.
     """
     wanted = [{k: str(v) for k, v in r.items()} for r in want]
     if have == wanted:
@@ -204,7 +201,7 @@ def main():
         verdict = compare(have, want, allow_missing=allow_missing)
         if verdict == "missing":
             absent = len(want) - len(have)
-            print(f"missing {absent} row(s) in {path.name}: tolerated here, the census refresh job writes them on main")
+            print(f"missing {absent} row(s) in {path.name}: manual diagnostic only; regenerate before review")
             continue
         if verdict == "stale":
             print(f"STALE or missing: {path.name} (run with --write)")

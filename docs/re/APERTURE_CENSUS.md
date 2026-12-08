@@ -55,11 +55,9 @@ The other 25 reachable pairs carry the declaration ("windows exclude A0000..AFFF
 `aperture_observability.csv`: `model, kind, aperture_observable, declared_exclusion`. `aperture_pairs.csv`: `caller, flat_callee,
 callee_takes_pointer, pointer_source, classified_by, reach, caller_declares_exclusion`. Regenerate with `aperture_census.py --write`.
 
-## Who writes the rows (t582, 2026-10-29)
+## Who writes the rows
 
-The CSVs are **derived from the sources**, so a body PR no longer carries them. Before t582 every body PR regenerated
-`aperture_observability.csv` itself; six open PRs each held a row that sorted next to the others', so every merge staled the
-remaining heads and, with head-bound reviews, the rebase-and-re-verify cost grew quadratically.
+The aperture CSVs are generated from the sources. The earlier post-merge-only policy reduced conflicts between concurrent PRs, but could leave the strict check failing on `main` until a refresh landed.
 
 - A PR that changes the inputs to either aperture census must carry the exact generated changes to
   `docs/re/aperture_observability.csv` and `docs/re/aperture_pairs.csv` in the same PR. Include only the CSVs that change.
