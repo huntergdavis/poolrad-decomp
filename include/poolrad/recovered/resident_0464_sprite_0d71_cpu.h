@@ -15,9 +15,9 @@ typedef struct {
 typedef enum {
     PR_R0464_SPRITE_CPU_OK = 0,
     PR_R0464_SPRITE_CPU_ARGUMENT,  /* host arguments or entry state rejected; nothing changed */
-    PR_R0464_SPRITE_CPU_CALLEE,    /* SYSTEM Move returned a non-RETURNED status; state as it left it */
+    PR_R0464_SPRITE_CPU_CALLEE,    /* SYSTEM LongInt multiply or Move did not return normally */
     PR_R0464_SPRITE_CPU_PORT,      /* never produced: the body has no OUT (kept for the shared emitter) */
-    PR_R0464_SPRITE_CPU_TRANSFER,  /* Move returned somewhere other than the call's next IP */
+    PR_R0464_SPRITE_CPU_TRANSFER,  /* unexpected callee return address or unknown dispatch IP */
     PR_R0464_SPRITE_CPU_LIMIT      /* max_loopbacks backward jumps taken; stopped before the next */
 } pr_r0464_sprite_cpu_status;
 

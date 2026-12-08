@@ -52,7 +52,7 @@ static uint16_t incdec(pr_r0464_sprite_cpu *c, uint16_t v, unsigned bits, unsign
 }
 /* SHL/SHR, count masked to 5 bits; a zero count changes nothing. CF is the last bit out; OF is
  * MSB(v<<(n-1)) ^ MSB(result) for SHL and MSB(v>>(n-1)) ^ MSB(result) for SHR (architectural for n=1,
- * Unicorn's rule otherwise); AF := 0 (Unicorn). The report in the doc shows where these are observed. */
+ * the pinned emulator convention otherwise). The model sets AF for a nonzero masked count. */
 static uint16_t shift(pr_r0464_sprite_cpu *c, uint16_t v, uint8_t n, unsigned bits, unsigned right)
 {
     uint32_t mask = bits == 8u ? 0xFFu : 0xFFFFu, sign = bits == 8u ? 0x80u : 0x8000u, pre, res;
@@ -67,7 +67,7 @@ static uint16_t shift(pr_r0464_sprite_cpu *c, uint16_t v, uint8_t n, unsigned bi
     if ((pre ^ res) & sign) c->flags |= 0x800u;
     szp(c, (uint16_t)res, bits); return (uint16_t)res;
 }
-/* MUL r/m16: DX:AX := AX * src; CF = OF = (DX != 0); SF/ZF/PF from AX (PF from its low byte); AF := 0. */
+/* MUL r/m16: DX:AX := AX * src; CF = OF = (DX != 0). Other flags follow the pinned emulator convention below. */
 static void mul16(pr_r0464_sprite_cpu *c, uint16_t src)
 {
     uint32_t p = (uint32_t)c->ax * src;
