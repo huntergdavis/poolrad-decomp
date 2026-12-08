@@ -5,7 +5,8 @@
 #include "poolrad/recovered/memory_bus.h"
 
 /* Loaded 0464:15C7 entry on flat A20-off RAM. Far arguments are
- * destination then source pointers in stack order. Returns with RETF 8. */
+ * destination then source pointers in stack order. Returns with RETF 8.
+ * The model rejects attached EGA. Aperture effects are outside the contract. */
 typedef struct {
     uint16_t ax, bx, cx, dx, si, di;
     uint16_t bp, sp, cs, ip, ds, es, ss, flags;
