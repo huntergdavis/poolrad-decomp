@@ -191,8 +191,12 @@ def install_removal_fixture(case, ram):
     put(ram, case.ds, 0x4400, origin[1], origin[0], top[1], top[0],
         end[1], end[0], top[1], top[0], 0, 0)
     put(ram, 0x4400, 0x12c8, off, node)
-    put(ram, node, off+0x2a, 0, 0)
-    put(ram, node, off+0x37, 0)
+    for index, item_value in enumerate(case.values):
+        current_seg, current_off = R1509.node_at(index)
+        next_seg, next_off = (
+            R1509.node_at(index + 1) if index + 1 < len(case.values) else (0, 0))
+        put(ram, current_seg, current_off + 0x2a, next_off, next_seg)
+        put(ram, current_seg, current_off + 0x37, item_value)
     for seg, start, end in ((case.release, 0x1509, 0x15f7), (case.system, 0, 0x11c0)):
         write(ram, seg, start, RESIDENT[physical(seg,start):physical(seg,end)])
 
@@ -299,9 +303,14 @@ def reference(case, initial, entry):
             visits['Random']+=1
         if at==(case.system,0x120f):
             result['seed-before']=seed_at(ram,cpu.ds)
+        if case.action == 'real-removal' and at == (case.cs, 0x1e64):
+            result.setdefault('real-rolls', []).append(cpu.ax & 255)
         if at == (case.release, 0x1509):
             if case.action == 'real-removal':
                 visits['real-removal'] += 1
+                seg, off = R1509.node_at(len(case.values) - 1)
+                frame = unpack('<6H', read(ram, cpu.ss, cpu.sp, 12))
+                assert frame == (0x1e91, case.cs, off, seg, 0x1200, 0x4400)
                 return
             if case.action == 'no-host':
                 finish(3)
@@ -314,9 +323,11 @@ def reference(case, initial, entry):
                 finish(3)
             return
         if case.action == 'real-removal':
+            if at == (case.release, 0x15cd):
+                visits['predecessor-write'] += 1
             if at == (case.system, 0x0254):
                 visits['real-FreeMem'] += 1
-            if at == (case.cs, 0x1e91):
+            if at == (case.cs, 0x1e91) and len(trace) < visits['real-removal']:
                 trace.append((bytes(cpu), sha256(ram).hexdigest()))
         writer.step(emu, address)
 
@@ -377,7 +388,18 @@ def compare(case):
     assert trace == expected_trace, case.name
     if case.action == "real-removal":
         assert len(trace) == visits['real-removal'] == visits['real-FreeMem'] == 1
-        assert read(ram, 0x4400, 0x12c8, 4) == bytes(4)
+        if len(case.values) == 2:
+            head_seg, head_off = R1509.node_at(0)
+            tail_seg, tail_off = R1509.node_at(1)
+            assert result['real-rolls'] == [57, 30]
+            assert visits['items'] == visits['dice'] == visits['Random'] == 2
+            assert visits['predecessor-write'] == 1
+            assert read(ram, 0x4400, 0x12c8, 4) == pack('<HH', head_off, head_seg)
+            assert read(initial, head_seg, head_off + 0x2a, 4) == pack('<HH', tail_off, tail_seg)
+            assert read(ram, head_seg, head_off + 0x2a, 4) == bytes(4)
+            assert read(ram, case.ds, 0x440c, 4) == pack('<HH', tail_off, tail_seg)
+        else:
+            assert read(ram, 0x4400, 0x12c8, 4) == bytes(4)
         assert read(ram, case.ds, 0x440c, 4) != read(initial, case.ds, 0x440c, 4)
         print('child CPU/FLAGS and full RAM matched:', trace[0][1])
         print('parent CPU/FLAGS and full RAM matched:', sha256(got).hexdigest())
@@ -414,6 +436,8 @@ def run_cases():
     real_starts, real_frames, _, _ = compare(Case(
         'real-removal-first', values=(0,), action='real-removal'))
     assert (len(real_starts), real_frames) == (45, 1)
+    compare(Case('real-removal-second', seed=1, chance=50, values=(0, 0),
+                 action='real-removal'))
 
 
 def main():
