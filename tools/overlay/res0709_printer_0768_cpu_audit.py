@@ -32,7 +32,7 @@ BASE = Q.BASE
 TEXT, CRT, IDLE = BASE + 0x0709, BASE + 0x0A40, BASE + 0x0899
 STR_SEG, FONT_SEG, SS_ = 0x5000, 0x6000, 0x7000
 RETURN_TO = (0x9001, 0x7000)
-SOURCES = [
+LEGACY_C_SOURCES = [
     'resident_0709_printer_0768_cpu.c',
     'resident_0709_skip_spaces_0714_cpu.c',
     'resident_0899_idle_0104_cpu.c',
@@ -75,7 +75,9 @@ PROMPT_SOURCES = [
     'resident_0709_space_05eb_cpu.c',
     'resident_0709_printer_0626_cpu.c',
 ]
-COMBINED_SOURCES = SOURCES + PROMPT_SOURCES
+COMBINED_SOURCES = LEGACY_C_SOURCES + PROMPT_SOURCES
+# Other checkers consume the legacy list as filename stems.
+SOURCES = [name.removesuffix('.c') for name in LEGACY_C_SOURCES]
 FAR_SITES = [0x077E, 0x0848, 0x084D, 0x0880, 0x0885, 0x08E0, 0x08E5, 0x0990, 0x0999]
 NEAR_SITES = {0x07E4: 0x0DD3, 0x0955: 0x06A7, 0x0964: 0x0714, 0x0999: 0x0BF5, 0x09B2: 0x0DD3, 0x09B7: 0x06A7, 0x09BE: 0x06A7}
 STATUS = {0: 'RETURN', 1: 'ARGUMENT', 2: 'STOP_BF5', 3: 'LIMIT', 4: 'CALLEE'}
@@ -141,7 +143,7 @@ def library(directory, continuous=False):
         subprocess.run(['cc'] + options + [str(ROOT / 'src/recovered' / name) for name in COMBINED_SOURCES] +
                        ['-o', str(path)], check=True)
     else:
-        subprocess.run(['cc'] + options + [str(ROOT / 'src/recovered' / name) for name in SOURCES] +
+        subprocess.run(['cc'] + options + [str(ROOT / 'src/recovered' / name) for name in LEGACY_C_SOURCES] +
                        ['-o', str(path)], check=True)
     lib = ctypes.CDLL(str(path)); f = lib.pr_r0709_printer_0768_cpu
     f.argtypes = [ctypes.POINTER(Bus), ctypes.c_size_t, ctypes.POINTER(Cpu), ctypes.POINTER(Budget), ctypes.POINTER(Diag)]
