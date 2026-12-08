@@ -4,8 +4,8 @@ Inputs: GAME.OVR `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee79286
 
 | classification | confidence | count |
 | --- | --- | ---: |
-| game_verified | verified | 299 |
-| game_evidenced | provisional | 285 |
+| game_verified | verified | 300 |
+| game_evidenced | provisional | 284 |
 | helper_candidate | provisional | 39 |
 | game_or_other_library_unresolved | unresolved | 50 |
 
@@ -13,8 +13,8 @@ Signals (not mutually exclusive): string constants 216 routines (664 references)
 
 | class | grade A | grade B | grade D |
 | --- | ---: | ---: | ---: |
-| game_verified | 149 | 149 | 1 |
-| game_evidenced | 180 | 104 | 1 |
+| game_verified | 150 | 149 | 1 |
+| game_evidenced | 179 | 104 | 1 |
 | helper_candidate | 37 | 2 | 0 |
 | game_or_other_library_unresolved | 36 | 14 | 0 |
 
