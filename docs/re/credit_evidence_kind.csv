@@ -320,3 +320,4 @@ RES_0802_095D,checker,res0802_selector_restore_095d_cpu_audit.py
 RES_0899_0000,checker,res0899_quit_0000_cpu_audit.py
 RES_0899_0059,checker,res0899_readkey_0059_cpu_audit.py
 RES_0899_0104,audit,tools/overlay/res0768_pure_callees_cpu_audit.py
+RES_0464_1B52,checker,res0464_flush_1b52_cpu_audit.py
