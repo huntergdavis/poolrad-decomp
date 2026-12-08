@@ -2,7 +2,6 @@
 """Prepare a per-function C lift and run its original-byte differential."""
 import argparse
 import itertools
-import re
 import subprocess
 import sys
 
@@ -42,14 +41,11 @@ def main():
     parser.add_argument("row", help="Canonical RES_ssss_oooo or OVL_ssss_oooo ID")
     parser.add_argument("--with-row", action="append", default=[],
                         help="Lift a game callee in the same C translation unit")
-    parser.add_argument("--output-name", help="Name a fresh scaffold and its C registration symbol")
     args = parser.parse_args()
-    if args.output_name and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", args.output_name):
-        parser.error("--output-name is used as a C identifier")
     root = lifter.ROOT
     row = args.row.upper()
     registered = registry.discover(root)
-    if row in registered and not args.output_name:
+    if row in registered:
         profiles = checker_execution.load_profiles(root)
         for checker in registered[row]:
             options = profiles.get(str(checker), {}).get("args", [])
@@ -62,7 +58,7 @@ def main():
         if fid not in catalog["functions"]:
             parser.error(f"unknown ledger ID {fid}")
 
-    name, paths = reserve_outputs(root, args.output_name or row.lower())
+    name, paths = reserve_outputs(root, row.lower())
     source, header, manifest, checker = paths
     try:
         lifter.lift_batch(ids, name, source, header, manifest, catalog=catalog)
