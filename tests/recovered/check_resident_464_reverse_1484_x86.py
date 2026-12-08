@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 """Compare original 16-bit leaf to C on synthetic CPU/RAM, not a live DOS claim.
 
-Build the C model as a shared library and pass it with the ignored START.EXE.
+Build the C model and compare it against the ignored START.EXE.
 Dependencies: Capstone (audit) and Unicorn (independent x86 execution).
 """
 
 import argparse
 import ctypes as c
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/overlay"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/overlay"))
 from resident_464_reverse_1484_audit import BASE, LO, HI, collect
 from resident_loader_map import unpack
+
+CHECKER_ROWS = ("RES_0464_1484",)
+SOURCES = ("resident_464_reverse_1484", "resident_464_bitmask_frame", "resident_464_bitmask")
 
 
 class CPU(c.Structure):
@@ -54,6 +60,8 @@ def check(exe, library):
         for name, reg in registers.items():
             native.reg_write(reg, getattr(cpu, name))
         native.emu_start(code, dest, count=evidence["instructions"])
+        assert (native.reg_read(x.UC_X86_REG_CS), native.reg_read(x.UC_X86_REG_IP),
+                native.reg_read(x.UC_X86_REG_SP)) == (0x0C88, 0x17AE, 0x37A6), value
         ram = (c.c_uint8 * len(initial)).from_buffer_copy(initial)
         state = State(cpu, ram, len(initial))
         assert model.pr_r464_reverse_1484_frame(c.byref(state)) == 1
@@ -61,12 +69,33 @@ def check(exe, library):
             assert getattr(state.cpu, name) == native.reg_read(reg), (
                 value, name, getattr(state.cpu, name), native.reg_read(reg))
         assert bytes(ram) == bytes(native.mem_read(0, len(initial))), value
-    print("256 original-x86/C cases: all 16 CPU fields and 1 MiB RAM match")
+    print("AGREE 256 original-x86/C RETF 2 returns: all 16 CPU fields and 1 MiB RAM match")
+
+
+def build(directory):
+    library = directory / "1484.so"
+    subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+                    "-shared", "-fPIC", "-Wl,--no-undefined", "-I", str(ROOT / "include"),
+                    *[str(ROOT / "src/recovered" / (source + ".c")) for source in SOURCES],
+                    "-o", str(library)], check=True)
+    return library
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exe", type=Path, default=ROOT / "resources/DOS/POOLRAD/START.EXE")
+    parser.add_argument("--library", type=Path)
+    parser.add_argument("--compile-only", action="store_true")
+    args = parser.parse_args()
+    if args.library is not None and args.compile_only:
+        parser.error("--compile-only builds the declared sources and cannot use --library")
+    with tempfile.TemporaryDirectory(prefix="poolrad-1484-") as directory:
+        library = args.library if args.library is not None else build(Path(directory))
+        if args.compile_only:
+            print("CHECKER_BUILD_OK")
+            return
+        check(args.exe.read_bytes(), library)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--exe", type=Path, required=True)
-    parser.add_argument("--library", type=Path, required=True)
-    args = parser.parse_args()
-    check(args.exe.read_bytes(), args.library)
+    main()
