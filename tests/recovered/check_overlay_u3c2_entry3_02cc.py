@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
+CHECKER_ROWS = ("OVL_03C2_02CC",)
+SOURCES = ("overlay_u3c2_entry3_02cc.c",)
 OVR_SHA = "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614"
 LEAF_SHA = "818132a151e78bff884848a874203a09a50b6d459e0ad9f5e7278de692d28337"
 RAM_SIZE = 1 << 20
@@ -148,31 +150,40 @@ def compare_case(leaf, model, case):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--static-only", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compile-only", action="store_true")
+    mode.add_argument("--unicorn", action="store_true", help="run original-byte differential (default)")
+    mode.add_argument("--static-only", action="store_true",
                         help="check pinned body and shape without emulator or C build")
     parser.add_argument("--media-root", type=Path,
                         default=ROOT / "resources/DOS/POOLRAD")
     args = parser.parse_args()
-    leaf = source(args.media_root)
+    if not __debug__:
+        parser.error("run without Python optimization")
     if args.static_only:
+        leaf = source(args.media_root)
         print(json.dumps({"mode": "static-only", "body_sha256": sha256(leaf).hexdigest(),
                           "bytes": 342, "instruction_starts": 111, "calls": 0,
                           "cbw16": 6, "return": "041F RETF 4", "execution_cases": 0}))
         return
-    load_emulator()
     (ROOT / "resources").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "resources") as temp:
         shared = Path(temp) / "u3c2_entry3.so"
         subprocess.run([
             "cc", "-shared", "-fPIC", "-std=c11", "-Wall", "-Wextra", "-Werror",
             "-I", str(ROOT / "include"),
-            str(ROOT / "src/recovered/overlay_u3c2_entry3_02cc.c"),
+            *[str(ROOT / "src/recovered" / source_file) for source_file in SOURCES],
             "-o", str(shared),
         ], check=True)
         model = ctypes.CDLL(str(shared)).pr_u3c2_entry3_02cc
         model.argtypes = (ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t,
                           ctypes.POINTER(Cpu))
         model.restype = ctypes.c_int
+        if args.compile_only:
+            print("CHECKER_BUILD_OK")
+            return
+        leaf = source(args.media_root)
+        load_emulator()
         cases = [(direction, changed, negative, a_byte, b_byte,
                   ss, sp, flags, layout)
                  for direction in (0, 1)
@@ -192,6 +203,7 @@ def main():
         for case in cases:
             compare_case(leaf, model, case)
     print(f"U3C2 +02CC original-byte full RAM/14-register parity: {len(cases)} cases PASS")
+    print("ROW_EXECUTED OVL_03C2_02CC PASS")
 
 
 if __name__ == "__main__":
