@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
+CHECKER_ROWS = ("OVL_03C2_0000",)
+SOURCES = ("overlay_u3c2_sign_entry1_0000.c",)
 OVR_SHA = "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614"
 BODY_SHA = "5e8e5fc8a5907fee2efd922fc4f96682fd1f2e8e58cbebcd058d3f025948e5bf"
 RAM_SIZE = 1 << 20
@@ -125,29 +127,38 @@ def compare_case(body, model, case):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--static-only", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compile-only", action="store_true")
+    mode.add_argument("--unicorn", action="store_true")
+    mode.add_argument("--static-only", action="store_true",
                         help="validate media/body/return shape; no emulator or C build")
     parser.add_argument("--media-root", type=Path,
                         default=ROOT / "resources/DOS/POOLRAD")
     args = parser.parse_args()
-    body = source(args.media_root)
+    if not __debug__:
+        parser.error("run without Python optimization")
     if args.static_only:
+        body = source(args.media_root)
         print(json.dumps({"mode": "static-only", "body_sha256": sha256(body).hexdigest(),
                           "bytes": len(body), "instructions": 17, "calls": 0,
                           "return": "002B RETF 2", "execution_cases": 0}))
         return
-    load_emulator()
-    with tempfile.TemporaryDirectory(dir=ROOT / "resources") as temp:
+    with tempfile.TemporaryDirectory() as temp:
         shared = Path(temp) / "u3c2_0000.so"
         subprocess.run([
             "cc", "-shared", "-fPIC", "-std=c11", "-Wall", "-Wextra",
             "-Wpedantic", "-Werror", "-I", str(ROOT / "include"),
-            str(ROOT / "src/recovered/overlay_u3c2_sign_entry1_0000.c"),
+            *[str(ROOT / "src/recovered" / source_file) for source_file in SOURCES],
             "-o", str(shared)], check=True)
         model = ctypes.CDLL(str(shared)).pr_u3c2_sign_entry1_0000
         model.argtypes = (ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t,
                           ctypes.POINTER(Cpu))
         model.restype = ctypes.c_int
+        if args.compile_only:
+            print("CHECKER_BUILD_OK")
+            return
+        body = source(args.media_root)
+        load_emulator()
         values = (0x8000, 0xFFFF, 0xFEDC, 0xFF00, 0,
                   1, 0x00FF, 0x0100, 0x1234, 0x7FFF)
         cases = [(sp, value, flags)
@@ -157,6 +168,7 @@ def main():
         for case in cases:
             compare_case(body, model, case)
     print(f"U3C2 entry1 +0000 complete original-byte full RAM/14-register parity: {len(cases)} cases PASS")
+    print("ROW_EXECUTED OVL_03C2_0000 PASS")
 
 
 if __name__ == "__main__":
