@@ -52,6 +52,12 @@ def main():
             subprocess.run([sys.executable, str(root / checker), *options], cwd=root, check=True)
         return
 
+    fixtures = registry.discover(root, declaration="FIXTURE_ROWS").get(row, [])
+    if fixtures:
+        for checker in fixtures:
+            subprocess.run([sys.executable, str(root / checker)], cwd=root, check=True)
+        return
+
     ids = list(dict.fromkeys([row] + [item.upper() for item in args.with_row]))
     catalog = lifter.load_binary_catalog()
     for fid in ids:

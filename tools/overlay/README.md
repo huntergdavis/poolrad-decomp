@@ -10,7 +10,9 @@ lift. The shared Borland runtime supplies its registered calls. An existing
 registered row runs its own checker intact. For a new row, if any destination exists,
 the command picks the next available numbered name for all four files. VM checkers also load matching
 entry states from the private `resources/corpus/retained_index.jsonl` when
-available. Generated checkers report fixture agreement and the observed/expected
+available. Standalone generated checkers declare `FIXTURE_ROWS`. The Writer reuses them
+until a registered checker is available. The execution registry selects only
+explicit `CHECKER_ROWS` declarations. Generated checkers report fixture agreement and the observed/expected
 instruction starts. Pass `--require-full-coverage` to a generated checker to
 require all reachable starts. A fixture run alone earns zero strict credits.
 Add row-specific cases for uncovered paths and observable effects.
