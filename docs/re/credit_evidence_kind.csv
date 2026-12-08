@@ -229,6 +229,7 @@ OVL_03B4_012F,audit,tools/overlay/u3b4_case_maps_audit.py
 OVL_03B6_0000,checker,ovl03b6_0000_cpu_audit.py
 OVL_03B9_048F,checker,u3b9_bitmap_set_release_048f_audit.py
 OVL_03BD_0155,checker,ovl_03bd_0155_cpu_audit.py
+OVL_03BD_031F,checker,check_overlay_u3bd_in_grid_031f.py
 OVL_03BD_0350,checker,u33_cell_lookup_012b_audit.py
 OVL_03BD_047B,checker,u33_cell_lookup_012b_audit.py
 OVL_03BD_057A,checker,ovl_03bd_057a_cpu_audit.py
