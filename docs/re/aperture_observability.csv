@@ -506,6 +506,7 @@ resident_00ba_character_0bb8_cpu.c,flat,no,no
 resident_00ba_character_helpers_cpu.c,flat,no,no
 resident_00ba_class_value_26c2_cpu.c,flat,no,no
 resident_00ba_clear_17e3_cpu.c,bus,yes-with-ega-oracle,yes
+resident_00ba_damage_2228_cpu.c,flat,no,yes
 resident_00ba_display_1693_cpu.c,bus,yes-with-ega-oracle,yes
 resident_00ba_display_1816_cpu.c,bus,yes-with-ega-oracle,yes
 resident_00ba_guard_2686_cpu.c,flat,no,no
