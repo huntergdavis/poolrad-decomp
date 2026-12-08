@@ -311,6 +311,9 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res0464_sprite_0d71_cpu_audit.py": {
+    "args": []
+  },
   "tools/overlay/res0464_compose_08d4_cpu_audit.py": {
     "args": [
       "--unicorn"
