@@ -19,6 +19,8 @@ SOURCES = (
     "memory_bus.c",
     "ega_hw.c",
 )
+SEGMENT, ENTRY, END = 0x0464, 0x15C7, 0x1951
+UNREACHABLE = {0x165B}  # XOR AX,AX; CMP AX,word; JBE always takes the branch.
 SIZE = 1 << 20
 FIELDS = "ax bx cx dx si di bp sp cs ip ds es ss flags".split()
 WRITE_FN = ct.CFUNCTYPE(None, ct.c_void_p, ct.c_uint16, ct.c_uint8)
@@ -97,11 +99,17 @@ def fixture(image, mode, auxiliary):
     return ram, cpu
 
 
-def compare(image, mirror, mode, auxiliary):
+def compare(image, mirror, mode, auxiliary, variant="normal"):
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
     from unicorn import x86_const as registers
 
     ram, cpu = fixture(image, mode, auxiliary)
+    if variant in ("null-source", "null-destination"):
+        offset = 8 if variant == "null-source" else 4
+        address = physical(cpu.ss, cpu.sp + offset)
+        ram[address:address + 4] = bytes(4)
+    elif variant == "zero-width":
+        put16(ram, physical(0x7100, 0x0100), 0)
     register_ids = [
         getattr(registers, "UC_X86_REG_" + ("EFLAGS" if name == "flags" else name.upper()))
         for name in FIELDS
@@ -113,9 +121,10 @@ def compare(image, mirror, mode, auxiliary):
     for name, register in zip(FIELDS, register_ids):
         emu.reg_write(register, getattr(cpu, name))
     visits = []
+    parent_starts = set()
     returned = False
 
-    def hook(core, _address, _size, _data):
+    def hook(core, address, _size, _data):
         nonlocal returned
         cs = core.reg_read(registers.UC_X86_REG_CS)
         ip = core.reg_read(registers.UC_X86_REG_IP)
@@ -126,10 +135,13 @@ def compare(image, mirror, mode, auxiliary):
         assert ((cs == 0x0464 and 0x1484 <= ip < 0x1951)
                 or (cs == 0x0AF8 and 0x1685 <= ip < 0x16A8)), (hex(cs), hex(ip))
         visits.append((cs, ip))
+        if physical(SEGMENT, ENTRY) <= address < physical(SEGMENT, END):
+            parent_starts.add(address - (SEGMENT << 4))
 
     emu.hook_add(UC_HOOK_CODE, hook)
     emu.emu_start(physical(cpu.cs, cpu.ip), 0, count=20000)
-    assert returned and visits[-1] == (0x0464, 0x194E), (mode, auxiliary, visits[-12:])
+    assert returned and visits[-1] == (SEGMENT, 0x194E), (mode, auxiliary, variant, visits[-12:])
+    assert emu.reg_read(registers.UC_X86_REG_SP) == 0x800C, (mode, variant, "RETF 8 cleanup")
 
     model_ram = (ct.c_uint8 * SIZE).from_buffer_copy(ram)
     bus = Bus(model_ram, None, None, WRITE_FN(), None)
@@ -147,11 +159,18 @@ def compare(image, mirror, mode, auxiliary):
         (0x0464, 0x1484), (0x0464, 0x1509), (0x0464, 0x1596), (0x0AF8, 0x1685),
     ))
     assert status == 0 and not cpu_delta and mem_delta is None, (
-        mode, auxiliary, status, cpu_delta, mem_delta,
+        mode, auxiliary, variant, status, cpu_delta, mem_delta,
     )
     assert diagnostic.move_calls == counts[-1], (mode, auxiliary, diagnostic.move_calls, counts)
-    print(f"mode={mode} auxiliary={int(auxiliary)} starts={len(visits)} calls={counts} exact CPU/FLAGS/RAM")
-    return len(visits), counts
+    if variant in ("null-source", "null-destination"):
+        assert 0x15DD in parent_starts and 0x15E0 not in parent_starts, variant
+    if variant == "zero-width":
+        assert (0x1638, 0x175A, 0x18AB)[mode] in parent_starts, (mode, variant)
+    if mode == 3:
+        assert 0x15FF in parent_starts and not ({0x160E, 0x172C, 0x1880} & parent_starts), variant
+    print(f"mode={mode} auxiliary={int(auxiliary)} fixture={variant} "
+          f"visits={len(visits)} calls={counts} exact CPU/FLAGS/RAM")
+    return (len(visits), counts), parent_starts
 
 
 def main():
@@ -168,16 +187,36 @@ def main():
         if args.compile_only:
             print("CHECKER_BUILD_OK")
             return
+        from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+
         image = pinned_image(args.media)
+        fixtures = tuple((mode, auxiliary, "normal")
+                         for mode in range(3) for auxiliary in (False, True)) + (
+            (0, False, "null-source"), (0, False, "null-destination"),
+            (3, False, "unsupported-mode"),
+            *((mode, False, "zero-width") for mode in range(3)),
+        )
         expected = (
             (577, (0, 4, 0, 9)), (1017, (0, 8, 0, 17)),
             (1360, (16, 0, 0, 1)), (1706, (20, 0, 0, 1)),
             (788, (0, 0, 16, 1)), (1364, (0, 0, 32, 1)),
+            (10, (0, 0, 0, 0)), (13, (0, 0, 0, 0)), (55, (0, 0, 0, 1)),
+            (66, (0, 0, 0, 1)), (74, (0, 0, 0, 1)), (71, (0, 0, 0, 1)),
         )
-        results = tuple(compare(image, mirror, mode, auxiliary)
-                        for mode in range(3) for auxiliary in (False, True))
-        assert results == expected, results
-        print("6 exact through-return comparisons")
+        results, covered = [], set()
+        for mode, auxiliary, variant in fixtures:
+            observed, starts = compare(image, mirror, mode, auxiliary, variant)
+            results.append(observed)
+            covered.update(starts)
+        assert tuple(results) == expected, results
+        code = image[physical(SEGMENT, ENTRY):physical(SEGMENT, END)]
+        decoded = list(Cs(CS_ARCH_X86, CS_MODE_16).disasm(code, ENTRY))
+        assert len(decoded) == 340 and sum(i.size for i in decoded) == len(code)
+        original_starts = {i.address for i in decoded}
+        assert UNREACHABLE <= original_starts and covered == original_starts - UNREACHABLE, (
+            sorted(original_starts - covered), sorted(covered - original_starts))
+        print("AGREE 12 original RETF 8 returns, 339/340 parent starts, "
+              "raw outer FLAGS and full RAM")
 
 
 if __name__ == "__main__":

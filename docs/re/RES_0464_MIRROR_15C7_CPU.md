@@ -4,7 +4,25 @@ The independently entered routine occupies loaded offsets `[15C7,1951)`, with 34
 
 The loaded far frame holds IP, CS, destination offset and segment, and source offset and segment. The model uses ordinary 1 MiB A20-off RAM with EGA detached. Callers supply a compatible loaded code image, valid object and stack windows, and a loop budget. SYSTEM Move uses the recovered `1685` frame interface, and the bit-reversal branch uses the recovered `1484` frame interface. Near calls into `1509` and `1596` execute private instruction translations with their original far-shaped frames.
 
-Six owner-host Unicorn comparisons ran the original through the outer return with modes 0, 1 and 2 and auxiliary masks absent and present. All six matched all 14 modeled CPU words, raw FLAGS and every byte of RAM. The fixtures use the admitted loaded entry, disjoint off-screen buffers and ordinary stack windows. The comparator uses original Move and original transform bodies on the oracle side, with no synthetic returns or masked bits. These comparisons cover the exercised bitmap and mask paths under the pinned emulator. They leave native activation, planar aperture effects, and other stack or object alias configurations unverified.
+Twelve owner-host Unicorn comparisons run the original through its outer
+`RETF 8` with modes 0, 1 and 2 and masks absent and present, null source
+or destination, the unsupported-mode return, and zero-width objects in
+each supported mode. The checker pins the outer return address and
+stack cleanup and compares all 14 modeled CPU words, raw FLAGS, and
+every byte of 1 MiB RAM. Per-case guards verify early-return
+instructions and original dependency counts. The oracle runs original
+Move and transform bodies, with no synthetic returns or masked bits.
+
+The checker disassembles the pinned parent and requires the exact set of
+339 reachable starts out of 340. The sole exclusion is +165B. At +1654,
+`XOR AX,AX` sets AX to zero. At +1656, the original compares AX with an
+unsigned word. The `JBE` at +1659 always takes the branch because zero
+is at most any unsigned word. The fall-through +165B is unreachable.
+
+The fixtures use immutable loaded code, disjoint off-screen records, and
+ordinary nonwrapping stack windows. They leave native activation, planar
+aperture behavior, intermediate FLAGS, and other stack or object alias
+configurations unverified.
 
 Run the registered proof with `python3 tools/overlay/res0464_mirror_15c7_cpu_audit.py --unicorn`. The same six-source build and public symbol binding run without media under `--compile-only`. The per-target call counts are checked for recovered `1484`, private `1509`, private `1596` and SYSTEM Move.
 
