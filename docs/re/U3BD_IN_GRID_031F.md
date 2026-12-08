@@ -117,3 +117,38 @@ across all five branch outcomes and an isolated native leaf return frame
 remain open. No new native or heavy oracle run is permitted during the
 current host PSI hold. The PM controls any identity and strict-C count
 change after reviewing that evidence.
+
+## Directed complete-body proof
+
+Run 602 used eight directed loaded-entry fixtures covering all five return paths,
+18 original instruction starts and 21 internal edges. It compared all 14 CPU
+words including raw FLAGS and the full 1 MiB RAM through the outer RETF 4.
+The body is call-free. The test uses a fixed non-overlapping code and stack
+layout, flat A20-off memory and immutable code. The directed execution does
+not depend on the saved native capture or establish native full-state parity.
+
+`python3 tests/recovered/check_overlay_u3bd_in_grid_031f.py --unicorn` runs
+this comparison with standard owner media. Use `--compile-only` to build
+and resolve the recovered symbol without media or emulator dependencies.
+
+## Scoped Borland runtime signature check
+
+Canonical row 624 identifies one 49-byte original body at U03BD:[031F,0350),
+GAME.OVR:[2EC16,2EC47), SHA-256
+`ab4d7f5e3d42b8d23dba77a563b5041f669850990444583890627278764f281b`.
+Sheep Recall 354393 records five original incoming calls and the prior
+ownership uncertainty. The scoped method-C comparison checks exact contiguous
+bytes against 18 identified Borland Turbo Pascal SYSTEM procedures in segment
+0AF8h of the expanded original START.EXE. Each span matched its recorded
+runtime body hash before comparison. The offset/length pairs are
+0A3F/24, 0A5B/27, 0B0B/26, 0B25/36, 0B98/44, 0C10/43, 0C3B/18,
+0D12/42, 0DC0/33, 11C0/22, 11D6/29, 120F/54, 1254/82, 1366/75,
+13E2/46, 1685/35, 16A8/20 and 182A/19, with lengths in decimal.
+No span contains the target signature. A separate search across the entire
+expanded resident image also returned zero matches. The packed START.EXE
+SHA-256 is `d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd`.
+Expand it with `tools/overlay/resident_loader_map.py`'s `unpack` function.
+The expanded image SHA-256 is
+`a42a57e68d3f7815831821cc9365bb917befda45a58e958544451fc7a878df8e`.
+This compares exact bytes in one title's runtime corpus. Compiler variants,
+relocated variants and external vendor libraries are outside that comparison.
