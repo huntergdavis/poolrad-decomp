@@ -11,6 +11,9 @@
     "args": ["--unicorn"],
     "observe": true
   },
+  "tests/recovered/check_resident_464_reverse_1484_x86.py": {
+    "args": []
+  },
   "tools/overlay/u7f_record_subtract_0020_audit.py": {
     "args": ["--unicorn"],
     "observe": true
