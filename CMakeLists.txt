@@ -240,6 +240,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u31_candidate_check_0255_cpu.c
                                     src/recovered/overlay_u31_decision_0f4f_cpu.c
                                     src/recovered/resident_00ba_zero_test_23b7_cpu.c
+                                    src/recovered/resident_00ba_target_filter_2433_cpu.c
                                     src/recovered/overlay_u25_compare_words_18eb_cpu.c
                                     src/recovered/overlay_u3c2_entry5_0422.c
                                     src/recovered/overlay_u3c2_entry3_02cc.c
