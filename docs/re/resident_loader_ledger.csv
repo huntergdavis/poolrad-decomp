@@ -50,7 +50,7 @@ RES_0464_02A5,overlay_called,0x0464,0x02A5,0x048E5,0x0491E,-455,exact_pascal_pro
 RES_0464_08D4,overlay_called,0x0464,0x08D4,0x04F14,0x04F4D,-455,exact_pascal_prologue,3,0,,game_or_other_library_unresolved,unresolved
 RES_0464_0D71,overlay_called,0x0464,0x0D71,0x053B1,0x053EA,-455,exact_pascal_prologue,10,6,,game_or_other_library_unresolved,unresolved
 RES_0464_15C7,overlay_called,0x0464,0x15C7,0x05C07,0x05C40,-455,exact_pascal_prologue,1,1,,game_or_other_library_unresolved,unresolved
-RES_0464_1951,overlay_called,0x0464,0x1951,0x05F91,0x05FCA,-455,exact_pascal_prologue,4,0,,game_or_other_library_unresolved,unresolved
+RES_0464_1951,overlay_called,0x0464,0x1951,0x05F91,0x05FCA,-455,exact_pascal_prologue,4,0,,game_verified,verified
 RES_0464_1B52,overlay_called,0x0464,0x1B52,0x06192,0x061CB,-455,exact_pascal_prologue,13,5,,game_or_other_library_unresolved,unresolved
 RES_0464_1E5C,overlay_called,0x0464,0x1E5C,0x0649C,0x064D5,-455,exact_pascal_prologue,17,0,,game_or_other_library_unresolved,unresolved
 RES_0464_248E,overlay_called,0x0464,0x248E,0x06ACE,0x06B07,-455,exact_pascal_prologue,6,1,,game_or_other_library_unresolved,unresolved
