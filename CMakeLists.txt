@@ -807,6 +807,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u1c_compare_0126_cpu.c
                                     src/recovered/overlay_u1c_text_2e7d_cpu.c
                                     src/recovered/system_runtime_leaves_cpu.c
+                                    src/recovered/resident_00ba_damage_2228_cpu.c
                                     src/recovered/overlay_u31_table_value_128d_cpu.c
                                     src/recovered/overlay_u77_party_0901_cpu.c
                                     src/recovered/overlay_u77_weighted_28be_cpu.c

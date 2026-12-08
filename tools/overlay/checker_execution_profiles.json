@@ -267,6 +267,9 @@
       "RES_00BA_2E8B"
     ]
   },
+  "tools/overlay/res00ba_damage_2228_cpu_audit.py": {
+    "args": []
+  },
   "tools/overlay/res00ba_sidecar_remove_1509_cpu_audit.py": {
     "args": [
       "--unicorn"
