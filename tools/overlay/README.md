@@ -7,7 +7,9 @@ For a new ledger ID the command generates a bus-aware C body, header, manifest
 and checker, then compares the C with the original instructions in Unicorn.
 Use repeated `--with-row` arguments for game callees that belong in the same
 lift. The shared Borland runtime supplies its registered calls. An existing
-registered row runs its own checker intact. VM checkers also load matching
+registered row runs its own checker intact. Use `--output-name NAME` to
+generate a fresh scaffold under a chosen C registration name. If any destination
+exists, the command picks the next available numbered name for all four files. VM checkers also load matching
 entry states from the private `resources/corpus/retained_index.jsonl` when
 available. Generated checkers report fixture agreement and the observed/expected
 instruction starts. Pass `--require-full-coverage` to a generated checker to

@@ -877,9 +877,10 @@ def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C
             if enforce_coverage:
                 print(f"ROW_EXECUTED {fid} PASS", flush=True)
             else:
-                coverage = "partial" if missing_starts else "complete"
+                coverage = "partial" if missing_starts else "complete reachable"
                 print(f"FIXTURE_AGREEMENT {fid}: {len(cases)} cases, {coverage} coverage "
-                      f"({len(runner.observed_body_pcs)}/{len(expected_starts)} starts); "
+                      f"({len(runner.observed_body_pcs)}/{len(required_starts)} reachable starts, "
+                      f"{len(expected_starts)} decoded); "
                       "strict eligibility unassessed", flush=True)
     return summary
 
