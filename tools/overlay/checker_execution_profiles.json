@@ -1,4 +1,9 @@
 {
+  "tools/overlay/ovl_0025_1df0_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "local_compiler_source_counts": [39]
+  },
   "tests/recovered/check_overlay_u3c2_sign_entry1_0000.py": {
     "args": ["--unicorn"],
     "observe": true
