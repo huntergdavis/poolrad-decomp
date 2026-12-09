@@ -29,9 +29,41 @@ Cpu, REGISTERS = removal.Cpu, removal.REGISTERS
 FIELDS = (0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x36, 0x37, 0x38, 0x3C, 0x3D, 0x3E)
 # The three field comparisons load the same current node on both sides.
 EXCLUDED = {(0x19AF, 0x19B1), (0x19CF, 0x19D1), (0x19E2, 0x1A58)}
-SOURCES = tuple(dict.fromkeys((*removal.M.SOURCES, 'system_string_leaves_cpu',
-                              'system_freemem_0254_cpu', 'resident_00ba_sidecar_remove_1509_cpu',
-                              'overlay_u77_stack_189d', 'overlay_u77_stack_189d_cpu')))
+# Keep compiler inputs literal for exact registered source selection.
+SOURCES = (
+    'resident_0899_quit_0000_cpu',
+    'resident_08ae_driver_cpu',
+    'resident_08ae_dispatch_00dc_cpu',
+    'resident_08ae_entry_017b_cpu',
+    'resident_08ae_vector_137c_cpu',
+    'resident_08ae_vector_13b1_cpu',
+    'resident_08ae_table_1742_cpu',
+    'resident_08ae_table_17ae_cpu',
+    'resident_08ae_byte_181a_cpu',
+    'resident_08ae_delay_006c_cpu',
+    'resident_08ae_time_0000_cpu',
+    'dos_gettime_00a2_cpu',
+    'system_longmul_0a5b_cpu',
+    'dos_intr_000b_cpu',
+    'memory_bus',
+    'ega_hw',
+    'resident_0899_readkey_0059_cpu',
+    'crt_keypressed_02fd_cpu',
+    'crt_readkey_030f_cpu',
+    'system_paramstr_16bc_cpu',
+    'system_runtime_leaves_cpu',
+    'system_string_move_leaves_cpu',
+    'resident_0709_msgbox_0bf5_cpu',
+    'resident_0709_space_05eb_cpu',
+    'resident_0709_printer_0626_cpu',
+    'resident_0709_glyph_01df_cpu',
+    'system_strstore_fullstate_0b25',
+    'system_string_leaves_cpu',
+    'system_freemem_0254_cpu',
+    'resident_00ba_sidecar_remove_1509_cpu',
+    'overlay_u77_stack_189d',
+    'overlay_u77_stack_189d_cpu',
+)
 
 
 class Env(c.Structure):
@@ -237,17 +269,20 @@ def differential(model):
     memory, cpu = fixture(body, image, sp=SP_MIN - 1)
     original, _, _, _, transfers = run_original(memory, cpu)
     assert original[7:10] == (SP_MIN + 7, *RETURN) and transfers
-    ram = (c.c_uint8 * SIZE).from_buffer_copy(memory)
-    initial = bytes(cpu)
-    diagnostic = Diag()
-    assert model(ram, SIZE, c.byref(cpu), c.byref(env), c.byref(diagnostic)) == 1
-    assert bytes(cpu) == initial and bytes(ram) == memory
+    for sp in (SP_MIN - 1, SP_MAX + 1):
+        memory, cpu = fixture(body, image, sp=sp)
+        ram = (c.c_uint8 * SIZE).from_buffer_copy(memory)
+        initial = bytes(cpu)
+        diagnostic = Diag()
+        assert model(ram, SIZE, c.byref(cpu), c.byref(env), c.byref(diagnostic)) == 1, hex(sp)
+        assert bytes(cpu) == initial and bytes(ram) == memory, hex(sp)
     return {'exact_returns': len(cases), 'real_removals': sum(x[2] for x in cases),
             'starts': [len(all_starts), len(starts - {0x19B1, 0x19D1})],
             'edges': [len(all_edges), len(edges - missing)], 'cases': receipts,
             'unreachable_starts': ['19B1', '19D1'],
             'excluded_edges': [[hex(a), hex(b)] for a, b in sorted(missing)],
-            'sp_excluded': hex(SP_MIN - 1), 'sp_excluded_original_returned': True}
+            'sp_excluded': hex(SP_MIN - 1), 'sp_excluded_original_returned': True,
+            'sp_upper_excluded': hex(SP_MAX + 1), 'sp_upper_excluded_cpu_ram_unchanged': True}
 
 
 def main():
