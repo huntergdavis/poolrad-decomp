@@ -32,7 +32,9 @@ Raw +1073 formats the unsigned word, then the second
 advances after each displayed amount. These original
 game-record and denomination choices establish ownership.
 
-Verification uses flat A20-off RAM with EGA absent,
+## Historical provisional callback evidence
+
+Verification of `pr_u77_wealth_050d_cpu` uses flat A20-off RAM with EGA absent,
 immutable loaded code, physically contiguous far
 operands and stack-contained return pairs. Clear and
 print effects come from synthetic host callbacks.
@@ -51,4 +53,60 @@ unsigned 65535, a capped label, live actor and amount
 changes, and zero and repeated-row budgets. It also
 checked reached SP 01FFh/0200h and FFF0h/FFF1h before
 and after host relocation. Existing StrStore and
-word formatter regressions passed.
+word formatter regressions passed. This older checker did not prove
+real clear/print effects (sheep-recall:chunk:363415, :363425).
+
+## Raw mode-1 composition candidate
+
+`pr_u77_wealth_050d_bus_cpu` shares the instruction model but takes an
+attached EGA bus, invokes real 03F1:0137 and both real 0709:0626 calls,
+and uses raw 00BA:1073 → SYSTEM:1366/0B25 to format the full unsigned
+word. It reads the relocated segment in each original CALL and checks the
+return to its original continuation. 1073 is proved in the reached scope
+rather than proposed for separate strict credit.
+
+Only initialized mode 1 with valid active/draw pages 0..7 is in scope.
+For each page the segment must be A000h plus 0200h times the page index.
+The valid font, record, denomination table and code are ordinary data
+or immutable code; they do not overlap the live stack or aperture.
+The examined rectangle writes pages 0/1 and restores the draw page;
+the glyph path writes the two live page destinations, not host pixels.
+Arbitrary page pointers, stack/data aliases, other display modes,
+uninitialized device state, or external state-mutating callbacks are
+not admitted.
+
+After the clear returns, BP−2 holds the live index (initially 6)
+and BP−1 the live display row (initially 7). Each label has a cap of
+40; even the capped copy's last byte is BP−3. The formatted unsigned
+decimal string is at most five digits, ending at or below BP−126h.
+The child frames are below the caller's locals. Display writes stay in
+the aperture, so this profile provides a finite seven-visit proof
+without assuming a generic callback preserves the frame. Index and row
+are still reread, as are the active record and amount after the first
+print. The budget is a refusal boundary before the next +0532, not an
+original termination condition. Stops from child APIs retain state;
+they are not counted as original returns.
+
+| Site | Actual child | Entry SP relative to outer S |
+| --- | --- | --- |
+| +0520 | 03F1:0137, four argument words | S−013Ah |
+| +0560 | SYSTEM:0B25, five argument words | S−013Ch |
+| +057E, +05A9 | 0709:0626, five argument words | S−013Ch |
+| +05A4 | 00BA:1073, value plus pending second-print operands | S−013Eh |
+
+Clear and print minima are 003Eh and 0130h respectively. BA:1073's
+0200h minimum with the pending print arguments requires outer S ≥ 033Eh;
+outer S ≤ FFFBh keeps the plain RETF's final SP representable and meets all
+nested upper limits. The audit asserts these reached deltas, the exact
+saved continuation, label/value strings and low-byte display coordinates
+at each direct child entry.
+
+`tools/overlay/ovl_0077_050d_cpu_audit.py --compile-only` builds and binds
+without original media. The registered `--unicorn` run is designed to
+compare CPU14, unmasked raw FLAGS, full backing RAM, EGA planes/latches/
+registers and ordered OUTs and VRAM writes after original execution.
+It requires 75/75 caller starts and both outcomes of each caller
+conditional jump. The row-visit and immediate SP refusal probes are
+separate from admitted through-returns. No fresh registered result,
+native 050D reachability, default media result, or strict credit is
+claimed here until exact proof and review.
