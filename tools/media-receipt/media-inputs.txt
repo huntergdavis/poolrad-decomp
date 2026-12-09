@@ -1,0 +1,25 @@
+# Default tools/run_media_checks.sh suite. Exact paths or subtree prefixes ending /.
+# run_media_checks.py discovers tools/overlay/test_*.py and the U6A recovered
+# capture-gate test. Even changing only the expected count in
+# test_reviewed_near_only.py (as #2179 did) requires a rerun. The runner also
+# regenerates the candidate queue and loads checkers and their linked C inputs.
+# Keep their transitive imports, build files, evidence data and assets covered.
+input tools/
+input src/
+input include/
+input tests/
+input cmake/
+input CMakeLists.txt
+input docs/re/
+input .github/workflows/
+input .gitignore
+input .gitattributes
+input .gitmodules
+input .recomp.json
+input resources/
+input assets/
+input build/
+# Only existing, non-executable regular files may use these exact exclusions.
+# No repository tests, tools, build files or fixtures read these top-level docs.
+non-input README.md
+non-input ROADMAP.md
