@@ -250,6 +250,7 @@ overlay_u3bd_view4_wall.c,flat,no,no
 overlay_u3bd_view9_wall.c,flat,no,no
 overlay_u3bd_view_bands_0174_cpu.c,flat,no,no
 overlay_u3bd_wallset.c,flat,no,no
+overlay_u3bd_wallset_0e08_cpu.c,flat,no,yes
 overlay_u3c2_add_ax_dx_05eb_fixture.c,flat,no,no
 overlay_u3c2_byte_store_05ed_fixture.c,flat,no,no
 overlay_u3c2_caller_0909.c,flat,no,no

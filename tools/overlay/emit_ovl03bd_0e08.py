@@ -50,7 +50,6 @@ assert len(e.ins) == 258, len(e.ins)
 
 writer = (ROOT / 'tools/overlay/emit_ovl040c_003b.py').read_text()
 wsrc = writer[writer.index("source = '''"):]
-helpers = wsrc[wsrc.index('static size_t physical'):wsrc.index('/* Every shim is entered')]
 shims = wsrc[wsrc.index('/* Every shim is entered'):wsrc.index('static pr_status_t run_248e')]
 needed = set(CALLS.values()) - {'call_symbols_003b'}
 kept = []
@@ -59,10 +58,90 @@ for block in re.split(r'(?=^LEAF\(|^static int call_)', shims, flags=re.M):
     if m is None or (m.group(1) or m.group(2)) in needed:
         kept.append(block)
 shims = ''.join(kept)
-# The template is the body of a Python string literal in the 003B generator: undo its escapes.
-helpers, shims = (s.replace('\\\\', '\\') for s in (helpers, shims))
+# The shim template is the body of a Python string literal in the 003B generator: undo its escapes.
+shims = shims.replace('\\\\', '\\')
 missing = sorted(n for n in needed if n not in shims)
 assert not missing, missing
+
+# The memory and flag helpers, verbatim (the same canonical bodies as the merged 003B generator, so the flag-census
+# rows are shared; test_emitters_reproduce_sources requires each emitted flag helper to appear in this file).
+HELPERS = '''static size_t physical(uint16_t seg, uint16_t off) { return (((size_t)seg << 4u) + off) & MASK; }
+static uint16_t word_at(const uint8_t *b, size_t at) { return (uint16_t)(b[at] | ((uint16_t)b[(at + 1u) & MASK] << 8u)); }
+static uint8_t rd8(const uint8_t *b, uint16_t seg, uint16_t off) { return b[physical(seg, off)]; }
+static uint16_t rd16(const uint8_t *b, uint16_t seg, uint16_t off) { return word_at(b, physical(seg, off)); }
+static void wr8(uint8_t *b, uint16_t seg, uint16_t off, uint8_t v) { b[physical(seg, off)] = v; }
+static void wr16(uint8_t *b, uint16_t seg, uint16_t off, uint16_t v)
+{
+    size_t at = physical(seg, off);
+    b[at] = (uint8_t)v; b[(at + 1u) & MASK] = (uint8_t)(v >> 8u);
+}
+static void push(uint8_t *b, pr_cpu_t *c, uint16_t v) { c->sp = (uint16_t)(c->sp - 2u); wr16(b, c->ss, c->sp, v); }
+static uint16_t pop(uint8_t *b, pr_cpu_t *c) { uint16_t v = rd16(b, c->ss, c->sp); c->sp = (uint16_t)(c->sp + 2u); return v; }
+static void szp(pr_cpu_t *c, uint16_t r, unsigned bits)
+{
+    uint8_t p = (uint8_t)r;
+    p ^= (uint8_t)(p >> 4u); p ^= (uint8_t)(p >> 2u); p ^= (uint8_t)(p >> 1u);
+    if ((p & 1u) == 0u) c->flags |= 0x04u;
+    if ((r & (bits == 8u ? 0xFFu : 0xFFFFu)) == 0u) c->flags |= 0x40u;
+    if (r & (bits == 8u ? 0x80u : 0x8000u)) c->flags |= 0x80u;
+}
+static uint16_t arith(pr_cpu_t *c, uint16_t l, uint16_t r, unsigned carry, unsigned bits, unsigned sub)
+{
+    uint32_t mask = bits == 8u ? 0xFFu : 0xFFFFu, sign = bits == 8u ? 0x80u : 0x8000u;
+    uint32_t wide = sub ? (uint32_t)l - r - carry : (uint32_t)l + r + carry;
+    uint16_t res = (uint16_t)(wide & mask);
+    c->flags &= (uint16_t)~0x08D5u;
+    if (sub ? (uint32_t)l < (uint32_t)r + carry : wide > mask) c->flags |= 1u;
+    if ((l ^ r ^ res) & 0x10u) c->flags |= 0x10u;
+    if ((sub ? (l ^ r) & (l ^ res) : (uint16_t)~(l ^ r) & (l ^ res)) & sign) c->flags |= 0x800u;
+    szp(c, res, bits); return res;
+}
+static uint16_t logic(pr_cpu_t *c, uint16_t v, unsigned bits)
+{
+    v = (uint16_t)(v & (bits == 8u ? 0xFFu : 0xFFFFu)); c->flags &= (uint16_t)~0x08D5u; szp(c, v, bits); return v;
+}
+/* INC/DEC: CF kept; AF from the low nibble; OF on the signed boundary; SZP from the result. */
+static uint16_t incdec(pr_cpu_t *c, uint16_t v, unsigned bits, unsigned dec)
+{
+    uint16_t mask = bits == 8u ? 0xFFu : 0xFFFFu, sign = bits == 8u ? 0x80u : 0x8000u;
+    uint16_t res = (uint16_t)((dec ? v - 1u : v + 1u) & mask);
+    c->flags &= (uint16_t)~0x08D4u;
+    if (dec ? (v & 0x0Fu) == 0u : (res & 0x0Fu) == 0u) c->flags |= 0x10u;
+    if (dec ? (v & mask) == sign : res == sign) c->flags |= 0x800u;
+    szp(c, res, bits); return res;
+}
+/* SHL/SHR, count masked to 5 bits; a zero count changes nothing. CF is the last bit out; OF is MSB(v<<(n-1)) ^
+ * MSB(result) for SHL and MSB(v>>(n-1)) ^ MSB(result) for SHR; AF := 1 for a nonzero count (pinned). */
+static uint16_t shift(pr_cpu_t *c, uint16_t v, uint8_t n, unsigned bits, unsigned right)
+{
+    uint32_t mask = bits == 8u ? 0xFFu : 0xFFFFu, sign = bits == 8u ? 0x80u : 0x8000u, pre, res;
+    n &= 0x1Fu;
+    if (n == 0u) return v;
+    v = (uint16_t)(v & mask);
+    pre = right ? ((uint32_t)v >> (n - 1u)) : (((uint32_t)v << (n - 1u)) & mask);
+    res = right ? (pre >> 1u) : ((pre << 1u) & mask);
+    c->flags &= (uint16_t)~0x08D5u;
+    c->flags |= 0x10u;
+    if (right ? (pre & 1u) : (pre & sign)) c->flags |= 1u;
+    if ((pre ^ res) & sign) c->flags |= 0x800u;
+    szp(c, (uint16_t)res, bits); return (uint16_t)res;
+}
+/* MUL r/m16 (pinned MULW): DX:AX := AX * src; CF = OF = (DX != 0); SF/AF kept; ZF from AX; PF from all of DX:AX. */
+static void mul16(pr_cpu_t *c, uint16_t src)
+{
+    uint32_t p = (uint32_t)c->ax * src;
+    c->ax = (uint16_t)p; c->dx = (uint16_t)(p >> 16u);
+    /* Pinned MULW: SF/AF kept, ZF from AX, PF is the even parity of all four bytes of DX:AX. */
+    {
+        uint32_t fold = p;
+        fold ^= fold >> 16; fold ^= fold >> 8; fold ^= fold >> 4; fold ^= fold >> 2; fold ^= fold >> 1;
+        c->flags = (uint16_t)((c->flags & ~0x0845u) | (c->dx != 0u ? 0x0801u : 0u) |
+                                (c->ax == 0u ? 0x0040u : 0u) | ((fold & 1u) ? 0u : 0x0004u));
+    }
+}
+
+'''
+helpers = HELPERS
 
 header = '''#ifndef POOLRAD_RECOVERED_OVERLAY_U3BD_WALLSET_0E08_CPU_H
 #define POOLRAD_RECOVERED_OVERLAY_U3BD_WALLSET_0E08_CPU_H

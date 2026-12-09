@@ -26,7 +26,7 @@ from res0709_ega_reset_0000_cpu_audit import Cpu, ROOT, SIZE, REGISTERS, physica
 
 CHECKER_ROWS = ('OVL_03BD_0E08',)
 ENTRY, END, RETF = 0x0E08, 0x109D, 0x109A
-DIGEST = '83b71a0f662037d34732972d399ab5ab874a2d92c3146267a3f220cea8b53c0d'   # [0E08,109C); see source()
+DIGEST = '88f8bcf2ed9b5333edc375d9acf1aa1e3f8d4203b1f5f4da1cf48297af60f88b'   # the whole 661-byte body [0E08,109D)
 SEG3BD = 0x6C00
 BUF = (0x8800, 0x0100)
 STUB = (W.BASE + 0x428, 0x0025)
@@ -78,7 +78,7 @@ def source():
     check(len(code) == 4619 and u['entries'][6] == ENTRY and u['memory_segment'] == 0x3D5, 'unit 3BDh code and entry 6')
     check(units[0x40C]['memory_segment'] == 0x428 and units[0x40C]['entries'][1] == 0x003B, 'stub 0428:0025 is unit 40Ch entry 1 (+003B)')
     body = code[ENTRY:END]
-    check(sha256(body[:-1]).hexdigest() == DIGEST, '0E08 identity')
+    check(sha256(body).hexdigest() == DIGEST, '0E08 identity')
     ins = list(Cs(CS_ARCH_X86, CS_MODE_16).disasm(body, ENTRY))
     check(len(ins) == 258 and sum(i.size for i in ins) == len(body) and ins[-1].address == RETF and ins[-1].op_str == '4', 'extent')
     lc = [i for i in ins if i.mnemonic == 'lcall']
