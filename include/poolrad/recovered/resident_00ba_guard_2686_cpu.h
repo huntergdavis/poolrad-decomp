@@ -2,6 +2,7 @@
 #define POOLRAD_RECOVERED_RESIDENT_00BA_GUARD_2686_CPU_H
 
 #include "poolrad/recovered/system_runtime_leaves_cpu.h"
+#include "poolrad/recovered/memory_bus.h"
 
 typedef enum {
     PR_RES_2686_RETURNED = 0,
@@ -25,4 +26,12 @@ pr_res_2686_status pr_res_00ba_guard_2686_cpu(
     uint8_t *ram, size_t size, pr_system_leaf_cpu *cpu,
     pr_res_2686_call invoke, void *context);
 
+/* Loaded, synchronous Guard: actual reset, SYSTEM StrLoad and timed display
+ * on one EGA bus. Entry S in [017E,FFF8]; CS, DS, SS segment windows and
+ * all reached flat character/linked-record and runtime operands must avoid
+ * A0000..AFFFF. Immutable code/literal and call bindings, nonwrapping live
+ * frames, no interrupts or side effects from observers. Inherits 1693's
+ * supported display/device profile. No synthetic callee return values. */
+pr_res_2686_status pr_res_00ba_guard_2686_composed(
+    pr_bus *bus, size_t size, pr_system_leaf_cpu *cpu);
 #endif
