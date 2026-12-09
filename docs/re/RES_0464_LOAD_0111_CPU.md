@@ -7,6 +7,8 @@ scope (#2199). This entry adds a direct-entry wrapper with its own domain
 (`tools/overlay/emit_ovl040c_003b.py`, additive). It is stacked on the
 standalone [RES_0464_248E](RES_0464_CTOR_248E_CPU.md) entry, whose generated
 body 0111 calls near.
+Body SHA-256
+`ac5dab193845bac0fc67613a82dc60b7148a930e9d1d9f319129e32a7f24271a` (404 bytes).
 The hash-locked loader map places the body at image `0x04751..0x048E4`
 ([LOAD_MONSTER_RESIDENT_BLOCK_ROUTE.md](LOAD_MONSTER_RESIDENT_BLOCK_ROUTE.md)).
 
@@ -136,7 +138,10 @@ Because the source is shared, the registered OVL_040C_003B, OVL_03BD_0E08 and
 RES_0464_248E checkers were rerun at the same pin; all three **AGREE**.
 
 Not claimed: native reachability or a fresh native run; aliasing outside the
-flat profile; any credit for 248E here (its own PR).
+flat profile; any credit for 248E here (credited separately, #2203). The EXIT
+(loader prompts or QUIT) and CALLEE stop classes are implemented and inherited
+from the composed callees, but no fixture reaches them from 0111's own entry:
+an absent file is a zero-size return. They are not claimed as compared here.
 
 The commits carry the maintainer author placeholder. Re-attribute the
 Writer before release.
