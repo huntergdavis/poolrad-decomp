@@ -74,4 +74,19 @@ typedef struct {
 
 pr_u40c_003b_status pr_u40c_symbols_003b_cpu(uint8_t *ram, size_t ram_size, pr_u40c_003b_cpu *cpu,
                                              const pr_u40c_003b_env *env, pr_u40c_003b_diagnostic *diagnostic);
+
+/* Standalone entry for START.EXE resident 0464:[248E,2595) (docs/re/RES_0464_CTOR_248E_CPU.md): the same generated
+ * 248E body the 0111 call above runs, entered directly after a far call. SS:[SP] return IP, [SP+2] return CS, then the
+ * RETF 0Ch arguments: [SP+4]/[SP+6] the far pointer slot, [SP+8] the flag byte (bit 0 asks for an auxiliary block),
+ * [SP+0Ah] the depth byte, [SP+0Ch] and [SP+0Eh] the two dimension words. Callees: SYSTEM GetMem 023F (heap_steps caps
+ * each free-list walk) and FillChar 16A8, through their merged models; far-call segment words are read live.
+ * FLAT as above (aperture excluded by contract: slot, heap and blocks are ordinary RAM); immutable code. Entry IP 248Eh,
+ * CS, DS and SS outside 9001h..AFFFh, entry SP in [PR_R0464_248E_SP_MIN, FFF0h] (every frame below it, the deepest
+ * GetMem/HeapError and FillChar frames included, stays unwrapped), all checked before any change (ARGUMENT). Statuses:
+ * OK (RETF 0Ch), CALLEE (a GetMem stop: LIMIT or a non-default HeapError), TRANSFER, RUNERROR (GetMem's RunError 203);
+ * EXIT, LIMIT and PORT are unreachable. Reached state is retained; only site, status and calls of the diagnostic are
+ * used. */
+#define PR_R0464_248E_SP_MIN 0x0020u
+pr_u40c_003b_status pr_r0464_ctor_248e_cpu(uint8_t *ram, size_t ram_size, pr_u40c_003b_cpu *cpu, unsigned heap_steps,
+                                           pr_u40c_003b_diagnostic *diagnostic);
 #endif
