@@ -142,6 +142,8 @@ def build(ctx, reloc, stub, o):
         struct.pack_into('<H', unit, f, (struct.unpack_from('<H', unit, f)[0] + BASE) & 0xFFFF)
     at = physical(OVSEG, 0); m[at:at + len(unit)] = unit
     m[physical(ds, 0x5376)] = o.get('digit', 3)
+    if 'mode' in o:                     # display/alloc mode: 0 single plane, 1 doubled + aux (+13h) block, other doubled
+        m[physical(ds, 0x4A1E)] = o['mode']
     slot = o.get('slot', ctx['members'][0])
     prior = o.get('prior', (0, 0))
     put16(m, ds, 0x5E3A + 4 * slot, prior[0]); put16(m, ds, 0x5E3C + 4 * slot, prior[1])
@@ -374,6 +376,10 @@ def cases(ctx, rng=None):
     add('sp-max', slot=mem[0], sp=0xFFF8, blob=header_block(rng, 2, 2, 1, 0x200))
     add('sp-min-absent', slot=mem[0], sp=SP_MIN, blob=None, keys=(K['a'],))
     add('preload-release', slot=mem[0], preload=header_block(rng, 4, 2, 1, 0x200), blob=header_block(rng, 2, 2, 1, 0x200))
+    for mode in (1, 2, 0xFF):
+        add(f'mode-{mode:02x}-load', slot=mem[0], mode=mode, blob=header_block(rng, 2, 2, 1, 0x200))
+    add('mode-01-load-8x8x2', slot=mem[0], mode=1, blob=header_block(rng, 8, 8, 2, 0x800))
+    add('mode-01-preload-release', slot=mem[0], mode=1, preload=header_block(rng, 4, 2, 1, 0x200), blob=header_block(rng, 2, 2, 1, 0x200))
     return out
 
 
@@ -414,17 +420,38 @@ def differential(ctx, reloc, stub, f, only=()):
         print(f'[{index + 1}/{len(specs)}] {name}: {want}, {d.calls} calls, {time.time() - t0:.1f}s', file=sys.stderr, flush=True)
     if only:
         return dict(only=list(only), end_states=stats['stops'])
+    pin_unreachable(ctx['spans'])
     cover = {}
     for k in SPANS:
         decoded = ctx['spans'][k]
         check(seen[k] == set(decoded), f'{k}: starts missing {sorted(hex(a) for a in set(decoded) - seen[k])}')
         cond = [i for i in decoded.values() if i.mnemonic.startswith('j') and i.mnemonic != 'jmp']
         outcomes = {(i.address, t) for i in cond for t in (i.address + i.size, int(i.op_str, 16))}
+        declared = {(x, y) for (kk, x, y) in UNREACHABLE if kk == k}
+        check(not (declared & edges[k]), f'{k}: a declared-unreachable outcome was reached')
         missing = sorted(outcomes - edges[k])
+        check(set(missing) == declared, f'{k}: outcomes missing {[(hex(a), hex(b)) for a, b in sorted(set(missing) - declared)]}')
         cover[k] = dict(starts=f'{len(seen[k])}/{len(decoded)}', outcomes=f'{len(outcomes) - len(missing)}/{len(outcomes)}',
-                        missing=[f'{a:04X}->{b:04X}' for a, b in missing])
+                        unreachable_declared=[f'{a:04X}->{b:04X}' for a, b in missing])
     return dict(cases=len(specs), end_states=dict(sorted(stats['stops'].items())), calls_composed=stats['calls'], coverage=cover,
                 cpu_words=14, ram_bytes=SIZE, flag_masks=0)
+
+
+# Conditional outcomes no input of this closure can reach, each statically pinned from the bytes below (fail closed both ways).
+UNREACHABLE = {('248e', 0x2520, 0x258F): '003B pushes the constant 1 (00A7 MOV AL,1; 00A9 PUSH AX) as 0111 [BP+0Ch]; 0111 forwards that '
+               'byte unchanged (0215 MOV AL,[BP+0Ch]; 0218 PUSH AX) as 248E [BP+0Ah]; 251C AND AL,1 leaves 1, so 2520 JBE is never taken'}
+
+
+def pin_unreachable(spans):
+    def ins(k, a):
+        i = spans[k][a]
+        return i.mnemonic, i.op_str
+    check([ins('003b', 0x00A7), ins('003b', 0x00A9)] == [('mov', 'al, 1'), ('push', 'ax')], '003B pushes constant 1 for 0111 [BP+0Ch]')
+    check([ins('0111', 0x0215), ins('0111', 0x0218)] == [('mov', 'al, byte ptr [bp + 0xc]'), ('push', 'ax')], '0111 forwards [BP+0Ch]')
+    check(not [a for a, i in spans['0111'].items() if '[bp + 0xc]' in i.op_str and i.op_str.split(',')[0].strip().endswith('[bp + 0xc]')],
+          '0111 never writes its [BP+0Ch]')
+    check([ins('248e', a) for a in (0x2519, 0x251C, 0x251E, 0x2520)] ==
+          [('mov', 'al, byte ptr [bp + 0xa]'), ('and', 'al, 1'), ('or', 'al, al'), ('jbe', '0x258f')], '248E bit test')
 
 
 def sp_scan(ctx, reloc, stub, lo=0x0A00, hi=0x0C00, step=1):
