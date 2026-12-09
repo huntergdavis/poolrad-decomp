@@ -337,3 +337,4 @@ OVL_0031_0F4F,checker,ovl_0031_0f4f_cpu_audit.py
 RES_0464_248E,checker,res0464_ctor_248e_cpu_audit.py
 RES_0464_0111,checker,res0464_load_0111_cpu_audit.py
 OVL_03B9_0708,checker,ovl03b9_0708_cpu_audit.py
+OVL_0025_0A74,checker,ovl0025_0a74_cpu_audit.py
