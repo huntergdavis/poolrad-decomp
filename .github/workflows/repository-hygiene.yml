@@ -51,21 +51,36 @@ jobs:
       # report, SEG:OFF mentions). Media-free; the two media cases skip. Without it the detector can regress silently.
       - name: Strict candidate queue detector tests
         run: python3 -m unittest discover -s tools/overlay -p 'test_strict_candidate_queue.py'
-      - name: Base is current (stale-base precondition, separate from build failures)
+      - name: Report stale base (blocking on push)
         run: |
-          # This step exists so the check list distinguishes "your branch is behind main"
-          # from "a registered checker does not build". They look identical in a failing
-          # checker-builds job otherwise, and that cost several misdiagnoses.
-          if git merge-base --is-ancestor origin/main HEAD; then
-            echo "base: HEAD includes origin/main ($(git rev-parse --short origin/main))" | tee -a "$GITHUB_STEP_SUMMARY"
+          base=$(git rev-parse --verify 'origin/main^{commit}') || {
+            status=$?
+            echo "::error::Could not resolve origin/main to a commit (git exit $status)."
+            exit "$status"
+          }
+          if git merge-base --is-ancestor "$base" HEAD; then
+            echo "base: HEAD includes origin/main ($base)" | tee -a "$GITHUB_STEP_SUMMARY"
           else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              echo "::error::Could not check whether HEAD includes origin/main (git exit $status)."
+              exit "$status"
+            fi
             {
               echo "### Stale base, not a build failure"
               echo ""
-              echo "HEAD does not include \`origin/main\` ($(git rev-parse --short origin/main))."
-              echo "No checker was compiled. Merge or rebase main into the branch and re-run."
+              echo "HEAD does not include \`origin/main\` ($base)."
+              if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+                echo "Advisory on pull requests. Checker builds continue; the broker still checks the merge tree against current main."
+              else
+                echo "No checker was compiled. Merge or rebase main into the branch and re-run."
+              fi
             } | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 1
+            if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+              echo "::warning::Stale base: HEAD does not include origin/main. Checker builds continue."
+            else
+              exit 1
+            fi
           fi
       - name: Compile, load and bind registered row checkers without media
         run: |
