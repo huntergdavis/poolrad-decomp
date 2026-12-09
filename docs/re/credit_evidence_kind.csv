@@ -333,3 +333,4 @@ OVL_001C_0A09,checker,ovl_001c_0a09_cpu_audit.py
 OVL_03BD_0211,checker,ovl_03bd_0211_cpu_audit.py
 OVL_040C_003B,checker,ovl040c_003b_cpu_audit.py
 OVL_03BD_0E08,checker,ovl03bd_0e08_cpu_audit.py
+OVL_0031_0F4F,checker,ovl_0031_0f4f_cpu_audit.py
