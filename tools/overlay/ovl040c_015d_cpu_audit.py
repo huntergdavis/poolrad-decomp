@@ -15,6 +15,7 @@ from pathlib import Path
 from capstone import Cs, CS_ARCH_X86, CS_MODE_16
 from res0709_ega_reset_0000_cpu_audit import Cpu, ROOT, SIZE, REGISTERS, physical, put16, check, Env as PortEnv, OUT_FN, IN_FN
 from overlay_inventory import find_units, parse_mz
+from res00ba_display_1693_cpu_audit import PythonEga
 import res0899_quit_0000_cpu_audit as Q
 import res0899_readkey_0059_cpu_audit as K
 import res0464_compose_08d4_cpu_audit as C8
@@ -37,6 +38,10 @@ STATUS = {0: 'RETURN', 1: 'ARGUMENT', 2: 'CALLEE', 3: 'TRANSFER', 4: 'CONTRACT',
 CALL_SITES = [(0x01C5, '0x464, 0xff'), (0x01D7, '0xaf8, 0x919'), (0x01DC, '0xaf8, 0x84a'), (0x01E1, '0x899, 0x59'),
               (0x01E9, '0x899, 0'), (0x0249, '0x464, 0x8d4'), (0x028B, '0xaf8, 0x1685'), (0x02A2, '0x464, 0x1951')]
 UNREACHABLE_OUTCOMES = {(0x01BE, 0x01EE): 'AX is non-zero and below 11Fh only inside the five bands, which were all taken before'}
+EGA_PORTS = (0x3C4, 0x3C5, 0x3CE, 0x3CF)
+# Depth from the outer post-CALL entry (8B local frame + callee args + far return).
+CALL_DEPTH = (12, 22, 16, 12, 12, 28, 22, 20)
+MIN_COMPOSED_SP, MAX_COMPOSED_SP = 0x0200, 0xFFF1
 SEGS = {v for v in K.SEGS.values()} | {0x0464}
 
 
@@ -60,6 +65,8 @@ class Bus(ctypes.Structure):
 
 def unit_code():
     exe = (ROOT / 'resources/DOS/POOLRAD/START.EXE').read_bytes(); ovr = (ROOT / 'resources/DOS/POOLRAD/GAME.OVR').read_bytes()
+    check(sha256(exe).hexdigest() == 'd825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd', 'START.EXE identity')
+    check(sha256(ovr).hexdigest() == '872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614', 'GAME.OVR identity')
     u = {u['stub_para']: u for u in find_units(exe[parse_mz(exe)['header_bytes']:], ovr)}[0x40C]
     code = ovr[u['ovr_offset']:u['ovr_offset'] + u['code_size']]
     check(sha256(code).hexdigest() == u['code_sha256'] and len(code) == 690, 'unit 40Ch code identity')
@@ -70,6 +77,7 @@ def unit_code():
 def source():
     code, fixups = unit_code()
     body = code[ENTRY:END]
+    check(sha256(body).hexdigest() == '2a8a7826dcf35576b32a0aa02862f4d7bb43c985918f9b2cb170acf0cbe9df00', '015D identity')
     ins = list(Cs(CS_ARCH_X86, CS_MODE_16).disasm(body, ENTRY))
     check(len(ins) == 127 and sum(i.size for i in ins) == len(body), 'decode covers the span')
     check(ins[-1].mnemonic == 'retf' and ins[-1].op_str == '0xa', 'single RETF 0Ah at the end')
@@ -83,7 +91,11 @@ def library(directory):
     path = directory / 'ovl40c015d.so'
     subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared', '-I', str(ROOT / 'include')] +
                    [str(ROOT / f'src/recovered/{s}.c') for s in SOURCES] + ['-o', str(path)], check=True)
-    f = ctypes.CDLL(str(path)).pr_ovl040c_015d_cpu
+    lib = ctypes.CDLL(str(path))
+    f = lib.pr_ovl040c_015d_cpu
+    f.ega_reset = lib.pr_ega_reset
+    f.ega_reset.argtypes = [ctypes.POINTER(B.Ega)]
+    f.ega_reset.restype = None
     f.argtypes = [ctypes.POINTER(Bus), ctypes.c_size_t, ctypes.POINTER(Cpu), ctypes.POINTER(Env15), ctypes.POINTER(Diag15)]
     f.restype = ctypes.c_int
     return f
@@ -154,13 +166,31 @@ def build(image_reloc, code, fixups, *, number=0x10, flag=1, byte6=0x01, x=3, y=
     return m, c, env, list(keys), stubs
 
 
-def run_unicorn(name, m, c, envspec, keys, body_ips, base=BASE, body=None, extra=()):
-    """body: (segment, entry, end) of the routine whose starts and edges are recorded (default: 015D at CS)."""
+def run_unicorn(name, m, c, envspec, keys, body_ips, base=BASE, body=None, extra=(), *,
+                inspect=None, attached=None):
+    """Optional inspect hook observes the original state before an instruction."""
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_INTR, UC_HOOK_INSN
     from unicorn import x86_const as R
     env = Q.Env(**envspec); script = list(keys)
     uc = Uc(UC_ARCH_X86, UC_MODE_16); backing = (ctypes.c_uint8 * SIZE).from_buffer_copy(m)
-    uc.mem_map_ptr(0, SIZE, 7, ctypes.addressof(backing)); uc.mem_map_ptr(SIZE, SIZE, 7, ctypes.addressof(backing))
+    device = PythonEga() if attached is not None else None
+    if device is not None:
+        attached.update(device=device, outs=[])
+
+    def vread(em, off, size, user):
+        return sum(device.read((off + i) & 0xFFFF) << (8 * i) for i in range(size))
+
+    def vwrite(em, off, size, value, user):
+        for i in range(size):
+            device.write((off + i) & 0xFFFF, (value >> (8 * i)) & 0xFF)
+
+    for origin in (0, SIZE):
+        if device is None:
+            uc.mem_map_ptr(origin, SIZE, 7, ctypes.addressof(backing))
+        else:
+            uc.mem_map_ptr(origin, 0xA0000, 7, ctypes.addressof(backing))
+            uc.mmio_map(origin + 0xA0000, 0x10000, vread, None, vwrite, None)
+            uc.mem_map_ptr(origin + 0xB0000, 0x50000, 7, ctypes.addressof(backing) + 0xB0000)
     for (n, _), reg in zip(Cpu._fields_, REGISTERS):
         uc.reg_write(reg, getattr(c, n))
     s = dict(stop=None, steps=0, prev=None); seen = set(); edges = set()
@@ -169,6 +199,8 @@ def run_unicorn(name, m, c, envspec, keys, body_ips, base=BASE, body=None, extra
 
     def code(em, address, size, user):
         cs = uc.reg_read(R.UC_X86_REG_CS); ip = uc.reg_read(R.UC_X86_REG_IP)
+        if inspect is not None and inspect(uc, R, cs, ip):
+            s['stop'] = 'PROBE'; return uc.emu_stop()
         if s['prev'] is not None and cs == ovseg:
             edges.add((s['prev'], ip))
         s['prev'] = None
@@ -221,23 +253,36 @@ def run_unicorn(name, m, c, envspec, keys, body_ips, base=BASE, body=None, extra
         env.log.append(('in', port, env.in61)); return env.in61
 
     def port_out(em, port, size, value, user):
+        if device is not None and port in EGA_PORTS:
+            attached['outs'].append((port, value, size, uc.reg_read(R.UC_X86_REG_CS), uc.reg_read(R.UC_X86_REG_IP)))
+            device.out(port, value, size)
+            return
         check(port in (0x40, 0x43, 0x61, 0xC0, 0x3C4, 0x3C5), f'ENV refusal {name}: OUT {port:#x}')
         env.log.append(('out', port, value))
     uc.hook_add(UC_HOOK_CODE, code); uc.hook_add(UC_HOOK_INTR, intr)
     uc.hook_add(UC_HOOK_INSN, port_in, None, 1, 0, R.UC_X86_INS_IN)
     uc.hook_add(UC_HOOK_INSN, port_out, None, 1, 0, R.UC_X86_INS_OUT)
     uc.emu_start(physical(c.cs, c.ip), 2 * SIZE, count=3500000)
-    check(s['stop'] in ('RETURN', 'EXIT', 'BREAK', 'TRANSFER', 'OVERLAY'), f'original stop {name}: {s["stop"]}')
+    check(s['stop'] in ('RETURN', 'EXIT', 'BREAK', 'TRANSFER', 'OVERLAY', 'PROBE'), f'original stop {name}: {s["stop"]}')
     return uc, backing, env, s['stop'], seen, edges
 
 
-def run_c(f, m, c, envspec, keys, stubs, refuse_text=False, max_loopbacks=1 << 20):
+def run_c(f, m, c, envspec, keys, stubs, refuse_text=False, max_loopbacks=1 << 20, *, attached=None):
     keep = []
+    ega = B.Ega() if attached is not None else None
+    if ega is not None:
+        f.ega_reset(ctypes.byref(ega))
+        for plane in range(4):
+            ctypes.memset(ctypes.addressof(ega.plane[plane]), 0x31 + plane * 0x27, 65536)
+        attached.update(outs=[], writes=[])
     q, env = Q.c_env(envspec, keep)
     ke = K.KeyEnv(q, K.keyboard(env, keys, keep), None, 64)
     text = T.c_driver(stubs, refuse_text, keep)
 
     def pout(ctx, port, value, size, cs, ip):
+        if ega is not None and port in EGA_PORTS:
+            attached['outs'].append((port, value, size, cs, ip))
+            return 0
         env.log.append(('out', port, value)); return 0 if port in (0x3C4, 0x3C5) else 1
 
     def pin(ctx, port, size, cs, ip, value):
@@ -246,8 +291,14 @@ def run_c(f, m, c, envspec, keys, stubs, refuse_text=False, max_loopbacks=1 << 2
     ports = PortEnv(None, fo, fi)
     e = Env15(VideoEnv(q.video, None), text, ke, max_loopbacks)
     actual = Cpu.from_buffer_copy(c); ram = (ctypes.c_uint8 * SIZE).from_buffer_copy(m); d = Diag15()
-    bus = Bus(ram, None, ctypes.pointer(ports), C8.WRITE_FN(), None)
+    def write(ctx, off, value):
+        attached['writes'].append((off, value))
+
+    device = ctypes.cast(ctypes.pointer(ega), ctypes.c_void_p) if ega is not None else None
+    bus = Bus(ram, device, ctypes.pointer(ports), C8.WRITE_FN(write) if ega is not None else C8.WRITE_FN(), None)
     status = STATUS.get(f(ctypes.byref(bus), SIZE, ctypes.byref(actual), ctypes.byref(e), ctypes.byref(d)))
+    if ega is not None:
+        attached['packed'] = bytes(ega)
     return status, actual, bytes(ram), env, d
 
 
@@ -259,6 +310,11 @@ def compare(name, state, body_ips, f):
     check(status == want, f'C status {name}: {status} original {ustop} (site {d.site:04x} status {d.status})')
     if ustop == 'BREAK':
         check(d.site == 0x01E1 and d.status == 3, f'BREAK reported through ReadKey {name}')
+    compare_boundary(name, actual, ram, cenv, uc, backing, uenv)
+    return ustop, seen, edges, d
+
+
+def compare_boundary(name, actual, ram, cenv, uc, backing, uenv):
     check(cenv.log == uenv.log, f'environment events {name}: C {cenv.log[:6]} original {uenv.log[:6]}')
     if ram != bytes(backing):
         diff = [hex(i) for i, (a, b) in enumerate(zip(ram, bytes(backing))) if a != b]
@@ -266,7 +322,6 @@ def compare(name, state, body_ips, f):
     for (n, _), reg in zip(Cpu._fields_, REGISTERS):
         w = uc.reg_read(reg) & 0xFFFF
         check(getattr(actual, n) == w, f'CPU {name}/{n} C {getattr(actual, n):04x} original {w:04x}')
-    return ustop, seen, edges, d
 
 
 BANDS = ((0x0001, 0), (0x002D, 0), (0x002E, 1), (0x0073, 1), (0x0074, 2), (0x00B9, 2), (0x00BA, 3), (0x00FF, 3), (0x0100, 4), (0x011E, 4))
@@ -336,6 +391,130 @@ def differential(image_reloc, code, fixups, body_ips, f):
                 call_sites_reached={f'{site:04X}': n for (site, _), n in zip(CALL_SITES, calls)}, cpu_words=14, ram_bytes=SIZE, flag_masks=0)
 
 
+def composed_probes(image, code, fixups, body_ips, f):
+    """Directed probes separate returns, original exits, and model-only stops."""
+    outcomes = {}
+
+    def far_target(site):
+        target = dict(CALL_SITES)[site]
+        seg, ip = (int(v, 16) for v in target.split(', '))
+        return BASE + seg, ip
+
+    # A taken backwards jump consumes one loopback; stop before the next.
+    # These sites come from the originals of the already-audited children.
+    backward = {
+        0x08D4: {0x0A90: True, 0x0ABF: False, 0x0B6E: False, 0x0C8A: True, 0x0CB9: False, 0x0D68: False},
+        0x1951: dict.fromkeys((0x19ED, 0x1AAC, 0x1AB4, 0x1ABC, 0x1B4A), True),
+    }
+
+    def original(name, state, *, ega=None, stop=None, limit=None):
+        m, c, envspec, keys, _ = state
+        calls, pending, left = {}, None, limit
+
+        def inspect(uc, r, cs, ip):
+            nonlocal pending, left
+            if pending is not None:
+                site, n = pending
+                sp = uc.reg_read(r.UC_X86_REG_SP) & 0xFFFF
+                ss = uc.reg_read(r.UC_X86_REG_SS)
+                check((cs, ip) == far_target(site), f'{name}: real target at {site:04X}')
+                check(sp == c.sp - CALL_DEPTH[n], f'{name}: child entry SP at {site:04X}')
+                frame = uc.mem_read(physical(ss, sp), 4)
+                check(struct.unpack('<HH', frame) == (site + 5, c.cs), f'{name}: child return at {site:04X}')
+                calls[f'{site:04X}'] = sp
+                pending = None
+            if cs == c.cs:
+                for n, (site, _) in enumerate(CALL_SITES):
+                    if ip == site:
+                        pending = site, n
+                        break
+            if left is not None and cs == BASE + 0x0464:
+                for branches in backward.values():
+                    if ip in branches and (not branches[ip] or not (uc.reg_read(r.UC_X86_REG_EFLAGS) & 0x40)):
+                        if left == 0:
+                            return True
+                        left -= 1
+            return (cs, ip) == stop
+
+        uc, backing, env, end, _, _ = run_unicorn(name, m, c, envspec, keys, body_ips, inspect=inspect, attached=ega)
+        check(pending is None, f'{name}: unresolved original far transfer')
+        return uc, backing, env, end, calls
+
+    def probe(name, state, want, sites, *, attached=False, stop=None, limit=None,
+              diagnostic=None, original_after=None, vram=False):
+        cdev, udev = ({}, {}) if attached else (None, None)
+        uc, backing, uenv, end, calls = original(name, state, ega=udev, stop=stop, limit=limit)
+        kwargs = {} if limit is None else {'max_loopbacks': limit}
+        st, c, ram, cenv, d = run_c(f, *state, attached=cdev, **kwargs)
+        check(st == want and list(calls) == sites and d.calls == len(sites),
+              f'{name}: {st} at {c.cs:04X}:{c.ip:04X}/{c.sp:04X} diagnostic {d.site:04X}/{d.status}, '
+              f'original {end}, calls {calls}')
+        expected_end = 'PROBE' if stop is not None or limit is not None else want
+        check(end == expected_end, f'{name}: original outcome {end}, expected {expected_end}')
+        if diagnostic is not None:
+            check((d.site, d.status) == diagnostic, f'{name}: stop {d.site:04X}/{d.status}')
+        compare_boundary(name, c, ram, cenv, uc, backing, uenv)
+        r = dict(status=st, original_observation=end, cs=f'{c.cs:04X}', ip=f'{c.ip:04X}', sp=f'{c.sp:04X}', calls=calls)
+        if attached:
+            check(cdev['outs'] == udev['outs'], f'{name}: EGA OUT sequence')
+            check(cdev['writes'] == udev['device'].writes, f'{name}: EGA write stream')
+            check(cdev['packed'] == udev['device'].packed(), f'{name}: EGA state')
+            if vram:
+                check(cdev['outs'] and cdev['writes'], f'{name}: fixture did not reach video hardware')
+            r.update(ega_outs=len(cdev['outs']), vram_writes=len(cdev['writes']))
+        if original_after is not None:
+            _, _, _, tail, tail_calls = original(name + '-continues', state, ega={} if attached else None)
+            check(tail == original_after, f'{name}: expected original to continue to {original_after}, got {tail}')
+            r.update(original_continues_to=tail, original_calls=tail_calls)
+        outcomes[name] = r
+
+    def fixture(**opts):
+        return build(image, code, fixups, **opts)
+
+    readkey_sites = ['01C5', '01D7', '01DC', '01E1']
+    error_sites = readkey_sites + ['01E9']
+    place_sites = ['028B', '02A2']
+    probe('sp-low-readkey', fixture(number=0, sp=MIN_COMPOSED_SP), 'EXIT', error_sites)
+    probe('sp-low-sound-quit', fixture(number=0, sp=MIN_COMPOSED_SP, keys=(0x1F13,), cur=1),
+          'EXIT', error_sites)
+    probe('sp-low-sting-quit', fixture(number=0, sp=MIN_COMPOSED_SP, keys=(0x2E03,), tail=b' STING'),
+          'EXIT', readkey_sites)
+    probe('sp-low-compose', fixture(flag=1, sp=MIN_COMPOSED_SP), 'RETURN', ['0249'])
+    probe('sp-low-blit', fixture(flag=0, sp=MIN_COMPOSED_SP), 'RETURN', place_sites)
+    probe('sp-high-compose', fixture(flag=1, sp=MAX_COMPOSED_SP), 'RETURN', ['0249'])
+    probe('sp-high-blit', fixture(flag=0, sp=MAX_COMPOSED_SP), 'RETURN', place_sites)
+    probe('sp-high-error', fixture(number=0, sp=MAX_COMPOSED_SP), 'EXIT', error_sites)
+    probe('sp-excluded-paramstr', fixture(number=0, sp=0x011E), 'CALLEE', readkey_sites,
+          stop=(BASE + SEG['system'], 0x16BC), diagnostic=(0x01E1, 6), original_after='EXIT')
+    state = fixture(flag=0, sp=MAX_COMPOSED_SP + 1)
+    st, c, ram, _, _ = run_c(f, *state)
+    check(st == 'ARGUMENT' and bytes(c) == bytes(state[1]) and ram == bytes(state[0]), 'upper guard must not mutate')
+    outcomes['sp-above'] = dict(status=st, entry_sp=f'{state[1].sp:04X}', unchanged=True)
+
+    probe('ega-blit-mode1', fixture(number=0x30, flag=0, mode=1), 'RETURN', place_sites, attached=True, vram=True)
+    probe('ega-compose-mode1', fixture(number=0x75, flag=1, mode=1), 'RETURN', ['0249'], attached=True)
+    probe('ega-blit-mode2', fixture(number=0x30, flag=0, mode=2), 'RETURN', place_sites, attached=True)
+    probe('ega-error-refused', fixture(number=0), 'CONTRACT', ['01C5'], attached=True,
+          stop=far_target(0x01C5), diagnostic=(0x01C5, -1), original_after='EXIT')
+    state = fixture(number=0x76, flag=0, mode=3)
+    put16(state[0], state[1].ds, 0x5E50, 0xA000)
+    probe('ega-move-refused', state, 'CONTRACT', ['028B'], attached=True,
+          stop=far_target(0x028B), diagnostic=(0x028B, -1), original_after='RETURN')
+
+    state = fixture(number=0x76, flag=0, mode=3)
+    m, c = state[:2]
+    put16(m, c.ds, 0x5E4E, c.sp + 10 - 0x17)
+    put16(m, c.ds, 0x5E50, c.ss)
+    probe('move-frame-alias', state, 'FRAME', ['028B'], stop=(c.cs, 0x0290),
+          diagnostic=(0x028B, -1), original_after='RETURN')
+    for count in (0, 1):
+        probe(f'compose-limit-{count}', fixture(number=0x75, flag=1, byte6=0, rows=3),
+              'CALLEE', ['0249'], limit=count, diagnostic=(0x0249, 5))
+        probe(f'blit-limit-{count}', fixture(number=0x30, flag=0, rows=3),
+              'CALLEE', place_sites, limit=count, diagnostic=(0x02A2, 5))
+    return outcomes
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for flag in ('--compile-only', '--unicorn', '--native'):
@@ -353,6 +532,7 @@ def main():
                                 sha256=sha256(body).hexdigest(), fixups=len(fixups)))
         if a.unicorn:
             report['unicorn'] = differential(image_reloc, code, fixups, body_ips, f)
+            report['composed_probes'] = composed_probes(image_reloc, code, fixups, body_ips, f)
         if a.native:
             import ovl040c_015d_cpu_native as N
             report['native'] = N.native(sys.modules[__name__], code, fixups, body_ips, f)
@@ -360,6 +540,8 @@ def main():
     if a.output:
         a.output.parent.mkdir(parents=True, exist_ok=True); a.output.write_text(text + '\n')
     print(json.dumps(report, sort_keys=True))
+    if a.unicorn:
+        print('ROW_EXECUTED OVL_040C_015D PASS')
 
 
 if __name__ == '__main__':
