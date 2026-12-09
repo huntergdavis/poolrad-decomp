@@ -1,50 +1,50 @@
 {
   "artifacts_sha256": {
-    "classification": "b93c84e8c4a6ea5e3b7ce0f762e4f25db0e870cd3b3b5fbf1e1d77e8220c98b1",
-    "full_c_map": "c718e2fd71a6f3253e89274e68281c217c55395066e4aa20dac21d24192483db",
+    "classification": "1a8057e29cedd977b7fa20a1acbefb202d8087a2a1ee6669819db62f37c84b3f",
+    "full_c_map": "43c9b34263561fd8f14684f823294a66eb453547c38ad556599a158f6e154eec",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "696aa9f738ae15a2b4035a76479dc25d6e1d901ec612b3a2aa92689837bc5b29",
-    "reviewed_identities": "6b92a2fb4e4dcaad374ca131c708c62d6605b2526531ff95863cbe41592f8b74"
+    "reviewed_identities": "57b1eb397511e4924fde960616c0b56c99704d1e68bfab49c8c24b796cdfafb5"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "e57f3301df1c7ed9d53c19cc992772620f0e61bfe6f0aa9f9f13c08bf2da70bb",
+  "queue_sha256": "4e78a8e34d92975442403e2c79729a5121f910e9f27b086e26f694068a2e8dd7",
   "reviewed_change": {
     "approval_message_id": null,
     "approval_reference": null,
     "approved_by": null,
-    "body_bytes": 150,
-    "body_sha256": "e14b2134252480a0c064c7e6bdf7f9623935e41c0f3a3a23f95aad6fd16ea838",
-    "comparison_sha256": "b7f18707d6187337a611aea5fcc3a3973fa03e505b0ec83c375ae7c3eb879fc5",
-    "evidence_commit": "2f0a391df40b4444991ebff8f665c906d74a1cad",
-    "evidence_doc": "docs/re/U1C_PRINT_0A09_CPU.md",
+    "body_bytes": 270,
+    "body_sha256": "b4b09f211e63b7db646d1ba6c81681fd7111fec7955ab99c01db3d3a91397e03",
+    "comparison_sha256": "afbfcd87289bf19797461cf057e24d4bd5c6d7f235ccc332d293cb94a91e1921",
+    "evidence_commit": "f4812d1d8fb12213b4c1a173c919f6e09c8f27d1",
+    "evidence_doc": "docs/re/U3BD_PLACE_0211_CPU.md",
     "game_identity": true,
     "merge_commit": null,
-    "original_id": "OVL_001C_0A09",
-    "ownership_receipt": "sheep-recall:chunk:43077",
-    "review_pr": 186,
+    "original_id": "OVL_03BD_0211",
+    "ownership_receipt": "sheep-recall:chunk:354352",
+    "review_pr": 587,
     "review_scope": "historical source only; exact composed evidence and folded grant unapproved",
-    "reviewed_commit": "70a96f59e4b4719d58ef3dab67afbd8ee0308a66",
+    "reviewed_commit": "32a93037e03e5b1d6b09b6a9b2ce8f6b3db452eb",
     "status": "conditional_unapproved",
     "strict_credit_delta": 1,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 263,
+    "overlay": 264,
     "resident": 68
   },
-  "strict_full_c_originals": 331,
-  "unknown_ownership": 434,
+  "strict_full_c_originals": 332,
+  "unknown_ownership": 433,
   "verified_game_by_domain": {
-    "overlay": 306,
+    "overlay": 307,
     "resident": 69
   },
-  "verified_game_identities": 375,
+  "verified_game_identities": 376,
   "whole_game_denominator": "unknown"
 }
