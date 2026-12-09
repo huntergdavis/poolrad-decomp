@@ -94,9 +94,11 @@ unreachable there; it is covered here, not excluded.
 
 The emitter's undefined-flag scan finds every undefined writer overwritten
 before it is observed, except the AF of the `SHR AX,1` pairs at +252C/+252E
-and +2553/+2555. On the auxiliary paths, FillChar writes no arithmetic flag,
-so the second shift of the last pair is the last FLAGS writer at 248E's own
-return.
+and +2553/+2555. Only the +2553/+2555 pair is observable at 248E's own
+return, as the last FLAGS writer on the mode-1 auxiliary path: FillChar
+writes no arithmetic flag. The +252C/+252E pair's flags are overwritten by
+the GetMem that follows it, and the other auxiliary path (+2562) has no
+shift.
 
 The generated shift helper follows the repository's pinned DOSBox-X rule:
 AF is set after a non-zero shift (`FLAG_SEMANTICS_CENSUS.md`, family 2).
