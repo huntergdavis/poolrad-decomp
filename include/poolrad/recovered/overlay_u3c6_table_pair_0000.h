@@ -30,4 +30,11 @@ typedef enum {
 pr_u3c6_0000_status pr_u3c6_table_pair_0000(
     uint8_t *ram, size_t ram_size, pr_u3c6_0000_cpu *cpu,
     pr_u3c6_0000_retf_policy retf_policy);
+/* Through-return checked entry. Requires S in [0004,FFF0], normal flat
+ * RAM (no device aperture), immutable code, no interrupts or traps.
+ * Return IP:CS and saved BP are read from the live frame, not cached.
+ * Flags are architectural at return only. Outside the entry-SP window
+ * refuse atomically; this does not claim the original refuses there. */
+pr_u3c6_0000_status pr_u3c6_table_pair_0000_checked(
+    uint8_t *ram, size_t ram_size, pr_u3c6_0000_cpu *cpu);
 #endif

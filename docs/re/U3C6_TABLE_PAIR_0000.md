@@ -1,4 +1,76 @@
-# U3C6 entry1 complete table-pair source candidate
+# U3C6 entry 1: occupied-cell offset lookup
+
+## Standalone checked entry and conditional credit
+
+The existing raw C implementation comes from #629
+(`73d03b250fbeddbde02cef72be215603dd12b9ac`). That review was of the
+source candidate, **not** this registered replay or its conditional grant.
+The historical source-only report below is retained for provenance.
+
+**Ownership and accounting.** This call-free leaf belongs to the game's
+multi-cell piece placement. Shape and cell select two adjacent bytes; the
+two caller-supplied destinations receive independent X and Y offsets.
+[U3C6:+03A0](U3C6_REBUILD_03A0.md) adds them separately to the slot's
+coordinates and writes the slot ID to the occupancy grid. A second
+[consumer](U3C2_CALLER_0909.md) uses both coordinates for target selection.
+This is evidence from the leaf's table and two consumers, not attribution
+by the caller name. Six near and two far sites, including exported slot
+`STUB_03E0_0025`, point to **one** original; the credited callers are not
+separate credits for their callee. See census row 641,
+sheep-recall:chunk:354585. The folded projection changes one ownership row
+and one strict row. Approval fields remain null; no verdict is claimed.
+
+**Entry and parity domain.** The checked entry wraps the existing function;
+other callers retain their original API and policies. At leaf entry S is in
+[0004h, FFF0h]. Its two-byte local area and saved BP reach down to S-4, and
+the last argument word ends at S+15. Both words of each LES, and the two
+return words, are in-segment. Thus the known DOSBox-X LES segment-word
+disagreement near FFFFh and the split RETF profiles are not assumed away
+for a tested seam case: neither seam is reached in this domain.
+The old whole-return gap (sheep-recall:chunk:385557) is distinct from
+synthetic C-policy agreement: [native +071A cases](U3C6_STEP_071A.md)
+and [native +0CB9 captures](U3C6_0CB9_PARITY.md) exercised the actual
+nested +0000 wrapped return, and the [native +0909
+caller](U3C2_CALLER_0909.md) measured an unwrapped frame. Those historical
+comparisons end at caller boundaries and cover selected windows, not a
+standalone native all-RAM oracle. Our admitted standalone frames need no
+Unicorn CS substitution and no choice between conflicting seam rules. Low, odd
+and upper endpoints run through return; 0000h, 0003h, FFF1h, FFF5h and
+FFFFh refuse in C before modifying CPU/RAM. This is a host entry contract,
+not original behavior on those five stacks. There are no nested callees.
+
+Uses immutable executing code and conventional RAM (no EGA aperture/device
+effects), A20 off, a separate CPU object, and no asynchronous interrupt or
+single-step trap. The C does not detect every violation of these environmental
+preconditions. Output pointers may alias each other, argument words, the
+table, the local byte, saved BP or either far-return word. Only the final
+architectural FLAGS are compared: the zero-shape CMP, or the final CMP of
+the reloaded first result, is the last producer on every return. No
+intermediate XOR/shift/ADD FLAGS or native observation is claimed. The flag
+census classifies the unchanged CMP helper; the aperture row is flat/no,
+**not** evidence of EGA parity.
+
+**Replay.** At the original file offset and hash below,
+`tests/recovered/check_overlay_u3c6_table_pair_0000.py` checks all 104
+bytes and decodes all 41 instruction starts. It executes those original
+bytes in 16-bit Unicorn and compares the C at return: all 14 CPU words
+(including unmasked FLAGS), the complete MiB, and SP cleanup S+16.
+The 83 returns cover both successors of both conditional jumps, the zero
+shape early exit, negative and nonnegative X result, and live read/write
+alias cases. Three cases execute the original occupancy caller's PUSH CS
+and near CALL from +040B, verify its frame at leaf entry, and return to
++040F. They are constructed loaded frames, **not** live game captures.
+The other 80 are synthetic leaf-entry frames. The ordered result digest
+is `8220aa36af4b7599d9a662ff93ab0552f9d85c71a5f52ae4ec6fb35791de2afb`.
+Not measured: native game reach, loader dispatch, arbitrary code aliases,
+intermediate flags or hardware effects. These limits do not turn a
+callee stop into a return: every admitted case reached the leaf's RETF.
+
+Reproduction: `python3 tools/overlay/check_checker_builds.py --execute OVL_03C6_0000 --output resources/u3c6-0000-execution.json`.
+A compile-only success is not a replay. The media gate and the two
+independent review verdicts are separate evidence.
+
+## Historical source-only evidence
 
 This local draft composes the complete call-free OVL_03C6_0000 body:
 [0000,0068), 104 bytes / 41 instructions, RETF12 at0065. The next private

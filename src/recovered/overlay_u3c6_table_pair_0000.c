@@ -1,4 +1,4 @@
-/* Source candidate only: docs/re/U3C6_TABLE_PAIR_0000.md. */
+/* Standalone entry contract and parity: docs/re/U3C6_TABLE_PAIR_0000.md. */
 #include "poolrad/recovered/overlay_u3c6_table_pair_0000.h"
 
 #define MASK (PR_U6C_3F31_RAM_SIZE - 1u)
@@ -99,4 +99,16 @@ pr_u3c6_0000_status pr_u3c6_table_pair_0000(
         physical(c->ss, c->sp) : ((at + 2u) & MASK));
     c->sp = (uint16_t)(c->sp + 14u);
     return PR_U3C6_0000_RETURNED;
+}
+
+pr_u3c6_0000_status pr_u3c6_table_pair_0000_checked(
+    uint8_t *ram, size_t ram_size, pr_u3c6_0000_cpu *c)
+{
+    /* The two local bytes and saved BP are at S-4..S-1. The
+     * caller's six argument words end at S+15. Neither LES operand,
+     * its segment word nor either return word can straddle FFFF. */
+    if (!c || c->sp < 4u || c->sp > 0xFFF0u)
+        return PR_U3C6_0000_ARGUMENT;
+    return pr_u3c6_table_pair_0000(ram, ram_size, c,
+                                   PR_U3C6_0000_RETF_WRAPPED_SS);
 }
