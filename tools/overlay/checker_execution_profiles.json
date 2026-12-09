@@ -387,6 +387,11 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/ovl03b9_0708_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "rows": ["OVL_03B9_0708"]
+  },
   "tools/overlay/res0464_flush_1b52_cpu_audit.py": {
     "observe": true,
     "args": [
