@@ -112,4 +112,21 @@ It requires 75/75 caller starts and both outcomes of each caller
 conditional jump. The row-visit and immediate SP refusal probes are
 separate from admitted through-returns. No fresh registered result,
 native 050D reachability, default media result, or strict credit is
-claimed here until exact proof and review.
+claimed by the historical callback receipt.
+
+At evidence pin `07721e32c318839f8cc8e53cb44ff4ff810d1737` on
+`8a98538c`, registered FIFO ticket **474** returned **AGREE**:
+four complete returns, two matched row-budget observations, and two
+C-only atomic SP refusals (033Dh and FFFCh). The six original executions
+covered **75/75** caller starts and **4/4** conditional outcomes;
+**4,820 OUT events** and **20,096 ordered VRAM write operands** matched with
+independent planar device state. The four through-returns include the
+empty, dense, low- and high-SP cases; each visited exactly seven
+indices. The dense case alone reached 29 direct child frames and
+matched 2,186 OUTs and 5,952 VRAM writes. No native 050D reachability
+is established by this corpus.
+
+Comparison SHA-256:
+`ca1ee47a7299496cce7f5461551401d71fc32f31abb5028ef2ff682f66cd6f9b`.
+Registered receipt SHA-256:
+`3b2f2c370a6f2e983bbc722ef1f5432d5897d89e43dc30f99717e195474cc760`.
