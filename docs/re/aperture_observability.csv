@@ -100,6 +100,7 @@ overlay_u25_party_index_0756.c,flat,no,no
 overlay_u25_skip_1ea6.c,flat,no,no
 overlay_u25_slot_value_0136.c,flat,no,no
 overlay_u25_step_probe_0482.c,flat,no,no
+overlay_u25_store_hook_0a74_cpu.c,flat,no,yes
 overlay_u25_store_string_0f53.c,flat,no,no
 overlay_u25_store_word_0c77.c,flat,no,no
 overlay_u25_string_cores.c,flat,no,no
