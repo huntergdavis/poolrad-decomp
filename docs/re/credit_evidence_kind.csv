@@ -327,3 +327,4 @@ RES_00BA_2433,checker,res00ba_target_filter_2433_cpu_audit.py
 RES_0464_02A5,checker,res0464_postprocess_02a5_cpu_audit.py
 OVL_0077_189D,checker,ovl_0077_189d_cpu_audit.py
 OVL_040C_015D,checker,ovl040c_015d_cpu_audit.py
+OVL_0077_050D,checker,ovl_0077_050d_cpu_audit.py
