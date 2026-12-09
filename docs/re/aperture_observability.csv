@@ -243,6 +243,7 @@ overlay_u3bd_loop_reset_07c7.c,flat,no,no
 overlay_u3bd_nibble.c,flat,no,no
 overlay_u3bd_pieces.c,flat,no,no
 overlay_u3bd_place_0211.c,flat,no,no
+overlay_u3bd_place_0211_cpu.c,bus,yes-with-ega-oracle,no
 overlay_u3bd_view1_scan.c,flat,no,no
 overlay_u3bd_view3_wall.c,flat,no,no
 overlay_u3bd_view4_wall.c,flat,no,no
