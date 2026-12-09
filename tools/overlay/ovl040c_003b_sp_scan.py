@@ -36,5 +36,3 @@ def sp_scan(ctx, reloc, stub, lo=0x0A00, hi=0x0C00, step=1):
             worst = top if worst is None or (top is not None and top > worst) else worst
             print(f'sp-scan {name}: nested refusals up to {top and hex(top)}', file=sys.stderr, flush=True)
     return dict(scanned=f"{lo:04X}..{hi - 1:04X} step {step}", highest_nested_refusal=worst and f'{worst:04X}', sp_min=f'{SP_MIN:04X}')
-
-
