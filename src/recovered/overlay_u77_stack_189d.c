@@ -1,5 +1,5 @@
 /* GAME.OVR unit 0x77:+189D..+1A76; +1A77..+1A89 is text data. */
-#include "poolrad/recovered/overlay_u77_stack_189d.h"
+#include "overlay_u77_stack_189d_internal.h"
 
 #define RAM_MASK (PR_U77_189D_RAM_SIZE - 1u)
 #define LOGIC_FLAGS 0x08C5u /* OF SF ZF PF CF; AF undefined */
@@ -105,6 +105,18 @@ static void set_logic_flags(pr_u77_189d_cpu *cpu, uint16_t value)
     if (!(parity & 1u)) cpu->flags |= 0x0004u;
 }
 
+/* +1A02: the byte ADD is the last flag writer before the real far call. */
+static uint8_t add_local_count(pr_u77_189d_cpu *cpu, uint8_t left, uint8_t right)
+{
+    unsigned sum = (unsigned)left + right;
+    uint8_t result = (uint8_t)sum;
+    set_logic_flags(cpu, (uint16_t)(result | ((result & 0x80u) ? 0x8000u : 0u)));
+    if (sum > 0xFFu) cpu->flags |= 0x0001u;
+    if ((left ^ right ^ result) & 0x10u) cpu->flags |= 0x0010u;
+    if ((~(left ^ right) & (left ^ result)) & 0x80u) cpu->flags |= 0x0800u;
+    return result;
+}
+
 /* The compare blocks load current then target on every field, even where
  * their values were previously read. The two self-comparisons pass current
  * as both arguments, exactly as the source does. */
@@ -132,9 +144,10 @@ static int compare_word(const uint8_t *ram, pr_u77_189d_cpu *cpu,
     return left == right;
 }
 
-pr_u77_189d_status pr_u77_stack_189d(
+pr_u77_189d_status pr_u77_stack_189d_impl(
     uint8_t *ram, size_t ram_size, pr_u77_189d_cpu *cpu,
-    pr_u77_189d_remove remove_node, void *context, size_t max_nodes)
+    pr_u77_189d_remove remove_node, void *context, size_t max_nodes,
+    int real_far_return)
 {
     size_t visited = 0;
     if (ram == NULL || cpu == NULL || remove_node == NULL ||
@@ -159,7 +172,6 @@ pr_u77_189d_status pr_u77_stack_189d(
 
     for (;;) {
         uint16_t current_off, current_seg;
-        uint16_t next_off, next_seg;
         uint8_t current_count;
         uint16_t sum;
         cpu->ax = local16(ram, cpu, 4u);
@@ -174,8 +186,6 @@ pr_u77_189d_status pr_u77_stack_189d(
         set_local16(ram, cpu, 6u, cpu->dx);
         current_off = local16(ram, cpu, 4u);
         current_seg = local16(ram, cpu, 2u);
-        next_off = local16(ram, cpu, 8u);
-        next_seg = local16(ram, cpu, 6u);
         cpu->ax = current_off;
         cpu->dx = current_seg;
         if (current_seg == local16(ram, cpu, 10u) &&
@@ -212,7 +222,7 @@ pr_u77_189d_status pr_u77_stack_189d(
             les_local(ram, cpu, 4u);
             set_al(cpu, read8(ram, cpu->es, (uint16_t)(cpu->di + 0x39u)));
             set_local8(ram, cpu, 13u,
-                       (uint8_t)(local8(ram, cpu, 13u) + (uint8_t)cpu->ax));
+                       add_local_count(cpu, local8(ram, cpu, 13u), (uint8_t)cpu->ax));
             push16(ram, cpu, read16(ram, cpu->ds, 0x5D94u));
             push16(ram, cpu, read16(ram, cpu->ds, 0x5D92u));
             push16(ram, cpu, current_seg);
@@ -221,7 +231,7 @@ pr_u77_189d_status pr_u77_stack_189d(
                              current_seg, read16(ram, cpu->ds, 0x5D92u),
                              read16(ram, cpu->ds, 0x5D94u)))
                 return PR_U77_189D_REMOVE_ABORT;
-            cpu->sp = (uint16_t)(cpu->sp + 8u);
+            if (!real_far_return) cpu->sp = (uint16_t)(cpu->sp + 8u);
         } else {
             uint16_t room, residual;
             les_local(ram, cpu, 12u);
@@ -250,8 +260,8 @@ pr_u77_189d_status pr_u77_stack_189d(
         }
 
 advance:
-        cpu->ax = next_off;
-        cpu->dx = next_seg;
+        cpu->ax = local16(ram, cpu, 8u);
+        cpu->dx = local16(ram, cpu, 6u);
         set_local16(ram, cpu, 4u, cpu->ax);
         set_local16(ram, cpu, 2u, cpu->dx);
     }
@@ -265,4 +275,11 @@ advance:
     cpu->cs = pop16(ram, cpu);
     cpu->sp = (uint16_t)(cpu->sp + 4u);
     return PR_U77_189D_OK;
+}
+
+pr_u77_189d_status pr_u77_stack_189d(
+    uint8_t *ram, size_t ram_size, pr_u77_189d_cpu *cpu,
+    pr_u77_189d_remove remove_node, void *context, size_t max_nodes)
+{
+    return pr_u77_stack_189d_impl(ram, ram_size, cpu, remove_node, context, max_nodes, 0);
 }

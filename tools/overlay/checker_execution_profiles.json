@@ -8,6 +8,11 @@
     "args": ["--unicorn"],
     "observe": true
   },
+  "tools/overlay/ovl_0077_189d_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "local_compiler_source_counts": [32]
+  },
   "tests/recovered/check_overlay_u3c2_sign_entry1_0000.py": {
     "args": ["--unicorn"],
     "observe": true
