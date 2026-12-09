@@ -12,10 +12,15 @@ Pinned GAME.OVR [0BB0F,0BB6E) maps to U0031:[0F4F,0FAE),
 `7b0ef9368366772a1226a45b22e166649d7313ad7918fca76400b4ab3d35c846`.
 The following 19 bytes belong to the next routine's literal inputs.
 
+## Historical callback evidence
+
+This section records the earlier flat model (#2116). It is not the
+credited path; the credit rests on the EGA-bus composition below.
+
 `src/recovered/overlay_u31_decision_0f4f_cpu.c` models the full
 caller through its live return. It composes real +0B73/+2199,
 +2E03 and +2637 models. Screen clear +17E3 and Guard +2686 are
-explicit host interfaces. Original call operands select the reached
+explicit host interfaces in that flat model. Original call operands select the reached
 segment. Unsupported bindings and callee stops preserve reached state.
 
 The strict public consumer compiled, linked and ran. Replay matched
@@ -27,7 +32,7 @@ branches, bad call operands and host stop or transfer.
 The comparison starts at the loaded entry with flat A20-off RAM
 and immutable code. Reached stack and far data frames must fit their
 segment. Native activation, display and Guard effects are outside the
-test. This patch makes no census or accounting change.
+test. That historical patch made no census or accounting change.
 
 The commit carries the maintainer author placeholder. Re-attribute
 the Writer before release.
