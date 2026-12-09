@@ -169,8 +169,8 @@ class AuditTest(unittest.TestCase):
         for start, target in rc.REVIEWED_RESIDENTS.items():
             want = "game_verified" if target in GRANTED_NEAR_ONLY else "unresolved"
             self.assertEqual(self.other()[start]["classification"], want)
-        # 29 + RES_0802_02EB (#1341) + RES_0802_025D + RES_0802_0716 (par-e) + RES_0464_1B52, all overlay-called, + the granted near-only bodies
-        self.assertEqual(self.base["summary"]["game_verified"], 48 + len(GRANTED_NEAR_ONLY))
+        # 49 verified overlay-called entries (including RES_00BA_2433), plus the granted near-only bodies.
+        self.assertEqual(self.base["summary"]["game_verified"], 49 + len(GRANTED_NEAR_ONLY))
 
     def test_ownership_comes_only_from_game_specific_targets(self):
         # Remove the loader-called body's ownership while leaving its reviewed name intact.
