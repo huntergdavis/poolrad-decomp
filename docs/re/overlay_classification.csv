@@ -636,9 +636,9 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x3c2:0x02cc,0x3c2,0x02cc,196126,A,2,game_verified,verified,0,,0,0,0,0,0,0,0,0,1,342,342
 0x3c2:0x0422,0x3c2,0x0422,196468,A,3,game_verified,verified,0,,4,0,4,0,0,0,4,0,1,345,345
 0x3c2:0x057b,0x3c2,0x057b,196813,A,3,game_verified,verified,0,,0,0,0,0,0,0,0,0,1,910,910
-0x3c2:0x0909,0x3c2,0x0909,197723,A,7,game_verified,verified,0,,4,2,6,0,2,0,4,0,1,720,720
+0x3c2:0x0909,0x3c2,0x0909,197723,A,7,game_verified,verified,0,,6,2,6,0,2,0,4,0,1,720,720
 0x3c2:0x0bd9,0x3c2,0x0bd9,198443,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
-0x3c6:0x0000,0x3c6,0x0000,198458,A,2,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,104,104
+0x3c6:0x0000,0x3c6,0x0000,198458,A,2,game_verified,verified,0,,0,0,0,0,0,0,0,0,1,104,104
 0x3c6:0x0068,0x3c6,0x0068,198562,B,0,game_verified,verified,0,,0,2,0,0,0,0,0,0,1,123,123
 0x3c6:0x00e3,0x3c6,0x00e3,198685,A,2,game_or_other_library_unresolved,unresolved,0,,0,1,2,0,0,2,0,0,0,34,34
 0x3c6:0x0105,0x3c6,0x0105,198719,A,3,game_or_other_library_unresolved,unresolved,0,,0,1,2,0,0,2,0,0,0,34,34
