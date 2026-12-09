@@ -91,7 +91,9 @@ header = '''#ifndef POOLRAD_RECOVERED_OVERLAY_U40C_SYMBOLS_003B_CPU_H
  * (strings, heap, blocks and objects are ordinary RAM). Initial CS, DS and SS outside 9001h..AFFFh. Immutable code.
  * Entry IP 003Bh; entry SP in [PR_U40C_003B_SP_MIN, FFF8h], checked atomically before any change (binding: 0716's
  * nested 05CD open). No interrupts, faults or self-modification; observers do not mutate state. */
-#define PR_U40C_003B_SP_MIN SPMIN
+#ifndef PR_U40C_003B_SP_MIN
+#define PR_U40C_003B_SP_MIN SPMIN  /* the audit's SP scan alone overrides this */
+#endif
 
 typedef struct {
     uint16_t ax, bx, cx, dx, si, di;
@@ -383,7 +385,7 @@ CASES_003B
     }
 }
 '''
-SP_MIN = '0x0B0Au'
+SP_MIN = '0x0B16u'
 header = header.replace('SPMIN', SP_MIN)
 for k, v in cases.items():
     source = source.replace('CASES_' + k.upper(), v)
