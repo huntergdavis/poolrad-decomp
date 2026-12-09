@@ -1,4 +1,9 @@
 {
+  "tools/overlay/res0464_load_0111_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "local_compiler_source_counts": [57]
+  },
   "tools/overlay/res0464_ctor_248e_cpu_audit.py": {
     "args": ["--unicorn"],
     "observe": true,

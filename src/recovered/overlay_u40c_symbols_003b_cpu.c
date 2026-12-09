@@ -610,3 +610,19 @@ pr_u40c_003b_status pr_r0464_ctor_248e_cpu(uint8_t *b, size_t ram_size, pr_u40c_
     run.d->post.move_status = -1;
     return run_248e(b, c, &run);
 }
+
+pr_u40c_003b_status pr_r0464_load_0111_cpu(uint8_t *b, size_t ram_size, pr_u40c_003b_cpu *c,
+                                           const pr_u40c_003b_env *env, pr_u40c_003b_diagnostic *d)
+{
+    pr_u40c_003b_diagnostic fallback;
+    pr_run run;
+    if (b == NULL || c == NULL || env == NULL || ram_size != RAM_SIZE || c->ip != 0x0111u ||
+        c->sp < PR_R0464_0111_SP_MIN || c->sp > 0xFFEEu ||
+        !plain_segment(c->cs) || !plain_segment(c->ds) || !plain_segment(c->ss))
+        return STATUS(ARGUMENT);
+    run.env = env; run.d = d != NULL ? d : &fallback;
+    memset(run.d, 0, sizeof *run.d);
+    run.d->status = -1; run.d->service = -1; run.d->release.freemem_status = -1;
+    run.d->post.move_status = -1;
+    return run_0111(b, c, &run);
+}
