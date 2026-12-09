@@ -1,6 +1,8 @@
 #include "poolrad/recovered/overlay_u6c_2033_cpu.h"
 
 #include "poolrad/recovered/resident_00ba_0973_cpu.h"
+#include "poolrad/recovered/overlay_u77_party_0901_cpu.h"
+#include <string.h>
 
 #define MASK (PR_U6C_2033_RAM_SIZE - 1u)
 
@@ -84,6 +86,17 @@ static int code_is_the_expected_body(pr_bus *bus, uint16_t cs)
     return 1;
 }
 
+/* +206A POP BP; RETF 4, with the live frame left by either child. */
+static pr_u6c_2033_status finish(pr_bus *bus, pr_u6c_2033_cpu *cpu)
+{
+    cpu->bp = read16(bus->ram, cpu->ss, cpu->sp);
+    cpu->sp = (uint16_t)(cpu->sp + 2u);
+    cpu->ip = read16(bus->ram, cpu->ss, cpu->sp);
+    cpu->cs = read16(bus->ram, cpu->ss, (uint16_t)(cpu->sp + 2u));
+    cpu->sp = (uint16_t)(cpu->sp + 8u);
+    return PR_U6C_2033_RETURNED;
+}
+
 pr_u6c_2033_status pr_ovl_006c_2033_cpu(pr_bus *bus, size_t ram_size, pr_u6c_2033_cpu *cpu,
                                         const pr_u6c_2033_env *env, pr_u6c_2033_diagnostic *diagnostic)
 {
@@ -91,7 +104,7 @@ pr_u6c_2033_status pr_ovl_006c_2033_cpu(pr_bus *bus, size_t ram_size, pr_u6c_203
     pr_res_0973_env composed_env;
     pr_res_0973_diagnostic composed_diagnostic;
     pr_u6c_2033_env defaults = {65536u, 65536u};
-    uint16_t node_word;
+    uint16_t node_word, caller_cs;
     uint8_t first;
     uint16_t status;
 
@@ -108,12 +121,12 @@ pr_u6c_2033_status pr_ovl_006c_2033_cpu(pr_bus *bus, size_t ram_size, pr_u6c_203
     push16(bus->ram, cpu, cpu->bp);            /* 2033 push bp */
     cpu->bp = cpu->sp;                         /* 2034 mov bp, sp */
     node_word = read16(bus->ram, cpu->ss, (uint16_t)(cpu->bp + 6u));      /* 2036 */
-    first = read8(bus->ram, cpu->ss, (uint16_t)(node_word - 0x0Du));      /* 2039 */
+    cpu->di = node_word;  /* +2036 precedes the branch on both paths. */
+    first = read8(bus->ram, cpu->ss, (uint16_t)(cpu->di - 0x0Du));      /* 2039 */
     cpu->flags = cmp8_flags(cpu->flags, first, 6u);
 
     if (first < 6u) {
         /* 2040..204B: the byte below 6 and [bp+8] go to unit 0x77 entry 3. */
-        cpu->di = node_word;
         cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | (uint16_t)first);
         push16(bus->ram, cpu, cpu->ax);
         cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) |
@@ -142,6 +155,7 @@ pr_u6c_2033_status pr_ovl_006c_2033_cpu(pr_bus *bus, size_t ram_size, pr_u6c_203
     composed.ax = cpu->ax; composed.bx = cpu->bx; composed.cx = cpu->cx; composed.dx = cpu->dx;
     composed.si = cpu->si; composed.di = cpu->di; composed.bp = cpu->bp; composed.sp = cpu->sp;
     composed.ds = cpu->ds; composed.es = cpu->es; composed.ss = cpu->ss; composed.flags = cpu->flags;
+    caller_cs = cpu->cs;
     composed.cs = 0x00BAu;
     composed.ip = 0x0973u;
     composed_env.printer_loopbacks = env->printer_loopbacks;
@@ -158,13 +172,47 @@ pr_u6c_2033_status pr_ovl_006c_2033_cpu(pr_bus *bus, size_t ram_size, pr_u6c_203
         if (status == PR_RES_0973_TRANSFER) return PR_U6C_2033_TRANSFER;
         return PR_U6C_2033_CALLEE;
     }
-    if (cpu->ip != 0x206Au) return PR_U6C_2033_TRANSFER;
+    if (cpu->cs != caller_cs || cpu->ip != 0x206Au) return PR_U6C_2033_TRANSFER;
+    return finish(bus, cpu);
+}
 
-    /* 206A pop bp; 206B retf 4 */
-    cpu->bp = read16(bus->ram, cpu->ss, cpu->sp);
-    cpu->sp = (uint16_t)(cpu->sp + 2u);
-    cpu->ip = read16(bus->ram, cpu->ss, cpu->sp);
-    cpu->cs = read16(bus->ram, cpu->ss, (uint16_t)(cpu->sp + 2u));
-    cpu->sp = (uint16_t)(cpu->sp + 8u);
-    return PR_U6C_2033_RETURNED;
+pr_u6c_2033_status pr_ovl_006c_2033_composed(pr_bus *bus, size_t size,
+    pr_u6c_2033_cpu *cpu, const pr_u6c_2033_env *env, pr_u6c_2033_diagnostic *diagnostic)
+{
+    pr_u77_0901_limits limits = {65536u, 65536u, 65536u, 65536u};
+    pr_u77_0901_diagnostic child_diag;
+    pr_u77_0901_cpu child;
+    pr_u77_0901_status inner;
+    uint16_t caller;
+    pr_u6c_2033_status prefix;
+    if (!cpu || !bus || !bus->ega || cpu->sp < 0x030Au || cpu->sp > 0xFFF8u ||
+        (cpu->ds > 0x9000u && cpu->ds < 0xB000u) ||
+        (cpu->ss > 0x9000u && cpu->ss < 0xB000u))
+        return PR_U6C_2033_ARGUMENT;
+    if (env) {
+        limits.printer_loopbacks = env->printer_loopbacks;
+        limits.glyph_loopbacks = env->printer_glyph_loopbacks;
+    }
+    prefix = pr_ovl_006c_2033_cpu(bus, size, cpu, env, diagnostic);
+    if (prefix != PR_U6C_2033_BOUNDARY) return prefix;
+    caller = cpu->cs;
+    if (read8(bus->ram, 0x0085u, 0x002Fu) != 0xEAu ||
+        read16(bus->ram, 0x0085u, 0x0030u) != 0x0901u)
+        return PR_U6C_2033_CODE;
+    push16(bus->ram, cpu, caller);
+    push16(bus->ram, cpu, 0x2051u);
+    cpu->cs = read16(bus->ram, 0x0085u, 0x0032u);
+    cpu->ip = 0x0901u;
+    /* Both public CPU records are the same fourteen uint16_t fields in order. */
+    _Static_assert(sizeof child == sizeof *cpu, "CPU layout size mismatch");
+    memcpy(&child, cpu, sizeof child);
+    inner = pr_u77_party_0901_cpu(bus, size, &child, &limits, &child_diag);
+    memcpy(cpu, &child, sizeof child);
+    note(diagnostic, 0x204Cu, 0, (int)inner);
+    if (inner != PR_U77_0901_OK)
+        return inner == PR_U77_0901_TRANSFER ? PR_U6C_2033_TRANSFER : PR_U6C_2033_CALLEE;
+    if (cpu->cs != caller || cpu->ip != 0x2051u)
+        return PR_U6C_2033_TRANSFER;
+    /* +2051 JMP +206A. */
+    return finish(bus, cpu);
 }

@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
 """Original-byte full-state parity for GAME.OVR unit 0x06C [2033,206E) (59 B / 23 instructions).
 
-The body branches on an SS byte: below 6 it reaches the far call at 204Ch
-(load-zero fixup 0085:002F, unit 0x77 entry 3), which is OUT OF SCOPE and declared
-a boundary, so the differential stops at the call site and compares the state the
-model hands over; 6 or above it pushes the active far pointer DS:[5D94]:[5D92],
-x 4, y 012h and [bp+8] into the accepted composed resident 00BA:0973 model and
-returns through RETF 4. The oracle executes the real expanded START.EXE image and
-the real GAME.OVR body bytes; the candidate side composes the C 0973 model (itself
-composing the C 1037 formatter and 0709:0626 printer). Compared: CPU14, all RAM
-outside A0000..AFFFF, the ordered OUT events and the ordered A0000 write operands,
-plus every instruction start and conditional outcome of the 59-byte body. Media
-stays under ignored resources/."""
+The low branch runs through loaded 0085:002F to real U77:0901; the high
+branch runs the expanded resident 00BA:0973. Both must return through
+the original caller's RETF 4. Compare raw CPU14, full ordinary RAM backing,
+ordered OUTs/VRAM operands and EGA state (independent MMIO oracle).
+No substituted callee return, native-activation or intermediate FLAGS claim."""
 import argparse
 import ctypes
 import json
 import random
+import struct
+import u77_party_0901_cpu_audit as party
+from res00ba_display_1693_cpu_audit import PythonEga
 import subprocess
 import tempfile
 from hashlib import sha256
@@ -65,22 +62,40 @@ def source():
     conditional = {i.address: (i.address + i.size, int(i.op_str, 16))
                    for i in ins if i.mnemonic.startswith('j') and i.mnemonic != 'jmp'}
     print(f'OVL_006C_2033 ({len(body)} bytes / {len(ins)} instructions) sha {sha256(body).hexdigest()}')
-    return dict(body=body, instructions=len(ins), sha=BODY_SHA, conditional=conditional,
+    child = next(u for u in find_units(exe[parse_mz(exe)['header_bytes']:], ovr) if u['stub_para'] == 0x77)
+    check(child['memory_segment'] == 0x85 and child['entries'][(0x2F - 0x20) // 5] == 0x901, 'loaded child slot identity')
+    blob = ovr[child['ovr_offset']+0x8F8:child['ovr_offset']+0xA4C]
+    check(sha256(blob[9:]).hexdigest() == '5c88f5a5a192ccfaa0d5df8d6d3b610e129845c73c049c6249b32c2bf9ce3a87', 'child body')
+    check(all(site+3 in child['fixups'] for site in party.SITES), 'child segment fixups')
+    tail = ovr[start+len(body):unit['ovr_offset']+0x209F]
+    check(len(tail) == 49 and sha256(tail).hexdigest() == '8311199a1347408b36326630759e96136645970f77ba1c6654166bacdcc3246a', 'literal tail')
+    callers = ovr[unit['ovr_offset']+0x209F:unit['ovr_offset']+0x29AE]
+    sites = [i.address for i in md.disasm(callers, 0x209F) if i.mnemonic == 'call' and i.op_str == '0x2033']
+    check(sites == [0x211E, 0x212A, 0x2176, 0x24A9, 0x27BD, 0x28CB], 'Modify Character ingresses')
+    check(all(site+3 in unit['fixups'] for site in (CALL_LOW, CALL_HIGH)), 'parent fixups')
+    return dict(body=body, child=blob, callers=callers, instructions=len(ins), sha=BODY_SHA, conditional=conditional,
                 starts=[i.address for i in ins]), image
 
 
 def library(directory):
     path = directory / 'u6c.so'
-    sources = ['overlay_u6c_2033_cpu.c', 'resident_00ba_0973_cpu.c',
-               'resident_00ba_byte_string_1037_cpu.c', 'system_str_1366_cpu.c'] + \
-              [name + '.c' for name in P.SOURCES]
-    built = subprocess.run(['cc', '-std=c11', '-O2', '-fPIC', '-shared', '-I', str(ROOT / 'include'),
+    # The stock source mapper reads this compiler argv. Keep the local build
+    # closed rather than selecting every source imported by an oracle helper.
+    sources = ('overlay_u6c_2033_cpu.c', 'resident_00ba_0973_cpu.c',
+               'overlay_u77_party_0901_cpu.c', 'resident_03f1_clear_0137_cpu.c',
+               'resident_0709_rect_fill_00b7_cpu.c', 'resident_0709_page_select_00a0_cpu.c',
+               'resident_0709_ega_reset_0000_cpu.c', 'system_fillchar_bus_16a8_cpu.c',
+               'memory_bus.c', 'ega_hw.c', 'resident_0709_printer_0626_cpu.c',
+               'system_strstore_fullstate_0b25.c', 'resident_0709_glyph_01df_cpu.c',
+               'system_runtime_leaves_cpu.c', 'resident_00ba_byte_string_1037_cpu.c',
+               'system_str_1366_cpu.c', 'system_string_leaves_cpu.c')
+    built = subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared', '-I', str(ROOT / 'include'),
                             *[str(ROOT / 'src/recovered' / s) for s in sources], '-o', str(path)],
                           capture_output=True, text=True)
     check(built.returncode == 0, built.stderr[-2000:])
     lib = ctypes.CDLL(str(path))
     lib.pr_ega_reset.argtypes = [ctypes.POINTER(P.Ega)]
-    f = lib.pr_ovl_006c_2033_cpu
+    f = lib.pr_ovl_006c_2033_composed
     f.argtypes = [ctypes.POINTER(P.Bus), ctypes.c_size_t, ctypes.POINTER(Cpu), ctypes.c_void_p, ctypes.c_void_p]
     f.restype = ctypes.c_int
     return lib, f
@@ -93,6 +108,12 @@ def build(name, *, first=0x10, arg2=0, node_word=NODE_WORD, sp=0x8000, flags=0x0
     m[0:len(image)] = image
     body = spec['body']
     m[physical(RUN_SEG, ENTRY):physical(RUN_SEG, ENTRY) + len(body)] = body
+    # The child runs at 9000h; its original far operands are the load-zero
+    # resident bindings. The stub maps one authenticated slot to that body.
+    start = physical(party.CS, 0x8F8)
+    m[start:start + len(spec['child'])] = spec['child']
+    stub = physical(0x85, 0x2f)
+    m[stub:stub + 5] = struct.pack('<BHH', 0xea, 0x901, party.CS)
     # the composed resident world, exactly as the accepted 0973 differential sets it
     put16(m, R.DS, 0x4A16, 0xA000); put16(m, R.DS, 0x4A18, 0xA200)
     put16(m, R.DS, 0x5E20, R.FONT_OFF); put16(m, R.DS, 0x5E22, R.FONT_SEG)
@@ -110,6 +131,9 @@ def build(name, *, first=0x10, arg2=0, node_word=NODE_WORD, sp=0x8000, flags=0x0
     m[physical(R.DS, 0x4A00)] = 0; m[physical(R.DS, 0x49E2)] = 0
     put16(m, R.DS, 0x84FC, 2); m[0x400] = 0x42
     m[physical(R.DS, 0x4A1E)] = 1
+    m[physical(R.DS, 0x4A1A)] = 1
+    m[physical(node_seg, node_off + 0x10 + first)] = 18 if first == 0 else 7
+    m[physical(node_seg, node_off + 0x16)] = 100
     # the active far pointer the else branch hands to 0973
     put16(m, R.DS, 0x5D92, node_off); put16(m, R.DS, 0x5D94, node_seg)
     # the node bytes 0973 reads, and the byte this body compares
@@ -130,17 +154,40 @@ def rng_byte(name, offset):
     return random.Random(f'OVL_006C_2033/{name}/{offset:04X}').randrange(256)
 
 
-def run_original(name, m, c, spec):
-    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_INSN, UC_HOOK_MEM_WRITE
+def caller_entry(start):
+    """Execute original selector assignment, arguments, PUSH CS and near CALL."""
+    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
+    m, c = build(f'caller-{start:x}')
+    at = physical(RUN_SEG, 0x209F)
+    m[at:at+len(SOURCE[0]['callers'])] = SOURCE[0]['callers']
+    c.bp, c.ip = NODE_WORD, start
+    uc = Uc(UC_ARCH_X86, UC_MODE_16)
+    uc.mem_map(0, SIZE); uc.mem_write(0, bytes(m))
+    for (n, _), reg in zip(Cpu._fields_, REGISTERS): uc.reg_write(reg, getattr(c, n))
+    uc.emu_start(physical(RUN_SEG, start), physical(RUN_SEG, ENTRY), count=8)
+    entered = Cpu(*(uc.reg_read(reg) & 65535 for reg in REGISTERS))
+    check((entered.cs, entered.ip, entered.sp) == (RUN_SEG, ENTRY, c.sp-8), 'original caller entry')
+    return bytes(uc.mem_read(0, SIZE)), entered
+
+
+def run_original(name, m, c, spec, return_to):
+    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_INSN
     from unicorn import x86_const as Reg
     uc = Uc(UC_ARCH_X86, UC_MODE_16)
     backing = (ctypes.c_uint8 * SIZE).from_buffer_copy(m)
-    uc.mem_map_ptr(0, SIZE, 7, ctypes.addressof(backing))
-    uc.mem_map_ptr(SIZE, SIZE, 7, ctypes.addressof(backing))
+    device = PythonEga()
+    def rd(em, off, size, user):
+        return sum(device.read((off+j)&65535) << (8*j) for j in range(size))
+    def wr(em, off, size, value, user):
+        for j in range(size): device.write((off+j)&65535, (value >> (8*j)) & 255)
+    for base in (0, SIZE):
+        uc.mem_map_ptr(base, 0xA0000, 7, ctypes.addressof(backing))
+        uc.mmio_map(base+0xA0000, 65536, rd, None, wr, None)
+        uc.mem_map_ptr(base+0xB0000, 0x50000, 7, ctypes.addressof(backing)+0xB0000)
     for (n, _), r in zip(Cpu._fields_, REGISTERS):
         uc.reg_write(r, getattr(c, n))
-    st = dict(stop=None, returned=False, boundary=False, error=None)
-    seen, edges, events, writes = set(), set(), [], []
+    st = dict(stop=None, returned=False, slot=False, child=False, error=None)
+    seen, edges, events = set(), set(), []
     prev = [None]
 
     def stop(value):
@@ -149,18 +196,14 @@ def run_original(name, m, c, spec):
 
     def hook(em, address, size, user):
         cs, ip = uc.reg_read(Reg.UC_X86_REG_CS), uc.reg_read(Reg.UC_X86_REG_IP)
-        if (cs, ip) == (RETURN[1], RETURN[0]):
+        if (cs, ip) == return_to:
             st['returned'] = True
             return stop(0)
-        if cs not in (RUN_SEG,) + RESIDENT_ALLOWED:
+        if (cs, ip) == (0x85, 0x2f): st['slot'] = True
+        if (cs, ip) == (party.CS, 0x901): st['child'] = True
+        if cs not in (RUN_SEG, 0x85, party.CS, 0x03f1) + RESIDENT_ALLOWED:
             st['error'] = (cs, ip)
             return stop(99)
-        if cs == RUN_SEG and ip == CALL_LOW:
-            # stop BEFORE the far call: the hand-over state is the model's boundary.
-            # The call-site instruction itself is reached, so count it as visited.
-            seen.add(ip)
-            st['boundary'] = True
-            return stop(1)
         if cs == RUN_SEG and ip in spec['starts']:
             if prev[0] in spec['conditional'] and prev[0] != ip:
                 edges.add((prev[0], ip))
@@ -171,21 +214,15 @@ def run_original(name, m, c, spec):
         return None
 
     def out(em, port, size, value, user):
-        events.append((port, value, size))
-
-    def write(em, access, address, size, value, user):
-        for j in range(size):
-            at = (address + j) & (SIZE - 1)
-            if 0xA0000 <= at < 0xB0000:
-                writes.append((at - 0xA0000, (value >> (8 * j)) & 255))
+        events.append((port, value, size, em.reg_read(Reg.UC_X86_REG_CS), em.reg_read(Reg.UC_X86_REG_IP)))
+        device.out(port, value, size)
 
     uc.hook_add(UC_HOOK_CODE, hook)
     uc.hook_add(UC_HOOK_INSN, out, None, 1, 0, Reg.UC_X86_INS_OUT)
-    uc.hook_add(UC_HOOK_MEM_WRITE, write)
     uc.emu_start(physical(c.cs, c.ip), 2 * SIZE, count=3_000_000)
     check(st['error'] is None and st['stop'] is not None, f'original did not stop cleanly: {name} {st}')
     final = {n: uc.reg_read(r) & 0xFFFF for (n, _), r in zip(Cpu._fields_, REGISTERS)}
-    return bytes(backing), final, seen, edges, events, writes, st
+    return bytes(backing), final, seen, edges, events, device.writes, device.packed(), st
 
 
 def run_c(f, lib, m, c):
@@ -197,7 +234,7 @@ def run_c(f, lib, m, c):
     events, writes = [], []
 
     def out(ctx, port, value, size, cs, ip):
-        events.append((port, value, size))
+        events.append((port, value, size, cs, ip))
         return 0
 
     def wr(ctx, off, value):
@@ -207,15 +244,16 @@ def run_c(f, lib, m, c):
     bus = P.Bus(ram, ctypes.pointer(ega), ctypes.pointer(env), P.WRITE_FN(wr), None)
     c2 = Cpu(*[getattr(c, n) for n, _ in Cpu._fields_])
     status = f(ctypes.byref(bus), SIZE, ctypes.byref(c2), None, None)
-    return status, bytes(ram), events, writes, c2
+    return status, bytes(ram), events, writes, bytes(ega), c2
 
 
-def compare(name, m, c, spec, lib, f):
-    expected, final, seen, edges, events, writes, st = run_original(name, m, c, spec)
-    status, actual, aevents, awrites, c2 = run_c(f, lib, m, c)
-    want = 3 if st['boundary'] else 0            # PR_U6C_2033_BOUNDARY / RETURNED
-    check(status == want, f'C status {status}, oracle boundary={st["boundary"]}: {name}')
-    diffs = [i for i in range(SIZE) if not (0xA0000 <= i < 0xB0000) and actual[i] != expected[i]]
+def compare(name, m, c, spec, lib, f, return_to):
+    expected, final, seen, edges, events, writes, planes, st = run_original(name, m, c, spec, return_to)
+    status, actual, aevents, awrites, ega, c2 = run_c(f, lib, m, c)
+    check(st['returned'] and status == 0, f'{name}: C status {status} vs original return')
+    check(st['slot'] == st['child'] == (0x2051 in seen) == (CALL_LOW in seen), 'low branch must really return')
+    check(planes == ega, f'EGA state {name}')
+    diffs = [] if actual == expected else [i for i in range(SIZE) if actual[i] != expected[i]]
     if diffs:
         raise ValueError(f'RAM mismatch {name}: {[(hex(d), actual[d], expected[d]) for d in diffs[:16]]} '
                          f'({len(diffs)} bytes) CPU={ {n: (getattr(c2, n), final[n]) for n, _ in Cpu._fields_ if getattr(c2, n) != final[n]} }')
@@ -223,7 +261,7 @@ def compare(name, m, c, spec, lib, f):
         check(getattr(c2, n) == final[n], f'CPU mismatch {name}/{n}: {getattr(c2, n):04x}/{final[n]:04x}')
     check(aevents == events, f'OUT mismatch {name}: {aevents[:4]} / {events[:4]}')
     check(awrites == writes, f'VRAM mismatch {name}: {awrites[:4]} / {writes[:4]} ({len(awrites)}/{len(writes)})')
-    return seen, edges, len(events), len(writes), want == 3
+    return seen, edges, len(events), len(writes), st['child']
 
 
 def cases(quick=False):
@@ -238,8 +276,10 @@ def cases(quick=False):
             ('node-word-wrap', dict(first=0x10, node_word=0x0005)),
             ('sp-8100', dict(first=0x10, sp=0x8100)),
             ('sp-0f00', dict(first=0x10, sp=0x0F00))]
+    out += [(f'row-{row}', dict(first=row, arg2=1, flags=0x8D7)) for row in (2, 3, 4)]
+    out += [(f'edge-{sp}-{first}', dict(sp=sp, first=first)) for sp in (0x30A, 0x30B, 0xFFF8) for first in (0, 6)]
     if quick:
-        out = out[:8]
+        out = [out[0], out[6], out[-1]]
     return out
 
 
@@ -262,25 +302,33 @@ def main():
         spec, image = source()
         SOURCE = (spec, image)
         report = dict(target='OVL_006C_2033', bytes=len(spec['body']), instructions=spec['instructions'],
-                      sha256=spec['sha'], cases=0, ram_bytes=SIZE - 65536, cpu_words=14)
-        seen, edges, outs, vram, boundary = set(), set(), 0, 0, 0
-        for name, opts in cases(args.quick):
-            m, c = build(name, **opts)
-            s, e, o, w, is_boundary = compare(name, m, c, spec, lib, f)
+                      sha256=spec['sha'], cases=0, ram_bytes=SIZE, cpu_words=14)
+        seen, edges, outs, vram, low = set(), set(), 0, 0, 0
+        def frames():
+            for name, opts in cases(args.quick):
+                yield name, build(name, **opts), (RETURN[1], RETURN[0])
+            for start, resume in ((0x2115, 0x2121), (0x2121, 0x212D)):
+                yield f'caller-{start:04x}', caller_entry(start), (RUN_SEG, resume)
+        for name, (m, c), return_to in frames():
+            s, e, o, w, took_low = compare(name, m, c, spec, lib, f, return_to)
             seen |= s; edges |= e; outs += o; vram += w; report['cases'] += 1
-            boundary += int(is_boundary)
+            low += int(took_low)
         outcomes = {(a, b) for a, dests in spec['conditional'].items() for b in dests}
         uncovered_starts = [f'{ip:04X}' for ip in sorted(set(spec['starts']) - seen)]
         uncovered_outcomes = [f'{a:04X}->{b:04X}' for a, b in sorted(outcomes - edges)]
-        # 2051 is the jmp after the declared boundary call: with the 0085:002F callee
-        # out of scope it is unreachable by construction, and that is the only permitted gap.
-        check(uncovered_starts == ['2051'], f'unexpected uncovered starts: {uncovered_starts}')
+        check(not uncovered_starts, f'uncovered starts: {uncovered_starts}')
+        for reg, value in (('sp', 0x309), ('sp', 0xFFF9), ('ds', 0x9001), ('ss', 0xAFFF)):
+            ram, cpu = build('excluded', first=1)
+            setattr(cpu, reg, value)
+            status, actual, events, writes, ega, after = run_c(f, lib, ram, cpu)
+            check(status == 1 and actual == ram and bytes(after) == bytes(cpu) and not events and not writes
+                  and ega == PythonEga().packed(), f'non-atomic {reg} refusal: {value:04x}')
         check(not uncovered_outcomes, f'uncovered conditional outcomes: {uncovered_outcomes}')
         report.update(caller_starts=len(seen), caller_starts_total=len(spec['starts']), caller_outcomes=len(edges),
                       uncovered_starts=uncovered_starts,
-                      uncovered_starts_expected=['2051'],
+                      excluded_sp_cases=2, excluded_segment_cases=2,
                       uncovered_outcomes=uncovered_outcomes,
-                      out_events=outs, vram_write_operands=vram, boundary_cases=boundary)
+                      out_events=outs, vram_write_operands=vram, low_child_returns=low, caller_ingress_frames=2)
         for row in CHECKER_ROWS:
             print(f'ROW_EXECUTED {row} PASS')
         text = json.dumps(report, indent=1, sort_keys=True)
