@@ -251,6 +251,12 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res00ba_guard_2686_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "rows": ["RES_00BA_2686"],
+    "local_compiler_source_counts": [18]
+  },
   "tools/overlay/res00ba_display_1693_cpu_audit.py": {
     "args": [
       "--unicorn"
