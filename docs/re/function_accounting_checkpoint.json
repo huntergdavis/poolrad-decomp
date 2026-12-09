@@ -1,51 +1,47 @@
 {
   "artifacts_sha256": {
-    "classification": "b2c95946064acc75595bdc83e325c81696a86555dc867ef8ecf6d17eb43e1ac7",
-    "full_c_map": "d02bdb913fbdc8fa79d256e35a3534ff2c7953174dc963251eca44716c9af30b",
+    "classification": "5e12878dd25d255deb8127ff4bd3f10f4a47fcea7b9b359bd48d54b16e46f3bb",
+    "full_c_map": "ce99114d2f343570a7455b5fca8cfefe75156866e7705903631b8013b13ca536",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "272762f1aa2c3b2e5bf3ea47fc2faa4de2ba54b6a487fa2b1f839ac7bd7bfab4",
-    "reviewed_identities": "65006a36fd8860b78be0c6f7d572ecf71fa555d9653907eebc0b8a0131679a9e"
+    "reviewed_identities": "182ee40672667ef6a5a5bf7ca70507233447dd5a5e73fef54d04055a1be15a1f"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "c2c0aa090a136a032bcaad6f9138a79e118d382b053207d72756dde27a1742c9",
+  "queue_sha256": "ec0389f213c4fa7d7a950fc8a0c42cdc3e96da5f82e7d1328f95e3f71fc44fe4",
   "reviewed_change": {
     "approval_message_id": null,
     "approval_reference": null,
     "approved_by": null,
-    "body_bytes": 1583,
-    "body_sha256": "1802227461346a3e8a0b9595513d31f820eb4c134903699706f557f5a4f92610",
-    "evidence_doc": "docs/re/RES_0464_POSTPROCESS_02A5_CPU.md",
+    "body_bytes": 104,
+    "body_sha256": "05e4840e7db71675470a0c93a3741dafdde3f709d55970021096960a09506207",
+    "evidence_doc": "docs/re/U3C6_TABLE_PAIR_0000.md",
     "game_identity": true,
-    "implementation_merge": null,
-    "media_receipt_sha256": "8e922fd862a210decf2ccad566d7475c2d110facb385fafc3460bad5addd5f04",
-    "original_id": "RES_IMAGE_048E5",
-    "ownership_receipt": "docs/re/NEAR_ONLY_GAME_SEGMENT_IDENTITY.md (Pass 2: Entries, RES_0464_02A5)",
-    "prior_review_receipts_sha256": "9b042d11af33ac8e36b395d29d0493f7bb491365e8c63a7f54eb010f352c84fc",
-    "resident_alias": "RES_0464_02A5",
-    "review_pr": 2138,
-    "reviewed_commit": null,
-    "reviewed_evidence_diff_sha256": "8da2e7a8f0445b90dc5cbe38b7f13f10fa7d3f23a7ed4e01e3a65c92e7e3aa70",
+    "original_id": "OVL_03C6_0000",
+    "ownership_receipt": "sheep-recall:chunk:354585",
+    "review_pr": 629,
+    "review_scope": "prior source candidate only; current checked-entry proof and grant unapproved",
+    "reviewed_commit": "73d03b250fbeddbde02cef72be215603dd12b9ac",
     "status": "conditional_unapproved",
     "strict_credit_delta": 1,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 257,
+    "overlay": 258,
     "resident": 67
   },
-  "strict_full_c_originals": 324,
-  "unknown_ownership": 440,
+  "strict_full_c_originals": 325,
+  "unknown_ownership": 439,
   "verified_game_by_domain": {
-    "overlay": 301,
+    "overlay": 302,
     "resident": 68
   },
-  "verified_game_identities": 369,
+  "verified_game_identities": 370,
   "whole_game_denominator": "unknown"
 }

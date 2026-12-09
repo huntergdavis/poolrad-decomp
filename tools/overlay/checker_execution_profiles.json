@@ -4,6 +4,10 @@
     "observe": true,
     "local_compiler_source_counts": [39]
   },
+  "tests/recovered/check_overlay_u3c6_table_pair_0000.py": {
+    "args": ["--unicorn"],
+    "observe": true
+  },
   "tests/recovered/check_overlay_u3c2_sign_entry1_0000.py": {
     "args": ["--unicorn"],
     "observe": true
