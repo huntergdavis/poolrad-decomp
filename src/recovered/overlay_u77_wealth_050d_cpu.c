@@ -1,5 +1,7 @@
 /* GAME.OVR U77 [050D,05BE); docs/re/U77_WEALTH_050D_CPU.md. */
 #include "poolrad/recovered/overlay_u77_wealth_050d_cpu.h"
+#include "poolrad/recovered/resident_03f1_clear_0137_cpu.h"
+#include "poolrad/recovered/resident_0709_printer_0626_cpu.h"
 #include "poolrad/recovered/system_strstore_fullstate_0b25.h"
 
 #include <string.h>
@@ -12,6 +14,9 @@ typedef struct {
     pr_res_1073_cpu *cpu;
     pr_u77_050d_host host;
     void *context;
+    pr_bus *bus;
+    const pr_u77_050d_limits *limits;
+    pr_u77_050d_diagnostic *diagnostic;
 } wealth_frame;
 
 static size_t physical(uint16_t segment, uint16_t offset)
@@ -89,6 +94,42 @@ static void push_local(wealth_frame *frame, unsigned bytes)
     push_word(frame, cpu->di);
 }
 
+static pr_u77_050d_status draw(wealth_frame *frame, uint16_t target)
+{
+    pr_res_1073_cpu *cpu = frame->cpu;
+    const pr_u77_050d_limits *limits = frame->limits;
+    int status;
+
+    if (target == 0x0137u) {
+        pr_r03f1_clear_cpu inner;
+
+        _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (clear)");
+        memcpy(&inner, cpu, sizeof inner);
+        status = pr_r03f1_clear_0137_cpu(frame->bus, frame->size, &inner,
+            limits->clear_loopbacks, limits->rect_loopbacks, NULL);
+        memcpy(cpu, &inner, sizeof inner);
+        frame->diagnostic->callee_status = status;
+        if (status == PR_R03F1_CLEAR_CPU_TRANSFER)
+            return PR_U77_050D_TRANSFER;
+        if (status != PR_R03F1_CLEAR_CPU_OK)
+            return PR_U77_050D_CALLEE_STOP;
+    } else {
+        pr_r0709_printer_cpu inner;
+
+        _Static_assert(sizeof(inner) == sizeof(*cpu), "CPU layout (printer)");
+        memcpy(&inner, cpu, sizeof inner);
+        status = pr_r0709_printer_0626_cpu(frame->bus, frame->size, &inner,
+            limits->printer_loopbacks, limits->glyph_loopbacks, NULL);
+        memcpy(cpu, &inner, sizeof inner);
+        frame->diagnostic->callee_status = status;
+        if (status == PR_R0709_PRINTER_CPU_TRANSFER)
+            return PR_U77_050D_TRANSFER;
+        if (status != PR_R0709_PRINTER_CPU_OK)
+            return PR_U77_050D_CALLEE_STOP;
+    }
+    return PR_U77_050D_RETURNED;
+}
+
 static pr_u77_050d_status call_far(wealth_frame *frame, uint16_t site, uint16_t target)
 {
     pr_res_1073_cpu *cpu = frame->cpu;
@@ -106,6 +147,10 @@ static pr_u77_050d_status call_far(wealth_frame *frame, uint16_t site, uint16_t 
     push_word(frame, next);
     cpu->cs = segment;
     cpu->ip = target;
+    if (frame->diagnostic) {
+        frame->diagnostic->site = site;
+        frame->diagnostic->callee_status = -1;
+    }
 
     if (target == 0x0B25u) {
         pr_system_0b25_cpu inner;
@@ -115,18 +160,28 @@ static pr_u77_050d_status call_far(wealth_frame *frame, uint16_t site, uint16_t 
         memcpy(&inner, cpu, sizeof inner);
         status = pr_system_strstore_0b25(frame->ram, frame->size, &inner);
         memcpy(cpu, &inner, sizeof inner);
+        if (frame->diagnostic)
+            frame->diagnostic->callee_status = status;
         if (status != PR_SYSTEM_0B25_RETURNED)
             return PR_U77_050D_CALLEE_STOP;
     } else if (target == 0x1073u) {
-        pr_bus bus = {.ram = frame->ram};
-        const pr_res_1073_status status = pr_res_00ba_1073_cpu(&bus, frame->size, cpu, NULL, NULL);
+        pr_bus flat = {.ram = frame->ram};
+        pr_bus *bus = frame->bus ? frame->bus : &flat;
+        const pr_res_1073_status status = pr_res_00ba_1073_cpu(bus, frame->size, cpu, NULL, NULL);
 
+        if (frame->diagnostic)
+            frame->diagnostic->callee_status = status;
         if (status == PR_RES_1073_CODE)
             return PR_U77_050D_CODE;
         if (status == PR_RES_1073_TRANSFER)
             return PR_U77_050D_TRANSFER;
         if (status != PR_RES_1073_OK)
             return PR_U77_050D_CALLEE_STOP;
+    } else if (frame->bus) {
+        const pr_u77_050d_status status = draw(frame, target);
+
+        if (status != PR_U77_050D_RETURNED)
+            return status;
     } else if (!frame->host || frame->host(frame->context, site, frame->ram, frame->size, cpu)) {
         return PR_U77_050D_HOST_STOP;
     }
@@ -191,16 +246,12 @@ static pr_u77_050d_status print_row(wealth_frame *frame)
     return call_far(frame, 0x05A9u, 0x0626u);
 }
 
-pr_u77_050d_status pr_u77_wealth_050d_cpu(
-    uint8_t *ram, size_t size, pr_res_1073_cpu *cpu,
-    size_t row_visits, pr_u77_050d_host host, void *context)
+static pr_u77_050d_status run_wealth(wealth_frame frame, size_t row_visits)
 {
-    wealth_frame frame = {ram, size, cpu, host, context};
+    pr_res_1073_cpu *cpu = frame.cpu;
+    uint8_t *ram = frame.ram;
     pr_u77_050d_status status;
     size_t at;
-
-    if (!ram || size != PR_RES_1037_RAM_SIZE || !cpu || cpu->ip != 0x050Du)
-        return PR_U77_050D_ARGUMENT;
 
     push_word(&frame, cpu->bp);
     cpu->bp = cpu->sp;
@@ -245,4 +296,53 @@ pr_u77_050d_status pr_u77_wealth_050d_cpu(
     cpu->cs = word_at(ram, (at + 2u) & MASK);
     cpu->sp = (uint16_t)(cpu->sp + 4u);
     return PR_U77_050D_RETURNED;
+}
+
+pr_u77_050d_status pr_u77_wealth_050d_cpu(
+    uint8_t *ram, size_t size, pr_res_1073_cpu *cpu,
+    size_t row_visits, pr_u77_050d_host host, void *context)
+{
+    wealth_frame frame = {.ram=ram, .size=size, .cpu=cpu, .host=host, .context=context};
+
+    if (!ram || size != PR_RES_1037_RAM_SIZE || !cpu || cpu->ip != 0x050Du)
+        return PR_U77_050D_ARGUMENT;
+    return run_wealth(frame, row_visits);
+}
+
+static int ordinary(uint16_t segment)
+{
+    const size_t base = (size_t)segment << 4;
+
+    return base > 0xAFFFFu || base + 0xFFFFu < 0xA0000u;
+}
+
+static int initialized_pages(const uint8_t *ram, uint16_t ds)
+{
+    const uint8_t draw_page = ram[physical(ds, 0x4A1Au)];
+    const uint8_t active_page = ram[physical(ds, 0x4A1Bu)];
+
+    return ram[physical(ds, 0x4A1Eu)] == 1u &&
+        draw_page <= 7u && active_page <= 7u &&
+        word_at(ram, physical(ds, 0x4A18u)) == 0xA000u + 0x200u * draw_page &&
+        word_at(ram, physical(ds, 0x4A16u)) == 0xA000u + 0x200u * active_page;
+}
+
+pr_u77_050d_status pr_u77_wealth_050d_bus_cpu(
+    pr_bus *bus, size_t size, pr_res_1073_cpu *cpu,
+    const pr_u77_050d_limits *limits, pr_u77_050d_diagnostic *diagnostic)
+{
+    pr_u77_050d_diagnostic ignored;
+    wealth_frame frame;
+
+    if (!diagnostic)
+        diagnostic = &ignored;
+    *diagnostic = (pr_u77_050d_diagnostic){-1, -1};
+    if (!bus || !bus->ram || !bus->ega || size != PR_RES_1037_RAM_SIZE ||
+        !cpu || !limits || cpu->ip != 0x050Du || cpu->sp < 0x033Eu || cpu->sp > 0xFFFBu ||
+        !ordinary(cpu->cs) || !ordinary(cpu->ss) || !ordinary(cpu->ds) ||
+        !initialized_pages(bus->ram, cpu->ds))
+        return PR_U77_050D_ARGUMENT;
+    frame = (wealth_frame){.ram=bus->ram, .size=size, .cpu=cpu, .bus=bus,
+                           .limits=limits, .diagnostic=diagnostic};
+    return run_wealth(frame, limits->row_visits);
 }
