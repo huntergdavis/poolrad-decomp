@@ -69,4 +69,13 @@ cover helplessness, the link predicate and the action byte (Guard and
 reset paths), both 17E3 selectors, SP endpoints, FLAGS patterns, the
 no-delay display, and atomic SP/segment refusals.
 
-Measured results: pending the registered run.
+At evidence pin `19339652885d1cda2d3583f7f0c13865bddabe39` on `fb91a4a6`, the registered run returned
+**AGREE**: 26 compared cases (18 reset and 8 Guard paths, including one-
+and two-node sidecar lists and the no-delay display) returned from the
+original with every callee real, plus five atomic C refusals (SP 0189h and
+FFF9h; DS 9001h, SS A000h, CS AFFFh). **31/31** starts and **6/6**
+conditional outcomes; **4,024** ordered OUTs and **94,176** ordered VRAM
+writes matched with the EGA state; every callee entry frame matched.
+Comparison SHA-256 `2356b07ac1bf692367317c686b0fca651ce8140c043bed997cffc476e2c136bd`; registered receipt SHA-256 `7228bf1d5b1194dcdfd0a734d7bd3070baf9552ebf310765f2d978b082142768`. No native run
+is claimed; the earlier 99-case callback replay above is superseded as
+credit evidence by this composition.
