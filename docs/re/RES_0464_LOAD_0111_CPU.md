@@ -121,7 +121,19 @@ Atomic C refusals cover SP, IP and the segment windows. Coverage required:
 0111 **154/154** starts and **4/4** conditional outcomes, and 248E
 **95/95** and **6/6**.
 
-Measured results: pending the registered run.
+At evidence pin `d427d38fb3f9b3b69ba44b37def4998f4559dd4d` on `829cd676`, the registered run returned
+**AGREE**: 39 compared cases (35 returns, 4 RunError stops) plus 6 atomic C
+refusals. Coverage was 0111 **154/154** starts and **4/4** outcomes, and 248E **95/95** and **6/6**,
+with 582 composed callee calls. FLAGS were unmasked; there were no flag masks
+and no declared split was needed at 0111's stops. Comparison SHA-256
+`e0c35a771e45ab75d1f2626b8d668b202719c94824874a58ee0757ad2d2366e2`; registered receipt SHA-256 `373600f0481bf616a6554dd2c3ee27df4528cea200326e1a307e9376d4c06212`.
+
+The SP-floor scan (`res0464_load_0111_sp_scan.py`, not registered evidence)
+compiled the floor down to 2 and walked entry SPs 09E0..0A0F step 1. The highest
+nested refusal is `09F9`, so the declared floor `09FAh` is exact.
+
+Because the source is shared, the registered OVL_040C_003B, OVL_03BD_0E08 and
+RES_0464_248E checkers were rerun at the same pin; all three **AGREE**.
 
 Not claimed: native reachability or a fresh native run; aliasing outside the
 flat profile; any credit for 248E here (its own PR).
