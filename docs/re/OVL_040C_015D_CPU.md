@@ -5,10 +5,18 @@ eight far calls runs through a merged (or stacked) C model.
 
 `RES_03F1_0000`'s overlay call binds this entry, and `RES_03F1_0000` holds the RES `00BA:16EC` keystone (see
 [RES_00BA_16EC_PORT_HARNESS.md](RES_00BA_16EC_PORT_HARNESS.md)). With this model, every callee on that path is modelled.
-This is readiness work; identity and credit are the verifying lane's calls.
+The original 015D model landed in #1415. Its `0464:08D4` and SYSTEM
+`0919`/`084A` dependencies landed separately. The restored video path uses
+the full `0464:00FF → 00CF → Dos.Intr` model under the scripted BIOS ABI,
+not a substitute for the game routine. 00FF receives no credit here.
 
-The branch stacks on #1413 (`0464:08D4`) and #1414 (SYSTEM `0919`/`084A`); it will be retargeted once they merge. It
-also adds `CBW` to the shared emitter (`emit_raw_cpu_c.py`), and the other three emitted files regenerate byte-identically.
+This is one game-owned renderer, row 673 (ownership and ingress:
+`sheep-recall:chunk:355167`). The eleven original calls to slot `0428:002A`
+are U03BD `+010C/+0146/+02FB` and resident 03F1
+`+0038/+0052/+006C/+0086/+00B9/+00D2/+010C/+0124`. Their segment
+fixups resolve to this body. The five bands index the game tile-set
+pointers and tile bases; both placement paths act on the game's
+composition buffer or bitmap scratch, not merely a forwarded pointer.
 
 ## Exact original
 
@@ -64,16 +72,59 @@ DS:2722[band]`, then:
   requires it for a Move whose destination lands on `[BP+0Ch]`.
 - `CALLEE`: a callee stopped; the diagnostic gives the site and the callee's own status.
 - `TRANSFER`.
-- `CONTRACT`: an EGA is attached and either an error-branch callee or a Move meets `A0000..AFFFF`. The flat-RAM
-  callees would bypass the EGA, so the model stops at the callee's entry.
+- `CONTRACT`: with EGA attached, the error branch stops at entry to
+  `00FF` regardless of pointer values. On the placement path, a flat
+  Move whose source or destination touches `A0000..AFFFF` is refused
+  at Move entry. If that Move is inside `08D4` or `1951`, the parent
+  reports `CALLEE` with the child's CONTRACT status. These are
+  composition boundaries, not original process exits.
 - `EXIT`: QUIT reached Halt, or ReadKey exited through its own QUIT (key 03 with `STING`) or the Crt Ctrl-Break path.
 
-**Undefined flags.** `SHL` leaves AF undefined at `0235`/`0237`, and it is live into `08D4`. `08D4`'s prologue `SUB`
-overwrites it, so it is never observed. Every other undefined flag is overwritten on every path.
+**Undefined flags.** `SHL` leaves AF undefined at `0235`/`0237`, and
+it is live at the `08D4` input. The first flag producer in that child,
+its prologue `SUB`, overwrites it. Do not interpret CPU14 comparisons at
+later boundaries as a claim of architectural AF equality at those SHLs
+or child ingress. Other undefined shift/MUL flags are overwritten on
+the covered paths before observation; see the emitter's census check.
 
 **Declared environment.** The video handler is the one `00FF` uses. The Text driver serves `Write`/`Writeln`. ReadKey's
 environment (INT 16h, the 08AE driver, INT 21h `25h`/`35h`/`2Ch`, ports, QUIT's INT 10h handler) comes from the 0899
 models. `max_loopbacks` is passed through to `08D4` and `1951`.
+
+## Composed profile
+
+Let `S` be the post-far-CALL entry SP. The body reserves eight bytes
+including saved BP. The original direct child entries are:
+
+| Caller site | Child entry | SP at entry |
+| --- | --- | --- |
+| 01C5 | 0464:00FF | `S−0Ch` |
+| 01D7 | SYSTEM:0919 | `S−16h` |
+| 01DC | SYSTEM:084A | `S−10h` |
+| 01E1 | 0899:0059 | `S−0Ch` |
+| 01E9 | 0899:0000 | `S−0Ch` |
+| 0249 | 0464:08D4 | `S−1Ch` |
+| 028B | SYSTEM:1685 | `S−16h` |
+| 02A2 | 0464:1951 | `S−14h` |
+
+Write leaves the four-byte Output pointer for Writeln. Outer `RETF
+0Ah` adds `0Eh`, so the non-wrapping upper endpoint is `FFF1h`.
+The local `0008h..FFF1h` guard is not the composed entry-SP window.
+In particular, ReadKey's own lower bound `0112h` only protects its
+own frame. At parent `011Eh`, the nested ParamStr enters at
+`0004h`, outside its `0006h..FFF6h` profile. The admitted
+comparison floor `0200h` is conservative, not a claim that every route
+fails below it or that the production API refuses below it.
+
+Use immutable relocated code, A20-off flat RAM, ordinary data and stack
+frames that do not alias callee writes, and a sufficient host-loop budget
+for ordinary execution. Attached EGA applies to placement with the
+live stack, code and flat Move operands outside the aperture. The
+diagnostic/exit path uses the detached model and the declared
+video, text and keyboard environment; no physical video-mode,
+display timing, or attached diagnostic exit claim. An original Halt
+or Ctrl-Break is a non-return. A probe-induced stop matching a LIMIT,
+FRAME, or CONTRACT boundary is not a DOS return or a DOS refusal.
 
 ## Validation
 
@@ -103,7 +154,30 @@ compares all 14 CPU words, the whole 1 MiB and the ordered environment event log
 
 The unreachable outcome is `01BE`'s `JB` taken: a non-zero number below `11Fh` is always inside a band already taken.
 
-**DOSBox-X.** `--native` reads the relocated image at `1000h`, loads each case's regions and sets all fourteen
+**Directed composed probes.** The same registered checker includes 20
+additional author-selected cases. A bounded exact-original observation
+at each direct child entry checks the relocated destination, saved
+continuation and SP delta. Every matched boundary compares CPU14,
+unmasked FLAGS, full 1 MiB backing RAM and environment order. With EGA
+attached the independent planar oracle additionally compares all planes,
+latches, indexed registers and ordered OUT/VRAM-write streams.
+
+| Group | Cases | Observation |
+| --- | ---: | --- |
+| Admitted SP endpoints | 8 | Compose and blit return at both ends (SP 020Eh/FFFFh); ordinary error reaches Halt at both ends; low-end sound and STING also reach Halt. |
+| Excluded SP | 2 | 011Eh matches at ParamStr entry (SP 0004h) before the model refuses; original continues to Halt. FFF2h is ARGUMENT in C before any mutation, not a DOS comparison. |
+| Attached EGA placement | 3 | Mode-1 blit reaches 18 OUTs and 16 VRAM operands, with matching device state; mode-1 off-screen compose and mode-2 blit return without aperture writes. |
+| Aperture refusals | 2 | Attached error at 00FF and attached Move into A000 match through the common entry boundary only; original continues to Halt or to outer return, respectively. |
+| Parent-frame alias | 1 | A real Move writes over the outer x argument; states match at +0290 with C FRAME. Original continues through 1951 and returns. |
+| Bounded observations | 4 | Budgets 0 and 1 for each placement child stop before the next taken backward jump (08D4 at +0B6E or 1951 at +19ED); matched state, not DOS termination. |
+
+Focused directed receipt SHA-256:
+`8f194812cc90c6f41cc870cd60c86de69abc8972d377fd6c99d2c12ef05b5280`.
+Neither rejected SP nor model-only stop is in the return count. The legacy
+105-case set still supplies complete caller start/branch coverage and the
+actual Ctrl-Break non-return; it is not inferred from the new directed set.
+
+**Historical DOSBox-X.** `--native` reads the relocated image at `1000h`, loads each case's regions and sets all fourteen
 registers. It far-jumps to `015D` and returns to a capture label. **63** cases (all `RETURN`) compare CPU14 and the
 regions `1C7C0+10000`, `30000+14000`, `44000+18000`, `7E000+2000` and `80000+C000`, with no mask. The result SHA-256 is
 `23cb9ec487545901d842950f218c1aa2dce151d406a9d9aeaeab27e527b0fff1`.
@@ -117,10 +191,12 @@ The 0899 and SYSTEM text audits already corroborate those callees natively.
 
 ```sh
 ctest --test-dir <build> -R poolrad_overlay_u40c_tile_015d_cpu --output-on-failure
-PYTHONPATH=/tmp/poolrad-capstone:/tmp/poolrad-unicorn:tools/overlay PYTHONDONTWRITEBYTECODE=1 \
-  python3 tools/overlay/ovl040c_015d_cpu_audit.py --unicorn --native --output resources/ovl040c-015d/report.json
+python3 tools/overlay/check_checker_builds.py --require-current-main --execute OVL_040C_015D
+python3 tools/overlay/ovl040c_015d_cpu_audit.py --unicorn --native --output resources/ovl040c-015d/report.json
 python3 tools/overlay/emit_ovl040c_015d.py --check
 ```
 
-`CHECKER_ROWS = ('OVL_040C_015D',)`, and `--compile-only` builds the checker with no media. No classifier, queue or count
-ledger is changed.
+`CHECKER_ROWS = ('OVL_040C_015D',)`; `--compile-only` builds the
+checker without media. The original-byte run emits the row PASS marker
+only after both the historical and directed assertions complete.
+Any credit projection is a separate sole-row conditional commit.
