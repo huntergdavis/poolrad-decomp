@@ -83,7 +83,22 @@ The private saved slot-A captures used by
 [U3BD_PLACE_0211_SAVED_RETURN.md](U3BD_PLACE_0211_SAVED_RETURN.md) are not
 part of this evidence; no native claim is made.
 
-Measured results: pending the registered run.
+At evidence pin `33ab85ddcf48fd3ba32e094d12f12da5c2ae1bdf` on `e7970fca`,
+registered FIFO ticket **588** returned **AGREE**:
+
+- 17 cases: **14 full original returns**, one unloaded-stub stop matched at
+  the stub (C TRANSFER, original at `INT 3Fh`), and two atomic C refusals
+  (SP 021Dh, FFF5h) with CPU, RAM and environment log unchanged;
+- **108/108** starts and **18/18** conditional outcomes;
+- **40** real 015D executions, each entry SP, return frame `0300h:U3BD` and
+  five argument words checked; CPU14 with unmasked FLAGS, the full 1 MiB
+  and the ordered environment log matched at every stop.
+
+Comparison SHA-256
+`afbfcd87289bf19797461cf057e24d4bd5c6d7f235ccc332d293cb94a91e1921`;
+registered receipt SHA-256
+`feff34db88fc1f13b2dc0544da7c7d03c6974c8deb799fc1c13a72bdc87aa251`.
+Source provenance: PR #587 (`32a93037`), the caller model.
 
 ## Accounting
 
