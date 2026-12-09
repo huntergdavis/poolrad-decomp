@@ -157,6 +157,7 @@ OVL_006A_0E37,checker,u6a_string_node_0e37_audit.py
 OVL_006A_14A9,audit,tools/overlay/u6a_party_before_14a9_audit.py
 OVL_006A_1601,audit,tools/overlay/u6a_party_after_1601_audit.py
 OVL_006C_0000,audit,tools/overlay/u6c_record_release_0000_audit.py;tools/overlay/u6c_record_release_0000_native.py
+OVL_006C_2033,checker,ovl_006c_2033_cpu_audit.py
 OVL_006C_3291,checker,u6c_record_unlink_3291_audit.py
 OVL_006C_3F31,checker,u6c_record_table_sum_3f31_audit.py
 OVL_006C_3FB3,checker,u6c_record_tier_3fb3_audit.py
