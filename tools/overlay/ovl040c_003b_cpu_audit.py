@@ -112,17 +112,20 @@ def source():
     return out
 
 
-def library(directory, sp_min=None):
-    path = directory / ('u40c003b_scan.so' if sp_min is not None else 'u40c003b.so')
-    extra = [f'-DPR_U40C_003B_SP_MIN={sp_min:#06x}u'] if sp_min is not None else []
-    subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared', '-I',
-                    str(ROOT / 'include'), *extra, *[str(ROOT / 'src/recovered' / (s + '.c')) for s in SOURCES],
-                    '-o', str(path)], check=True)
+def bind(path):
     lib = ctypes.CDLL(str(path)); f = lib.pr_u40c_symbols_003b_cpu
     f.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t, ctypes.POINTER(Cpu), ctypes.POINTER(Env003B),
                   ctypes.POINTER(Diag003B)]
     f.restype = ctypes.c_int
     return f
+
+
+def library(directory):
+    path = directory / 'u40c003b.so'
+    subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared', '-I',
+                    str(ROOT / 'include')] + [str(ROOT / 'src/recovered' / (s + '.c')) for s in SOURCES]
+                   + ['-o', str(path)], check=True)
+    return bind(path)
 
 
 def block(header, data):
@@ -454,24 +457,6 @@ def pin_unreachable(spans):
           [('mov', 'al, byte ptr [bp + 0xa]'), ('and', 'al, 1'), ('or', 'al, al'), ('jbe', '0x258f')], '248E bit test')
 
 
-def sp_scan(ctx, reloc, stub, lo=0x0A00, hi=0x0C00, step=1):
-    """With the outer refusal disabled, find the lowest entry SP at which no nested model refuses, on the deepest paths."""
-    with tempfile.TemporaryDirectory(prefix='u40c-003b-scan-') as tmp:
-        g = library(Path(tmp), sp_min=2)
-        rng = random.Random(1); worst = None
-        for name, o in (('load', dict(slot=ctx['members'][0], blob=header_block(rng, 2, 2, 1, 0x200))),
-                        ('absent', dict(slot=ctx['members'][0], blob=None, keys=(K['a'],)))):
-            bad = []
-            for sp in range(lo, hi, step):
-                m, c, spec = build(ctx, reloc, stub, dict(o, sp=sp))
-                if run_c(g, m, c, spec)['status'] not in ('RETURN', 'EXIT'):
-                    bad.append(sp)
-            top = max(bad) if bad else None
-            worst = top if worst is None or (top is not None and top > worst) else worst
-            print(f'sp-scan {name}: nested refusals up to {top and hex(top)}', file=sys.stderr, flush=True)
-    return dict(scanned=f"{lo:04X}..{hi - 1:04X} step {step}", highest_nested_refusal=worst and f'{worst:04X}', sp_min=f'{SP_MIN:04X}')
-
-
 def main():
     p = argparse.ArgumentParser()
     for flag in ('--compile-only', '--unicorn', '--sp-scan'):
@@ -489,7 +474,8 @@ def main():
                                                credited=['RES_0464_2595', 'RES_0464_02A5', 'RES_0802_0716 (composed)', 'RES_0899_0104',
                                                          'RES_0899_0000 (QUIT: Halt, EXIT; never a return)', 'RES_0899_0059'])))
         if a.sp_scan:
-            report['sp_scan'] = sp_scan(ctx, reloc, stub, lo=0x0B00, hi=0x0B30, step=1)
+            import ovl040c_003b_sp_scan  # scan-only build with the outer floor lowered; not registered evidence
+            report['sp_scan'] = ovl040c_003b_sp_scan.sp_scan(ctx, reloc, stub, lo=0x0B00, hi=0x0B30, step=1)
         if a.unicorn:
             report['unicorn'] = differential(ctx, reloc, stub, f, a.only)
             if not a.only:
