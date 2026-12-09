@@ -34,6 +34,14 @@ all of the following in the credit evidence:
   (check the full binary diff of both base-to-candidate pairs, including
   generated and accounting files). A path pass for main says nothing about
   differences in the credit itself.
+- Git state used by the actual suite: `test_conditional_dependency_contract`
+  diffs against `origin/main`, and candidate queue regeneration reads refs
+  and `git log --all`. A path diff cannot attest either. The receipt-base
+  attestation must pin the resolved `origin/main` for each run/checkout,
+  the candidate-delta attestation must cover the actual diff against that
+  ref, and the queue-digest attestation must cover regeneration with the
+  actual refs/history available. Unexplained differences or missing
+  attestations mean rerun.
 - Matching input content digests on the actual runs/checkouts: owner media,
   private captures/assets, generated inventory/callgraph/near inputs and
   candidate queue, and other out-of-tree or symlink referents used by the

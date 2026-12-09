@@ -96,8 +96,9 @@ def main():
     try:
         if assess(args.receipt_base, args.new_base, report):
             report["base_path_decision"] = "REUSE"
-    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
-        report["error"] = str(exc)
+    except Exception as exc:
+        # An unanticipated comparison failure must not look like a path pass.
+        report["error"] = f"{type(exc).__name__}: {exc}"
     print(json.dumps(report, sort_keys=True))
     return 0 if report["base_path_decision"] == "REUSE" else 1
 

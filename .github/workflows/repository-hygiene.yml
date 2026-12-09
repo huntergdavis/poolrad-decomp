@@ -53,8 +53,13 @@ jobs:
         run: python3 -m unittest discover -s tools/overlay -p 'test_strict_candidate_queue.py'
       - name: Report stale base (blocking on push)
         run: |
-          if git merge-base --is-ancestor origin/main HEAD; then
-            echo "base: HEAD includes origin/main ($(git rev-parse --short origin/main))" | tee -a "$GITHUB_STEP_SUMMARY"
+          base=$(git rev-parse --verify 'origin/main^{commit}') || {
+            status=$?
+            echo "::error::Could not resolve origin/main to a commit (git exit $status)."
+            exit "$status"
+          }
+          if git merge-base --is-ancestor "$base" HEAD; then
+            echo "base: HEAD includes origin/main ($base)" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             status=$?
             if [ "$status" -ne 1 ]; then
@@ -64,7 +69,7 @@ jobs:
             {
               echo "### Stale base, not a build failure"
               echo ""
-              echo "HEAD does not include \`origin/main\` ($(git rev-parse --short origin/main))."
+              echo "HEAD does not include \`origin/main\` ($base)."
               if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
                 echo "Advisory on pull requests. Checker builds continue; the broker still checks the merge tree against current main."
               else
