@@ -166,3 +166,69 @@ pr_u31_0f4f_status pr_u31_decision_0f4f_cpu(
     cpu->sp = (uint16_t)(cpu->sp + 8u);
     return PR_U31_0F4F_RETURNED;
 }
+
+typedef struct {
+    pr_bus *bus;
+    const pr_u31_0f4f_limits *limits;
+    pr_u31_0f4f_diagnostic *diagnostic;
+} bus_context;
+
+_Static_assert(sizeof(pr_r00ba_clear_cpu) == sizeof(pr_res_2199_cpu), "CPU layout (17E3)");
+_Static_assert(sizeof(pr_system_leaf_cpu) == sizeof(pr_res_2199_cpu), "CPU layout (2686)");
+
+/* Fixed private host: the two former host interfaces run their real models. */
+static int bus_host(void *opaque, uint8_t *ram, pr_res_2199_cpu *cpu)
+{
+    bus_context *context = opaque;
+    const size_t frame = physical(cpu->ss, cpu->sp);
+    int status;
+
+    context->diagnostic->site = (int)(uint16_t)(read_word(ram, frame) - 5u);
+    if (cpu->ip == 0x17e3u) {
+        pr_r00ba_clear_cpu state;
+        memcpy(&state, cpu, sizeof state);
+        status = (int)pr_r00ba_clear_17e3_cpu(context->bus, PR_RES_2199_RAM_SIZE, &state,
+                                              context->limits->clear_loopbacks,
+                                              context->limits->rect_loopbacks,
+                                              &context->diagnostic->clear);
+        memcpy(cpu, &state, sizeof state);
+        context->diagnostic->status = status;
+        return status != PR_R00BA_CLEAR_CPU_OK;
+    }
+    if (cpu->ip == 0x2686u) {
+        pr_system_leaf_cpu state;
+        memcpy(&state, cpu, sizeof state);
+        status = (int)pr_res_00ba_guard_2686_composed(context->bus, PR_RES_2199_RAM_SIZE, &state);
+        memcpy(cpu, &state, sizeof state);
+        context->diagnostic->status = status;
+        return status != PR_RES_2686_RETURNED;
+    }
+    return 1;
+}
+
+static int window_clear(uint16_t segment)
+{
+    const size_t base = (size_t)segment << 4u;
+
+    return base + 0xffffu < 0xa0000u || base > 0xaffffu;
+}
+
+pr_u31_0f4f_status pr_u31_decision_0f4f_bus_cpu(
+    pr_bus *bus, size_t size, pr_res_2199_cpu *cpu,
+    const pr_u31_0f4f_limits *limits, pr_u31_0f4f_diagnostic *diagnostic)
+{
+    pr_u31_0f4f_diagnostic ignored;
+    bus_context context;
+
+    if (!diagnostic)
+        diagnostic = &ignored;
+    memset(diagnostic, 0, sizeof *diagnostic);
+    diagnostic->site = -1;
+    diagnostic->status = -1;
+    if (!bus || !bus->ram || !bus->ega || !cpu || !limits || size != PR_RES_2199_RAM_SIZE ||
+        cpu->ip != 0x0f4fu || cpu->sp < 0x018au || cpu->sp > 0xfff8u ||
+        !window_clear(cpu->cs) || !window_clear(cpu->ds) || !window_clear(cpu->ss))
+        return PR_U31_0F4F_ARGUMENT;
+    context = (bus_context){.bus = bus, .limits = limits, .diagnostic = diagnostic};
+    return pr_u31_decision_0f4f_cpu(bus->ram, size, cpu, limits->lookup_cap, bus_host, &context);
+}

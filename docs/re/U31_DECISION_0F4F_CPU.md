@@ -31,3 +31,42 @@ test. This patch makes no census or accounting change.
 
 The commit carries the maintainer author placeholder. Re-attribute
 the Writer before release.
+
+## Every callee real: the EGA-bus composition
+
+`pr_u31_decision_0f4f_bus_cpu` (same source and header) runs this body with
+no caller callback. A fixed private host binds the two former host
+interfaces to their strict models on one EGA bus: the +17E3 screen clear
+through `pr_r00ba_clear_17e3_cpu` (03F1 +0137, with caller budgets) and
+the +2686 Guard through `pr_res_00ba_guard_2686_composed` (target reset,
+SYSTEM StrLoad and the timed +1693 display; credited in #2196). +0B73
+with +2199, +2E03 and +2637 keep their raw models, on the bus RAM. The
+callback API above is unchanged.
+
+Domain (refused atomically, nothing changed, otherwise): exactly 1 MiB
+A20-off RAM with an attached EGA; entry SP `018Ah..FFF8h`, which places
+the Guard entry at SP−0Ch on its composed floor `017Eh` and the clear at
+SP−8 inside its `004Ch..FFFCh`; the whole CS, DS and SS segment windows
+avoid `A0000..AFFFF`. Every callee contract applies unchanged: immutable
+code and call bindings, nonwrapping frames, ordinary character, linked
+and sidecar operands, 1693's display profile and 03F1 +0137's EGA limits.
+**Inherited precondition:** +0B73's +2199 lookup walks the character's
+sidecar list (X+7Fh, links at node +5/+7). Its strict credit
+([RESIDENT_SIDECAR_LOOKUP_2199_CPU.md](RESIDENT_SIDECAR_LOOKUP_2199_CPU.md))
+admits finite lists; a cyclic list without the key makes the original loop
+forever. 0F4F adds no loop and inherits that precondition unchanged (the
+0A09/U25 +0136 ruling). Fixtures use nil, one- and two-node lists only.
+Budgets (each +2199 lookup cap, the clear and rectangle loop-backs) are
+refusal boundaries (STOP), never returns. The body is straight-line:
+95 bytes, 31 starts, no backward branch.
+
+[`ovl_0031_0f4f_cpu_audit.py`](../../tools/overlay/ovl_0031_0f4f_cpu_audit.py)
+(`--unicorn`) runs every reached byte of the closure from the original
+image in the 2686/1693 audits' layout and device environment, and compares
+C on CPU14 with unmasked FLAGS, the full backing RAM, ordered OUTs and
+VRAM writes, the packed EGA state, and every callee entry frame. Cases
+cover helplessness, the link predicate and the action byte (Guard and
+reset paths), both 17E3 selectors, SP endpoints, FLAGS patterns, the
+no-delay display, and atomic SP/segment refusals.
+
+Measured results: pending the registered run.
