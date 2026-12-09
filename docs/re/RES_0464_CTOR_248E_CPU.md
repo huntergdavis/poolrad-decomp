@@ -140,7 +140,16 @@ Atomic C refusals cover SP below and above the domain, IP, and the DS, SS
 and CS windows. Coverage required: **95/95** starts and **6/6** conditional
 outcomes.
 
-Measured results: pending the registered run.
+At evidence pin `3a4e0fe09be6c662301ea740e20b4fd9a8b95c41` on `829cd676`, the registered run returned
+**AGREE**: 48 compared cases (41 returns, 3 RunError stops, 2 GetMem stops
+(HeapError and walk cap), 2 transfers where a FillChar over the caller's frame
+changed its return) plus 6 atomic C refusals; **95/95** starts and **6/6**
+conditional outcomes, 149 composed callee calls, 13 counted
+declared shift-AF splits and no other FLAGS difference; measured stack depth
+0x1c bytes below the entry SP (floor `0020h`). Comparison SHA-256
+`97ee94b1fa0babc7c2b6a36c1fc059194da090c01534411d18cc5993817f1f5e`; registered receipt SHA-256 `f9891ee0869ab2cb4338bbdd49d98a1c925bfbcc6620213ea5fac6dda61cfd7e`. Because the source
+is shared, the registered OVL_040C_003B and OVL_03BD_0E08 checkers were rerun at
+the same pin: both **AGREE**.
 
 Not claimed: native reachability or a fresh native run; aliasing into the
 aperture or into code; any credit for 0464 +0111 (a separate PR).
