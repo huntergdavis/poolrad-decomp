@@ -530,6 +530,7 @@ resident_0464_blit_1951_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0464_compose_08d4_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0464_flush_1b52_cpu.c,bus,yes-with-ega-oracle,no
 resident_0464_mirror_15c7_cpu.c,bus,yes-with-ega-oracle,yes
+resident_0464_postprocess_02a5_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0464_sprite_0d71_cpu.c,flat,no,yes
 resident_0464_video_mode_cpu.c,flat,no,no
 resident_0709_clear_0dd3_cpu.c,bus,yes-with-ega-oracle,yes

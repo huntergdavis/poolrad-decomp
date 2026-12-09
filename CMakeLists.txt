@@ -429,6 +429,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_0899_readkey_0059_cpu.c
                                     src/recovered/resident_0464_blit_1951_cpu.c
                                     src/recovered/resident_0464_compose_08d4_cpu.c
+                                    src/recovered/resident_0464_postprocess_02a5_cpu.c
                                     src/recovered/resident_0464_flush_1b52_cpu.c
                                     src/recovered/resident_0464_mirror_15c7_cpu.c
                                     src/recovered/resident_0464_sprite_0d71_cpu.c
