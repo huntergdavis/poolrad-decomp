@@ -230,11 +230,15 @@ static uint16_t shift(pr_cpu_t *c, uint16_t v, uint8_t n, unsigned bits, unsigne
 /* MUL r/m16 (pinned MULW): DX:AX := AX * src; CF = OF = (DX != 0); SF/AF kept; ZF from AX; PF from all of DX:AX. */
 static void mul16(pr_cpu_t *c, uint16_t src)
 {
-    uint32_t p = (uint32_t)c->ax * src, fold;
+    uint32_t p = (uint32_t)c->ax * src;
     c->ax = (uint16_t)p; c->dx = (uint16_t)(p >> 16u);
-    fold = p; fold ^= fold >> 16; fold ^= fold >> 8; fold ^= fold >> 4; fold ^= fold >> 2; fold ^= fold >> 1;
-    c->flags = (uint16_t)((c->flags & ~0x0845u) | (c->dx != 0u ? 0x0801u : 0u) |
-                          (c->ax == 0u ? 0x0040u : 0u) | ((fold & 1u) ? 0u : 0x0004u));
+    /* Pinned MULW: SF/AF kept, ZF from AX, PF is the even parity of all four bytes of DX:AX. */
+    {
+        uint32_t fold = p;
+        fold ^= fold >> 16; fold ^= fold >> 8; fold ^= fold >> 4; fold ^= fold >> 2; fold ^= fold >> 1;
+        c->flags = (uint16_t)((c->flags & ~0x0845u) | (c->dx != 0u ? 0x0801u : 0u) |
+                                (c->ax == 0u ? 0x0040u : 0u) | ((fold & 1u) ? 0u : 0x0004u));
+    }
 }
 
 /* Every shim is entered with the call frame pushed and CS:IP at the callee. A non-success status keeps the CPU as the
