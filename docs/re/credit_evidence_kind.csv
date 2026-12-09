@@ -332,3 +332,4 @@ RES_00BA_2686,checker,res00ba_guard_2686_cpu_audit.py
 OVL_001C_0A09,checker,ovl_001c_0a09_cpu_audit.py
 OVL_03BD_0211,checker,ovl_03bd_0211_cpu_audit.py
 OVL_040C_003B,checker,ovl040c_003b_cpu_audit.py
+OVL_03BD_0E08,checker,ovl03bd_0e08_cpu_audit.py
