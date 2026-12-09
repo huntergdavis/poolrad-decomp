@@ -108,7 +108,30 @@ local); string tags 80h (packed, empty, long enough to fill the window) and
 on; SP endpoints; three FLAGS patterns; one prompt LIMIT; and three atomic
 refusals: SP 0415h, SP FFFDh and SS 9000h.
 
-Measured results: pending the registered run.
+At evidence pin `1fa835bbebe79ac0574216c85158ac149e0f5122` on
+`d0367e71`, registered FIFO ticket **529** returned **AGREE**:
+
+- 25 cases: **21 full original returns**, one prompt **LIMIT** matched at
+  the 0BF5 entry, and three atomic C refusals (SP 0415h, SP FFFDh, SS 9000h)
+  with CPU, RAM, EGA and device log unchanged;
+- **65/65** starts and **4/4** conditional outcomes;
+- **19,134** ordered EGA OUTs and **57,408** ordered VRAM writes matched,
+  with the EGA planes, latches and registers;
+- one real window-full **0BF5 prompt with ReadKey** completed and the
+  printer resumed (the long packed string); the device logs matched;
+- the party-list operand class ran with nil, active-member and
+  absent-active finite lists; every reached callee entry SP, return frame
+  and continuation SP matched the pinned frame table.
+
+The U25 +0136 audit's declared FLAGS split for its shift rules cannot reach
+this caller's return: BA:1073 overwrites FLAGS after the slot value, and
+the printer's flags are final. CPU14 and FLAGS were compared unmasked.
+No native 0A09 reachability is established by this corpus.
+
+Comparison SHA-256
+`b7f18707d6187337a611aea5fcc3a3973fa03e505b0ec83c375ae7c3eb879fc5`;
+registered receipt SHA-256
+`1d358da692724aa5bf2afbbcc0a9444f9409793b6a62f5edab6fdb3e8ab71527`.
 
 ## Accounting
 
