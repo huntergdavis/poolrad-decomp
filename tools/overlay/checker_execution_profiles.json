@@ -1,4 +1,10 @@
 {
+  "tools/overlay/ovl03bd_0e08_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "rows": ["OVL_03BD_0E08"],
+    "local_compiler_source_counts": [58]
+  },
   "tools/overlay/ovl040c_003b_cpu_audit.py": {
     "args": ["--unicorn"],
     "observe": true,
