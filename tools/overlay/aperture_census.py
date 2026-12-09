@@ -68,6 +68,8 @@ PAIR_SOURCES = {
     ("resident_0709_line_editor_09e3_cpu.c", "pr_system_charstr_0c3b"): ("local", "read", "CharStr writes a one-byte Pascal string into the editor stack temporary."),
     ("resident_0709_line_editor_09e3_cpu.c", "pr_system_strcat_0b98"): ("local", "read", "StrCat appends one character using two Pascal strings on SS."),
     ("resident_0709_line_editor_09e3_cpu.c", "pr_system_strcopy_0b57"): ("local", "read", "StrCopy deletes the last character by copying into a stack temporary."),
+    ("resident_0464_postprocess_02a5_cpu.c", "pr_system_move_0a3f"): ("caller-argument+local", "read", "Private 007B passes the caller destination object's header +9 as the eight-byte source and builds the destination at SS:BP-9. The outer entry rejects attached EGA."),
+    ("resident_0464_postprocess_02a5_cpu.c", "pr_system_move_1685"): ("caller-argument+local", "read", "02A5 reads the caller source block plus its live frame offset. Modes 0 and 1 copy to SS:BP-15h; mode 2 copies to the caller destination object's payload at +17h plus the live index. The entry rejects attached EGA."),
     ("resident_0709_timed_message_0d68_cpu.c", "pr_system_strstore_0b25"): ("caller-argument+local", "read", "StrStore reads the live caller Pascal source and writes the bounded local; both segment windows exclude the EGA aperture."),
     ("overlay_u77_wealth_050d_cpu.c", "pr_system_strstore_0b25"): ("global+local", "read", "StrStore copies the DS:0FFAh denomination label selected by the live index to SS:[BP-2Bh]. The caller uses a flat-only bus."),
     ("overlay_u1e_cure_payment_00bf_cpu.c", "pr_system_strcat_0b98"): ("code-literal+local", "read", "The quote appends CS:0076/0087 and the local decimal string to BP-0208h. The caller uses a flat-only bus."),

@@ -341,6 +341,10 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/res0464_postprocess_02a5_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true
+  },
   "tools/overlay/res0464_video_mode_cpu_audit.py": {
     "args": [
       "--unicorn"

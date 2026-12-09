@@ -1,11 +1,11 @@
 {
   "artifacts_sha256": {
     "classification": "b2c95946064acc75595bdc83e325c81696a86555dc867ef8ecf6d17eb43e1ac7",
-    "full_c_map": "55187253206248bdef844a974f832ec459225231fbd10a62c1a0d0e4ecd06e56",
+    "full_c_map": "d02bdb913fbdc8fa79d256e35a3534ff2c7953174dc963251eca44716c9af30b",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "e327719cb1c0f851e401c9db81244b50bc084cd0484afca11522c4b90e3b2e2e",
+    "resident_audit": "272762f1aa2c3b2e5bf3ea47fc2faa4de2ba54b6a487fa2b1f839ac7bd7bfab4",
     "reviewed_identities": "65006a36fd8860b78be0c6f7d572ecf71fa555d9653907eebc0b8a0131679a9e"
   },
   "inputs": {
@@ -13,22 +13,24 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "a5295f105b81d1ad1e1710eec845ff3a2d4266b9c572f8db74f4785dcbdcadf3",
+  "queue_sha256": "c2c0aa090a136a032bcaad6f9138a79e118d382b053207d72756dde27a1742c9",
   "reviewed_change": {
     "approval_message_id": null,
     "approval_reference": null,
     "approved_by": null,
-    "body_bytes": 296,
-    "body_sha256": "20fc9f643e4b8ada45ed124a058574d5195d86a632beba034b2697ae63ce41eb",
-    "evidence_doc": "docs/re/RES_00BA_TARGET_FILTER_2433_CPU.md",
+    "body_bytes": 1583,
+    "body_sha256": "1802227461346a3e8a0b9595513d31f820eb4c134903699706f557f5a4f92610",
+    "evidence_doc": "docs/re/RES_0464_POSTPROCESS_02A5_CPU.md",
     "game_identity": true,
-    "implementation_merge": "2db0f60293fedf8f45583ae03710f58016695c90",
-    "original_id": "RES_IMAGE_02FD3",
-    "ownership_receipt": "sheep-recall:chunk:355635",
-    "registered_replay_sha256": "61441ddcc580efa793cd4c0264ecd9aa58e3eeab30a1596714ae4fb7181007c5",
-    "resident_alias": "RES_00BA_2433",
-    "review_pr": 2132,
-    "reviewed_commit": "86b8316222be0d70b7752e603550a36738da0f49",
+    "implementation_merge": null,
+    "media_receipt_sha256": "8e922fd862a210decf2ccad566d7475c2d110facb385fafc3460bad5addd5f04",
+    "original_id": "RES_IMAGE_048E5",
+    "ownership_receipt": "docs/re/NEAR_ONLY_GAME_SEGMENT_IDENTITY.md (Pass 2: Entries, RES_0464_02A5)",
+    "prior_review_receipts_sha256": "9b042d11af33ac8e36b395d29d0493f7bb491365e8c63a7f54eb010f352c84fc",
+    "resident_alias": "RES_0464_02A5",
+    "review_pr": 2138,
+    "reviewed_commit": null,
+    "reviewed_evidence_diff_sha256": "8da2e7a8f0445b90dc5cbe38b7f13f10fa7d3f23a7ed4e01e3a65c92e7e3aa70",
     "status": "conditional_unapproved",
     "strict_credit_delta": 1,
     "strict_full_c": true
@@ -36,14 +38,14 @@
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 257,
-    "resident": 66
-  },
-  "strict_full_c_originals": 323,
-  "unknown_ownership": 441,
-  "verified_game_by_domain": {
-    "overlay": 301,
     "resident": 67
   },
-  "verified_game_identities": 368,
+  "strict_full_c_originals": 324,
+  "unknown_ownership": 440,
+  "verified_game_by_domain": {
+    "overlay": 301,
+    "resident": 68
+  },
+  "verified_game_identities": 369,
   "whole_game_denominator": "unknown"
 }
