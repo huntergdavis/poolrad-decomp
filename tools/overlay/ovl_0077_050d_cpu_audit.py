@@ -84,6 +84,28 @@ def library(directory):
     return lib
 
 
+def pin_stack_frames(image, ins):
+    # Check the original push counts and cleanups rather than deriving the
+    # admissible floor from C's push helpers or the old callback fixtures.
+    assert (ins[ENTRY].mnemonic, ins[ENTRY].op_str) == ('push', 'bp')
+    assert sum((i.mnemonic, i.op_str) == ('sub', 'sp, 0x12c') for i in ins.values()) == 1
+
+    def pushes(first, last):
+        return sum(i.mnemonic == 'push' for off, i in ins.items() if first <= off < last)
+
+    assert pushes(ENTRY, 0x0520) == 5  # saved BP plus four clear operands
+    assert pushes(0x0532, 0x0560) == 5
+    assert pushes(0x0565, 0x057E) == 5
+    assert pushes(0x0583, 0x05A4) == 6  # five second-print operands plus the amount
+    assert max(off for off in ins if off < 0x05A9) == 0x05A4 and ins[0x05A4].size == 5
+    md = Cs(CS_ARCH_X86, CS_MODE_16)
+    for seg, off, arg_bytes in ((0x3F1, 0x02E5, 8), (0xAF8, 0x0B46, 10),
+                                (0x709, 0x06A4, 10), (0xBA, 0x10AA, 2)):
+        at = physical(seg, off)
+        ret, = md.disasm(image[at:at+3], off)
+        assert ret.mnemonic == 'retf' and int(ret.op_str, 0) == arg_bytes, (seg, off)
+
+
 def source():
     exe, ovr = ((MEDIA / name).read_bytes() for name in ('START.EXE', 'GAME.OVR'))
     assert sha256(exe).hexdigest() == 'd825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd'
@@ -111,6 +133,7 @@ def source():
     with contextlib.redirect_stdout(io.StringIO()):
         image, fixups = image_loader.load_image()
     assert sha256(image[0x1C13:0x1C4D]).hexdigest() == '189b8c5536f60fd2c20e4c087348c50648140cce18d772087470e3ec1f11bd4c'
+    pin_stack_frames(image, ins)
     labels = tuple(image[0xD7BA + 11*i + 1:0xD7BA + 11*i + 1 + image[0xD7BA + 11*i]] for i in range(7))
     assert all(len(s) <= 10 for s in labels)
     return image_loader.relocate(image, fixups, BASE), bytes(code), ins, labels

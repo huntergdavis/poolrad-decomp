@@ -97,9 +97,12 @@ they are not counted as original returns.
 Clear and print minima are 003Eh and 0130h respectively. BA:1073's
 0200h minimum with the pending print arguments requires outer S ≥ 033Eh;
 outer S ≤ FFFBh keeps the plain RETF's final SP representable and meets all
-nested upper limits. The audit asserts these reached deltas, the exact
-saved continuation, label/value strings and low-byte display coordinates
-at each direct child entry.
+nested upper limits. Static decode pins four clear, five StrStore, five
+first-print and six amount-path pushes, plus the original RETF cleanup
+8/10/10/2. The second print immediately follows +05A4; 1073's RETF 2
+leaves its five operands in place. The execution audit additionally
+asserts the reached deltas, saved continuations, cleanup SP, label/value
+strings and low-byte display coordinates.
 
 `tools/overlay/ovl_0077_050d_cpu_audit.py --compile-only` builds and binds
 without original media. The registered `--unicorn` run is designed to
