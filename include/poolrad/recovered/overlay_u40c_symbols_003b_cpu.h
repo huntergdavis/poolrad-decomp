@@ -89,4 +89,20 @@ pr_u40c_003b_status pr_u40c_symbols_003b_cpu(uint8_t *ram, size_t ram_size, pr_u
 #define PR_R0464_248E_SP_MIN 0x0020u
 pr_u40c_003b_status pr_r0464_ctor_248e_cpu(uint8_t *ram, size_t ram_size, pr_u40c_003b_cpu *cpu, unsigned heap_steps,
                                            pr_u40c_003b_diagnostic *diagnostic);
+
+/* Standalone entry for START.EXE resident 0464:[0111,02A5) (docs/re/RES_0464_LOAD_0111_CPU.md): the same generated 0111
+ * body 003B calls above, entered directly after a far call. SS:[SP] return IP, [SP+2] return CS, then the RETF 0Eh
+ * arguments: [SP+4]/[SP+6] the far pointer slot, [SP+8] the 02A5 selector byte, [SP+0Ah] the flag byte (248E's auxiliary
+ * bit, passed on to 02A5), [SP+0Ch] the block-ID byte, [SP+0Eh]/[SP+10h] the far name string. Callees as listed above:
+ * StrStore, the credited 2595 (when the slot is non-nil), StrLoad, the composed 0802:0716 (file service, prompts, QUIT),
+ * six Moves, the near 248E, Move 0A3F, the credited 02A5, FreeMem and 0899:0104; env carries the 0716 environment,
+ * heap_steps and 02A5's max_loopbacks (video and text are unused here). FLAT as above; immutable code. Entry IP 0111h,
+ * CS, DS and SS outside 9001h..AFFFh, entry SP in [PR_R0464_0111_SP_MIN, FFEEh], all checked before any change
+ * (ARGUMENT). The floor is 003B's measured 0B16h less 003B's fixed frame above its 0111 call (2 + 108h + 0Eh + 4 =
+ * 11Ch); the 0111 SP scan confirms it. Statuses as for 003B; EXIT only from the loader's prompts and QUIT. */
+#ifndef PR_R0464_0111_SP_MIN
+#define PR_R0464_0111_SP_MIN 0x09FAu  /* the 0111 SP scan alone overrides this */
+#endif
+pr_u40c_003b_status pr_r0464_load_0111_cpu(uint8_t *ram, size_t ram_size, pr_u40c_003b_cpu *cpu,
+                                           const pr_u40c_003b_env *env, pr_u40c_003b_diagnostic *diagnostic);
 #endif
