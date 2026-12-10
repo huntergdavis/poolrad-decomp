@@ -1,7 +1,7 @@
 {
   "artifacts_sha256": {
     "classification": "e5ef62164d83a877afde1835243fe7b7dea048b12cab1f7dd7ee8fc29cfcbd51",
-    "full_c_map": "cef3dd02cb8e448b2bc136155f05c6866f4a5ae6ee37fb85891318b122768ea4",
+    "full_c_map": "f8b79f1015cb58d5a38417a0138c1435e9636a0ef8e42f5b6ad31fd4ca700017",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -13,20 +13,20 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "137c59ee088b143ad7770d0519cfe08a31e1d7f0543b9565e9782acf8bab9dbc",
+  "queue_sha256": "6d943d956194988afd584bd0106f0f761570cee3187ce2b1690b1e6f8274cd8a",
   "reviewed_change": {
     "approval_message_id": null,
     "approval_reference": null,
     "approved_by": null,
-    "body_bytes": 76,
-    "body_sha256": "faa0e052825907531da7a6782f1cd0e6f8f4fc5a2cdc51e8629ed8fb19d0536b",
-    "evidence_commit": "d86512d7b7b159f3705b741fe647407b71064e76",
-    "evidence_doc": "docs/re/OVL_001C_0EBC_CPU.md",
+    "body_bytes": 78,
+    "body_sha256": "7f66f8be811fe835d3ed3ab0fc0772f57e10ab39b5b5beda8aa2542262f92ebb",
+    "evidence_commit": "02df121e5ca87bbc0ac0f2eca71394e85a2e322f",
+    "evidence_doc": "docs/re/OVL_001C_0292_CPU.md",
     "game_identity": true,
-    "original_id": "OVL_001C_0EBC",
+    "original_id": "OVL_001C_0292",
     "ownership_receipt": "census game_verified (function_backlog_reconciliation.csv); classifier game_verified",
     "review_pr": 1566,
-    "review_scope": "prior candidate-scout source only (overlay_u1c_save_table_0ebc_cpu.c via #1566, helper doubles); composed evidence and folded grant unapproved; identity already verified",
+    "review_scope": "prior candidate-scout source only (overlay_u1c_save_0292_cpu.c via #1566, helper doubles); composed evidence and folded grant unapproved; identity already verified",
     "reviewed_commit": "92dc80653f4eacdab741d4d09284888d360f50a3",
     "status": "conditional_unapproved",
     "strict_credit_delta": 1,
@@ -34,10 +34,10 @@
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 272,
+    "overlay": 273,
     "resident": 70
   },
-  "strict_full_c_originals": 342,
+  "strict_full_c_originals": 343,
   "unknown_ownership": 427,
   "verified_game_by_domain": {
     "overlay": 311,
