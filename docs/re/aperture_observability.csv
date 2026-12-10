@@ -11,6 +11,7 @@ memory_bus.c,bus,yes-with-ega-oracle,yes
 overlay_0077_275b_cpu.c,flat,no,no
 overlay_ecl_store_hook.c,flat,no,no
 overlay_u1c_add_npc_2b7e.c,flat,no,no
+overlay_u1c_add_store_0ebc_cpu.c,flat,no,yes
 overlay_u1c_and_or_0def.c,flat,no,no
 overlay_u1c_approach_0817.c,flat,no,no
 overlay_u1c_arith_01a3.c,flat,no,no
