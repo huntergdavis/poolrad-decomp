@@ -144,8 +144,9 @@ def models():
         header = headers.get(path.stem + ".h", "")
         uses_bus = bool(re.search(r"\bpr_bus\b|pr_bus_(?:read|write)8", code))
         # Join owns its temporary BA:1509 bus and attaches only RAM; U40C 003B likewise hands the credited 02A5 a
-        # bus with this flat body's RAM and nothing else (the 02A5 entry rejects an attached EGA).
-        if path.name in ("overlay_u77_stack_189d_cpu.c", "overlay_u40c_symbols_003b_cpu.c"):
+        # bus with this flat body's RAM and nothing else (the 02A5 entry rejects an attached EGA); U3CE 04FC does the same for
+        # the credited 15C7 (whose entry also rejects an attached EGA).
+        if path.name in ("overlay_u77_stack_189d_cpu.c", "overlay_u40c_symbols_003b_cpu.c", "overlay_u3ce_sprite_04fc_cpu.c"):
             uses_bus = False
         declared = bool(DECLARES.search(header + text[:4000]))
         callees = sorted(fn for fn in flat_functions if re.search(rf"\b{fn}\s*\(", code) and not fn.endswith("_bus_16a8")) if uses_bus else []
