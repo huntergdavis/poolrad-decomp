@@ -1,7 +1,7 @@
 {
   "artifacts_sha256": {
     "classification": "175fed4c5b680f8429f24f414d4e7ddd91e1067ff509081c6b9fbcd2fbf8d8ea",
-    "full_c_map": "c1cd0b2c86507814be57a9914a4c2df6914992b0a9e4d5df6d849c80b96c9771",
+    "full_c_map": "e5c142accaffb36c18c1170abc7e0d0dc6b5aa1b1392aa877fbf43f94b5d1853",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -13,31 +13,31 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "4085c62bc69122da381b09ed29a8584683b28e3ebca24d5dab63ca461ea11b8e",
+  "queue_sha256": "cfa59d20f41da2ce50b71e587a0151db745262ff030529e2556b109da2ffd334",
   "reviewed_change": {
     "approval_message_id": null,
     "approval_reference": null,
     "approved_by": null,
-    "body_bytes": 515,
-    "body_sha256": "258b587e214213205991b5eb810131948000e266d244bf086a7b427bb8bf0938",
-    "evidence_commit": "434884fff810b3e5b60aaef02a9e9a09a709d552",
-    "evidence_doc": "docs/re/OVL_0025_0A74_CPU.md",
+    "body_bytes": 405,
+    "body_sha256": "3a7c7ed533244cf2eef7ab02bc9ac923f335b52099cf3e6f452fbe38f4e366c5",
+    "evidence_commit": "424f17a4a63c698e809f74e3aefacabd9ac59a9b",
+    "evidence_doc": "docs/re/OVL_0025_0C77_CPU.md",
     "game_identity": true,
-    "original_id": "OVL_0025_0A74",
-    "ownership_receipt": "docs/re/ECL_STORE_HOOK_0A74.md (#96); classifier game_verified",
-    "review_pr": 96,
-    "review_scope": "prior callback-boundary source only (overlay_ecl_store_hook.c, issue #90 via #96); composed evidence and folded grant unapproved; identity already verified",
-    "reviewed_commit": "be9b68c4b2176cc1da605dd0490320f60ed26aa3",
+    "original_id": "OVL_0025_0C77",
+    "ownership_receipt": "docs/re/U25_STORE_WORD_0C77.md (#426); classifier game_verified",
+    "review_pr": 426,
+    "review_scope": "prior bounded source only (overlay_u25_store_word_0c77.c via #426); composed evidence and folded grant unapproved; identity already verified",
+    "reviewed_commit": "cadf4ba646d89c0b6a9701cee38c1e472c053d41",
     "status": "conditional_unapproved",
     "strict_credit_delta": 1,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 269,
+    "overlay": 270,
     "resident": 70
   },
-  "strict_full_c_originals": 339,
+  "strict_full_c_originals": 340,
   "unknown_ownership": 428,
   "verified_game_by_domain": {
     "overlay": 310,
