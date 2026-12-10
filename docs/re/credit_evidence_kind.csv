@@ -339,3 +339,4 @@ RES_0464_0111,checker,res0464_load_0111_cpu_audit.py
 OVL_03B9_0708,checker,ovl03b9_0708_cpu_audit.py
 OVL_0025_0A74,checker,ovl0025_0a74_cpu_audit.py
 OVL_0025_0C77,checker,ovl0025_0c77_cpu_audit.py
+OVL_03CE_04FC,checker,ovl03ce_04fc_cpu_audit.py
