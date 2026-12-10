@@ -35,6 +35,7 @@ EMITTERS = {
     "emit_ovl03b6_0000": "src/recovered/overlay_u3b6_window_0000_cpu.c",
     "emit_ovl03ce_00f1": "src/recovered/overlay_u3ce_tile_00f1_cpu.c",
     "emit_ovl0025_0a74": "src/recovered/overlay_u25_store_hook_0a74_cpu.c",
+    "emit_ovl0025_0c77": "src/recovered/overlay_u25_store_word_0c77_cpu.c",
     "emit_ovl03bd_0e08": "src/recovered/overlay_u3bd_wallset_0e08_cpu.c",
     "emit_ovl040c_003b": "src/recovered/overlay_u40c_symbols_003b_cpu.c",
     "emit_ovl040c_015d": "src/recovered/overlay_u40c_tile_015d_cpu.c",
