@@ -55,6 +55,7 @@ overlay_u1c_return_0a9f_cpu.c,flat,no,no
 overlay_u1c_run_3171_cpu.c,flat,no,no
 overlay_u1c_save_0292_cpu.c,flat,no,no
 overlay_u1c_save_table_0ebc_cpu.c,flat,no,no
+overlay_u1c_save_word_0292_cpu.c,flat,no,yes
 overlay_u1c_script_call_frame_31a4.c,flat,no,no
 overlay_u1c_script_jmp_31a8.c,flat,no,no
 overlay_u1c_script_les_di_3196.c,flat,no,no
