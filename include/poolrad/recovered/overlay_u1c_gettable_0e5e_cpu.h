@@ -34,7 +34,7 @@ typedef enum {
     PR_U1C_0E5E_ARGUMENT,      /* null pointers, RAM size, IP, SP or segment window; nothing changed */
     PR_U1C_0E5E_CALLEE,        /* a callee stopped (including a budget stop), or a stub is not the expected far JMP */
     PR_U1C_0E5E_TRANSFER,      /* a nested transfer, or a callee returned to the wrong continuation */
-    PR_U1C_0E5E_EXIT,          /* Halt reached inside 0C77's LoadWallSet path */
+    PR_U1C_0E5E_EXIT,          /* exit-class stop (Halt or Ctrl-Break) inside 0C77's LoadWallSet path */
     PR_U1C_0E5E_RUNERROR,      /* RunError entered inside 0C77's LoadWallSet path */
     PR_U1C_0E5E_LIMIT,         /* reserved: the generated body has no backward jump */
     PR_U1C_0E5E_PORT           /* reserved: the generated body has no OUT */

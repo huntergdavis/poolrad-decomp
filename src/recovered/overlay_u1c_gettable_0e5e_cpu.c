@@ -77,7 +77,18 @@ static int call_loader_0000(uint8_t *b, pr_cpu_t *c, pr_run *r)
     memcpy(&in, c, sizeof in);
     s = (int)pr_u25_load_operands_0000(b, RAM_SIZE, &in, r->env->system_cs, r->env->max_operands, r->env->max_string_iterations);
     memcpy(c, &in, sizeof in);
-    return s != PR_U25_0000_OK ? stop(r, s, STATUS(CALLEE)) : 0;
+    switch (s) {
+    case PR_U25_0000_OK:
+        return 0;
+    case PR_U25_0000_ARGUMENT:
+    case PR_U25_0000_OPERAND_LIMIT:
+    case PR_U25_0000_STRING_LIMIT:
+    case PR_U25_0000_CALLEE:
+        break;
+    case PR_U25_0000_TRANSFER:
+        return stop(r, s, STATUS(TRANSFER));
+    }
+    return stop(r, s, STATUS(CALLEE));
 }
 static int call_slot_0136(uint8_t *b, pr_cpu_t *c, pr_run *r)
 {
@@ -86,7 +97,16 @@ static int call_slot_0136(uint8_t *b, pr_cpu_t *c, pr_run *r)
     memcpy(&in, c, sizeof in);
     s = (int)pr_u25_slot_value_0136(b, RAM_SIZE, &in);
     memcpy(c, &in, sizeof in);
-    return s != PR_U25_SLOT_VALUE_OK ? stop(r, s, STATUS(CALLEE)) : 0;
+    switch (s) {
+    case PR_U25_SLOT_VALUE_OK:
+        return 0;
+    case PR_U25_SLOT_VALUE_ARGUMENT:
+    case PR_U25_SLOT_VALUE_CALLEE:
+        break;
+    case PR_U25_SLOT_VALUE_TRANSFER:
+        return stop(r, s, STATUS(TRANSFER));
+    }
+    return stop(r, s, STATUS(CALLEE));
 }
 static int call_word_06af(uint8_t *b, pr_cpu_t *c, pr_run *r)
 {
@@ -95,15 +115,40 @@ static int call_word_06af(uint8_t *b, pr_cpu_t *c, pr_run *r)
     memcpy(&in, c, sizeof in);
     s = (int)pr_u25_word_06af(b, RAM_SIZE, &in);
     memcpy(c, &in, sizeof in);
-    return s != PR_U25_0000_OK ? stop(r, s, STATUS(CALLEE)) : 0;
+    switch (s) {
+    case PR_U25_0000_OK:
+        return 0;
+    case PR_U25_0000_ARGUMENT:
+    case PR_U25_0000_OPERAND_LIMIT:
+    case PR_U25_0000_STRING_LIMIT:
+    case PR_U25_0000_CALLEE:
+        break;
+    case PR_U25_0000_TRANSFER:
+        return stop(r, s, STATUS(TRANSFER));
+    }
+    return stop(r, s, STATUS(CALLEE));
 }
 static int call_store_0c77(uint8_t *b, pr_cpu_t *c, pr_run *r)
 {
     int s; enter(b, c, r);
     if (!stub(b, c, 0x0C77u)) return stop(r, -1, STATUS(CALLEE));
     s = (int)pr_u25_store_word_0c77_cpu(b, RAM_SIZE, c, &r->env->store, &r->d->store);
-    if (s == PR_U25_0C77_OK) return 0;
-    return stop(r, s, s == PR_U25_0C77_EXIT ? STATUS(EXIT) : s == PR_U25_0C77_RUNERROR ? STATUS(RUNERROR) : STATUS(CALLEE));
+    switch (s) {
+    case PR_U25_0C77_OK:
+        return 0;
+    case PR_U25_0C77_ARGUMENT:
+    case PR_U25_0C77_CALLEE:
+    case PR_U25_0C77_LIMIT:
+    case PR_U25_0C77_PORT:
+        break;
+    case PR_U25_0C77_TRANSFER:
+        return stop(r, s, STATUS(TRANSFER));
+    case PR_U25_0C77_EXIT:
+        return stop(r, s, STATUS(EXIT));
+    case PR_U25_0C77_RUNERROR:
+        return stop(r, s, STATUS(RUNERROR));
+    }
+    return stop(r, s, STATUS(CALLEE));
 }
 static int call_load_0e0c(uint8_t *b, pr_cpu_t *c, pr_run *r)
 {
@@ -112,8 +157,15 @@ static int call_load_0e0c(uint8_t *b, pr_cpu_t *c, pr_run *r)
     memcpy(&in, c, sizeof in);
     s = pr_u25_load_word_0e0c(b, RAM_SIZE, &in);
     memcpy(c, &in, sizeof in);
-    if (s == PR_U25_LOAD_WORD_OK) return 0;
-    return stop(r, s, s == PR_U25_LOAD_WORD_TRANSFER ? STATUS(TRANSFER) : STATUS(CALLEE));
+    switch (s) {
+    case PR_U25_LOAD_WORD_OK:
+        return 0;
+    case PR_U25_LOAD_WORD_ARGUMENT:
+        break;
+    case PR_U25_LOAD_WORD_TRANSFER:
+        return stop(r, s, STATUS(TRANSFER));
+    }
+    return stop(r, s, STATUS(CALLEE));
 }
 
 pr_u1c_0e5e_status pr_u1c_gettable_0e5e_cpu(uint8_t *b, size_t ram_size, pr_u1c_0e5e_cpu *c,

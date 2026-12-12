@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from overlay_inventory import find_units, parse_mz
 from emit_raw_cpu_c import Emitter
+from callee_status_contract import render_call_statuses
 
 ROOT = Path(__file__).resolve().parents[2]
 exe = (ROOT / 'resources/DOS/POOLRAD/START.EXE').read_bytes()
@@ -143,7 +144,7 @@ typedef enum {
     PR_U1C_0E5E_ARGUMENT,      /* null pointers, RAM size, IP, SP or segment window; nothing changed */
     PR_U1C_0E5E_CALLEE,        /* a callee stopped (including a budget stop), or a stub is not the expected far JMP */
     PR_U1C_0E5E_TRANSFER,      /* a nested transfer, or a callee returned to the wrong continuation */
-    PR_U1C_0E5E_EXIT,          /* Halt reached inside 0C77's LoadWallSet path */
+    PR_U1C_0E5E_EXIT,          /* exit-class stop (Halt or Ctrl-Break) inside 0C77's LoadWallSet path */
     PR_U1C_0E5E_RUNERROR,      /* RunError entered inside 0C77's LoadWallSet path */
     PR_U1C_0E5E_LIMIT,         /* reserved: the generated body has no backward jump */
     PR_U1C_0E5E_PORT           /* reserved: the generated body has no OUT */
@@ -200,7 +201,7 @@ static int call_loader_0000(uint8_t *b, pr_cpu_t *c, pr_run *r)
     memcpy(&in, c, sizeof in);
     s = (int)pr_u25_load_operands_0000(b, RAM_SIZE, &in, r->env->system_cs, r->env->max_operands, r->env->max_string_iterations);
     memcpy(c, &in, sizeof in);
-    return s != PR_U25_0000_OK ? stop(r, s, STATUS(CALLEE)) : 0;
+    CALLEE_STATUS
 }
 static int call_slot_0136(uint8_t *b, pr_cpu_t *c, pr_run *r)
 {
@@ -209,7 +210,7 @@ static int call_slot_0136(uint8_t *b, pr_cpu_t *c, pr_run *r)
     memcpy(&in, c, sizeof in);
     s = (int)pr_u25_slot_value_0136(b, RAM_SIZE, &in);
     memcpy(c, &in, sizeof in);
-    return s != PR_U25_SLOT_VALUE_OK ? stop(r, s, STATUS(CALLEE)) : 0;
+    CALLEE_STATUS
 }
 static int call_word_06af(uint8_t *b, pr_cpu_t *c, pr_run *r)
 {
@@ -218,15 +219,14 @@ static int call_word_06af(uint8_t *b, pr_cpu_t *c, pr_run *r)
     memcpy(&in, c, sizeof in);
     s = (int)pr_u25_word_06af(b, RAM_SIZE, &in);
     memcpy(c, &in, sizeof in);
-    return s != PR_U25_0000_OK ? stop(r, s, STATUS(CALLEE)) : 0;
+    CALLEE_STATUS
 }
 static int call_store_0c77(uint8_t *b, pr_cpu_t *c, pr_run *r)
 {
     int s; enter(b, c, r);
     if (!stub(b, c, 0x0C77u)) return stop(r, -1, STATUS(CALLEE));
     s = (int)pr_u25_store_word_0c77_cpu(b, RAM_SIZE, c, &r->env->store, &r->d->store);
-    if (s == PR_U25_0C77_OK) return 0;
-    return stop(r, s, s == PR_U25_0C77_EXIT ? STATUS(EXIT) : s == PR_U25_0C77_RUNERROR ? STATUS(RUNERROR) : STATUS(CALLEE));
+    CALLEE_STATUS
 }
 static int call_load_0e0c(uint8_t *b, pr_cpu_t *c, pr_run *r)
 {
@@ -235,8 +235,7 @@ static int call_load_0e0c(uint8_t *b, pr_cpu_t *c, pr_run *r)
     memcpy(&in, c, sizeof in);
     s = pr_u25_load_word_0e0c(b, RAM_SIZE, &in);
     memcpy(c, &in, sizeof in);
-    if (s == PR_U25_LOAD_WORD_OK) return 0;
-    return stop(r, s, s == PR_U25_LOAD_WORD_TRANSFER ? STATUS(TRANSFER) : STATUS(CALLEE));
+    CALLEE_STATUS
 }
 
 pr_u1c_0e5e_status pr_u1c_gettable_0e5e_cpu(uint8_t *b, size_t ram_size, pr_u1c_0e5e_cpu *c,
@@ -270,11 +269,13 @@ for name in ('mul16', 'shift', 'incdec', 'logic'):
         source = re.sub(r'(/\*[^/]*?\*/\n)?static [a-z0-9_ ]+\*?' + name + r'\(.*?\n}\n', '', source, count=1, flags=re.S)
 if 'wr8(' not in cases:   # this body stores no bytes; drop the one-line helper so -Werror stays clean
     source = re.sub(r'static void wr8\(.*?\n', '', source, count=1)
+source = render_call_statuses(source, header, 'pr_u1c_0e5e_status', 'PR_U1C_0E5E_',
+                              CALLS, ROOT / 'include/poolrad/recovered')
 targets = {ROOT / 'include/poolrad/recovered/overlay_u1c_gettable_0e5e_cpu.h': header,
            ROOT / 'src/recovered/overlay_u1c_gettable_0e5e_cpu.c': source}
 if '--check' in sys.argv:
-    bad = [str(p) for p, text in targets.items() if not p.is_file() or p.read_text() != text]
+    bad = [str(p) for p, text in targets.items() if not p.is_file() or p.read_bytes() != text.encode('utf-8')]
     print('EMIT_CHECK', 'MISMATCH ' + ', '.join(bad) if bad else 'OK'); sys.exit(1 if bad else 0)
 for p, text in targets.items():
-    p.write_text(text)
+    p.write_bytes(text.encode('utf-8'))
 print('cases', len(e.ins))
