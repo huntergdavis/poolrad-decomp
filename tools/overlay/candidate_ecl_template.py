@@ -92,7 +92,8 @@ HEADER = '''#ifndef POOLRAD_RECOVERED_%(guard)s
 /* Candidate-scout draft, no credit claimed.
  * %(description)s
  * Raw-CPU C: one case per original instruction, operands reread from flat 1 MiB RAM.
- * Unit-0x25 runtime calls are shared candidate doubles, not the real helpers. */
+ * Unit-0x25 runtime calls are shared candidate doubles, not the real helpers.
+ * Scout/regression model only (helper doubles); not credited strict evidence. The credited all-real evidence for OVL_001C_0EBC / OVL_001C_0292 is ovl001c_0ebc_cpu_audit.py / ovl001c_0292_cpu_audit.py. */
 typedef enum {
     PR_%(UP)s_OK = 0,
     PR_%(UP)s_ARGUMENT,
@@ -106,7 +107,7 @@ typedef enum {
 #endif
 '''
 
-SOURCE = '''/* Candidate-scout draft, no credit claimed. %(description)s */
+SOURCE = '''/* Candidate-scout draft, no credit claimed. %(description)s Scout/regression model only (helper doubles); not credited strict evidence. The credited all-real evidence for OVL_001C_0EBC / OVL_001C_0292 is ovl001c_0ebc_cpu_audit.py / ovl001c_0292_cpu_audit.py. */
 #include "poolrad/recovered/%(header)s"
 %(helpers)s
 %(lower)s_status %(lower)s_cpu(uint8_t *b, size_t ram_size,

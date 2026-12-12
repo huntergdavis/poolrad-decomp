@@ -1,4 +1,4 @@
-/* Candidate-scout draft, no credit claimed. GAME.OVR unit 1Ch +[0292,02E0): ECL opcode 0x09 SAVE. Far Pascal, no arguments, RETF. Loads 2 operands; slot 1 is the value, slot 2 the destination; tag[1] >= 80h is a string SAVE, else a word SAVE. */
+/* Candidate-scout draft, no credit claimed. GAME.OVR unit 1Ch +[0292,02E0): ECL opcode 0x09 SAVE. Far Pascal, no arguments, RETF. Loads 2 operands; slot 1 is the value, slot 2 the destination; tag[1] >= 80h is a string SAVE, else a word SAVE. Scout/regression model only (helper doubles); not credited strict evidence. The credited all-real evidence for OVL_001C_0EBC / OVL_001C_0292 is ovl001c_0ebc_cpu_audit.py / ovl001c_0292_cpu_audit.py. */
 #include "poolrad/recovered/overlay_u1c_save_0292_cpu.h"
 
 #define RAM_SIZE ((size_t)1u << 20)

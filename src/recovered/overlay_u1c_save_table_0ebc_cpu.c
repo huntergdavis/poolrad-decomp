@@ -1,4 +1,4 @@
-/* Candidate-scout draft, no credit claimed. GAME.OVR unit 1Ch +[0EBC,0F08): ECL opcode 0x35 SAVE TABLE. Far Pascal, no arguments, RETF. Loads 3 operands; dest = operand_word(slot 2) + slot_value(slot 3), value = slot_value(slot 1); then a word store. */
+/* Candidate-scout draft, no credit claimed. GAME.OVR unit 1Ch +[0EBC,0F08): ECL opcode 0x35 SAVE TABLE. Far Pascal, no arguments, RETF. Loads 3 operands; dest = operand_word(slot 2) + slot_value(slot 3), value = slot_value(slot 1); then a word store. Scout/regression model only (helper doubles); not credited strict evidence. The credited all-real evidence for OVL_001C_0EBC / OVL_001C_0292 is ovl001c_0ebc_cpu_audit.py / ovl001c_0292_cpu_audit.py. */
 #include "poolrad/recovered/overlay_u1c_save_table_0ebc_cpu.h"
 
 #define RAM_SIZE ((size_t)1u << 20)
