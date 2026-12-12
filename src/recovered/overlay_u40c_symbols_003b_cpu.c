@@ -1,5 +1,6 @@
 /* GAME.OVR unit 40Ch +003B symbol-set loader, raw CPU, with 0464:0111 and 0464:248E re-proved in scope
  * (docs/re/OVL_040C_003B_CPU.md). Generated; one case per original instruction; operands reread in source order. */
+/* aperture: ram-only-bus */
 #include "poolrad/recovered/overlay_u40c_symbols_003b_cpu.h"
 #include "poolrad/recovered/memory_bus.h"
 #include "poolrad/recovered/resident_0899_idle_0104_cpu.h"

@@ -18,6 +18,11 @@ class ApertureCensusTest(unittest.TestCase):
             self.assertEqual(ac.compare(have, want), "current",
                              f"{path.name} differs from its sources: run aperture_census.py --write")
 
+    def test_ram_only_bus_marker_marks_source_flat(self):
+        self.assertTrue(ac.is_ram_only_bus("/* aperture: ram-only-bus */\nint x;\n"))
+        self.assertFalse(ac.is_ram_only_bus("/* aperture: something else */\nint x;\n"))
+        self.assertFalse(ac.is_ram_only_bus("int x;\n"))
+
     def test_source_delta_requires_generated_rows_in_the_same_change(self):
         old = [dict(model="existing_cpu.c", kind="flat", declared_exclusion="no", callees=[])]
         added = dict(model="resident_0709_time_0c3f_cpu.c", kind="bus",
