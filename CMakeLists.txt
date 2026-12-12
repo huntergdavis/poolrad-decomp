@@ -721,6 +721,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u1c_party_strength_12c6.c
                                     src/recovered/overlay_u1c_store_four_13d7.c
                                     src/recovered/overlay_u1c_random_0234.c
+                                    src/recovered/overlay_u1c_random_0234_cpu.c
                                     src/recovered/overlay_u6f_party_load.c
                                     src/recovered/overlay_u9b_record_incr_01af.c
                                     src/recovered/overlay_u9b_record_table_0255.c
