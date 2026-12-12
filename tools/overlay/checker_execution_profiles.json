@@ -417,6 +417,12 @@
       "--unicorn"
     ]
   },
+  "tools/overlay/ovl03b9_05d9_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "rows": ["OVL_03B9_05D9"],
+    "local_compiler_source_counts": [58]
+  },
   "tools/overlay/ovl03b9_0708_cpu_audit.py": {
     "args": ["--unicorn"],
     "observe": true,
