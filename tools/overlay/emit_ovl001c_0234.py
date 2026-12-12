@@ -34,6 +34,9 @@ rep = e.undefined_report()
 assert not rep, rep
 print('UNDEF 0234: none (0 undefined-flag producers)')
 cases = '\n'.join(e.cases())
+# RETF is a successful return, so there is no stopping call to report.
+assert cases.count('return STATUS(OK);') == 1
+cases = cases.replace('return STATUS(OK);', 'dg->d->site_cs=0u;dg->d->site=0u;return STATUS(OK);')
 
 HELPERS = '''static size_t physical(uint16_t seg, uint16_t off) { return (((size_t)seg << 4u) + off) & MASK; }
 static uint16_t word_at(const uint8_t *b, size_t at) { return (uint16_t)(b[at] | ((uint16_t)b[(at + 1u) & MASK] << 8u)); }

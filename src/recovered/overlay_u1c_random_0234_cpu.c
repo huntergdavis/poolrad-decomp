@@ -185,7 +185,7 @@ pr_u1c_0234_status pr_u1c_random_0234_cpu(uint8_t *b, size_t ram_size, pr_u1c_02
         case 0x0289: push(b,c,c->cs);push(b,c,0x028Eu);c->cs=rd16(b,c->cs,0x028Cu);c->ip=0x0052u;{int s=call_store_0c77(b,c,dg);if(s)return (pr_status_t)s;}if(c->cs!=caller||c->ip!=0x028Eu)return STATUS(TRANSFER);break; /* lcall 0x2b, 0x52 */
         case 0x028E: c->sp=(uint16_t)(c->bp);c->ip=0x0290u;break; /* mov sp, bp */
         case 0x0290: c->bp=(uint16_t)(pop(b,c));c->ip=0x0291u;break; /* pop bp */
-        case 0x0291: c->ip=pop(b,c);c->cs=pop(b,c);c->sp=(uint16_t)(c->sp+0u);return STATUS(OK);break; /* retf  */
+        case 0x0291: c->ip=pop(b,c);c->cs=pop(b,c);c->sp=(uint16_t)(c->sp+0u);dg->d->site_cs=0u;dg->d->site=0u;return STATUS(OK);break; /* retf  */
         default: return STATUS(TRANSFER);
         }
     }

@@ -398,6 +398,7 @@ def cases():
 def differential(ctx, reloc, stub, f, only=()):
     specs = [x for x in cases() if not only or any(t in x[0] for t in only)]
     stops, calls, splits, seen, edges, stores = {}, 0, 0, set(), set(), {}
+    return_site_probes = exit_site_probes = 0
     for index, (name, o) in enumerate(specs):
         t0 = time.time()
         m, c, spec = build(ctx, reloc, stub, o)
@@ -405,6 +406,14 @@ def differential(ctx, reloc, stub, f, only=()):
         u = run_unicorn(name, ctx, m, c, spec)
         want = 'EXIT' if u['stop'] == 'BREAK' else u['stop']
         check(r['status'] == want, f'{name}: C {r["status"]} original {u["stop"]} (site {d.site_cs:04x}:{d.site:04x} status {d.status})')
+        if want == 'RETURN':
+            check((d.site_cs, d.site) == (0, 0),
+                  f'{name}: RETURN reported stopped at {d.site_cs:04X}:{d.site:04X}')
+            return_site_probes += 1
+        elif want == 'EXIT':
+            check((d.site_cs, d.site) == (c.cs, 0x028E),
+                  f'{name}: EXIT lost the 0C77 continuation ({d.site_cs:04X}:{d.site:04X})')
+            exit_site_probes += 1
         want_cpu = Cpu.from_buffer_copy(u['cpu'])
         if (r['cpu'].flags ^ want_cpu.flags) == 0x10 and r['cpu'].flags & 0x10 and u['writer'] in AF_SPLIT_WRITERS:
             want_cpu.flags |= 0x10; splits += 1
@@ -420,7 +429,8 @@ def differential(ctx, reloc, stub, f, only=()):
         print(f'[{index + 1}/{len(specs)}] {name}: {want}, {d.calls} calls ({d.store.calls} in 0C77), store {stores[name]}, '
               f'{time.time() - t0:.1f}s', file=sys.stderr, flush=True)
     if only:
-        return dict(only=list(only), end_states=stops, stores=stores)
+        return dict(only=list(only), end_states=stops, stores=stores, return_site_probes=return_site_probes,
+                    exit_site_probes=exit_site_probes)
     dec = ctx['decoded_body']
     cond = [i for i in dec.values() if i.mnemonic.startswith('j') and i.mnemonic != 'jmp']
     outcomes = {(i.address, t) for i in cond for t in (i.address + i.size, int(i.op_str, 16))}
@@ -433,8 +443,16 @@ def differential(ctx, reloc, stub, f, only=()):
         c.sp, c.cs = sp, cs
         r = run_c(f, m, c, spec)
         check(r['status'] == 'ARGUMENT' and bytes(r['cpu']) == bytes(c) and r['ram'] == m, f'atomic refusal {label}: {r["status"]}')
+    # C-only: a one-operand budget stops the two-operand loader inside U25:0000.
+    m, c, spec = build(ctx, reloc, stub, specs[0][1])
+    r = run_c(f, m, c, spec, max_operands=1); d = r['diag']
+    check(r['status'] == 'CALLEE' and d.calls == 1 and r['cpu'].ip == 0x0022,
+          'one-operand budget did not stop in the operand loader')
+    check((d.site_cs, d.site) == (c.cs, 0x0242),
+          f'CALLEE lost the operand loader continuation ({d.site_cs:04X}:{d.site:04X})')
     return dict(cases=len(specs), atomic_refusals=f'{len(probes)}/{len(probes)}', end_states=dict(sorted(stops.items())),
-                calls_composed=calls, declared_af_splits=splits, starts=f'{len(seen)}/{len(dec)}',
+                calls_composed=calls, declared_af_splits=splits, return_site_probes=return_site_probes,
+                exit_site_probes=exit_site_probes, callee_site_probes=1, starts=f'{len(seen)}/{len(dec)}',
                 outcomes=f'{len(outcomes & edges)}/{len(outcomes)}', stores=stores, cpu_words=14, ram_bytes=SIZE, flag_masks=0)
 
 
