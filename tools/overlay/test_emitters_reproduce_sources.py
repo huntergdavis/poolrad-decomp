@@ -38,6 +38,7 @@ EMITTERS = {
     "emit_ovl03ce_04fc": "src/recovered/overlay_u3ce_sprite_04fc_cpu.c",
     "emit_ovl0025_0a74": "src/recovered/overlay_u25_store_hook_0a74_cpu.c",
     "emit_ovl0025_0c77": "src/recovered/overlay_u25_store_word_0c77_cpu.c",
+    "emit_ovl001c_0e5e": "src/recovered/overlay_u1c_gettable_0e5e_cpu.c",
     "emit_ovl001c_0ebc": "src/recovered/overlay_u1c_add_store_0ebc_cpu.c",
     "emit_ovl001c_0234": "src/recovered/overlay_u1c_random_0234_cpu.c",
     "emit_ovl001c_0292": "src/recovered/overlay_u1c_save_word_0292_cpu.c",

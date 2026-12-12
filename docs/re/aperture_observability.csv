@@ -25,6 +25,7 @@ overlay_u1c_compare_and_0aed_cpu.c,flat,no,no
 overlay_u1c_delay_271f.c,flat,no,no
 overlay_u1c_exit_0001.c,flat,no,no
 overlay_u1c_gettable_0e5e.c,flat,no,no
+overlay_u1c_gettable_0e5e_cpu.c,flat,no,yes
 overlay_u1c_gosub_0111.c,flat,no,no
 overlay_u1c_gosub_0111_cpu.c,flat,no,no
 overlay_u1c_goto_00f4.c,flat,no,no
