@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Original-vs-C differential for candidate-scout ECL handlers OVL_001C_0292 and OVL_001C_0EBC.
 
+Scout/regression model only (helper doubles); not credited strict evidence. The credited all-real evidence for OVL_001C_0EBC / OVL_001C_0292 is ovl001c_0ebc_cpu_audit.py / ovl001c_0292_cpu_audit.py.
+
 Each body is a raw-CPU C model generated from the original bytes
 (tools/overlay/emit_u1c_save_0292.py, emit_u1c_save_table_0ebc.py). The original bytes
 run under Unicorn 16-bit; the compiled C runs from the same state. The far calls to the
