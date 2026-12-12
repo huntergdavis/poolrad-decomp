@@ -1,7 +1,7 @@
 {
   "artifacts_sha256": {
     "classification": "9d5e1e30e427368c85ac3b601f27fd2bbfe8a3195d31c4fc7bab5542893f2923",
-    "full_c_map": "a8ef34d0cdaf4b837b9a65e38d3b2ca7e8b1dc28c46de56d99623c16f34ed778",
+    "full_c_map": "d7bd2a69b39d7d02b3527c246820b357038e540eff16b25a23075bdd5614306b",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -13,31 +13,31 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "d9ff853f65394c2f0db2db028d62b02898e51f2cc15f15368810f6e3c19d548c",
+  "queue_sha256": "777590e0ecd19d1e8f0ea3b198083f68a1a3c5beeef33ff81c315ac0582bfbd8",
   "reviewed_change": {
     "approval_message_id": null,
     "approval_reference": null,
     "approved_by": null,
-    "body_bytes": 190,
-    "body_sha256": "298d7072584f24c9e18290f02df67ecd9638c8a87961d318d602866f6239b604",
-    "evidence_commit": "d470445992492438249e6325a6f4a753089fb20e",
-    "evidence_doc": "docs/re/OVL_03B9_05D9_CPU.md",
+    "body_bytes": 94,
+    "body_sha256": "a634c69e97fe005c2041e9d18d0874d0eb8ede7f4a59833bfb642918b7c5d979",
+    "evidence_commit": "4fad6cde8f7fbbc3b7747479ec8602703b00fc4b",
+    "evidence_doc": "docs/re/OVL_001C_0234_CPU.md",
     "game_identity": true,
-    "original_id": "OVL_03B9_05D9",
-    "ownership_receipt": "two-slot portrait cache policy and confirmed active-character caller at U3B9:04F9",
-    "review_pr": 2221,
-    "review_scope": "form 2: both independent full evidence reviews at the evidence head; grant unapproved",
-    "reviewed_commit": "d470445992492438249e6325a6f4a753089fb20e",
+    "original_id": "OVL_001C_0234",
+    "ownership_receipt": "existing game_verified ECL RANDOM; no identity change proposed",
+    "review_pr": null,
+    "review_scope": "strict-only: independent full and diagnostic delta evidence; grant unapproved",
+    "reviewed_commit": "91c3df9c129777a0224a88b96b2c1832b161d144",
     "status": "conditional_unapproved",
     "strict_credit_delta": 1,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 274,
+    "overlay": 275,
     "resident": 70
   },
-  "strict_full_c_originals": 344,
+  "strict_full_c_originals": 345,
   "unknown_ownership": 426,
   "verified_game_by_domain": {
     "overlay": 312,

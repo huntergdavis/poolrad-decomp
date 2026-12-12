@@ -343,3 +343,4 @@ OVL_0025_0C77,checker,ovl0025_0c77_cpu_audit.py
 OVL_03CE_04FC,checker,ovl03ce_04fc_cpu_audit.py
 OVL_001C_0EBC,checker,ovl001c_0ebc_cpu_audit.py;u1c_save_cpu_audit.py
 OVL_001C_0292,checker,ovl001c_0292_cpu_audit.py;u1c_save_cpu_audit.py
+OVL_001C_0234,checker,ovl001c_0234_cpu_audit.py
