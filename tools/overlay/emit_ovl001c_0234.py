@@ -160,7 +160,7 @@ typedef enum {
     PR_U1C_0234_ARGUMENT,      /* null pointers, RAM size, IP, SP or segment window; nothing changed */
     PR_U1C_0234_CALLEE,        /* a callee stopped (including a budget stop), or a stub is not the expected far JMP */
     PR_U1C_0234_TRANSFER,      /* a callee returned somewhere other than the instruction after its call */
-    PR_U1C_0234_EXIT,          /* Halt reached inside 0C77's LoadWallSet path */
+    PR_U1C_0234_EXIT,          /* exit-class stop in the store chain: Halt reached or Ctrl-Break */
     PR_U1C_0234_RUNERROR,      /* RunError entered inside 0C77's LoadWallSet path or a SYSTEM Real wrapper (205/207) */
     PR_U1C_0234_LIMIT,         /* reserved: the generated body has no backward jump */
     PR_U1C_0234_PORT           /* reserved: the generated body has no OUT */
