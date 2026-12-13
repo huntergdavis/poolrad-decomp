@@ -56,6 +56,24 @@
     "rows": ["OVL_001C_1435"],
     "local_compiler_source_counts": [69]
   },
+  "tools/overlay/ovl005e_1351_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "rows": ["OVL_005E_1351"],
+    "local_compiler_source_counts": [14]
+  },
+  "tools/overlay/ovl0031_02eb_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "rows": ["OVL_0031_02EB"],
+    "local_compiler_source_counts": [19]
+  },
+  "tools/overlay/ovl001c_0126_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "rows": ["OVL_001C_0126"],
+    "local_compiler_source_counts": [69]
+  },
   "tools/overlay/ovl001c_0234_cpu_audit.py": {
     "args": ["--unicorn"],
     "observe": true,
@@ -1331,6 +1349,11 @@
   },
   "tools/overlay/u7f_clear_0508_audit.py": {
     "args": []
+  },
+  "tools/overlay/u3b0_alloc_1140_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ]
   },
   "tools/overlay/u7f_coin_type_0b93_audit.py": {
     "args": [

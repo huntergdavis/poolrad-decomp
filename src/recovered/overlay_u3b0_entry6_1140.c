@@ -240,8 +240,9 @@ static int raw_allocate(void *context, uint8_t *ram, size_t size,
     status = pr_system_getmem_023f(ram, size, &inner, a->heap_steps);
     COPY_CPU(cpu, &inner);
     if (a->diagnostic != NULL) *a->diagnostic = (int)status;
-    if (status != PR_SYSTEM_GETMEM_RETURNED) {
-        a->status = PR_U3B0_1140_CPU_CALLEE;
+    if (status != PR_SYSTEM_GETMEM_RETURNED) {   /* status contract: RunError and TRANSFER propagate */
+        a->status = status == PR_SYSTEM_GETMEM_RUNERROR ? PR_U3B0_1140_CPU_RUNERROR :
+                    status == PR_SYSTEM_GETMEM_TRANSFER ? PR_U3B0_1140_CPU_TRANSFER : PR_U3B0_1140_CPU_CALLEE;
         return 0;
     }
     if (cpu->cs != caller_cs || cpu->ip != next) {

@@ -65,10 +65,14 @@ The legacy body and public callback declarations remain unchanged.
 Stops are explicit:
 
 - CODE (2): invalid call opcode/target, before pushing the far frame.
-- CALLEE (3): GetMem's non-returning state, including RunError at +00E2,
-  custom HeapError at +03B7/+03C3, and free-list walk LIMIT at +0319.
+- CALLEE (3): GetMem's other non-returning states: custom HeapError at
+  +03B7/+03C3, free-list walk LIMIT at +0319, and ARGUMENT.
   The diagnostic retains the allocator status; no cleanup or return is invented.
-- TRANSFER (4): GetMem returned to an unexpected CS:IP; defensive, unmeasured.
+- TRANSFER (4): GetMem returned to an unexpected CS:IP, or GetMem reported its
+  own TRANSFER (status contract); defensive, unmeasured.
+- RUNERROR (6, appended in batch 3 under the status contract): GetMem reached
+  RunError at 0AF8:00E2 (AX = 203). Before batch 3 this was CALLEE (3) with
+  diagnostic RUNERROR; see `OVL_03B0_1140_BATCH2.md`.
 - LIMIT (5): the allocation-call budget is exhausted at the next LCALL,
   with size already pushed and the far frame not pushed. Guard checks precede
   the budget. The free-list budget resets for every allocator invocation.
