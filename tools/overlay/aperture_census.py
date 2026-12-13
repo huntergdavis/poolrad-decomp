@@ -36,6 +36,10 @@ def is_ram_only_bus(text):
 POINTER_CALLEES = re.compile(r"strload|strstore|strcopy|strcat|strcmp|charstr|_str_|val_|move|fillchar|set_in|set_expand|getmem|freemem|"
                              r"load_operands|load_word|lead_spaces|trail_spaces|leaf_0711|entry1_0000|step_scan|0b57|clear_box|1037|0714|gettime")
 
+# One compiled scan for every flat-callee call in a model body. A match always ends at '(', and identifiers cannot
+# contain '(', so the scan never consumes the start of another name; every captured name is a pr_[a-z0-9_]+ identifier.
+CALLEE_SCAN = re.compile(r"\b(pr_[a-z0-9_]+)\s*\(")
+
 
 # The pointer's SOURCE for every (caller, pointer-taking flat callee) pair: only a caller ARGUMENT, a GLOBAL (e.g. DS:5D92) or a pointer the
 # callee RETURNS can be corrupt; a body-built LOCAL or a CODE LITERAL (a string in the caller's own segment) cannot land in the aperture
@@ -139,6 +143,19 @@ def strip(code):
     return re.sub(r"/\*.*?\*/|//[^\n]*", "", code, flags=re.S)
 
 
+def flat_callees(code, flat_functions, uses_bus):
+    r"""Flat callees called in a bus-aware model body: one compiled scan instead of one regex per known name.
+
+    Every key of flat_functions matches pr_[a-z0-9_]+ (the declaration regex's capture group,
+    verified by assert in models()), so the names captured here intersect exactly with the names
+    the old per-name re.search(rf"\\b{fn}\\s*\(", code) would have found.
+    """
+    if not uses_bus:
+        return []
+    found = {m.group(1) for m in CALLEE_SCAN.finditer(code)}
+    return sorted(found & set(flat_functions) - {fn for fn in flat_functions if fn.endswith("_bus_16a8")})
+
+
 def models():
     headers = {p.name: read(p) for p in INC.glob("*.h")}
     bus_headers = {n for n, t in headers.items() if re.search(r"\bpr_bus\b", t) and n != "memory_bus.h"}
@@ -146,6 +163,9 @@ def models():
     for name, text in headers.items():
         for m in re.finditer(r"\b(pr_[a-z0-9_]+)\s*\(\s*uint8_t\s*\*\s*(?:const\s*)?ram\b", text):
             flat_functions.setdefault(m.group(1), name)
+    # Every key matches pr_[a-z0-9_]+ (the declaration regex's capture group), so the single
+    # CALLEE_SCAN above can stand in for every per-name search below.
+    assert all(re.fullmatch(r"pr_[a-z0-9_]+", name) for name in flat_functions)
     rows = []
     for path in sorted(SRC.glob("*.c")):
         text = read(path)
@@ -157,7 +177,7 @@ def models():
         # `/* aperture: ram-only-bus */` instead of a filename list, so new uses are self-describing and cannot drift.
         uses_bus = bool(re.search(r"\bpr_bus\b|pr_bus_(?:read|write)8", code)) and not is_ram_only_bus(text)
         declared = bool(DECLARES.search(header + text[:4000]))
-        callees = sorted(fn for fn in flat_functions if re.search(rf"\b{fn}\s*\(", code) and not fn.endswith("_bus_16a8")) if uses_bus else []
+        callees = flat_callees(code, flat_functions, uses_bus)
         rows.append(dict(model=path.name, kind="bus" if uses_bus else "flat", declared_exclusion="yes" if declared else "no", callees=callees))
     return rows
 

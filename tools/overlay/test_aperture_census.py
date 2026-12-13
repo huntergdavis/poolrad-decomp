@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The aperture census: the committed CSVs must equal what the sources say, and the classification must be complete."""
 import csv
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -73,6 +74,97 @@ class ApertureCensusTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             ac.pairs(rows)
 
+
+
+class FlatCalleesScanEquivalenceTest(unittest.TestCase):
+    r"""Old per-name re.search vs the single CALLEE_SCAN: identical results on every input.
+
+    The reference reimplements the ORIGINAL expression inline:
+        sorted(fn for fn in flat_functions if re.search(rf"\b{fn}\s*\(", code) and not fn.endswith("_bus_16a8")) if uses_bus else []
+    and the implementation under test is ac.flat_callees(code, flat_functions, uses_bus).
+
+    Why one non-overlapping scan cannot miss a match the per-name search would find:
+    every match ends at '(', and identifiers cannot contain '('. So once the scan reports
+    pr_x( at some position, the next possible match starts after that '(' -- the scan never
+    consumes the first character of another name. The \b semantics agree too:
+    re.search(r"\bpr_a\s*\(", "pr_ab(") does NOT match, because \s*\( requires '(' immediately
+    after the name and there is no word boundary (nor '(') between 'a' and 'b'. The new scan
+    captures the whole identifier pr_ab there, which is a different key and is kept only if it
+    is itself in flat_functions.
+    """
+
+    def _old(self, code, flat_functions, uses_bus=True):
+        return sorted(fn for fn in flat_functions
+                      if re.search(rf"\b{fn}\s*\(", code) and not fn.endswith("_bus_16a8")) if uses_bus else []
+
+    def _new(self, code, flat_functions, uses_bus=True):
+        return ac.flat_callees(code, flat_functions, uses_bus)
+
+    def _same(self, code, flat_functions, uses_bus=True):
+        self.assertEqual(self._old(code, flat_functions, uses_bus),
+                         self._new(code, flat_functions, uses_bus))
+
+    def test_nested_and_duplicate_calls(self):
+        code = "pr_a(pr_b(1)); pr_a(2); pr_c(pr_d(pr_e()))"
+        flat = {"pr_a": "h", "pr_b": "h", "pr_c": "h", "pr_d": "h", "pr_e": "h"}
+        self._same(code, flat)
+        self.assertEqual(self._new(code, flat),
+                         ["pr_a", "pr_b", "pr_c", "pr_d", "pr_e"])
+
+    def test_prefix_names(self):
+        flat = {"pr_a": "h", "pr_ab": "h"}
+        self._same("pr_a(1); pr_ab(2);", flat)
+        # pr_ab( alone must not be reported as pr_a by either implementation.
+        self._same("pr_ab(1);", {"pr_a": "h"})
+        self.assertEqual(self._new("pr_ab(1);", {"pr_a": "h"}), [])
+
+    def test_known_name_followed_by_more_identifier_chars(self):
+        # pr_a_x( where only pr_a is known: \s*\( needs '(' right after the name.
+        self._same("pr_a_x(1);", {"pr_a": "h"})
+        self.assertEqual(self._new("pr_a_x(1);", {"pr_a": "h"}), [])
+        # but pr_a_x( is found when pr_a_x itself is known.
+        self._same("pr_a_x(1);", {"pr_a_x": "h", "pr_a": "h"})
+
+    def test_digits_and_underscores(self):
+        self._same("pr_a1_b2_(1); pr_c_9(2);", {"pr_a1_b2": "h", "pr_c_9": "h"})
+
+    def test_mixed_case_does_not_match(self):
+        flat = {"pr_a": "h"}
+        self._same("PR_A(1); Pr_A(1); pr_A(1);", flat)
+        self.assertEqual(self._new("PR_A(1);", flat), [])
+
+    def test_newline_or_spaces_before_paren(self):
+        flat = {"pr_a": "h"}
+        self._same("pr_a\n(1);", flat)
+        self._same("pr_a   (1);", flat)
+        self._same("pr_a\t(\n1);", flat)
+
+    def test_name_without_paren_is_not_a_call(self):
+        flat = {"pr_a": "h"}
+        self._same("pr_a; int pr_a; pr_a = 1; extern pr_a;", flat)
+
+    def test_call_in_macro_argument(self):
+        flat = {"pr_a": "h", "pr_b": "h"}
+        self._same("#define M(x) x\nM(pr_a(1), pr_b(2));", flat)
+        self._same("bar(pr_a(1), 2);", flat)
+
+    def test_bus_16a8_excluded(self):
+        flat = {"pr_a": "h", "pr_io_bus_16a8": "h"}
+        self._same("pr_a(1); pr_io_bus_16a8(2);", flat)
+        self.assertEqual(self._new("pr_a(1); pr_io_bus_16a8(2);", flat), ["pr_a"])
+
+    def test_empty_flat_functions(self):
+        self._same("pr_a(1); pr_b(2);", {})
+
+    def test_name_not_in_map(self):
+        flat = {"pr_z": "h"}
+        self._same("pr_a(1); pr_z(2); pr_q(3);", flat)
+        self.assertEqual(self._new("pr_a(1); pr_z(2); pr_q(3);", flat), ["pr_z"])
+
+    def test_uses_bus_false_returns_empty(self):
+        flat = {"pr_a": "h"}
+        self.assertEqual(self._new("pr_a(1);", flat, uses_bus=False), [])
+        self.assertEqual(self._old("pr_a(1);", flat, uses_bus=False), [])
 
 if __name__ == "__main__":
     unittest.main()
