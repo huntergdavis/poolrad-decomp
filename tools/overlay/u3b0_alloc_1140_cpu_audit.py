@@ -27,6 +27,7 @@ from resident_loader_map import unpack
 from u86_procvars_3413_audit import Cpu, ROOT, SIZE, EXE_SHA, OVR_SHA, REGISTERS, physical, put16
 import system_getmem_023f_audit as g
 
+CHECKER_ROWS = ("OVL_03B0_1140",)
 ENTRY, END, BODY_RETF = 0x1140, 0x11F3, 0x11F0
 SITES = (0x114A, 0x11A8)
 CALLER_CS, DS, SS = 0x8800, g.DS, g.SS
@@ -440,10 +441,16 @@ def native_audit(code, image, function):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compile-only", action="store_true")
     parser.add_argument("--unicorn", action="store_true")
     parser.add_argument("--native", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.compile_only:
+        with tempfile.TemporaryDirectory(prefix="poolrad-u3b01140-") as temp:
+            library(Path(temp))
+        print("CHECKER_BUILD_OK")
+        return
     target, code, image, decoded = source()
     report = dict(target=dict(sha256=target["sha"], bytes=179, instructions=58, file_offset=target["file_offset"],getmem_spans=target["getmem_spans"]))
     if args.unicorn or args.native:
