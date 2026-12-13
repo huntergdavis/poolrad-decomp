@@ -47,6 +47,7 @@ overlay_u1c_loop_3387.c,flat,no,no
 overlay_u1c_on_goto_18f8.c,flat,no,no
 overlay_u1c_on_goto_18f8_cpu.c,flat,no,no
 overlay_u1c_party_item_scan_266a_cpu.c,flat,no,no
+overlay_u1c_party_stats_1435_cpu.c,flat,no,yes
 overlay_u1c_party_strength_12c6.c,flat,no,no
 overlay_u1c_party_strength_12c6_cpu.c,flat,no,yes
 overlay_u1c_party_surprise_1629.c,flat,no,no
