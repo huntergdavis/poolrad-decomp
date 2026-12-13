@@ -158,6 +158,29 @@ class EmitterTest(unittest.TestCase):
                 self.assertIn("EMIT_CHECK OK", run.stdout)
 
 
+    def test_emitter_check_rejects_crlf(self):
+        """CRLF in a generated .c must fail emitter --check (issue #2236, zero credit).
+
+        emit_ovl001c_16c9.py compares read_bytes() against text.encode('utf-8'), so a
+        CRLF-converted output cannot match the LF-only generated text. The file is
+        restored in finally even if the assertion fails.
+        """
+        if not MEDIA.is_file():
+            self.skipTest("owner START.EXE missing under resources/DOS/POOLRAD/: "
+                          "emitter --check NOT run")
+        emitter = "emit_ovl001c_16c9"
+        output_c = ROOT / EMITTERS[emitter]
+        original = output_c.read_bytes()
+        try:
+            output_c.write_bytes(original.replace(b"\n", b"\r\n"))
+            run = subprocess.run([sys.executable, f"{emitter}.py", "--check"], cwd=OVERLAY,
+                                 capture_output=True, text=True, timeout=600)
+            self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+            self.assertIn("EMIT_CHECK MISMATCH", run.stdout)
+        finally:
+            output_c.write_bytes(original)
+
+
 class MissingMediaTest(unittest.TestCase):
     def test_missing_media_fails_before_any_emitter_runs(self):
         # An isolated absent path exercises the real test without moving shared media.
