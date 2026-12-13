@@ -1,17 +1,15 @@
-# OVL_03B0_1140 · batch-2 row card (merged hand-written model, no new emitter)
+# OVL_03B0_1140 · batch-3 row card (merged hand-written model, no new emitter; status mapping fixed)
 
-This row follows the VP ruling of 2026-12-13.
+This row follows the VP rulings of 2026-12-13: no new emitter, then FIX FIRST, option (a).
 
-**What the batch carries.** The merged raw model is unchanged, and its blobs are byte-identical to main `fb442ec3`:
-
-* `pr_u3b0_entry6_1140_cpu`, in `src/recovered/overlay_u3b0_entry6_1140.c`;
-* `include/poolrad/recovered/overlay_u3b0_entry6_1140.h`.
+**What the batch carries.** The merged raw model `pr_u3b0_entry6_1140_cpu` (`src/recovered/overlay_u3b0_entry6_1140.c`,
+`include/poolrad/recovered/overlay_u3b0_entry6_1140.h`). **Merged model changed: status mapping only** (section below).
 
 **Registering the existing checker.** On main, `tools/overlay/u3b0_alloc_1140_cpu_audit.py` is not registered for any
 row. This batch registers it with insertions only:
 
 * `CHECKER_ROWS` at line 30;
-* a `--compile-only` mode at lines 444 and 449-453, which builds the same library and prints `CHECKER_BUILD_OK`;
+* a `--compile-only` mode at lines 449 and 454-458, which builds the same library and prints `CHECKER_BUILD_OK`;
 * profile `--unicorn` in `tools/overlay/checker_execution_profiles.json`.
 
 Nothing else in the checker changes. `check_checker_builds.py OVL_03B0_1140` builds 1 checker for 1 row.
@@ -86,17 +84,49 @@ How GetMem's results are handled:
 The checker runs GetMem from the original expanded image. It compares all 1 MiB of RAM and CPU14, unmasked, and reports
 the closure's coverage: 159 of 165 starts, with GetMem 0383..0386 and 03CB..03D0 unreached.
 
-## Status contract: stated deviation
+## Merged model changed: status mapping only (VP FIX FIRST, option (a), 2026-12-13)
 
-The merged model maps GetMem's RunError and GetMem's own TRANSFER to CALLEE (`overlay_u3b0_entry6_1140.c:244`). The
-generated batch rows would propagate them as RUNERROR and TRANSFER. GetMem has no exit-class stop.
+**Merged model changed: status mapping only, because** the merged model broke the callee status contract
+(`tools/overlay/callee_status_contract.py`, `_CLASS`: RUNERROR and TRANSFER propagate; other refusals are CALLEE with the
+callee status kept). Before this change, GetMem's RunError and GetMem's own TRANSFER both returned CALLEE.
 
-Under the ruling the model is unchanged, so this deviation is stated for the reviewers. The receipt includes RunError
-cases, which are CALLEE with GetMem status 2.
+* `include/poolrad/recovered/overlay_u3b0_entry6_1140.h:37`: `PR_U3B0_1140_CPU_RUNERROR` is appended as value 6. Values 0-5
+  do not move. The header comment states the mapping (`:48-52`).
+* `src/recovered/overlay_u3b0_entry6_1140.c:243-247`:
+  * GetMem RUNERROR returns RUNERROR;
+  * GetMem TRANSFER returns TRANSFER;
+  * ARGUMENT, HEAP_ERROR and LIMIT return CALLEE, as before;
+  * `*getmem_status` is unchanged in every case.
+* There is no instruction, RAM, CPU or credit change.
+* `tests/recovered/test_overlay_u3b0_entry6_1140.c:188`: the RunError expectation is now `PR_U3B0_1140_CPU_RUNERROR`. The
+  diagnostic, CS:IP, AX and stack checks are unchanged.
+* `docs/re/U3B0_ALLOC_1140_CPU.md`: the stop list is updated.
+
+**Byte-identity WAIVED for this row only (VP 2026-12-13).** The registered checker's stdout changes: the RunError cases now
+report `RUNERROR` instead of `CALLEE`. The round receipt key `8bc2b7b2…` (bb9a487a) therefore no longer applies. The new
+registered receipt at this row's fix commit becomes the key, and both reviewers do a FULL re-review of it.
+
+**Oracle lines changed in `tools/overlay/u3b0_alloc_1140_cpu_audit.py`** (VP condition 3: each change cites the contract AND a
+real observation):
+
+| Line(s) | Change | Contract | Observed real-callee outcome |
+|---|---|---|---|
+| 35-36 | add `RUNERROR = 6` and its `NAMES` entry | `_CLASS["RUNERROR"] = "RUNERROR"` | (constant for the two rows below) |
+| 131-135 | the original stopping at 0AF8:00E2 (RunError) now expects stop `RUNERROR`, was `CALLEE`; the callee diagnostic stays `g.RUNERROR` | RUNERROR propagates | Registered receipt at `bb9a487a`, heavy ticket 1042: the real GetMem code reached RunError in **47** cases (`callee_statuses "2": 47`). The new receipt repeats this. |
+| 428-429 | native: a DOS-trapped RunError case now expects C status `RUNERROR`, was `CALLEE` | RUNERROR propagates | DOSBox-X native run: **16 RunError stops** trapped at 00E2 (`U3B0_ALLOC_1140_CPU.md:104-109`, RESULT.BIN `7486920c…`), plus a fresh native run at the fix commit (receipt below) |
+| 124-127 | **KEPT**: a nested GetMem return mismatch still expects `CALLEE` (comment added only) | TRANSFER would propagate | **None.** No real GetMem TRANSFER has ever been observed (`SYSTEM_GETMEM_023F.md:78`: "no audit case exercises it"; no receipt). Per condition 3, the old expectation stays. If a future fixture reaches it, the checker DISAGREEs with the model's TRANSFER, which fails loudly. |
+
+**Status probe** (separate from the registered checker): `tests/recovered/u3b0_1140_status_probe.c`, run by
+`tools/overlay/test_u3b0_1140_status_probe.py`.
+
+* GetMem is mocked, with no media. The control run (count 3) makes 3 calls (+114A, +11A8, +11A8) and returns OK.
+* The probe injects every non-RETURNED GetMem status at each call: 15 injections, giving RUNERROR 3, TRANSFER 3 and CALLEE 9,
+  with `*getmem_status` equal to the injected status.
+* Against the unfixed model it fails at the first RunError (outer CALLEE, expected RUNERROR).
 
 ## Not established
 
 * These are supplied-state experiments.
 * The native DOSBox-X mode of the checker (`--native`) is not part of the registered profile.
-* No fixture reaches TRANSFER.
+* No fixture reaches TRANSFER: the model maps GetMem's own TRANSFER to TRANSFER, which is shown by the probe only.
 * Identity acceptance and any grant are left to batch integration and the two reviews.
