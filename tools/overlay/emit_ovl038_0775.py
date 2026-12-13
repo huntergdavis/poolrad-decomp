@@ -217,8 +217,8 @@ CASES
 targets = {ROOT / 'include/poolrad/recovered/overlay_u38_handler_0775_cpu.h': header,
            ROOT / 'src/recovered/overlay_u38_handler_0775_cpu.c': source}
 if '--check' in sys.argv:
-    bad = [str(p) for p, text in targets.items() if p.read_text() != text]
+    bad = [str(p) for p, text in targets.items() if p.read_bytes() != text.encode('utf-8')]
     print('EMIT_CHECK', 'MISMATCH ' + ', '.join(bad) if bad else 'OK'); sys.exit(1 if bad else 0)
 for p, text in targets.items():
-    p.write_text(text)
+    p.write_bytes(text.encode('utf-8'))
 print('cases', len(e.ins))
