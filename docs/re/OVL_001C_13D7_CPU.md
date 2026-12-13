@@ -69,8 +69,8 @@ documented game state.
    - `docs/re/overlay_function_ledger.csv:35` records `near_called = 3` for `0x1c:0x13d7` and no other caller. The
      standard's near-call clause applies: a near call has no segment word, and the site must lie inside the caller's
      verified extent (`REVIEW_LANE_HANDOFF.md:60-62`, ruling i19576).
-   - This basis is the caller's **classification**, not a credit. `OVL_001C_1435` is not strict-credited on main.
-     It is a strict candidate in batch 2, evidence `0d2990db`.
+   - This basis is the caller's **classification**, not a credit. `OVL_001C_1435` is strict-credited on main
+     (batch 2, PR #2234; evidence `0d2990db`, `docs/re/strict_full_c_addresses.csv:354`).
    - The checker's local `_source_nested` re-derives all three call sites from the original bytes. Run
      `ovl001c_13d7_cpu_audit.py` at `2fc37a19` and it checks
      `callers == [0x1532, 0x15A8, 0x1622]`.
