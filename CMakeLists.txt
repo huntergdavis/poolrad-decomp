@@ -715,6 +715,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u1c_script_call_frame_31a4.c
                                     src/recovered/overlay_u1c_script_jmp_31a8.c
                                     src/recovered/overlay_u1c_and_or_0def.c
+                                    src/recovered/overlay_u1c_and_or_0def_cpu.c
                                     src/recovered/overlay_u1c_picture_0856.c
                                     src/recovered/overlay_u1c_print_0a09.c src/recovered/overlay_u1c_print_0a09_cpu.c
                                     src/recovered/overlay_u1c_on_goto_18f8.c
@@ -722,6 +723,13 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u1c_store_four_13d7.c
                                     src/recovered/overlay_u1c_random_0234.c
                                     src/recovered/overlay_u1c_random_0234_cpu.c
+                                    src/recovered/overlay_u1c_party_stats_1435_cpu.c
+                                    src/recovered/overlay_u1c_store_frame_13d7_cpu.c
+                                    src/recovered/overlay_u1c_party_strength_12c6_cpu.c
+                                    src/recovered/overlay_u1c_arith_01a3_cpu.c
+                                    src/recovered/overlay_u1c_surprise_16c9_cpu.c
+                                    src/recovered/overlay_u1c_party_surprise_1629_cpu.c
+                                    src/recovered/overlay_u1c_record_search_2c03_cpu.c
                                     src/recovered/overlay_u6f_party_load.c
                                     src/recovered/overlay_u9b_record_incr_01af.c
                                     src/recovered/overlay_u9b_record_table_0255.c
@@ -742,6 +750,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u5e_effect_39d2_cpu.c
                                     src/recovered/overlay_u1c_arith_01a3.c
                                     src/recovered/overlay_u1c_gettable_0e5e.c
+                                    src/recovered/overlay_u1c_gettable_0e5e_cpu.c
                                     src/recovered/overlay_u1c_add_npc_2b7e.c
                                     src/recovered/overlay_u1c_party_surprise_1629.c
                                     src/recovered/overlay_u1c_surprise_16c9.c

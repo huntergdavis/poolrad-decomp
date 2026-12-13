@@ -38,8 +38,17 @@ EMITTERS = {
     "emit_ovl03ce_04fc": "src/recovered/overlay_u3ce_sprite_04fc_cpu.c",
     "emit_ovl0025_0a74": "src/recovered/overlay_u25_store_hook_0a74_cpu.c",
     "emit_ovl0025_0c77": "src/recovered/overlay_u25_store_word_0c77_cpu.c",
+    "emit_ovl001c_0def": "src/recovered/overlay_u1c_and_or_0def_cpu.c",
+    "emit_ovl001c_0e5e": "src/recovered/overlay_u1c_gettable_0e5e_cpu.c",
     "emit_ovl001c_0ebc": "src/recovered/overlay_u1c_add_store_0ebc_cpu.c",
     "emit_ovl001c_0234": "src/recovered/overlay_u1c_random_0234_cpu.c",
+    "emit_ovl001c_1435": "src/recovered/overlay_u1c_party_stats_1435_cpu.c",
+    "emit_ovl001c_13d7": "src/recovered/overlay_u1c_store_frame_13d7_cpu.c",
+    "emit_ovl001c_12c6": "src/recovered/overlay_u1c_party_strength_12c6_cpu.c",
+    "emit_ovl001c_01a3": "src/recovered/overlay_u1c_arith_01a3_cpu.c",
+    "emit_ovl001c_16c9": "src/recovered/overlay_u1c_surprise_16c9_cpu.c",
+    "emit_ovl001c_1629": "src/recovered/overlay_u1c_party_surprise_1629_cpu.c",
+    "emit_ovl001c_2c03": "src/recovered/overlay_u1c_record_search_2c03_cpu.c",
     "emit_ovl001c_0292": "src/recovered/overlay_u1c_save_word_0292_cpu.c",
     "emit_ovl03bd_0e08": "src/recovered/overlay_u3bd_wallset_0e08_cpu.c",
     "emit_ovl040c_003b": "src/recovered/overlay_u40c_symbols_003b_cpu.c",
@@ -80,6 +89,59 @@ class EmitterTest(unittest.TestCase):
                 with self.subTest(emitter=emitter, helper=body.split("(")[0].split()[-1]):
                     self.assertIn(body, template,
                                   f"{output} has a flag helper its emitter does not generate")
+
+    def test_u1c_callee_status_contract_rejects_drift(self):
+        with patch.object(sys, "path", [str(OVERLAY), *sys.path]):
+            from callee_status_contract import render_call_statuses
+
+        source = "static int call_slot_0136(void)\n{\n    CALLEE_STATUS\n}"
+        calls = {0x25: "call_slot_0136"}
+        wrapper = ("typedef enum { W_OK = 0, W_ARGUMENT, W_CALLEE, W_TRANSFER } wrapper_status;")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            header = path / "overlay_u25_slot_value_0136.h"
+            callee = ("typedef enum { PR_U25_SLOT_VALUE_OK, PR_U25_SLOT_VALUE_TRANSFER, "
+                      "%s } pr_u25_slot_value_status;")
+            header.write_text(callee % "PR_U25_SLOT_VALUE_LIMIT")
+
+            def render(src=source, outer=wrapper):
+                return render_call_statuses(src, outer, "wrapper_status", "W_", calls, path)
+
+            self.assertIn("case PR_U25_SLOT_VALUE_LIMIT:", render())
+            self.assertIn("case PR_U25_SLOT_VALUE_TRANSFER:\n        return stop(r, s, STATUS(TRANSFER));", render())
+            with self.assertRaisesRegex(ValueError, "status adapters"):
+                render(src="")
+            with self.assertRaisesRegex(ValueError, "status adapters"):
+                render(src=source + "\n" + source)
+            with self.assertRaisesRegex(ValueError, "status adapters"):
+                render(src=source.replace("call_slot_0136", "call_word_06af"))
+            with self.assertRaisesRegex(ValueError, "TRANSFER"):
+                render(outer=wrapper.replace("W_TRANSFER", "W_TRANSFER = 4"))
+            header.write_text(callee % "PR_U25_SLOT_VALUE_EXIT")
+            with self.assertRaisesRegex(ValueError, "EXIT has no status mapping"):
+                render()
+            header.write_text(callee % "PR_U25_SLOT_VALUE_NEW_STOP")
+            with self.assertRaisesRegex(ValueError, "NEW_STOP has no status mapping"):
+                render()
+
+    def test_u1c_composed_transfer_probes(self):
+        probe = ROOT / "tests/recovered/u1c_composed_transfer_probe.c"
+        with tempfile.TemporaryDirectory() as directory:
+            for entry in ("0e5e", "0def"):
+                output = EMITTERS.get(f"emit_ovl001c_{entry}")
+                if output is None:
+                    continue
+                with self.subTest(entry=entry):
+                    binary = Path(directory) / entry
+                    compile_probe = subprocess.run(
+                        ["cc", "-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+                         "-I", str(ROOT / "include"), f"-DTEST_{entry.upper()}",
+                         str(probe), str(ROOT / output), "-o", str(binary)],
+                        capture_output=True, text=True, timeout=30)
+                    self.assertEqual(compile_probe.returncode, 0, compile_probe.stdout + compile_probe.stderr)
+                    result = subprocess.run([str(binary)], capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("TRANSFER_PROBES PASS: RETURN control + 6 calls", result.stdout)
 
     def test_emitters_reproduce_outputs_with_media(self):
         if not MEDIA.is_file():
