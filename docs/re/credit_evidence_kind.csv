@@ -351,5 +351,4 @@ OVL_001C_1629,checker,ovl001c_1629_cpu_audit.py
 OVL_001C_2C03,checker,ovl001c_2c03_cpu_audit.py
 OVL_001C_01A3,checker,ovl001c_01a3_cpu_audit.py
 OVL_001C_12C6,checker,ovl001c_12c6_cpu_audit.py
-OVL_001C_0126,checker,ovl001c_0126_cpu_audit.py;u1c_compare_0126_cpu_audit.py
 OVL_001C_1435,checker,ovl001c_1435_cpu_audit.py

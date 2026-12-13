@@ -1,7 +1,7 @@
 {
   "artifacts_sha256": {
     "classification": "9d5e1e30e427368c85ac3b601f27fd2bbfe8a3195d31c4fc7bab5542893f2923",
-    "full_c_map": "5de00cfcb3791170b6c3d9cd8b5dcab695846724c793b635ad39654581a23759",
+    "full_c_map": "e594f6667418f902a6faab9754710e6898852ffc5fd393b5d55ff186863a49f8",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -13,7 +13,7 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "d564cc049db92bc107545bbceeb14aa30e2a7b4d117c9f7aed16de462c43735e",
+  "queue_sha256": "13215e2d8d32352a7abf125372723c7c276b5489d7b7c5c0d76dc32108f0021c",
   "reviewed_change": {
     "approval_message_id": null,
     "approval_reference": null,
@@ -119,26 +119,12 @@
         "strict_full_c": true
       },
       {
-        "body_bytes": 125,
-        "body_sha256": "330e74c38244df80bd2af04209126a207b5ebdf5dcf97c4781d4b960e2a52404",
-        "evidence_commit": "49779305eda7230997e62adcd75ac5ee31973047",
-        "evidence_doc": "docs/re/OVL_001C_0126_CPU.md",
-        "game_identity": true,
-        "ledger_position": 353,
-        "original_id": "OVL_001C_0126",
-        "ownership_receipt": "existing game_verified ECL COMPARE; no identity change proposed",
-        "review_scope": "strict-only: real-callee evidence with byte-exact emitter --check; two exact-SHA reviews on the batch SHA (PR #2234) pending; grant unapproved",
-        "reviewed_commit": "49779305eda7230997e62adcd75ac5ee31973047",
-        "strict_credit_delta": 1,
-        "strict_full_c": true
-      },
-      {
         "body_bytes": 500,
         "body_sha256": "cc48d6044499007b8e31cbd858f1c9f9c23b48126250e2bf8fc4d2c92a563f95",
         "evidence_commit": "0d2990db30b19d21ebfcfbd7b1700d7be80825f8",
         "evidence_doc": "docs/re/OVL_001C_1435_CPU.md",
         "game_identity": true,
-        "ledger_position": 354,
+        "ledger_position": 353,
         "original_id": "OVL_001C_1435",
         "ownership_receipt": "existing game_verified ECL party statistics; no identity change proposed",
         "review_scope": "strict-only: real-callee evidence with byte-exact emitter --check; two exact-SHA reviews on the batch SHA (PR #2234) pending; grant unapproved",
@@ -156,21 +142,20 @@
       "OVL_001C_2C03",
       "OVL_001C_01A3",
       "OVL_001C_12C6",
-      "OVL_001C_0126",
       "OVL_001C_1435"
     ],
     "review_pr": null,
     "review_scope": "strict-only batch: one conditional row per function; each function keeps its own evidence, replay and verdicts; grant unapproved",
     "status": "conditional_unapproved",
-    "strict_credit_delta": 9,
+    "strict_credit_delta": 8,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 284,
+    "overlay": 283,
     "resident": 70
   },
-  "strict_full_c_originals": 354,
+  "strict_full_c_originals": 353,
   "unknown_ownership": 426,
   "verified_game_by_domain": {
     "overlay": 312,

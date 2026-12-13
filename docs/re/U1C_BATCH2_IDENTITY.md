@@ -1,6 +1,6 @@
 # U1C batch 2: identity cards (PR #2234)
 
-These are the written identity arguments for the nine strict rows of batch 2 ([poolrad-batch-prs], OWNER 2026-12-13). Both reviewers judge them.
+These are the written identity arguments for the eight strict rows of batch 2 ([poolrad-batch-prs], OWNER 2026-12-13). Both reviewers judge them.
 
 ## Strict-row evidence link for 0E5E and 0DEF
 
@@ -8,7 +8,7 @@ These are the written identity arguments for the nine strict rows of batch 2 ([p
 
 ## Why there is no `reviewed_function_identities.csv` row
 
-All nine addresses are ECL opcode handlers of unit 0x1C, listed in `ECL_HANDLERS` at `tools/overlay/classify_overlay.py:161-165`. That list feeds `BASE_VERIFIED` (`:166`), the historical game_verified identity set.
+All eight addresses are ECL opcode handlers of unit 0x1C, listed in `ECL_HANDLERS` at `tools/overlay/classify_overlay.py:161-165`. That list feeds `BASE_VERIFIED` (`:166`), the historical game_verified identity set.
 `load_reviewed_identities()` rejects a CSV row for any address already in `BASE_VERIFIED`: it raises `duplicate reviewed game identity` (`tools/overlay/classify_overlay.py:191-192`).
 So the identity basis is the base-verified (form-1/resident) classification, the same as for the merged U1C credits 0234, 0292 and 0EBC.
 This grant changes no identity: verified game identities stay 383, and the projection leaves `overlay_classification.csv` byte-identical.
@@ -86,16 +86,6 @@ Each card carries the six `reviewed_function_identities.csv` fields, plus the ba
 - body_bytes: 273
 - Basis: `tools/overlay/classify_overlay.py:162` lists `0x12C6` in `ECL_HANDLERS`, so `(0x1c, 0x12C6)` is in `BASE_VERIFIED` (`:166`). `docs/re/overlay_classification.csv:34` reads `0x1c:0x12c6,0x1c,0x12c6,8204,B,0,game_verified,verified`.
 
-## OVL_001C_0126 (ECL COMPARE)
-
-- id: `OVL_001C_0126`
-- evidence_doc: `docs/re/OVL_001C_0126_CPU.md` ([OVL_001C_0126_CPU.md](OVL_001C_0126_CPU.md))
-- review_pr: 2234 (this batch PR)
-- reviewed_commit: `49779305eda7230997e62adcd75ac5ee31973047` (evidence commit)
-- body_sha256: `330e74c38244df80bd2af04209126a207b5ebdf5dcf97c4781d4b960e2a52404`
-- body_bytes: 125
-- Basis: `tools/overlay/classify_overlay.py:161` lists `0x0126` in `ECL_HANDLERS`, so `(0x1c, 0x0126)` is in `BASE_VERIFIED` (`:166`). `docs/re/overlay_classification.csv:11` reads `0x1c:0x0126,0x1c,0x0126,3692,B,0,game_verified,verified`.
-
 ## OVL_001C_1435 (ECL party statistics)
 
 - id: `OVL_001C_1435`
@@ -110,3 +100,7 @@ Each card carries the six `reviewed_function_identities.csv` fields, plus the ba
 
 13D7 is a nested far procedure that 1435 calls. Its evidence (commit `2fc37a194c9c86786ec923f0b9f23a51ee3e6be6`) is in this batch only because the 1435 C and checker need its code.
 It is `game_evidenced`/`provisional` (`docs/re/overlay_classification.csv:35`) and is not in `BASE_VERIFIED`. It gets no strict row and no identity card here; its identity argument goes to batch 3.
+
+## Split out to batch 3: OVL_001C_0126
+
+0126 (evidence `49779305eda7230997e62adcd75ac5ee31973047`) is reverted in this batch and has no strict row or card (Coordinator ruling B, 2026-12-13). The full media run failed `tools/overlay/test_u1c_compare_0126_cpu.py:41-46`, which requires exactly one registered checker for `OVL_001C_0126`; the evidence commit adds a second one. It goes to batch 3, together with the decision on the old checker.
