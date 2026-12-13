@@ -67,7 +67,7 @@ original stops at the same points:
 * `per-call-budget`;
 * `guard-before-budget`.
 
-On the receipt these are 7 LIMIT, 7 CODE and 50 CALLEE stops out of 280, all compared with the original.
+On the receipt these are 7 LIMIT, 7 CODE, 47 RUNERROR and 3 CALLEE stops out of 280, all compared with the original.
 
 ## Closure
 
