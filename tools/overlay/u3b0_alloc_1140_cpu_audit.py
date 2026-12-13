@@ -27,12 +27,13 @@ from resident_loader_map import unpack
 from u86_procvars_3413_audit import Cpu, ROOT, SIZE, EXE_SHA, OVR_SHA, REGISTERS, physical, put16
 import system_getmem_023f_audit as g
 
+CHECKER_ROWS = ("OVL_03B0_1140",)
 ENTRY, END, BODY_RETF = 0x1140, 0x11F3, 0x11F0
 SITES = (0x114A, 0x11A8)
 CALLER_CS, DS, SS = 0x8800, g.DS, g.SS
 RET_CS, RET_IP = 0x9001, 0x7000
-OK, CODE, CALLEE, TRANSFER, LIMIT = 0, 2, 3, 4, 5
-NAMES = {OK: "return", CODE: "CODE", CALLEE: "CALLEE", TRANSFER: "TRANSFER", LIMIT: "LIMIT"}
+OK, CODE, CALLEE, TRANSFER, LIMIT, RUNERROR = 0, 2, 3, 4, 5, 6
+NAMES = {OK: "return", CODE: "CODE", CALLEE: "CALLEE", TRANSFER: "TRANSFER", LIMIT: "LIMIT", RUNERROR: "RUNERROR"}
 FLAGS = g.FLAGS
 
 
@@ -121,13 +122,17 @@ def compare(label, memory, cpu, high, target, decoded, function, cap=64, allocat
             state["returning"] = False
             if (cs, ip) != state["calls"].pop():
                 state["callee"] = g.TRANSFER if state["calls"] else 0
-                state["stop"] = CALLEE if state["calls"] else TRANSFER          # nested inside GetMem, or a direct callee
+                # nested inside GetMem, or a direct callee. KEPT as CALLEE (VP condition 3, 2026-12-13): no real GetMem
+                # TRANSFER has been observed (SYSTEM_GETMEM_023F.md:78, "no audit case exercises it"; receipts: none).
+                state["stop"] = CALLEE if state["calls"] else TRANSFER
                 return emulator.emu_stop()
         if state["last"] == ("sys", g.ENTRY_RETF): state["callee"] = 0
         kind = "u3b0" if cs == CALLER_CS else "sys" if cs == g.SYSTEM_CS else None
         if kind == "sys" and ip == g.RUNERROR_IP:
+            # Status contract: RunError propagates as RUNERROR (callee_status_contract.py _CLASS). Observed: the real GetMem
+            # reached 0AF8:00E2 in 47 cases of the registered receipt at bb9a487a (ticket 1042, callee_statuses "2": 47).
             state["callee"] = g.RUNERROR
-            state["stop"] = CALLEE
+            state["stop"] = RUNERROR
             return emulator.emu_stop()
         key = (kind, ip)
         if key not in decoded:
@@ -420,7 +425,8 @@ def native_audit(code, image, function):
         callee_status = ctypes.c_int(99)
         status = function(ram, SIZE, ctypes.byref(cpu), 128, 64, ctypes.byref(callee_status))
         trapped = struct.unpack_from("<H", record, 28)[0]
-        check((status == OK and trapped == 0) or (status == CALLEE and callee_status.value == g.RUNERROR and trapped == 1),
+        # RUNERROR per the status contract; the DOS-side trap at 00E2 is the observed real RunError.
+        check((status == OK and trapped == 0) or (status == RUNERROR and callee_status.value == g.RUNERROR and trapped == 1),
               f"native case {n}: C status {status}/{callee_status.value}, DOS trapped {trapped}")
         for (name, _), want in zip(Cpu._fields_, struct.unpack_from("<14H", record)):
             check(getattr(cpu, name) == want, f"native case {n} {name}: C={getattr(cpu, name):04x}, DOS={want:04x}")
@@ -440,10 +446,16 @@ def native_audit(code, image, function):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compile-only", action="store_true")
     parser.add_argument("--unicorn", action="store_true")
     parser.add_argument("--native", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.compile_only:
+        with tempfile.TemporaryDirectory(prefix="poolrad-u3b01140-") as temp:
+            library(Path(temp))
+        print("CHECKER_BUILD_OK")
+        return
     target, code, image, decoded = source()
     report = dict(target=dict(sha256=target["sha"], bytes=179, instructions=58, file_offset=target["file_offset"],getmem_spans=target["getmem_spans"]))
     if args.unicorn or args.native:

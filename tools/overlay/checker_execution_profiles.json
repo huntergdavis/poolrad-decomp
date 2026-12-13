@@ -1350,6 +1350,11 @@
   "tools/overlay/u7f_clear_0508_audit.py": {
     "args": []
   },
+  "tools/overlay/u3b0_alloc_1140_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ]
+  },
   "tools/overlay/u7f_coin_type_0b93_audit.py": {
     "args": [
       "--unicorn"

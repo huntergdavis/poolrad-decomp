@@ -185,7 +185,7 @@ static void raw_stops(uint8_t *ram)
     for(n=0;n<3;++n) {
         raw_world(ram,&cpu,4);
         put16(ram,cpu.ds,0x440A,(uint16_t)(0x3400+3*n));
-        CHECK(pr_u3b0_entry6_1140_cpu(ram,PR_U3B0_1140_RAM_SIZE,&cpu,8,64,&diagnostic)==PR_U3B0_1140_CPU_CALLEE);
+        CHECK(pr_u3b0_entry6_1140_cpu(ram,PR_U3B0_1140_RAM_SIZE,&cpu,8,64,&diagnostic)==PR_U3B0_1140_CPU_RUNERROR);
         CHECK(diagnostic==PR_SYSTEM_GETMEM_RUNERROR && cpu.cs==0x0AF8 && cpu.ip==0x00E2 && cpu.ax==203);
         CHECK(get16(ram,cpu.ss,cpu.sp)==(n?0x11AD:0x114F));
         CHECK(get16(ram,cpu.ds,0x4406)==0x3400+3*n);

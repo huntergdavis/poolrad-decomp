@@ -33,7 +33,8 @@ typedef enum {
     PR_U3B0_1140_CPU_CODE,
     PR_U3B0_1140_CPU_CALLEE,
     PR_U3B0_1140_CPU_TRANSFER,
-    PR_U3B0_1140_CPU_LIMIT
+    PR_U3B0_1140_CPU_LIMIT,
+    PR_U3B0_1140_CPU_RUNERROR   /* appended (status contract): GetMem reached RunError (AX = 203 at 0AF8:00E2) */
 } pr_u3b0_1140_cpu_status;
 
 /* Raw companion to the callback entry above. Enter at CS:1140 after a far
@@ -44,9 +45,11 @@ typedef enum {
  *
  * Both LCALLs must have opcode 9A and offset 023F; their live segment is used.
  * The original far frame is pushed and pr_system_getmem_023f executes the
- * allocator. A non-returning allocator retains every CPU/RAM effect and
- * returns CALLEE; *getmem_status is its status (including HeapError, RunError
- * and free-list LIMIT). Unexpected far return CS:IP produces TRANSFER.
+ * allocator. A non-returning allocator retains every CPU/RAM effect. Per the
+ * callee status contract, GetMem's RunError returns RUNERROR and GetMem's own
+ * TRANSFER returns TRANSFER; any other refusal (ARGUMENT, HeapError, free-list
+ * LIMIT) returns CALLEE. *getmem_status is GetMem's own status in every case.
+ * Unexpected far return CS:IP produces TRANSFER.
  * max_heap_steps is applied separately to each GetMem invocation.
  * max_allocations caps executed GetMem calls. At exhaustion LIMIT stops at
  * the next LCALL, size already pushed, far frame not pushed. Guard checking
