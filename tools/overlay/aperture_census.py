@@ -23,6 +23,15 @@ SRC, INC = ROOT / "src/recovered", ROOT / "include/poolrad/recovered"
 OBSERVABILITY = ROOT / "docs/re/aperture_observability.csv"
 PAIRS = ROOT / "docs/re/aperture_pairs.csv"
 DECLARES = re.compile(r"A0000|AFFFF|aperture", re.I)
+# A source carrying this exact comment is declared flat: it uses a bus only to hand a strict flat-only
+# callee a RAM-only bus, never to touch the EGA aperture itself. Checked by the census so new uses are
+# self-describing and cannot drift (replaces the 3-file name list in models()).
+RAM_ONLY_BUS = "/* aperture: ram-only-bus */"
+
+
+def is_ram_only_bus(text):
+    return RAM_ONLY_BUS in text
+
 # Callee names whose arguments are data pointers it dereferences (the rest take values or only touch module-global state).
 POINTER_CALLEES = re.compile(r"strload|strstore|strcopy|strcat|strcmp|charstr|_str_|val_|move|fillchar|set_in|set_expand|getmem|freemem|"
                              r"load_operands|load_word|lead_spaces|trail_spaces|leaf_0711|entry1_0000|step_scan|0b57|clear_box|1037|0714|gettime")
@@ -142,12 +151,11 @@ def models():
         text = read(path)
         code = strip(text)
         header = headers.get(path.stem + ".h", "")
-        uses_bus = bool(re.search(r"\bpr_bus\b|pr_bus_(?:read|write)8", code))
         # Join owns its temporary BA:1509 bus and attaches only RAM; U40C 003B likewise hands the credited 02A5 a
         # bus with this flat body's RAM and nothing else (the 02A5 entry rejects an attached EGA); U3CE 04FC does the same for
-        # the credited 15C7 (whose entry also rejects an attached EGA).
-        if path.name in ("overlay_u77_stack_189d_cpu.c", "overlay_u40c_symbols_003b_cpu.c", "overlay_u3ce_sprite_04fc_cpu.c"):
-            uses_bus = False
+        # the credited 15C7 (whose entry also rejects an attached EGA). Declared per-source with the marker comment
+        # `/* aperture: ram-only-bus */` instead of a filename list, so new uses are self-describing and cannot drift.
+        uses_bus = bool(re.search(r"\bpr_bus\b|pr_bus_(?:read|write)8", code)) and not is_ram_only_bus(text)
         declared = bool(DECLARES.search(header + text[:4000]))
         callees = sorted(fn for fn in flat_functions if re.search(rf"\b{fn}\s*\(", code) and not fn.endswith("_bus_16a8")) if uses_bus else []
         rows.append(dict(model=path.name, kind="bus" if uses_bus else "flat", declared_exclusion="yes" if declared else "no", callees=callees))

@@ -1,4 +1,5 @@
 /* Raw composition of U77:+189D with its relocated resident BA:+1509 call. */
+/* aperture: ram-only-bus */
 #include "poolrad/recovered/overlay_u77_stack_189d_cpu.h"
 #include "overlay_u77_stack_189d_internal.h"
 

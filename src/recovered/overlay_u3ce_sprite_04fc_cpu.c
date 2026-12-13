@@ -1,5 +1,6 @@
 /* GAME.OVR unit 3CEh +04FC table bitmap draw, raw CPU (docs/re/OVL_03CE_04FC_CPU.md). Generated; one case per original
  * instruction for U3CE:[04FC,0640); operands reread in source order. */
+/* aperture: ram-only-bus */
 #include "poolrad/recovered/overlay_u3ce_sprite_04fc_cpu.h"
 #include <string.h>
 #include "poolrad/recovered/memory_bus.h"
