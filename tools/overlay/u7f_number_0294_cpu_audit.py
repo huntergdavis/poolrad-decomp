@@ -154,7 +154,7 @@ def run_unicorn(name, m, c, envspec, groups, body_ips):
         if (cs, ip) == (BASE + SEG['system'], 0x00E9):
             s['stop'] = 'EXIT'; return uc.emu_stop()
         if (cs, ip) == (BASE + K.CRT, 0x014B):
-            s['stop'] = 'BREAK'; return uc.emu_stop()
+            s['stop'] = 'EXIT'; return uc.emu_stop()   # Ctrl-Break: EXIT class under the status contract
         if (cs, ip) == RETURN_TO:
             s['stop'] = 'RETURN'; return uc.emu_stop()
         if cs not in KNOWN:

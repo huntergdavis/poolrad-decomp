@@ -1,13 +1,15 @@
-# OVL_007F_0294 · batch-2 row card (merged hand-written model, no new emitter)
+# OVL_007F_0294 · batch-3 row card (merged hand-written model, no new emitter; status mapping fixed)
 
-The VP ruling of 2026-12-13 covers this row as follows:
+The VP rulings of 2026-12-13 cover this row as follows:
 
-* The batch carries the merged model unchanged: `src/recovered/overlay_u7f_number_0294_cpu.c` and
-  `include/poolrad/recovered/overlay_u7f_number_0294_cpu.h`. Their blobs are byte-identical to main `fb442ec3`.
-* The batch also carries the registered checker `tools/overlay/u7f_number_0294_cpu_audit.py`, unchanged:
-  `CHECKER_ROWS` at line 23, and profile `--unicorn` at `tools/overlay/checker_execution_profiles.json:1286`.
-* This card adds no code. It states the identity argument, the LIMIT boundary and the closure, with file:line. The
-  replay on the batch head must AGREE, with sha256(stdout) equal to the round receipts. The first receipt is
+* No new emitter: the batch carries the merged hand-written model `src/recovered/overlay_u7f_number_0294_cpu.c` and
+  `include/poolrad/recovered/overlay_u7f_number_0294_cpu.h`.
+* **Merged model changed: status mapping only** (FIX FIRST; see the section below). Every instruction line is
+  byte-identical to main `fb442ec3`.
+* The registered checker `tools/overlay/u7f_number_0294_cpu_audit.py` keeps its cases and registration: `CHECKER_ROWS` at
+  line 23, profile `--unicorn` at `tools/overlay/checker_execution_profiles.json:1286`. Its only change is one oracle
+  label (`:157`, an unreached stop).
+* The replay on the batch head must AGREE, with sha256(stdout) equal to the round receipts. The first receipt is
   `657e377648f99354df7f052e088f0c459fecc17e2ee89edf9bf176867de5a1de`, from main `fb442ec3`.
 
 ## Body
@@ -89,27 +91,48 @@ How the calls are composed:
 
 * Each call pushes the far frame, reads the segment word live from CS:(site+3), and composes the callee
   (`overlay_u7f_number_0294_cpu.c:63-100`).
-* A callee that does not return is CALLEE, except that ReadKey's EXIT and BREAK are named stops (`:91-94`).
-* A return that lands anywhere other than the next instruction is TRANSFER (`:99`).
+* A callee that does not return is CALLEE, except that ReadKey's EXIT and BREAK are the EXIT class (`:91-94`), and the
+  TRANSFER of 0709:05EB, 0709:0626 or 0899:0059 propagates as TRANSFER (`:98-102`).
+* A return that lands anywhere other than the next instruction is TRANSFER (`:103`).
 
 The checker runs the original code under Unicorn with the image and the 17 fixups relocated. It compares CPU14, all
 1 MiB of RAM, the EGA state, the EGA OUTs, the VRAM writes and the event log (`u7f_number_0294_cpu_audit.py:273-289`).
 Coverage is 188/188 starts and 19/19 feasible outcomes. One outcome, `JG` +0363 taken, is argued infeasible at
 `U7F_NUMBER_0294_CPU.md:99`.
 
-## Status contract: stated deviation from the generated rows
+## Merged model changed: status mapping only (VP FIX FIRST, 2026-12-13)
 
-The merged model keeps its own status set (`overlay_u7f_number_0294_cpu.h:44-52`). It differs from the generated batch
-rows in two ways:
+**Merged model changed: status mapping only, because** the merged model broke the callee status contract
+(`tools/overlay/callee_status_contract.py`: a nested TRANSFER, EXIT or RUNERROR propagates; an exit-class stop is "Halt or
+Ctrl-Break"; other refusals stop as CALLEE with their site and status kept). It had two deviations:
 
-* ReadKey's EXIT (Halt) and BREAK (Ctrl-Break) are two separate statuses, `PR_U7F_NUMBER_EXIT` and
-  `PR_U7F_NUMBER_BREAK` (`overlay_u7f_number_0294_cpu.c:91-94`). They are not one EXIT class.
-* A callee's own non-return status, including a nested TRANSFER, is CALLEE, with the site and status kept in the
-  diagnostic (`:98`). Only a return to an unexpected CS:IP is TRANSFER (`:99`). So a nested callee TRANSFER does not stay
-  TRANSFER.
+* ReadKey's Ctrl-Break was reported as its own `PR_U7F_NUMBER_BREAK` instead of the EXIT class.
+* A composed callee's own TRANSFER became CALLEE.
 
-No fixture reaches either path; the receipt's stops are only RETURN and EXIT. Under the VP ruling the model is not
-changed, so this deviation is stated for the reviewers rather than fixed.
+What changed:
+
+* `src/recovered/overlay_u7f_number_0294_cpu.c:91-94`: ReadKey EXIT **and** BREAK both return `PR_U7F_NUMBER_EXIT`. The
+  diagnostic still records the call site and ReadKey's own status (EXIT or BREAK).
+* `src/recovered/overlay_u7f_number_0294_cpu.c:98-102`: a non-OK callee status is TRANSFER when it is the TRANSFER of 0709:05EB,
+  0709:0626 or 0899:0059. Every other non-OK status is CALLEE, as before. Site and status are still recorded. No other
+  callee (0AF8:0B25, 1366, 0B0B, 0C3B, 0B98, 0B57, 13B1) has a TRANSFER, EXIT or RUNERROR status.
+* `include/poolrad/recovered/overlay_u7f_number_0294_cpu.h:47-54`: comments only. `PR_U7F_NUMBER_BREAK` is retired, never
+  returned, and kept so the later enum values, which the checker indexes (`u7f_number_0294_cpu_audit.py:51`), do not move.
+* `tools/overlay/u7f_number_0294_cpu_audit.py:157`: the oracle's label for the Ctrl-Break stop (0A40:014B) is now `EXIT`, so it
+  matches the contract. No registered case reaches that stop, so the registered stdout is unchanged (replay below).
+* `docs/re/U7F_NUMBER_0294_CPU.md`: the stop list is updated to match.
+
+There is no instruction, parity, case or credit change: every instruction line of the model is byte-identical.
+
+**Status probe** (separate from the registered checker, which keeps its cases):
+`tests/recovered/u7f_number_0294_status_probe.c`, run by `tools/overlay/test_u7f_number_0294_status_probe.py`.
+
+* Media-free mock callees. The control run (keys '1', BS, Enter) returns RETURN through 18 calls at 16 distinct sites,
+  covering all 10 callees.
+* The probe then injects **every non-OK member** of each callee's status enum at each of those 18 calls: 59 injections.
+  It checks the outer status (8 TRANSFER, 6 EXIT, 45 CALLEE), the diagnostic site and the callee status.
+* Against the unfixed model, the probe fails at the first nested TRANSFER (0709:05EB at +02BA: outer CALLEE, expected
+  TRANSFER).
 
 ## Not established
 

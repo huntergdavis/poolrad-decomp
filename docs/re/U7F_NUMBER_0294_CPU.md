@@ -85,11 +85,14 @@ The near caller was independently linear-decoded through its recorded extent, in
   +02FB before the next key call when the budget is spent. The audit's budget is 64.
 - Stops:
   - **RETURN**: AX is the value, or 0 on Esc;
-  - **EXIT**: STING + key 03 inside RES_0899_0059 ends the process;
-  - **BREAK**: RES_0899_0059's ReadKey took the Ctrl-Break path;
+  - **EXIT**: the exit class inside RES_0899_0059, i.e. Halt (STING + key 03 ends the process) or ReadKey's Ctrl-Break
+    path. The diagnostic keeps ReadKey's own EXIT or BREAK status (status contract; batch-3 fix, see
+    `OVL_007F_0294_BATCH2.md`);
+  - **BREAK**: retired, never returned. The value stays in the enum so the later values do not move;
   - **CALLEE**: a composed callee stopped otherwise;
   - **LIMIT**;
-  - **TRANSFER**: defensive, reached in no case;
+  - **TRANSFER**: a callee returned to an unexpected CS:IP, or 0709:05EB, 0709:0626 or 0899:0059 reported its own
+    TRANSFER (propagated per the status contract). Defensive: reached in no registered case;
   - **ARGUMENT**.
 - **Historical closure assessment, not independently reverified:** the chain was described as credited or covered (VP i20226 condition 4). `RES_0899_0059` and
   `RES_0899_0000` are now **credited** (#1302). Under them, the Crt, ParamStr, Intr, Halt, GetTime and 08AE members are

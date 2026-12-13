@@ -44,11 +44,14 @@ typedef struct {
 typedef enum {
     PR_U7F_NUMBER_RETURN = 0,   /* RETF 8 executed; AX = the value (0 on Esc) */
     PR_U7F_NUMBER_ARGUMENT,     /* null pointers, size, no EGA, IP not 0294h, SP outside [025Ah,FFF4h]; nothing changed */
-    PR_U7F_NUMBER_EXIT,         /* RES_0899_0059 ended the process (STING + key 03 -> QUIT -> Halt) */
-    PR_U7F_NUMBER_BREAK,        /* RES_0899_0059's ReadKey took the Ctrl-Break path (EXIT class) */
+    PR_U7F_NUMBER_EXIT,         /* exit-class stop in RES_0899_0059: Halt reached (STING + key 03 -> QUIT) or Ctrl-Break;
+                                   the diagnostic keeps ReadKey's own EXIT or BREAK status */
+    PR_U7F_NUMBER_BREAK,        /* retired, never returned: Ctrl-Break is EXIT class (status contract); kept so the
+                                   values below, which the registered checker indexes, do not move */
     PR_U7F_NUMBER_CALLEE,       /* a composed callee stopped otherwise (diagnostic: call site and its status) */
     PR_U7F_NUMBER_LIMIT,        /* key_limit reached */
-    PR_U7F_NUMBER_TRANSFER      /* a callee returned somewhere other than the instruction after its call */
+    PR_U7F_NUMBER_TRANSFER      /* a callee returned somewhere other than the instruction after its call, or a nested
+                                   callee (0709:05EB, 0709:0626, 0899:0059) reported its own TRANSFER */
 } pr_u7f_number_status;
 
 typedef struct {
