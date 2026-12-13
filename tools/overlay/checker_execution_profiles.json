@@ -62,6 +62,12 @@
     "rows": ["OVL_005E_1351"],
     "local_compiler_source_counts": [14]
   },
+  "tools/overlay/ovl0031_02eb_cpu_audit.py": {
+    "args": ["--unicorn"],
+    "observe": true,
+    "rows": ["OVL_0031_02EB"],
+    "local_compiler_source_counts": [19]
+  },
   "tools/overlay/ovl001c_0234_cpu_audit.py": {
     "args": ["--unicorn"],
     "observe": true,
