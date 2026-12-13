@@ -88,14 +88,18 @@ static pr_u7f_number_status call(const run *r, pr_u7f_cpu *c, uint16_t site, int
         pr_r0899_cpu m; COPY(&m, c);
         ++r->d->keys;
         s = (int)pr_r0899_readkey_0059_cpu(ram, r->size, &m, &r->env->key, &r->d->key); COPY(c, &m);
-        if (s == PR_R0899_KEY_EXIT || s == PR_R0899_KEY_BREAK) {
+        if (s == PR_R0899_KEY_EXIT || s == PR_R0899_KEY_BREAK) {   /* EXIT class: Halt or Ctrl-Break (status contract) */
             r->d->site = site; r->d->status = s;
-            return s == PR_R0899_KEY_EXIT ? PR_U7F_NUMBER_EXIT : PR_U7F_NUMBER_BREAK;
+            return PR_U7F_NUMBER_EXIT;
         }
         ok = s == PR_R0899_KEY_RETURN; break;
     }
     }
-    if (!ok) { r->d->site = site; r->d->status = s; return PR_U7F_NUMBER_CALLEE; }
+    if (!ok) {   /* status contract: a nested TRANSFER propagates; other refusals stop as CALLEE (site and status kept) */
+        r->d->site = site; r->d->status = s;
+        return (kind == SPACE && s == PR_R0709_SPACE_CPU_TRANSFER) || (kind == PRINT && s == PR_R0709_PRINTER_CPU_TRANSFER) ||
+               (kind == KEY && s == PR_R0899_KEY_TRANSFER) ? PR_U7F_NUMBER_TRANSFER : PR_U7F_NUMBER_CALLEE;
+    }
     return c->cs == r->body_cs && c->ip == next ? PR_U7F_NUMBER_RETURN : PR_U7F_NUMBER_TRANSFER;
 }
 #define CALL(site, kind, off) do { pr_u7f_number_status t_ = call(&r, c, (site), (kind), (off)); if (t_ != PR_U7F_NUMBER_RETURN) return t_; } while (0)
