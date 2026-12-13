@@ -338,6 +338,7 @@ overlay_u5e_half_0e52.c,flat,no,no
 overlay_u5e_member_setup_0000_cpu.c,flat,no,no
 overlay_u5e_neighbor_1bf8.c,flat,no,no
 overlay_u5e_party_value_2879.c,flat,no,no
+overlay_u5e_slot_minimum_1351_cpu.c,flat,no,yes
 overlay_u68_coordinate_writer.c,flat,no,no
 overlay_u68_entry1.c,flat,no,no
 overlay_u68_entry1_prefix.c,flat,no,no
