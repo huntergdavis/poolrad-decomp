@@ -281,8 +281,8 @@ if 'wr8(' not in cases:   # this body stores no bytes; drop the one-line helper 
 targets = {ROOT / 'include/poolrad/recovered/overlay_u3ce_sprite_04fc_cpu.h': header,
            ROOT / 'src/recovered/overlay_u3ce_sprite_04fc_cpu.c': source}
 if '--check' in sys.argv:
-    bad = [str(p) for p, text in targets.items() if not p.is_file() or p.read_text() != text]
+    bad = [str(p) for p, text in targets.items() if not p.is_file() or p.read_bytes() != text.encode('utf-8')]
     print('EMIT_CHECK', 'MISMATCH ' + ', '.join(bad) if bad else 'OK'); sys.exit(1 if bad else 0)
 for p, text in targets.items():
-    p.write_text(text)
+    p.write_bytes(text.encode('utf-8'))
 print('cases', len(e.ins))
