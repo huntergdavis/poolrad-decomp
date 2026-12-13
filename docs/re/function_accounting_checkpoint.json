@@ -1,19 +1,19 @@
 {
   "artifacts_sha256": {
-    "classification": "822c34aa82e07c498abfb7ffeeef66054291e1d1b03c9c5c017a6151f599c29e",
-    "full_c_map": "321969fd24b0438518bf9935ffd98222418c994aee18b772416337f499b0be38",
+    "classification": "34fe7225954c8305516e15d2f7f8576b8dac8daab4e33d4dc3b16df69e46094d",
+    "full_c_map": "f7475ee8da369c3505e92e26527cdf5e55807ffbe93d05c60e66377364d18cb7",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "ea0ce11d0bb39711744da3e1638495e36a83395b23f11d09c73a79d06a706bc2",
-    "reviewed_identities": "d6668e2fd5794cf0f67678f78a596f062dfc330d7717ce72887a3e745e27711f"
+    "reviewed_identities": "03e5ce552a07ef7b1cffc680650b95a3a1d38bec8c2cc93820b7c3d18a8acd04"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "48c6540fe57338e16b281d25e13d956892c0f87c81d034a106b363dc216edbe9",
+  "queue_sha256": "94ba3655c99eff228b21932cf44211ae818a2d62ba75604b7e9717c875634a26",
   "reviewed_change": {
     "approval_message_id": null,
     "approval_reference": null,
@@ -85,29 +85,13 @@
         "strict_full_c": true
       },
       {
-        "body_bytes": 179,
-        "body_sha256": "fdced3a4a7f0c069d55a9a4fef8a048eca70e649ec66559b84240259d2280c5c",
-        "evidence_commit": "2c4c81f49b0f0af417a4e99cea0d05a87e0b1ee1",
-        "evidence_doc": "docs/re/OVL_03B0_1140_BATCH2.md",
-        "game_identity": true,
-        "identity_delta": 1,
-        "ledger_position": 358,
-        "original_id": "OVL_03B0_1140",
-        "ownership_receipt": "merged hand model U3B0 entry 6; row card FORM 2 (factor 2 OPEN for reviewers); status mapping only",
-        "review_pr": 2239,
-        "review_scope": "strict-only batch 3 (PR #2239): two exact-SHA reviews on the batch SHA pending; grant unapproved",
-        "reviewed_commit": "2c4c81f49b0f0af417a4e99cea0d05a87e0b1ee1",
-        "strict_credit_delta": 1,
-        "strict_full_c": true
-      },
-      {
         "body_bytes": 155,
         "body_sha256": "c77f6aa238e6d9f11bf01decb9084b02ac0a6cd4a5742611adae6848b0d927d7",
         "evidence_commit": "5027e8e5cc3e361f06030e71a2a2e14d3a8b982e",
         "evidence_doc": "docs/re/OVL_006A_0824_BATCH2.md",
         "game_identity": true,
         "identity_delta": 1,
-        "ledger_position": 359,
+        "ledger_position": 358,
         "original_id": "OVL_006A_0824",
         "ownership_receipt": "merged hand model U6A sort; row card FORM 2; model unchanged",
         "review_pr": 2239,
@@ -123,7 +107,7 @@
         "evidence_doc": "docs/re/OVL_001C_13D7_CPU.md",
         "game_identity": true,
         "identity_delta": 1,
-        "ledger_position": 360,
+        "ledger_position": 359,
         "original_id": "OVL_001C_13D7",
         "ownership_receipt": "U1C nested store (evidence merged uncredited in #2234); FORM 2 section added in batch 3",
         "review_pr": 2239,
@@ -134,33 +118,32 @@
       }
     ],
     "game_identity": true,
-    "identity_delta": 6,
+    "identity_delta": 5,
     "original_ids": [
       "OVL_005E_1351",
       "OVL_0031_02EB",
       "OVL_001C_0126",
       "OVL_007F_0294",
-      "OVL_03B0_1140",
       "OVL_006A_0824",
       "OVL_001C_13D7"
     ],
     "review_pr": 2239,
     "review_scope": "strict-only batch: one conditional row per function; each function keeps its own evidence, replay, identity argument and verdicts; grant unapproved",
     "status": "conditional_unapproved",
-    "strict_credit_delta": 7,
+    "strict_credit_delta": 6,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 290,
+    "overlay": 289,
     "resident": 70
   },
-  "strict_full_c_originals": 360,
-  "unknown_ownership": 420,
+  "strict_full_c_originals": 359,
+  "unknown_ownership": 421,
   "verified_game_by_domain": {
-    "overlay": 318,
+    "overlay": 317,
     "resident": 71
   },
-  "verified_game_identities": 389,
+  "verified_game_identities": 388,
   "whole_game_denominator": "unknown"
 }
