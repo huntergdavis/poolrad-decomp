@@ -305,6 +305,7 @@ def main():
         bodies, decoded, meta = source(); report = dict(target=meta)
         if a.unicorn:
             report['unicorn'] = differential(bodies, decoded, lib, a.quick)
+            report['unicorn'].pop('seconds')   # wall time: stdout must be byte-identical across replays (sha256 key)
         if a.native:
             from ovl_006a_0824_native import native
             report['native'] = native(bodies, decoded, lib)
