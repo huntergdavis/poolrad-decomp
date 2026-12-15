@@ -18,14 +18,18 @@ import argparse
 import ctypes as ct
 import hashlib
 import json
+import multiprocessing as mp
+import os
 from pathlib import Path
 import random
 import struct
 import subprocess
 import sys
 import tempfile
+import time
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+from capstone import x86_const as CX
 from unicorn import (
     Uc,
     UC_ARCH_X86,
@@ -42,6 +46,7 @@ sys.path.insert(0, str(ROOT / "tools" / "overlay"))
 import lift_unit_vm as luv  # noqa: E402
 import overlay_inventory as oi  # noqa: E402
 import resident_loader_map as rlm  # noqa: E402
+import vm_build_cache as vbc  # noqa: E402
 
 RAM_SIZE = 1 << 20
 RAW_FLAGS_MASK = 0xFFFF
@@ -153,17 +158,8 @@ UC_REGS = (
 )
 
 
-def build_shared_library(extra_sources, register_symbols, cache_dir=None):
-    all_rel = list(CORE_SOURCES) + list(dict.fromkeys(extra_sources))
-    with tempfile.TemporaryDirectory(dir=cache_dir) as private_dir:
-        so_path = Path(private_dir) / "libpoolrad_vm.so"
-        cmd = [
-            "gcc", "-std=c11", "-O2", "-fPIC", "-shared",
-            "-Wall", "-Wextra", "-Werror", "-I", str(ROOT / "include"),
-            *[str(ROOT / source) for source in all_rel], "-o", str(so_path),
-        ]
-        subprocess.run(cmd, check=True)
-        lib = ct.CDLL(str(so_path))
+def _bind_shared_library(so_path: Path, register_symbols):
+    lib = ct.CDLL(str(so_path))
     lib.pr_vm_registry_clear.argtypes = []
     lib.pr_vm_registry_clear.restype = None
     lib.pr_vm_registry_clear()
@@ -198,6 +194,50 @@ def build_shared_library(extra_sources, register_symbols, cache_dir=None):
         ct.POINTER(ct.c_uint16), ct.POINTER(ct.c_uint16),
     ]
     lib.pr_vm_harness_exec.restype = ct.c_int
+    return lib
+
+
+def compile_shared_library(
+    extra_sources,
+    out_so: Path,
+    *,
+    obj_cache_dir=None,
+    compile_jobs=None,
+    include_dirs=None,
+) -> dict:
+    all_rel = list(CORE_SOURCES) + list(dict.fromkeys(extra_sources))
+    return vbc.build_shared_object(
+        all_rel,
+        out_so,
+        root=ROOT,
+        include_dirs=include_dirs,
+        cache_dir=obj_cache_dir,
+        workers=compile_jobs,
+    )
+
+
+def build_shared_library(
+    extra_sources,
+    register_symbols,
+    cache_dir=None,
+    *,
+    obj_cache_dir=None,
+    compile_jobs=None,
+    include_dirs=None,
+    return_stats=False,
+):
+    with tempfile.TemporaryDirectory(dir=cache_dir) as private_dir:
+        so_path = Path(private_dir) / "libpoolrad_vm.so"
+        stats = compile_shared_library(
+            extra_sources,
+            so_path,
+            obj_cache_dir=obj_cache_dir,
+            compile_jobs=compile_jobs,
+            include_dirs=include_dirs,
+        )
+        lib = _bind_shared_library(so_path, register_symbols)
+    if return_stats:
+        return lib, stats
     return lib
 
 
@@ -537,6 +577,9 @@ class ReusableUnicorn16:
         self.body_start = 0
         self.body_end = 0
         self.observed_body_pcs = set()
+        self.branch_map = {}             # jcc_pc -> (target_pc, fallthrough_pc)
+        self.pending_branch = None       # (jcc_pc, target_pc, fallthrough_pc)
+        self.observed_branch_outcomes = set()  # {(jcc_pc, bool_taken)}
         self.callee_entries = {}  # linear_addr -> (canonical_seg, offset)
         self.return_stack = []    # [(expected_ret_lin, canonical_seg, offset)]
         self.call_events = []     # [(callee_seg, callee_off, is_return)]
@@ -546,7 +589,17 @@ class ReusableUnicorn16:
             cs_now = _uc.reg_read(UX.UC_X86_REG_CS) & 0xFFFF
             ip_now = (address - (cs_now << 4)) & 0xFFFF
             if cs_now == self.body_cs and self.body_start <= ip_now < self.body_end:
+                if self.pending_branch is not None:
+                    b_pc, b_tgt, b_fall = self.pending_branch
+                    self.pending_branch = None
+                    if ip_now == b_tgt:
+                        self.observed_branch_outcomes.add((b_pc, True))
+                    elif ip_now == b_fall:
+                        self.observed_branch_outcomes.add((b_pc, False))
                 self.observed_body_pcs.add(ip_now)
+                if ip_now in self.branch_map:
+                    b_tgt, b_fall = self.branch_map[ip_now]
+                    self.pending_branch = (ip_now, b_tgt, b_fall)
 
             while self.return_stack and address == self.return_stack[-1][0]:
                 _, c_seg, c_off = self.return_stack.pop()
@@ -601,6 +654,7 @@ class ReusableUnicorn16:
         self.body_cs = body_cs
         self.body_start = body_start
         self.body_end = body_end
+        self.pending_branch = None
         self.callee_entries = callee_entries
         self.return_stack.clear()
         self.call_events.clear()
@@ -645,17 +699,469 @@ def _build_callee_entry_map(all_rows_by_addr: dict, loader: MediaImageLoader,
     return cmap
 
 
+def _extract_branch_map(decoded_insns):
+    bmap = {}
+    for ins in decoded_insns:
+        mn = ins.mnemonic
+        if mn in luv.JCC_MAP or mn in ("jcxz", "loop", "loope", "loopz", "loopne", "loopnz"):
+            tgt = ins.operands[0].imm & 0xFFFF
+            fall = (ins.address + ins.size) & 0xFFFF
+            bmap[ins.address] = (tgt, fall)
+    return bmap
+
+
+def _extract_static_hints(decoded_insns, fn_row):
+    imms = {0, 1, 2, 3, 4, 7, 8, 16, 0x7F, 0x80, 0xFE, 0xFF, 0x7FFF, 0x8000, 0xFFFF}
+    bp_args = set()
+    ds_offs = set()
+    is_near = fn_row.get("ret_kind") == "near"
+    arg_floor = 4 if is_near else 6
+    for ins in decoded_insns:
+        for op in ins.operands:
+            if op.type == CX.X86_OP_IMM and ins.mnemonic not in ("jmp", "call", "lcall", "ret", "retf") and ins.mnemonic not in luv.JCC_MAP:
+                v = op.imm & 0xFFFF
+                imms.add(v)
+                imms.add((v - 1) & 0xFFFF)
+                imms.add((v + 1) & 0xFFFF)
+            elif op.type == CX.X86_OP_MEM:
+                m = op.mem
+                if m.base == CX.X86_REG_BP and m.index == CX.X86_REG_INVALID and m.disp >= arg_floor:
+                    # [BP+disp] maps to [SP + disp - 2] at entry (before PUSH BP).
+                    bp_args.add((m.disp - 2, op.size))
+                elif m.base == CX.X86_REG_INVALID and m.index == CX.X86_REG_INVALID and m.segment in (CX.X86_REG_INVALID, CX.X86_REG_DS):
+                    ds_offs.add((m.disp & 0xFFFF, op.size))
+    return sorted(imms), sorted(bp_args), sorted(ds_offs)
+
+
+def _execute_and_compare_case(
+    *,
+    fid,
+    label,
+    case_spec,
+    cpu_init,
+    ram_init,
+    ega_init,
+    bindings,
+    stop_lin,
+    case_load_base,
+    cseg,
+    off,
+    code_bytes,
+    flags_mask,
+    all_rows_by_addr,
+    loader,
+    lib,
+    runner,
+    io_trace,
+    call_trace,
+    post_case_hook=None,
+):
+    ega_c = PrEga()
+    ct.memmove(ct.byref(ega_c), ct.byref(ega_init), ct.sizeof(PrEga))
+    ega_u = PrEga()
+    ct.memmove(ct.byref(ega_u), ct.byref(ega_init), ct.sizeof(PrEga))
+
+    cpu_c = PrCpu()
+    ct.memmove(ct.byref(cpu_c), ct.byref(cpu_init), ct.sizeof(PrCpu))
+    ram_c = (ct.c_uint8 * RAM_SIZE).from_buffer_copy(ram_init)
+    bind_arr = (PrBinding * len(bindings))(*[PrBinding(a, b) for a, b in bindings])
+    callee_seg = ct.c_uint16(0)
+    callee_off = ct.c_uint16(0)
+    io_trace.count = 0
+    io_trace.overflow = 0
+    io_trace.in_count = 0
+    io_trace.in_cursor = 0
+    call_trace.count = 0
+    call_trace.overflow = 0
+
+    callee_map = _build_callee_entry_map(
+        all_rows_by_addr, loader, case_load_base, bindings, (cseg, off)
+    )
+    cpu_u, ram_u, ega_u_out, u_dev_events, u_call_events = runner.run(
+        cpu_init, ram_init, ega_u, stop_lin,
+        cpu_init.cs, off, off + code_bytes, callee_map,
+    )
+
+    if (cpu_u.cs << 4) + cpu_u.ip != stop_lin:
+        raise AssertionError(f"{fid} [{label}]: original stopped before the return sentinel")
+    io_trace.capacity = len(u_dev_events)
+    io_trace.events = (PrIoEvent * io_trace.capacity)()
+    call_trace.capacity = len(u_call_events)
+    call_trace.events = (PrCallEvent * call_trace.capacity)()
+
+    rc = lib.pr_vm_harness_exec(
+        ct.c_uint16(cseg),
+        ct.c_uint16(off),
+        ct.c_uint16(case_load_base),
+        bind_arr if bindings else None,
+        ct.c_size_t(len(bindings)),
+        ct.byref(cpu_c),
+        ram_c,
+        ct.byref(ega_c),
+        ct.byref(io_trace),
+        ct.byref(call_trace),
+        ct.c_uint64(0),
+        FALLBACK_FN(0),
+        None,
+        ct.byref(callee_seg),
+        ct.byref(callee_off),
+    )
+    if rc != 0:
+        raise AssertionError(
+            f"{fid} [{label}]: pr_vm returned status={rc} "
+            f"(unmapped callee 0x{callee_seg.value:04X}:0x{callee_off.value:04X})"
+        )
+    if io_trace.overflow or call_trace.overflow:
+        raise AssertionError(f"{fid} [{label}]: trace buffer overflow")
+
+    for rname, _ in UC_REGS:
+        vc = getattr(cpu_c, rname)
+        vu = getattr(cpu_u, rname)
+        if vc != vu:
+            raise AssertionError(
+                f"{fid} [{label}]: register {rname} mismatch: C=0x{vc:04X} vs Unicorn=0x{vu:04X}"
+            )
+    fc = cpu_c.flags & flags_mask
+    fu = cpu_u.flags & flags_mask
+    if fc != fu:
+        raise AssertionError(
+            f"{fid} [{label}]: FLAGS mismatch (mask 0x{flags_mask:04X}): "
+            f"C=0x{cpu_c.flags:04X} vs Unicorn=0x{cpu_u.flags:04X}"
+        )
+
+    ram_c_bytes = bytes(ram_c)
+    if ram_c_bytes[0xA0000:0xB0000] != ram_init[0xA0000:0xB0000]:
+        raise AssertionError(
+            f"{fid} [{label}]: C leaked flat-RAM write into EGA aperture A0000..AFFFF"
+        )
+    if ram_c_bytes[:0xA0000] != ram_u[:0xA0000] or ram_c_bytes[0xB0000:] != ram_u[0xB0000:]:
+        for idx in range(RAM_SIZE):
+            if 0xA0000 <= idx < 0xB0000:
+                continue
+            if ram_c_bytes[idx] != ram_u[idx]:
+                raise AssertionError(
+                    f"{fid} [{label}]: RAM mismatch at 0x{idx:05X}: "
+                    f"C=0x{ram_c_bytes[idx]:02X} vs Unicorn=0x{ram_u[idx]:02X}"
+                )
+
+    if bytes(ega_c) != bytes(ega_u_out):
+        raise AssertionError(f"{fid} [{label}]: EGA planar/latch/register state mismatch")
+
+    c_dev_events = [
+        (int(io_trace.events[i].kind), int(io_trace.events[i].addr),
+         int(io_trace.events[i].value), int(io_trace.events[i].size))
+        for i in range(io_trace.count)
+    ]
+    if c_dev_events != u_dev_events:
+        raise AssertionError(
+            f"{fid} [{label}]: ordered device-effects mismatch: "
+            f"C({len(c_dev_events)}) vs Unicorn({len(u_dev_events)})"
+        )
+
+    c_call_events = [
+        (int(call_trace.events[i].callee_seg), int(call_trace.events[i].callee_off),
+         int(call_trace.events[i].is_return))
+        for i in range(call_trace.count)
+    ]
+    if c_call_events != u_call_events:
+        raise AssertionError(
+            f"{fid} [{label}]: runtime call/return trace mismatch: "
+            f"C={c_call_events[:8]} vs Unicorn={u_call_events[:8]}"
+        )
+    callee_entries = sum(1 for _, _, is_ret in c_call_events if is_ret == 0)
+
+    if post_case_hook is not None:
+        post_case_hook(
+            fid=fid,
+            label=label,
+            case_spec=case_spec,
+            cpu_init=cpu_init,
+            ram_init=ram_init,
+            ega_init=ega_init,
+            cpu_out=cpu_c,
+            ram_out=ram_c_bytes,
+            ega_out=ega_c,
+            dev_events=c_dev_events,
+            call_events=c_call_events,
+        )
+    return callee_entries
+
+
+def _verify_one_function(
+    fn_row,
+    *,
+    all_rows_by_addr,
+    loader,
+    lib,
+    runner,
+    corpus_records,
+    trials,
+    seed,
+    enforce_coverage,
+    auto_cover_budget=0,
+    post_case_hook=None,
+):
+    fid = fn_row["id"]
+    cseg = int(fn_row["canonical_seg"], 16)
+    off = int(fn_row["offset"], 16)
+    code_bytes = int(fn_row["code_bytes"])
+    flags_mask = int(fn_row.get("flags_mask", hex(RAW_FLAGS_MASK)), 16)
+
+    raw_span = loader.raw_function_bytes(fn_row)
+    decoded_insns = luv.decode_cfg(raw_span, off)
+    expected_starts = {ins.address for ins in decoded_insns}
+    if len(expected_starts) != int(fn_row["instruction_count"]):
+        raise AssertionError(
+            f"{fid}: decoded instruction count {len(expected_starts)} != manifest {fn_row['instruction_count']}"
+        )
+    unreachable_starts = {
+        int(x, 16) if isinstance(x, str) else int(x)
+        for x in fn_row.get("unreachable_starts", [])
+    }
+    branch_map = _extract_branch_map(decoded_insns)
+    expected_branches = {(pc, True) for pc in branch_map} | {(pc, False) for pc in branch_map}
+    infeasible_branches = set()
+    for item in fn_row.get("infeasible_branch_outcomes", []):
+        bpc = int(item["pc"], 16) if isinstance(item["pc"], str) else int(item["pc"])
+        infeasible_branches.add((bpc, bool(item["taken"])))
+
+    runner.observed_body_pcs = set()
+    runner.branch_map = branch_map
+    runner.observed_branch_outcomes = set()
+    io_trace = PrIoTrace()
+    call_trace = PrCallTrace()
+    rng = random.Random(seed ^ int(hashlib.sha256(fid.encode()).hexdigest()[:8], 16))
+
+    cases = []
+    for idx, dcase in enumerate(fn_row.get("directed_cases", [])):
+        label = dcase.get("name", f"directed_{idx}")
+        w = make_trial_world(rng, loader, fn_row, idx, all_rows_by_addr, lib, case_spec=dcase)
+        cases.append((label, dcase, *w, loader.load_base))
+    for idx, crec in enumerate(corpus_records):
+        label = f"corpus_{crec.get('source_run', idx)}"
+        w = make_corpus_world(crec, loader, fn_row, all_rows_by_addr, lib)
+        cases.append((label, None, *w))
+    for t in range(trials):
+        w = make_trial_world(rng, loader, fn_row, t, all_rows_by_addr, lib, case_spec=None)
+        cases.append((f"trial_{t}", None, *w, loader.load_base))
+
+    total_callee_calls = 0
+    total_executed = 0
+    for label, case_spec, cpu_init, ram_init, ega_init, bindings, stop_lin, case_load_base in cases:
+        total_callee_calls += _execute_and_compare_case(
+            fid=fid,
+            label=label,
+            case_spec=case_spec,
+            cpu_init=cpu_init,
+            ram_init=ram_init,
+            ega_init=ega_init,
+            bindings=bindings,
+            stop_lin=stop_lin,
+            case_load_base=case_load_base,
+            cseg=cseg,
+            off=off,
+            code_bytes=code_bytes,
+            flags_mask=flags_mask,
+            all_rows_by_addr=all_rows_by_addr,
+            loader=loader,
+            lib=lib,
+            runner=runner,
+            io_trace=io_trace,
+            call_trace=call_trace,
+            post_case_hook=post_case_hook,
+        )
+        total_executed += 1
+
+    # Optional live coverage-guided mutation pass: ALWAYS runs both Unicorn and C live.
+    exported_seeds = []
+    required_starts = expected_starts - unreachable_starts
+    required_branches = expected_branches - infeasible_branches
+    if auto_cover_budget > 0 and (
+        len(runner.observed_body_pcs) < len(required_starts)
+        or len(runner.observed_branch_outcomes) < len(required_branches)
+    ):
+        imms, bp_args, ds_offs = _extract_static_hints(decoded_insns, fn_row)
+        far_ptr_sp = set(fn_row.get("far_ptr_sp_offsets", []))
+        scalar_bp = [(o, sz) for (o, sz) in bp_args if o not in far_ptr_sp and (o - 2) not in far_ptr_sp]
+        global_fp_ds = set(fn_row.get("global_far_ptr_ds_offsets", [])) | {0x4A20, 0x5E52, 0x5E56}
+        scalar_ds = [(o, sz) for (o, sz) in ds_offs if o not in global_fp_ds and (o - 2) not in global_fp_ds]
+        cover_rng = random.Random(seed ^ 0xC07E5EED ^ int(hashlib.sha256(fid.encode()).hexdigest()[:8], 16))
+        corpus_specs = [{}]
+
+        for step in range(auto_cover_budget):
+            if (required_starts <= runner.observed_body_pcs) and (required_branches <= runner.observed_branch_outcomes):
+                break
+            parent = corpus_specs[cover_rng.randrange(len(corpus_specs))]
+            patches = list(parent.get("ram_patches", []))
+            reg_ovr = dict(parent.get("reg_overrides", {}))
+            n_mut = cover_rng.randint(1, 3)
+            for _ in range(n_mut):
+                choice_pool = ["reg"]
+                if scalar_bp:
+                    choice_pool.extend(["bp", "bp"])
+                if scalar_ds:
+                    choice_pool.extend(["ds", "ds"])
+                kind = cover_rng.choice(choice_pool)
+                val = cover_rng.choice(imms) if cover_rng.random() < 0.8 else cover_rng.randrange(0x10000)
+                if kind == "bp":
+                    sp_off, sz = cover_rng.choice(scalar_bp)
+                    hx = f"{val & 0xFF:02x}" if sz == 1 else struct.pack("<H", val & 0xFFFF).hex()
+                    patches.append({"seg": "ss", "off": hex(0x7E00 + sp_off), "hex": hx})
+                elif kind == "ds":
+                    doff, sz = cover_rng.choice(scalar_ds)
+                    hx = f"{val & 0xFF:02x}" if sz == 1 else struct.pack("<H", val & 0xFFFF).hex()
+                    patches.append({"seg": "ds", "off": hex(doff), "hex": hx})
+                else:
+                    rname = cover_rng.choice(("ax", "bx", "cx", "dx", "si", "di"))
+                    reg_ovr[rname] = hex(val & 0xFFFF)
+            cand = {"name": f"autocover_{step}", "ram_patches": patches[-8:], "reg_overrides": reg_ovr}
+            before_pcs = len(runner.observed_body_pcs)
+            before_br = len(runner.observed_branch_outcomes)
+            w = make_trial_world(cover_rng, loader, fn_row, trials + step, all_rows_by_addr, lib, case_spec=cand)
+            try:
+                total_callee_calls += _execute_and_compare_case(
+                    fid=fid,
+                    label=cand["name"],
+                    case_spec=cand,
+                    cpu_init=w[0],
+                    ram_init=w[1],
+                    ega_init=w[2],
+                    bindings=w[3],
+                    stop_lin=w[4],
+                    case_load_base=loader.load_base,
+                    cseg=cseg,
+                    off=off,
+                    code_bytes=code_bytes,
+                    flags_mask=flags_mask,
+                    all_rows_by_addr=all_rows_by_addr,
+                    loader=loader,
+                    lib=lib,
+                    runner=runner,
+                    io_trace=io_trace,
+                    call_trace=call_trace,
+                    post_case_hook=post_case_hook,
+                )
+            except AssertionError as exc:
+                if "original stopped before the return sentinel" in str(exc):
+                    continue
+                raise
+            total_executed += 1
+            if len(runner.observed_body_pcs) > before_pcs or len(runner.observed_branch_outcomes) > before_br:
+                corpus_specs.append(cand)
+                exported_seeds.append(cand)
+
+    missing_starts = sorted(required_starts - runner.observed_body_pcs)
+    unexpected_reached = sorted(unreachable_starts & runner.observed_body_pcs)
+    if unexpected_reached:
+        raise AssertionError(
+            f"{fid}: declared unreachable start(s) actually executed: "
+            + ", ".join(f"0x{x:04X}" for x in unexpected_reached)
+        )
+    unexpected_branches = sorted(infeasible_branches & runner.observed_branch_outcomes)
+    if unexpected_branches:
+        raise AssertionError(
+            f"{fid}: declared infeasible branch outcome(s) actually observed: "
+            + ", ".join(f"0x{pc:04X}:{'T' if tk else 'F'}" for pc, tk in unexpected_branches)
+        )
+    if enforce_coverage and missing_starts:
+        raise AssertionError(
+            f"{fid}: incomplete original-instruction-start coverage "
+            f"({len(runner.observed_body_pcs)}/{len(required_starts)}); missing: "
+            + ", ".join(f"0x{x:04X}" for x in missing_starts[:16])
+        )
+
+    missing_branches = sorted(required_branches - runner.observed_branch_outcomes)
+    row_summary = {
+        "id": fid,
+        "cases": total_executed,
+        "corpus_cases": len(corpus_records),
+        "observed_starts": len(runner.observed_body_pcs),
+        "expected_starts": len(expected_starts),
+        "observed_branch_outcomes": len(runner.observed_branch_outcomes),
+        "expected_branch_outcomes": len(expected_branches),
+        "missing_branch_outcomes": [
+            {"pc": f"0x{pc:04X}", "taken": tk} for pc, tk in missing_branches[:16]
+        ],
+        "callee_entries": total_callee_calls,
+        "flags_mask": f"0x{flags_mask:04X}",
+        "status": "PASS",
+    }
+    if enforce_coverage:
+        out_line = f"ROW_EXECUTED {fid} PASS"
+    else:
+        coverage = "partial" if missing_starts else "complete reachable"
+        out_line = (
+            f"FIXTURE_AGREEMENT {fid}: {total_executed} cases, {coverage} coverage "
+            f"({len(runner.observed_body_pcs)}/{len(required_starts)} reachable starts, "
+            f"{len(expected_starts)} decoded); "
+            "strict eligibility unassessed"
+        )
+    return row_summary, out_line, exported_seeds
+
+
+# Module-level state for forked parallel workers (read-only after fork, isolated Uc/CDLL per worker).
+_FORK_CTX = {}
+_WORKER_LIB = None
+_WORKER_RUNNER = None
+
+
+def _fork_worker_init():
+    global _WORKER_LIB, _WORKER_RUNNER
+    _WORKER_LIB = _bind_shared_library(Path(_FORK_CTX["so_path"]), _FORK_CTX["reg_syms"])
+    _WORKER_RUNNER = ReusableUnicorn16(_WORKER_LIB)
+
+
+def _fork_worker_run(idx_row):
+    idx, fn_row = idx_row
+    fid = fn_row["id"]
+    row_summary, out_line, seeds = _verify_one_function(
+        fn_row,
+        all_rows_by_addr=_FORK_CTX["all_rows_by_addr"],
+        loader=_FORK_CTX["loader"],
+        lib=_WORKER_LIB,
+        runner=_WORKER_RUNNER,
+        corpus_records=_FORK_CTX["corpus_by_id"].get(fid, []),
+        trials=_FORK_CTX["trials"],
+        seed=_FORK_CTX["seed"],
+        enforce_coverage=_FORK_CTX["enforce_coverage"],
+        auto_cover_budget=_FORK_CTX["auto_cover_budget"],
+        post_case_hook=None,
+    )
+    return idx, row_summary, out_line, seeds
+
+
+def _collect_manifest_sources(manifests, extra_sources):
+    c_sources = list(extra_sources)
+    include_dirs = [ROOT / "include"]
+    for m in manifests:
+        for s in m.get("c_sources") or [m["c_source"]]:
+            if s not in c_sources:
+                c_sources.append(s)
+        hdr = m.get("c_header")
+        if hdr:
+            hp = Path(hdr)
+            if hp.is_absolute() and hp.parent not in include_dirs:
+                include_dirs.append(hp.parent)
+    return c_sources, include_dirs
+
+
 def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C,
                     target_ids=None, corpus_jsonl: Path = None,
-                    enforce_coverage=False, post_case_hook=None):
+                    enforce_coverage=False, post_case_hook=None,
+                    obj_cache_dir=None, compile_jobs=None, workers=1,
+                    auto_cover_budget=0):
+    t_total0 = time.monotonic()
     manifests = [json.loads(Path(p).read_text()) for p in manifest_paths]
-    c_sources = list(extra_sources) + [m["c_source"] for m in manifests]
+    c_sources, include_dirs = _collect_manifest_sources(manifests, extra_sources)
     reg_syms = [m["register_symbol"] for m in manifests]
 
     all_rows_by_addr = {}
+    ordered_target_rows = []
     for m in manifests:
         for fn_row in m["functions"]:
             all_rows_by_addr[(int(fn_row["canonical_seg"], 16), int(fn_row["offset"], 16))] = fn_row
+            if target_ids is None or fn_row["id"] in target_ids:
+                ordered_target_rows.append(fn_row)
 
     if target_ids:
         missing = set(target_ids) - {row["id"] for row in all_rows_by_addr.values()}
@@ -672,216 +1178,79 @@ def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C
                 rec = json.loads(line)
                 corpus_by_id.setdefault(rec["id"], []).append(rec)
 
-    lib = build_shared_library(c_sources, reg_syms)
     loader = MediaImageLoader()
-    runner = ReusableUnicorn16(lib)
-    io_trace = PrIoTrace()
-    call_trace = PrCallTrace()
+    cpu_cap = min(os.cpu_count() or 1, 8)
+    use_workers = max(1, min(int(workers or 1), cpu_cap, len(ordered_target_rows) or 1))
 
+    exported_by_id = {}
     summary = {"functions_verified": 0, "total_trials": 0, "rows": []}
-    for m in manifests:
-        for fn_row in m["functions"]:
-            fid = fn_row["id"]
-            if target_ids is not None and fid not in target_ids:
-                continue
-            cseg = int(fn_row["canonical_seg"], 16)
-            off = int(fn_row["offset"], 16)
-            code_bytes = int(fn_row["code_bytes"])
-            flags_mask = int(fn_row.get("flags_mask", hex(RAW_FLAGS_MASK)), 16)
 
-            raw_span = loader.raw_function_bytes(fn_row)
-            decoded_insns = luv.decode_cfg(raw_span, off)
-            expected_starts = {ins.address for ins in decoded_insns}
-            if len(expected_starts) != int(fn_row["instruction_count"]):
-                raise AssertionError(
-                    f"{fid}: decoded instruction count {len(expected_starts)} != manifest {fn_row['instruction_count']}"
+    with tempfile.TemporaryDirectory(prefix="pr-vm-run-") as so_dir:
+        so_path = Path(so_dir) / "libpoolrad_vm.so"
+        build_stats = compile_shared_library(
+            c_sources,
+            so_path,
+            obj_cache_dir=obj_cache_dir,
+            compile_jobs=compile_jobs,
+            include_dirs=include_dirs,
+        )
+        t_exec0 = time.monotonic()
+        if use_workers > 1 and post_case_hook is None and hasattr(os, "fork"):
+            _FORK_CTX.clear()
+            _FORK_CTX.update(
+                so_path=str(so_path),
+                reg_syms=reg_syms,
+                all_rows_by_addr=all_rows_by_addr,
+                loader=loader,
+                corpus_by_id=corpus_by_id,
+                trials=trials,
+                seed=seed,
+                enforce_coverage=enforce_coverage,
+                auto_cover_budget=auto_cover_budget,
+            )
+            ctx = mp.get_context("fork")
+            with ctx.Pool(processes=use_workers, initializer=_fork_worker_init) as pool:
+                results = pool.map(_fork_worker_run, list(enumerate(ordered_target_rows)))
+            _FORK_CTX.clear()
+            results.sort(key=lambda x: x[0])
+            for _, row_summary, out_line, seeds in results:
+                summary["functions_verified"] += 1
+                summary["total_trials"] += row_summary["cases"]
+                summary["rows"].append(row_summary)
+                if seeds:
+                    exported_by_id[row_summary["id"]] = seeds
+                print(out_line, flush=True)
+        else:
+            lib = _bind_shared_library(so_path, reg_syms)
+            runner = ReusableUnicorn16(lib)
+            for fn_row in ordered_target_rows:
+                row_summary, out_line, seeds = _verify_one_function(
+                    fn_row,
+                    all_rows_by_addr=all_rows_by_addr,
+                    loader=loader,
+                    lib=lib,
+                    runner=runner,
+                    corpus_records=corpus_by_id.get(fn_row["id"], []),
+                    trials=trials,
+                    seed=seed,
+                    enforce_coverage=enforce_coverage,
+                    auto_cover_budget=auto_cover_budget,
+                    post_case_hook=post_case_hook,
                 )
-            unreachable_starts = {int(x, 16) if isinstance(x, str) else int(x)
-                                  for x in fn_row.get("unreachable_starts", [])}
+                summary["functions_verified"] += 1
+                summary["total_trials"] += row_summary["cases"]
+                summary["rows"].append(row_summary)
+                if seeds:
+                    exported_by_id[row_summary["id"]] = seeds
+                print(out_line, flush=True)
+        exec_s = round(time.monotonic() - t_exec0, 4)
 
-            runner.observed_body_pcs = set()
-            rng = random.Random(seed ^ int(hashlib.sha256(fid.encode()).hexdigest()[:8], 16))
-
-            cases = []
-            for idx, dcase in enumerate(fn_row.get("directed_cases", [])):
-                label = dcase.get("name", f"directed_{idx}")
-                w = make_trial_world(rng, loader, fn_row, idx, all_rows_by_addr, lib, case_spec=dcase)
-                cases.append((label, dcase, *w, loader.load_base))
-            for idx, crec in enumerate(corpus_by_id.get(fid, [])):
-                label = f"corpus_{crec.get('source_run', idx)}"
-                w = make_corpus_world(crec, loader, fn_row, all_rows_by_addr, lib)
-                cases.append((label, None, *w))
-            for t in range(trials):
-                w = make_trial_world(rng, loader, fn_row, t, all_rows_by_addr, lib, case_spec=None)
-                cases.append((f"trial_{t}", None, *w, loader.load_base))
-
-            total_callee_calls = 0
-            for label, case_spec, cpu_init, ram_init, ega_init, bindings, stop_lin, case_load_base in cases:
-                ega_c = PrEga()
-                ct.memmove(ct.byref(ega_c), ct.byref(ega_init), ct.sizeof(PrEga))
-                ega_u = PrEga()
-                ct.memmove(ct.byref(ega_u), ct.byref(ega_init), ct.sizeof(PrEga))
-
-                cpu_c = PrCpu()
-                ct.memmove(ct.byref(cpu_c), ct.byref(cpu_init), ct.sizeof(PrCpu))
-                ram_c = (ct.c_uint8 * RAM_SIZE).from_buffer_copy(ram_init)
-                bind_arr = (PrBinding * len(bindings))(*[PrBinding(a, b) for a, b in bindings])
-                callee_seg = ct.c_uint16(0)
-                callee_off = ct.c_uint16(0)
-                io_trace.count = 0
-                io_trace.overflow = 0
-                io_trace.in_count = 0
-                io_trace.in_cursor = 0
-                call_trace.count = 0
-                call_trace.overflow = 0
-
-                callee_map = _build_callee_entry_map(
-                    all_rows_by_addr, loader, case_load_base, bindings, (cseg, off)
-                )
-                cpu_u, ram_u, ega_u_out, u_dev_events, u_call_events = runner.run(
-                    cpu_init, ram_init, ega_u, stop_lin,
-                    cpu_init.cs, off, off + code_bytes, callee_map,
-                )
-
-                if (cpu_u.cs << 4) + cpu_u.ip != stop_lin:
-                    raise AssertionError(f"{fid} [{label}]: original stopped before the return sentinel")
-                io_trace.capacity = len(u_dev_events)
-                io_trace.events = (PrIoEvent * io_trace.capacity)()
-                call_trace.capacity = len(u_call_events)
-                call_trace.events = (PrCallEvent * call_trace.capacity)()
-
-                rc = lib.pr_vm_harness_exec(
-                    ct.c_uint16(cseg),
-                    ct.c_uint16(off),
-                    ct.c_uint16(case_load_base),
-                    bind_arr if bindings else None,
-                    ct.c_size_t(len(bindings)),
-                    ct.byref(cpu_c),
-                    ram_c,
-                    ct.byref(ega_c),
-                    ct.byref(io_trace),
-                    ct.byref(call_trace),
-                    ct.c_uint64(0),
-                    FALLBACK_FN(0),
-                    None,
-                    ct.byref(callee_seg),
-                    ct.byref(callee_off),
-                )
-                if rc != 0:
-                    raise AssertionError(
-                        f"{fid} [{label}]: pr_vm returned status={rc} "
-                        f"(unmapped callee 0x{callee_seg.value:04X}:0x{callee_off.value:04X})"
-                    )
-                if io_trace.overflow or call_trace.overflow:
-                    raise AssertionError(f"{fid} [{label}]: trace buffer overflow")
-
-                for rname, _ in UC_REGS:
-                    vc = getattr(cpu_c, rname)
-                    vu = getattr(cpu_u, rname)
-                    if vc != vu:
-                        raise AssertionError(
-                            f"{fid} [{label}]: register {rname} mismatch: C=0x{vc:04X} vs Unicorn=0x{vu:04X}"
-                        )
-                fc = cpu_c.flags & flags_mask
-                fu = cpu_u.flags & flags_mask
-                if fc != fu:
-                    raise AssertionError(
-                        f"{fid} [{label}]: FLAGS mismatch (mask 0x{flags_mask:04X}): "
-                        f"C=0x{cpu_c.flags:04X} vs Unicorn=0x{cpu_u.flags:04X}"
-                    )
-
-                ram_c_bytes = bytes(ram_c)
-                if ram_c_bytes[0xA0000:0xB0000] != ram_init[0xA0000:0xB0000]:
-                    raise AssertionError(
-                        f"{fid} [{label}]: C leaked flat-RAM write into EGA aperture A0000..AFFFF"
-                    )
-                if ram_c_bytes[:0xA0000] != ram_u[:0xA0000] or ram_c_bytes[0xB0000:] != ram_u[0xB0000:]:
-                    for idx in range(RAM_SIZE):
-                        if 0xA0000 <= idx < 0xB0000:
-                            continue
-                        if ram_c_bytes[idx] != ram_u[idx]:
-                            raise AssertionError(
-                                f"{fid} [{label}]: RAM mismatch at 0x{idx:05X}: "
-                                f"C=0x{ram_c_bytes[idx]:02X} vs Unicorn=0x{ram_u[idx]:02X}"
-                            )
-
-                if bytes(ega_c) != bytes(ega_u_out):
-                    raise AssertionError(f"{fid} [{label}]: EGA planar/latch/register state mismatch")
-
-                c_dev_events = [
-                    (int(io_trace.events[i].kind), int(io_trace.events[i].addr),
-                     int(io_trace.events[i].value), int(io_trace.events[i].size))
-                    for i in range(io_trace.count)
-                ]
-                if c_dev_events != u_dev_events:
-                    raise AssertionError(
-                        f"{fid} [{label}]: ordered device-effects mismatch: "
-                        f"C({len(c_dev_events)}) vs Unicorn({len(u_dev_events)})"
-                    )
-
-                c_call_events = [
-                    (int(call_trace.events[i].callee_seg), int(call_trace.events[i].callee_off),
-                     int(call_trace.events[i].is_return))
-                    for i in range(call_trace.count)
-                ]
-                if c_call_events != u_call_events:
-                    raise AssertionError(
-                        f"{fid} [{label}]: runtime call/return trace mismatch: "
-                        f"C={c_call_events[:8]} vs Unicorn={u_call_events[:8]}"
-                    )
-                total_callee_calls += sum(1 for _, _, is_ret in c_call_events if is_ret == 0)
-
-                if post_case_hook is not None:
-                    post_case_hook(
-                        fid=fid,
-                        label=label,
-                        case_spec=case_spec,
-                        cpu_init=cpu_init,
-                        ram_init=ram_init,
-                        ega_init=ega_init,
-                        cpu_out=cpu_c,
-                        ram_out=ram_c_bytes,
-                        ega_out=ega_c,
-                        dev_events=c_dev_events,
-                        call_events=c_call_events,
-                    )
-
-                summary["total_trials"] += 1
-
-            required_starts = expected_starts - unreachable_starts
-            missing_starts = sorted(required_starts - runner.observed_body_pcs)
-            unexpected_reached = sorted(unreachable_starts & runner.observed_body_pcs)
-            if unexpected_reached:
-                raise AssertionError(
-                    f"{fid}: declared unreachable start(s) actually executed: "
-                    + ", ".join(f"0x{x:04X}" for x in unexpected_reached)
-                )
-            if enforce_coverage and missing_starts:
-                raise AssertionError(
-                    f"{fid}: incomplete original-instruction-start coverage "
-                    f"({len(runner.observed_body_pcs)}/{len(required_starts)}); missing: "
-                    + ", ".join(f"0x{x:04X}" for x in missing_starts[:16])
-                )
-
-            summary["functions_verified"] += 1
-            summary["rows"].append({
-                "id": fid,
-                "cases": len(cases),
-                "corpus_cases": len(corpus_by_id.get(fid, [])),
-                "observed_starts": len(runner.observed_body_pcs),
-                "expected_starts": len(expected_starts),
-                "callee_entries": total_callee_calls,
-                "flags_mask": f"0x{flags_mask:04X}",
-                "status": "PASS",
-            })
-            if enforce_coverage:
-                print(f"ROW_EXECUTED {fid} PASS", flush=True)
-            else:
-                coverage = "partial" if missing_starts else "complete reachable"
-                print(f"FIXTURE_AGREEMENT {fid}: {len(cases)} cases, {coverage} coverage "
-                      f"({len(runner.observed_body_pcs)}/{len(required_starts)} reachable starts, "
-                      f"{len(expected_starts)} decoded); "
-                      "strict eligibility unassessed", flush=True)
+    summary["build_stats"] = build_stats
+    summary["exec_s"] = exec_s
+    summary["workers"] = use_workers
+    summary["total_s"] = round(time.monotonic() - t_total0, 4)
+    if exported_by_id:
+        summary["exported_seeds"] = exported_by_id
     return summary
 
 
@@ -892,6 +1261,12 @@ def main():
     parser.add_argument("--corpus", type=Path, default=None, help="Optional Pillar 3 corpus JSONL file")
     parser.add_argument("--target-id", action="append", default=None, help="Verify only selected function ID(s)")
     parser.add_argument("--trials", type=int, default=16)
+    parser.add_argument("--obj-cache", type=Path, default=None, help="Optional isolated content-addressed .o cache directory")
+    parser.add_argument("--compile-jobs", type=int, default=None, help="Parallel C compile jobs (capped to host CPU limit)")
+    parser.add_argument("--workers", type=int, default=1, help="Parallel live Unicorn worker processes (capped to host CPU limit)")
+    parser.add_argument("--auto-cover", type=int, default=0, help="Live coverage-guided mutation budget per function (0=off)")
+    parser.add_argument("--export-seeds", type=Path, default=None, help="Write discovered covering directed_cases to JSON")
+    parser.add_argument("--report-json", type=Path, default=None, help="Write full timing/coverage summary JSON")
     coverage = parser.add_mutually_exclusive_group()
     coverage.add_argument("--require-full-coverage", action="store_true",
                           help="Fail if a reachable instruction start is missing")
@@ -902,10 +1277,19 @@ def main():
     args = parser.parse_args()
 
     manifests = [json.loads(Path(p).read_text()) for p in args.manifest]
-    c_sources = list(args.extra_source) + [m["c_source"] for m in manifests]
+    c_sources, include_dirs = _collect_manifest_sources(manifests, args.extra_source)
     reg_syms = [m["register_symbol"] for m in manifests]
     if args.compile_only:
-        build_shared_library(c_sources, reg_syms)
+        _, bstats = build_shared_library(
+            c_sources,
+            reg_syms,
+            obj_cache_dir=args.obj_cache,
+            compile_jobs=args.compile_jobs,
+            include_dirs=include_dirs,
+            return_stats=True,
+        )
+        if args.report_json:
+            args.report_json.write_text(json.dumps({"build_stats": bstats}, indent=2, sort_keys=True) + "\n")
         print("CHECKER_BUILD_OK")
         return 0
 
@@ -917,7 +1301,15 @@ def main():
         target_ids=t_ids,
         corpus_jsonl=args.corpus,
         enforce_coverage=args.require_full_coverage,
+        obj_cache_dir=args.obj_cache,
+        compile_jobs=args.compile_jobs,
+        workers=args.workers,
+        auto_cover_budget=args.auto_cover,
     )
+    if args.export_seeds and res.get("exported_seeds"):
+        args.export_seeds.write_text(json.dumps(res["exported_seeds"], indent=2, sort_keys=True) + "\n")
+    if args.report_json:
+        args.report_json.write_text(json.dumps(res, indent=2, sort_keys=True) + "\n")
     print(
         f"UNICORN_DIFFERENTIAL_OK: verified {res['functions_verified']} functions "
         f"across {res['total_trials']} full-1MiB+EGA cases"
