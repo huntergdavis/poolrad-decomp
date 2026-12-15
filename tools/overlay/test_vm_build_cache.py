@@ -4,6 +4,7 @@ import ctypes as ct
 import os
 from pathlib import Path
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -152,6 +153,115 @@ class VmBuildCacheTest(unittest.TestCase):
                 self.assertEqual(ct.CDLL(str(so2)).call_add(3), 20)
             finally:
                 os.chmod(cache, stat.S_IRWXU)
+
+    def test_same_path_compiler_wrapper_replacement_invalidates(self):
+        """Blocker 1: replacing a compiler wrapper at the same path must invalidate in-process."""
+        with tempfile.TemporaryDirectory(prefix="test-vbc-wrap-") as tmp:
+            root = Path(tmp)
+            (root / "include").mkdir()
+            (root / "src").mkdir()
+            cache = root / "cache"
+            (root / "src" / "char_sign.c").write_text("int char_val(void) { char c = (char)-1; return (int)c; }\n")
+            wrapper = root / "cc_wrap.sh"
+
+            wrapper.write_text("#!/bin/sh\nexec gcc -fsigned-char \"$@\"\n")
+            os.chmod(wrapper, 0o755)
+            so1 = root / "signed.so"
+            s1 = vbc.build_shared_object(
+                ["src/char_sign.c"], so1, root=root, compiler=str(wrapper), cache_dir=cache, workers=1
+            )
+            self.assertEqual(s1["objects_hit"], 0)
+            self.assertEqual(ct.CDLL(str(so1)).char_val(), -1)
+
+            # Overwrite wrapper at the EXACT same path in the same process: signed -> unsigned char.
+            wrapper.write_text("#!/bin/sh\nexec gcc -funsigned-char \"$@\"\n")
+            os.chmod(wrapper, 0o755)
+            so2 = root / "unsigned.so"
+            s2 = vbc.build_shared_object(
+                ["src/char_sign.c"], so2, root=root, compiler=str(wrapper), cache_dir=cache, workers=1
+            )
+            self.assertEqual(s2["objects_hit"], 0)
+            self.assertEqual(s2["objects_compiled"], 1)
+            self.assertEqual(ct.CDLL(str(so2)).char_val(), 255)
+
+    def test_non_ascii_corrupt_digest_treated_as_miss_and_rebuilds_warm(self):
+        """Blocker 2: non-ASCII .o.sha256 (64x 0xFF) must be treated as miss, rebuilt, and hit warm next."""
+        with tempfile.TemporaryDirectory(prefix="test-vbc-nonascii-") as tmp:
+            root = Path(tmp)
+            inc, src = self._make_project(root)
+            cache = root / "cache"
+            so1 = root / "lib1.so"
+            vbc.build_shared_object(["src/a.c", "src/b.c"], so1, root=root, cache_dir=cache, workers=2)
+
+            key_a = vbc.object_cache_key(
+                src / "a.c", root=root, compiler="gcc", flags=vbc.DEFAULT_FLAGS, include_dirs=(inc,)
+            )
+            (cache / f"{key_a}.o.sha256").write_bytes(b"\xff" * 64)
+
+            so2 = root / "lib2.so"
+            s2 = vbc.build_shared_object(["src/a.c", "src/b.c"], so2, root=root, cache_dir=cache, workers=2)
+            self.assertEqual(s2["objects_hit"], 1)
+            self.assertEqual(s2["objects_compiled"], 1)
+            self.assertEqual(ct.CDLL(str(so2)).call_add(3), 20)
+
+            # Subsequent build MUST hit warm on both objects after clean repair.
+            so3 = root / "lib3.so"
+            s3 = vbc.build_shared_object(["src/a.c", "src/b.c"], so3, root=root, cache_dir=cache, workers=2)
+            self.assertEqual(s3["objects_hit"], 2)
+            self.assertEqual(s3["objects_compiled"], 0)
+            self.assertEqual(ct.CDLL(str(so3)).call_add(3), 20)
+
+    def test_cache_only_nonzero_exit_discards_partial_temp_and_retries_local(self):
+        """Blocker 3a: compiler exit 73 writing partial temp inside cache retries outside cache cleanly."""
+        with tempfile.TemporaryDirectory(prefix="test-vbc-e73-") as tmp:
+            root = Path(tmp)
+            self._make_project(root)
+            cache = root / "cache"
+            cache.mkdir()
+            wrapper = root / "cc_e73.sh"
+            wrapper.write_text(
+                "#!/bin/sh\n"
+                "prev=''\n"
+                "for arg in \"$@\"; do\n"
+                "  if [ \"$prev\" = '-o' ]; then\n"
+                f"    case \"$arg\" in {cache}/*) printf 'PARTIAL' > \"$arg\"; exit 73 ;; esac\n"
+                "  fi\n"
+                "  prev=\"$arg\"\n"
+                "done\n"
+                "exec gcc \"$@\"\n"
+            )
+            os.chmod(wrapper, 0o755)
+
+            so = root / "ok.so"
+            st = vbc.build_shared_object(
+                ["src/a.c", "src/b.c"], so, root=root, compiler=str(wrapper), cache_dir=cache, workers=2
+            )
+            self.assertEqual(st["objects_hit"], 0)
+            self.assertEqual(st["objects_compiled"], 2)
+            self.assertEqual(ct.CDLL(str(so)).call_add(3), 20)
+            # Partial temp files MUST have been discarded from cache_dir.
+            self.assertEqual([p.name for p in cache.iterdir() if ".tmp" in p.name], [])
+
+    def test_genuine_syntax_error_with_prior_output_fails_without_stale_link(self):
+        """Blocker 3b: genuine syntax error after a prior successful build fails with no stale output."""
+        with tempfile.TemporaryDirectory(prefix="test-vbc-syntax-") as tmp:
+            root = Path(tmp)
+            _, src = self._make_project(root)
+            cache = root / "cache"
+            so = root / "shared.so"
+
+            # First build succeeds and creates shared.so.
+            vbc.build_shared_object(["src/a.c", "src/b.c"], so, root=root, cache_dir=cache, workers=2)
+            self.assertTrue(so.is_file())
+            self.assertEqual(ct.CDLL(str(so)).call_add(3), 20)
+
+            # Introduce a genuine syntax error in a.c and rebuild to the same output path.
+            (src / "a.c").write_text('#include "outer.h"\nint add_vals(int x) { return x + ; }\n')
+            with self.assertRaises(subprocess.CalledProcessError):
+                vbc.build_shared_object(["src/a.c", "src/b.c"], so, root=root, cache_dir=cache, workers=2)
+            # Stale previously successful output MUST NOT remain at so, and no partial cache temp remains.
+            self.assertFalse(so.exists())
+            self.assertEqual([p.name for p in cache.iterdir() if ".tmp" in p.name], [])
 
 
 if __name__ == "__main__":

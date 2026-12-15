@@ -27,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_16
 from capstone import x86_const as CX
@@ -57,6 +58,10 @@ LOAD_BASE_PARAS = 0x1000  # Place resident image at 0x10000..0x24000, clear of I
 PR_VM_DEV_PORT_IN = 0
 PR_VM_DEV_PORT_OUT = 1
 PR_VM_DEV_VRAM_WRITE = 2
+
+
+class OriginalPreReturnStopError(RuntimeError):
+    """Raised when Unicorn stops before reaching the function return sentinel."""
 
 
 class PrCpu(ct.Structure):
@@ -580,6 +585,8 @@ class ReusableUnicorn16:
         self.branch_map = {}             # jcc_pc -> (target_pc, fallthrough_pc)
         self.pending_branch = None       # (jcc_pc, target_pc, fallthrough_pc)
         self.observed_branch_outcomes = set()  # {(jcc_pc, bool_taken)}
+        self._run_body_pcs = set()
+        self._run_branch_outcomes = set()
         self.callee_entries = {}  # linear_addr -> (canonical_seg, offset)
         self.return_stack = []    # [(expected_ret_lin, canonical_seg, offset)]
         self.call_events = []     # [(callee_seg, callee_off, is_return)]
@@ -593,10 +600,10 @@ class ReusableUnicorn16:
                     b_pc, b_tgt, b_fall = self.pending_branch
                     self.pending_branch = None
                     if ip_now == b_tgt:
-                        self.observed_branch_outcomes.add((b_pc, True))
+                        self._run_branch_outcomes.add((b_pc, True))
                     elif ip_now == b_fall:
-                        self.observed_branch_outcomes.add((b_pc, False))
-                self.observed_body_pcs.add(ip_now)
+                        self._run_branch_outcomes.add((b_pc, False))
+                self._run_body_pcs.add(ip_now)
                 if ip_now in self.branch_map:
                     b_tgt, b_fall = self.branch_map[ip_now]
                     self.pending_branch = (ip_now, b_tgt, b_fall)
@@ -655,6 +662,8 @@ class ReusableUnicorn16:
         self.body_start = body_start
         self.body_end = body_end
         self.pending_branch = None
+        self._run_body_pcs = set()
+        self._run_branch_outcomes = set()
         self.callee_entries = callee_entries
         self.return_stack.clear()
         self.call_events.clear()
@@ -783,7 +792,9 @@ def _execute_and_compare_case(
     )
 
     if (cpu_u.cs << 4) + cpu_u.ip != stop_lin:
-        raise AssertionError(f"{fid} [{label}]: original stopped before the return sentinel")
+        raise OriginalPreReturnStopError(f"{fid} [{label}]: original stopped before the return sentinel")
+    run_pcs = set(runner._run_body_pcs)
+    run_branches = set(runner._run_branch_outcomes)
     io_trace.capacity = len(u_dev_events)
     io_trace.events = (PrIoEvent * io_trace.capacity)()
     call_trace.capacity = len(u_call_events)
@@ -884,6 +895,9 @@ def _execute_and_compare_case(
             dev_events=c_dev_events,
             call_events=c_call_events,
         )
+    # Commit Unicorn coverage ONLY after full C execution and differential comparison succeed.
+    runner.observed_body_pcs.update(run_pcs)
+    runner.observed_branch_outcomes.update(run_branches)
     return callee_entries
 
 
@@ -948,28 +962,31 @@ def _verify_one_function(
     total_callee_calls = 0
     total_executed = 0
     for label, case_spec, cpu_init, ram_init, ega_init, bindings, stop_lin, case_load_base in cases:
-        total_callee_calls += _execute_and_compare_case(
-            fid=fid,
-            label=label,
-            case_spec=case_spec,
-            cpu_init=cpu_init,
-            ram_init=ram_init,
-            ega_init=ega_init,
-            bindings=bindings,
-            stop_lin=stop_lin,
-            case_load_base=case_load_base,
-            cseg=cseg,
-            off=off,
-            code_bytes=code_bytes,
-            flags_mask=flags_mask,
-            all_rows_by_addr=all_rows_by_addr,
-            loader=loader,
-            lib=lib,
-            runner=runner,
-            io_trace=io_trace,
-            call_trace=call_trace,
-            post_case_hook=post_case_hook,
-        )
+        try:
+            total_callee_calls += _execute_and_compare_case(
+                fid=fid,
+                label=label,
+                case_spec=case_spec,
+                cpu_init=cpu_init,
+                ram_init=ram_init,
+                ega_init=ega_init,
+                bindings=bindings,
+                stop_lin=stop_lin,
+                case_load_base=case_load_base,
+                cseg=cseg,
+                off=off,
+                code_bytes=code_bytes,
+                flags_mask=flags_mask,
+                all_rows_by_addr=all_rows_by_addr,
+                loader=loader,
+                lib=lib,
+                runner=runner,
+                io_trace=io_trace,
+                call_trace=call_trace,
+                post_case_hook=post_case_hook,
+            )
+        except OriginalPreReturnStopError as exc:
+            raise AssertionError(str(exc)) from exc
         total_executed += 1
 
     # Optional live coverage-guided mutation pass: ALWAYS runs both Unicorn and C live.
@@ -1041,14 +1058,16 @@ def _verify_one_function(
                     call_trace=call_trace,
                     post_case_hook=post_case_hook,
                 )
-            except AssertionError as exc:
-                if "original stopped before the return sentinel" in str(exc):
-                    continue
-                raise
+            except OriginalPreReturnStopError:
+                # Coverage was NOT committed because C comparison never ran.
+                continue
             total_executed += 1
             if len(runner.observed_body_pcs) > before_pcs or len(runner.observed_branch_outcomes) > before_br:
                 corpus_specs.append(cand)
                 exported_seeds.append(cand)
+
+    if total_executed == 0:
+        raise AssertionError(f"{fid}: zero compared cases executed; refusing PASS")
 
     missing_starts = sorted(required_starts - runner.observed_body_pcs)
     unexpected_reached = sorted(unreachable_starts & runner.observed_body_pcs)
@@ -1099,15 +1118,18 @@ def _verify_one_function(
     return row_summary, out_line, exported_seeds
 
 
-# Module-level state for forked parallel workers (read-only after fork, isolated Uc/CDLL per worker).
-_FORK_CTX = {}
+# Per-run immutable context for forked parallel workers (keyed by run_id so respawned
+# workers always see their own immutable context without global overwrite).
+_FORK_CTX_BY_RUN = {}
+_WORKER_CTX = None
 _WORKER_LIB = None
 _WORKER_RUNNER = None
 
 
-def _fork_worker_init():
-    global _WORKER_LIB, _WORKER_RUNNER
-    _WORKER_LIB = _bind_shared_library(Path(_FORK_CTX["so_path"]), _FORK_CTX["reg_syms"])
+def _fork_worker_init(run_id):
+    global _WORKER_CTX, _WORKER_LIB, _WORKER_RUNNER
+    _WORKER_CTX = _FORK_CTX_BY_RUN[run_id]
+    _WORKER_LIB = _bind_shared_library(Path(_WORKER_CTX["so_path"]), _WORKER_CTX["reg_syms"])
     _WORKER_RUNNER = ReusableUnicorn16(_WORKER_LIB)
 
 
@@ -1116,15 +1138,15 @@ def _fork_worker_run(idx_row):
     fid = fn_row["id"]
     row_summary, out_line, seeds = _verify_one_function(
         fn_row,
-        all_rows_by_addr=_FORK_CTX["all_rows_by_addr"],
-        loader=_FORK_CTX["loader"],
+        all_rows_by_addr=_WORKER_CTX["all_rows_by_addr"],
+        loader=_WORKER_CTX["loader"],
         lib=_WORKER_LIB,
         runner=_WORKER_RUNNER,
-        corpus_records=_FORK_CTX["corpus_by_id"].get(fid, []),
-        trials=_FORK_CTX["trials"],
-        seed=_FORK_CTX["seed"],
-        enforce_coverage=_FORK_CTX["enforce_coverage"],
-        auto_cover_budget=_FORK_CTX["auto_cover_budget"],
+        corpus_records=_WORKER_CTX["corpus_by_id"].get(fid, []),
+        trials=_WORKER_CTX["trials"],
+        seed=_WORKER_CTX["seed"],
+        enforce_coverage=_WORKER_CTX["enforce_coverage"],
+        auto_cover_budget=_WORKER_CTX["auto_cover_budget"],
         post_case_hook=None,
     )
     return idx, row_summary, out_line, seeds
@@ -1196,22 +1218,28 @@ def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C
         )
         t_exec0 = time.monotonic()
         if use_workers > 1 and post_case_hook is None and hasattr(os, "fork"):
-            _FORK_CTX.clear()
-            _FORK_CTX.update(
-                so_path=str(so_path),
-                reg_syms=reg_syms,
-                all_rows_by_addr=all_rows_by_addr,
-                loader=loader,
-                corpus_by_id=corpus_by_id,
-                trials=trials,
-                seed=seed,
-                enforce_coverage=enforce_coverage,
-                auto_cover_budget=auto_cover_budget,
-            )
+            run_id = uuid.uuid4().hex
+            _FORK_CTX_BY_RUN[run_id] = {
+                "so_path": str(so_path),
+                "reg_syms": reg_syms,
+                "all_rows_by_addr": all_rows_by_addr,
+                "loader": loader,
+                "corpus_by_id": corpus_by_id,
+                "trials": trials,
+                "seed": seed,
+                "enforce_coverage": enforce_coverage,
+                "auto_cover_budget": auto_cover_budget,
+            }
             ctx = mp.get_context("fork")
-            with ctx.Pool(processes=use_workers, initializer=_fork_worker_init) as pool:
-                results = pool.map(_fork_worker_run, list(enumerate(ordered_target_rows)))
-            _FORK_CTX.clear()
+            try:
+                with ctx.Pool(
+                    processes=use_workers,
+                    initializer=_fork_worker_init,
+                    initargs=(run_id,),
+                ) as pool:
+                    results = pool.map(_fork_worker_run, list(enumerate(ordered_target_rows)))
+            finally:
+                _FORK_CTX_BY_RUN.pop(run_id, None)
             results.sort(key=lambda x: x[0])
             for _, row_summary, out_line, seeds in results:
                 summary["functions_verified"] += 1

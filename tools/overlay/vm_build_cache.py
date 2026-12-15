@@ -6,19 +6,22 @@ Design invariants (compile-only cache; NEVER caches verdicts or test results):
   1. Opt-in isolated cache only: caching activates ONLY when an explicit
      cache_dir is supplied or POOLRAD_OBJ_CACHE is set (and POOLRAD_NO_OBJ_CACHE
      is not truthy). There is no shared global default cache directory.
-  2. Strict content-addressed cache key per translation unit:
+  2. Fresh per-build content-addressed cache key per translation unit (never
+     memoized across builds, so same-path compiler/wrapper edits invalidate):
        sha256(
          schema_version
-         + resolved compiler path & executable SHA-256
+         + invoked compiler path, resolved path & executable SHA-256
          + compiler --version + target triple (-dumpmachine) + host arch/platform
          + exact ordered compiler flags
          + full preprocessed translation unit (gcc -E, including all transitive
            project & system headers and normalized linemarkers)
        )
-  3. Integrity & clean fallback: every cached .o is written atomically alongside
-     a .sha256 digest and verified on read. Corrupt entries, missing files, or
-     unwritable cache directories fall back cleanly to fresh temporary-dir
-     compilation without failing the build.
+  3. Integrity & clean fallback: misses compile into a private temporary
+     directory first so genuine compile errors propagate directly without stale
+     reuse, and cache-directory write failures fall back cleanly to linking the
+     private temp object. Cached .o files are verified against ASCII hex
+     .o.sha256 sidecars; corrupt or non-ASCII digests are treated as misses,
+     rebuilt, and re-stored cleanly.
   4. Fresh isolated link: every invocation performs a fresh link of ONLY the
      caller's exact ordered object list into a private output shared library.
 """
@@ -34,10 +37,11 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
 SCHEMA_VERSION = "vm_build_cache_v1"
 DEFAULT_FLAGS = ("-std=c11", "-O2", "-fPIC", "-Wall", "-Wextra", "-Werror")
-_TOOLCHAIN_CACHE = {}
+_HEX_CHARS = frozenset("0123456789abcdefABCDEF")
 
 
 def _file_sha256(path: Path) -> str:
@@ -49,26 +53,28 @@ def _file_sha256(path: Path) -> str:
 
 
 def compiler_identity(compiler: str) -> dict:
-    """Return deterministic toolchain/target fingerprint for compiler."""
-    if compiler not in _TOOLCHAIN_CACHE:
-        resolved = shutil.which(compiler) or compiler
-        real_path = Path(resolved).resolve()
-        bin_sha = _file_sha256(real_path) if real_path.is_file() else "missing"
-        ver = subprocess.check_output([compiler, "--version"], text=True).strip()
-        try:
-            triple = subprocess.check_output([compiler, "-dumpmachine"], text=True).strip()
-        except (OSError, subprocess.CalledProcessError):
-            triple = platform.machine()
-        _TOOLCHAIN_CACHE[compiler] = {
-            "compiler": compiler,
-            "resolved_path": str(real_path),
-            "binary_sha256": bin_sha,
-            "version_line": ver.splitlines()[0] if ver else compiler,
-            "target_triple": triple,
-            "machine": platform.machine(),
-            "platform": sys.platform,
-        }
-    return _TOOLCHAIN_CACHE[compiler]
+    """Compute a fresh toolchain/target fingerprint for compiler (no cross-build memoization)."""
+    resolved = shutil.which(compiler) or compiler
+    invoked_path = Path(resolved)
+    real_path = invoked_path.resolve()
+    invoked_sha = _file_sha256(invoked_path) if invoked_path.is_file() else "missing"
+    bin_sha = _file_sha256(real_path) if real_path.is_file() else "missing"
+    ver = subprocess.check_output([compiler, "--version"], text=True).strip()
+    try:
+        triple = subprocess.check_output([compiler, "-dumpmachine"], text=True).strip()
+    except (OSError, subprocess.CalledProcessError):
+        triple = platform.machine()
+    return {
+        "compiler": compiler,
+        "invoked_path": str(invoked_path),
+        "invoked_sha256": invoked_sha,
+        "resolved_path": str(real_path),
+        "binary_sha256": bin_sha,
+        "version_line": ver.splitlines()[0] if ver else compiler,
+        "target_triple": triple,
+        "machine": platform.machine(),
+        "platform": sys.platform,
+    }
 
 
 def resolve_cache_dir(cache_dir=None):
@@ -113,8 +119,9 @@ def object_cache_key(
     flags: tuple,
     include_dirs: tuple,
     target_override: str = None,
+    toolchain: dict = None,
 ) -> str:
-    tc = dict(compiler_identity(compiler))
+    tc = dict(toolchain if toolchain is not None else compiler_identity(compiler))
     if target_override is not None:
         tc["target_triple"] = target_override
     pp_bytes = _preprocess_bytes(
@@ -135,27 +142,31 @@ def _read_verified_cached_object(obj_path: Path, sha_path: Path) -> bool:
     try:
         if not (obj_path.is_file() and sha_path.is_file()):
             return False
-        expected = sha_path.read_text(encoding="ascii").strip()
-        if len(expected) != 64:
+        raw_sha = sha_path.read_bytes()
+        expected = raw_sha.decode("ascii").strip()
+        if len(expected) != 64 or not all(ch in _HEX_CHARS for ch in expected):
             return False
         data = obj_path.read_bytes()
         if not data:
             return False
-        return hashlib.sha256(data).hexdigest() == expected
-    except OSError:
+        return hashlib.sha256(data).hexdigest() == expected.lower()
+    except (OSError, UnicodeDecodeError, ValueError):
         return False
 
 
 def _store_cached_object(tmp_obj: Path, obj_path: Path, sha_path: Path) -> bool:
+    """Atomically publish a freshly compiled temp object inside cache_dir."""
+    nonce = f"{os.getpid()}.{uuid.uuid4().hex}"
+    tmp_sha = sha_path.with_name(f".{sha_path.name}.{nonce}.tmp")
     try:
         digest = _file_sha256(tmp_obj)
-        tmp_sha = sha_path.with_name(f".{sha_path.name}.{os.getpid()}.tmp")
-        tmp_sha.write_text(digest + "\n", encoding="ascii")
+        tmp_sha.write_bytes((digest + "\n").encode("ascii"))
         os.replace(tmp_obj, obj_path)
         os.replace(tmp_sha, sha_path)
         return True
     except OSError:
         tmp_obj.unlink(missing_ok=True)
+        tmp_sha.unlink(missing_ok=True)
         return False
 
 
@@ -190,12 +201,17 @@ def build_shared_object(
             seen.add(p)
             resolved_sources.append(p)
 
+    # Fresh per-build toolchain fingerprint (never memoized across builds).
+    tc = compiler_identity(compiler)
+    if target_override is not None:
+        tc["target_triple"] = target_override
+
     cdir = resolve_cache_dir(cache_dir)
     fallback_reason = None
     if cdir is not None:
         try:
             cdir.mkdir(parents=True, exist_ok=True)
-            probe = cdir / f".probe.{os.getpid()}"
+            probe = cdir / f".probe.{os.getpid()}.{uuid.uuid4().hex}"
             probe.write_bytes(b"ok")
             probe.unlink()
         except OSError as exc:
@@ -215,6 +231,7 @@ def build_shared_object(
 
         def compile_one(idx_src):
             idx, src = idx_src
+            local_obj = tmp_path / f"u{idx:04d}_{src.stem}.o"
             if cdir is not None:
                 key = object_cache_key(
                     src,
@@ -223,18 +240,23 @@ def build_shared_object(
                     flags=flags,
                     include_dirs=include_dirs,
                     target_override=target_override,
+                    toolchain=tc,
                 )
                 obj_path = cdir / f"{key}.o"
                 sha_path = cdir / f"{key}.o.sha256"
                 if _read_verified_cached_object(obj_path, sha_path):
                     return idx, obj_path, True, key
-                tmp_obj = cdir / f".{key}.{os.getpid()}.{idx}.tmp.o"
-                cmd = [compiler, *flags, *inc_args, "-c", str(src), "-o", str(tmp_obj)]
+
+                tmp_obj = cdir / f".{key}.{os.getpid()}.{uuid.uuid4().hex}.tmp.o"
                 try:
-                    subprocess.run(cmd, check=True)
-                except OSError:
-                    # Fallback to local tmp dir if cache dir became unwritable mid-build.
-                    local_obj = tmp_path / f"u{idx:04d}_{src.stem}.o"
+                    subprocess.run(
+                        [compiler, *flags, *inc_args, "-c", str(src), "-o", str(tmp_obj)],
+                        check=True,
+                    )
+                except (OSError, subprocess.CalledProcessError):
+                    # Discard any partial cache temp object and retry outside cache
+                    # with identical inputs/flags; preserve local failure diagnostics.
+                    tmp_obj.unlink(missing_ok=True)
                     subprocess.run(
                         [compiler, *flags, *inc_args, "-c", str(src), "-o", str(local_obj)],
                         check=True,
@@ -242,40 +264,49 @@ def build_shared_object(
                     return idx, local_obj, False, key
                 if _store_cached_object(tmp_obj, obj_path, sha_path):
                     return idx, obj_path, False, key
-                local_obj = tmp_path / f"u{idx:04d}_{src.stem}.o"
+                tmp_obj.unlink(missing_ok=True)
                 subprocess.run(
                     [compiler, *flags, *inc_args, "-c", str(src), "-o", str(local_obj)],
                     check=True,
                 )
                 return idx, local_obj, False, key
 
-            local_obj = tmp_path / f"u{idx:04d}_{src.stem}.o"
-            cmd = [compiler, *flags, *inc_args, "-c", str(src), "-o", str(local_obj)]
-            subprocess.run(cmd, check=True)
+            subprocess.run(
+                [compiler, *flags, *inc_args, "-c", str(src), "-o", str(local_obj)],
+                check=True,
+            )
             return idx, local_obj, False, None
 
         t_comp0 = time.monotonic()
-        if max_workers == 1:
-            results = [compile_one(item) for item in enumerate(resolved_sources)]
-        else:
-            with ThreadPoolExecutor(max_workers=max_workers) as ex:
-                results = list(ex.map(compile_one, enumerate(resolved_sources)))
-        results.sort(key=lambda x: x[0])
-        t_comp = time.monotonic() - t_comp0
+        try:
+            if max_workers == 1:
+                results = [compile_one(item) for item in enumerate(resolved_sources)]
+            else:
+                with ThreadPoolExecutor(max_workers=max_workers) as ex:
+                    results = list(ex.map(compile_one, enumerate(resolved_sources)))
+            results.sort(key=lambda x: x[0])
+            t_comp = time.monotonic() - t_comp0
 
-        ordered_objs = [str(r[1]) for r in results]
-        hits = sum(1 for r in results if r[2])
-        misses = len(results) - hits
+            ordered_objs = [str(r[1]) for r in results]
+            hits = sum(1 for r in results if r[2])
+            misses = len(results) - hits
 
-        t_link0 = time.monotonic()
-        out_so.parent.mkdir(parents=True, exist_ok=True)
-        link_cmd = [compiler, "-shared", "-fPIC", *ordered_objs, "-o", str(out_so)]
-        subprocess.run(link_cmd, check=True)
-        t_link = time.monotonic() - t_link0
+            t_link0 = time.monotonic()
+            out_so.parent.mkdir(parents=True, exist_ok=True)
+            tmp_so = out_so.with_name(f".{out_so.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+            link_cmd = [compiler, "-shared", "-fPIC", *ordered_objs, "-o", str(tmp_so)]
+            try:
+                subprocess.run(link_cmd, check=True)
+                os.replace(tmp_so, out_so)
+            except BaseException:
+                tmp_so.unlink(missing_ok=True)
+                raise
+            t_link = time.monotonic() - t_link0
+        except BaseException:
+            # Never leave a previously successful output binary at out_so after a failed build.
+            out_so.unlink(missing_ok=True)
+            raise
 
-    tc = dict(compiler_identity(compiler))
-    if target_override is not None:
-        tc["target_triple"] = target_override
     return {
         "schema": SCHEMA_VERSION,
         "toolchain": tc,

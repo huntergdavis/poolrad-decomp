@@ -1155,8 +1155,17 @@ def lift_batch(ids, batch_name, out_c: Path, out_h: Path, out_manifest: Path,
     return manifest_doc
 
 
+def _norm_manifest_path(entry: str) -> str:
+    p = Path(entry)
+    if not p.is_absolute():
+        p = (ROOT / p).resolve()
+    else:
+        p = p.resolve()
+    return _rel_or_str(p)
+
+
 def check_manifest_outputs(manifest_path: Path, catalog=None) -> int:
-    """Byte-exact LF reproduction check of every .c and .h listed in manifest_path."""
+    """Byte-exact LF reproduction check of manifest source list and every .c/.h file."""
     doc = json.loads(manifest_path.read_text())
     cat = catalog or load_binary_catalog()
     ids = [fn["id"] for fn in doc["functions"]]
@@ -1171,7 +1180,7 @@ def check_manifest_outputs(manifest_path: Path, catalog=None) -> int:
         sd = Path(doc["split_dir"])
         split_dir = sd if sd.is_absolute() else (ROOT / sd).resolve()
     emit_bus_wrapper = bool(doc.get("emit_bus_wrapper", any("run_symbol" in fn for fn in doc["functions"])))
-    file_map, _, _ = _render_batch_outputs(
+    file_map, ordered_c_paths, expected_doc = _render_batch_outputs(
         ids=ids,
         batch_name=doc["batch_name"],
         out_c=out_c,
@@ -1182,7 +1191,48 @@ def check_manifest_outputs(manifest_path: Path, catalog=None) -> int:
         credited_ids=doc.get("credited_ids"),
         strict_dep_ids=doc.get("strict_dep_ids"),
     )
+
     mismatches = []
+    # Validate manifest compile-input metadata against regenerated canonical paths
+    # before checking file bytes. Preserve legacy single-source fallback when c_sources is absent.
+    expected_c_sources = [_rel_or_str(p) for p in ordered_c_paths]
+    if "c_sources" in doc:
+        actual_raw = doc["c_sources"]
+        if not isinstance(actual_raw, list) or not all(isinstance(x, str) for x in actual_raw):
+            mismatches.append("MISMATCH manifest:c_sources (must be list of strings)")
+        else:
+            actual_norm = [_norm_manifest_path(x) for x in actual_raw]
+            if actual_norm != expected_c_sources:
+                mismatches.append(
+                    f"MISMATCH manifest:c_sources (actual={actual_norm} != expected={expected_c_sources})"
+                )
+    elif split_dir is not None:
+        mismatches.append("MISMATCH manifest:c_sources (required when split_dir is set)")
+
+    if _norm_manifest_path(doc["c_source"]) != expected_doc["c_source"]:
+        mismatches.append(f"MISMATCH manifest:c_source ({doc['c_source']} != {expected_doc['c_source']})")
+    if _norm_manifest_path(doc["c_header"]) != expected_doc["c_header"]:
+        mismatches.append(f"MISMATCH manifest:c_header ({doc['c_header']} != {expected_doc['c_header']})")
+    if doc.get("register_symbol") != expected_doc["register_symbol"]:
+        mismatches.append(
+            f"MISMATCH manifest:register_symbol ({doc.get('register_symbol')} != {expected_doc['register_symbol']})"
+        )
+
+    # Check per-function split row c_source consistency when split_dir or per-row c_source is present.
+    for actual_fn, exp_fn in zip(doc["functions"], expected_doc["functions"]):
+        if split_dir is not None or "c_source" in actual_fn:
+            act_row_src = actual_fn.get("c_source")
+            exp_row_src = exp_fn.get("c_source")
+            if not isinstance(act_row_src, str) or exp_row_src is None:
+                mismatches.append(
+                    f"MISMATCH manifest:functions[{actual_fn.get('id')}].c_source ({act_row_src!r} != {exp_row_src!r})"
+                )
+            elif _norm_manifest_path(act_row_src) != exp_row_src:
+                mismatches.append(
+                    f"MISMATCH manifest:functions[{actual_fn.get('id')}].c_source "
+                    f"({_norm_manifest_path(act_row_src)} != {exp_row_src})"
+                )
+
     for path, expected in sorted(file_map.items()):
         exp_bytes = expected.replace("\r\n", "\n").encode("utf-8")
         if not path.is_file():
