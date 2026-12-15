@@ -810,10 +810,102 @@ def _propagate_far_ptr_slots(manifest_rows, stub_map, root=ROOT):
         m.pop("_has_undef_flags_op", None)
 
 
-def emit_row_checker(checker_path: Path, ids, out_c: Path, out_manifest: Path, batch_name: str, needs_rtl: bool = True):
-    rel_c = out_c.relative_to(ROOT).as_posix()
-    rel_m = out_manifest.relative_to(ROOT).as_posix()
+def _write_lf(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
+
+
+def _rel_or_str(path: Path, base: Path = ROOT) -> str:
+    try:
+        return path.resolve().relative_to(base.resolve()).as_posix()
+    except ValueError:
+        return str(path.resolve())
+
+
+def _load_strict_and_rtl_sets(root=ROOT):
+    strict_ids = set()
+    credit_csv = root / "docs" / "re" / "credit_evidence_kind.csv"
+    if credit_csv.is_file():
+        with credit_csv.open() as f:
+            for r in csv.DictReader(f):
+                strict_ids.add(r["id"])
+    rtl_addrs = set()
+    rtl_manifest = root / "docs" / "re" / "vm_borland_rtl_manifest.json"
+    if rtl_manifest.is_file():
+        rdoc = json.loads(rtl_manifest.read_text())
+        for fn in rdoc.get("functions", []):
+            rtl_addrs.add((int(fn["canonical_seg"], 16), int(fn["offset"], 16)))
+    return strict_ids, rtl_addrs
+
+
+def resolve_transitive_strict_deps(target_ids, catalog, root=ROOT):
+    """Return (all_ordered_ids, strict_dep_ids, unresolved_targets) for target_ids.
+
+    Walks transitive calls starting from target_ids. Any callee already in
+    docs/re/credit_evidence_kind.csv (and present in catalog['functions']) is
+    added to strict_dep_ids (zero-credit runtime dependency) so target_ids execute
+    through real C callees on pr_vm with zero mocks.
+    """
+    strict_ids, rtl_addrs = _load_strict_and_rtl_sets(root)
+    addr_to_id = {
+        (meta["seg"], meta["offset"]): fid
+        for fid, meta in catalog["functions"].items()
+    }
+    stub_map = catalog.get("stub_map", {})
+
+    target_set = set(target_ids)
+    strict_deps = []
+    strict_dep_set = set()
+    unresolved = []
+    visited = set()
+    queue = list(target_ids)
+
+    while queue:
+        fid = queue.pop(0)
+        if fid in visited:
+            continue
+        visited.add(fid)
+        if fid not in catalog["functions"]:
+            unresolved.append((fid, "missing_from_catalog"))
+            continue
+        fmeta = catalog["functions"][fid]
+        insns = decode_cfg(fmeta["span"], fmeta["offset"])
+        em = CFunctionEmitter(fmeta, insns)
+        em.emit_function(emit_bus_wrapper=False)
+        for c in em.calls:
+            if "target_seg" not in c or "target_off" not in c:
+                unresolved.append((fid, f"{c.get('kind')}@{c.get('site')}"))
+                continue
+            ts = int(c["target_seg"], 16)
+            to = int(c["target_off"], 16)
+            resolved = stub_map.get((ts, to), (ts, to))
+            if resolved in rtl_addrs:
+                continue
+            callee_id = addr_to_id.get(resolved)
+            if callee_id is None:
+                unresolved.append((fid, f"unmapped_0x{resolved[0]:04X}:0x{resolved[1]:04X}"))
+                continue
+            if callee_id in target_set:
+                if callee_id not in visited:
+                    queue.append(callee_id)
+            elif callee_id in strict_ids:
+                if callee_id not in strict_dep_set:
+                    strict_dep_set.add(callee_id)
+                    strict_deps.append(callee_id)
+                    queue.append(callee_id)
+            else:
+                unresolved.append((fid, f"uncredited_callee:{callee_id}"))
+
+    # Deps first (zero-credit), then requested target_ids in caller order.
+    ordered = strict_deps + [fid for fid in target_ids if fid not in strict_dep_set]
+    return ordered, strict_deps, unresolved
+
+
+def emit_row_checker(checker_path: Path, ids, out_c: Path, out_manifest: Path, batch_name: str,
+                     needs_rtl: bool = True, c_sources=None, register_rows: bool = False):
+    rel_m = _rel_or_str(out_manifest)
     rows_tuple = ", ".join(f'"{i}"' for i in ids) + ("," if len(ids) == 1 else "")
+    extra_c = [_rel_or_str(Path(p)) for p in (c_sources if c_sources else [out_c])]
     sources = [
         '    "src/vm/pr_vm.c",',
         '    "src/vm/pr_vm_harness.c",',
@@ -823,12 +915,21 @@ def emit_row_checker(checker_path: Path, ids, out_c: Path, out_manifest: Path, b
     sources.extend([
         '    "src/recovered/memory_bus.c",',
         '    "src/recovered/ega_hw.c",',
-        f'    "{rel_c}",',
+        *[f'    "{rel}",' for rel in extra_c],
     ])
     manifests = []
     if needs_rtl:
         manifests.append('            ROOT / "docs/re/vm_borland_rtl_manifest.json",')
     manifests.append(f'            ROOT / "{rel_m}",')
+
+    decl_header = (
+        f"CHECKER_ROWS = ({rows_tuple})"
+        if register_rows
+        else "# NOT_A_ROW_CHECKER: standalone Writer development fixture; no strict row is registered.\n"
+             f"FIXTURE_ROWS = ({rows_tuple})"
+    )
+    rows_var = "CHECKER_ROWS" if register_rows else "FIXTURE_ROWS"
+    cov_default = "True" if register_rows else "False"
 
     code = "\n".join([
         "#!/usr/bin/env python3",
@@ -837,31 +938,22 @@ def emit_row_checker(checker_path: Path, ids, out_c: Path, out_manifest: Path, b
         "import argparse",
         "import ctypes as ct",
         "from pathlib import Path",
-        "import subprocess",
         "import sys",
         "import tempfile",
         "",
-        "# NOT_A_ROW_CHECKER: standalone Writer development fixture; no strict row is registered.",
-        f"FIXTURE_ROWS = ({rows_tuple})",
+        decl_header,
         "ROOT = Path(__file__).resolve().parents[2]",
         "SOURCES = (",
         *sources,
         ")",
         "",
         "",
-        "def compile_and_bind():",
+        "def compile_and_bind(obj_cache=None, workers=None):",
+        '    sys.path.insert(0, str(ROOT / "tools" / "overlay"))',
+        "    import vm_build_cache as vbc  # noqa: E402",
         "    with tempfile.TemporaryDirectory() as tmp:",
-        "        so_path = Path(tmp) / \"libchecker_vm.so\"",
-        "        subprocess.run(",
-        "            [",
-        '                "gcc", "-std=c11", "-O2", "-fPIC", "-shared",',
-        '                "-Wall", "-Wextra", "-Werror",',
-        '                "-I", str(ROOT / "include"),',
-        "                *[str(ROOT / s) for s in SOURCES],",
-        '                "-o", str(so_path),',
-        "            ],",
-        "            check=True,",
-        "        )",
+        '        so_path = Path(tmp) / "libchecker_vm.so"',
+        "        vbc.build_shared_object(SOURCES, so_path, root=ROOT, cache_dir=obj_cache, workers=workers)",
         "        lib = ct.CDLL(str(so_path))",
         *(['        getattr(lib, "pr_borland_rtl_register_all")'] if needs_rtl else []),
         f'        getattr(lib, "pr_vm_register_{batch_name}")',
@@ -873,11 +965,13 @@ def emit_row_checker(checker_path: Path, ids, out_c: Path, out_manifest: Path, b
         '    parser.add_argument("--compile-only", action="store_true")',
         '    parser.add_argument("--unicorn", action="store_true", help="Accepted for house profile compatibility")',
         '    parser.add_argument("--trials", type=int, default=16)',
-        '    parser.add_argument("--require-full-coverage", action="store_true")',
+        '    parser.add_argument("--workers", type=int, default=1)',
+        '    parser.add_argument("--obj-cache", type=Path, default=None)',
+        f'    parser.add_argument("--require-full-coverage", action="store_true", default={cov_default})',
         "    args = parser.parse_args()",
         "",
-        "    compile_and_bind()",
         "    if args.compile_only:",
+        "        compile_and_bind(obj_cache=args.obj_cache, workers=args.workers)",
         '        print("CHECKER_BUILD_OK")',
         "        return 0",
         "",
@@ -888,9 +982,11 @@ def emit_row_checker(checker_path: Path, ids, out_c: Path, out_manifest: Path, b
         "        [",
         *manifests,
         "        ],",
-        "        target_ids=set(FIXTURE_ROWS),",
+        f"        target_ids=set({rows_var}),",
         "        trials=args.trials,",
         "        enforce_coverage=args.require_full_coverage,",
+        "        obj_cache_dir=args.obj_cache,",
+        "        workers=args.workers,",
         "    )",
         '    print(f"UNICORN_VM_FIXTURES_AGREE: {res[\'functions_verified\']} functions, {res[\'total_trials\']} cases")',
         "    return 0",
@@ -900,21 +996,19 @@ def emit_row_checker(checker_path: Path, ids, out_c: Path, out_manifest: Path, b
         "    raise SystemExit(main())",
         "",
     ])
-    checker_path.parent.mkdir(parents=True, exist_ok=True)
-    checker_path.write_text(code)
+    _write_lf(checker_path, code)
 
 
-def lift_batch(ids, batch_name, out_c: Path, out_h: Path, out_manifest: Path,
-               catalog=None, emit_bus_wrapper=True, checker_out: Path = None):
-    cat = catalog or load_binary_catalog()
+def _render_batch_outputs(ids, batch_name, out_c: Path, out_h: Path, catalog,
+                          emit_bus_wrapper=True, split_dir: Path = None,
+                          credited_ids=None, strict_dep_ids=None):
     inc_root = ROOT / "include"
     inc_rel = out_h.relative_to(inc_root).as_posix() if out_h.is_relative_to(inc_root) else str(out_h)
-    c_chunks = [
-        f'#include "{inc_rel}"',
-        '#include "poolrad/borland_rtl.h"',
-        "",
-    ]
-    h_guard = re.sub(r"[^A-Z0-9_]", "_", (out_h.relative_to(inc_root).as_posix() if out_h.is_relative_to(inc_root) else out_h.name).upper())
+    h_guard = re.sub(
+        r"[^A-Z0-9_]",
+        "_",
+        (out_h.relative_to(inc_root).as_posix() if out_h.is_relative_to(inc_root) else out_h.name).upper(),
+    )
     h_chunks = [
         f"#ifndef {h_guard}",
         f"#define {h_guard}",
@@ -929,41 +1023,60 @@ def lift_batch(ids, batch_name, out_c: Path, out_h: Path, out_manifest: Path,
         f"void pr_vm_register_{batch_name}(void);",
         "",
     ]
+
+    reg_chunks = [
+        f'#include "{inc_rel}"',
+        '#include "poolrad/borland_rtl.h"',
+        "",
+    ]
     manifest_rows = []
+    file_map = {}  # Path -> str content
+    ordered_c_paths = []
 
     for fid in ids:
-        if fid not in cat["functions"]:
+        if fid not in catalog["functions"]:
             raise KeyError(f"Function {fid} not found in overlay/resident ledgers")
-        fmeta = cat["functions"][fid]
+        fmeta = catalog["functions"][fid]
         insns = decode_cfg(fmeta["span"], fmeta["offset"])
         emitter = CFunctionEmitter(fmeta, insns)
         c_src, mrow = emitter.emit_function(emit_bus_wrapper=emit_bus_wrapper)
-        c_chunks.append(c_src)
         h_chunks.append(f"pr_vm_status {mrow['c_symbol']}(pr_vm *vm);")
         if emit_bus_wrapper:
             h_chunks.append(
                 f"pr_vm_status {mrow['run_symbol']}(pr_cpu *cpu_inout, pr_bus *bus, uint16_t load_base, uint64_t step_budget);"
             )
+        if split_dir is not None:
+            fn_c_path = (split_dir / f"vm_{fid.lower()}_cpu.c").resolve()
+            fn_text = "\n".join([
+                f'#include "{inc_rel}"',
+                "",
+                c_src,
+            ])
+            file_map[fn_c_path] = fn_text
+            ordered_c_paths.append(fn_c_path)
+            mrow["c_source"] = _rel_or_str(fn_c_path)
+        else:
+            reg_chunks.append(c_src)
         manifest_rows.append(mrow)
 
-    _propagate_far_ptr_slots(manifest_rows, cat.get("stub_map", {}))
+    _propagate_far_ptr_slots(manifest_rows, catalog.get("stub_map", {}))
 
-    c_chunks.append(f"void pr_vm_register_{batch_name}(void)")
-    c_chunks.append("{")
-    c_chunks.append("    static const pr_vm_entry entries[] = {")
+    reg_chunks.append(f"void pr_vm_register_{batch_name}(void)")
+    reg_chunks.append("{")
+    reg_chunks.append("    static const pr_vm_entry entries[] = {")
     for m in manifest_rows:
-        c_chunks.append(
+        reg_chunks.append(
             f'        {{ "{m["id"]}", {m["canonical_seg"]}u, {m["offset"]}u, '
             f'{m["bound_bytes"]}u, {m["retf_pop"]}u, {m["c_symbol"]} }},'
         )
-    c_chunks.append("    };")
-    c_chunks.append("    size_t i;")
-    c_chunks.append("    pr_borland_rtl_register_all();")
-    c_chunks.append("    for (i = 0u; i < sizeof(entries) / sizeof(entries[0]); ++i) {")
-    c_chunks.append("        pr_vm_register(&entries[i]);")
-    c_chunks.append("    }")
-    c_chunks.append("}")
-    c_chunks.append("")
+    reg_chunks.append("    };")
+    reg_chunks.append("    size_t i;")
+    reg_chunks.append("    pr_borland_rtl_register_all();")
+    reg_chunks.append("    for (i = 0u; i < sizeof(entries) / sizeof(entries[0]); ++i) {")
+    reg_chunks.append("        pr_vm_register(&entries[i]);")
+    reg_chunks.append("    }")
+    reg_chunks.append("}")
+    reg_chunks.append("")
 
     h_chunks.extend([
         "",
@@ -975,41 +1088,190 @@ def lift_batch(ids, batch_name, out_c: Path, out_h: Path, out_manifest: Path,
         "",
     ])
 
-    out_c.parent.mkdir(parents=True, exist_ok=True)
-    out_h.parent.mkdir(parents=True, exist_ok=True)
-    out_manifest.parent.mkdir(parents=True, exist_ok=True)
-    out_c.write_text("\n".join(c_chunks))
-    out_h.write_text("\n".join(h_chunks))
+    file_map[out_c.resolve()] = "\n".join(reg_chunks)
+    ordered_c_paths.append(out_c.resolve())
+    file_map[out_h.resolve()] = "\n".join(h_chunks)
 
     manifest_doc = {
         "schema_version": 1,
         "batch_name": batch_name,
-        "c_source": out_c.relative_to(ROOT).as_posix() if out_c.is_relative_to(ROOT) else str(out_c),
-        "c_header": out_h.relative_to(ROOT).as_posix() if out_h.is_relative_to(ROOT) else str(out_h),
+        "c_source": _rel_or_str(out_c),
+        "c_sources": [_rel_or_str(p) for p in ordered_c_paths],
+        "c_header": _rel_or_str(out_h),
         "register_symbol": f"pr_vm_register_{batch_name}",
+        "emit_bus_wrapper": bool(emit_bus_wrapper),
         "inputs": {
-            "start_exe_sha256": cat["start_sha256"],
-            "game_ovr_sha256": cat["ovr_sha256"],
+            "start_exe_sha256": catalog["start_sha256"],
+            "game_ovr_sha256": catalog["ovr_sha256"],
         },
         "count": len(manifest_rows),
         "functions": manifest_rows,
     }
-    out_manifest.write_text(json.dumps(manifest_doc, indent=2, sort_keys=True) + "\n")
+    if split_dir is not None:
+        manifest_doc["split_dir"] = _rel_or_str(split_dir)
+    if credited_ids is not None:
+        manifest_doc["credited_ids"] = list(credited_ids)
+    if strict_dep_ids is not None:
+        manifest_doc["strict_dep_ids"] = list(strict_dep_ids)
+    return file_map, ordered_c_paths, manifest_doc
+
+
+def lift_batch(ids, batch_name, out_c: Path, out_h: Path, out_manifest: Path,
+               catalog=None, emit_bus_wrapper=True, checker_out: Path = None,
+               split_dir: Path = None, include_strict_deps: bool = False,
+               fail_on_unresolved: bool = False, register_rows: bool = False):
+    cat = catalog or load_binary_catalog()
+    credited_ids = list(ids)
+    strict_dep_ids = None
+    if include_strict_deps:
+        ids, strict_dep_ids, unresolved = resolve_transitive_strict_deps(credited_ids, cat)
+        if unresolved and fail_on_unresolved:
+            raise ValueError(f"Unresolved transitive callees: {unresolved[:10]}")
+
+    file_map, ordered_c_paths, manifest_doc = _render_batch_outputs(
+        ids=ids,
+        batch_name=batch_name,
+        out_c=out_c.resolve(),
+        out_h=out_h.resolve(),
+        catalog=cat,
+        emit_bus_wrapper=emit_bus_wrapper,
+        split_dir=split_dir.resolve() if split_dir is not None else None,
+        credited_ids=credited_ids if include_strict_deps else None,
+        strict_dep_ids=strict_dep_ids,
+    )
+    for path, content in file_map.items():
+        _write_lf(path, content)
+    _write_lf(out_manifest.resolve(), json.dumps(manifest_doc, indent=2, sort_keys=True) + "\n")
     if checker_out is not None:
-        emit_row_checker(checker_out.resolve(), ids, out_c.resolve(), out_manifest.resolve(), batch_name)
+        emit_row_checker(
+            checker_out.resolve(),
+            credited_ids,
+            out_c.resolve(),
+            out_manifest.resolve(),
+            batch_name,
+            c_sources=ordered_c_paths,
+            register_rows=register_rows,
+        )
     return manifest_doc
+
+
+def _norm_manifest_path(entry: str) -> str:
+    p = Path(entry)
+    if not p.is_absolute():
+        p = (ROOT / p).resolve()
+    else:
+        p = p.resolve()
+    return _rel_or_str(p)
+
+
+def check_manifest_outputs(manifest_path: Path, catalog=None) -> int:
+    """Byte-exact LF reproduction check of manifest source list and every .c/.h file."""
+    doc = json.loads(manifest_path.read_text())
+    cat = catalog or load_binary_catalog()
+    ids = [fn["id"] for fn in doc["functions"]]
+    out_c = Path(doc["c_source"])
+    if not out_c.is_absolute():
+        out_c = (ROOT / out_c).resolve()
+    out_h = Path(doc["c_header"])
+    if not out_h.is_absolute():
+        out_h = (ROOT / out_h).resolve()
+    split_dir = None
+    if doc.get("split_dir"):
+        sd = Path(doc["split_dir"])
+        split_dir = sd if sd.is_absolute() else (ROOT / sd).resolve()
+    emit_bus_wrapper = bool(doc.get("emit_bus_wrapper", any("run_symbol" in fn for fn in doc["functions"])))
+    file_map, ordered_c_paths, expected_doc = _render_batch_outputs(
+        ids=ids,
+        batch_name=doc["batch_name"],
+        out_c=out_c,
+        out_h=out_h,
+        catalog=cat,
+        emit_bus_wrapper=emit_bus_wrapper,
+        split_dir=split_dir,
+        credited_ids=doc.get("credited_ids"),
+        strict_dep_ids=doc.get("strict_dep_ids"),
+    )
+
+    mismatches = []
+    # Validate manifest compile-input metadata against regenerated canonical paths
+    # before checking file bytes. Preserve legacy single-source fallback when c_sources is absent.
+    expected_c_sources = [_rel_or_str(p) for p in ordered_c_paths]
+    if "c_sources" in doc:
+        actual_raw = doc["c_sources"]
+        if not isinstance(actual_raw, list) or not all(isinstance(x, str) for x in actual_raw):
+            mismatches.append("MISMATCH manifest:c_sources (must be list of strings)")
+        else:
+            actual_norm = [_norm_manifest_path(x) for x in actual_raw]
+            if actual_norm != expected_c_sources:
+                mismatches.append(
+                    f"MISMATCH manifest:c_sources (actual={actual_norm} != expected={expected_c_sources})"
+                )
+    elif split_dir is not None:
+        mismatches.append("MISMATCH manifest:c_sources (required when split_dir is set)")
+
+    if _norm_manifest_path(doc["c_source"]) != expected_doc["c_source"]:
+        mismatches.append(f"MISMATCH manifest:c_source ({doc['c_source']} != {expected_doc['c_source']})")
+    if _norm_manifest_path(doc["c_header"]) != expected_doc["c_header"]:
+        mismatches.append(f"MISMATCH manifest:c_header ({doc['c_header']} != {expected_doc['c_header']})")
+    if doc.get("register_symbol") != expected_doc["register_symbol"]:
+        mismatches.append(
+            f"MISMATCH manifest:register_symbol ({doc.get('register_symbol')} != {expected_doc['register_symbol']})"
+        )
+
+    # Check per-function split row c_source consistency when split_dir or per-row c_source is present.
+    for actual_fn, exp_fn in zip(doc["functions"], expected_doc["functions"]):
+        if split_dir is not None or "c_source" in actual_fn:
+            act_row_src = actual_fn.get("c_source")
+            exp_row_src = exp_fn.get("c_source")
+            if not isinstance(act_row_src, str) or exp_row_src is None:
+                mismatches.append(
+                    f"MISMATCH manifest:functions[{actual_fn.get('id')}].c_source ({act_row_src!r} != {exp_row_src!r})"
+                )
+            elif _norm_manifest_path(act_row_src) != exp_row_src:
+                mismatches.append(
+                    f"MISMATCH manifest:functions[{actual_fn.get('id')}].c_source "
+                    f"({_norm_manifest_path(act_row_src)} != {exp_row_src})"
+                )
+
+    for path, expected in sorted(file_map.items()):
+        exp_bytes = expected.replace("\r\n", "\n").encode("utf-8")
+        if not path.is_file():
+            mismatches.append(f"MISSING {_rel_or_str(path)}")
+        elif path.read_bytes() != exp_bytes:
+            mismatches.append(f"MISMATCH {_rel_or_str(path)}")
+    if mismatches:
+        for m in mismatches:
+            print(f"EMIT_CHECK {m}", file=sys.stderr)
+        return 1
+    print(f"EMIT_CHECK OK ({len(file_map)} files)")
+    return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ids", required=True, help="Comma-separated OVL_xxxx_yyyy / RES_xxxx_yyyy IDs")
-    parser.add_argument("--batch-name", required=True, help="C identifier suffix for batch registration")
-    parser.add_argument("--out-c", type=Path, required=True)
-    parser.add_argument("--out-h", type=Path, required=True)
-    parser.add_argument("--out-manifest", type=Path, required=True)
-    parser.add_argument("--emit-checker", type=Path, default=None, help="Optional output path for CHECKER_ROWS audit script")
+    parser.add_argument("--check", action="store_true", help="Byte-exact check of committed outputs for --manifest")
+    parser.add_argument("--manifest", type=Path, default=None, help="Existing manifest JSON for --check")
+    parser.add_argument("--ids", default=None, help="Comma-separated OVL_xxxx_yyyy / RES_xxxx_yyyy IDs")
+    parser.add_argument("--batch-name", default=None, help="C identifier suffix for batch registration")
+    parser.add_argument("--out-c", type=Path, default=None)
+    parser.add_argument("--out-h", type=Path, default=None)
+    parser.add_argument("--out-manifest", type=Path, default=None)
+    parser.add_argument("--split-dir", type=Path, default=None, help="Emit one .c file per function in this directory")
+    parser.add_argument("--include-strict-deps", action="store_true", help="Auto-lift transitive already-strict callees as zero-credit deps")
+    parser.add_argument("--fail-on-unresolved", action="store_true", help="Fail if any transitive callee is neither RTL, strict, nor in --ids")
+    parser.add_argument("--emit-checker", type=Path, default=None, help="Optional output path for audit script")
+    parser.add_argument("--register-rows", action="store_true", help="Emit CHECKER_ROWS (registered) instead of FIXTURE_ROWS")
     parser.add_argument("--no-bus-wrapper", action="store_true", help="Omit public pr_bus entry wrapper")
     args = parser.parse_args()
+
+    if args.check:
+        if args.manifest is None:
+            parser.error("--check requires --manifest")
+        raise SystemExit(check_manifest_outputs(args.manifest.resolve()))
+
+    if not all((args.ids, args.batch_name, args.out_c, args.out_h, args.out_manifest)):
+        parser.error("Lifting requires --ids, --batch-name, --out-c, --out-h, --out-manifest")
+
     ids = [x.strip() for x in args.ids.split(",") if x.strip()]
     doc = lift_batch(
         ids=ids,
@@ -1019,6 +1281,10 @@ def main():
         out_manifest=args.out_manifest.resolve(),
         emit_bus_wrapper=not args.no_bus_wrapper,
         checker_out=args.emit_checker,
+        split_dir=args.split_dir.resolve() if args.split_dir else None,
+        include_strict_deps=args.include_strict_deps,
+        fail_on_unresolved=args.fail_on_unresolved,
+        register_rows=args.register_rows,
     )
     print(f"Lifted {doc['count']} functions -> {doc['c_source']} ({sum(r['code_bytes'] for r in doc['functions'])} code B)")
 
