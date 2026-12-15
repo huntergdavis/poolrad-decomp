@@ -15,15 +15,37 @@ yields the PM-accepted **815**-start static policy ceiling. Because **427**
 game-tier candidate starts (**420** in the canonical catalog plus **7**
 census-only extras) still lack verified game authorship, segment-level Borland
 library exclusions remain a policy boundary rather than per-function library
-proof, and unseeded library chunks remain unresolved, both the whole-game
+proof, both the whole-game
 function count and the absolute whole-binary function total remain **open**.
+Two different `unknown` counts must not be conflated: **421** is the *live*
+checkpoint `unknown_ownership` figure (`420` non-library catalog unknowns
+plus the one `0xAA2` overlay-manager row; Section 1), whereas **474** is the
+*frozen* `game_ownership = unknown` count still recorded inside the stale
+2026-10-26 `function_backlog_reconciliation.csv` snapshot (`898 - 335 - 89`).
+Historical figures cited below — the **947**-start static census, its **49**
+supplemental entries, **114** unexplained library chunks / **3,179** bytes
+and the **1,060** scenario derived from them — are historical evidence only
+and are **not** independently reproduced from checked-in `docs/re/` records
+by the Section 8 script (see Sections 5 and 8).
 
 ---
 
 ## 1. Authoritative summary at `79e4806f`
 
-All figures below are verified directly from checked-in repository records on
-`79e4806f` (Section 8 gives the exact record-only verification command).
+The **core ledger figures** below (898-row queue, 90 excluded library rows,
+808 non-library catalog, 359 strict, 388 verified, 449 remaining,
+420 non-library ownership-unverified, live checkpoint 421 unknown,
+7 census-only extras, 815 policy ceiling as `808 + 7`, 199 reviewed
+identities, 5 entry aliases) are verified directly from checked-in
+repository records on `79e4806f` (Section 8 gives the exact record-only
+verification command for those assertions only). Historical figures in the
+same table (`131` seeded library starts, `947` historical starts, `49`
+supplemental entries with zero collisions) rest on
+`FUNCTION_CEILING_CENSUS.md` and prior-session recall cited in Section 5,
+**not** on an independent reproduction from `docs/re/`; git-history claims,
+the `docs/BATTLE_CARD.md` snapshot state, and the file hashes tabulated in
+Section 6 likewise require separate historical/git evidence and are not
+reproduced by the Section 8 script.
 
 | Metric | Overlay | Resident | Total | Authoritative source on `79e4806f` |
 | --- | ---: | ---: | ---: | --- |
@@ -35,7 +57,7 @@ All figures below are verified directly from checked-in repository records on
 | Remaining non-library catalog (`808 - 359`) | 384 | 65 | **449** | `29` verified-uncredited + `420` ownership-unverified |
 | — Verified identity, not strict-credited | 28 | 1 | **29** | `388 - 359` (28 overlay + `RPRO_000F6` / `RES_IMAGE_000F6`) |
 | — Ownership-unverified non-library catalog | 356 | 64 | **420** | `808 - 388` (not a range; distinct catalog candidates) |
-| Checkpoint `unknown_ownership` | 356 | 65 | **421** | `420` non-library unknown + `1` `0xAA2` row (`RPRO_0AA20` / `RES_IMAGE_0AA20`) |
+| Checkpoint `unknown_ownership` (live) | 356 | 65 | **421** | `420` non-library unknown + `1` `0xAA2` row (`RPRO_0AA20` / `RES_IMAGE_0AA20`); live figure, distinct from the **474** frozen `unknown` rows in the stale reconciliation CSV (Section 6) |
 | Census-only game-tier extras (`address_only`) | 2 | 5 | **7** | `function_backlog_census_only.csv` (`8981d536`), `FUNCTION_CEILING_CENSUS.md` (`cea4d7ce`) |
 | PM-accepted static policy ceiling (`808 + 7`) | 675 | 140 | **815** | `FUNCTION_CEILING_CENSUS.md` (`cea4d7ce`), `function_ceiling_census.json` |
 | Historical seeded library starts (`90 + 41`) | 0 | 131 | **131** | `FUNCTION_CEILING_CENSUS.md` (`cea4d7ce`), historical supplement (`36041`/`36043`/`36044`/`36046`) |
@@ -54,10 +76,19 @@ All figures below are verified directly from checked-in repository records on
   `function_accounting_checkpoint.json` records the Batch 3 update (PR `#2239`,
   positions `354`–`359`) with `status: "conditional_unapproved"` and
   `approved_by: null`; this audit preserves that status verbatim.
-- **Why `421` in `function_accounting_checkpoint.json` equals `420 + 1`:**
-  In the 898-row queue, only `89` rows carry `game_or_library = library_inferred`
+- **Why `421` in `function_accounting_checkpoint.json` equals `420 + 1`**
+  **(live) vs `474` frozen:** The *live* checkpoint figure `421` is obtained
+  by joining the live verified set (`388`) against the 898-row queue: only
+  `89` rows carry `game_or_library = library_inferred`
   (`80` SYSTEM + `9` CRT), leaving `898 - 89 - 388 = 421` rows with
-  `game_ownership = unknown`. One of those 421 rows is `RES_IMAGE_0AA20`
+  `game_ownership = unknown` once live identities are applied.
+  That live derivation is
+  distinct from the *frozen* `474` still recorded verbatim in the stale
+  2026-10-26 `function_backlog_reconciliation.csv`, whose own
+  `game_ownership` column reads `335` `game_verified` + `89`
+  `library_inferred` + `474` `unknown` (`898 - 335 - 89 = 474`). The frozen
+  `474` must not be quoted as the current unknown count, and the live `421`
+  must not be attributed to the frozen CSV alone. One of the 421 live rows is `RES_IMAGE_0AA20`
   (`RPRO_0AA20`, segment `0xAA2` Borland Overlay manager), which has
   `classification = unresolved` in `resident_callable_ledger.csv` and
   `game_ownership = unknown` in `function_backlog_reconciliation.csv`, yet is
@@ -269,6 +300,34 @@ gives **427** game-tier starts without verified game authorship.
 
 ## 5. Canonical 898 vs historical 947 starts, and the two runtime helpers
 
+**Provenance note (historical only).** The `947`-start census, the exact
+`49`-entry supplement and its zero-collision claim against the 898 queue,
+the `114` unexplained library chunks / `3,179` bytes, and the derived
+`1,060` scenario in this section are *historical* figures. They are not
+independently reproduced from checked-in `docs/re/` records by the
+Section 8 script: the standalone historical roster/CSVs behind the
+947-start diff are unavailable in the public repository (Section 7), so
+this section relies on `FUNCTION_CEILING_CENSUS.md` plus the prior-session
+recall passages cited inline. Later reported work is consistent with, but
+does not retroactively reproduce, that historical diff: a later
+reconstruction reported reconciling all **45** historical resident-library
+gap ranges against previously audited routines, internal code, and data
+with **+0** functions added, while noting the original CSVs were
+unavailable for fresh hashing (`sheep-recall:chunk:365060`). That
+later reconstruction supports **198** linked library bodies
+(`sheep-recall:chunk:350432`; verified via the same recall script), a
+*later reconstructed-register* count that is **not** additive to the
+`131` historically seeded library starts below and must not be summed
+with the 898/947 ledger figures. Likewise, the later register at
+`2db0f602` reporting **1,012** registered physical implementation bodies
+as a supported physical floor (`sheep-recall:chunk:392421`; verified via
+the same recall script) is a historical floor for that register —
+**not** an absolute whole-binary total and **not** additive to the
+Section 1 ledger policy counts (`815` ceiling / `947` historical starts).
+Policy counts (`815`, the PM-accepted static ceiling) and physical-register
+counts (`198`, `1,012`) answer different questions and are kept distinct
+throughout this audit.
+
 Reconciling the **898**-row canonical queue against the historical **947**-start
 static census (`FUNCTION_CEILING_CENSUS.md`, local artifact SHA-256
 `9efb9c49daec38ecc78d0431e5575db8813a0a44ee08e296efb79efeb7beea65`; prior
@@ -309,7 +368,8 @@ and direct verification against `function_backlog_reconciliation.csv`,
 Segment-level library exclusion in `FUNCTION_CEILING_CENSUS.md` covers four
 resident Borland segments totaling **131** seeded starts (`90` in the 898 queue
 plus `41` in the historical supplement). Outside the seeded closure,
-`FUNCTION_CEILING_CENSUS.md` and `sheep-recall:chunk:36046` record **114**
+`FUNCTION_CEILING_CENSUS.md` and `sheep-recall:chunk:36046` record — as a
+**historical-only** figure, not reproduced by Section 8 — **114**
 terminator-delimited unexplained library chunks across those four segments:
 
 | Library segment | Seeded starts (queue + supp) | Unexplained chunks | Unexplained bytes |
@@ -320,8 +380,8 @@ terminator-delimited unexplained library chunks across those four segments:
 | `0xAF8` (SYSTEM runtime) | 91 (`80 + 11`) | 68 | 1,958 |
 | **Total library tier** | **131** (`90 + 41`) | **114** | **3,179** |
 
-Adding `114` chunks to `946` seeded all-code starts (`815 + 131`) gives the
-scenario figure `1,060`, which `FUNCTION_CEILING_CENSUS.md` explicitly notes is
+Adding the historical `114` chunks to `946` seeded all-code starts (`815 + 131`) gives the
+historical scenario figure `1,060`, which `FUNCTION_CEILING_CENSUS.md` explicitly notes is
 **not** an unconditional upper bound (a chunk can hold zero, one, or multiple
 library routines) and **not** a game denominator.
 
@@ -339,7 +399,10 @@ eligibility:
 
 Checked-in accounting files on `79e4806f` span multiple historical commits.
 Consumers that read stale snapshots without joining the live ledgers observe
-inconsistent totals:
+inconsistent totals. (The commit dates and SHA-256 prefixes in this table are
+git-history/file-hash claims; they are not reproduced by the Section 8
+record-only script, whose promise is restricted to the core ledger
+assertions enumerated there.)
 
 | Checked-in file | Last commit on `79e4806f` | Date | SHA-256 prefix | Recorded count state / role |
 | --- | --- | --- | --- | --- |
@@ -384,18 +447,28 @@ count. Closing the count requires resolving the following concrete gaps:
    verified game authorship. Until each is classified as verified game code or
    third-party/linked library code, the verified game count (`388`) and static
    policy ceiling (`815`) cannot collapse to an exact whole-game denominator.
-2. **Segment-level library policy vs per-function proof (`131` seeded + `114` chunks):**
+2. **Segment-level library policy vs per-function proof (`131` seeded + `114` chunks, historical):**
    Excluding `0xAF8` (SYSTEM), `0xA40` (CRT), `0xAA2` (Overlay manager), and
    `0xA32` (DOS) at segment granularity is a PM policy judgment
    (`FUNCTION_CEILING_CENSUS.md`), not an exact stock-TPU match for every routine.
-   Separately, `114` unexplained library chunks (`3,179` bytes) outside the
-   seeded library closure prevent asserting an exact whole-binary function count
-   across game plus library code.
+   Separately, the historical `114` unexplained library chunks (`3,179` bytes,
+   historical-only per Section 5) were a split of **45** ranges subsequently
+   reconciled with **+0** functions added (`sheep-recall:chunk:365060`), so
+   they are not open gaps. What prevents an exact whole-binary count is that
+   seeded walks cannot exclude dormant or interior entries, so any
+   registered physical total (such as the later `1,012` floor) is a floor,
+   not an absolute. The later reconstructed `198` linked
+   library bodies (`sheep-recall:chunk:350432`) and the `1,012` registered
+   physical floor at `2db0f602` (`sheep-recall:chunk:392421`) are later
+   register counts, not additions to the `131`/`815` policy counts.
 3. **Unarchived historical local census artifacts:**
-   The local 947-row starts CSV (`sha256: 9efb9c49…`) and an independent
+   The local 947-row starts CSV (`sha256: 9efb9c49…`), the original
+historical gap CSVs (not freshly hashed for the later 45-range
+reconstruction; `sheep-recall:chunk:365060`), and an independent
    checked-in 80-entry historical SYSTEM roster artifact outside
    `function_backlog_reconciliation.csv` are not checked into the public
-   repository. Section 5 therefore relies on `FUNCTION_CEILING_CENSUS.md`,
+   repository, and no standalone historical roster artifact is available;
+   the Section 5 diff therefore cannot be re-run from `docs/re/` alone. Section 5 therefore relies on `FUNCTION_CEILING_CENSUS.md`,
    `function_backlog_reconciliation.csv`, and prior-session recall
    (`sheep-recall:chunk:36041`, `36043`, `36044`, `36046`, `412144`) for the
    41 supplemental library addresses, rather than a fresh media re-extraction.
@@ -420,9 +493,25 @@ count. Closing the count requires resolving the following concrete gaps:
 
 ## 8. Reproducible record-only verification methodology
 
-Every checked-in number in Sections 1–6 is reproducible with Python standard
-library only, reading strictly checked-in files under `docs/re/` on `79e4806f`
-(no owner media, no Capstone/Unicorn, and no external paths):
+**Scope of the reproducibility promise (restricted).** The script below
+reproduces **only** the actual core ledger assertions it encodes, reading
+strictly checked-in files under `docs/re/` on `79e4806f` (no owner media,
+no Capstone/Unicorn, and no external paths): the 898/90/808 queue partition,
+the `359` strict set and its equality across the two strict maps, the
+`317 + 71 = 388` verified set and subset relations, `449 = 29 + 420`, the
+live checkpoint `unknown_ownership == 421` (distinct from the `474` frozen
+`unknown` rows in the stale reconciliation CSV; Section 1), the `815`
+figure as `808 + 7` census-only extras, the `199` reviewed identities as a
+subset of strict, and the `5` entry-alias rows. The script does **not**
+reproduce, and no such claim is made for: git-history claims (commit
+dates/authors in Section 6), the `docs/BATTLE_CARD.md` stale-snapshot
+state, the SHA-256 hashes tabulated in Section 6, the historical `49`
+supplemental IDs or their zero-collision claim, the `947` historical
+starts, the `114` chunks / `3,179` bytes / `1,060` scenario, the later
+`198` linked library bodies, or the `1,012` registered physical floor.
+Those items require separate historical evidence
+(`FUNCTION_CEILING_CENSUS.md` and the recall passages cited in Sections 5
+and 8) and are historical-only for purposes of this audit.
 
 ```sh
 python3 - <<'EOF'
@@ -494,3 +583,13 @@ EOF
 - `sheep-recall:chunk:412144`: historical overlap resolution confirming runtime
   helpers `0xABA8` (`RES_0AA2_0188`) and `0xAE8B` (`RES_0AA2_046B`) are already
   cataloged in the 49-entry supplement (`+0` library, `+0` game).
+- `sheep-recall:chunk:365060`: later
+  reconstruction reconciling all 45 historical resident-library gap ranges
+  with +0 functions; original CSVs not freshly hashed.
+- `sheep-recall:chunk:350432` (verified via the same recall script):
+  later reconstructed subtotal of 198 linked library bodies
+  (129 SYSTEM + 38 CRT + 26 overlay manager + 5 DOS).
+- `sheep-recall:chunk:392421` (verified via the same recall script):
+  `#2176` census result at `2db0f602` — 1,012 registered physical
+  implementation bodies as a supported physical floor, not an absolute
+  whole-binary total and not additive to the Section 1 policy counts.
