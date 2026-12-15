@@ -263,6 +263,71 @@ class VmBuildCacheTest(unittest.TestCase):
             self.assertFalse(so.exists())
             self.assertEqual([p.name for p in cache.iterdir() if ".tmp" in p.name], [])
 
+    def test_cache_chmod_0500_mid_compile_exit_73_retries_privately(self):
+        """Round-2 Blocker 1: partial .tmp.o + chmod 0500 cache + exit 73 must retry privately without masking."""
+        with tempfile.TemporaryDirectory(prefix="test-vbc-chmod500-") as tmp:
+            root = Path(tmp)
+            self._make_project(root)
+            cache = root / "cache"
+            cache.mkdir()
+            wrapper = root / "cc_chmod500.sh"
+            wrapper.write_text(
+                "#!/bin/sh\n"
+                "prev=''\n"
+                "for arg in \"$@\"; do\n"
+                "  if [ \"$prev\" = '-o' ]; then\n"
+                f"    case \"$arg\" in {cache}/*) printf 'PARTIAL' > \"$arg\"; chmod 0500 \"{cache}\"; exit 73 ;; esac\n"
+                "  fi\n"
+                "  prev=\"$arg\"\n"
+                "done\n"
+                "exec gcc \"$@\"\n"
+            )
+            os.chmod(wrapper, 0o755)
+            so = root / "ok.so"
+            try:
+                st = vbc.build_shared_object(
+                    ["src/a.c", "src/b.c"], so, root=root, compiler=str(wrapper), cache_dir=cache, workers=1
+                )
+                self.assertEqual(st["objects_hit"], 0)
+                self.assertEqual(st["objects_compiled"], 2)
+                self.assertEqual(ct.CDLL(str(so)).call_add(3), 20)
+                # Direct _store_cached_object on read-only 0500 dir must return False cleanly (no PermissionError).
+                self.assertFalse(vbc._store_cached_object(cache / "nonexistent.tmp", cache / "x.o", cache / "x.o.sha256"))
+            finally:
+                # Always restore scratch permissions so TemporaryDirectory cleanup succeeds.
+                os.chmod(cache, 0o700)
+
+    def test_compiler_version_exit_71_removes_stale_prior_output(self):
+        """Round-2 Blocker 2: compiler failing during --version (exit 71) must not leave stale prior .so."""
+        with tempfile.TemporaryDirectory(prefix="test-vbc-ver71-") as tmp:
+            root = Path(tmp)
+            self._make_project(root)
+            cache = root / "cache"
+            so = root / "shared.so"
+
+            # First build succeeds and produces shared.so.
+            vbc.build_shared_object(["src/a.c", "src/b.c"], so, root=root, cache_dir=cache, workers=2)
+            self.assertTrue(so.is_file())
+            self.assertEqual(ct.CDLL(str(so)).call_add(3), 20)
+
+            # Compiler wrapper exits 71 on --version (setup/identity stage).
+            bad_cc = root / "cc_ver71.sh"
+            bad_cc.write_text(
+                "#!/bin/sh\n"
+                "for arg in \"$@\"; do\n"
+                "  if [ \"$arg\" = '--version' ]; then echo 'wrapper version fail' >&2; exit 71; fi\n"
+                "done\n"
+                "exec gcc \"$@\"\n"
+            )
+            os.chmod(bad_cc, 0o755)
+
+            with self.assertRaises(subprocess.CalledProcessError) as ctx:
+                vbc.build_shared_object(
+                    ["src/a.c", "src/b.c"], so, root=root, compiler=str(bad_cc), cache_dir=cache, workers=2
+                )
+            self.assertEqual(ctx.exception.returncode, 71)
+            self.assertFalse(so.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

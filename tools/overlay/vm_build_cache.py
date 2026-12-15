@@ -154,6 +154,14 @@ def _read_verified_cached_object(obj_path: Path, sha_path: Path) -> bool:
         return False
 
 
+def _best_effort_unlink(path: Path) -> None:
+    """Best-effort file cleanup that never raises PermissionError/OSError or masks prior errors."""
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 def _store_cached_object(tmp_obj: Path, obj_path: Path, sha_path: Path) -> bool:
     """Atomically publish a freshly compiled temp object inside cache_dir."""
     nonce = f"{os.getpid()}.{uuid.uuid4().hex}"
@@ -165,8 +173,8 @@ def _store_cached_object(tmp_obj: Path, obj_path: Path, sha_path: Path) -> bool:
         os.replace(tmp_sha, sha_path)
         return True
     except OSError:
-        tmp_obj.unlink(missing_ok=True)
-        tmp_sha.unlink(missing_ok=True)
+        _best_effort_unlink(tmp_obj)
+        _best_effort_unlink(tmp_sha)
         return False
 
 
@@ -192,93 +200,93 @@ def build_shared_object(
     else:
         include_dirs = tuple(Path(d).resolve() for d in include_dirs)
 
-    resolved_sources = []
-    seen = set()
-    for s in sources:
-        p = Path(s)
-        p = p.resolve() if p.is_absolute() else (root / p).resolve()
-        if p not in seen:
-            seen.add(p)
-            resolved_sources.append(p)
+    try:
+        resolved_sources = []
+        seen = set()
+        for s in sources:
+            p = Path(s)
+            p = p.resolve() if p.is_absolute() else (root / p).resolve()
+            if p not in seen:
+                seen.add(p)
+                resolved_sources.append(p)
 
-    # Fresh per-build toolchain fingerprint (never memoized across builds).
-    tc = compiler_identity(compiler)
-    if target_override is not None:
-        tc["target_triple"] = target_override
+        # Fresh per-build toolchain fingerprint (never memoized across builds).
+        tc = compiler_identity(compiler)
+        if target_override is not None:
+            tc["target_triple"] = target_override
 
-    cdir = resolve_cache_dir(cache_dir)
-    fallback_reason = None
-    if cdir is not None:
-        try:
-            cdir.mkdir(parents=True, exist_ok=True)
-            probe = cdir / f".probe.{os.getpid()}.{uuid.uuid4().hex}"
-            probe.write_bytes(b"ok")
-            probe.unlink()
-        except OSError as exc:
-            fallback_reason = f"cache_unwritable:{exc.errno}"
-            cdir = None
+        cdir = resolve_cache_dir(cache_dir)
+        fallback_reason = None
+        if cdir is not None:
+            try:
+                cdir.mkdir(parents=True, exist_ok=True)
+                probe = cdir / f".probe.{os.getpid()}.{uuid.uuid4().hex}"
+                probe.write_bytes(b"ok")
+                probe.unlink()
+            except OSError as exc:
+                fallback_reason = f"cache_unwritable:{exc.errno}"
+                cdir = None
 
-    cpu_cap = min(os.cpu_count() or 1, 8)
-    max_workers = workers if workers is not None else cpu_cap
-    max_workers = max(1, min(max_workers, cpu_cap, len(resolved_sources) or 1))
+        cpu_cap = min(os.cpu_count() or 1, 8)
+        max_workers = workers if workers is not None else cpu_cap
+        max_workers = max(1, min(max_workers, cpu_cap, len(resolved_sources) or 1))
 
-    inc_args = []
-    for inc in include_dirs:
-        inc_args.extend(["-I", str(inc)])
+        inc_args = []
+        for inc in include_dirs:
+            inc_args.extend(["-I", str(inc)])
 
-    with tempfile.TemporaryDirectory(prefix="pr-obj-") as tmp:
-        tmp_path = Path(tmp)
+        with tempfile.TemporaryDirectory(prefix="pr-obj-") as tmp:
+            tmp_path = Path(tmp)
 
-        def compile_one(idx_src):
-            idx, src = idx_src
-            local_obj = tmp_path / f"u{idx:04d}_{src.stem}.o"
-            if cdir is not None:
-                key = object_cache_key(
-                    src,
-                    root=root,
-                    compiler=compiler,
-                    flags=flags,
-                    include_dirs=include_dirs,
-                    target_override=target_override,
-                    toolchain=tc,
-                )
-                obj_path = cdir / f"{key}.o"
-                sha_path = cdir / f"{key}.o.sha256"
-                if _read_verified_cached_object(obj_path, sha_path):
-                    return idx, obj_path, True, key
-
-                tmp_obj = cdir / f".{key}.{os.getpid()}.{uuid.uuid4().hex}.tmp.o"
-                try:
-                    subprocess.run(
-                        [compiler, *flags, *inc_args, "-c", str(src), "-o", str(tmp_obj)],
-                        check=True,
+            def compile_one(idx_src):
+                idx, src = idx_src
+                local_obj = tmp_path / f"u{idx:04d}_{src.stem}.o"
+                if cdir is not None:
+                    key = object_cache_key(
+                        src,
+                        root=root,
+                        compiler=compiler,
+                        flags=flags,
+                        include_dirs=include_dirs,
+                        target_override=target_override,
+                        toolchain=tc,
                     )
-                except (OSError, subprocess.CalledProcessError):
-                    # Discard any partial cache temp object and retry outside cache
-                    # with identical inputs/flags; preserve local failure diagnostics.
-                    tmp_obj.unlink(missing_ok=True)
+                    obj_path = cdir / f"{key}.o"
+                    sha_path = cdir / f"{key}.o.sha256"
+                    if _read_verified_cached_object(obj_path, sha_path):
+                        return idx, obj_path, True, key
+
+                    tmp_obj = cdir / f".{key}.{os.getpid()}.{uuid.uuid4().hex}.tmp.o"
+                    try:
+                        subprocess.run(
+                            [compiler, *flags, *inc_args, "-c", str(src), "-o", str(tmp_obj)],
+                            check=True,
+                        )
+                    except (OSError, subprocess.CalledProcessError):
+                        # Best-effort discard of partial cache temp (never mask error or block
+                        # private retry when cache_dir becomes read-only mid-compile).
+                        _best_effort_unlink(tmp_obj)
+                        subprocess.run(
+                            [compiler, *flags, *inc_args, "-c", str(src), "-o", str(local_obj)],
+                            check=True,
+                        )
+                        return idx, local_obj, False, key
+                    if _store_cached_object(tmp_obj, obj_path, sha_path):
+                        return idx, obj_path, False, key
+                    _best_effort_unlink(tmp_obj)
                     subprocess.run(
                         [compiler, *flags, *inc_args, "-c", str(src), "-o", str(local_obj)],
                         check=True,
                     )
                     return idx, local_obj, False, key
-                if _store_cached_object(tmp_obj, obj_path, sha_path):
-                    return idx, obj_path, False, key
-                tmp_obj.unlink(missing_ok=True)
+
                 subprocess.run(
                     [compiler, *flags, *inc_args, "-c", str(src), "-o", str(local_obj)],
                     check=True,
                 )
-                return idx, local_obj, False, key
+                return idx, local_obj, False, None
 
-            subprocess.run(
-                [compiler, *flags, *inc_args, "-c", str(src), "-o", str(local_obj)],
-                check=True,
-            )
-            return idx, local_obj, False, None
-
-        t_comp0 = time.monotonic()
-        try:
+            t_comp0 = time.monotonic()
             if max_workers == 1:
                 results = [compile_one(item) for item in enumerate(resolved_sources)]
             else:
@@ -299,13 +307,14 @@ def build_shared_object(
                 subprocess.run(link_cmd, check=True)
                 os.replace(tmp_so, out_so)
             except BaseException:
-                tmp_so.unlink(missing_ok=True)
+                _best_effort_unlink(tmp_so)
                 raise
             t_link = time.monotonic() - t_link0
-        except BaseException:
-            # Never leave a previously successful output binary at out_so after a failed build.
-            out_so.unlink(missing_ok=True)
-            raise
+    except BaseException:
+        # Protect all setup/identity/compile/link stages: never leave a previously
+        # successful output binary at out_so after a failed build, while preserving errors.
+        _best_effort_unlink(out_so)
+        raise
 
     return {
         "schema": SCHEMA_VERSION,

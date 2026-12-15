@@ -1127,13 +1127,21 @@ _WORKER_RUNNER = None
 
 
 def _fork_worker_init(run_id):
+    # Keep Pool initializer infallible so missing symbols or CDLL/Unicorn setup
+    # errors never trigger multiprocessing.Pool's infinite worker respawn loop.
     global _WORKER_CTX, _WORKER_LIB, _WORKER_RUNNER
     _WORKER_CTX = _FORK_CTX_BY_RUN[run_id]
-    _WORKER_LIB = _bind_shared_library(Path(_WORKER_CTX["so_path"]), _WORKER_CTX["reg_syms"])
-    _WORKER_RUNNER = ReusableUnicorn16(_WORKER_LIB)
+    _WORKER_LIB = None
+    _WORKER_RUNNER = None
 
 
 def _fork_worker_run(idx_row):
+    global _WORKER_LIB, _WORKER_RUNNER
+    if _WORKER_LIB is None:
+        # Lazily bind on first task so any setup/symbol failure surfaces directly
+        # to the parent as a normal task error with zero replacement-worker loop.
+        _WORKER_LIB = _bind_shared_library(Path(_WORKER_CTX["so_path"]), _WORKER_CTX["reg_syms"])
+        _WORKER_RUNNER = ReusableUnicorn16(_WORKER_LIB)
     idx, fn_row = idx_row
     fid = fn_row["id"]
     row_summary, out_line, seeds = _verify_one_function(
@@ -1231,13 +1239,19 @@ def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C
                 "auto_cover_budget": auto_cover_budget,
             }
             ctx = mp.get_context("fork")
+            pool = ctx.Pool(
+                processes=use_workers,
+                initializer=_fork_worker_init,
+                initargs=(run_id,),
+            )
             try:
-                with ctx.Pool(
-                    processes=use_workers,
-                    initializer=_fork_worker_init,
-                    initargs=(run_id,),
-                ) as pool:
-                    results = pool.map(_fork_worker_run, list(enumerate(ordered_target_rows)))
+                results = pool.map(_fork_worker_run, list(enumerate(ordered_target_rows)))
+                pool.close()
+                pool.join()
+            except BaseException:
+                pool.terminate()
+                pool.join()
+                raise
             finally:
                 _FORK_CTX_BY_RUN.pop(run_id, None)
             results.sort(key=lambda x: x[0])
