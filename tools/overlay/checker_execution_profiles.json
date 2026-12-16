@@ -114,6 +114,36 @@
       "RES_00BA_08EF"
     ]
   },
+  "tools/overlay/batch5a_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "RES_00BA_309E",
+      "RES_03DA_0000",
+      "RES_03ED_0000",
+      "RES_03F1_0367",
+      "RES_0464_007B",
+      "RES_0464_1484",
+      "RES_0464_1509",
+      "RES_0464_1596",
+      "RES_0464_2A4A",
+      "RES_0709_0000",
+      "RES_0709_0F82",
+      "RES_0802_0968",
+      "RES_0899_013C",
+      "RES_08AE_01D2",
+      "RES_0A31_0000"
+    ]
+  },
+  "tools/overlay/batch5b_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "RES_0464_0000"
+    ]
+  },
   "tools/overlay/crt_keypressed_02fd_cpu_audit.py": {
     "args": [
       "--unicorn"
