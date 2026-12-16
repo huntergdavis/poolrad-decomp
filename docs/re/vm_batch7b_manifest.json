@@ -1,0 +1,157 @@
+{
+  "batch_name": "batch7b",
+  "c_header": "include/poolrad/recovered/batch7b_vm.h",
+  "c_source": "src/recovered/batch7b_vm_reg.c",
+  "c_sources": [
+    "src/recovered/batch7b/vm_res_0802_0356_cpu.c",
+    "src/recovered/batch7b/vm_res_0802_0425_cpu.c",
+    "src/recovered/batch7b_vm_reg.c"
+  ],
+  "count": 2,
+  "credited_ids": [
+    "RES_0802_0356",
+    "RES_0802_0425"
+  ],
+  "emit_bus_wrapper": true,
+  "functions": [
+    {
+      "bound_bytes": 207,
+      "bound_sha256": "ab5aee9717d1a2e5f472234bc2198528c02792bec1098de0dbb7be0fef4ea889",
+      "c_source": "src/recovered/batch7b/vm_res_0802_0356_cpu.c",
+      "c_symbol": "pr_vm_body_res_0802_0356",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x036C",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0380",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x03D6",
+          "target_off": "0x0B57",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x03E1",
+          "target_off": "0x0C10",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x03FC",
+          "target_off": "0x0CBC",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x041A",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0802",
+      "code_bytes": 207,
+      "code_sha256": "ab5aee9717d1a2e5f472234bc2198528c02792bec1098de0dbb7be0fef4ea889",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        4,
+        8,
+        12
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0802_0356",
+      "instruction_count": 82,
+      "offset": "0x0356",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_res_0802_0356"
+    },
+    {
+      "bound_bytes": 234,
+      "bound_sha256": "28c69009d8bd4218b1eb50754c3f32a6f36ef40d3927d630fc8481d10b99e5a3",
+      "c_source": "src/recovered/batch7b/vm_res_0802_0425_cpu.c",
+      "c_symbol": "pr_vm_body_res_0802_0425",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x043B",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x046A",
+          "target_off": "0x0C3B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x0470",
+          "target_off": "0x0356",
+          "target_seg": "0x0802"
+        },
+        {
+          "kind": "far",
+          "site": "0x047D",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x049D",
+          "target_off": "0x0B57",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x04AC",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x04D8",
+          "target_off": "0x182A",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0504",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0802",
+      "code_bytes": 234,
+      "code_sha256": "28c69009d8bd4218b1eb50754c3f32a6f36ef40d3927d630fc8481d10b99e5a3",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        4,
+        8
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0802_0425",
+      "instruction_count": 91,
+      "offset": "0x0425",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_res_0802_0425"
+    }
+  ],
+  "inputs": {
+    "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
+    "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+  },
+  "register_symbol": "pr_vm_register_batch7b",
+  "schema_version": 1,
+  "split_dir": "src/recovered/batch7b",
+  "strict_dep_ids": []
+}

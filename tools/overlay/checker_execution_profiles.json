@@ -144,6 +144,15 @@
       "RES_0464_0000"
     ]
   },
+  "tools/overlay/batch7b_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "RES_0802_0356",
+      "RES_0802_0425"
+    ]
+  },
   "tools/overlay/batch7a_vm_cpu_audit.py": {
     "args": [
       "--unicorn"
