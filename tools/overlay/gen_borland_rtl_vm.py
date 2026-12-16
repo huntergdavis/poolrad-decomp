@@ -15,24 +15,56 @@ import lift_unit_vm as luv  # noqa: E402
 # 18 transitively closed pure-CPU Borland Turbo Pascal System (0x0AF8) procedures
 # covering >1,550 incoming far call sites across GAME.OVR + RES_0709/0464/00BA:
 RTL_OFFSETS = (
-    0x0A3F,  # Move(src, dst, count) variant / block helper
-    0x0A5B,  # LongMul (DX:AX * CX:BX)
-    0x0B0B,  # StrLoad (copy Pascal string to local buffer, 665+ callers)
-    0x0B25,  # StrStore (store Pascal string with max capacity, 293+ callers)
-    0x0B98,  # StrCat (concatenate Pascal string, 281+ callers)
-    0x0C10,  # StrCmp (lexicographical Pascal string compare)
-    0x0C3B,  # Char->String helper
-    0x0D12,  # SetExpand (expand range/byte set to 32-byte Pascal set)
-    0x0DC0,  # SetIn / SetRel comparison
-    0x11C0,  # Random(range)
-    0x11D6,  # RandomBit / word step
-    0x120F,  # NextRandSeed LCG step
-    0x1254,  # Unsigned/signed integer to ASCII core (near callee of Str)
-    0x1366,  # Str(longint, var s)
-    0x13E2,  # String/numeric runtime helper
-    0x1685,  # Move(src, dst, count)
-    0x16A8,  # FillChar(dst, count, byte)
-    0x182A,  # System far-pointer / table helper (used by RES_0709_01DF)
+    0x023F,
+    0x0254,
+    0x0308,
+    0x03D3,
+    0x0432,
+    0x0491,
+    0x04A2,
+    0x04F7,
+    0x0567,
+    0x056C,
+    0x05C1,
+    0x0778,
+    0x079C,
+    0x07B8,
+    0x081C,
+    0x084A,
+    0x087B,
+    0x08E1,
+    0x0919,
+    0x0A04,
+    0x0A3F,
+    0x0A5B,
+    0x0AFC,
+    0x0B0B,
+    0x0B25,
+    0x0B57,
+    0x0B98,
+    0x0C10,
+    0x0C3B,
+    0x0C68,
+    0x0CBC,
+    0x0D12,
+    0x0DC0,
+    0x10D9,
+    0x1118,
+    0x119A,
+    0x11C0,
+    0x11D6,
+    0x120F,
+    0x1254,
+    0x12CE,
+    0x1366,
+    0x13B1,
+    0x13E2,
+    0x14B6,
+    0x1685,
+    0x16A8,
+    0x1712,
+    0x1800,
+    0x182A,
 )
 
 
@@ -148,9 +180,10 @@ def generate_borland_rtl(root=ROOT):
     ])
 
     manifest_rows = []
+    tail_stops = {0x00DF, 0x00E2}
     for off in RTL_OFFSETS:
         base = 0x0AF8 * 16 + off
-        insns = luv.decode_cfg(im[base:base + 256], off)
+        insns = luv.decode_cfg(im[base:base + 256], off, external_tail_targets=tail_stops)
         end = max(i.address + i.size for i in insns)
         bnd = end - off
         fmeta = {
@@ -161,7 +194,7 @@ def generate_borland_rtl(root=ROOT):
             "bound_bytes": bnd,
             "span": im[base:base + bnd],
         }
-        emitter = luv.CFunctionEmitter(fmeta, insns)
+        emitter = luv.CFunctionEmitter(fmeta, insns, external_tail_targets=tail_stops)
         c_src, mrow = emitter.emit_function()
         # MUL/IMUL/DIV leaves SZP/AF architecturally undefined on 8086; mask to CF|OF|DF|IF when MUL/DIV present
         mnems = {i.mnemonic for i in insns}

@@ -1,0 +1,410 @@
+{
+  "batch_name": "batch4a",
+  "c_header": "include/poolrad/recovered/batch4a_vm.h",
+  "c_source": "src/recovered/batch4a_vm_reg.c",
+  "c_sources": [
+    "src/recovered/batch4a/vm_res_0464_0d71_cpu.c",
+    "src/recovered/batch4a/vm_res_0464_1b52_cpu.c",
+    "src/recovered/batch4a/vm_res_0464_1951_cpu.c",
+    "src/recovered/batch4a/vm_ovl_03b9_0000_cpu.c",
+    "src/recovered/batch4a/vm_ovl_03b9_0050_cpu.c",
+    "src/recovered/batch4a/vm_ovl_03b9_0070_cpu.c",
+    "src/recovered/batch4a/vm_ovl_03bd_05f3_cpu.c",
+    "src/recovered/batch4a/vm_res_00ba_1073_cpu.c",
+    "src/recovered/batch4a/vm_res_00ba_10ad_cpu.c",
+    "src/recovered/batch4a_vm_reg.c"
+  ],
+  "count": 9,
+  "credited_ids": [
+    "OVL_03B9_0000",
+    "OVL_03B9_0050",
+    "OVL_03B9_0070",
+    "OVL_03BD_05F3",
+    "RES_00BA_1073",
+    "RES_00BA_10AD"
+  ],
+  "emit_bus_wrapper": true,
+  "functions": [
+    {
+      "bound_bytes": 1811,
+      "bound_sha256": "42a9076df3357a1431eb7f4da2f1f1174614aeb747b56ef8df21f723fc9e2478",
+      "c_source": "src/recovered/batch4a/vm_res_0464_0d71_cpu.c",
+      "c_symbol": "pr_vm_body_res_0464_0d71",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0EC7",
+          "target_off": "0x0A5B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0ED1",
+          "target_off": "0x0A5B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1192",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1221",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x138C",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x142B",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0464",
+      "code_bytes": 1811,
+      "code_sha256": "42a9076df3357a1431eb7f4da2f1f1174614aeb747b56ef8df21f723fc9e2478",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        4,
+        8
+      ],
+      "global_far_ptr_ds_offsets": [
+        18980
+      ],
+      "id": "RES_0464_0D71",
+      "instruction_count": 689,
+      "offset": "0x0D71",
+      "ret_kind": "far",
+      "retf_pop": 16,
+      "run_symbol": "pr_vm_run_res_0464_0d71"
+    },
+    {
+      "bound_bytes": 778,
+      "bound_sha256": "7b5347e6e6af0127e2d089c495dcf0e67e8882338e2a792e44a318d82b2c228c",
+      "c_source": "src/recovered/batch4a/vm_res_0464_1b52_cpu.c",
+      "c_symbol": "pr_vm_body_res_0464_1b52",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x1BBB",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1DA0",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1E19",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1E31",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1E42",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1E53",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0464",
+      "code_bytes": 778,
+      "code_sha256": "7b5347e6e6af0127e2d089c495dcf0e67e8882338e2a792e44a318d82b2c228c",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        18976
+      ],
+      "id": "RES_0464_1B52",
+      "instruction_count": 305,
+      "offset": "0x1B52",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_res_0464_1b52"
+    },
+    {
+      "bound_bytes": 513,
+      "bound_sha256": "d64bb18e4503a5679481894c5ddaad44b3c0f703b00d1810afbbba8e9f358de3",
+      "c_source": "src/recovered/batch4a/vm_res_0464_1951_cpu.c",
+      "c_symbol": "pr_vm_body_res_0464_1951",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x19DC",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1B39",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0464",
+      "code_bytes": 513,
+      "code_sha256": "d64bb18e4503a5679481894c5ddaad44b3c0f703b00d1810afbbba8e9f358de3",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0464_1951",
+      "instruction_count": 201,
+      "offset": "0x1951",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_res_0464_1951"
+    },
+    {
+      "bound_bytes": 80,
+      "bound_sha256": "b3c3a31703c273b06faa10f2b0aeaa78ccfe0825f16d3c79c3b2d2cca2d3698d",
+      "c_source": "src/recovered/batch4a/vm_ovl_03b9_0000_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03b9_0000",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x002F",
+          "target_off": "0x0D71",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0034",
+          "target_off": "0x1B52",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0047",
+          "target_off": "0x1951",
+          "target_seg": "0x0464"
+        }
+      ],
+      "canonical_seg": "0x03B9",
+      "code_bytes": 80,
+      "code_sha256": "b3c3a31703c273b06faa10f2b0aeaa78ccfe0825f16d3c79c3b2d2cca2d3698d",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [
+        18976
+      ],
+      "id": "OVL_03B9_0000",
+      "instruction_count": 31,
+      "offset": "0x0000",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_03b9_0000",
+      "directed_cases": [
+        {
+          "name": "null_far_ptr",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00000000"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "zero_flag_byte",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        }
+      ]
+    },
+    {
+      "bound_bytes": 32,
+      "bound_sha256": "d4f717c5c52aa11e752b8203d34b7e039db499b910c62c5126c2aaa61a6869d1",
+      "c_source": "src/recovered/batch4a/vm_ovl_03b9_0050_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03b9_0050",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0069",
+          "target_off": "0x0000",
+          "target_seg": "0x03B9"
+        }
+      ],
+      "canonical_seg": "0x03B9",
+      "code_bytes": 32,
+      "code_sha256": "d4f717c5c52aa11e752b8203d34b7e039db499b910c62c5126c2aaa61a6869d1",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03B9_0050",
+      "instruction_count": 16,
+      "offset": "0x0050",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_ovl_03b9_0050"
+    },
+    {
+      "bound_bytes": 50,
+      "bound_sha256": "0b4f8f8de04f241d8029eb988a72dcb03520d2d4bd181a566c358f67f38fc2d0",
+      "c_source": "src/recovered/batch4a/vm_ovl_03b9_0070_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03b9_0070",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x008C",
+          "target_off": "0x0000",
+          "target_seg": "0x03B9"
+        }
+      ],
+      "canonical_seg": "0x03B9",
+      "code_bytes": 35,
+      "code_sha256": "cba3909575ad9da25ee6c54da064a2a5be81d3d344d99d562227323c9711c674",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03B9_0070",
+      "instruction_count": 17,
+      "offset": "0x0070",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_ovl_03b9_0070"
+    },
+    {
+      "bound_bytes": 10,
+      "bound_sha256": "1caa4f4b724b9f109077bbaa3afce253092779ecc08504cc3062c82d2da20675",
+      "c_source": "src/recovered/batch4a/vm_ovl_03bd_05f3_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03bd_05f3",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x05F6",
+          "target_off": "0x1B52",
+          "target_seg": "0x0464"
+        }
+      ],
+      "canonical_seg": "0x03BD",
+      "code_bytes": 10,
+      "code_sha256": "1caa4f4b724b9f109077bbaa3afce253092779ecc08504cc3062c82d2da20675",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03BD_05F3",
+      "instruction_count": 5,
+      "offset": "0x05F3",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_03bd_05f3"
+    },
+    {
+      "bound_bytes": 58,
+      "bound_sha256": "189b8c5536f60fd2c20e4c087348c50648140cce18d772087470e3ec1f11bd4c",
+      "c_source": "src/recovered/batch4a/vm_res_00ba_1073_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_1073",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x108E",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x10A2",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 58,
+      "code_sha256": "189b8c5536f60fd2c20e4c087348c50648140cce18d772087470e3ec1f11bd4c",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        6
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_1073",
+      "instruction_count": 27,
+      "offset": "0x1073",
+      "ret_kind": "far",
+      "retf_pop": 2,
+      "run_symbol": "pr_vm_run_res_00ba_1073"
+    },
+    {
+      "bound_bytes": 57,
+      "bound_sha256": "54151f35bb97161a1e6c039d2cd5ca1afc5b13d4946362ac6d48d3f8a29f214d",
+      "c_source": "src/recovered/batch4a/vm_res_00ba_10ad_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_10ad",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x10C7",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x10DB",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 57,
+      "code_sha256": "54151f35bb97161a1e6c039d2cd5ca1afc5b13d4946362ac6d48d3f8a29f214d",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        8
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_10AD",
+      "instruction_count": 25,
+      "offset": "0x10AD",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_res_00ba_10ad"
+    }
+  ],
+  "inputs": {
+    "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
+    "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+  },
+  "register_symbol": "pr_vm_register_batch4a",
+  "schema_version": 1,
+  "split_dir": "src/recovered/batch4a",
+  "strict_dep_ids": [
+    "RES_0464_0D71",
+    "RES_0464_1B52",
+    "RES_0464_1951"
+  ]
+}

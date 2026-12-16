@@ -130,7 +130,7 @@ def load_binary_catalog(root=ROOT):
     }
 
 
-def decode_cfg(span: bytes, entry_offset: int):
+def decode_cfg(span: bytes, entry_offset: int, external_tail_targets=None):
     """Recursive worklist CFG decoder from entry_offset within [entry_offset, entry_offset+len(span))."""
     md = Cs(CS_ARCH_X86, CS_MODE_16)
     md.detail = True
@@ -166,6 +166,8 @@ def decode_cfg(span: bytes, entry_offset: int):
                     raise ValueError(f"Indirect jmp at 0x{pc:04X}: {mn} {ins.op_str}")
                 tgt = op.imm & 0xFFFF
                 if not (entry_offset <= tgt < limit):
+                    if external_tail_targets and tgt in external_tail_targets:
+                        break
                     raise ValueError(f"Out-of-span jmp target 0x{tgt:04X} at 0x{pc:04X}")
                 pc = tgt
                 continue
@@ -233,9 +235,10 @@ def _detect_forwarded_bp_pushes(insns, has_bp_frame, has_near_ret):
 
 
 class CFunctionEmitter:
-    def __init__(self, fn_meta: dict, instructions: list):
+    def __init__(self, fn_meta: dict, instructions: list, external_tail_targets=None):
         self.meta = fn_meta
         self.insns = instructions
+        self.external_tail_targets = set(external_tail_targets or ())
         self.entry = fn_meta["offset"]
         self.seg = fn_meta["seg"]
         self.fid = fn_meta["id"]
@@ -564,6 +567,14 @@ class CFunctionEmitter:
 
         if mn == "jmp":
             tgt = ops[0].imm & 0xFFFF
+            if tgt in self.external_tail_targets:
+                lines.extend([
+                    f"vm->cpu.ip = 0x{tgt:04X}u;",
+                    "vm->callee_seg = pr_vm_canonical_seg(vm, vm->cpu.cs);",
+                    f"vm->callee_off = 0x{tgt:04X}u;",
+                    "return PR_VM_ERR_UNMAPPED_CALL;",
+                ])
+                return lines
             lines.append(f"pc = 0x{tgt:04X}u; break;")
             return lines
 
