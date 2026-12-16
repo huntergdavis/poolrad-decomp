@@ -1,0 +1,56 @@
+{
+  "batch_name": "batch5b",
+  "c_header": "include/poolrad/recovered/batch5b_vm.h",
+  "c_source": "src/recovered/batch5b_vm_reg.c",
+  "c_sources": [
+    "src/recovered/batch5b/vm_rpro_04640_cpu.c",
+    "src/recovered/batch5b_vm_reg.c"
+  ],
+  "count": 1,
+  "credited_ids": [
+    "RPRO_04640"
+  ],
+  "emit_bus_wrapper": true,
+  "functions": [
+    {
+      "bound_bytes": 123,
+      "bound_sha256": "3e7b81eaa0e3e8109456fbdb6bd3ad59390b961eceb5f84fa2858055728e21a1",
+      "c_source": "src/recovered/batch5b/vm_rpro_04640_cpu.c",
+      "c_symbol": "pr_vm_body_rpro_04640",
+      "calls": [],
+      "canonical_seg": "0x0464",
+      "code_bytes": 123,
+      "code_sha256": "3e7b81eaa0e3e8109456fbdb6bd3ad59390b961eceb5f84fa2858055728e21a1",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RPRO_04640",
+      "instruction_count": 47,
+      "offset": "0x0000",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_rpro_04640",
+      "directed_cases": [
+        {
+          "name": "hi_nibble_match",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "000000000000"
+            }
+          ],
+          "reg_overrides": {}
+        }
+      ]
+    }
+  ],
+  "inputs": {
+    "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
+    "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+  },
+  "register_symbol": "pr_vm_register_batch5b",
+  "schema_version": 1,
+  "split_dir": "src/recovered/batch5b",
+  "strict_dep_ids": []
+}
