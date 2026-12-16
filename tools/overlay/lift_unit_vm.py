@@ -99,14 +99,19 @@ def load_binary_catalog(root=ROOT):
     if res_csv.exists():
         raw_res = list(csv.DictReader(res_csv.open()))
         img_offs = sorted({int(r["image_offset"], 16) for r in raw_res})
+        res_segs = (0x0000, 0x00BA, 0x03DA, 0x03ED, 0x03F1, 0x042B, 0x0464, 0x0709, 0x0802, 0x0899, 0x08AE, 0x0A31)
         for r in raw_res:
             rid = r["id"]
-            m = re.match(r"^RES_([0-9A-F]{4})_([0-9A-F]{4})$", rid)
-            if not m:
-                continue
-            seg = int(m.group(1), 16)
-            off = int(m.group(2), 16)
             im_off = int(r["image_offset"], 16)
+            m = re.match(r"^RES_([0-9A-F]{4})_([0-9A-F]{4})$", rid)
+            if m:
+                seg = int(m.group(1), 16)
+                off = int(m.group(2), 16)
+            elif rid.startswith(("RPRO_", "RNEAR_")) and im_off < 0xA320:
+                seg = max(s for s in res_segs if s * 16 <= im_off)
+                off = im_off - seg * 16
+            else:
+                continue
             idx = img_offs.index(im_off)
             next_off = img_offs[idx + 1] if idx + 1 < len(img_offs) else len(resident_image)
             bnd = max(1, next_off - im_off)
