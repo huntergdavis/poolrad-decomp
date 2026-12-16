@@ -1,0 +1,5935 @@
+{
+  "batch_name": "batch8a",
+  "c_header": "include/poolrad/recovered/batch8a_vm.h",
+  "c_source": "src/recovered/batch8a_vm_reg.c",
+  "c_sources": [
+    "src/recovered/batch8a/vm_res_00ba_2199_cpu.c",
+    "src/recovered/batch8a/vm_res_00ba_1037_cpu.c",
+    "src/recovered/batch8a/vm_res_0709_0626_cpu.c",
+    "src/recovered/batch8a/vm_res_0709_01df_cpu.c",
+    "src/recovered/batch8a/vm_res_00ba_0442_cpu.c",
+    "src/recovered/batch8a/vm_ovl_0025_156d_cpu.c",
+    "src/recovered/batch8a_vm_reg.c"
+  ],
+  "count": 6,
+  "credited_ids": [
+    "RES_00BA_0442",
+    "OVL_0025_156D"
+  ],
+  "emit_bus_wrapper": true,
+  "functions": [
+    {
+      "bound_bytes": 143,
+      "bound_sha256": "e60a79286f0a875f14d23c004533e4bd9ed9f1b9601b36caae57f1d5a66b3363",
+      "c_source": "src/recovered/batch8a/vm_res_00ba_2199_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_2199",
+      "calls": [],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 111,
+      "code_sha256": "721e86627eac3e72deed41d2a26283e7c95444d99fc4f762a9714b11504dfa9c",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        4,
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_2199",
+      "instruction_count": 37,
+      "offset": "0x2199",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_res_00ba_2199"
+    },
+    {
+      "bound_bytes": 60,
+      "bound_sha256": "b448dc38524a2573729f1c9a7cb69e667407ca95f02c826a2f65557bcee76b44",
+      "c_source": "src/recovered/batch8a/vm_res_00ba_1037_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_1037",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x1054",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1068",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 60,
+      "code_sha256": "b448dc38524a2573729f1c9a7cb69e667407ca95f02c826a2f65557bcee76b44",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        6
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_1037",
+      "instruction_count": 28,
+      "offset": "0x1037",
+      "ret_kind": "far",
+      "retf_pop": 2,
+      "run_symbol": "pr_vm_run_res_00ba_1037"
+    },
+    {
+      "bound_bytes": 129,
+      "bound_sha256": "b9cd1d6249e9f10945fcf39c09ae313ba672693230d20b29d342bc04bd9894ed",
+      "c_source": "src/recovered/batch8a/vm_res_0709_0626_cpu.c",
+      "c_symbol": "pr_vm_body_res_0709_0626",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x063C",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x0691",
+          "target_off": "0x01DF",
+          "target_seg": "0x0709"
+        }
+      ],
+      "canonical_seg": "0x0709",
+      "code_bytes": 129,
+      "code_sha256": "b9cd1d6249e9f10945fcf39c09ae313ba672693230d20b29d342bc04bd9894ed",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0709_0626",
+      "instruction_count": 51,
+      "offset": "0x0626",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_res_0709_0626"
+    },
+    {
+      "bound_bytes": 1036,
+      "bound_sha256": "a9d1c72241b6810c3e0995b03cca98edc56cb76734e948333e360d82ef7e1840",
+      "c_source": "src/recovered/batch8a/vm_res_0709_01df_cpu.c",
+      "c_symbol": "pr_vm_body_res_0709_01df",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0207",
+          "target_off": "0x182A",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0709",
+      "code_bytes": 1036,
+      "code_sha256": "a9d1c72241b6810c3e0995b03cca98edc56cb76734e948333e360d82ef7e1840",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        24096
+      ],
+      "id": "RES_0709_01DF",
+      "instruction_count": 403,
+      "offset": "0x01DF",
+      "ret_kind": "far",
+      "retf_pop": 12,
+      "run_symbol": "pr_vm_run_res_0709_01df"
+    },
+    {
+      "bound_bytes": 805,
+      "bound_sha256": "8256360b3f11a324f5db4c395d1a009a62b214615322722d7707318c446d1f3b",
+      "c_source": "src/recovered/batch8a/vm_res_00ba_0442_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_0442",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x046E",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0483",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x04B6",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x0505",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x050F",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0519",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0527",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0541",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x0555",
+          "target_off": "0x1037",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x0558",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0562",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0570",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0600",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0622",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0630",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0650",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x065A",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0668",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x06E6",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x06F0",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x06FE",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0714",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x071E",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x072C",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0750",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        }
+      ],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 793,
+      "code_sha256": "974053ec95b4f1c327e3953e8e62fc59bea03a9d8893b8cfc2d67c65c09e8d1d",
+      "directed_cases": [
+        {
+          "name": "ret1",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "arg8_34_0",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x7e04",
+              "seg": "ss"
+            },
+            {
+              "hex": "0000",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "00",
+              "off": "0x134",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "fields_36",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x136",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "f39",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m6_00",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "03",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m6_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "03",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m6_49",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "03",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "49",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m6_1c",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "03",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "1c",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m5_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "04",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m1_49",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "04",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "49",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m1_1c",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "04",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "1c",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "derived_m6",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "derived_m5",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "derived_m1",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m6",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m5",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m1",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m7",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m6_39",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m5_39",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m7_39",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "arg8_34_0",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0100",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x134",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "arg8_34_1",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0100",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x134",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "b2e_73",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "49",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "b2e_28",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "1c",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "b2e_86",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "b2e_0",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "k110_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "k111_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "k110_49_b1",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "49",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "b1",
+              "off": "0x131",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "k100_49_b1",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "49",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "b1",
+              "off": "0x131",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "eee",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m6_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "03",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m6_49",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "03",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "49",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "m6_1c_b1",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "b1",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "03",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "1c",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask3",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "b49_b1",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "49",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "b1",
+              "off": "0x131",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "jbe_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "jne_taken",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "je_6d9",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0101",
+              "off": "0x17f",
+              "seg": "es"
+            },
+            {
+              "hex": "0038",
+              "off": "0x181",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x101",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "b1",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "1c",
+              "off": "0x12e",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "exact_m5_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask7_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "maskf_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "ff",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "k1_bp2_2_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "56",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "04",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask3_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask1_41",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "41",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "je69e_false",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask5_bp1_56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "bp2_5_2e56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "final_56_mask3",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask1_2f56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask5_2f41",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "05",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask6_arg2e56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask1_56_04",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "04",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask5_12f56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "56",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "01",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "mask1_35_04_2e56",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e0c",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0e",
+              "seg": "ss"
+            },
+            {
+              "hex": "0001",
+              "off": "0x5d96",
+              "seg": "ds"
+            },
+            {
+              "hex": "0038",
+              "off": "0x5d98",
+              "seg": "ds"
+            },
+            {
+              "hex": "0000",
+              "off": "0x104",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x106",
+              "seg": "es"
+            },
+            {
+              "hex": "0000",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "56",
+              "off": "0x12e",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x12f",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x130",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x131",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x132",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x133",
+              "seg": "es"
+            },
+            {
+              "hex": "04",
+              "off": "0x135",
+              "seg": "es"
+            },
+            {
+              "hex": "00",
+              "off": "0x136",
+              "seg": "es"
+            },
+            {
+              "hex": "02",
+              "off": "0x139",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        }
+      ],
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        12
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_0442",
+      "infeasible_branch_outcomes": [
+        {
+          "pc": "0x069E",
+          "taken": false
+        }
+      ],
+      "instruction_count": 309,
+      "offset": "0x0442",
+      "ret_kind": "far",
+      "retf_pop": 16,
+      "run_symbol": "pr_vm_run_res_00ba_0442"
+    },
+    {
+      "bound_bytes": 279,
+      "bound_sha256": "8193c023d8dbe6fb1eac7a6fb88c3218b72dc74785e3c85465267834c6d58b37",
+      "c_source": "src/recovered/batch8a/vm_ovl_0025_156d_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0025_156d",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x15A9",
+          "target_off": "0x0DC0",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x15F0",
+          "target_off": "0x0CBC",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1603",
+          "target_off": "0x182A",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1622",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x163B",
+          "target_off": "0x0C3B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1640",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x164E",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0025",
+      "code_bytes": 247,
+      "code_sha256": "eb9f88fcfcdfff0e1b561428c0dedaa730b51b400a64e2aa66d8954e9d8a21b8",
+      "directed_cases": [
+        {
+          "name": "n0",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e04",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "0002",
+              "off": "0x7e08",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0a",
+              "seg": "ss"
+            },
+            {
+              "hex": "00",
+              "off": "0x200",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "n1",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e04",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "0002",
+              "off": "0x7e08",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0a",
+              "seg": "ss"
+            },
+            {
+              "hex": "01",
+              "off": "0x200",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x201",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "n2",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e04",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "0002",
+              "off": "0x7e08",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0a",
+              "seg": "ss"
+            },
+            {
+              "hex": "02",
+              "off": "0x200",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x201",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x202",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "n3",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e04",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "0002",
+              "off": "0x7e08",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0a",
+              "seg": "ss"
+            },
+            {
+              "hex": "03",
+              "off": "0x200",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x201",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x202",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x203",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "n5",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e04",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "0002",
+              "off": "0x7e08",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0a",
+              "seg": "ss"
+            },
+            {
+              "hex": "05",
+              "off": "0x200",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x201",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x202",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x203",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x204",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x205",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "n7",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e04",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "0002",
+              "off": "0x7e08",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0a",
+              "seg": "ss"
+            },
+            {
+              "hex": "07",
+              "off": "0x200",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x201",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x202",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x203",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x204",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x205",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x206",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x207",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "n8",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e04",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "0002",
+              "off": "0x7e08",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0a",
+              "seg": "ss"
+            },
+            {
+              "hex": "08",
+              "off": "0x200",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x201",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x202",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x203",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x204",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x205",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x206",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x207",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x208",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "n16",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e04",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "0002",
+              "off": "0x7e08",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0a",
+              "seg": "ss"
+            },
+            {
+              "hex": "10",
+              "off": "0x200",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x201",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x202",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x203",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x204",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x205",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x206",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x207",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x208",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "n255",
+          "ram_patches": [
+            {
+              "hex": "0001",
+              "off": "0x7e04",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e06",
+              "seg": "ss"
+            },
+            {
+              "hex": "0002",
+              "off": "0x7e08",
+              "seg": "ss"
+            },
+            {
+              "hex": "0038",
+              "off": "0x7e0a",
+              "seg": "ss"
+            },
+            {
+              "hex": "ff",
+              "off": "0x200",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x201",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x202",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x203",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x204",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x205",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x206",
+              "seg": "es"
+            },
+            {
+              "hex": "7e",
+              "off": "0x207",
+              "seg": "es"
+            },
+            {
+              "hex": "41",
+              "off": "0x208",
+              "seg": "es"
+            }
+          ],
+          "reg_overrides": {}
+        }
+      ],
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        8
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0025_156D",
+      "instruction_count": 98,
+      "offset": "0x156D",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_ovl_0025_156d"
+    }
+  ],
+  "inputs": {
+    "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
+    "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+  },
+  "register_symbol": "pr_vm_register_batch8a",
+  "schema_version": 1,
+  "split_dir": "src/recovered/batch8a",
+  "strict_dep_ids": [
+    "RES_00BA_2199",
+    "RES_00BA_1037",
+    "RES_0709_0626",
+    "RES_0709_01DF"
+  ]
+}
