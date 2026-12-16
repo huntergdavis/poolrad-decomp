@@ -110,6 +110,8 @@ int pr_vm_harness_exec(
     uint64_t step_budget,
     pr_vm_fallback_fn fallback_opt,
     void *fallback_ctx,
+    pr_vm_int_service_fn int_service_opt,
+    void *int_service_ctx,
     uint16_t *out_callee_seg,
     uint16_t *out_callee_off)
 {
@@ -157,6 +159,8 @@ int pr_vm_harness_exec(
     vm.load_base = load_base;
     vm.on_unmapped_call = fallback_opt;
     vm.fallback_ctx = fallback_ctx;
+    vm.on_int = int_service_opt;
+    vm.int_ctx = int_service_ctx;
 
     vm.seg_bindings = bindings;
     vm.seg_binding_count = binding_count;

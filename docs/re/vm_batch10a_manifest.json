@@ -1,0 +1,61 @@
+{
+  "batch_name": "batch10a",
+  "c_header": "include/poolrad/batch10a_vm.h",
+  "c_source": "src/recovered/batch10a_vm_reg.c",
+  "c_sources": [
+    "src/recovered/batch10a/vm_res_0a40_02fd_cpu.c",
+    "src/recovered/batch10a_vm_reg.c"
+  ],
+  "count": 1,
+  "credited_ids": [
+    "RES_0A40_02FD"
+  ],
+  "emit_bus_wrapper": true,
+  "functions": [
+    {
+      "bound_bytes": 52,
+      "bound_sha256": "86ea87965a1f2d7c752c9e6a7e9bcdc6bbda645c5dab66091156eec51ccb5590",
+      "c_source": "src/recovered/batch10a/vm_res_0a40_02fd_cpu.c",
+      "c_symbol": "pr_vm_body_res_0a40_02fd",
+      "calls": [],
+      "canonical_seg": "0x0A40",
+      "code_bytes": 18,
+      "code_sha256": "83af1ee6b1d5cebb5dee97b742228b8a4fb3cbb12ade84b39e5ce82275e7fc5e",
+      "directed_cases": [
+        {
+          "name": "buffered_41",
+          "ram_patches": [
+            {
+              "hex": "41",
+              "off": "0x8501",
+              "seg": "ds"
+            }
+          ]
+        }
+      ],
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0A40_02FD",
+      "instruction_count": 8,
+      "ints": [
+        {
+          "intno": "0x16",
+          "site": "0x0306"
+        }
+      ],
+      "offset": "0x02FD",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_res_0a40_02fd"
+    }
+  ],
+  "inputs": {
+    "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
+    "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+  },
+  "register_symbol": "pr_vm_register_batch10a",
+  "schema_version": 1,
+  "split_dir": "src/recovered/batch10a",
+  "strict_dep_ids": []
+}

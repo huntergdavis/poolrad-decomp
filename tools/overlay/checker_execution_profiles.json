@@ -1726,5 +1726,13 @@
       "RES_00BA_255B",
       "OVL_005E_1B1E"
     ]
+  },
+  "tools/overlay/batch10a_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "RES_0A40_02FD"
+    ]
   }
 }

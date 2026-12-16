@@ -68,6 +68,15 @@ typedef pr_vm_status (*pr_vm_fallback_fn)(
     int is_far,
     void *user_ctx);
 
+/* Optional environment service for software interrupts (INT nn) reached by a
+ * lifted body. No handler runs in this VM: the service supplies the external
+ * environment (the same stub the Unicorn oracle hooks), exactly like the
+ * boundary's pr_port_env does for IN/OUT. intno is the vector, and cpu_inout is
+ * the state AT the INT (IP already past the 2-byte instruction, SP unchanged).
+ * The service returns 0 after completing the interrupt (normally by writing
+ * flags/AX and IRET-ing the frame itself), or nonzero to refuse the request. */
+typedef int (*pr_vm_int_fn)(struct pr_vm *vm, uint8_t intno, pr_cpu *cpu_inout, void *user_ctx);
+
 /* Optional observer invoked at every registered callee entry (is_return=0)
  * and completion return (is_return=1) for differential call-graph auditing. */
 typedef void (*pr_vm_call_trace_fn)(
@@ -117,6 +126,10 @@ typedef struct pr_vm {
     /* Optional call/return trace observer for differential verification */
     pr_vm_call_trace_fn on_call_trace;
     void *call_trace_ctx;
+
+    /* Optional software-interrupt environment service (INT nn) */
+    pr_vm_int_fn on_int;
+    void *int_ctx;
 } pr_vm;
 
 /* Lifecycle & global dispatch registry */
@@ -206,6 +219,10 @@ uint16_t pr_vm_lds(pr_vm *vm, uint16_t seg, uint16_t off);
 /* I/O ports */
 pr_vm_status pr_vm_out(pr_vm *vm, uint16_t port, uint16_t val, unsigned size);
 pr_vm_status pr_vm_in(pr_vm *vm, uint16_t port, unsigned size, uint16_t *out_val);
+
+/* Software interrupt (INT nn): refuses with PR_VM_ERR_UNSUPPORTED when no
+ * environment service is installed, and PR_VM_ERR_ARG when the service refuses. */
+pr_vm_status pr_vm_int(pr_vm *vm, uint8_t intno);
 
 /* Centralized 8086 ALU & FLAGS primitives (eliminates per-file flag helpers) */
 uint8_t  pr_vm_add8(pr_vm *vm, uint8_t a, uint8_t b);
