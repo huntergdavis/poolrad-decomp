@@ -144,6 +144,22 @@
       "RES_0464_0000"
     ]
   },
+  "tools/overlay/batch7a_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "RES_00BA_0B73",
+      "RES_00BA_1037",
+      "RES_00BA_148B",
+      "RES_00BA_2433",
+      "RES_0464_1B52",
+      "RES_0802_094A",
+      "RES_0802_095D",
+      "RES_0899_0104",
+      "RES_0709_00A0"
+    ]
+  },
   "tools/overlay/crt_keypressed_02fd_cpu_audit.py": {
     "args": [
       "--unicorn"
