@@ -460,6 +460,1896 @@ static pr_vm_status pr_borland_overlay_stub_trampoline(pr_vm *vm)
     return PR_VM_ERR_UNMAPPED_CALL;
 }
 
+/* RES_0AF8_03D3: canonical_seg=0x0AF8 entry=0x03D3 reachable_end=0x0432 (95 code B, 95 bound B) */
+pr_vm_status pr_vm_body_res_0af8_03d3(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x03D3u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x03D3u:
+            vm->cpu.ip = 0x03D3u;
+            vm->cpu.ax = (uint16_t)(pr_vm_or16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x03D5u; break;
+        case 0x03D5u:
+            vm->cpu.ip = 0x03D5u;
+            pc = pr_cc_e(&vm->cpu) ? 0x0431u : 0x03D7u; break;
+        case 0x03D7u:
+            vm->cpu.ip = 0x03D7u;
+            pr_vm_test16(vm, vm->cpu.cx, 0xFFF7u);
+            pc = 0x03DBu; break;
+        case 0x03DBu:
+            vm->cpu.ip = 0x03DBu;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0430u : 0x03DDu; break;
+        case 0x03DDu:
+            vm->cpu.ip = 0x03DDu;
+            pr_vm_cmp16(vm, vm->cpu.bx, pr_vm_rd16(vm, vm->cpu.ds, (uint16_t)(0x4402u)));
+            pc = 0x03E1u; break;
+        case 0x03E1u:
+            vm->cpu.ip = 0x03E1u;
+            pc = pr_cc_a(&vm->cpu) ? 0x03EBu : 0x03E3u; break;
+        case 0x03E3u:
+            vm->cpu.ip = 0x03E3u;
+            pc = pr_cc_b(&vm->cpu) ? 0x0430u : 0x03E5u; break;
+        case 0x03E5u:
+            vm->cpu.ip = 0x03E5u;
+            pr_vm_cmp16(vm, vm->cpu.cx, pr_vm_rd16(vm, vm->cpu.ds, (uint16_t)(0x4400u)));
+            pc = 0x03E9u; break;
+        case 0x03E9u:
+            vm->cpu.ip = 0x03E9u;
+            pc = pr_cc_b(&vm->cpu) ? 0x0430u : 0x03EBu; break;
+        case 0x03EBu:
+            vm->cpu.ip = 0x03EBu;
+            pr_vm_cmp16(vm, vm->cpu.bx, pr_vm_rd16(vm, vm->cpu.ds, (uint16_t)(0x4406u)));
+            pc = 0x03EFu; break;
+        case 0x03EFu:
+            vm->cpu.ip = 0x03EFu;
+            pc = pr_cc_b(&vm->cpu) ? 0x03F9u : 0x03F1u; break;
+        case 0x03F1u:
+            vm->cpu.ip = 0x03F1u;
+            pc = pr_cc_a(&vm->cpu) ? 0x0430u : 0x03F3u; break;
+        case 0x03F3u:
+            vm->cpu.ip = 0x03F3u;
+            pr_vm_cmp16(vm, vm->cpu.cx, pr_vm_rd16(vm, vm->cpu.ds, (uint16_t)(0x4404u)));
+            pc = 0x03F7u; break;
+        case 0x03F7u:
+            vm->cpu.ip = 0x03F7u;
+            pc = pr_cc_ae(&vm->cpu) ? 0x0430u : 0x03F9u; break;
+        case 0x03F9u:
+            vm->cpu.ip = 0x03F9u;
+            st = pr_vm_call_near(vm, 0x03FCu, 0x0491u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x03FCu:
+            vm->cpu.ip = 0x03FCu;
+            vm->cpu.di = (uint16_t)(vm->cpu.cx);
+            pc = 0x03FEu; break;
+        case 0x03FEu:
+            vm->cpu.ip = 0x03FEu;
+            vm->cpu.es = (uint16_t)(vm->cpu.bx);
+            pc = 0x0400u; break;
+        case 0x0400u:
+            vm->cpu.ip = 0x0400u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0004u), (uint16_t)(vm->cpu.ax));
+            pc = 0x0404u; break;
+        case 0x0404u:
+            vm->cpu.ip = 0x0404u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0006u), (uint16_t)(vm->cpu.dx));
+            pc = 0x0408u; break;
+        case 0x0408u:
+            vm->cpu.ip = 0x0408u;
+            vm->cpu.di = (uint16_t)(0x440Cu);
+            pc = 0x040Bu; break;
+        case 0x040Bu:
+            vm->cpu.ip = 0x040Bu;
+            vm->cpu.ax = (uint16_t)(vm->cpu.ds);
+            pc = 0x040Du; break;
+        case 0x040Du:
+            vm->cpu.ip = 0x040Du;
+            vm->cpu.es = (uint16_t)(vm->cpu.ax);
+            pc = 0x040Fu; break;
+        case 0x040Fu:
+            vm->cpu.ip = 0x040Fu;
+            vm->cpu.ax = (uint16_t)(vm->cpu.di);
+            pc = 0x0411u; break;
+        case 0x0411u:
+            vm->cpu.ip = 0x0411u;
+            vm->cpu.dx = (uint16_t)(vm->cpu.es);
+            pc = 0x0413u; break;
+        case 0x0413u:
+            vm->cpu.ip = 0x0413u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.es, (uint16_t)(vm->cpu.di)));
+            pc = 0x0416u; break;
+        case 0x0416u:
+            vm->cpu.ip = 0x0416u;
+            vm->cpu.si = (uint16_t)(vm->cpu.es);
+            pc = 0x0418u; break;
+        case 0x0418u:
+            vm->cpu.ip = 0x0418u;
+            pr_vm_cmp16(vm, vm->cpu.bx, vm->cpu.si);
+            pc = 0x041Au; break;
+        case 0x041Au:
+            vm->cpu.ip = 0x041Au;
+            pc = pr_cc_a(&vm->cpu) ? 0x040Fu : 0x041Cu; break;
+        case 0x041Cu:
+            vm->cpu.ip = 0x041Cu;
+            pc = pr_cc_b(&vm->cpu) ? 0x0424u : 0x041Eu; break;
+        case 0x041Eu:
+            vm->cpu.ip = 0x041Eu;
+            pr_vm_cmp16(vm, vm->cpu.cx, vm->cpu.di);
+            pc = 0x0420u; break;
+        case 0x0420u:
+            vm->cpu.ip = 0x0420u;
+            pc = pr_cc_a(&vm->cpu) ? 0x040Fu : 0x0422u; break;
+        case 0x0422u:
+            vm->cpu.ip = 0x0422u;
+            pc = pr_cc_e(&vm->cpu) ? 0x0430u : 0x0424u; break;
+        case 0x0424u:
+            vm->cpu.ip = 0x0424u;
+            pr_vm_push16(vm, vm->cpu.dx);
+            pc = 0x0425u; break;
+        case 0x0425u:
+            vm->cpu.ip = 0x0425u;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x0426u; break;
+        case 0x0426u:
+            vm->cpu.ip = 0x0426u;
+            st = pr_vm_call_near(vm, 0x0429u, 0x0432u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0429u:
+            vm->cpu.ip = 0x0429u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.cx = (uint16_t)(_v); }
+            pc = 0x042Au; break;
+        case 0x042Au:
+            vm->cpu.ip = 0x042Au;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bx = (uint16_t)(_v); }
+            pc = 0x042Bu; break;
+        case 0x042Bu:
+            vm->cpu.ip = 0x042Bu;
+            st = pr_vm_call_near(vm, 0x042Eu, 0x0432u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x042Eu:
+            vm->cpu.ip = 0x042Eu;
+            pr_vm_clc(vm);
+            pc = 0x042Fu; break;
+        case 0x042Fu:
+            vm->cpu.ip = 0x042Fu;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x0430u:
+            vm->cpu.ip = 0x0430u;
+            pr_vm_stc(vm);
+            pc = 0x0431u; break;
+        case 0x0431u:
+            vm->cpu.ip = 0x0431u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_0432: canonical_seg=0x0AF8 entry=0x0432 reachable_end=0x0491 (95 code B, 95 bound B) */
+pr_vm_status pr_vm_body_res_0af8_0432(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x0432u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x0432u:
+            vm->cpu.ip = 0x0432u;
+            vm->cpu.ax = (uint16_t)(vm->cpu.di);
+            pc = 0x0434u; break;
+        case 0x0434u:
+            vm->cpu.ip = 0x0434u;
+            vm->cpu.dx = (uint16_t)(vm->cpu.es);
+            pc = 0x0436u; break;
+        case 0x0436u:
+            vm->cpu.ip = 0x0436u;
+            vm->cpu.di = (uint16_t)(vm->cpu.cx);
+            pc = 0x0438u; break;
+        case 0x0438u:
+            vm->cpu.ip = 0x0438u;
+            vm->cpu.es = (uint16_t)(vm->cpu.bx);
+            pc = 0x043Au; break;
+        case 0x043Au:
+            vm->cpu.ip = 0x043Au;
+            vm->cpu.cx = (uint16_t)(pr_vm_add16(vm, vm->cpu.cx, pr_vm_rd16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0004u))));
+            pc = 0x043Eu; break;
+        case 0x043Eu:
+            vm->cpu.ip = 0x043Eu;
+            vm->cpu.bx = (uint16_t)(pr_vm_add16(vm, vm->cpu.bx, pr_vm_rd16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0006u))));
+            pc = 0x0442u; break;
+        case 0x0442u:
+            vm->cpu.ip = 0x0442u;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(pr_vm_add8(vm, pr_cpu_cl(&vm->cpu), 0xF0u)));
+            pc = 0x0445u; break;
+        case 0x0445u:
+            vm->cpu.ip = 0x0445u;
+            vm->cpu.bx = (uint16_t)(pr_vm_adc16(vm, vm->cpu.bx, 0x0000u));
+            pc = 0x0448u; break;
+        case 0x0448u:
+            vm->cpu.ip = 0x0448u;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(pr_vm_and8(vm, pr_cpu_cl(&vm->cpu), 0x0Fu)));
+            pc = 0x044Bu; break;
+        case 0x044Bu:
+            vm->cpu.ip = 0x044Bu;
+            pr_vm_cmp16(vm, vm->cpu.bx, vm->cpu.dx);
+            pc = 0x044Du; break;
+        case 0x044Du:
+            vm->cpu.ip = 0x044Du;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0489u : 0x044Fu; break;
+        case 0x044Fu:
+            vm->cpu.ip = 0x044Fu;
+            pr_vm_cmp16(vm, vm->cpu.cx, vm->cpu.ax);
+            pc = 0x0451u; break;
+        case 0x0451u:
+            vm->cpu.ip = 0x0451u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0489u : 0x0453u; break;
+        case 0x0453u:
+            vm->cpu.ip = 0x0453u;
+            pr_vm_cmp16(vm, vm->cpu.dx, pr_vm_rd16(vm, vm->cpu.ds, (uint16_t)(0x4406u)));
+            pc = 0x0457u; break;
+        case 0x0457u:
+            vm->cpu.ip = 0x0457u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0468u : 0x0459u; break;
+        case 0x0459u:
+            vm->cpu.ip = 0x0459u;
+            pr_vm_cmp16(vm, vm->cpu.ax, pr_vm_rd16(vm, vm->cpu.ds, (uint16_t)(0x4404u)));
+            pc = 0x045Du; break;
+        case 0x045Du:
+            vm->cpu.ip = 0x045Du;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0468u : 0x045Fu; break;
+        case 0x045Fu:
+            vm->cpu.ip = 0x045Fu;
+            pr_vm_wr16(vm, vm->cpu.ds, (uint16_t)(0x4404u), (uint16_t)(vm->cpu.di));
+            pc = 0x0463u; break;
+        case 0x0463u:
+            vm->cpu.ip = 0x0463u;
+            pr_vm_wr16(vm, vm->cpu.ds, (uint16_t)(0x4406u), (uint16_t)(vm->cpu.es));
+            pc = 0x0467u; break;
+        case 0x0467u:
+            vm->cpu.ip = 0x0467u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x0468u:
+            vm->cpu.ip = 0x0468u;
+            pr_vm_push16(vm, vm->cpu.ds);
+            pc = 0x0469u; break;
+        case 0x0469u:
+            vm->cpu.ip = 0x0469u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x046Au; break;
+        case 0x046Au:
+            vm->cpu.ip = 0x046Au;
+            vm->cpu.si = (uint16_t)(vm->cpu.ax);
+            pc = 0x046Cu; break;
+        case 0x046Cu:
+            vm->cpu.ip = 0x046Cu;
+            vm->cpu.ds = (uint16_t)(vm->cpu.dx);
+            pc = 0x046Eu; break;
+        case 0x046Eu:
+            vm->cpu.ip = 0x046Eu;
+            pr_vm_cld(vm);
+            pc = 0x046Fu; break;
+        case 0x046Fu:
+            vm->cpu.ip = 0x046Fu;
+            st = pr_vm_movs(vm, 2u, -1, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0470u; break;
+        case 0x0470u:
+            vm->cpu.ip = 0x0470u;
+            st = pr_vm_movs(vm, 2u, -1, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0471u; break;
+        case 0x0471u:
+            vm->cpu.ip = 0x0471u;
+            st = pr_vm_lods(vm, 2u, -1, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0472u; break;
+        case 0x0472u:
+            vm->cpu.ip = 0x0472u;
+            { uint16_t _a = vm->cpu.dx, _b = vm->cpu.ax;
+              vm->cpu.dx = (uint16_t)(_b); vm->cpu.ax = (uint16_t)(_a); }
+            pc = 0x0473u; break;
+        case 0x0473u:
+            vm->cpu.ip = 0x0473u;
+            st = pr_vm_lods(vm, 2u, -1, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0474u; break;
+        case 0x0474u:
+            vm->cpu.ip = 0x0474u;
+            { uint16_t _a = vm->cpu.dx, _b = vm->cpu.ax;
+              vm->cpu.dx = (uint16_t)(_b); vm->cpu.ax = (uint16_t)(_a); }
+            pc = 0x0475u; break;
+        case 0x0475u:
+            vm->cpu.ip = 0x0475u;
+            vm->cpu.ax = (uint16_t)(pr_vm_add16(vm, vm->cpu.ax, pr_vm_rd16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di))));
+            pc = 0x0478u; break;
+        case 0x0478u:
+            vm->cpu.ip = 0x0478u;
+            vm->cpu.dx = (uint16_t)(pr_vm_add16(vm, vm->cpu.dx, pr_vm_rd16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0002u))));
+            pc = 0x047Cu; break;
+        case 0x047Cu:
+            vm->cpu.ip = 0x047Cu;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_vm_add8(vm, pr_cpu_al(&vm->cpu), 0xF0u)));
+            pc = 0x047Eu; break;
+        case 0x047Eu:
+            vm->cpu.ip = 0x047Eu;
+            vm->cpu.dx = (uint16_t)(pr_vm_adc16(vm, vm->cpu.dx, 0x0000u));
+            pc = 0x0481u; break;
+        case 0x0481u:
+            vm->cpu.ip = 0x0481u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_vm_and8(vm, pr_cpu_al(&vm->cpu), 0x0Fu)));
+            pc = 0x0483u; break;
+        case 0x0483u:
+            vm->cpu.ip = 0x0483u;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0484u; break;
+        case 0x0484u:
+            vm->cpu.ip = 0x0484u;
+            { uint16_t _a = vm->cpu.dx, _b = vm->cpu.ax;
+              vm->cpu.dx = (uint16_t)(_b); vm->cpu.ax = (uint16_t)(_a); }
+            pc = 0x0485u; break;
+        case 0x0485u:
+            vm->cpu.ip = 0x0485u;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0486u; break;
+        case 0x0486u:
+            vm->cpu.ip = 0x0486u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.di = (uint16_t)(_v); }
+            pc = 0x0487u; break;
+        case 0x0487u:
+            vm->cpu.ip = 0x0487u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.ds = (uint16_t)(_v); }
+            pc = 0x0488u; break;
+        case 0x0488u:
+            vm->cpu.ip = 0x0488u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x0489u:
+            vm->cpu.ip = 0x0489u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di), (uint16_t)(vm->cpu.ax));
+            pc = 0x048Cu; break;
+        case 0x048Cu:
+            vm->cpu.ip = 0x048Cu;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0002u), (uint16_t)(vm->cpu.dx));
+            pc = 0x0490u; break;
+        case 0x0490u:
+            vm->cpu.ip = 0x0490u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_0491: canonical_seg=0x0AF8 entry=0x0491 reachable_end=0x04A2 (17 code B, 17 bound B) */
+pr_vm_status pr_vm_body_res_0af8_0491(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x0491u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x0491u:
+            vm->cpu.ip = 0x0491u;
+            vm->cpu.ax = (uint16_t)(pr_vm_add16(vm, vm->cpu.ax, 0x0007u));
+            pc = 0x0494u; break;
+        case 0x0494u:
+            vm->cpu.ip = 0x0494u;
+            vm->cpu.dx = (uint16_t)(vm->cpu.ax);
+            pc = 0x0496u; break;
+        case 0x0496u:
+            vm->cpu.ip = 0x0496u;
+            vm->cpu.dx = (uint16_t)(pr_vm_rcr16(vm, vm->cpu.dx, 0x01u));
+            pc = 0x0498u; break;
+        case 0x0498u:
+            vm->cpu.ip = 0x0498u;
+            vm->cpu.dx = (uint16_t)(pr_vm_shr16(vm, vm->cpu.dx, 0x01u));
+            pc = 0x049Au; break;
+        case 0x049Au:
+            vm->cpu.ip = 0x049Au;
+            vm->cpu.dx = (uint16_t)(pr_vm_shr16(vm, vm->cpu.dx, 0x01u));
+            pc = 0x049Cu; break;
+        case 0x049Cu:
+            vm->cpu.ip = 0x049Cu;
+            vm->cpu.dx = (uint16_t)(pr_vm_shr16(vm, vm->cpu.dx, 0x01u));
+            pc = 0x049Eu; break;
+        case 0x049Eu:
+            vm->cpu.ip = 0x049Eu;
+            vm->cpu.ax = (uint16_t)(pr_vm_and16(vm, vm->cpu.ax, 0x0008u));
+            pc = 0x04A1u; break;
+        case 0x04A1u:
+            vm->cpu.ip = 0x04A1u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_04A2: canonical_seg=0x0AF8 entry=0x04A2 reachable_end=0x04A9 (7 code B, 7 bound B) */
+pr_vm_status pr_vm_body_res_0af8_04a2(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x04A2u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x04A2u:
+            vm->cpu.ip = 0x04A2u;
+            vm->cpu.ax = (uint16_t)(pr_vm_xor16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x04A4u; break;
+        case 0x04A4u:
+            vm->cpu.ip = 0x04A4u;
+            { uint16_t _a = pr_vm_rd16(vm, vm->cpu.ds, (uint16_t)(0x4426u)), _b = vm->cpu.ax;
+              pr_vm_wr16(vm, vm->cpu.ds, (uint16_t)(0x4426u), (uint16_t)(_b)); vm->cpu.ax = (uint16_t)(_a); }
+            pc = 0x04A8u; break;
+        case 0x04A8u:
+            vm->cpu.ip = 0x04A8u;
+            pr_vm_retf(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_04F7: canonical_seg=0x0AF8 entry=0x04F7 reachable_end=0x053C (69 code B, 69 bound B) */
+pr_vm_status pr_vm_body_res_0af8_04f7(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x04F7u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x04F7u:
+            vm->cpu.ip = 0x04F7u;
+            vm->cpu.bx = (uint16_t)(vm->cpu.sp);
+            pc = 0x04F9u; break;
+        case 0x04F9u:
+            vm->cpu.ip = 0x04F9u;
+            pr_vm_push16(vm, vm->cpu.ds);
+            pc = 0x04FAu; break;
+        case 0x04FAu:
+            vm->cpu.ip = 0x04FAu;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bx + 0x0008u)));
+            pc = 0x04FEu; break;
+        case 0x04FEu:
+            vm->cpu.ip = 0x04FEu;
+            vm->cpu.si = (uint16_t)(pr_vm_lds(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bx + 0x0004u)));
+            pc = 0x0502u; break;
+        case 0x0502u:
+            vm->cpu.ip = 0x0502u;
+            pr_vm_cld(vm);
+            pc = 0x0503u; break;
+        case 0x0503u:
+            vm->cpu.ip = 0x0503u;
+            vm->cpu.ax = (uint16_t)(pr_vm_xor16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x0505u; break;
+        case 0x0505u:
+            vm->cpu.ip = 0x0505u;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0506u; break;
+        case 0x0506u:
+            vm->cpu.ip = 0x0506u;
+            vm->cpu.ax = (uint16_t)(0xD7B0u);
+            pc = 0x0509u; break;
+        case 0x0509u:
+            vm->cpu.ip = 0x0509u;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x050Au; break;
+        case 0x050Au:
+            vm->cpu.ip = 0x050Au;
+            vm->cpu.ax = (uint16_t)(0x0080u);
+            pc = 0x050Du; break;
+        case 0x050Du:
+            vm->cpu.ip = 0x050Du;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x050Eu; break;
+        case 0x050Eu:
+            vm->cpu.ip = 0x050Eu;
+            vm->cpu.ax = (uint16_t)(pr_vm_xor16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x0510u; break;
+        case 0x0510u:
+            vm->cpu.ip = 0x0510u;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0511u; break;
+        case 0x0511u:
+            vm->cpu.ip = 0x0511u;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0512u; break;
+        case 0x0512u:
+            vm->cpu.ip = 0x0512u;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0513u; break;
+        case 0x0513u:
+            vm->cpu.ip = 0x0513u;
+            vm->cpu.ax = (uint16_t)((uint16_t)(vm->cpu.di + 0x0074u));
+            pc = 0x0516u; break;
+        case 0x0516u:
+            vm->cpu.ip = 0x0516u;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0517u; break;
+        case 0x0517u:
+            vm->cpu.ip = 0x0517u;
+            vm->cpu.ax = (uint16_t)(vm->cpu.es);
+            pc = 0x0519u; break;
+        case 0x0519u:
+            vm->cpu.ip = 0x0519u;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x051Au; break;
+        case 0x051Au:
+            vm->cpu.ip = 0x051Au;
+            vm->cpu.ax = (uint16_t)(0x060Eu);
+            pc = 0x051Du; break;
+        case 0x051Du:
+            vm->cpu.ip = 0x051Du;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x051Eu; break;
+        case 0x051Eu:
+            vm->cpu.ip = 0x051Eu;
+            vm->cpu.ax = (uint16_t)(vm->cpu.cs);
+            pc = 0x0520u; break;
+        case 0x0520u:
+            vm->cpu.ip = 0x0520u;
+            st = pr_vm_stos(vm, 2u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0521u; break;
+        case 0x0521u:
+            vm->cpu.ip = 0x0521u;
+            vm->cpu.ax = (uint16_t)(pr_vm_xor16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x0523u; break;
+        case 0x0523u:
+            vm->cpu.ip = 0x0523u;
+            vm->cpu.cx = (uint16_t)(0x000Eu);
+            pc = 0x0526u; break;
+        case 0x0526u:
+            vm->cpu.ip = 0x0526u;
+            st = pr_vm_stos(vm, 2u, 1);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0528u; break;
+        case 0x0528u:
+            vm->cpu.ip = 0x0528u;
+            st = pr_vm_lods(vm, 1u, -1, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0529u; break;
+        case 0x0529u:
+            vm->cpu.ip = 0x0529u;
+            pr_vm_cmp8(vm, pr_cpu_al(&vm->cpu), 0x4Fu);
+            pc = 0x052Bu; break;
+        case 0x052Bu:
+            vm->cpu.ip = 0x052Bu;
+            pc = pr_cc_be(&vm->cpu) ? 0x052Fu : 0x052Du; break;
+        case 0x052Du:
+            vm->cpu.ip = 0x052Du;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x4Fu));
+            pc = 0x052Fu; break;
+        case 0x052Fu:
+            vm->cpu.ip = 0x052Fu;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(pr_cpu_al(&vm->cpu)));
+            pc = 0x0531u; break;
+        case 0x0531u:
+            vm->cpu.ip = 0x0531u;
+            pr_cpu_set_ch(&vm->cpu, (uint8_t)(pr_vm_xor8(vm, pr_cpu_ch(&vm->cpu), pr_cpu_ch(&vm->cpu))));
+            pc = 0x0533u; break;
+        case 0x0533u:
+            vm->cpu.ip = 0x0533u;
+            st = pr_vm_movs(vm, 1u, -1, 1);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0535u; break;
+        case 0x0535u:
+            vm->cpu.ip = 0x0535u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_vm_xor8(vm, pr_cpu_al(&vm->cpu), pr_cpu_al(&vm->cpu))));
+            pc = 0x0537u; break;
+        case 0x0537u:
+            vm->cpu.ip = 0x0537u;
+            st = pr_vm_stos(vm, 1u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0538u; break;
+        case 0x0538u:
+            vm->cpu.ip = 0x0538u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.ds = (uint16_t)(_v); }
+            pc = 0x0539u; break;
+        case 0x0539u:
+            vm->cpu.ip = 0x0539u;
+            pr_vm_retf(vm, 0x0008u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_0567: canonical_seg=0x0AF8 entry=0x0567 reachable_end=0x05BD (86 code B, 86 bound B) */
+pr_vm_status pr_vm_body_res_0af8_0567(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x0567u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x0567u:
+            vm->cpu.ip = 0x0567u;
+            vm->cpu.dx = (uint16_t)(0xD7B1u);
+            pc = 0x056Au; break;
+        case 0x056Au:
+            vm->cpu.ip = 0x056Au;
+            pc = 0x0574u; break;
+        case 0x0574u:
+            vm->cpu.ip = 0x0574u;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x0575u; break;
+        case 0x0575u:
+            vm->cpu.ip = 0x0575u;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x0577u; break;
+        case 0x0577u:
+            vm->cpu.ip = 0x0577u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x057Au; break;
+        case 0x057Au:
+            vm->cpu.ip = 0x057Au;
+            vm->cpu.ax = (uint16_t)(pr_vm_rd16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0002u)));
+            pc = 0x057Eu; break;
+        case 0x057Eu:
+            vm->cpu.ip = 0x057Eu;
+            pr_vm_cmp16(vm, vm->cpu.ax, 0xD7B1u);
+            pc = 0x0581u; break;
+        case 0x0581u:
+            vm->cpu.ip = 0x0581u;
+            pc = pr_cc_e(&vm->cpu) ? 0x0595u : 0x0583u; break;
+        case 0x0583u:
+            vm->cpu.ip = 0x0583u;
+            pr_vm_cmp16(vm, vm->cpu.ax, 0xD7B2u);
+            pc = 0x0586u; break;
+        case 0x0586u:
+            vm->cpu.ip = 0x0586u;
+            pc = pr_cc_e(&vm->cpu) ? 0x0595u : 0x0588u; break;
+        case 0x0588u:
+            vm->cpu.ip = 0x0588u;
+            pr_vm_cmp16(vm, vm->cpu.ax, 0xD7B0u);
+            pc = 0x058Bu; break;
+        case 0x058Bu:
+            vm->cpu.ip = 0x058Bu;
+            pc = pr_cc_e(&vm->cpu) ? 0x059Du : 0x058Du; break;
+        case 0x058Du:
+            vm->cpu.ip = 0x058Du;
+            pr_vm_wr16(vm, vm->cpu.ds, (uint16_t)(0x4426u), (uint16_t)(0x0066u));
+            pc = 0x0593u; break;
+        case 0x0593u:
+            vm->cpu.ip = 0x0593u;
+            pc = 0x05B9u; break;
+        case 0x0595u:
+            vm->cpu.ip = 0x0595u;
+            pr_vm_push16(vm, vm->cpu.dx);
+            pc = 0x0596u; break;
+        case 0x0596u:
+            vm->cpu.ip = 0x0596u;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0597u; break;
+        case 0x0597u:
+            vm->cpu.ip = 0x0597u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0598u; break;
+        case 0x0598u:
+            vm->cpu.ip = 0x0598u;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0599u; break;
+        case 0x0599u:
+            vm->cpu.ip = 0x0599u;
+            st = pr_vm_call_near(vm, 0x059Cu, 0x05C1u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x059Cu:
+            vm->cpu.ip = 0x059Cu;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.dx = (uint16_t)(_v); }
+            pc = 0x059Du; break;
+        case 0x059Du:
+            vm->cpu.ip = 0x059Du;
+            vm->cpu.ax = (uint16_t)(pr_vm_xor16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x059Fu; break;
+        case 0x059Fu:
+            vm->cpu.ip = 0x059Fu;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0002u), (uint16_t)(vm->cpu.dx));
+            pc = 0x05A3u; break;
+        case 0x05A3u:
+            vm->cpu.ip = 0x05A3u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0008u), (uint16_t)(vm->cpu.ax));
+            pc = 0x05A7u; break;
+        case 0x05A7u:
+            vm->cpu.ip = 0x05A7u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x000Au), (uint16_t)(vm->cpu.ax));
+            pc = 0x05ABu; break;
+        case 0x05ABu:
+            vm->cpu.ip = 0x05ABu;
+            vm->cpu.bx = (uint16_t)(0x0010u);
+            pc = 0x05AEu; break;
+        case 0x05AEu:
+            vm->cpu.ip = 0x05AEu;
+            st = pr_vm_call_near(vm, 0x05B1u, 0x05FDu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x05B1u:
+            vm->cpu.ip = 0x05B1u;
+            pc = pr_cc_e(&vm->cpu) ? 0x05B9u : 0x05B3u; break;
+        case 0x05B3u:
+            vm->cpu.ip = 0x05B3u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0002u), (uint16_t)(0xD7B0u));
+            pc = 0x05B9u; break;
+        case 0x05B9u:
+            vm->cpu.ip = 0x05B9u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x05BAu; break;
+        case 0x05BAu:
+            vm->cpu.ip = 0x05BAu;
+            pr_vm_retf(vm, 0x0004u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_056C: canonical_seg=0x0AF8 entry=0x056C reachable_end=0x05BD (81 code B, 81 bound B) */
+pr_vm_status pr_vm_body_res_0af8_056c(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x056Cu;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x056Cu:
+            vm->cpu.ip = 0x056Cu;
+            vm->cpu.dx = (uint16_t)(0xD7B2u);
+            pc = 0x056Fu; break;
+        case 0x056Fu:
+            vm->cpu.ip = 0x056Fu;
+            pc = 0x0574u; break;
+        case 0x0574u:
+            vm->cpu.ip = 0x0574u;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x0575u; break;
+        case 0x0575u:
+            vm->cpu.ip = 0x0575u;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x0577u; break;
+        case 0x0577u:
+            vm->cpu.ip = 0x0577u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x057Au; break;
+        case 0x057Au:
+            vm->cpu.ip = 0x057Au;
+            vm->cpu.ax = (uint16_t)(pr_vm_rd16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0002u)));
+            pc = 0x057Eu; break;
+        case 0x057Eu:
+            vm->cpu.ip = 0x057Eu;
+            pr_vm_cmp16(vm, vm->cpu.ax, 0xD7B1u);
+            pc = 0x0581u; break;
+        case 0x0581u:
+            vm->cpu.ip = 0x0581u;
+            pc = pr_cc_e(&vm->cpu) ? 0x0595u : 0x0583u; break;
+        case 0x0583u:
+            vm->cpu.ip = 0x0583u;
+            pr_vm_cmp16(vm, vm->cpu.ax, 0xD7B2u);
+            pc = 0x0586u; break;
+        case 0x0586u:
+            vm->cpu.ip = 0x0586u;
+            pc = pr_cc_e(&vm->cpu) ? 0x0595u : 0x0588u; break;
+        case 0x0588u:
+            vm->cpu.ip = 0x0588u;
+            pr_vm_cmp16(vm, vm->cpu.ax, 0xD7B0u);
+            pc = 0x058Bu; break;
+        case 0x058Bu:
+            vm->cpu.ip = 0x058Bu;
+            pc = pr_cc_e(&vm->cpu) ? 0x059Du : 0x058Du; break;
+        case 0x058Du:
+            vm->cpu.ip = 0x058Du;
+            pr_vm_wr16(vm, vm->cpu.ds, (uint16_t)(0x4426u), (uint16_t)(0x0066u));
+            pc = 0x0593u; break;
+        case 0x0593u:
+            vm->cpu.ip = 0x0593u;
+            pc = 0x05B9u; break;
+        case 0x0595u:
+            vm->cpu.ip = 0x0595u;
+            pr_vm_push16(vm, vm->cpu.dx);
+            pc = 0x0596u; break;
+        case 0x0596u:
+            vm->cpu.ip = 0x0596u;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0597u; break;
+        case 0x0597u:
+            vm->cpu.ip = 0x0597u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0598u; break;
+        case 0x0598u:
+            vm->cpu.ip = 0x0598u;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0599u; break;
+        case 0x0599u:
+            vm->cpu.ip = 0x0599u;
+            st = pr_vm_call_near(vm, 0x059Cu, 0x05C1u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x059Cu:
+            vm->cpu.ip = 0x059Cu;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.dx = (uint16_t)(_v); }
+            pc = 0x059Du; break;
+        case 0x059Du:
+            vm->cpu.ip = 0x059Du;
+            vm->cpu.ax = (uint16_t)(pr_vm_xor16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x059Fu; break;
+        case 0x059Fu:
+            vm->cpu.ip = 0x059Fu;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0002u), (uint16_t)(vm->cpu.dx));
+            pc = 0x05A3u; break;
+        case 0x05A3u:
+            vm->cpu.ip = 0x05A3u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0008u), (uint16_t)(vm->cpu.ax));
+            pc = 0x05A7u; break;
+        case 0x05A7u:
+            vm->cpu.ip = 0x05A7u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x000Au), (uint16_t)(vm->cpu.ax));
+            pc = 0x05ABu; break;
+        case 0x05ABu:
+            vm->cpu.ip = 0x05ABu;
+            vm->cpu.bx = (uint16_t)(0x0010u);
+            pc = 0x05AEu; break;
+        case 0x05AEu:
+            vm->cpu.ip = 0x05AEu;
+            st = pr_vm_call_near(vm, 0x05B1u, 0x05FDu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x05B1u:
+            vm->cpu.ip = 0x05B1u;
+            pc = pr_cc_e(&vm->cpu) ? 0x05B9u : 0x05B3u; break;
+        case 0x05B3u:
+            vm->cpu.ip = 0x05B3u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0002u), (uint16_t)(0xD7B0u));
+            pc = 0x05B9u; break;
+        case 0x05B9u:
+            vm->cpu.ip = 0x05B9u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x05BAu; break;
+        case 0x05BAu:
+            vm->cpu.ip = 0x05BAu;
+            pr_vm_retf(vm, 0x0004u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_05C1: canonical_seg=0x0AF8 entry=0x05C1 reachable_end=0x05FD (60 code B, 60 bound B) */
+pr_vm_status pr_vm_body_res_0af8_05c1(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x05C1u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x05C1u:
+            vm->cpu.ip = 0x05C1u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x01u));
+            pc = 0x05C3u; break;
+        case 0x05C3u:
+            vm->cpu.ip = 0x05C3u;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x05C4u; break;
+        case 0x05C4u:
+            vm->cpu.ip = 0x05C4u;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x05C6u; break;
+        case 0x05C6u:
+            vm->cpu.ip = 0x05C6u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x05C9u; break;
+        case 0x05C9u:
+            vm->cpu.ip = 0x05C9u;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di + 0x0002u);
+              pr_vm_cmp16(vm, pr_vm_rd16(vm, _s, _o), 0xD7B1u); }
+            pc = 0x05CFu; break;
+        case 0x05CFu:
+            vm->cpu.ip = 0x05CFu;
+            pc = pr_cc_e(&vm->cpu) ? 0x05E9u : 0x05D1u; break;
+        case 0x05D1u:
+            vm->cpu.ip = 0x05D1u;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di + 0x0002u);
+              pr_vm_cmp16(vm, pr_vm_rd16(vm, _s, _o), 0xD7B2u); }
+            pc = 0x05D7u; break;
+        case 0x05D7u:
+            vm->cpu.ip = 0x05D7u;
+            pc = pr_cc_e(&vm->cpu) ? 0x05E1u : 0x05D9u; break;
+        case 0x05D9u:
+            vm->cpu.ip = 0x05D9u;
+            pr_vm_wr16(vm, vm->cpu.ds, (uint16_t)(0x4426u), (uint16_t)(0x0067u));
+            pc = 0x05DFu; break;
+        case 0x05DFu:
+            vm->cpu.ip = 0x05DFu;
+            pc = 0x05F9u; break;
+        case 0x05E1u:
+            vm->cpu.ip = 0x05E1u;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x05E2u; break;
+        case 0x05E2u:
+            vm->cpu.ip = 0x05E2u;
+            vm->cpu.bx = (uint16_t)(0x0014u);
+            pc = 0x05E5u; break;
+        case 0x05E5u:
+            vm->cpu.ip = 0x05E5u;
+            st = pr_vm_call_near(vm, 0x05E8u, 0x05FDu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x05E8u:
+            vm->cpu.ip = 0x05E8u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.ax = (uint16_t)(_v); }
+            pc = 0x05E9u; break;
+        case 0x05E9u:
+            vm->cpu.ip = 0x05E9u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_vm_or8(vm, pr_cpu_al(&vm->cpu), pr_cpu_al(&vm->cpu))));
+            pc = 0x05EBu; break;
+        case 0x05EBu:
+            vm->cpu.ip = 0x05EBu;
+            pc = pr_cc_e(&vm->cpu) ? 0x05F9u : 0x05EDu; break;
+        case 0x05EDu:
+            vm->cpu.ip = 0x05EDu;
+            vm->cpu.bx = (uint16_t)(0x001Cu);
+            pc = 0x05F0u; break;
+        case 0x05F0u:
+            vm->cpu.ip = 0x05F0u;
+            st = pr_vm_call_near(vm, 0x05F3u, 0x05FDu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x05F3u:
+            vm->cpu.ip = 0x05F3u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0002u), (uint16_t)(0xD7B0u));
+            pc = 0x05F9u; break;
+        case 0x05F9u:
+            vm->cpu.ip = 0x05F9u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x05FAu; break;
+        case 0x05FAu:
+            vm->cpu.ip = 0x05FAu;
+            pr_vm_retf(vm, 0x0004u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_0778: canonical_seg=0x0AF8 entry=0x0778 reachable_end=0x079C (36 code B, 36 bound B) */
+pr_vm_status pr_vm_body_res_0af8_0778(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x0778u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x0778u:
+            vm->cpu.ip = 0x0778u;
+            { uint16_t _s = vm->cpu.ds, _o = (uint16_t)(0x4426u);
+              pr_vm_cmp16(vm, pr_vm_rd16(vm, _s, _o), 0x0000u); }
+            pc = 0x077Du; break;
+        case 0x077Du:
+            vm->cpu.ip = 0x077Du;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0787u : 0x077Fu; break;
+        case 0x077Fu:
+            vm->cpu.ip = 0x077Fu;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di + 0x0002u);
+              pr_vm_cmp16(vm, pr_vm_rd16(vm, _s, _o), 0xD7B1u); }
+            pc = 0x0785u; break;
+        case 0x0785u:
+            vm->cpu.ip = 0x0785u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0794u : 0x0787u; break;
+        case 0x0787u:
+            vm->cpu.ip = 0x0787u;
+            vm->cpu.bx = (uint16_t)(pr_vm_rd16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0008u)));
+            pc = 0x078Bu; break;
+        case 0x078Bu:
+            vm->cpu.ip = 0x078Bu;
+            vm->cpu.dx = (uint16_t)(pr_vm_rd16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x000Au)));
+            pc = 0x078Fu; break;
+        case 0x078Fu:
+            vm->cpu.ip = 0x078Fu;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x000Cu)));
+            pc = 0x0793u; break;
+        case 0x0793u:
+            vm->cpu.ip = 0x0793u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x0794u:
+            vm->cpu.ip = 0x0794u;
+            pr_vm_wr16(vm, vm->cpu.ds, (uint16_t)(0x4426u), (uint16_t)(0x0068u));
+            pc = 0x079Au; break;
+        case 0x079Au:
+            vm->cpu.ip = 0x079Au;
+            pc = 0x0787u; break;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_079C: canonical_seg=0x0AF8 entry=0x079C reachable_end=0x07B8 (28 code B, 28 bound B) */
+pr_vm_status pr_vm_body_res_0af8_079c(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x079Cu;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x079Cu:
+            vm->cpu.ip = 0x079Cu;
+            pr_vm_cmp16(vm, vm->cpu.bx, vm->cpu.dx);
+            pc = 0x079Eu; break;
+        case 0x079Eu:
+            vm->cpu.ip = 0x079Eu;
+            pc = pr_cc_e(&vm->cpu) ? 0x07A5u : 0x07A0u; break;
+        case 0x07A0u:
+            vm->cpu.ip = 0x07A0u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_vm_rd8(vm, vm->cpu.es, (uint16_t)(vm->cpu.bx + vm->cpu.di))));
+            pc = 0x07A3u; break;
+        case 0x07A3u:
+            vm->cpu.ip = 0x07A3u;
+            pr_vm_clc(vm);
+            pc = 0x07A4u; break;
+        case 0x07A4u:
+            vm->cpu.ip = 0x07A4u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x07A5u:
+            vm->cpu.ip = 0x07A5u;
+            vm->cpu.di = (uint16_t)(vm->cpu.sp);
+            pc = 0x07A7u; break;
+        case 0x07A7u:
+            vm->cpu.ip = 0x07A7u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.di + 0x0002u)));
+            pc = 0x07ABu; break;
+        case 0x07ABu:
+            vm->cpu.ip = 0x07ABu;
+            st = pr_vm_call_near(vm, 0x07AEu, 0x07EBu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x07AEu:
+            vm->cpu.ip = 0x07AEu;
+            vm->cpu.dx = (uint16_t)(vm->cpu.ax);
+            pc = 0x07B0u; break;
+        case 0x07B0u:
+            vm->cpu.ip = 0x07B0u;
+            pr_vm_cmp16(vm, vm->cpu.bx, vm->cpu.dx);
+            pc = 0x07B2u; break;
+        case 0x07B2u:
+            vm->cpu.ip = 0x07B2u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x07A0u : 0x07B4u; break;
+        case 0x07B4u:
+            vm->cpu.ip = 0x07B4u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x1Au));
+            pc = 0x07B6u; break;
+        case 0x07B6u:
+            vm->cpu.ip = 0x07B6u;
+            pr_vm_stc(vm);
+            pc = 0x07B7u; break;
+        case 0x07B7u:
+            vm->cpu.ip = 0x07B7u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_07B8: canonical_seg=0x0AF8 entry=0x07B8 reachable_end=0x07DC (36 code B, 36 bound B) */
+pr_vm_status pr_vm_body_res_0af8_07b8(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x07B8u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x07B8u:
+            vm->cpu.ip = 0x07B8u;
+            { uint16_t _s = vm->cpu.ds, _o = (uint16_t)(0x4426u);
+              pr_vm_cmp16(vm, pr_vm_rd16(vm, _s, _o), 0x0000u); }
+            pc = 0x07BDu; break;
+        case 0x07BDu:
+            vm->cpu.ip = 0x07BDu;
+            pc = pr_cc_ne(&vm->cpu) ? 0x07C7u : 0x07BFu; break;
+        case 0x07BFu:
+            vm->cpu.ip = 0x07BFu;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di + 0x0002u);
+              pr_vm_cmp16(vm, pr_vm_rd16(vm, _s, _o), 0xD7B2u); }
+            pc = 0x07C5u; break;
+        case 0x07C5u:
+            vm->cpu.ip = 0x07C5u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x07D4u : 0x07C7u; break;
+        case 0x07C7u:
+            vm->cpu.ip = 0x07C7u;
+            vm->cpu.bx = (uint16_t)(pr_vm_rd16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0008u)));
+            pc = 0x07CBu; break;
+        case 0x07CBu:
+            vm->cpu.ip = 0x07CBu;
+            vm->cpu.dx = (uint16_t)(pr_vm_rd16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0004u)));
+            pc = 0x07CFu; break;
+        case 0x07CFu:
+            vm->cpu.ip = 0x07CFu;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x000Cu)));
+            pc = 0x07D3u; break;
+        case 0x07D3u:
+            vm->cpu.ip = 0x07D3u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x07D4u:
+            vm->cpu.ip = 0x07D4u;
+            pr_vm_wr16(vm, vm->cpu.ds, (uint16_t)(0x4426u), (uint16_t)(0x0069u));
+            pc = 0x07DAu; break;
+        case 0x07DAu:
+            vm->cpu.ip = 0x07DAu;
+            pc = 0x07C7u; break;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_081C: canonical_seg=0x0AF8 entry=0x081C reachable_end=0x084A (46 code B, 46 bound B) */
+pr_vm_status pr_vm_body_res_0af8_081c(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x081Cu;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x081Cu:
+            vm->cpu.ip = 0x081Cu;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x081Du; break;
+        case 0x081Du:
+            vm->cpu.ip = 0x081Du;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x081Fu; break;
+        case 0x081Fu:
+            vm->cpu.ip = 0x081Fu;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x0822u; break;
+        case 0x0822u:
+            vm->cpu.ip = 0x0822u;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0823u; break;
+        case 0x0823u:
+            vm->cpu.ip = 0x0823u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0824u; break;
+        case 0x0824u:
+            vm->cpu.ip = 0x0824u;
+            st = pr_vm_call_near(vm, 0x0827u, 0x0778u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0827u:
+            vm->cpu.ip = 0x0827u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x083Du : 0x0829u; break;
+        case 0x0829u:
+            vm->cpu.ip = 0x0829u;
+            st = pr_vm_call_near(vm, 0x082Cu, 0x079Cu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x082Cu:
+            vm->cpu.ip = 0x082Cu;
+            pr_vm_cmp8(vm, pr_cpu_al(&vm->cpu), 0x1Au);
+            pc = 0x082Eu; break;
+        case 0x082Eu:
+            vm->cpu.ip = 0x082Eu;
+            pc = pr_cc_e(&vm->cpu) ? 0x083Du : 0x0830u; break;
+        case 0x0830u:
+            vm->cpu.ip = 0x0830u;
+            vm->cpu.bx = (uint16_t)(pr_vm_inc16(vm, vm->cpu.bx));
+            pc = 0x0831u; break;
+        case 0x0831u:
+            vm->cpu.ip = 0x0831u;
+            pr_vm_cmp8(vm, pr_cpu_al(&vm->cpu), 0x0Du);
+            pc = 0x0833u; break;
+        case 0x0833u:
+            vm->cpu.ip = 0x0833u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0829u : 0x0835u; break;
+        case 0x0835u:
+            vm->cpu.ip = 0x0835u;
+            st = pr_vm_call_near(vm, 0x0838u, 0x079Cu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0838u:
+            vm->cpu.ip = 0x0838u;
+            pr_vm_cmp8(vm, pr_cpu_al(&vm->cpu), 0x0Au);
+            pc = 0x083Au; break;
+        case 0x083Au:
+            vm->cpu.ip = 0x083Au;
+            pc = pr_cc_ne(&vm->cpu) ? 0x083Du : 0x083Cu; break;
+        case 0x083Cu:
+            vm->cpu.ip = 0x083Cu;
+            vm->cpu.bx = (uint16_t)(pr_vm_inc16(vm, vm->cpu.bx));
+            pc = 0x083Du; break;
+        case 0x083Du:
+            vm->cpu.ip = 0x083Du;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.di = (uint16_t)(_v); }
+            pc = 0x083Eu; break;
+        case 0x083Eu:
+            vm->cpu.ip = 0x083Eu;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.es = (uint16_t)(_v); }
+            pc = 0x083Fu; break;
+        case 0x083Fu:
+            vm->cpu.ip = 0x083Fu;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0008u), (uint16_t)(vm->cpu.bx));
+            pc = 0x0843u; break;
+        case 0x0843u:
+            vm->cpu.ip = 0x0843u;
+            st = pr_vm_call_near(vm, 0x0846u, 0x087Bu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0846u:
+            vm->cpu.ip = 0x0846u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x0847u; break;
+        case 0x0847u:
+            vm->cpu.ip = 0x0847u;
+            pr_vm_retf(vm, 0x0004u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_084A: canonical_seg=0x0AF8 entry=0x084A reachable_end=0x086E (36 code B, 36 bound B) */
+pr_vm_status pr_vm_body_res_0af8_084a(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x084Au;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x084Au:
+            vm->cpu.ip = 0x084Au;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x084Bu; break;
+        case 0x084Bu:
+            vm->cpu.ip = 0x084Bu;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x084Du; break;
+        case 0x084Du:
+            vm->cpu.ip = 0x084Du;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x0850u; break;
+        case 0x0850u:
+            vm->cpu.ip = 0x0850u;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0851u; break;
+        case 0x0851u:
+            vm->cpu.ip = 0x0851u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0852u; break;
+        case 0x0852u:
+            vm->cpu.ip = 0x0852u;
+            st = pr_vm_call_near(vm, 0x0855u, 0x07B8u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0855u:
+            vm->cpu.ip = 0x0855u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0861u : 0x0857u; break;
+        case 0x0857u:
+            vm->cpu.ip = 0x0857u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x0Du));
+            pc = 0x0859u; break;
+        case 0x0859u:
+            vm->cpu.ip = 0x0859u;
+            st = pr_vm_call_near(vm, 0x085Cu, 0x07DCu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x085Cu:
+            vm->cpu.ip = 0x085Cu;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x0Au));
+            pc = 0x085Eu; break;
+        case 0x085Eu:
+            vm->cpu.ip = 0x085Eu;
+            st = pr_vm_call_near(vm, 0x0861u, 0x07DCu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0861u:
+            vm->cpu.ip = 0x0861u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.di = (uint16_t)(_v); }
+            pc = 0x0862u; break;
+        case 0x0862u:
+            vm->cpu.ip = 0x0862u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.es = (uint16_t)(_v); }
+            pc = 0x0863u; break;
+        case 0x0863u:
+            vm->cpu.ip = 0x0863u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0008u), (uint16_t)(vm->cpu.bx));
+            pc = 0x0867u; break;
+        case 0x0867u:
+            vm->cpu.ip = 0x0867u;
+            st = pr_vm_call_near(vm, 0x086Au, 0x087Bu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x086Au:
+            vm->cpu.ip = 0x086Au;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x086Bu; break;
+        case 0x086Bu:
+            vm->cpu.ip = 0x086Bu;
+            pr_vm_retf(vm, 0x0004u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_087B: canonical_seg=0x0AF8 entry=0x087B reachable_end=0x0898 (29 code B, 29 bound B) */
+pr_vm_status pr_vm_body_res_0af8_087b(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x087Bu;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x087Bu:
+            vm->cpu.ip = 0x087Bu;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di + 0x001Au);
+              pr_vm_cmp16(vm, pr_vm_rd16(vm, _s, _o), 0x0000u); }
+            pc = 0x0880u; break;
+        case 0x0880u:
+            vm->cpu.ip = 0x0880u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0883u : 0x0882u; break;
+        case 0x0882u:
+            vm->cpu.ip = 0x0882u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x0883u:
+            vm->cpu.ip = 0x0883u;
+            { uint16_t _s = vm->cpu.ds, _o = (uint16_t)(0x4426u);
+              pr_vm_cmp16(vm, pr_vm_rd16(vm, _s, _o), 0x0000u); }
+            pc = 0x0888u; break;
+        case 0x0888u:
+            vm->cpu.ip = 0x0888u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0897u : 0x088Au; break;
+        case 0x088Au:
+            vm->cpu.ip = 0x088Au;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x088Bu; break;
+        case 0x088Bu:
+            vm->cpu.ip = 0x088Bu;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x088Cu; break;
+        case 0x088Cu:
+            vm->cpu.ip = 0x088Cu;
+            { uint16_t _ms = vm->cpu.es, _mo = (uint16_t)(vm->cpu.di + 0x0018u);
+              uint16_t _toff = pr_vm_rd16(vm, _ms, _mo);
+              uint16_t _tcs = pr_vm_rd16(vm, _ms, (uint16_t)(_mo + 2u));
+              st = pr_vm_call_far_ptr(vm, 0x0890u, _tcs, _toff);
+              if (st != PR_VM_OK) return st; }
+            pc = vm->cpu.ip; break;
+        case 0x0890u:
+            vm->cpu.ip = 0x0890u;
+            vm->cpu.ax = (uint16_t)(pr_vm_or16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x0892u; break;
+        case 0x0892u:
+            vm->cpu.ip = 0x0892u;
+            pc = pr_cc_e(&vm->cpu) ? 0x0897u : 0x0894u; break;
+        case 0x0894u:
+            vm->cpu.ip = 0x0894u;
+            pr_vm_wr16(vm, vm->cpu.ds, (uint16_t)(0x4426u), (uint16_t)(vm->cpu.ax));
+            pc = 0x0897u; break;
+        case 0x0897u:
+            vm->cpu.ip = 0x0897u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_08E1: canonical_seg=0x0AF8 entry=0x08E1 reachable_end=0x0919 (56 code B, 56 bound B) */
+pr_vm_status pr_vm_body_res_0af8_08e1(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x08E1u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x08E1u:
+            vm->cpu.ip = 0x08E1u;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x08E2u; break;
+        case 0x08E2u:
+            vm->cpu.ip = 0x08E2u;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x08E4u; break;
+        case 0x08E4u:
+            vm->cpu.ip = 0x08E4u;
+            pr_vm_push16(vm, vm->cpu.ds);
+            pc = 0x08E5u; break;
+        case 0x08E5u:
+            vm->cpu.ip = 0x08E5u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Cu)));
+            pc = 0x08E8u; break;
+        case 0x08E8u:
+            vm->cpu.ip = 0x08E8u;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x08E9u; break;
+        case 0x08E9u:
+            vm->cpu.ip = 0x08E9u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x08EAu; break;
+        case 0x08EAu:
+            vm->cpu.ip = 0x08EAu;
+            st = pr_vm_call_near(vm, 0x08EDu, 0x0778u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x08EDu:
+            vm->cpu.ip = 0x08EDu;
+            vm->cpu.si = (uint16_t)(pr_vm_lds(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0008u)));
+            pc = 0x08F0u; break;
+        case 0x08F0u:
+            vm->cpu.ip = 0x08F0u;
+            vm->cpu.cx = (uint16_t)(0x0000u);
+            pc = 0x08F3u; break;
+        case 0x08F3u:
+            vm->cpu.ip = 0x08F3u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x090Au : 0x08F5u; break;
+        case 0x08F5u:
+            vm->cpu.ip = 0x08F5u;
+            st = pr_vm_call_near(vm, 0x08F8u, 0x079Cu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x08F8u:
+            vm->cpu.ip = 0x08F8u;
+            pr_vm_cmp8(vm, pr_cpu_al(&vm->cpu), 0x0Du);
+            pc = 0x08FAu; break;
+        case 0x08FAu:
+            vm->cpu.ip = 0x08FAu;
+            pc = pr_cc_e(&vm->cpu) ? 0x090Au : 0x08FCu; break;
+        case 0x08FCu:
+            vm->cpu.ip = 0x08FCu;
+            pr_vm_cmp8(vm, pr_cpu_al(&vm->cpu), 0x1Au);
+            pc = 0x08FEu; break;
+        case 0x08FEu:
+            vm->cpu.ip = 0x08FEu;
+            pc = pr_cc_e(&vm->cpu) ? 0x090Au : 0x0900u; break;
+        case 0x0900u:
+            vm->cpu.ip = 0x0900u;
+            vm->cpu.bx = (uint16_t)(pr_vm_inc16(vm, vm->cpu.bx));
+            pc = 0x0901u; break;
+        case 0x0901u:
+            vm->cpu.ip = 0x0901u;
+            vm->cpu.cx = (uint16_t)(pr_vm_inc16(vm, vm->cpu.cx));
+            pc = 0x0902u; break;
+        case 0x0902u:
+            vm->cpu.ip = 0x0902u;
+            vm->cpu.si = (uint16_t)(pr_vm_inc16(vm, vm->cpu.si));
+            pc = 0x0903u; break;
+        case 0x0903u:
+            vm->cpu.ip = 0x0903u;
+            pr_vm_wr8(vm, vm->cpu.ds, (uint16_t)(vm->cpu.si), (uint8_t)(pr_cpu_al(&vm->cpu)));
+            pc = 0x0905u; break;
+        case 0x0905u:
+            vm->cpu.ip = 0x0905u;
+            pr_vm_cmp16(vm, vm->cpu.cx, pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x0908u; break;
+        case 0x0908u:
+            vm->cpu.ip = 0x0908u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x08F5u : 0x090Au; break;
+        case 0x090Au:
+            vm->cpu.ip = 0x090Au;
+            vm->cpu.si = (uint16_t)(pr_vm_sub16(vm, vm->cpu.si, vm->cpu.cx));
+            pc = 0x090Cu; break;
+        case 0x090Cu:
+            vm->cpu.ip = 0x090Cu;
+            pr_vm_wr8(vm, vm->cpu.ds, (uint16_t)(vm->cpu.si), (uint8_t)(pr_cpu_cl(&vm->cpu)));
+            pc = 0x090Eu; break;
+        case 0x090Eu:
+            vm->cpu.ip = 0x090Eu;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.di = (uint16_t)(_v); }
+            pc = 0x090Fu; break;
+        case 0x090Fu:
+            vm->cpu.ip = 0x090Fu;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.es = (uint16_t)(_v); }
+            pc = 0x0910u; break;
+        case 0x0910u:
+            vm->cpu.ip = 0x0910u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0008u), (uint16_t)(vm->cpu.bx));
+            pc = 0x0914u; break;
+        case 0x0914u:
+            vm->cpu.ip = 0x0914u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.ds = (uint16_t)(_v); }
+            pc = 0x0915u; break;
+        case 0x0915u:
+            vm->cpu.ip = 0x0915u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x0916u; break;
+        case 0x0916u:
+            vm->cpu.ip = 0x0916u;
+            pr_vm_retf(vm, 0x0006u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_0919: canonical_seg=0x0AF8 entry=0x0919 reachable_end=0x0957 (62 code B, 62 bound B) */
+pr_vm_status pr_vm_body_res_0af8_0919(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x0919u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x0919u:
+            vm->cpu.ip = 0x0919u;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x091Au; break;
+        case 0x091Au:
+            vm->cpu.ip = 0x091Au;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x091Cu; break;
+        case 0x091Cu:
+            vm->cpu.ip = 0x091Cu;
+            pr_vm_push16(vm, vm->cpu.ds);
+            pc = 0x091Du; break;
+        case 0x091Du:
+            vm->cpu.ip = 0x091Du;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Cu)));
+            pc = 0x0920u; break;
+        case 0x0920u:
+            vm->cpu.ip = 0x0920u;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0921u; break;
+        case 0x0921u:
+            vm->cpu.ip = 0x0921u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0922u; break;
+        case 0x0922u:
+            vm->cpu.ip = 0x0922u;
+            st = pr_vm_call_near(vm, 0x0925u, 0x07B8u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0925u:
+            vm->cpu.ip = 0x0925u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x094Cu : 0x0927u; break;
+        case 0x0927u:
+            vm->cpu.ip = 0x0927u;
+            vm->cpu.si = (uint16_t)(pr_vm_lds(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0008u)));
+            pc = 0x092Au; break;
+        case 0x092Au:
+            vm->cpu.ip = 0x092Au;
+            vm->cpu.cx = (uint16_t)(pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x092Du; break;
+        case 0x092Du:
+            vm->cpu.ip = 0x092Du;
+            pr_vm_cld(vm);
+            pc = 0x092Eu; break;
+        case 0x092Eu:
+            vm->cpu.ip = 0x092Eu;
+            st = pr_vm_lods(vm, 1u, -1, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x092Fu; break;
+        case 0x092Fu:
+            vm->cpu.ip = 0x092Fu;
+            pr_cpu_set_ah(&vm->cpu, (uint8_t)(pr_vm_xor8(vm, pr_cpu_ah(&vm->cpu), pr_cpu_ah(&vm->cpu))));
+            pc = 0x0931u; break;
+        case 0x0931u:
+            vm->cpu.ip = 0x0931u;
+            vm->cpu.cx = (uint16_t)(pr_vm_sub16(vm, vm->cpu.cx, vm->cpu.ax));
+            pc = 0x0933u; break;
+        case 0x0933u:
+            vm->cpu.ip = 0x0933u;
+            pc = pr_cc_le(&vm->cpu) ? 0x0941u : 0x0935u; break;
+        case 0x0935u:
+            vm->cpu.ip = 0x0935u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x20u));
+            pc = 0x0937u; break;
+        case 0x0937u:
+            vm->cpu.ip = 0x0937u;
+            st = pr_vm_call_near(vm, 0x093Au, 0x07DCu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x093Au:
+            vm->cpu.ip = 0x093Au;
+            vm->cpu.cx = (uint16_t)(vm->cpu.cx - 1u);
+            pc = (vm->cpu.cx != 0u) ? 0x0935u : 0x093Cu; break;
+        case 0x093Cu:
+            vm->cpu.ip = 0x093Cu;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_vm_rd8(vm, vm->cpu.ds, (uint16_t)(vm->cpu.si + 0xFFFFu))));
+            pc = 0x093Fu; break;
+        case 0x093Fu:
+            vm->cpu.ip = 0x093Fu;
+            pr_cpu_set_ah(&vm->cpu, (uint8_t)(pr_vm_xor8(vm, pr_cpu_ah(&vm->cpu), pr_cpu_ah(&vm->cpu))));
+            pc = 0x0941u; break;
+        case 0x0941u:
+            vm->cpu.ip = 0x0941u;
+            vm->cpu.cx = (uint16_t)(vm->cpu.ax);
+            pc = 0x0943u; break;
+        case 0x0943u:
+            vm->cpu.ip = 0x0943u;
+            pc = (vm->cpu.cx == 0u) ? 0x094Cu : 0x0945u; break;
+        case 0x0945u:
+            vm->cpu.ip = 0x0945u;
+            pr_vm_cld(vm);
+            pc = 0x0946u; break;
+        case 0x0946u:
+            vm->cpu.ip = 0x0946u;
+            st = pr_vm_lods(vm, 1u, -1, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0947u; break;
+        case 0x0947u:
+            vm->cpu.ip = 0x0947u;
+            st = pr_vm_call_near(vm, 0x094Au, 0x07DCu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x094Au:
+            vm->cpu.ip = 0x094Au;
+            vm->cpu.cx = (uint16_t)(vm->cpu.cx - 1u);
+            pc = (vm->cpu.cx != 0u) ? 0x0945u : 0x094Cu; break;
+        case 0x094Cu:
+            vm->cpu.ip = 0x094Cu;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.di = (uint16_t)(_v); }
+            pc = 0x094Du; break;
+        case 0x094Du:
+            vm->cpu.ip = 0x094Du;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.es = (uint16_t)(_v); }
+            pc = 0x094Eu; break;
+        case 0x094Eu:
+            vm->cpu.ip = 0x094Eu;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0008u), (uint16_t)(vm->cpu.bx));
+            pc = 0x0952u; break;
+        case 0x0952u:
+            vm->cpu.ip = 0x0952u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.ds = (uint16_t)(_v); }
+            pc = 0x0953u; break;
+        case 0x0953u:
+            vm->cpu.ip = 0x0953u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x0954u; break;
+        case 0x0954u:
+            vm->cpu.ip = 0x0954u;
+            pr_vm_retf(vm, 0x0006u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_0A04: canonical_seg=0x0AF8 entry=0x0A04 reachable_end=0x0A3F (59 code B, 59 bound B) */
+pr_vm_status pr_vm_body_res_0af8_0a04(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x0A04u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x0A04u:
+            vm->cpu.ip = 0x0A04u;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(0x00u));
+            pc = 0x0A06u; break;
+        case 0x0A06u:
+            vm->cpu.ip = 0x0A06u;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x0A07u; break;
+        case 0x0A07u:
+            vm->cpu.ip = 0x0A07u;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x0A09u; break;
+        case 0x0A09u:
+            vm->cpu.ip = 0x0A09u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x0A0Cu; break;
+        case 0x0A0Cu:
+            vm->cpu.ip = 0x0A0Cu;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0A0Du; break;
+        case 0x0A0Du:
+            vm->cpu.ip = 0x0A0Du;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0A0Eu; break;
+        case 0x0A0Eu:
+            vm->cpu.ip = 0x0A0Eu;
+            st = pr_vm_call_near(vm, 0x0A11u, 0x0778u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0A11u:
+            vm->cpu.ip = 0x0A11u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x0A2Fu : 0x0A13u; break;
+        case 0x0A13u:
+            vm->cpu.ip = 0x0A13u;
+            st = pr_vm_call_near(vm, 0x0A16u, 0x079Cu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0A16u:
+            vm->cpu.ip = 0x0A16u;
+            pr_vm_cmp8(vm, pr_cpu_al(&vm->cpu), 0x1Au);
+            pc = 0x0A18u; break;
+        case 0x0A18u:
+            vm->cpu.ip = 0x0A18u;
+            pc = pr_cc_e(&vm->cpu) ? 0x0A33u : 0x0A1Au; break;
+        case 0x0A1Au:
+            vm->cpu.ip = 0x0A1Au;
+            pr_vm_test8(vm, pr_cpu_cl(&vm->cpu), 0x01u);
+            pc = 0x0A1Du; break;
+        case 0x0A1Du:
+            vm->cpu.ip = 0x0A1Du;
+            pc = pr_cc_e(&vm->cpu) ? 0x0A23u : 0x0A1Fu; break;
+        case 0x0A1Fu:
+            vm->cpu.ip = 0x0A1Fu;
+            pr_vm_cmp8(vm, pr_cpu_al(&vm->cpu), 0x0Du);
+            pc = 0x0A21u; break;
+        case 0x0A21u:
+            vm->cpu.ip = 0x0A21u;
+            pc = pr_cc_e(&vm->cpu) ? 0x0A33u : 0x0A23u; break;
+        case 0x0A23u:
+            vm->cpu.ip = 0x0A23u;
+            pr_vm_test8(vm, pr_cpu_cl(&vm->cpu), 0x02u);
+            pc = 0x0A26u; break;
+        case 0x0A26u:
+            vm->cpu.ip = 0x0A26u;
+            pc = pr_cc_e(&vm->cpu) ? 0x0A2Fu : 0x0A28u; break;
+        case 0x0A28u:
+            vm->cpu.ip = 0x0A28u;
+            pr_vm_cmp8(vm, pr_cpu_al(&vm->cpu), 0x20u);
+            pc = 0x0A2Au; break;
+        case 0x0A2Au:
+            vm->cpu.ip = 0x0A2Au;
+            pc = pr_cc_a(&vm->cpu) ? 0x0A2Fu : 0x0A2Cu; break;
+        case 0x0A2Cu:
+            vm->cpu.ip = 0x0A2Cu;
+            vm->cpu.bx = (uint16_t)(pr_vm_inc16(vm, vm->cpu.bx));
+            pc = 0x0A2Du; break;
+        case 0x0A2Du:
+            vm->cpu.ip = 0x0A2Du;
+            pc = 0x0A13u; break;
+        case 0x0A2Fu:
+            vm->cpu.ip = 0x0A2Fu;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x00u));
+            pc = 0x0A31u; break;
+        case 0x0A31u:
+            vm->cpu.ip = 0x0A31u;
+            pc = 0x0A35u; break;
+        case 0x0A33u:
+            vm->cpu.ip = 0x0A33u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x01u));
+            pc = 0x0A35u; break;
+        case 0x0A35u:
+            vm->cpu.ip = 0x0A35u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.di = (uint16_t)(_v); }
+            pc = 0x0A36u; break;
+        case 0x0A36u:
+            vm->cpu.ip = 0x0A36u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.es = (uint16_t)(_v); }
+            pc = 0x0A37u; break;
+        case 0x0A37u:
+            vm->cpu.ip = 0x0A37u;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di + 0x0008u), (uint16_t)(vm->cpu.bx));
+            pc = 0x0A3Bu; break;
+        case 0x0A3Bu:
+            vm->cpu.ip = 0x0A3Bu;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x0A3Cu; break;
+        case 0x0A3Cu:
+            vm->cpu.ip = 0x0A3Cu;
+            pr_vm_retf(vm, 0x0004u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
 /* RES_0AF8_0A3F: canonical_seg=0x0AF8 entry=0x0A3F reachable_end=0x0A57 (24 code B, 24 bound B) */
 pr_vm_status pr_vm_body_res_0af8_0a3f(pr_vm *vm)
 {
@@ -589,6 +2479,52 @@ pr_vm_status pr_vm_body_res_0af8_0a5b(pr_vm *vm)
             pc = 0x0A75u; break;
         case 0x0A75u:
             vm->cpu.ip = 0x0A75u;
+            pr_vm_retf(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_0AFC: canonical_seg=0x0AF8 entry=0x0AFC reachable_end=0x0B0B (15 code B, 15 bound B) */
+pr_vm_status pr_vm_body_res_0af8_0afc(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x0AFCu;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x0AFCu:
+            vm->cpu.ip = 0x0AFCu;
+            vm->cpu.dx = (uint16_t)(pr_vm_or16(vm, vm->cpu.dx, vm->cpu.dx));
+            pc = 0x0AFEu; break;
+        case 0x0AFEu:
+            vm->cpu.ip = 0x0AFEu;
+            pc = pr_cc_ge(&vm->cpu) ? 0x0B0Au : 0x0B00u; break;
+        case 0x0B00u:
+            vm->cpu.ip = 0x0B00u;
+            vm->cpu.ax = (uint16_t)(~vm->cpu.ax);
+            pc = 0x0B02u; break;
+        case 0x0B02u:
+            vm->cpu.ip = 0x0B02u;
+            vm->cpu.dx = (uint16_t)(~vm->cpu.dx);
+            pc = 0x0B04u; break;
+        case 0x0B04u:
+            vm->cpu.ip = 0x0B04u;
+            vm->cpu.ax = (uint16_t)(pr_vm_add16(vm, vm->cpu.ax, 0x0001u));
+            pc = 0x0B07u; break;
+        case 0x0B07u:
+            vm->cpu.ip = 0x0B07u;
+            vm->cpu.dx = (uint16_t)(pr_vm_adc16(vm, vm->cpu.dx, 0x0000u));
+            pc = 0x0B0Au; break;
+        case 0x0B0Au:
+            vm->cpu.ip = 0x0B0Au;
             pr_vm_retf(vm, 0x0000u);
             return PR_VM_OK;
         default:
@@ -745,6 +2681,138 @@ pr_vm_status pr_vm_body_res_0af8_0b25(pr_vm *vm)
         case 0x0B46u:
             vm->cpu.ip = 0x0B46u;
             pr_vm_retf(vm, 0x000Au);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_0B57: canonical_seg=0x0AF8 entry=0x0B57 reachable_end=0x0B98 (65 code B, 65 bound B) */
+pr_vm_status pr_vm_body_res_0af8_0b57(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x0B57u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x0B57u:
+            vm->cpu.ip = 0x0B57u;
+            pr_vm_cld(vm);
+            pc = 0x0B58u; break;
+        case 0x0B58u:
+            vm->cpu.ip = 0x0B58u;
+            vm->cpu.bx = (uint16_t)(vm->cpu.sp);
+            pc = 0x0B5Au; break;
+        case 0x0B5Au:
+            vm->cpu.ip = 0x0B5Au;
+            vm->cpu.dx = (uint16_t)(vm->cpu.ds);
+            pc = 0x0B5Cu; break;
+        case 0x0B5Cu:
+            vm->cpu.ip = 0x0B5Cu;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bx + 0x000Cu)));
+            pc = 0x0B60u; break;
+        case 0x0B60u:
+            vm->cpu.ip = 0x0B60u;
+            vm->cpu.si = (uint16_t)(pr_vm_lds(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bx + 0x0008u)));
+            pc = 0x0B64u; break;
+        case 0x0B64u:
+            vm->cpu.ip = 0x0B64u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_vm_rd8(vm, vm->cpu.ds, (uint16_t)(vm->cpu.si))));
+            pc = 0x0B66u; break;
+        case 0x0B66u:
+            vm->cpu.ip = 0x0B66u;
+            pr_cpu_set_ah(&vm->cpu, (uint8_t)(pr_vm_xor8(vm, pr_cpu_ah(&vm->cpu), pr_cpu_ah(&vm->cpu))));
+            pc = 0x0B68u; break;
+        case 0x0B68u:
+            vm->cpu.ip = 0x0B68u;
+            vm->cpu.cx = (uint16_t)(pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bx + 0x0006u)));
+            pc = 0x0B6Cu; break;
+        case 0x0B6Cu:
+            vm->cpu.ip = 0x0B6Cu;
+            vm->cpu.cx = (uint16_t)(pr_vm_or16(vm, vm->cpu.cx, vm->cpu.cx));
+            pc = 0x0B6Eu; break;
+        case 0x0B6Eu:
+            vm->cpu.ip = 0x0B6Eu;
+            pc = pr_cc_g(&vm->cpu) ? 0x0B73u : 0x0B70u; break;
+        case 0x0B70u:
+            vm->cpu.ip = 0x0B70u;
+            vm->cpu.cx = (uint16_t)(0x0001u);
+            pc = 0x0B73u; break;
+        case 0x0B73u:
+            vm->cpu.ip = 0x0B73u;
+            vm->cpu.si = (uint16_t)(pr_vm_add16(vm, vm->cpu.si, vm->cpu.cx));
+            pc = 0x0B75u; break;
+        case 0x0B75u:
+            vm->cpu.ip = 0x0B75u;
+            vm->cpu.ax = (uint16_t)(pr_vm_sub16(vm, vm->cpu.ax, vm->cpu.cx));
+            pc = 0x0B77u; break;
+        case 0x0B77u:
+            vm->cpu.ip = 0x0B77u;
+            pc = pr_cc_b(&vm->cpu) ? 0x0B8Cu : 0x0B79u; break;
+        case 0x0B79u:
+            vm->cpu.ip = 0x0B79u;
+            vm->cpu.ax = (uint16_t)(pr_vm_inc16(vm, vm->cpu.ax));
+            pc = 0x0B7Au; break;
+        case 0x0B7Au:
+            vm->cpu.ip = 0x0B7Au;
+            vm->cpu.cx = (uint16_t)(pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bx + 0x0004u)));
+            pc = 0x0B7Eu; break;
+        case 0x0B7Eu:
+            vm->cpu.ip = 0x0B7Eu;
+            vm->cpu.cx = (uint16_t)(pr_vm_or16(vm, vm->cpu.cx, vm->cpu.cx));
+            pc = 0x0B80u; break;
+        case 0x0B80u:
+            vm->cpu.ip = 0x0B80u;
+            pc = pr_cc_ge(&vm->cpu) ? 0x0B84u : 0x0B82u; break;
+        case 0x0B82u:
+            vm->cpu.ip = 0x0B82u;
+            vm->cpu.cx = (uint16_t)(pr_vm_xor16(vm, vm->cpu.cx, vm->cpu.cx));
+            pc = 0x0B84u; break;
+        case 0x0B84u:
+            vm->cpu.ip = 0x0B84u;
+            pr_vm_cmp16(vm, vm->cpu.ax, vm->cpu.cx);
+            pc = 0x0B86u; break;
+        case 0x0B86u:
+            vm->cpu.ip = 0x0B86u;
+            pc = pr_cc_be(&vm->cpu) ? 0x0B8Eu : 0x0B88u; break;
+        case 0x0B88u:
+            vm->cpu.ip = 0x0B88u;
+            vm->cpu.ax = (uint16_t)(vm->cpu.cx);
+            pc = 0x0B8Au; break;
+        case 0x0B8Au:
+            vm->cpu.ip = 0x0B8Au;
+            pc = 0x0B8Eu; break;
+        case 0x0B8Cu:
+            vm->cpu.ip = 0x0B8Cu;
+            vm->cpu.ax = (uint16_t)(pr_vm_xor16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x0B8Eu; break;
+        case 0x0B8Eu:
+            vm->cpu.ip = 0x0B8Eu;
+            st = pr_vm_stos(vm, 1u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0B8Fu; break;
+        case 0x0B8Fu:
+            vm->cpu.ip = 0x0B8Fu;
+            vm->cpu.cx = (uint16_t)(vm->cpu.ax);
+            pc = 0x0B91u; break;
+        case 0x0B91u:
+            vm->cpu.ip = 0x0B91u;
+            st = pr_vm_movs(vm, 1u, -1, 1);
+            if (st != PR_VM_OK) return st;
+            pc = 0x0B93u; break;
+        case 0x0B93u:
+            vm->cpu.ip = 0x0B93u;
+            vm->cpu.ds = (uint16_t)(vm->cpu.dx);
+            pc = 0x0B95u; break;
+        case 0x0B95u:
+            vm->cpu.ip = 0x0B95u;
+            pr_vm_retf(vm, 0x0008u);
             return PR_VM_OK;
         default:
             vm->fault_cs = vm->cpu.cs;
@@ -1002,6 +3070,397 @@ pr_vm_status pr_vm_body_res_0af8_0c3b(pr_vm *vm)
     }
 }
 
+/* RES_0AF8_0C68: canonical_seg=0x0AF8 entry=0x0C68 reachable_end=0x0CBC (84 code B, 84 bound B) */
+pr_vm_status pr_vm_body_res_0af8_0c68(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x0C68u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x0C68u:
+            vm->cpu.ip = 0x0C68u;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x0C69u; break;
+        case 0x0C69u:
+            vm->cpu.ip = 0x0C69u;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x0C6Bu; break;
+        case 0x0C6Bu:
+            vm->cpu.ip = 0x0C6Bu;
+            vm->cpu.sp = (uint16_t)(pr_vm_sub16(vm, vm->cpu.sp, 0x0200u));
+            pc = 0x0C6Fu; break;
+        case 0x0C6Fu:
+            vm->cpu.ip = 0x0C6Fu;
+            vm->cpu.di = (uint16_t)((uint16_t)(vm->cpu.bp + 0xFF00u));
+            pc = 0x0C73u; break;
+        case 0x0C73u:
+            vm->cpu.ip = 0x0C73u;
+            pr_vm_push16(vm, vm->cpu.ss);
+            pc = 0x0C74u; break;
+        case 0x0C74u:
+            vm->cpu.ip = 0x0C74u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0C75u; break;
+        case 0x0C75u:
+            vm->cpu.ip = 0x0C75u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Au)));
+            pc = 0x0C78u; break;
+        case 0x0C78u:
+            vm->cpu.ip = 0x0C78u;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0C79u; break;
+        case 0x0C79u:
+            vm->cpu.ip = 0x0C79u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0C7Au; break;
+        case 0x0C7Au:
+            vm->cpu.ip = 0x0C7Au;
+            vm->cpu.ax = (uint16_t)(0x0001u);
+            pc = 0x0C7Du; break;
+        case 0x0C7Du:
+            vm->cpu.ip = 0x0C7Du;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x0C7Eu; break;
+        case 0x0C7Eu:
+            vm->cpu.ip = 0x0C7Eu;
+            vm->cpu.ax = (uint16_t)(pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x0C81u; break;
+        case 0x0C81u:
+            vm->cpu.ip = 0x0C81u;
+            vm->cpu.ax = (uint16_t)(pr_vm_dec16(vm, vm->cpu.ax));
+            pc = 0x0C82u; break;
+        case 0x0C82u:
+            vm->cpu.ip = 0x0C82u;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x0C83u; break;
+        case 0x0C83u:
+            vm->cpu.ip = 0x0C83u;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0C84u; break;
+        case 0x0C84u:
+            vm->cpu.ip = 0x0C84u;
+            st = pr_vm_call_near(vm, 0x0C87u, 0x0B57u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0C87u:
+            vm->cpu.ip = 0x0C87u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Eu)));
+            pc = 0x0C8Au; break;
+        case 0x0C8Au:
+            vm->cpu.ip = 0x0C8Au;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0C8Bu; break;
+        case 0x0C8Bu:
+            vm->cpu.ip = 0x0C8Bu;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0C8Cu; break;
+        case 0x0C8Cu:
+            vm->cpu.ip = 0x0C8Cu;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0C8Du; break;
+        case 0x0C8Du:
+            vm->cpu.ip = 0x0C8Du;
+            st = pr_vm_call_near(vm, 0x0C90u, 0x0B98u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0C90u:
+            vm->cpu.ip = 0x0C90u;
+            vm->cpu.di = (uint16_t)((uint16_t)(vm->cpu.bp + 0xFE00u));
+            pc = 0x0C94u; break;
+        case 0x0C94u:
+            vm->cpu.ip = 0x0C94u;
+            pr_vm_push16(vm, vm->cpu.ss);
+            pc = 0x0C95u; break;
+        case 0x0C95u:
+            vm->cpu.ip = 0x0C95u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0C96u; break;
+        case 0x0C96u:
+            vm->cpu.ip = 0x0C96u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Au)));
+            pc = 0x0C99u; break;
+        case 0x0C99u:
+            vm->cpu.ip = 0x0C99u;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0C9Au; break;
+        case 0x0C9Au:
+            vm->cpu.ip = 0x0C9Au;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0C9Bu; break;
+        case 0x0C9Bu:
+            vm->cpu.ip = 0x0C9Bu;
+            pr_vm_push16(vm, pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x0C9Eu; break;
+        case 0x0C9Eu:
+            vm->cpu.ip = 0x0C9Eu;
+            vm->cpu.ax = (uint16_t)(0x00FFu);
+            pc = 0x0CA1u; break;
+        case 0x0CA1u:
+            vm->cpu.ip = 0x0CA1u;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x0CA2u; break;
+        case 0x0CA2u:
+            vm->cpu.ip = 0x0CA2u;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0CA3u; break;
+        case 0x0CA3u:
+            vm->cpu.ip = 0x0CA3u;
+            st = pr_vm_call_near(vm, 0x0CA6u, 0x0B57u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0CA6u:
+            vm->cpu.ip = 0x0CA6u;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0CA7u; break;
+        case 0x0CA7u:
+            vm->cpu.ip = 0x0CA7u;
+            st = pr_vm_call_near(vm, 0x0CAAu, 0x0B98u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0CAAu:
+            vm->cpu.ip = 0x0CAAu;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Au)));
+            pc = 0x0CADu; break;
+        case 0x0CADu:
+            vm->cpu.ip = 0x0CADu;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0CAEu; break;
+        case 0x0CAEu:
+            vm->cpu.ip = 0x0CAEu;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0CAFu; break;
+        case 0x0CAFu:
+            vm->cpu.ip = 0x0CAFu;
+            pr_vm_push16(vm, pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0008u)));
+            pc = 0x0CB2u; break;
+        case 0x0CB2u:
+            vm->cpu.ip = 0x0CB2u;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0CB3u; break;
+        case 0x0CB3u:
+            vm->cpu.ip = 0x0CB3u;
+            st = pr_vm_call_near(vm, 0x0CB6u, 0x0B25u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0CB6u:
+            vm->cpu.ip = 0x0CB6u;
+            vm->cpu.sp = (uint16_t)(vm->cpu.bp);
+            pc = 0x0CB8u; break;
+        case 0x0CB8u:
+            vm->cpu.ip = 0x0CB8u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x0CB9u; break;
+        case 0x0CB9u:
+            vm->cpu.ip = 0x0CB9u;
+            pr_vm_retf(vm, 0x000Cu);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_0CBC: canonical_seg=0x0AF8 entry=0x0CBC reachable_end=0x0D12 (86 code B, 86 bound B) */
+pr_vm_status pr_vm_body_res_0af8_0cbc(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x0CBCu;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x0CBCu:
+            vm->cpu.ip = 0x0CBCu;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x0CBDu; break;
+        case 0x0CBDu:
+            vm->cpu.ip = 0x0CBDu;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x0CBFu; break;
+        case 0x0CBFu:
+            vm->cpu.ip = 0x0CBFu;
+            vm->cpu.sp = (uint16_t)(pr_vm_sub16(vm, vm->cpu.sp, 0x0200u));
+            pc = 0x0CC3u; break;
+        case 0x0CC3u:
+            vm->cpu.ip = 0x0CC3u;
+            { uint16_t _s = vm->cpu.ss, _o = (uint16_t)(vm->cpu.bp + 0x0006u);
+              pr_vm_cmp16(vm, pr_vm_rd16(vm, _s, _o), 0x0000u); }
+            pc = 0x0CC7u; break;
+        case 0x0CC7u:
+            vm->cpu.ip = 0x0CC7u;
+            pc = pr_cc_le(&vm->cpu) ? 0x0D0Cu : 0x0CC9u; break;
+        case 0x0CC9u:
+            vm->cpu.ip = 0x0CC9u;
+            vm->cpu.di = (uint16_t)((uint16_t)(vm->cpu.bp + 0xFF00u));
+            pc = 0x0CCDu; break;
+        case 0x0CCDu:
+            vm->cpu.ip = 0x0CCDu;
+            pr_vm_push16(vm, vm->cpu.ss);
+            pc = 0x0CCEu; break;
+        case 0x0CCEu:
+            vm->cpu.ip = 0x0CCEu;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0CCFu; break;
+        case 0x0CCFu:
+            vm->cpu.ip = 0x0CCFu;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Au)));
+            pc = 0x0CD2u; break;
+        case 0x0CD2u:
+            vm->cpu.ip = 0x0CD2u;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0CD3u; break;
+        case 0x0CD3u:
+            vm->cpu.ip = 0x0CD3u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0CD4u; break;
+        case 0x0CD4u:
+            vm->cpu.ip = 0x0CD4u;
+            vm->cpu.ax = (uint16_t)(0x0001u);
+            pc = 0x0CD7u; break;
+        case 0x0CD7u:
+            vm->cpu.ip = 0x0CD7u;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x0CD8u; break;
+        case 0x0CD8u:
+            vm->cpu.ip = 0x0CD8u;
+            vm->cpu.ax = (uint16_t)(pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0008u)));
+            pc = 0x0CDBu; break;
+        case 0x0CDBu:
+            vm->cpu.ip = 0x0CDBu;
+            vm->cpu.ax = (uint16_t)(pr_vm_dec16(vm, vm->cpu.ax));
+            pc = 0x0CDCu; break;
+        case 0x0CDCu:
+            vm->cpu.ip = 0x0CDCu;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x0CDDu; break;
+        case 0x0CDDu:
+            vm->cpu.ip = 0x0CDDu;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0CDEu; break;
+        case 0x0CDEu:
+            vm->cpu.ip = 0x0CDEu;
+            st = pr_vm_call_near(vm, 0x0CE1u, 0x0B57u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0CE1u:
+            vm->cpu.ip = 0x0CE1u;
+            vm->cpu.di = (uint16_t)((uint16_t)(vm->cpu.bp + 0xFE00u));
+            pc = 0x0CE5u; break;
+        case 0x0CE5u:
+            vm->cpu.ip = 0x0CE5u;
+            pr_vm_push16(vm, vm->cpu.ss);
+            pc = 0x0CE6u; break;
+        case 0x0CE6u:
+            vm->cpu.ip = 0x0CE6u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0CE7u; break;
+        case 0x0CE7u:
+            vm->cpu.ip = 0x0CE7u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Au)));
+            pc = 0x0CEAu; break;
+        case 0x0CEAu:
+            vm->cpu.ip = 0x0CEAu;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0CEBu; break;
+        case 0x0CEBu:
+            vm->cpu.ip = 0x0CEBu;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0CECu; break;
+        case 0x0CECu:
+            vm->cpu.ip = 0x0CECu;
+            vm->cpu.ax = (uint16_t)(pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0008u)));
+            pc = 0x0CEFu; break;
+        case 0x0CEFu:
+            vm->cpu.ip = 0x0CEFu;
+            vm->cpu.ax = (uint16_t)(pr_vm_add16(vm, vm->cpu.ax, pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u))));
+            pc = 0x0CF2u; break;
+        case 0x0CF2u:
+            vm->cpu.ip = 0x0CF2u;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x0CF3u; break;
+        case 0x0CF3u:
+            vm->cpu.ip = 0x0CF3u;
+            vm->cpu.ax = (uint16_t)(0x00FFu);
+            pc = 0x0CF6u; break;
+        case 0x0CF6u:
+            vm->cpu.ip = 0x0CF6u;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x0CF7u; break;
+        case 0x0CF7u:
+            vm->cpu.ip = 0x0CF7u;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0CF8u; break;
+        case 0x0CF8u:
+            vm->cpu.ip = 0x0CF8u;
+            st = pr_vm_call_near(vm, 0x0CFBu, 0x0B57u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0CFBu:
+            vm->cpu.ip = 0x0CFBu;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0CFCu; break;
+        case 0x0CFCu:
+            vm->cpu.ip = 0x0CFCu;
+            st = pr_vm_call_near(vm, 0x0CFFu, 0x0B98u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0CFFu:
+            vm->cpu.ip = 0x0CFFu;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Au)));
+            pc = 0x0D02u; break;
+        case 0x0D02u:
+            vm->cpu.ip = 0x0D02u;
+            pr_vm_push16(vm, vm->cpu.es);
+            pc = 0x0D03u; break;
+        case 0x0D03u:
+            vm->cpu.ip = 0x0D03u;
+            pr_vm_push16(vm, vm->cpu.di);
+            pc = 0x0D04u; break;
+        case 0x0D04u:
+            vm->cpu.ip = 0x0D04u;
+            vm->cpu.ax = (uint16_t)(0x00FFu);
+            pc = 0x0D07u; break;
+        case 0x0D07u:
+            vm->cpu.ip = 0x0D07u;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x0D08u; break;
+        case 0x0D08u:
+            vm->cpu.ip = 0x0D08u;
+            pr_vm_push16(vm, vm->cpu.cs);
+            pc = 0x0D09u; break;
+        case 0x0D09u:
+            vm->cpu.ip = 0x0D09u;
+            st = pr_vm_call_near(vm, 0x0D0Cu, 0x0B25u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x0D0Cu:
+            vm->cpu.ip = 0x0D0Cu;
+            vm->cpu.sp = (uint16_t)(vm->cpu.bp);
+            pc = 0x0D0Eu; break;
+        case 0x0D0Eu:
+            vm->cpu.ip = 0x0D0Eu;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x0D0Fu; break;
+        case 0x0D0Fu:
+            vm->cpu.ip = 0x0D0Fu;
+            pr_vm_retf(vm, 0x0008u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
 /* RES_0AF8_0D12: canonical_seg=0x0AF8 entry=0x0D12 reachable_end=0x0D3C (42 code B, 42 bound B) */
 pr_vm_status pr_vm_body_res_0af8_0d12(pr_vm *vm)
 {
@@ -1159,6 +3618,355 @@ pr_vm_status pr_vm_body_res_0af8_0dc0(pr_vm *vm)
         case 0x0DDEu:
             vm->cpu.ip = 0x0DDEu;
             pr_vm_retf(vm, 0x0006u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_10D9: canonical_seg=0x0AF8 entry=0x10D9 reachable_end=0x1118 (63 code B, 63 bound B) */
+pr_vm_status pr_vm_body_res_0af8_10d9(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x10D9u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x10D9u:
+            vm->cpu.ip = 0x10D9u;
+            vm->cpu.bx = (uint16_t)(vm->cpu.ax);
+            pc = 0x10DBu; break;
+        case 0x10DBu:
+            vm->cpu.ip = 0x10DBu;
+            vm->cpu.bx = (uint16_t)(pr_vm_or16(vm, vm->cpu.bx, vm->cpu.dx));
+            pc = 0x10DDu; break;
+        case 0x10DDu:
+            vm->cpu.ip = 0x10DDu;
+            pc = pr_cc_e(&vm->cpu) ? 0x1117u : 0x10DFu; break;
+        case 0x10DFu:
+            vm->cpu.ip = 0x10DFu;
+            pr_cpu_set_ch(&vm->cpu, (uint8_t)(pr_cpu_dh(&vm->cpu)));
+            pc = 0x10E1u; break;
+        case 0x10E1u:
+            vm->cpu.ip = 0x10E1u;
+            vm->cpu.dx = (uint16_t)(pr_vm_or16(vm, vm->cpu.dx, vm->cpu.dx));
+            pc = 0x10E3u; break;
+        case 0x10E3u:
+            vm->cpu.ip = 0x10E3u;
+            pc = pr_cc_ns(&vm->cpu) ? 0x10EFu : 0x10E5u; break;
+        case 0x10E5u:
+            vm->cpu.ip = 0x10E5u;
+            vm->cpu.ax = (uint16_t)(~vm->cpu.ax);
+            pc = 0x10E7u; break;
+        case 0x10E7u:
+            vm->cpu.ip = 0x10E7u;
+            vm->cpu.dx = (uint16_t)(~vm->cpu.dx);
+            pc = 0x10E9u; break;
+        case 0x10E9u:
+            vm->cpu.ip = 0x10E9u;
+            vm->cpu.ax = (uint16_t)(pr_vm_add16(vm, vm->cpu.ax, 0x0001u));
+            pc = 0x10ECu; break;
+        case 0x10ECu:
+            vm->cpu.ip = 0x10ECu;
+            vm->cpu.dx = (uint16_t)(pr_vm_adc16(vm, vm->cpu.dx, 0x0000u));
+            pc = 0x10EFu; break;
+        case 0x10EFu:
+            vm->cpu.ip = 0x10EFu;
+            vm->cpu.bx = (uint16_t)(vm->cpu.ax);
+            pc = 0x10F1u; break;
+        case 0x10F1u:
+            vm->cpu.ip = 0x10F1u;
+            vm->cpu.ax = (uint16_t)(0x00A0u);
+            pc = 0x10F4u; break;
+        case 0x10F4u:
+            vm->cpu.ip = 0x10F4u;
+            vm->cpu.dx = (uint16_t)(pr_vm_or16(vm, vm->cpu.dx, vm->cpu.dx));
+            pc = 0x10F6u; break;
+        case 0x10F6u:
+            vm->cpu.ip = 0x10F6u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x1104u : 0x10F8u; break;
+        case 0x10F8u:
+            vm->cpu.ip = 0x10F8u;
+            { uint16_t _a = vm->cpu.bx, _b = vm->cpu.dx;
+              vm->cpu.bx = (uint16_t)(_b); vm->cpu.dx = (uint16_t)(_a); }
+            pc = 0x10FAu; break;
+        case 0x10FAu:
+            vm->cpu.ip = 0x10FAu;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x90u));
+            pc = 0x10FCu; break;
+        case 0x10FCu:
+            vm->cpu.ip = 0x10FCu;
+            pr_cpu_set_dh(&vm->cpu, (uint8_t)(pr_vm_or8(vm, pr_cpu_dh(&vm->cpu), pr_cpu_dh(&vm->cpu))));
+            pc = 0x10FEu; break;
+        case 0x10FEu:
+            vm->cpu.ip = 0x10FEu;
+            pc = pr_cc_ne(&vm->cpu) ? 0x1104u : 0x1100u; break;
+        case 0x1100u:
+            vm->cpu.ip = 0x1100u;
+            { uint8_t _a = pr_cpu_dl(&vm->cpu), _b = pr_cpu_dh(&vm->cpu);
+              pr_cpu_set_dl(&vm->cpu, (uint8_t)(_b)); pr_cpu_set_dh(&vm->cpu, (uint8_t)(_a)); }
+            pc = 0x1102u; break;
+        case 0x1102u:
+            vm->cpu.ip = 0x1102u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x88u));
+            pc = 0x1104u; break;
+        case 0x1104u:
+            vm->cpu.ip = 0x1104u;
+            vm->cpu.dx = (uint16_t)(pr_vm_or16(vm, vm->cpu.dx, vm->cpu.dx));
+            pc = 0x1106u; break;
+        case 0x1106u:
+            vm->cpu.ip = 0x1106u;
+            pc = pr_cc_s(&vm->cpu) ? 0x1110u : 0x1108u; break;
+        case 0x1108u:
+            vm->cpu.ip = 0x1108u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_vm_dec8(vm, pr_cpu_al(&vm->cpu))));
+            pc = 0x110Au; break;
+        case 0x110Au:
+            vm->cpu.ip = 0x110Au;
+            vm->cpu.bx = (uint16_t)(pr_vm_add16(vm, vm->cpu.bx, vm->cpu.bx));
+            pc = 0x110Cu; break;
+        case 0x110Cu:
+            vm->cpu.ip = 0x110Cu;
+            vm->cpu.dx = (uint16_t)(pr_vm_adc16(vm, vm->cpu.dx, vm->cpu.dx));
+            pc = 0x110Eu; break;
+        case 0x110Eu:
+            vm->cpu.ip = 0x110Eu;
+            pc = pr_cc_ns(&vm->cpu) ? 0x1108u : 0x1110u; break;
+        case 0x1110u:
+            vm->cpu.ip = 0x1110u;
+            pr_cpu_set_ch(&vm->cpu, (uint8_t)(pr_vm_or8(vm, pr_cpu_ch(&vm->cpu), pr_cpu_ch(&vm->cpu))));
+            pc = 0x1112u; break;
+        case 0x1112u:
+            vm->cpu.ip = 0x1112u;
+            pc = pr_cc_s(&vm->cpu) ? 0x1117u : 0x1114u; break;
+        case 0x1114u:
+            vm->cpu.ip = 0x1114u;
+            pr_cpu_set_dh(&vm->cpu, (uint8_t)(pr_vm_and8(vm, pr_cpu_dh(&vm->cpu), 0x7Fu)));
+            pc = 0x1117u; break;
+        case 0x1117u:
+            vm->cpu.ip = 0x1117u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_1118: canonical_seg=0x0AF8 entry=0x1118 reachable_end=0x1174 (92 code B, 92 bound B) */
+pr_vm_status pr_vm_body_res_0af8_1118(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x1118u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x1118u:
+            vm->cpu.ip = 0x1118u;
+            { uint16_t _a = vm->cpu.bx, _b = vm->cpu.ax;
+              vm->cpu.bx = (uint16_t)(_b); vm->cpu.ax = (uint16_t)(_a); }
+            pc = 0x1119u; break;
+        case 0x1119u:
+            vm->cpu.ip = 0x1119u;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(0x9Fu));
+            pc = 0x111Bu; break;
+        case 0x111Bu:
+            vm->cpu.ip = 0x111Bu;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(pr_vm_sub8(vm, pr_cpu_cl(&vm->cpu), pr_cpu_bl(&vm->cpu))));
+            pc = 0x111Du; break;
+        case 0x111Du:
+            vm->cpu.ip = 0x111Du;
+            pc = pr_cc_b(&vm->cpu) ? 0x116Du : 0x111Fu; break;
+        case 0x111Fu:
+            vm->cpu.ip = 0x111Fu;
+            pr_vm_cmp8(vm, pr_cpu_cl(&vm->cpu), 0x1Fu);
+            pc = 0x1122u; break;
+        case 0x1122u:
+            vm->cpu.ip = 0x1122u;
+            pc = pr_cc_a(&vm->cpu) ? 0x116Fu : 0x1124u; break;
+        case 0x1124u:
+            vm->cpu.ip = 0x1124u;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(pr_vm_inc8(vm, pr_cpu_cl(&vm->cpu))));
+            pc = 0x1126u; break;
+        case 0x1126u:
+            vm->cpu.ip = 0x1126u;
+            pr_cpu_set_bh(&vm->cpu, (uint8_t)(pr_cpu_dh(&vm->cpu)));
+            pc = 0x1128u; break;
+        case 0x1128u:
+            vm->cpu.ip = 0x1128u;
+            pr_cpu_set_dh(&vm->cpu, (uint8_t)(pr_vm_or8(vm, pr_cpu_dh(&vm->cpu), 0x80u)));
+            pc = 0x112Bu; break;
+        case 0x112Bu:
+            vm->cpu.ip = 0x112Bu;
+            pr_vm_cmp8(vm, pr_cpu_cl(&vm->cpu), 0x11u);
+            pc = 0x112Eu; break;
+        case 0x112Eu:
+            vm->cpu.ip = 0x112Eu;
+            pc = pr_cc_b(&vm->cpu) ? 0x1137u : 0x1130u; break;
+        case 0x1130u:
+            vm->cpu.ip = 0x1130u;
+            vm->cpu.ax = (uint16_t)(vm->cpu.dx);
+            pc = 0x1132u; break;
+        case 0x1132u:
+            vm->cpu.ip = 0x1132u;
+            vm->cpu.dx = (uint16_t)(pr_vm_xor16(vm, vm->cpu.dx, vm->cpu.dx));
+            pc = 0x1134u; break;
+        case 0x1134u:
+            vm->cpu.ip = 0x1134u;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(pr_vm_sub8(vm, pr_cpu_cl(&vm->cpu), 0x10u)));
+            pc = 0x1137u; break;
+        case 0x1137u:
+            vm->cpu.ip = 0x1137u;
+            pr_vm_cmp8(vm, pr_cpu_cl(&vm->cpu), 0x09u);
+            pc = 0x113Au; break;
+        case 0x113Au:
+            vm->cpu.ip = 0x113Au;
+            pc = pr_cc_b(&vm->cpu) ? 0x1147u : 0x113Cu; break;
+        case 0x113Cu:
+            vm->cpu.ip = 0x113Cu;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_cpu_ah(&vm->cpu)));
+            pc = 0x113Eu; break;
+        case 0x113Eu:
+            vm->cpu.ip = 0x113Eu;
+            pr_cpu_set_ah(&vm->cpu, (uint8_t)(pr_cpu_dl(&vm->cpu)));
+            pc = 0x1140u; break;
+        case 0x1140u:
+            vm->cpu.ip = 0x1140u;
+            pr_cpu_set_dl(&vm->cpu, (uint8_t)(pr_cpu_dh(&vm->cpu)));
+            pc = 0x1142u; break;
+        case 0x1142u:
+            vm->cpu.ip = 0x1142u;
+            pr_cpu_set_dh(&vm->cpu, (uint8_t)(pr_vm_xor8(vm, pr_cpu_dh(&vm->cpu), pr_cpu_dh(&vm->cpu))));
+            pc = 0x1144u; break;
+        case 0x1144u:
+            vm->cpu.ip = 0x1144u;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(pr_vm_sub8(vm, pr_cpu_cl(&vm->cpu), 0x08u)));
+            pc = 0x1147u; break;
+        case 0x1147u:
+            vm->cpu.ip = 0x1147u;
+            vm->cpu.dx = (uint16_t)(pr_vm_shr16(vm, vm->cpu.dx, 0x01u));
+            pc = 0x1149u; break;
+        case 0x1149u:
+            vm->cpu.ip = 0x1149u;
+            vm->cpu.ax = (uint16_t)(pr_vm_rcr16(vm, vm->cpu.ax, 0x01u));
+            pc = 0x114Bu; break;
+        case 0x114Bu:
+            vm->cpu.ip = 0x114Bu;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(pr_vm_dec8(vm, pr_cpu_cl(&vm->cpu))));
+            pc = 0x114Du; break;
+        case 0x114Du:
+            vm->cpu.ip = 0x114Du;
+            pc = pr_cc_ne(&vm->cpu) ? 0x1147u : 0x114Fu; break;
+        case 0x114Fu:
+            vm->cpu.ip = 0x114Fu;
+            pc = pr_cc_ae(&vm->cpu) ? 0x115Du : 0x1151u; break;
+        case 0x1151u:
+            vm->cpu.ip = 0x1151u;
+            pr_cpu_set_ch(&vm->cpu, (uint8_t)(pr_vm_or8(vm, pr_cpu_ch(&vm->cpu), pr_cpu_ch(&vm->cpu))));
+            pc = 0x1153u; break;
+        case 0x1153u:
+            vm->cpu.ip = 0x1153u;
+            pc = pr_cc_e(&vm->cpu) ? 0x115Du : 0x1155u; break;
+        case 0x1155u:
+            vm->cpu.ip = 0x1155u;
+            vm->cpu.ax = (uint16_t)(pr_vm_add16(vm, vm->cpu.ax, 0x0001u));
+            pc = 0x1158u; break;
+        case 0x1158u:
+            vm->cpu.ip = 0x1158u;
+            vm->cpu.dx = (uint16_t)(pr_vm_adc16(vm, vm->cpu.dx, 0x0000u));
+            pc = 0x115Bu; break;
+        case 0x115Bu:
+            vm->cpu.ip = 0x115Bu;
+            pc = pr_cc_s(&vm->cpu) ? 0x116Du : 0x115Du; break;
+        case 0x115Du:
+            vm->cpu.ip = 0x115Du;
+            pr_cpu_set_bh(&vm->cpu, (uint8_t)(pr_vm_or8(vm, pr_cpu_bh(&vm->cpu), pr_cpu_bh(&vm->cpu))));
+            pc = 0x115Fu; break;
+        case 0x115Fu:
+            vm->cpu.ip = 0x115Fu;
+            pc = pr_cc_ns(&vm->cpu) ? 0x116Bu : 0x1161u; break;
+        case 0x1161u:
+            vm->cpu.ip = 0x1161u;
+            vm->cpu.ax = (uint16_t)(~vm->cpu.ax);
+            pc = 0x1163u; break;
+        case 0x1163u:
+            vm->cpu.ip = 0x1163u;
+            vm->cpu.dx = (uint16_t)(~vm->cpu.dx);
+            pc = 0x1165u; break;
+        case 0x1165u:
+            vm->cpu.ip = 0x1165u;
+            vm->cpu.ax = (uint16_t)(pr_vm_add16(vm, vm->cpu.ax, 0x0001u));
+            pc = 0x1168u; break;
+        case 0x1168u:
+            vm->cpu.ip = 0x1168u;
+            vm->cpu.dx = (uint16_t)(pr_vm_adc16(vm, vm->cpu.dx, 0x0000u));
+            pc = 0x116Bu; break;
+        case 0x116Bu:
+            vm->cpu.ip = 0x116Bu;
+            pr_vm_clc(vm);
+            pc = 0x116Cu; break;
+        case 0x116Cu:
+            vm->cpu.ip = 0x116Cu;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x116Du:
+            vm->cpu.ip = 0x116Du;
+            pr_vm_stc(vm);
+            pc = 0x116Eu; break;
+        case 0x116Eu:
+            vm->cpu.ip = 0x116Eu;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x116Fu:
+            vm->cpu.ip = 0x116Fu;
+            vm->cpu.ax = (uint16_t)(pr_vm_xor16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x1171u; break;
+        case 0x1171u:
+            vm->cpu.ip = 0x1171u;
+            vm->cpu.dx = (uint16_t)(pr_vm_xor16(vm, vm->cpu.dx, vm->cpu.dx));
+            pc = 0x1173u; break;
+        case 0x1173u:
+            vm->cpu.ip = 0x1173u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_119A: canonical_seg=0x0AF8 entry=0x119A reachable_end=0x119E (4 code B, 4 bound B) */
+pr_vm_status pr_vm_body_res_0af8_119a(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x119Au;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x119Au:
+            vm->cpu.ip = 0x119Au;
+            st = pr_vm_call_near(vm, 0x119Du, 0x10D9u);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x119Du:
+            vm->cpu.ip = 0x119Du;
+            pr_vm_retf(vm, 0x0000u);
             return PR_VM_OK;
         default:
             vm->fault_cs = vm->cpu.cs;
@@ -1571,6 +4379,308 @@ pr_vm_status pr_vm_body_res_0af8_1254(pr_vm *vm)
     }
 }
 
+/* RES_0AF8_12CE: canonical_seg=0x0AF8 entry=0x12CE reachable_end=0x1366 (152 code B, 152 bound B) */
+pr_vm_status pr_vm_body_res_0af8_12ce(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x12CEu;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x12CEu:
+            vm->cpu.ip = 0x12CEu;
+            vm->cpu.ax = (uint16_t)(pr_vm_xor16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x12D0u; break;
+        case 0x12D0u:
+            vm->cpu.ip = 0x12D0u;
+            vm->cpu.dx = (uint16_t)(pr_vm_xor16(vm, vm->cpu.dx, vm->cpu.dx));
+            pc = 0x12D2u; break;
+        case 0x12D2u:
+            vm->cpu.ip = 0x12D2u;
+            vm->cpu.si = (uint16_t)(pr_vm_xor16(vm, vm->cpu.si, vm->cpu.si));
+            pc = 0x12D4u; break;
+        case 0x12D4u:
+            vm->cpu.ip = 0x12D4u;
+            pc = (vm->cpu.cx == 0u) ? 0x132Fu : 0x12D6u; break;
+        case 0x12D6u:
+            vm->cpu.ip = 0x12D6u;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di);
+              pr_vm_cmp8(vm, pr_vm_rd8(vm, _s, _o), 0x2Bu); }
+            pc = 0x12DAu; break;
+        case 0x12DAu:
+            vm->cpu.ip = 0x12DAu;
+            pc = pr_cc_e(&vm->cpu) ? 0x12E3u : 0x12DCu; break;
+        case 0x12DCu:
+            vm->cpu.ip = 0x12DCu;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di);
+              pr_vm_cmp8(vm, pr_vm_rd8(vm, _s, _o), 0x2Du); }
+            pc = 0x12E0u; break;
+        case 0x12E0u:
+            vm->cpu.ip = 0x12E0u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x12E7u : 0x12E2u; break;
+        case 0x12E2u:
+            vm->cpu.ip = 0x12E2u;
+            vm->cpu.si = (uint16_t)(pr_vm_inc16(vm, vm->cpu.si));
+            pc = 0x12E3u; break;
+        case 0x12E3u:
+            vm->cpu.ip = 0x12E3u;
+            vm->cpu.di = (uint16_t)(pr_vm_inc16(vm, vm->cpu.di));
+            pc = 0x12E4u; break;
+        case 0x12E4u:
+            vm->cpu.ip = 0x12E4u;
+            vm->cpu.cx = (uint16_t)(pr_vm_dec16(vm, vm->cpu.cx));
+            pc = 0x12E5u; break;
+        case 0x12E5u:
+            vm->cpu.ip = 0x12E5u;
+            pc = (vm->cpu.cx == 0u) ? 0x132Fu : 0x12E7u; break;
+        case 0x12E7u:
+            vm->cpu.ip = 0x12E7u;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di);
+              pr_vm_cmp8(vm, pr_vm_rd8(vm, _s, _o), 0x24u); }
+            pc = 0x12EBu; break;
+        case 0x12EBu:
+            vm->cpu.ip = 0x12EBu;
+            pc = pr_cc_e(&vm->cpu) ? 0x1331u : 0x12EDu; break;
+        case 0x12EDu:
+            vm->cpu.ip = 0x12EDu;
+            pr_cpu_set_bl(&vm->cpu, (uint8_t)(pr_vm_rd8(vm, vm->cpu.es, (uint16_t)(vm->cpu.di))));
+            pc = 0x12F0u; break;
+        case 0x12F0u:
+            vm->cpu.ip = 0x12F0u;
+            pr_cpu_set_bl(&vm->cpu, (uint8_t)(pr_vm_sub8(vm, pr_cpu_bl(&vm->cpu), 0x3Au)));
+            pc = 0x12F3u; break;
+        case 0x12F3u:
+            vm->cpu.ip = 0x12F3u;
+            pr_cpu_set_bl(&vm->cpu, (uint8_t)(pr_vm_add8(vm, pr_cpu_bl(&vm->cpu), 0x0Au)));
+            pc = 0x12F6u; break;
+        case 0x12F6u:
+            vm->cpu.ip = 0x12F6u;
+            pc = pr_cc_ae(&vm->cpu) ? 0x1320u : 0x12F8u; break;
+        case 0x12F8u:
+            vm->cpu.ip = 0x12F8u;
+            pr_vm_test16(vm, vm->cpu.dx, 0xF000u);
+            pc = 0x12FCu; break;
+        case 0x12FCu:
+            vm->cpu.ip = 0x12FCu;
+            pc = pr_cc_ne(&vm->cpu) ? 0x132Fu : 0x12FEu; break;
+        case 0x12FEu:
+            vm->cpu.ip = 0x12FEu;
+            pr_vm_push16(vm, vm->cpu.bx);
+            pc = 0x12FFu; break;
+        case 0x12FFu:
+            vm->cpu.ip = 0x12FFu;
+            vm->cpu.ax = (uint16_t)(pr_vm_shl16(vm, vm->cpu.ax, 0x01u));
+            pc = 0x1301u; break;
+        case 0x1301u:
+            vm->cpu.ip = 0x1301u;
+            vm->cpu.dx = (uint16_t)(pr_vm_rcl16(vm, vm->cpu.dx, 0x01u));
+            pc = 0x1303u; break;
+        case 0x1303u:
+            vm->cpu.ip = 0x1303u;
+            pr_vm_push16(vm, vm->cpu.dx);
+            pc = 0x1304u; break;
+        case 0x1304u:
+            vm->cpu.ip = 0x1304u;
+            pr_vm_push16(vm, vm->cpu.ax);
+            pc = 0x1305u; break;
+        case 0x1305u:
+            vm->cpu.ip = 0x1305u;
+            vm->cpu.ax = (uint16_t)(pr_vm_shl16(vm, vm->cpu.ax, 0x01u));
+            pc = 0x1307u; break;
+        case 0x1307u:
+            vm->cpu.ip = 0x1307u;
+            vm->cpu.dx = (uint16_t)(pr_vm_rcl16(vm, vm->cpu.dx, 0x01u));
+            pc = 0x1309u; break;
+        case 0x1309u:
+            vm->cpu.ip = 0x1309u;
+            vm->cpu.ax = (uint16_t)(pr_vm_shl16(vm, vm->cpu.ax, 0x01u));
+            pc = 0x130Bu; break;
+        case 0x130Bu:
+            vm->cpu.ip = 0x130Bu;
+            vm->cpu.dx = (uint16_t)(pr_vm_rcl16(vm, vm->cpu.dx, 0x01u));
+            pc = 0x130Du; break;
+        case 0x130Du:
+            vm->cpu.ip = 0x130Du;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bx = (uint16_t)(_v); }
+            pc = 0x130Eu; break;
+        case 0x130Eu:
+            vm->cpu.ip = 0x130Eu;
+            vm->cpu.ax = (uint16_t)(pr_vm_add16(vm, vm->cpu.ax, vm->cpu.bx));
+            pc = 0x1310u; break;
+        case 0x1310u:
+            vm->cpu.ip = 0x1310u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bx = (uint16_t)(_v); }
+            pc = 0x1311u; break;
+        case 0x1311u:
+            vm->cpu.ip = 0x1311u;
+            vm->cpu.dx = (uint16_t)(pr_vm_adc16(vm, vm->cpu.dx, vm->cpu.bx));
+            pc = 0x1313u; break;
+        case 0x1313u:
+            vm->cpu.ip = 0x1313u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bx = (uint16_t)(_v); }
+            pc = 0x1314u; break;
+        case 0x1314u:
+            vm->cpu.ip = 0x1314u;
+            pr_cpu_set_bh(&vm->cpu, (uint8_t)(pr_vm_xor8(vm, pr_cpu_bh(&vm->cpu), pr_cpu_bh(&vm->cpu))));
+            pc = 0x1316u; break;
+        case 0x1316u:
+            vm->cpu.ip = 0x1316u;
+            vm->cpu.ax = (uint16_t)(pr_vm_add16(vm, vm->cpu.ax, vm->cpu.bx));
+            pc = 0x1318u; break;
+        case 0x1318u:
+            vm->cpu.ip = 0x1318u;
+            vm->cpu.dx = (uint16_t)(pr_vm_adc16(vm, vm->cpu.dx, 0x0000u));
+            pc = 0x131Bu; break;
+        case 0x131Bu:
+            vm->cpu.ip = 0x131Bu;
+            pc = pr_cc_s(&vm->cpu) ? 0x132Fu : 0x131Du; break;
+        case 0x131Du:
+            vm->cpu.ip = 0x131Du;
+            vm->cpu.di = (uint16_t)(pr_vm_inc16(vm, vm->cpu.di));
+            pc = 0x131Eu; break;
+        case 0x131Eu:
+            vm->cpu.ip = 0x131Eu;
+            vm->cpu.cx = (uint16_t)(vm->cpu.cx - 1u);
+            pc = (vm->cpu.cx != 0u) ? 0x12EDu : 0x1320u; break;
+        case 0x1320u:
+            vm->cpu.ip = 0x1320u;
+            vm->cpu.si = (uint16_t)(pr_vm_dec16(vm, vm->cpu.si));
+            pc = 0x1321u; break;
+        case 0x1321u:
+            vm->cpu.ip = 0x1321u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x132Du : 0x1323u; break;
+        case 0x1323u:
+            vm->cpu.ip = 0x1323u;
+            vm->cpu.ax = (uint16_t)(~vm->cpu.ax);
+            pc = 0x1325u; break;
+        case 0x1325u:
+            vm->cpu.ip = 0x1325u;
+            vm->cpu.dx = (uint16_t)(~vm->cpu.dx);
+            pc = 0x1327u; break;
+        case 0x1327u:
+            vm->cpu.ip = 0x1327u;
+            vm->cpu.ax = (uint16_t)(pr_vm_add16(vm, vm->cpu.ax, 0x0001u));
+            pc = 0x132Au; break;
+        case 0x132Au:
+            vm->cpu.ip = 0x132Au;
+            vm->cpu.dx = (uint16_t)(pr_vm_adc16(vm, vm->cpu.dx, 0x0000u));
+            pc = 0x132Du; break;
+        case 0x132Du:
+            vm->cpu.ip = 0x132Du;
+            pr_vm_clc(vm);
+            pc = 0x132Eu; break;
+        case 0x132Eu:
+            vm->cpu.ip = 0x132Eu;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x132Fu:
+            vm->cpu.ip = 0x132Fu;
+            pr_vm_stc(vm);
+            pc = 0x1330u; break;
+        case 0x1330u:
+            vm->cpu.ip = 0x1330u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        case 0x1331u:
+            vm->cpu.ip = 0x1331u;
+            vm->cpu.di = (uint16_t)(pr_vm_inc16(vm, vm->cpu.di));
+            pc = 0x1332u; break;
+        case 0x1332u:
+            vm->cpu.ip = 0x1332u;
+            vm->cpu.cx = (uint16_t)(pr_vm_dec16(vm, vm->cpu.cx));
+            pc = 0x1333u; break;
+        case 0x1333u:
+            vm->cpu.ip = 0x1333u;
+            pc = (vm->cpu.cx == 0u) ? 0x132Fu : 0x1335u; break;
+        case 0x1335u:
+            vm->cpu.ip = 0x1335u;
+            pr_cpu_set_bl(&vm->cpu, (uint8_t)(pr_vm_rd8(vm, vm->cpu.es, (uint16_t)(vm->cpu.di))));
+            pc = 0x1338u; break;
+        case 0x1338u:
+            vm->cpu.ip = 0x1338u;
+            pr_vm_cmp8(vm, pr_cpu_bl(&vm->cpu), 0x61u);
+            pc = 0x133Bu; break;
+        case 0x133Bu:
+            vm->cpu.ip = 0x133Bu;
+            pc = pr_cc_b(&vm->cpu) ? 0x1340u : 0x133Du; break;
+        case 0x133Du:
+            vm->cpu.ip = 0x133Du;
+            pr_cpu_set_bl(&vm->cpu, (uint8_t)(pr_vm_sub8(vm, pr_cpu_bl(&vm->cpu), 0x20u)));
+            pc = 0x1340u; break;
+        case 0x1340u:
+            vm->cpu.ip = 0x1340u;
+            pr_cpu_set_bl(&vm->cpu, (uint8_t)(pr_vm_sub8(vm, pr_cpu_bl(&vm->cpu), 0x3Au)));
+            pc = 0x1343u; break;
+        case 0x1343u:
+            vm->cpu.ip = 0x1343u;
+            pr_cpu_set_bl(&vm->cpu, (uint8_t)(pr_vm_add8(vm, pr_cpu_bl(&vm->cpu), 0x0Au)));
+            pc = 0x1346u; break;
+        case 0x1346u:
+            vm->cpu.ip = 0x1346u;
+            pc = pr_cc_b(&vm->cpu) ? 0x1353u : 0x1348u; break;
+        case 0x1348u:
+            vm->cpu.ip = 0x1348u;
+            pr_cpu_set_bl(&vm->cpu, (uint8_t)(pr_vm_sub8(vm, pr_cpu_bl(&vm->cpu), 0x17u)));
+            pc = 0x134Bu; break;
+        case 0x134Bu:
+            vm->cpu.ip = 0x134Bu;
+            pr_cpu_set_bl(&vm->cpu, (uint8_t)(pr_vm_add8(vm, pr_cpu_bl(&vm->cpu), 0x06u)));
+            pc = 0x134Eu; break;
+        case 0x134Eu:
+            vm->cpu.ip = 0x134Eu;
+            pc = pr_cc_ae(&vm->cpu) ? 0x1320u : 0x1350u; break;
+        case 0x1350u:
+            vm->cpu.ip = 0x1350u;
+            pr_cpu_set_bl(&vm->cpu, (uint8_t)(pr_vm_add8(vm, pr_cpu_bl(&vm->cpu), 0x0Au)));
+            pc = 0x1353u; break;
+        case 0x1353u:
+            vm->cpu.ip = 0x1353u;
+            pr_cpu_set_bh(&vm->cpu, (uint8_t)(0x04u));
+            pc = 0x1355u; break;
+        case 0x1355u:
+            vm->cpu.ip = 0x1355u;
+            vm->cpu.ax = (uint16_t)(pr_vm_shl16(vm, vm->cpu.ax, 0x01u));
+            pc = 0x1357u; break;
+        case 0x1357u:
+            vm->cpu.ip = 0x1357u;
+            vm->cpu.dx = (uint16_t)(pr_vm_rcl16(vm, vm->cpu.dx, 0x01u));
+            pc = 0x1359u; break;
+        case 0x1359u:
+            vm->cpu.ip = 0x1359u;
+            pc = pr_cc_b(&vm->cpu) ? 0x132Fu : 0x135Bu; break;
+        case 0x135Bu:
+            vm->cpu.ip = 0x135Bu;
+            pr_cpu_set_bh(&vm->cpu, (uint8_t)(pr_vm_dec8(vm, pr_cpu_bh(&vm->cpu))));
+            pc = 0x135Du; break;
+        case 0x135Du:
+            vm->cpu.ip = 0x135Du;
+            pc = pr_cc_ne(&vm->cpu) ? 0x1355u : 0x135Fu; break;
+        case 0x135Fu:
+            vm->cpu.ip = 0x135Fu;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_vm_or8(vm, pr_cpu_al(&vm->cpu), pr_cpu_bl(&vm->cpu))));
+            pc = 0x1361u; break;
+        case 0x1361u:
+            vm->cpu.ip = 0x1361u;
+            vm->cpu.di = (uint16_t)(pr_vm_inc16(vm, vm->cpu.di));
+            pc = 0x1362u; break;
+        case 0x1362u:
+            vm->cpu.ip = 0x1362u;
+            vm->cpu.cx = (uint16_t)(vm->cpu.cx - 1u);
+            pc = (vm->cpu.cx != 0u) ? 0x1335u : 0x1364u; break;
+        case 0x1364u:
+            vm->cpu.ip = 0x1364u;
+            pc = 0x1320u; break;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
 /* RES_0AF8_1366: canonical_seg=0x0AF8 entry=0x1366 reachable_end=0x13B1 (75 code B, 75 bound B) */
 pr_vm_status pr_vm_body_res_0af8_1366(pr_vm *vm)
 {
@@ -1746,6 +4856,111 @@ pr_vm_status pr_vm_body_res_0af8_1366(pr_vm *vm)
     }
 }
 
+/* RES_0AF8_13B1: canonical_seg=0x0AF8 entry=0x13B1 reachable_end=0x13E2 (49 code B, 49 bound B) */
+pr_vm_status pr_vm_body_res_0af8_13b1(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x13B1u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x13B1u:
+            vm->cpu.ip = 0x13B1u;
+            pr_vm_push16(vm, vm->cpu.bp);
+            pc = 0x13B2u; break;
+        case 0x13B2u:
+            vm->cpu.ip = 0x13B2u;
+            vm->cpu.bp = (uint16_t)(vm->cpu.sp);
+            pc = 0x13B4u; break;
+        case 0x13B4u:
+            vm->cpu.ip = 0x13B4u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Au)));
+            pc = 0x13B7u; break;
+        case 0x13B7u:
+            vm->cpu.ip = 0x13B7u;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(pr_vm_rd8(vm, vm->cpu.es, (uint16_t)(vm->cpu.di))));
+            pc = 0x13BAu; break;
+        case 0x13BAu:
+            vm->cpu.ip = 0x13BAu;
+            pr_cpu_set_ch(&vm->cpu, (uint8_t)(pr_vm_xor8(vm, pr_cpu_ch(&vm->cpu), pr_cpu_ch(&vm->cpu))));
+            pc = 0x13BCu; break;
+        case 0x13BCu:
+            vm->cpu.ip = 0x13BCu;
+            vm->cpu.di = (uint16_t)(pr_vm_inc16(vm, vm->cpu.di));
+            pc = 0x13BDu; break;
+        case 0x13BDu:
+            vm->cpu.ip = 0x13BDu;
+            pc = (vm->cpu.cx == 0u) ? 0x13C8u : 0x13BFu; break;
+        case 0x13BFu:
+            vm->cpu.ip = 0x13BFu;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di);
+              pr_vm_cmp8(vm, pr_vm_rd8(vm, _s, _o), 0x20u); }
+            pc = 0x13C3u; break;
+        case 0x13C3u:
+            vm->cpu.ip = 0x13C3u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x13C8u : 0x13C5u; break;
+        case 0x13C5u:
+            vm->cpu.ip = 0x13C5u;
+            vm->cpu.di = (uint16_t)(pr_vm_inc16(vm, vm->cpu.di));
+            pc = 0x13C6u; break;
+        case 0x13C6u:
+            vm->cpu.ip = 0x13C6u;
+            vm->cpu.cx = (uint16_t)(vm->cpu.cx - 1u);
+            pc = (vm->cpu.cx != 0u) ? 0x13BFu : 0x13C8u; break;
+        case 0x13C8u:
+            vm->cpu.ip = 0x13C8u;
+            st = pr_vm_call_near(vm, 0x13CBu, 0x12CEu);
+            if (st != PR_VM_OK) return st;
+            pc = vm->cpu.ip; break;
+        case 0x13CBu:
+            vm->cpu.ip = 0x13CBu;
+            pc = pr_cc_b(&vm->cpu) ? 0x13CFu : 0x13CDu; break;
+        case 0x13CDu:
+            vm->cpu.ip = 0x13CDu;
+            pc = (vm->cpu.cx == 0u) ? 0x13D8u : 0x13CFu; break;
+        case 0x13CFu:
+            vm->cpu.ip = 0x13CFu;
+            vm->cpu.cx = (uint16_t)(vm->cpu.di);
+            pc = 0x13D1u; break;
+        case 0x13D1u:
+            vm->cpu.ip = 0x13D1u;
+            vm->cpu.cx = (uint16_t)(pr_vm_sub16(vm, vm->cpu.cx, pr_vm_rd16(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x000Au))));
+            pc = 0x13D4u; break;
+        case 0x13D4u:
+            vm->cpu.ip = 0x13D4u;
+            vm->cpu.ax = (uint16_t)(pr_vm_xor16(vm, vm->cpu.ax, vm->cpu.ax));
+            pc = 0x13D6u; break;
+        case 0x13D6u:
+            vm->cpu.ip = 0x13D6u;
+            vm->cpu.dx = (uint16_t)(pr_vm_xor16(vm, vm->cpu.dx, vm->cpu.dx));
+            pc = 0x13D8u; break;
+        case 0x13D8u:
+            vm->cpu.ip = 0x13D8u;
+            vm->cpu.di = (uint16_t)(pr_vm_les(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x13DBu; break;
+        case 0x13DBu:
+            vm->cpu.ip = 0x13DBu;
+            pr_vm_wr16(vm, vm->cpu.es, (uint16_t)(vm->cpu.di), (uint16_t)(vm->cpu.cx));
+            pc = 0x13DEu; break;
+        case 0x13DEu:
+            vm->cpu.ip = 0x13DEu;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.bp = (uint16_t)(_v); }
+            pc = 0x13DFu; break;
+        case 0x13DFu:
+            vm->cpu.ip = 0x13DFu;
+            pr_vm_retf(vm, 0x0008u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
 /* RES_0AF8_13E2: canonical_seg=0x0AF8 entry=0x13E2 reachable_end=0x1410 (46 code B, 46 bound B) */
 pr_vm_status pr_vm_body_res_0af8_13e2(pr_vm *vm)
 {
@@ -1853,6 +5068,41 @@ pr_vm_status pr_vm_body_res_0af8_13e2(pr_vm *vm)
         case 0x140Du:
             vm->cpu.ip = 0x140Du;
             pr_vm_retf(vm, 0x0008u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_14B6: canonical_seg=0x0AF8 entry=0x14B6 reachable_end=0x14C5 (15 code B, 15 bound B) */
+pr_vm_status pr_vm_body_res_0af8_14b6(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x14B6u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x14B6u:
+            vm->cpu.ip = 0x14B6u;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di + 0x0002u);
+              pr_vm_cmp16(vm, pr_vm_rd16(vm, _s, _o), 0xD7B3u); }
+            pc = 0x14BCu; break;
+        case 0x14BCu:
+            vm->cpu.ip = 0x14BCu;
+            pc = pr_cc_e(&vm->cpu) ? 0x14C4u : 0x14BEu; break;
+        case 0x14BEu:
+            vm->cpu.ip = 0x14BEu;
+            pr_vm_wr16(vm, vm->cpu.ds, (uint16_t)(0x4426u), (uint16_t)(0x0067u));
+            pc = 0x14C4u; break;
+        case 0x14C4u:
+            vm->cpu.ip = 0x14C4u;
+            pr_vm_retn(vm, 0x0000u);
             return PR_VM_OK;
         default:
             vm->fault_cs = vm->cpu.cs;
@@ -1993,6 +5243,206 @@ pr_vm_status pr_vm_body_res_0af8_16a8(pr_vm *vm)
     }
 }
 
+/* RES_0AF8_1712: canonical_seg=0x0AF8 entry=0x1712 reachable_end=0x1744 (50 code B, 50 bound B) */
+pr_vm_status pr_vm_body_res_0af8_1712(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x1712u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x1712u:
+            vm->cpu.ip = 0x1712u;
+            vm->cpu.es = (uint16_t)(pr_vm_rd16(vm, vm->cpu.ds, (uint16_t)(0x4422u)));
+            pc = 0x1716u; break;
+        case 0x1716u:
+            vm->cpu.ip = 0x1716u;
+            vm->cpu.di = (uint16_t)(0x0080u);
+            pc = 0x1719u; break;
+        case 0x1719u:
+            vm->cpu.ip = 0x1719u;
+            pr_cpu_set_cl(&vm->cpu, (uint8_t)(pr_vm_rd8(vm, vm->cpu.es, (uint16_t)(vm->cpu.di))));
+            pc = 0x171Cu; break;
+        case 0x171Cu:
+            vm->cpu.ip = 0x171Cu;
+            pr_cpu_set_ch(&vm->cpu, (uint8_t)(pr_vm_xor8(vm, pr_cpu_ch(&vm->cpu), pr_cpu_ch(&vm->cpu))));
+            pc = 0x171Eu; break;
+        case 0x171Eu:
+            vm->cpu.ip = 0x171Eu;
+            vm->cpu.di = (uint16_t)(pr_vm_inc16(vm, vm->cpu.di));
+            pc = 0x171Fu; break;
+        case 0x171Fu:
+            vm->cpu.ip = 0x171Fu;
+            vm->cpu.bx = (uint16_t)(pr_vm_xor16(vm, vm->cpu.bx, vm->cpu.bx));
+            pc = 0x1721u; break;
+        case 0x1721u:
+            vm->cpu.ip = 0x1721u;
+            pc = (vm->cpu.cx == 0u) ? 0x172Cu : 0x1723u; break;
+        case 0x1723u:
+            vm->cpu.ip = 0x1723u;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di);
+              pr_vm_cmp8(vm, pr_vm_rd8(vm, _s, _o), 0x20u); }
+            pc = 0x1727u; break;
+        case 0x1727u:
+            vm->cpu.ip = 0x1727u;
+            pc = pr_cc_a(&vm->cpu) ? 0x172Cu : 0x1729u; break;
+        case 0x1729u:
+            vm->cpu.ip = 0x1729u;
+            vm->cpu.di = (uint16_t)(pr_vm_inc16(vm, vm->cpu.di));
+            pc = 0x172Au; break;
+        case 0x172Au:
+            vm->cpu.ip = 0x172Au;
+            vm->cpu.cx = (uint16_t)(vm->cpu.cx - 1u);
+            pc = (vm->cpu.cx != 0u) ? 0x1723u : 0x172Cu; break;
+        case 0x172Cu:
+            vm->cpu.ip = 0x172Cu;
+            vm->cpu.si = (uint16_t)(vm->cpu.di);
+            pc = 0x172Eu; break;
+        case 0x172Eu:
+            vm->cpu.ip = 0x172Eu;
+            pc = (vm->cpu.cx == 0u) ? 0x1739u : 0x1730u; break;
+        case 0x1730u:
+            vm->cpu.ip = 0x1730u;
+            { uint16_t _s = vm->cpu.es, _o = (uint16_t)(vm->cpu.di);
+              pr_vm_cmp8(vm, pr_vm_rd8(vm, _s, _o), 0x20u); }
+            pc = 0x1734u; break;
+        case 0x1734u:
+            vm->cpu.ip = 0x1734u;
+            pc = pr_cc_be(&vm->cpu) ? 0x1739u : 0x1736u; break;
+        case 0x1736u:
+            vm->cpu.ip = 0x1736u;
+            vm->cpu.di = (uint16_t)(pr_vm_inc16(vm, vm->cpu.di));
+            pc = 0x1737u; break;
+        case 0x1737u:
+            vm->cpu.ip = 0x1737u;
+            vm->cpu.cx = (uint16_t)(vm->cpu.cx - 1u);
+            pc = (vm->cpu.cx != 0u) ? 0x1730u : 0x1739u; break;
+        case 0x1739u:
+            vm->cpu.ip = 0x1739u;
+            vm->cpu.ax = (uint16_t)(vm->cpu.di);
+            pc = 0x173Bu; break;
+        case 0x173Bu:
+            vm->cpu.ip = 0x173Bu;
+            vm->cpu.ax = (uint16_t)(pr_vm_sub16(vm, vm->cpu.ax, vm->cpu.si));
+            pc = 0x173Du; break;
+        case 0x173Du:
+            vm->cpu.ip = 0x173Du;
+            pc = pr_cc_e(&vm->cpu) ? 0x1743u : 0x173Fu; break;
+        case 0x173Fu:
+            vm->cpu.ip = 0x173Fu;
+            vm->cpu.bx = (uint16_t)(pr_vm_inc16(vm, vm->cpu.bx));
+            pc = 0x1740u; break;
+        case 0x1740u:
+            vm->cpu.ip = 0x1740u;
+            vm->cpu.dx = (uint16_t)(pr_vm_dec16(vm, vm->cpu.dx));
+            pc = 0x1741u; break;
+        case 0x1741u:
+            vm->cpu.ip = 0x1741u;
+            pc = pr_cc_ne(&vm->cpu) ? 0x1721u : 0x1743u; break;
+        case 0x1743u:
+            vm->cpu.ip = 0x1743u;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
+/* RES_0AF8_1800: canonical_seg=0x0AF8 entry=0x1800 reachable_end=0x181B (27 code B, 27 bound B) */
+pr_vm_status pr_vm_body_res_0af8_1800(pr_vm *vm)
+{
+    uint16_t pc;
+    pr_vm_status st;
+    if (!vm || !vm->bus || !vm->bus->ram) return PR_VM_ERR_ARG;
+    pc = 0x1800u;
+    for (;;) {
+        st = pr_vm_tick(vm, 1u);
+        if (st != PR_VM_OK) return st;
+        switch (pc) {
+        case 0x1800u:
+            vm->cpu.ip = 0x1800u;
+            pr_vm_push16(vm, vm->cpu.ds);
+            pc = 0x1801u; break;
+        case 0x1801u:
+            vm->cpu.ip = 0x1801u;
+            vm->cpu.si = (uint16_t)(pr_vm_lds(vm, vm->cpu.ss, (uint16_t)(vm->cpu.bp + 0x0006u)));
+            pc = 0x1804u; break;
+        case 0x1804u:
+            vm->cpu.ip = 0x1804u;
+            vm->cpu.di = (uint16_t)((uint16_t)(vm->cpu.bp + 0xFF80u));
+            pc = 0x1807u; break;
+        case 0x1807u:
+            vm->cpu.ip = 0x1807u;
+            pr_vm_push16(vm, vm->cpu.ss);
+            pc = 0x1808u; break;
+        case 0x1808u:
+            vm->cpu.ip = 0x1808u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.es = (uint16_t)(_v); }
+            pc = 0x1809u; break;
+        case 0x1809u:
+            vm->cpu.ip = 0x1809u;
+            pr_vm_cld(vm);
+            pc = 0x180Au; break;
+        case 0x180Au:
+            vm->cpu.ip = 0x180Au;
+            st = pr_vm_lods(vm, 1u, -1, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x180Bu; break;
+        case 0x180Bu:
+            vm->cpu.ip = 0x180Bu;
+            pr_vm_cmp8(vm, pr_cpu_al(&vm->cpu), 0x7Fu);
+            pc = 0x180Du; break;
+        case 0x180Du:
+            vm->cpu.ip = 0x180Du;
+            pc = pr_cc_b(&vm->cpu) ? 0x1811u : 0x180Fu; break;
+        case 0x180Fu:
+            vm->cpu.ip = 0x180Fu;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(0x7Fu));
+            pc = 0x1811u; break;
+        case 0x1811u:
+            vm->cpu.ip = 0x1811u;
+            pr_vm_cbw(vm);
+            pc = 0x1812u; break;
+        case 0x1812u:
+            vm->cpu.ip = 0x1812u;
+            vm->cpu.cx = (uint16_t)(vm->cpu.ax);
+            pc = 0x1814u; break;
+        case 0x1814u:
+            vm->cpu.ip = 0x1814u;
+            st = pr_vm_movs(vm, 1u, -1, 1);
+            if (st != PR_VM_OK) return st;
+            pc = 0x1816u; break;
+        case 0x1816u:
+            vm->cpu.ip = 0x1816u;
+            pr_cpu_set_al(&vm->cpu, (uint8_t)(pr_vm_xor8(vm, pr_cpu_al(&vm->cpu), pr_cpu_al(&vm->cpu))));
+            pc = 0x1818u; break;
+        case 0x1818u:
+            vm->cpu.ip = 0x1818u;
+            st = pr_vm_stos(vm, 1u, 0);
+            if (st != PR_VM_OK) return st;
+            pc = 0x1819u; break;
+        case 0x1819u:
+            vm->cpu.ip = 0x1819u;
+            { uint16_t _v = pr_vm_pop16(vm); vm->cpu.ds = (uint16_t)(_v); }
+            pc = 0x181Au; break;
+        case 0x181Au:
+            vm->cpu.ip = 0x181Au;
+            pr_vm_retn(vm, 0x0000u);
+            return PR_VM_OK;
+        default:
+            vm->fault_cs = vm->cpu.cs;
+            vm->fault_ip = pc;
+            return PR_VM_ERR_CODE_GUARD;
+        }
+    }
+}
+
 /* RES_0AF8_182A: canonical_seg=0x0AF8 entry=0x182A reachable_end=0x183D (19 code B, 19 bound B) */
 pr_vm_status pr_vm_body_res_0af8_182a(pr_vm *vm)
 {
@@ -2047,23 +5497,52 @@ void pr_borland_rtl_register_all(void)
     static const pr_vm_entry rtl_entries[] = {
         { "RES_0AF8_00DF", 0x0AF8u, 0x00DFu, 3u, 0u, pr_rtl_boundary_stop },
         { "RES_0AF8_00E2", 0x0AF8u, 0x00E2u, 16u, 0u, pr_rtl_boundary_stop },
+        { "RES_0AF8_03D3", 0x0AF8u, 0x03D3u, 95u, 0u, pr_vm_body_res_0af8_03d3 },
+        { "RES_0AF8_0432", 0x0AF8u, 0x0432u, 95u, 0u, pr_vm_body_res_0af8_0432 },
+        { "RES_0AF8_0491", 0x0AF8u, 0x0491u, 17u, 0u, pr_vm_body_res_0af8_0491 },
+        { "RES_0AF8_04A2", 0x0AF8u, 0x04A2u, 7u, 0u, pr_vm_body_res_0af8_04a2 },
+        { "RES_0AF8_04F7", 0x0AF8u, 0x04F7u, 69u, 8u, pr_vm_body_res_0af8_04f7 },
+        { "RES_0AF8_0567", 0x0AF8u, 0x0567u, 86u, 4u, pr_vm_body_res_0af8_0567 },
+        { "RES_0AF8_056C", 0x0AF8u, 0x056Cu, 81u, 4u, pr_vm_body_res_0af8_056c },
+        { "RES_0AF8_05C1", 0x0AF8u, 0x05C1u, 60u, 4u, pr_vm_body_res_0af8_05c1 },
+        { "RES_0AF8_0778", 0x0AF8u, 0x0778u, 36u, 0u, pr_vm_body_res_0af8_0778 },
+        { "RES_0AF8_079C", 0x0AF8u, 0x079Cu, 28u, 0u, pr_vm_body_res_0af8_079c },
+        { "RES_0AF8_07B8", 0x0AF8u, 0x07B8u, 36u, 0u, pr_vm_body_res_0af8_07b8 },
+        { "RES_0AF8_081C", 0x0AF8u, 0x081Cu, 46u, 4u, pr_vm_body_res_0af8_081c },
+        { "RES_0AF8_084A", 0x0AF8u, 0x084Au, 36u, 4u, pr_vm_body_res_0af8_084a },
+        { "RES_0AF8_087B", 0x0AF8u, 0x087Bu, 29u, 0u, pr_vm_body_res_0af8_087b },
+        { "RES_0AF8_08E1", 0x0AF8u, 0x08E1u, 56u, 6u, pr_vm_body_res_0af8_08e1 },
+        { "RES_0AF8_0919", 0x0AF8u, 0x0919u, 62u, 6u, pr_vm_body_res_0af8_0919 },
+        { "RES_0AF8_0A04", 0x0AF8u, 0x0A04u, 59u, 4u, pr_vm_body_res_0af8_0a04 },
         { "RES_0AF8_0A3F", 0x0AF8u, 0x0A3Fu, 24u, 10u, pr_vm_body_res_0af8_0a3f },
         { "RES_0AF8_0A5B", 0x0AF8u, 0x0A5Bu, 27u, 0u, pr_vm_body_res_0af8_0a5b },
+        { "RES_0AF8_0AFC", 0x0AF8u, 0x0AFCu, 15u, 0u, pr_vm_body_res_0af8_0afc },
         { "RES_0AF8_0B0B", 0x0AF8u, 0x0B0Bu, 26u, 4u, pr_vm_body_res_0af8_0b0b },
         { "RES_0AF8_0B25", 0x0AF8u, 0x0B25u, 36u, 10u, pr_vm_body_res_0af8_0b25 },
+        { "RES_0AF8_0B57", 0x0AF8u, 0x0B57u, 65u, 8u, pr_vm_body_res_0af8_0b57 },
         { "RES_0AF8_0B98", 0x0AF8u, 0x0B98u, 44u, 4u, pr_vm_body_res_0af8_0b98 },
         { "RES_0AF8_0C10", 0x0AF8u, 0x0C10u, 43u, 8u, pr_vm_body_res_0af8_0c10 },
         { "RES_0AF8_0C3B", 0x0AF8u, 0x0C3Bu, 18u, 2u, pr_vm_body_res_0af8_0c3b },
+        { "RES_0AF8_0C68", 0x0AF8u, 0x0C68u, 84u, 12u, pr_vm_body_res_0af8_0c68 },
+        { "RES_0AF8_0CBC", 0x0AF8u, 0x0CBCu, 86u, 8u, pr_vm_body_res_0af8_0cbc },
         { "RES_0AF8_0D12", 0x0AF8u, 0x0D12u, 42u, 6u, pr_vm_body_res_0af8_0d12 },
         { "RES_0AF8_0DC0", 0x0AF8u, 0x0DC0u, 33u, 6u, pr_vm_body_res_0af8_0dc0 },
+        { "RES_0AF8_10D9", 0x0AF8u, 0x10D9u, 63u, 0u, pr_vm_body_res_0af8_10d9 },
+        { "RES_0AF8_1118", 0x0AF8u, 0x1118u, 92u, 0u, pr_vm_body_res_0af8_1118 },
+        { "RES_0AF8_119A", 0x0AF8u, 0x119Au, 4u, 0u, pr_vm_body_res_0af8_119a },
         { "RES_0AF8_11C0", 0x0AF8u, 0x11C0u, 22u, 2u, pr_vm_body_res_0af8_11c0 },
         { "RES_0AF8_11D6", 0x0AF8u, 0x11D6u, 29u, 0u, pr_vm_body_res_0af8_11d6 },
         { "RES_0AF8_120F", 0x0AF8u, 0x120Fu, 54u, 0u, pr_vm_body_res_0af8_120f },
         { "RES_0AF8_1254", 0x0AF8u, 0x1254u, 82u, 0u, pr_vm_body_res_0af8_1254 },
+        { "RES_0AF8_12CE", 0x0AF8u, 0x12CEu, 152u, 0u, pr_vm_body_res_0af8_12ce },
         { "RES_0AF8_1366", 0x0AF8u, 0x1366u, 75u, 12u, pr_vm_body_res_0af8_1366 },
+        { "RES_0AF8_13B1", 0x0AF8u, 0x13B1u, 49u, 8u, pr_vm_body_res_0af8_13b1 },
         { "RES_0AF8_13E2", 0x0AF8u, 0x13E2u, 46u, 8u, pr_vm_body_res_0af8_13e2 },
+        { "RES_0AF8_14B6", 0x0AF8u, 0x14B6u, 15u, 0u, pr_vm_body_res_0af8_14b6 },
         { "RES_0AF8_1685", 0x0AF8u, 0x1685u, 35u, 10u, pr_vm_body_res_0af8_1685 },
         { "RES_0AF8_16A8", 0x0AF8u, 0x16A8u, 20u, 8u, pr_vm_body_res_0af8_16a8 },
+        { "RES_0AF8_1712", 0x0AF8u, 0x1712u, 50u, 0u, pr_vm_body_res_0af8_1712 },
+        { "RES_0AF8_1800", 0x0AF8u, 0x1800u, 27u, 0u, pr_vm_body_res_0af8_1800 },
         { "RES_0AF8_182A", 0x0AF8u, 0x182Au, 19u, 2u, pr_vm_body_res_0af8_182a },
     };
     size_t i;
