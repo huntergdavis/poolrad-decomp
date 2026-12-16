@@ -68,6 +68,7 @@ def load_binary_catalog(root=ROOT):
     if start_sha != rlm.START_SHA256 or ovr_sha != rlm.OVR_SHA256:
         raise ValueError("Media SHA-256 mismatch against pinned DOS v1.3 hashes")
     resident_image = bytes(rlm.unpack(start_bytes)[0])
+    resident_fixups = set(rlm.relocations(start_bytes, bytearray(resident_image))[0])
 
     stub_map = {}
     for u in oi.find_units(start_bytes[rlm.HEADER_BYTES:], ovr_bytes):
@@ -115,6 +116,11 @@ def load_binary_catalog(root=ROOT):
             idx = img_offs.index(im_off)
             next_off = img_offs[idx + 1] if idx + 1 < len(img_offs) else len(resident_image)
             bnd = max(1, next_off - im_off)
+            # Relocation fixup sites (segment words) that fall inside this span, as
+            # span-relative byte offsets. The emitter must render such immediates as
+            # the runtime segment (canonical + load base), never the canonical literal.
+            reloc_imm_offsets = sorted({fx - im_off for fx in resident_fixups
+                                        if im_off <= fx < im_off + bnd})
             res_rows[rid] = {
                 "id": rid,
                 "domain": "resident",
@@ -123,6 +129,7 @@ def load_binary_catalog(root=ROOT):
                 "file_offset": im_off,
                 "bound_bytes": bnd,
                 "span": resident_image[im_off:im_off + bnd],
+                "reloc_imm_offsets": reloc_imm_offsets,
             }
 
     return {
@@ -252,6 +259,8 @@ class CFunctionEmitter:
         self.calls = []
         self.ints = []
         self.retf_pops = set()
+        self.reloc_imm_offsets = set(fn_meta.get("reloc_imm_offsets", ()))
+        self._cur_ins = None
 
     def mem_addr(self, op):
         m = op.mem
@@ -284,6 +293,14 @@ class CFunctionEmitter:
         if op.type == X.X86_OP_IMM:
             mask = 0xFF if sz == 1 else 0xFFFF
             width = 2 if sz == 1 else 4
+            # A 2-byte immediate that sits on a relocation fixup is a segment word:
+            # the binary stores the canonical segment and the loader adds the load
+            # base at run time. Emit the runtime segment, never the canonical literal,
+            # so the C body matches the relocated image Unicorn executes.
+            if (sz == 2 and self._cur_ins is not None
+                    and (self._cur_ins.address - self.entry) + self._cur_ins.size - 2
+                    in self.reloc_imm_offsets):
+                return f"pr_vm_runtime_cs(vm, 0x{op.imm & mask:0{width}X}u)"
             return f"0x{op.imm & mask:0{width}X}u"
         if op.type == X.X86_OP_MEM:
             s, o = self.mem_addr(op)
@@ -337,6 +354,7 @@ class CFunctionEmitter:
         return -1
 
     def emit_insn(self, ins):
+        self._cur_ins = ins
         pc = ins.address
         nxt = (pc + ins.size) & 0xFFFF
         raw_mn = ins.mnemonic
