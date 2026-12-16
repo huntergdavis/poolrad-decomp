@@ -1727,6 +1727,14 @@
       "OVL_005E_1B1E"
     ]
   },
+  "tools/overlay/batch7b_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "RES_0802_0425"
+    ]
+  },
   "tools/overlay/batch10a_vm_cpu_audit.py": {
     "args": [
       "--unicorn"
