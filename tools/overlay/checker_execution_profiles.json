@@ -52,16 +52,66 @@
   "tools/overlay/batch4a_vm_cpu_audit.py": {
     "args": [
       "--unicorn"
+    ],
+    "rows": [
+      "OVL_03B9_0000",
+      "OVL_03B9_0050",
+      "OVL_03B9_0070",
+      "OVL_03BD_05F3",
+      "RES_00BA_1073",
+      "RES_00BA_10AD"
     ]
   },
   "tools/overlay/batch4b_vm_cpu_audit.py": {
     "args": [
       "--unicorn"
+    ],
+    "rows": [
+      "OVL_0017_0809",
+      "OVL_0019_0359",
+      "OVL_001C_3508",
+      "OVL_001E_0F32",
+      "OVL_0020_1671",
+      "OVL_0023_0798",
+      "OVL_0025_2215",
+      "OVL_002F_127A",
+      "OVL_0031_1922",
+      "OVL_0033_1F8D",
+      "OVL_0036_0615",
+      "OVL_0038_38A9",
+      "OVL_005E_3C6D",
+      "OVL_0068_10A7",
+      "OVL_006A_1FD9",
+      "OVL_006C_4454",
+      "OVL_006F_23E0",
+      "OVL_0075_08F6",
+      "OVL_0077_2B0D",
+      "OVL_007D_0E60",
+      "OVL_007F_2256",
+      "OVL_0086_3092",
+      "OVL_0086_37B0",
+      "OVL_009B_045E",
+      "OVL_009E_1932",
+      "OVL_03B0_1245",
+      "OVL_03B4_02A0",
+      "OVL_03B6_0283",
+      "OVL_03B9_07C0",
+      "OVL_03BD_1206",
+      "OVL_03C2_0BD9",
+      "OVL_03C6_12FB",
+      "OVL_03CE_0640",
+      "OVL_03D2_00F7",
+      "OVL_040C_02AD",
+      "RES_0802_0356"
     ]
   },
   "tools/overlay/batch4c_vm_cpu_audit.py": {
     "args": [
       "--unicorn"
+    ],
+    "rows": [
+      "OVL_03B9_0697",
+      "RES_00BA_08EF"
     ]
   },
   "tools/overlay/crt_keypressed_02fd_cpu_audit.py": {
