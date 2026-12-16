@@ -13,6 +13,9 @@ extern "C" {
  * Supporting compiler runtime infrastructure; 0 game-function credit. */
 void pr_borland_rtl_register_all(void);
 
+pr_vm_status pr_vm_body_res_0af8_023f(pr_vm *vm);
+pr_vm_status pr_vm_body_res_0af8_0254(pr_vm *vm);
+pr_vm_status pr_vm_body_res_0af8_0308(pr_vm *vm);
 pr_vm_status pr_vm_body_res_0af8_03d3(pr_vm *vm);
 pr_vm_status pr_vm_body_res_0af8_0432(pr_vm *vm);
 pr_vm_status pr_vm_body_res_0af8_0491(pr_vm *vm);

@@ -922,7 +922,8 @@ def _verify_one_function(
     flags_mask = int(fn_row.get("flags_mask", hex(RAW_FLAGS_MASK)), 16)
 
     raw_span = loader.raw_function_bytes(fn_row)
-    decoded_insns = luv.decode_cfg(raw_span, off)
+    tail_stops = {0x00DF, 0x00E2} if fn_row.get("canonical_seg") == "0x0AF8" else None
+    decoded_insns = luv.decode_cfg(raw_span, off, external_tail_targets=tail_stops)
     expected_starts = {ins.address for ins in decoded_insns}
     if len(expected_starts) != int(fn_row["instruction_count"]):
         raise AssertionError(

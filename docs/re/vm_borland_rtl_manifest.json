@@ -2,8 +2,114 @@
   "batch_name": "borland_rtl",
   "c_header": "include/poolrad/borland_rtl.h",
   "c_source": "src/vm/pr_borland_rtl.c",
-  "count": 47,
+  "count": 50,
   "functions": [
+    {
+      "_forwarded_sites": [
+        [
+          null,
+          776,
+          false,
+          [
+            null
+          ]
+        ]
+      ],
+      "_has_undef_flags_op": false,
+      "bound_bytes": 21,
+      "bound_sha256": "d4ceab56ec05612e8ba6c90dab11d9da62f1f38235503781f80d636daa63d346",
+      "c_symbol": "pr_vm_body_res_0af8_023f",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0245",
+          "target_off": "0x0308",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0AF8",
+      "code_bytes": 21,
+      "code_sha256": "d4ceab56ec05612e8ba6c90dab11d9da62f1f38235503781f80d636daa63d346",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0AF8_023F",
+      "instruction_count": 9,
+      "offset": "0x023F",
+      "ret_kind": "far",
+      "retf_pop": 2
+    },
+    {
+      "_forwarded_sites": [
+        [
+          null,
+          979,
+          false,
+          [
+            null
+          ]
+        ]
+      ],
+      "_has_undef_flags_op": false,
+      "bound_bytes": 26,
+      "bound_sha256": "47b372b606692fcf3038cd6734cf3f3c600d9dff7298dce2a50d2d0a03196c96",
+      "c_symbol": "pr_vm_body_res_0af8_0254",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x025F",
+          "target_off": "0x03D3",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0AF8",
+      "code_bytes": 26,
+      "code_sha256": "47b372b606692fcf3038cd6734cf3f3c600d9dff7298dce2a50d2d0a03196c96",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        6
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0AF8_0254",
+      "instruction_count": 11,
+      "offset": "0x0254",
+      "ret_kind": "far",
+      "retf_pop": 6
+    },
+    {
+      "_forwarded_sites": [],
+      "_has_undef_flags_op": false,
+      "bound_bytes": 203,
+      "bound_sha256": "03e08d678db922d962aafbd79b301ca90556775acef11b832fecbeb29fe0dff0",
+      "c_symbol": "pr_vm_body_res_0af8_0308",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x030F",
+          "target_off": "0x0491",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far_indirect",
+          "site": "0x03B7"
+        },
+        {
+          "kind": "far_indirect",
+          "site": "0x03C3"
+        }
+      ],
+      "canonical_seg": "0x0AF8",
+      "code_bytes": 203,
+      "code_sha256": "03e08d678db922d962aafbd79b301ca90556775acef11b832fecbeb29fe0dff0",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0AF8_0308",
+      "instruction_count": 88,
+      "offset": "0x0308",
+      "ret_kind": "near",
+      "retf_pop": 0
+    },
     {
       "_forwarded_sites": [
         [
