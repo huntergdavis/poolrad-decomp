@@ -1716,5 +1716,15 @@
     "args": [
       "--unicorn"
     ]
+  },
+  "tools/overlay/batch6a_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "OVL_03C6_052B",
+      "RES_00BA_255B",
+      "OVL_005E_1B1E"
+    ]
   }
 }
