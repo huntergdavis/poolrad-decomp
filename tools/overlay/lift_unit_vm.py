@@ -250,6 +250,7 @@ class CFunctionEmitter:
         self.c_name = f"pr_vm_body_{self.fid.lower()}"
         self.run_name = f"pr_vm_run_{self.fid.lower()}"
         self.calls = []
+        self.ints = []
         self.retf_pops = set()
 
     def mem_addr(self, op):
@@ -661,6 +662,27 @@ class CFunctionEmitter:
             lines.extend([f"pr_vm_retn(vm, 0x{pop_b:04X}u);", "return PR_VM_OK;"])
             return lines
 
+        if mn == "iret":
+            # IRET inside a lifted body: the frame is the caller's, so pop IP, CS and FLAGS.
+            lines.extend([
+                "vm->cpu.ip = pr_vm_pop16(vm);",
+                "vm->cpu.cs = pr_vm_pop16(vm);",
+                "vm->cpu.flags = pr_vm_pop16(vm);",
+                "return PR_VM_OK;",
+            ])
+            return lines
+
+        if mn == "int":
+            intno = ops[0].imm & 0xFF
+            self.ints.append({"site": f"0x{pc:04X}", "intno": f"0x{intno:02X}"})
+            lines.extend([
+                f"vm->cpu.ip = 0x{nxt:04X}u;",
+                f"st = pr_vm_int(vm, 0x{intno:02X}u);",
+                "if (st != PR_VM_OK) return st;",
+                f"pc = 0x{nxt:04X}u; break;",
+            ])
+            return lines
+
         raise ValueError(f"Unsupported instruction in {self.fid} at 0x{pc:04X}: {raw_mn} {ins.op_str} ({bytes(ins.bytes).hex()})")
 
     def emit_function(self, emit_bus_wrapper=False):
@@ -756,6 +778,7 @@ class CFunctionEmitter:
             "far_ptr_sp_offsets": sorted(far_ptr_sp_offsets),
             "global_far_ptr_ds_offsets": sorted(global_far_ptr_ds_offsets),
             "calls": self.calls,
+            "ints": self.ints,
             "_forwarded_sites": forwarded_sites,
             "_has_undef_flags_op": has_undef_flags_op,
         }

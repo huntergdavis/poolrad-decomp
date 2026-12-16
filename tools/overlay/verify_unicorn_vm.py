@@ -39,6 +39,7 @@ from unicorn import (
     UC_HOOK_MEM_READ,
     UC_HOOK_MEM_WRITE,
     UC_HOOK_INSN,
+    UC_HOOK_INTR,
 )
 from unicorn import x86_const as UX
 
@@ -139,6 +140,14 @@ FALLBACK_FN = ct.CFUNCTYPE(
     ct.c_void_p,
 )
 
+INT_SERVICE_FN = ct.CFUNCTYPE(
+    ct.c_int,
+    ct.c_void_p,
+    ct.c_uint8,
+    ct.POINTER(PrCpu),
+    ct.c_void_p,
+)
+
 CORE_SOURCES = (
     "src/vm/pr_vm.c",
     "src/vm/pr_vm_harness.c",
@@ -196,6 +205,7 @@ def _bind_shared_library(so_path: Path, register_symbols):
         ct.POINTER(PrCpu), ct.POINTER(ct.c_uint8), ct.POINTER(PrEga),
         ct.POINTER(PrIoTrace), ct.POINTER(PrCallTrace),
         ct.c_uint64, FALLBACK_FN, ct.c_void_p,
+        INT_SERVICE_FN, ct.c_void_p,
         ct.POINTER(ct.c_uint16), ct.POINTER(ct.c_uint16),
     ]
     lib.pr_vm_harness_exec.restype = ct.c_int
@@ -591,6 +601,7 @@ class ReusableUnicorn16:
         self.return_stack = []    # [(expected_ret_lin, canonical_seg, offset)]
         self.call_events = []     # [(callee_seg, callee_off, is_return)]
         self.dev_events = []      # [(kind, addr, value, size)]
+        self.int_service_fn = None
 
         def hook_code(_uc, address, _size, _data):
             cs_now = _uc.reg_read(UX.UC_X86_REG_CS) & 0xFFFF
@@ -655,6 +666,30 @@ class ReusableUnicorn16:
         self.uc.hook_add(UC_HOOK_MEM_WRITE, hook_vram_write, None, 0xA0000, 0xAFFFF)
         self.uc.hook_add(UC_HOOK_INSN, hook_out, None, 1, 0, UX.UC_X86_INS_OUT)
         self.uc.hook_add(UC_HOOK_INSN, hook_in, None, 1, 0, UX.UC_X86_INS_IN)
+        self.uc.hook_add(UC_HOOK_INTR, self._hook_intr)
+
+    def set_int_service(self, service_fn):
+        """Install the software-interrupt environment stub (same declared stub the C service plays).
+
+        service_fn(intno, before: PrCpu) -> PrCpu after, or None to refuse. The returned state is the CPU after the
+        interrupt completes (as IRET would leave it); the stub is register-only and never touches RAM.
+        """
+        self.int_service_fn = service_fn
+
+    def _hook_intr(self, uc, intno, _data):
+        """Run the declared INT stub at the INT; the original continues after it exactly as the C model does."""
+        if self.int_service_fn is None:
+            raise RuntimeError(f"original reached undeclared INT {intno:#04x} at {uc.reg_read(UX.UC_X86_REG_CS):04x}:{uc.reg_read(UX.UC_X86_REG_IP):04x}")
+        at_int = PrCpu()
+        for name, ucreg in UC_REGS:
+            setattr(at_int, name, uc.reg_read(ucreg) & 0xFFFF)
+        at_int.flags = uc.reg_read(UX.UC_X86_REG_EFLAGS) & 0xFFFF
+        after = self.int_service_fn(intno, at_int)
+        if after is None:
+            raise RuntimeError(f"INT stub refused {intno:#04x}")
+        for name, ucreg in UC_REGS:
+            uc.reg_write(ucreg, getattr(after, name))
+        uc.reg_write(UX.UC_X86_REG_EFLAGS, after.flags)
 
     def run(self, cpu_in: PrCpu, ram_in: bytearray, ega_in: PrEga, stop_lin: int,
             body_cs: int, body_start: int, body_end: int, callee_entries: dict):
@@ -688,6 +723,17 @@ class ReusableUnicorn16:
         ega_out = PrEga()
         ct.memmove(ct.byref(ega_out), ct.byref(self.ega), ct.sizeof(PrEga))
         return out_cpu, out_ram, ega_out, list(self.dev_events), list(self.call_events)
+
+
+def _int_service_c(service_fn, intno, cpu_ptr):
+    """ctypes adapter: run the Python INT stub on the C CPU state and write the completed state back."""
+    before = PrCpu()
+    ct.memmove(ct.byref(before), cpu_ptr, ct.sizeof(PrCpu))
+    after = service_fn(intno, before)
+    if after is None:
+        return 1
+    ct.memmove(cpu_ptr, ct.byref(after), ct.sizeof(PrCpu))
+    return 0
 
 
 def _build_callee_entry_map(all_rows_by_addr: dict, loader: MediaImageLoader,
@@ -764,6 +810,8 @@ def _execute_and_compare_case(
     io_trace,
     call_trace,
     post_case_hook=None,
+    int_service_fn=None,
+    int_service_ctx=None,
 ):
     ega_c = PrEga()
     ct.memmove(ct.byref(ega_c), ct.byref(ega_init), ct.sizeof(PrEga))
@@ -786,6 +834,7 @@ def _execute_and_compare_case(
     callee_map = _build_callee_entry_map(
         all_rows_by_addr, loader, case_load_base, bindings, (cseg, off)
     )
+    runner.set_int_service(int_service_fn)
     cpu_u, ram_u, ega_u_out, u_dev_events, u_call_events = runner.run(
         cpu_init, ram_init, ega_u, stop_lin,
         cpu_init.cs, off, off + code_bytes, callee_map,
@@ -813,6 +862,8 @@ def _execute_and_compare_case(
         ct.byref(call_trace),
         ct.c_uint64(0),
         FALLBACK_FN(0),
+        None,
+        (INT_SERVICE_FN(lambda _vm, no, cpu, _ctx: _int_service_c(int_service_fn, no, cpu)) if int_service_fn else INT_SERVICE_FN(0)),
         None,
         ct.byref(callee_seg),
         ct.byref(callee_off),
@@ -914,6 +965,7 @@ def _verify_one_function(
     enforce_coverage,
     auto_cover_budget=0,
     post_case_hook=None,
+    int_service_fn=None,
 ):
     fid = fn_row["id"]
     cseg = int(fn_row["canonical_seg"], 16)
@@ -985,6 +1037,7 @@ def _verify_one_function(
                 io_trace=io_trace,
                 call_trace=call_trace,
                 post_case_hook=post_case_hook,
+                int_service_fn=int_service_fn,
             )
         except OriginalPreReturnStopError as exc:
             raise AssertionError(str(exc)) from exc
@@ -1058,6 +1111,7 @@ def _verify_one_function(
                     io_trace=io_trace,
                     call_trace=call_trace,
                     post_case_hook=post_case_hook,
+                    int_service_fn=int_service_fn,
                 )
             except OriginalPreReturnStopError:
                 # Coverage was NOT committed because C comparison never ran.
@@ -1180,7 +1234,7 @@ def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C
                     target_ids=None, corpus_jsonl: Path = None,
                     enforce_coverage=False, post_case_hook=None,
                     obj_cache_dir=None, compile_jobs=None, workers=1,
-                    auto_cover_budget=0):
+                    auto_cover_budget=0, int_service_fn=None):
     t_total0 = time.monotonic()
     manifests = [json.loads(Path(p).read_text()) for p in manifest_paths]
     c_sources, include_dirs = _collect_manifest_sources(manifests, extra_sources)
@@ -1279,6 +1333,7 @@ def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C
                     enforce_coverage=enforce_coverage,
                     auto_cover_budget=auto_cover_budget,
                     post_case_hook=post_case_hook,
+                    int_service_fn=int_service_fn,
                 )
                 summary["functions_verified"] += 1
                 summary["total_trials"] += row_summary["cases"]

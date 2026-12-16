@@ -5,6 +5,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+static int int16_stub(pr_vm *vm, uint8_t intno, pr_cpu *cpu_inout, void *user_ctx)
+{
+    (void)vm; (void)user_ctx;
+    if (intno != 0x16u) return 1;
+    if ((cpu_inout->ax >> 8u) != 0x00u) return 1;
+    cpu_inout->ax = 0x1E61u;       /* BIOS read-key result */
+    cpu_inout->flags = 0x0242u;    /* ZF clear, IF set, R1 set */
+    return 0;
+}
+
 static pr_vm_status dummy_leaf_callee(pr_vm *vm)
 {
     uint16_t arg = pr_tp_arg16(vm, 6u);
@@ -94,7 +104,18 @@ int main(void)
     assert(vm.cpu.ip == 0x0234u);
     assert(vm.cpu.sp == 0x1000u);
 
-    /* 3. Verify EGA planar write through pr_vm -> pr_bus */
+    /* 3. Verify INT nn is refused without a service and dispatched through one with it */
+    vm.cpu.ip = 0x0100u;
+    assert(pr_vm_int(&vm, 0x16u) == PR_VM_ERR_UNSUPPORTED);
+    vm.on_int = int16_stub;
+    vm.cpu.ax = 0x0000u;
+    assert(pr_vm_int(&vm, 0x16u) == PR_VM_OK);
+    assert(vm.cpu.ax == 0x1E61u);
+    assert(vm.cpu.flags == 0x0242u);
+    vm.cpu.ax = 0x0100u;
+    assert(pr_vm_int(&vm, 0x16u) == PR_VM_ERR_ARG);
+
+    /* 4. Verify EGA planar write through pr_vm -> pr_bus */
     assert(pr_vm_out(&vm, 0x03C4u, 0x0202u, 2u) == PR_VM_OK); /* plane 1 map mask */
     pr_vm_wr8(&vm, 0xA000u, 0x0010u, 0xA5u);
     assert(ega->plane[1][0x0010u] == 0xA5u);
