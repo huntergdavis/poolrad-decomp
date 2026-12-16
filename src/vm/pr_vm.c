@@ -218,6 +218,26 @@ pr_vm_status pr_vm_in(pr_vm *vm, uint16_t port, unsigned size, uint16_t *out_val
     return PR_VM_OK;
 }
 
+pr_vm_status pr_vm_int(pr_vm *vm, uint8_t intno)
+{
+    pr_cpu at_int;
+    pr_vm_status st = pr_vm_tick(vm, 1u);
+    if (st != PR_VM_OK) return st;
+    if (!vm->on_int) {
+        vm->fault_cs = vm->cpu.cs;
+        vm->fault_ip = vm->cpu.ip;
+        return PR_VM_ERR_UNSUPPORTED;
+    }
+    at_int = vm->cpu;
+    if (vm->on_int(vm, intno, &at_int, vm->int_ctx) != 0) {
+        vm->fault_cs = vm->cpu.cs;
+        vm->fault_ip = vm->cpu.ip;
+        return PR_VM_ERR_ARG;
+    }
+    vm->cpu = at_int;
+    return PR_VM_OK;
+}
+
 /* Arithmetic & Logic */
 static uint8_t add8_core(pr_cpu *c, uint8_t a, uint8_t b, uint8_t cf_in)
 {

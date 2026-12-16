@@ -51,6 +51,11 @@ typedef struct {
     size_t overflow;
 } pr_vm_call_trace;
 
+/* Optional software-interrupt environment service for INT nn reached by a lifted body. intno is the vector;
+ * cpu_inout is the CPU at the INT (IP past the 2-byte instruction, SP unchanged, as Unicorn's UC_HOOK_INTR
+ * sees it). The service returns 0 after completing the interrupt, nonzero to refuse it. */
+typedef int (*pr_vm_int_service_fn)(struct pr_vm *vm, uint8_t intno, pr_cpu *cpu_inout, void *user_ctx);
+
 /* Execute one registered pr_vm routine against 1 MiB RAM + optional EGA +
  * optional ordered device I/O+VRAM trace + optional runtime call/return trace.
  * Returns PR_VM_OK (0) on normal return, or nonzero pr_vm_status on error/unmapped call. */
@@ -68,6 +73,8 @@ int pr_vm_harness_exec(
     uint64_t step_budget,
     pr_vm_fallback_fn fallback_opt,
     void *fallback_ctx,
+    pr_vm_int_service_fn int_service_opt,
+    void *int_service_ctx,
     uint16_t *out_callee_seg,
     uint16_t *out_callee_off);
 
