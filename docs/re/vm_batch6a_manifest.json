@@ -1,0 +1,1695 @@
+{
+  "batch_name": "batch6a",
+  "c_header": "include/poolrad/recovered/batch6a_vm.h",
+  "c_source": "src/recovered/batch6a_vm_reg.c",
+  "c_sources": [
+    "src/recovered/batch6a/vm_ovl_03c6_04be_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c6_0000_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c6_06e9_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03ce_00f1_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c6_0be7_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c6_0c0f_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c6_0c37_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c2_0909_cpu.c",
+    "src/recovered/batch6a/vm_res_00ba_2e03_cpu.c",
+    "src/recovered/batch6a/vm_res_0464_08d4_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c6_0c5f_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c2_057b_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c2_0422_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c2_002e_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c2_01a0_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c2_02cc_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c2_0000_cpu.c",
+    "src/recovered/batch6a/vm_ovl_03c6_052b_cpu.c",
+    "src/recovered/batch6a/vm_res_00ba_255b_cpu.c",
+    "src/recovered/batch6a/vm_ovl_005e_1b1e_cpu.c",
+    "src/recovered/batch6a_vm_reg.c"
+  ],
+  "count": 20,
+  "credited_ids": [
+    "OVL_03C6_052B",
+    "RES_00BA_255B",
+    "OVL_005E_1B1E"
+  ],
+  "emit_bus_wrapper": true,
+  "functions": [
+    {
+      "bound_bytes": 109,
+      "bound_sha256": "bf1db9df7666fe7c5615d826c14442fd10e08f768289f65ebfd3ac10daf2027e",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c6_04be_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_04be",
+      "calls": [],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 109,
+      "code_sha256": "bf1db9df7666fe7c5615d826c14442fd10e08f768289f65ebfd3ac10daf2027e",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        8
+      ],
+      "global_far_ptr_ds_offsets": [
+        26390
+      ],
+      "id": "OVL_03C6_04BE",
+      "instruction_count": 42,
+      "offset": "0x04BE",
+      "ret_kind": "far",
+      "retf_pop": 12,
+      "run_symbol": "pr_vm_run_ovl_03c6_04be"
+    },
+    {
+      "bound_bytes": 104,
+      "bound_sha256": "05e4840e7db71675470a0c93a3741dafdde3f709d55970021096960a09506207",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c6_0000_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_0000",
+      "calls": [],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 104,
+      "code_sha256": "05e4840e7db71675470a0c93a3741dafdde3f709d55970021096960a09506207",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        8
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C6_0000",
+      "instruction_count": 41,
+      "offset": "0x0000",
+      "ret_kind": "far",
+      "retf_pop": 12,
+      "run_symbol": "pr_vm_run_ovl_03c6_0000"
+    },
+    {
+      "bound_bytes": 49,
+      "bound_sha256": "1495986874fc88753b5419d14380e9f7846b537a2b7015c57f7e24a1a761a7b9",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c6_06e9_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_06e9",
+      "calls": [],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 49,
+      "code_sha256": "1495986874fc88753b5419d14380e9f7846b537a2b7015c57f7e24a1a761a7b9",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C6_06E9",
+      "instruction_count": 18,
+      "offset": "0x06E9",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_03c6_06e9"
+    },
+    {
+      "bound_bytes": 93,
+      "bound_sha256": "666d36b53e2f606c9aefc039a0afff1b0af2e518e2c5313bd738f59194c5bcdd",
+      "c_source": "src/recovered/batch6a/vm_ovl_03ce_00f1_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03ce_00f1",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x011D",
+          "target_off": "0x08D4",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0145",
+          "target_off": "0x08D4",
+          "target_seg": "0x0464"
+        }
+      ],
+      "canonical_seg": "0x03CE",
+      "code_bytes": 93,
+      "code_sha256": "666d36b53e2f606c9aefc039a0afff1b0af2e518e2c5313bd738f59194c5bcdd",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        18976,
+        24146,
+        24150
+      ],
+      "id": "OVL_03CE_00F1",
+      "instruction_count": 38,
+      "offset": "0x00F1",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_ovl_03ce_00f1"
+    },
+    {
+      "bound_bytes": 40,
+      "bound_sha256": "eb48355d64c585ee95a31739074ede53929cc991ba519157009c7c8e1c9b7ed5",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c6_0be7_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_0be7",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0BF4",
+          "target_off": "0x0C5F",
+          "target_seg": "0x03C6"
+        }
+      ],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 40,
+      "code_sha256": "eb48355d64c585ee95a31739074ede53929cc991ba519157009c7c8e1c9b7ed5",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C6_0BE7",
+      "instruction_count": 17,
+      "offset": "0x0BE7",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_03c6_0be7"
+    },
+    {
+      "bound_bytes": 40,
+      "bound_sha256": "a1000b2f6a29a0d74f37a9b631b26844044f2c1a163b2de793672cbc0664395d",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c6_0c0f_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_0c0f",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0C1C",
+          "target_off": "0x0C5F",
+          "target_seg": "0x03C6"
+        }
+      ],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 40,
+      "code_sha256": "a1000b2f6a29a0d74f37a9b631b26844044f2c1a163b2de793672cbc0664395d",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C6_0C0F",
+      "instruction_count": 17,
+      "offset": "0x0C0F",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_03c6_0c0f"
+    },
+    {
+      "bound_bytes": 40,
+      "bound_sha256": "71c5655d5b32a4688be0ab98761c4b5d2cfb4cc117056648ab92a552ffc06e48",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c6_0c37_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_0c37",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0C44",
+          "target_off": "0x0C5F",
+          "target_seg": "0x03C6"
+        }
+      ],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 40,
+      "code_sha256": "71c5655d5b32a4688be0ab98761c4b5d2cfb4cc117056648ab92a552ffc06e48",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C6_0C37",
+      "instruction_count": 17,
+      "offset": "0x0C37",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_03c6_0c37"
+    },
+    {
+      "bound_bytes": 720,
+      "bound_sha256": "38a673986257d14dbe4da3ede438a98c0b516884c6fc92c79228088a68dba9ed",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c2_0909_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c2_0909",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x092A",
+          "target_off": "0x0025",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x09D8",
+          "target_off": "0x0025",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "near",
+          "site": "0x0AA2",
+          "target_off": "0x057B",
+          "target_seg": "0x03C2"
+        },
+        {
+          "kind": "near",
+          "site": "0x0AF5",
+          "target_off": "0x0422",
+          "target_seg": "0x03C2"
+        },
+        {
+          "kind": "near",
+          "site": "0x0BA4",
+          "target_off": "0x057B",
+          "target_seg": "0x03C2"
+        },
+        {
+          "kind": "near",
+          "site": "0x0BD0",
+          "target_off": "0x002E",
+          "target_seg": "0x03C2"
+        }
+      ],
+      "canonical_seg": "0x03C2",
+      "code_bytes": 720,
+      "code_sha256": "38a673986257d14dbe4da3ede438a98c0b516884c6fc92c79228088a68dba9ed",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C2_0909",
+      "instruction_count": 297,
+      "offset": "0x0909",
+      "ret_kind": "far",
+      "retf_pop": 14,
+      "run_symbol": "pr_vm_run_ovl_03c2_0909"
+    },
+    {
+      "bound_bytes": 67,
+      "bound_sha256": "2529d93502c187823bf86207d07e508ad1e5d70680bcf72802e6ac2ed347ffe7",
+      "c_source": "src/recovered/batch6a/vm_res_00ba_2e03_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_2e03",
+      "calls": [],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 67,
+      "code_sha256": "2529d93502c187823bf86207d07e508ad1e5d70680bcf72802e6ac2ed347ffe7",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_2E03",
+      "instruction_count": 23,
+      "offset": "0x2E03",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_res_00ba_2e03"
+    },
+    {
+      "bound_bytes": 1181,
+      "bound_sha256": "9a486dce6109d9a6c2241339b9ae1f088829d4bd5b1a8128a21b1a32de1ec9fe",
+      "c_source": "src/recovered/batch6a/vm_res_0464_08d4_cpu.c",
+      "c_symbol": "pr_vm_body_res_0464_08d4",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0B30",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0D2A",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0464",
+      "code_bytes": 1181,
+      "code_sha256": "9a486dce6109d9a6c2241339b9ae1f088829d4bd5b1a8128a21b1a32de1ec9fe",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        4,
+        8
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0464_08D4",
+      "instruction_count": 429,
+      "offset": "0x08D4",
+      "ret_kind": "far",
+      "retf_pop": 16,
+      "run_symbol": "pr_vm_run_res_0464_08d4"
+    },
+    {
+      "bound_bytes": 90,
+      "bound_sha256": "c153e951cb4be5e40f4fd65d9e6d114a0b2d3cbd615bc73025a3d2c4c387de41",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c6_0c5f_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_0c5f",
+      "calls": [],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 90,
+      "code_sha256": "c153e951cb4be5e40f4fd65d9e6d114a0b2d3cbd615bc73025a3d2c4c387de41",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C6_0C5F",
+      "instruction_count": 32,
+      "offset": "0x0C5F",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_03c6_0c5f"
+    },
+    {
+      "bound_bytes": 910,
+      "bound_sha256": "59750d0bfa553507f37af613b31ff0f733f2c63c584d768ed42b180122d1e2ae",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c2_057b_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c2_057b",
+      "calls": [],
+      "canonical_seg": "0x03C2",
+      "code_bytes": 910,
+      "code_sha256": "59750d0bfa553507f37af613b31ff0f733f2c63c584d768ed42b180122d1e2ae",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C2_057B",
+      "instruction_count": 410,
+      "offset": "0x057B",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_03c2_057b"
+    },
+    {
+      "bound_bytes": 345,
+      "bound_sha256": "f075c6dba0b31e12aea19318958a72f4caee6fe7954c53f3583dd5dd9fa8114d",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c2_0422_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c2_0422",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x045C",
+          "target_off": "0x01A0",
+          "target_seg": "0x03C2"
+        },
+        {
+          "kind": "near",
+          "site": "0x04D6",
+          "target_off": "0x01A0",
+          "target_seg": "0x03C2"
+        },
+        {
+          "kind": "near",
+          "site": "0x0541",
+          "target_off": "0x02CC",
+          "target_seg": "0x03C2"
+        },
+        {
+          "kind": "near",
+          "site": "0x054D",
+          "target_off": "0x02CC",
+          "target_seg": "0x03C2"
+        }
+      ],
+      "canonical_seg": "0x03C2",
+      "code_bytes": 345,
+      "code_sha256": "f075c6dba0b31e12aea19318958a72f4caee6fe7954c53f3583dd5dd9fa8114d",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C2_0422",
+      "instruction_count": 141,
+      "offset": "0x0422",
+      "ret_kind": "far",
+      "retf_pop": 20,
+      "run_symbol": "pr_vm_run_ovl_03c2_0422"
+    },
+    {
+      "bound_bytes": 370,
+      "bound_sha256": "81e890a18c92bd83b78b50a33c1295975183a2706ec5b03b52e7cf550544ca3f",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c2_002e_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c2_002e",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0131",
+          "target_off": "0x0A3F",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0160",
+          "target_off": "0x0A3F",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0181",
+          "target_off": "0x0A3F",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x03C2",
+      "code_bytes": 370,
+      "code_sha256": "81e890a18c92bd83b78b50a33c1295975183a2706ec5b03b52e7cf550544ca3f",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C2_002E",
+      "instruction_count": 158,
+      "offset": "0x002E",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_03c2_002e"
+    },
+    {
+      "bound_bytes": 300,
+      "bound_sha256": "7fbacb8d9d298c72bd886321a58a8d842f2ec6dc350fc83fde6064fe78f27f40",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c2_01a0_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c2_01a0",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x01F9",
+          "target_off": "0x0000",
+          "target_seg": "0x03C2"
+        },
+        {
+          "kind": "near",
+          "site": "0x0213",
+          "target_off": "0x0000",
+          "target_seg": "0x03C2"
+        }
+      ],
+      "canonical_seg": "0x03C2",
+      "code_bytes": 300,
+      "code_sha256": "7fbacb8d9d298c72bd886321a58a8d842f2ec6dc350fc83fde6064fe78f27f40",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C2_01A0",
+      "instruction_count": 99,
+      "offset": "0x01A0",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_03c2_01a0"
+    },
+    {
+      "bound_bytes": 342,
+      "bound_sha256": "818132a151e78bff884848a874203a09a50b6d459e0ad9f5e7278de692d28337",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c2_02cc_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c2_02cc",
+      "calls": [],
+      "canonical_seg": "0x03C2",
+      "code_bytes": 342,
+      "code_sha256": "818132a151e78bff884848a874203a09a50b6d459e0ad9f5e7278de692d28337",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C2_02CC",
+      "instruction_count": 111,
+      "offset": "0x02CC",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_03c2_02cc"
+    },
+    {
+      "bound_bytes": 46,
+      "bound_sha256": "5e8e5fc8a5907fee2efd922fc4f96682fd1f2e8e58cbebcd058d3f025948e5bf",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c2_0000_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c2_0000",
+      "calls": [],
+      "canonical_seg": "0x03C2",
+      "code_bytes": 46,
+      "code_sha256": "5e8e5fc8a5907fee2efd922fc4f96682fd1f2e8e58cbebcd058d3f025948e5bf",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C2_0000",
+      "instruction_count": 17,
+      "offset": "0x0000",
+      "ret_kind": "far",
+      "retf_pop": 2,
+      "run_symbol": "pr_vm_run_ovl_03c2_0000"
+    },
+    {
+      "bound_bytes": 446,
+      "bound_sha256": "f3c419e8a8630c4fd23eaa3789a9c660a72fcf08186aa4c116645ad78000a761",
+      "c_source": "src/recovered/batch6a/vm_ovl_03c6_052b_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_052b",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0572",
+          "target_off": "0x04BE",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x05F0",
+          "target_off": "0x0000",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x0615",
+          "target_off": "0x06E9",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "far",
+          "site": "0x067D",
+          "target_off": "0x002A",
+          "target_seg": "0x03E9"
+        },
+        {
+          "kind": "near",
+          "site": "0x0696",
+          "target_off": "0x06E9",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "far",
+          "site": "0x06DE",
+          "target_off": "0x002A",
+          "target_seg": "0x03E9"
+        }
+      ],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 446,
+      "code_sha256": "f3c419e8a8630c4fd23eaa3789a9c660a72fcf08186aa4c116645ad78000a761",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        26390
+      ],
+      "id": "OVL_03C6_052B",
+      "instruction_count": 200,
+      "offset": "0x052B",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_03c6_052b",
+      "directed_cases": [
+        {
+          "name": "sweep00_00_00",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_00_01",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "01"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_00_07",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "07"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_00_32",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "32"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_01_00",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_01_01",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "01"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_01_07",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "07"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_01_32",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "32"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_07_00",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "07"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_07_01",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "07"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "01"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_07_07",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "07"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "07"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_07_32",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "07"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "32"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_32_00",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "32"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_32_01",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "32"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "01"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_32_07",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "32"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "07"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep00_32_32",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "32"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "32"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_00_00",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_00_01",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "01"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_00_07",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "07"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_00_32",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "32"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_01_00",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_01_01",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "01"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_01_07",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "07"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_01_32",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "32"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_07_00",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "07"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_07_01",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "07"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "01"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_07_07",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "07"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "07"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_07_32",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "07"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "32"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_32_00",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "32"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_32_01",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "32"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "01"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_32_07",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "32"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "07"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "sweep01_32_32",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "01"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "00"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e08",
+              "hex": "32"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e0a",
+              "hex": "32"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "zero_all_args_table0",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "00000000000000000000"
+            },
+            {
+              "seg": "ds",
+              "off": "0x5f2e",
+              "hex": "00"
+            },
+            {
+              "seg": "ds",
+              "off": "0x5f2a",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "zero_table1_ret0",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "0100000001000700"
+            },
+            {
+              "seg": "ds",
+              "off": "0x5f2e",
+              "hex": "00"
+            }
+          ],
+          "reg_overrides": {}
+        }
+      ]
+    },
+    {
+      "bound_bytes": 220,
+      "bound_sha256": "3e1c4fe90a9df3aa48982378bba1600f579adb770d2bd155208c00fdbc9a8d78",
+      "c_source": "src/recovered/batch6a/vm_res_00ba_255b_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_255b",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2571",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x2585",
+          "target_off": "0x005C",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2591",
+          "target_off": "0x0061",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x25A4",
+          "target_off": "0x0066",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x25B2",
+          "target_off": "0x003E",
+          "target_seg": "0x03DB"
+        },
+        {
+          "kind": "far",
+          "site": "0x2629",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 220,
+      "code_sha256": "3e1c4fe90a9df3aa48982378bba1600f579adb770d2bd155208c00fdbc9a8d78",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        26390
+      ],
+      "id": "RES_00BA_255B",
+      "instruction_count": 81,
+      "offset": "0x255B",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_res_00ba_255b",
+      "directed_cases": [
+        {
+          "name": "dx_eq_ax_ne",
+          "ram_patches": [
+            {
+              "seg": "ds",
+              "off": "0x671b",
+              "hex": "00"
+            },
+            {
+              "seg": "ds",
+              "off": "0x65bd",
+              "hex": "1111"
+            },
+            {
+              "seg": "ds",
+              "off": "0x65bf",
+              "hex": "2222"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "3333"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "2222"
+            },
+            {
+              "seg": "ds",
+              "off": "0x671a",
+              "hex": "7f"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "dx_eq_ax_eq",
+          "ram_patches": [
+            {
+              "seg": "ds",
+              "off": "0x671b",
+              "hex": "00"
+            },
+            {
+              "seg": "ds",
+              "off": "0x65bd",
+              "hex": "1111"
+            },
+            {
+              "seg": "ds",
+              "off": "0x65bf",
+              "hex": "2222"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e04",
+              "hex": "1111"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e06",
+              "hex": "2222"
+            },
+            {
+              "seg": "ds",
+              "off": "0x671a",
+              "hex": "7f"
+            }
+          ],
+          "reg_overrides": {}
+        }
+      ]
+    },
+    {
+      "bound_bytes": 218,
+      "bound_sha256": "d43481894087e9fcee37dd6dbdd005a893a237dc817b5ad1b98386f819c73542",
+      "c_source": "src/recovered/batch6a/vm_ovl_005e_1b1e_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_005e_1b1e",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x1B30",
+          "target_off": "0x255B",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x1B3E",
+          "target_off": "0x2E03",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x005E",
+      "code_bytes": 186,
+      "code_sha256": "8aebbdb46a3c60600fd29974992b18b9f9060646f70610d0a52f2207e2d94895",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        12
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_005E_1B1E",
+      "instruction_count": 77,
+      "offset": "0x1B1E",
+      "ret_kind": "far",
+      "retf_pop": 12,
+      "run_symbol": "pr_vm_run_ovl_005e_1b1e",
+      "directed_cases": [
+        {
+          "name": "zero_ptr_target",
+          "ram_patches": [
+            {
+              "seg": "ss",
+              "off": "0x7e0e",
+              "hex": "0000"
+            },
+            {
+              "seg": "ss",
+              "off": "0x7e10",
+              "hex": "3800"
+            },
+            {
+              "seg": "es",
+              "off": "0x01cc",
+              "hex": "00000000"
+            }
+          ],
+          "reg_overrides": {}
+        },
+        {
+          "name": "autocover8",
+          "ram_patches": [
+            {
+              "hex": "7f00",
+              "off": "0x7e0a",
+              "seg": "ss"
+            },
+            {
+              "hex": "0100",
+              "off": "0x7e08",
+              "seg": "ss"
+            },
+            {
+              "seg": "es",
+              "off": "0x01cc",
+              "hex": "0000"
+            }
+          ],
+          "reg_overrides": {}
+        }
+      ]
+    }
+  ],
+  "inputs": {
+    "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
+    "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+  },
+  "register_symbol": "pr_vm_register_batch6a",
+  "schema_version": 1,
+  "split_dir": "src/recovered/batch6a",
+  "strict_dep_ids": [
+    "OVL_03C6_04BE",
+    "OVL_03C6_0000",
+    "OVL_03C6_06E9",
+    "OVL_03CE_00F1",
+    "OVL_03C6_0BE7",
+    "OVL_03C6_0C0F",
+    "OVL_03C6_0C37",
+    "OVL_03C2_0909",
+    "RES_00BA_2E03",
+    "RES_0464_08D4",
+    "OVL_03C6_0C5F",
+    "OVL_03C2_057B",
+    "OVL_03C2_0422",
+    "OVL_03C2_002E",
+    "OVL_03C2_01A0",
+    "OVL_03C2_02CC",
+    "OVL_03C2_0000"
+  ]
+}
