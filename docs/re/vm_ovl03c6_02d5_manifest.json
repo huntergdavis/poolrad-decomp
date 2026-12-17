@@ -1,0 +1,64 @@
+{
+  "batch_name": "ovl03c6_02d5",
+  "c_header": "include/poolrad/recovered/overlay_u3c6_02d5_cpu.h",
+  "c_source": "src/recovered/overlay_u3c6_02d5_cpu.c",
+  "c_sources": [
+    "src/recovered/overlay_u3c6_02d5_cpu.c"
+  ],
+  "count": 1,
+  "emit_bus_wrapper": true,
+  "functions": [
+    {
+      "bound_bytes": 203,
+      "bound_sha256": "8d55da12dd956adfe6c2e2eee7859597616bc35cd4959614dd456162e489ff40",
+      "c_symbol": "pr_vm_body_ovl_03c6_02d5",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x030F",
+          "target_off": "0x052B",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x0325",
+          "target_off": "0x04BE",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x0345",
+          "target_off": "0x071A",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "far",
+          "site": "0x0395",
+          "target_off": "0x0039",
+          "target_seg": "0x03E9"
+        }
+      ],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 203,
+      "code_sha256": "8d55da12dd956adfe6c2e2eee7859597616bc35cd4959614dd456162e489ff40",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        26390
+      ],
+      "id": "OVL_03C6_02D5",
+      "instruction_count": 87,
+      "ints": [],
+      "offset": "0x02D5",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_03c6_02d5"
+    }
+  ],
+  "inputs": {
+    "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
+    "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+  },
+  "register_symbol": "pr_vm_register_ovl03c6_02d5",
+  "schema_version": 1
+}

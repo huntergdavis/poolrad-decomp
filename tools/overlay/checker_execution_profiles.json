@@ -2137,5 +2137,13 @@
       "OVL_03CE_01C8",
       "OVL_03D2_0004"
     ]
+  },
+  "tools/overlay/ovl03c6_02d5_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "OVL_03C6_02D5"
+    ]
   }
 }
