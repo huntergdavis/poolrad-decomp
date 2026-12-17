@@ -1,0 +1,5327 @@
+{
+  "batch_name": "batch16d",
+  "c_header": "include/poolrad/batch16d_vm.h",
+  "c_source": "src/recovered/batch16d_vm_reg.c",
+  "c_sources": [
+    "src/recovered/batch16d/vm_ovl_0086_1f41_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_206f_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2217_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_225d_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_228a_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_232f_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_234c_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2385_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_24d6_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2540_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2604_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_263d_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_266b_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2764_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2892_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_28bc_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_295b_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2bb7_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2c09_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2c43_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2e02_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2e4d_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2ee5_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2f4d_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2f99_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_2fd0_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_302a_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_3058_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_30a2_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_30d9_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_328a_cpu.c",
+    "src/recovered/batch16d/vm_ovl_0086_331a_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_0026_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_0160_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_02fa_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_0ae7_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_0c4f_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_0cb7_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_0f06_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_0fd2_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_100a_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_1041_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_1081_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_1344_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_1656_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_175d_cpu.c",
+    "src/recovered/batch16d/vm_ovl_009e_1869_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03b0_03bd_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03b0_0d9a_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03b0_10d1_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03b4_016d_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03b6_0207_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03b9_00a2_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03b9_04f9_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03bd_0000_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03bd_05fd_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03bd_10c7_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03c6_00e3_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03c6_0105_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03c6_0e11_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03ce_0022_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03ce_01c8_cpu.c",
+    "src/recovered/batch16d/vm_ovl_03d2_0004_cpu.c",
+    "src/recovered/batch16d_vm_reg.c"
+  ],
+  "count": 63,
+  "emit_bus_wrapper": true,
+  "functions": [
+    {
+      "bound_bytes": 302,
+      "bound_sha256": "bdefbafb791b3b38c17dc68c8c9f7feb4bd716dcaedcd7ae675fe89315bba9f4",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_1f41_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_1f41",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x1F69",
+          "target_off": "0x0048",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x1F8D",
+          "target_off": "0x0048",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x1FA6",
+          "target_off": "0x0048",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2018",
+          "target_off": "0x007A",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2031",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x203C",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x204F",
+          "target_off": "0x07D6",
+          "target_seg": "0x0086"
+        },
+        {
+          "kind": "far",
+          "site": "0x205A",
+          "target_off": "0x0052",
+          "target_seg": "0x00B0"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 290,
+      "code_sha256": "c37830754d10860577d3128fa6429575f9fb057ee75d6ce3dde94bd2ebf28ced",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_1F41",
+      "instruction_count": 111,
+      "ints": [],
+      "offset": "0x1F41",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_1f41"
+    },
+    {
+      "bound_bytes": 424,
+      "bound_sha256": "206002d46a07445fdec1e715b422d68330f14c81081aec0a864fa103dbebd71b",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_206f_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_206f",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x207E",
+          "target_off": "0x26C2",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x20D4",
+          "target_off": "0x005C",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x20E0",
+          "target_off": "0x0061",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x20E9",
+          "target_off": "0x007A",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x20F9",
+          "target_off": "0x26C2",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x21B6",
+          "target_off": "0x008E",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x21E2",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x21E7",
+          "target_off": "0x0084",
+          "target_seg": "0x00B0"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 416,
+      "code_sha256": "9d761aeb66a3db12151921ee212d2dbccf3e338c76df35f6b5077a2ece9b800d",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        23954
+      ],
+      "id": "OVL_0086_206F",
+      "instruction_count": 137,
+      "ints": [],
+      "offset": "0x206F",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_206f"
+    },
+    {
+      "bound_bytes": 70,
+      "bound_sha256": "feb52582ce71c3d96f9b83e8946d3ea79abaf120f89950b2813e86fe324dcf2f",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2217_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2217",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2228",
+          "target_off": "0x006B",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2246",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x224B",
+          "target_off": "0x1FEB",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 61,
+      "code_sha256": "280fea8e1713235d2d1b01273ad3ba4516d45e3005684b7ef6815d724ed9694f",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        27797
+      ],
+      "id": "OVL_0086_2217",
+      "instruction_count": 25,
+      "ints": [],
+      "offset": "0x2217",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2217"
+    },
+    {
+      "bound_bytes": 45,
+      "bound_sha256": "d1217db334b16da6abe9e7c3fd6d8b4fb6d485bd1ddfd7dc303ec920fe49273e",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_225d_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_225d",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x227D",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x2283",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 45,
+      "code_sha256": "d1217db334b16da6abe9e7c3fd6d8b4fb6d485bd1ddfd7dc303ec920fe49273e",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_225D",
+      "instruction_count": 25,
+      "ints": [],
+      "offset": "0x225D",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_225d"
+    },
+    {
+      "bound_bytes": 165,
+      "bound_sha256": "f540d16a1f0e7a0c26ad697c0fc7dbf82bafebbd2c215ccddb5c50d6d22042b0",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_228a_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_228a",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x22A4",
+          "target_off": "0x006B",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x22BC",
+          "target_off": "0x006B",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x22DA",
+          "target_off": "0x002A",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x22F0",
+          "target_off": "0x002A",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2300",
+          "target_off": "0x006B",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x231E",
+          "target_off": "0x002A",
+          "target_seg": "0x00B0"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 165,
+      "code_sha256": "f540d16a1f0e7a0c26ad697c0fc7dbf82bafebbd2c215ccddb5c50d6d22042b0",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        27797
+      ],
+      "id": "OVL_0086_228A",
+      "instruction_count": 61,
+      "ints": [],
+      "offset": "0x228A",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_228a"
+    },
+    {
+      "bound_bytes": 29,
+      "bound_sha256": "3da75d42c41fa7a89e9c234a6c036e147c0d81c352654d100daa4f4219803549",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_232f_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_232f",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x2336",
+          "target_off": "0x228A",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 17,
+      "code_sha256": "239efb2121ac839ab0590aa59c5612f4630335efc1758b2033f5cd6be30bc26b",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_232F",
+      "instruction_count": 9,
+      "ints": [],
+      "offset": "0x232F",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_232f"
+    },
+    {
+      "bound_bytes": 57,
+      "bound_sha256": "c05313cd51c8b67a20315597f53b78cb34e8d743d1015ba02847389dc8b42a41",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_234c_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_234c",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x236C",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x2372",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 45,
+      "code_sha256": "22803ad065c67ab42f7ee56abcec7fcdd7d303493b0033f8ebc9833bf415b9f7",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_234C",
+      "instruction_count": 25,
+      "ints": [],
+      "offset": "0x234C",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_234c"
+    },
+    {
+      "bound_bytes": 337,
+      "bound_sha256": "6aea975aadba61a0cdb6f27bc09c95278200cd5bb26425acf235d049da72e334",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2385_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2385",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2394",
+          "target_off": "0x26C2",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x2463",
+          "target_off": "0x0048",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2481",
+          "target_off": "0x002A",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x24B2",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x24B7",
+          "target_off": "0x1FEB",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 326,
+      "code_sha256": "ca0f2667ba7b1090777f39001588ce500d8c3948163f6965851512ec5bcca452",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_2385",
+      "instruction_count": 118,
+      "ints": [],
+      "offset": "0x2385",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2385"
+    },
+    {
+      "bound_bytes": 106,
+      "bound_sha256": "76fed912ed4df176c03f76d051ac74ff5324e7d7aa7a54b6c32e108d297fb347",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_24d6_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_24d6",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x24E4",
+          "target_off": "0x26C2",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x2511",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x2517",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 72,
+      "code_sha256": "3e4e2aa29d08c500720cc0e2cd5e8c417c06b6f9c5877e28345e133af38371b5",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        23954
+      ],
+      "id": "OVL_0086_24D6",
+      "instruction_count": 35,
+      "ints": [],
+      "offset": "0x24D6",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_24d6"
+    },
+    {
+      "bound_bytes": 196,
+      "bound_sha256": "d07237c4a334a0b2ccbd9a37a709600206db8dfd8457ed67a62e1c68cb7e8a56",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2540_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2540",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2551",
+          "target_off": "0x006B",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x256F",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x2574",
+          "target_off": "0x1FEB",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x25E5",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x25EA",
+          "target_off": "0x1FEB",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 179,
+      "code_sha256": "f982243ed572f52d0de4f711fceb8194712a6bdd55b85ba0dce848b265b6dd69",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        27797
+      ],
+      "id": "OVL_0086_2540",
+      "instruction_count": 63,
+      "ints": [],
+      "offset": "0x2540",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2540"
+    },
+    {
+      "bound_bytes": 57,
+      "bound_sha256": "2004a71bda6f20cf091d26557550ce12ede0914769e5877ad2dd2b1756f57107",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2604_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2604",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2624",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x262A",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 45,
+      "code_sha256": "9f68477a0724ebdc8fcbe385d89b75ffd15fbecd6dc527a1742c678f0d797d6c",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_2604",
+      "instruction_count": 25,
+      "ints": [],
+      "offset": "0x2604",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2604"
+    },
+    {
+      "bound_bytes": 46,
+      "bound_sha256": "20d8121b04bd96cf05145c7c15e186034d4f8b7795ed2fe5e611612dc29f9e05",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_263d_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_263d",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x265D",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x2663",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 45,
+      "code_sha256": "9424f472b73c4194146f3660d44a7fbb8a44cdd9c1fecebe4e64f4f8759fccf3",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_263D",
+      "instruction_count": 25,
+      "ints": [],
+      "offset": "0x263D",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_263d"
+    },
+    {
+      "bound_bytes": 249,
+      "bound_sha256": "6f3b35e0555eac1a06ead5e90d1d9b2d3fc01dfd290f309afa19030964bc18ee",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_266b_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_266b",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2683",
+          "target_off": "0x0048",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2696",
+          "target_off": "0x26C2",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x26C4",
+          "target_off": "0x003E",
+          "target_seg": "0x03DB"
+        },
+        {
+          "kind": "far",
+          "site": "0x272E",
+          "target_off": "0x0052",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2744",
+          "target_off": "0x004D",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2757",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x275D",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 249,
+      "code_sha256": "6f3b35e0555eac1a06ead5e90d1d9b2d3fc01dfd290f309afa19030964bc18ee",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        18898
+      ],
+      "id": "OVL_0086_266B",
+      "instruction_count": 104,
+      "ints": [],
+      "offset": "0x266B",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_266b"
+    },
+    {
+      "bound_bytes": 302,
+      "bound_sha256": "9b6637482c01931cee7ffa90e16cf8625e83120d590ae85dc75af49845f494f1",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2764_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2764",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2778",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x2786",
+          "target_off": "0x26C2",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x27DF",
+          "target_off": "0x006B",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x2832",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        },
+        {
+          "kind": "far",
+          "site": "0x2875",
+          "target_off": "0x002F",
+          "target_seg": "0x00B0"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 292,
+      "code_sha256": "b33b0666e5d22aa963b3fd4d4eabdadf570964159cc78876ccd5bb6a2e1ab9bb",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_2764",
+      "instruction_count": 117,
+      "ints": [],
+      "offset": "0x2764",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_ovl_0086_2764"
+    },
+    {
+      "bound_bytes": 42,
+      "bound_sha256": "606f5d7e698a9f498172cfdc9506971b83b49bd6cf951bf62302405ce02b0ed5",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2892_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2892",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x28AF",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x28B5",
+          "target_off": "0x2764",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 42,
+      "code_sha256": "606f5d7e698a9f498172cfdc9506971b83b49bd6cf951bf62302405ce02b0ed5",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        23954
+      ],
+      "id": "OVL_0086_2892",
+      "instruction_count": 20,
+      "ints": [],
+      "offset": "0x2892",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2892"
+    },
+    {
+      "bound_bytes": 159,
+      "bound_sha256": "2a44b3a27db091ec0abd2d3e085f6c2cf5b3acfc97b2b85de12cb32e8f3a68f1",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_28bc_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_28bc",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x28DB",
+          "target_off": "0x003E",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x293D",
+          "target_off": "0x0043",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2943",
+          "target_off": "0x007F",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x294B",
+          "target_off": "0x19DE",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 159,
+      "code_sha256": "2a44b3a27db091ec0abd2d3e085f6c2cf5b3acfc97b2b85de12cb32e8f3a68f1",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_28BC",
+      "instruction_count": 61,
+      "ints": [],
+      "offset": "0x28BC",
+      "ret_kind": "far",
+      "retf_pop": 12,
+      "run_symbol": "pr_vm_run_ovl_0086_28bc"
+    },
+    {
+      "bound_bytes": 604,
+      "bound_sha256": "312e82af0c4433e8c958b5feb9336d80d767fb17ff30878acd8c6d4589d0ed00",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_295b_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_295b",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2964",
+          "target_off": "0x19DE",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x297B",
+          "target_off": "0x003E",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x298C",
+          "target_off": "0x005C",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x299C",
+          "target_off": "0x0061",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x29E3",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x2A4B",
+          "target_off": "0x002A",
+          "target_seg": "0x03DB"
+        },
+        {
+          "kind": "far",
+          "site": "0x2A71",
+          "target_off": "0x002F",
+          "target_seg": "0x03DB"
+        },
+        {
+          "kind": "far",
+          "site": "0x2A8B",
+          "target_off": "0x003E",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2AEA",
+          "target_off": "0x1A29",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x2B05",
+          "target_off": "0x28BC",
+          "target_seg": "0x0086"
+        },
+        {
+          "kind": "far",
+          "site": "0x2B26",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x2B4C",
+          "target_off": "0x002A",
+          "target_seg": "0x03DB"
+        },
+        {
+          "kind": "far",
+          "site": "0x2B56",
+          "target_off": "0x002F",
+          "target_seg": "0x03DB"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 604,
+      "code_sha256": "312e82af0c4433e8c958b5feb9336d80d767fb17ff30878acd8c6d4589d0ed00",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_295B",
+      "instruction_count": 242,
+      "ints": [],
+      "offset": "0x295B",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_ovl_0086_295b"
+    },
+    {
+      "bound_bytes": 82,
+      "bound_sha256": "6705b1658978734966dbc10d06df0b1cb838557b72fa5cd91b4d09984ee37216",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2bb7_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2bb7",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2BC1",
+          "target_off": "0x26C2",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x2BCA",
+          "target_off": "0x0048",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x2BE7",
+          "target_off": "0x28BC",
+          "target_seg": "0x0086"
+        },
+        {
+          "kind": "near",
+          "site": "0x2BF8",
+          "target_off": "0x295B",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 72,
+      "code_sha256": "7381963ace78b63ed11b29176f8ded02fd0bcb8a7a34bf3fff86a2b9d1b9c8dd",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_2BB7",
+      "instruction_count": 37,
+      "ints": [],
+      "offset": "0x2BB7",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2bb7"
+    },
+    {
+      "bound_bytes": 58,
+      "bound_sha256": "bd3949ca8b5c6265d3adfcb754b42e84f3103148242c2c6d2c354e36657744db",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2c09_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2c09",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2C1A",
+          "target_off": "0x23B7",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x2C2A",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x2C30",
+          "target_off": "0x2764",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 46,
+      "code_sha256": "763c3a1a078dc7e2262f1929a33afa98205a9133ba64104dd4d368327cc5f1f7",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_2C09",
+      "instruction_count": 21,
+      "ints": [],
+      "offset": "0x2C09",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2c09"
+    },
+    {
+      "bound_bytes": 447,
+      "bound_sha256": "a06bdac5484bb68077b4564725301ae71deddde0f436ef61efc0d369465cf985",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2c43_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2c43",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2D4A",
+          "target_off": "0x2F57",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x2DCF",
+          "target_off": "0x0025",
+          "target_seg": "0x00AC"
+        },
+        {
+          "kind": "far",
+          "site": "0x2DE4",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x2DEF",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 437,
+      "code_sha256": "f11d0e11061e114b00ddac3a13f6264f05b471a48fd9ceb6d82096fb0267c5f5",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_2C43",
+      "instruction_count": 158,
+      "ints": [],
+      "offset": "0x2C43",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2c43"
+    },
+    {
+      "bound_bytes": 75,
+      "bound_sha256": "b308de4e418666d10814ec41c8b8a388fb8e8f6032079d9e1811bcb6fa627196",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2e02_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2e02",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2E13",
+          "target_off": "0x006B",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2E36",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x2E3C",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 65,
+      "code_sha256": "08b6aae92f51e7e201744bea20cb4eb409587f139b542ef32def577995c97877",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        27797
+      ],
+      "id": "OVL_0086_2E02",
+      "instruction_count": 32,
+      "ints": [],
+      "offset": "0x2E02",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2e02"
+    },
+    {
+      "bound_bytes": 152,
+      "bound_sha256": "87820315833c71e7efbc17ccd7181a64f0c0fc040918fd074cf3413efe8cb13b",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2e4d_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2e4d",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2E5E",
+          "target_off": "0x006B",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2E7D",
+          "target_off": "0x002A",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x2E8A",
+          "target_off": "0x228A",
+          "target_seg": "0x0086"
+        },
+        {
+          "kind": "far",
+          "site": "0x2E9F",
+          "target_off": "0x0048",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2EAD",
+          "target_off": "0x0089",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2ECB",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x2ED0",
+          "target_off": "0x1FEB",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 140,
+      "code_sha256": "b3275233af3456189f049a245a3b667deed71df8baff848582735616a071a41c",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        27797
+      ],
+      "id": "OVL_0086_2E4D",
+      "instruction_count": 56,
+      "ints": [],
+      "offset": "0x2E4D",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2e4d"
+    },
+    {
+      "bound_bytes": 104,
+      "bound_sha256": "1371e470df3671d5f2e8e0b63ef1d14071959ef5bc4576643de05e73d553b331",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2ee5_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2ee5",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2EFE",
+          "target_off": "0x007A",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2F19",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x2F24",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x2F39",
+          "target_off": "0x07D6",
+          "target_seg": "0x0086"
+        },
+        {
+          "kind": "far",
+          "site": "0x2F44",
+          "target_off": "0x0052",
+          "target_seg": "0x00B0"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 104,
+      "code_sha256": "1371e470df3671d5f2e8e0b63ef1d14071959ef5bc4576643de05e73d553b331",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_2EE5",
+      "instruction_count": 46,
+      "ints": [],
+      "offset": "0x2EE5",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2ee5"
+    },
+    {
+      "bound_bytes": 76,
+      "bound_sha256": "8f68dbeae90a76bfad2e8398af6a7f5a82a7d007dd7bf37a7d79f3505edf365c",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2f4d_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2f4d",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2F61",
+          "target_off": "0x0048",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x2F75",
+          "target_off": "0x28BC",
+          "target_seg": "0x0086"
+        },
+        {
+          "kind": "near",
+          "site": "0x2F85",
+          "target_off": "0x295B",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 63,
+      "code_sha256": "2dbc72a703b6541f0c7a49a14bd843cc398e59204919989e962e9ed94db00955",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_2F4D",
+      "instruction_count": 35,
+      "ints": [],
+      "offset": "0x2F4D",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2f4d"
+    },
+    {
+      "bound_bytes": 55,
+      "bound_sha256": "3993b9fd8cfc3fce73c994c1c771460d8222a7a8757a7f859d90453e32c36831",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2f99_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2f99",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2FB9",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x2FBF",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 45,
+      "code_sha256": "7413c411eb82a90b02705f5f751e97e57e1ff8f69279a7aff6db4b42f9e8c154",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_2F99",
+      "instruction_count": 25,
+      "ints": [],
+      "offset": "0x2F99",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2f99"
+    },
+    {
+      "bound_bytes": 90,
+      "bound_sha256": "84f61f02643a9e7938d1d75131edcca98bfdff3aa695997a3227e7a2a96f053e",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_2fd0_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_2fd0",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x2FE4",
+          "target_off": "0x0048",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x2FF1",
+          "target_off": "0x0089",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x300F",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x3014",
+          "target_off": "0x1FEB",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 77,
+      "code_sha256": "27a004326a280c47f7b45c0d34d9bf56b8cc384a9c9db36df06f735c50414e1d",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_2FD0",
+      "instruction_count": 34,
+      "ints": [],
+      "offset": "0x2FD0",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_2fd0"
+    },
+    {
+      "bound_bytes": 46,
+      "bound_sha256": "c6bd18eb53cecb7b7d9962bcfcad55ac2228b0c829757e3ab4ad38bbea8b47d3",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_302a_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_302a",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x304A",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x3050",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 45,
+      "code_sha256": "6e1bd23b9ab031ea5c5dfd76448a823cc51087192eaa1b1487093658c42b001e",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_302A",
+      "instruction_count": 25,
+      "ints": [],
+      "offset": "0x302A",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_302a"
+    },
+    {
+      "bound_bytes": 58,
+      "bound_sha256": "4b07f3a5e15e2bcbd94515969297b7fd1b786eb970f5677556c2c4025264a99d",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_3058_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_3058",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x306E",
+          "target_off": "0x004D",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x3085",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x308B",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 58,
+      "code_sha256": "4b07f3a5e15e2bcbd94515969297b7fd1b786eb970f5677556c2c4025264a99d",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_3058",
+      "instruction_count": 32,
+      "ints": [],
+      "offset": "0x3058",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_3058"
+    },
+    {
+      "bound_bytes": 55,
+      "bound_sha256": "2dc17d0c5f39bc5258de5049e1e7a78b12d76837384ae7aadd72fd203e97b082",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_30a2_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_30a2",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x30C2",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x30C8",
+          "target_off": "0x08C3",
+          "target_seg": "0x0086"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 45,
+      "code_sha256": "5116331ff22f712c58b4fa802d6d60887dbaa3bffaab6ff3b1c5e872be97a4a9",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_30A2",
+      "instruction_count": 25,
+      "ints": [],
+      "offset": "0x30A2",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_0086_30a2"
+    },
+    {
+      "bound_bytes": 356,
+      "bound_sha256": "f220435ee4c53170e5312fba34806fa4a57a8e2d3baeb0217c1d71ee1251a964",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_30d9_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_30d9",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x30EC",
+          "target_off": "0x0048",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x30FE",
+          "target_off": "0x005C",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x310C",
+          "target_off": "0x0061",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x3124",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x312F",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far_indirect",
+          "site": "0x313F"
+        },
+        {
+          "kind": "far",
+          "site": "0x3150",
+          "target_off": "0x0025",
+          "target_seg": "0x03DB"
+        },
+        {
+          "kind": "far",
+          "site": "0x316D",
+          "target_off": "0x0025",
+          "target_seg": "0x03DB"
+        },
+        {
+          "kind": "far",
+          "site": "0x31A9",
+          "target_off": "0x005C",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x31B1",
+          "target_off": "0x19DE",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x31CC",
+          "target_off": "0x1A29",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x31EA",
+          "target_off": "0x28BC",
+          "target_seg": "0x0086"
+        },
+        {
+          "kind": "near",
+          "site": "0x31FF",
+          "target_off": "0x295B",
+          "target_seg": "0x0086"
+        },
+        {
+          "kind": "far",
+          "site": "0x3224",
+          "target_off": "0x002A",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x322F",
+          "target_off": "0x2637",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 356,
+      "code_sha256": "f220435ee4c53170e5312fba34806fa4a57a8e2d3baeb0217c1d71ee1251a964",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        6,
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_30D9",
+      "instruction_count": 151,
+      "ints": [],
+      "offset": "0x30D9",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_0086_30d9"
+    },
+    {
+      "bound_bytes": 144,
+      "bound_sha256": "e94b8974c654e9014cbbaa2762e181306d206d97668dd49aab5114235d521d39",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_328a_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_328a",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x32FA",
+          "target_off": "0x1509",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 123,
+      "code_sha256": "6ebd7a2fc590b788f8132e25f0c1b1c4b0add879b50ae6949087fb6f194b01e2",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        6
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_328A",
+      "instruction_count": 43,
+      "ints": [],
+      "offset": "0x328A",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_0086_328a"
+    },
+    {
+      "bound_bytes": 249,
+      "bound_sha256": "d3e0a0bb0b749aefa479df16e6334a626d3903a075c547c0d9c1abfdb061512d",
+      "c_source": "src/recovered/batch16d/vm_ovl_0086_331a_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0086_331a",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x332F",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x334B",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x3356",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x3367",
+          "target_off": "0x0137",
+          "target_seg": "0x03F1"
+        },
+        {
+          "kind": "far",
+          "site": "0x3380",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x3397",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x339C",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x33AF",
+          "target_off": "0x0137",
+          "target_seg": "0x03F1"
+        },
+        {
+          "kind": "far",
+          "site": "0x33C3",
+          "target_off": "0x1816",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x33DE",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x33FE",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x3403",
+          "target_off": "0x0DBE",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x3408",
+          "target_off": "0x17E3",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0086",
+      "code_bytes": 249,
+      "code_sha256": "d3e0a0bb0b749aefa479df16e6334a626d3903a075c547c0d9c1abfdb061512d",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        6,
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0086_331A",
+      "instruction_count": 113,
+      "ints": [],
+      "offset": "0x331A",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_0086_331a"
+    },
+    {
+      "bound_bytes": 314,
+      "bound_sha256": "8649c2035c692509ecc033fa4fd9325d16fe8639e7b1a6cafcef450bdce87600",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_0026_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_0026",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x00A1",
+          "target_off": "0x0000",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "far",
+          "site": "0x0135",
+          "target_off": "0x0254",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 282,
+      "code_sha256": "12578dfdfb77080908623cf336552b20354b56128580f377b3d26ad2caf1df12",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_0026",
+      "instruction_count": 94,
+      "ints": [],
+      "offset": "0x0026",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_009e_0026"
+    },
+    {
+      "bound_bytes": 410,
+      "bound_sha256": "89a45482f4f42e1f4805cc4aa2448ebb685b777dbc7b91be985da4473bb208ba",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_0160_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_0160",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x018B",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x01A5",
+          "target_off": "0x0DC0",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x01BE",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x01EC",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x021C",
+          "target_off": "0x005C",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x022A",
+          "target_off": "0x0061",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0242",
+          "target_off": "0x0066",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0250",
+          "target_off": "0x003E",
+          "target_seg": "0x03DB"
+        },
+        {
+          "kind": "far",
+          "site": "0x0274",
+          "target_off": "0x006B",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x02CF",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x02F1",
+          "target_off": "0x0000",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 410,
+      "code_sha256": "89a45482f4f42e1f4805cc4aa2448ebb685b777dbc7b91be985da4473bb208ba",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_0160",
+      "instruction_count": 140,
+      "ints": [],
+      "offset": "0x0160",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_009e_0160"
+    },
+    {
+      "bound_bytes": 2029,
+      "bound_sha256": "c2257aa233411a697665bc2c2465d8b370fa8820fc2d80e173d0450756daf832",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_02fa_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_02fa",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0311",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0325",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0332",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x033F",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x034C",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0360",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x036D",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x037A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0387",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0394",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03A1",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03AE",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03BB",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03C8",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03DF",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03EC",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03F9",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0406",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0413",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0420",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x042D",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x043A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0447",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0454",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0461",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0475",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0482",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x048F",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04A6",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04B3",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04C0",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04CD",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04DA",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04E7",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04F4",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0501",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x050E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x051B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0528",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0535",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0542",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x054F",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0566",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0573",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0580",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x058D",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x059A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05A7",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05B4",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05C1",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05CE",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05DB",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05E8",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05F5",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0602",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x060F",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x061C",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0629",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x063D",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x064A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0657",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0664",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0678",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0685",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0692",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x069F",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06AC",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06B9",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06D0",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06DD",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06EA",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06F7",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0704",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0711",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x071E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x072B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0738",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0745",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0759",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0766",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0773",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0780",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x078D",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x079A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07A7",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07B4",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07C1",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07D5",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07E2",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07EF",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07FC",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0809",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0816",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0823",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x083A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0847",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0854",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0861",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x086E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x087B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0888",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0895",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08A2",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08AF",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08BC",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08C9",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08D6",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08E3",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08F0",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0904",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0911",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x091E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x092B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0938",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x094C",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0959",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0966",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0973",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0987",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0994",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09A1",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09AE",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09BB",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09CF",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09DC",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09E9",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09F6",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A03",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A10",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A24",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A31",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A3E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A51",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A5E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A6B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A7E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A8B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A98",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0AA5",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0AB2",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 1985,
+      "code_sha256": "9ce9d83e68edd4ddf42dbf1215f0e6f0450219a64b948c0604f39d6cc60a4bc5",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_02FA",
+      "instruction_count": 911,
+      "ints": [],
+      "offset": "0x02FA",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_009e_02fa"
+    },
+    {
+      "bound_bytes": 360,
+      "bound_sha256": "bad22751f0d5011809bd77cbe3246e14e0e506858ddeb3162eb559a784bb3f3f",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_0ae7_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_0ae7",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0B0E",
+          "target_off": "0x0070",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0B2A",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x0B44",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x0B5E",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x0B78",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x0B92",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x0BAB",
+          "target_off": "0x0D63",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "far",
+          "site": "0x0BDB",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x0BE1",
+          "target_off": "0x1656",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0BF7",
+          "target_off": "0x0000",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0C0C",
+          "target_off": "0x0DE3",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "far",
+          "site": "0x0C2A",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x0C30",
+          "target_off": "0x1656",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0C46",
+          "target_off": "0x0000",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 360,
+      "code_sha256": "bad22751f0d5011809bd77cbe3246e14e0e506858ddeb3162eb559a784bb3f3f",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_0AE7",
+      "instruction_count": 164,
+      "ints": [],
+      "offset": "0x0AE7",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_009e_0ae7"
+    },
+    {
+      "bound_bytes": 104,
+      "bound_sha256": "6e70e2a2148a8607192e7504ec137040a45e28a52ca2e4079abd5c1a76b82ddf",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_0c4f_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_0c4f",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0C60",
+          "target_off": "0x0DE3",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0C83",
+          "target_off": "0x02FA",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 104,
+      "code_sha256": "6e70e2a2148a8607192e7504ec137040a45e28a52ca2e4079abd5c1a76b82ddf",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        6
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_0C4F",
+      "instruction_count": 41,
+      "ints": [],
+      "offset": "0x0C4F",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_009e_0c4f"
+    },
+    {
+      "bound_bytes": 172,
+      "bound_sha256": "068649fe2460a0dbe49e10fc5792e8e03c6c7bf02bc70ae62d9ef3d64d7a4ab5",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_0cb7_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_0cb7",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0CC8",
+          "target_off": "0x0FD2",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0CD2",
+          "target_off": "0x0DE3",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0CF5",
+          "target_off": "0x02FA",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0D02",
+          "target_off": "0x02FA",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 172,
+      "code_sha256": "068649fe2460a0dbe49e10fc5792e8e03c6c7bf02bc70ae62d9ef3d64d7a4ab5",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [
+        18902
+      ],
+      "id": "OVL_009E_0CB7",
+      "instruction_count": 65,
+      "ints": [],
+      "offset": "0x0CB7",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_009e_0cb7"
+    },
+    {
+      "bound_bytes": 204,
+      "bound_sha256": "41267323981f3c1cb307c23fe6586f182626a4bc2621c026f548812e698e4d55",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_0f06_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_0f06",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0F1A",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F33",
+          "target_off": "0x006B",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F47",
+          "target_off": "0x007F",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F5D",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F94",
+          "target_off": "0x0043",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F99",
+          "target_off": "0x1B52",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0FAE",
+          "target_off": "0x0039",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0FB9",
+          "target_off": "0x2637",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x0FC9",
+          "target_off": "0x100A",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 204,
+      "code_sha256": "41267323981f3c1cb307c23fe6586f182626a4bc2621c026f548812e698e4d55",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_0F06",
+      "instruction_count": 74,
+      "ints": [],
+      "offset": "0x0F06",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_009e_0f06"
+    },
+    {
+      "bound_bytes": 56,
+      "bound_sha256": "d712cbe63e0361dce389907918fe687d89d722b3d5f9b0ff275e08f70c6386ef",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_0fd2_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_0fd2",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0FE6",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x0FFF",
+          "target_off": "0x0026",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 56,
+      "code_sha256": "d712cbe63e0361dce389907918fe687d89d722b3d5f9b0ff275e08f70c6386ef",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_0FD2",
+      "instruction_count": 25,
+      "ints": [],
+      "offset": "0x0FD2",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_009e_0fd2"
+    },
+    {
+      "bound_bytes": 55,
+      "bound_sha256": "85e6e591e225b923c18dab12f598c23d55991edba25cc822119a7a891b2dfc88",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_100a_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_100a",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x1032",
+          "target_off": "0x0026",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 55,
+      "code_sha256": "85e6e591e225b923c18dab12f598c23d55991edba25cc822119a7a891b2dfc88",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_100A",
+      "instruction_count": 24,
+      "ints": [],
+      "offset": "0x100A",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_009e_100a"
+    },
+    {
+      "bound_bytes": 64,
+      "bound_sha256": "cc56754ebbea69ec4d23ab77fa886c17e5e1d47316dc1cb38a7f00e1091a6ffd",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_1041_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_1041",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x1069",
+          "target_off": "0x0026",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 55,
+      "code_sha256": "2ba9550f41308c309e00b9255fe42c17eb6e232717f27ab68b4379e94c8bae0f",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_1041",
+      "instruction_count": 24,
+      "ints": [],
+      "offset": "0x1041",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_009e_1041"
+    },
+    {
+      "bound_bytes": 99,
+      "bound_sha256": "a75691411c86d02b21a163db942f0564c574b6ab4f97f4cecb4b90c6c5b4c0fc",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_1081_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_1081",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x109A",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x10B3",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x10BE",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x10D4",
+          "target_off": "0x0026",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 99,
+      "code_sha256": "a75691411c86d02b21a163db942f0564c574b6ab4f97f4cecb4b90c6c5b4c0fc",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        6
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_1081",
+      "instruction_count": 41,
+      "ints": [],
+      "offset": "0x1081",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_009e_1081"
+    },
+    {
+      "bound_bytes": 786,
+      "bound_sha256": "56ac5c871411cc5e3ff07ab7e943d8f3637a2f2fa30423b83b733c51b3034e7b",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_1344_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_1344",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x135B",
+          "target_off": "0x02FA",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "far",
+          "site": "0x139C",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x13AB",
+          "target_off": "0x1037",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x13B0",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x13BA",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x13C9",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x13DF",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x13F9",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1403",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1412",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x142A",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1434",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1443",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x145A",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1464",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1473",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x148A",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1494",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x14A3",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x14BF",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x14C9",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x14D8",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x14EC",
+          "target_off": "0x1FEB",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x14FB",
+          "target_off": "0x2228",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x1533",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x153E",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x154F",
+          "target_off": "0x148B",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x157D",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1599",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x15A3",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x15B2",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x15C5",
+          "target_off": "0x0DC0",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x15DB",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x15F6",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x1602",
+          "target_off": "0x0DBE",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "near",
+          "site": "0x1610",
+          "target_off": "0x100A",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x161D",
+          "target_off": "0x02FA",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "far",
+          "site": "0x1631",
+          "target_off": "0x0075",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x1638",
+          "target_off": "0x0DBE",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x163D",
+          "target_off": "0x17E3",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 772,
+      "code_sha256": "e754333e6099071693e80cdedfb76f3b2c4fc24025ac6d1d5a211b8455cd9797",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_1344",
+      "instruction_count": 297,
+      "ints": [],
+      "offset": "0x1344",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_009e_1344"
+    },
+    {
+      "bound_bytes": 263,
+      "bound_sha256": "cf264584a1b0aeae4168d7d82416bd09f0fd3a007ab9a0ae95a944e924cd1bf3",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_1656_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_1656",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x166A",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x167F",
+          "target_off": "0x02FA",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "far",
+          "site": "0x16A5",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x16B0",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x16C7",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x16FD",
+          "target_off": "0x0026",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x1716",
+          "target_off": "0x0E52",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "far",
+          "site": "0x172D",
+          "target_off": "0x1FEB",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x1732",
+          "target_off": "0x17E3",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 231,
+      "code_sha256": "6fbc9894259b2fbe43f1529305dc80c62eadc9cb0e882b12cb12c39d8836d48b",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        20
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_1656",
+      "instruction_count": 93,
+      "ints": [],
+      "offset": "0x1656",
+      "ret_kind": "far",
+      "retf_pop": 20,
+      "run_symbol": "pr_vm_run_ovl_009e_1656"
+    },
+    {
+      "bound_bytes": 268,
+      "bound_sha256": "65205f22056e7a059fae55d3e7e839a3d3a4e387179e9ef86694f2a38c23b438",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_175d_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_175d",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x1775",
+          "target_off": "0x0DC0",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x17A4",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x1838",
+          "target_off": "0x0000",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 235,
+      "code_sha256": "7ca9eb70e63344627dd9629cea9d8ee7968d4b73a35420135b97fe9dd5c998d5",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        8
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_175D",
+      "instruction_count": 82,
+      "ints": [],
+      "offset": "0x175D",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_ovl_009e_175d"
+    },
+    {
+      "bound_bytes": 201,
+      "bound_sha256": "0f1b7fab23a4f6f05881595ffee9cf280b8c94f62d36f996f367b80395011e57",
+      "c_source": "src/recovered/batch16d/vm_ovl_009e_1869_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_1869",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x187B",
+          "target_off": "0x005C",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x1887",
+          "target_off": "0x0061",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x1890",
+          "target_off": "0x007A",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x18CC",
+          "target_off": "0x007F",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x18EA",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x18FF",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1915",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x191A",
+          "target_off": "0x23DB",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 201,
+      "code_sha256": "0f1b7fab23a4f6f05881595ffee9cf280b8c94f62d36f996f367b80395011e57",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        6
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_1869",
+      "instruction_count": 75,
+      "ints": [],
+      "offset": "0x1869",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_009e_1869"
+    },
+    {
+      "bound_bytes": 830,
+      "bound_sha256": "a57f673d31a3670482727d6d588c23b72d2881aa817e3f5e3243b228385bd703",
+      "c_source": "src/recovered/batch16d/vm_ovl_03b0_03bd_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03b0_03bd",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x03D2",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x03E5",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x040C",
+          "target_off": "0x00CB",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0432",
+          "target_off": "0x0C3F",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x043D",
+          "target_off": "0x0C3F",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x0475",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "near",
+          "site": "0x048B",
+          "target_off": "0x01DA",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x04CC",
+          "target_off": "0x0025",
+          "target_seg": "0x03D0"
+        },
+        {
+          "kind": "far",
+          "site": "0x04E9",
+          "target_off": "0x0A5B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x04F0",
+          "target_off": "0x0C3F",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x0525",
+          "target_off": "0x0C3F",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x0540",
+          "target_off": "0x0C3F",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x0566",
+          "target_off": "0x02FD",
+          "target_seg": "0x0A40"
+        },
+        {
+          "kind": "far",
+          "site": "0x0572",
+          "target_off": "0x0059",
+          "target_seg": "0x0899"
+        },
+        {
+          "kind": "far",
+          "site": "0x0580",
+          "target_off": "0x0059",
+          "target_seg": "0x0899"
+        },
+        {
+          "kind": "near",
+          "site": "0x05E2",
+          "target_off": "0x01DA",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x0606",
+          "target_off": "0x01DA",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0610",
+          "target_off": "0x182A",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0621",
+          "target_off": "0x0DC0",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x0685",
+          "target_off": "0x01DA",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x06A0",
+          "target_off": "0x0DC0",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x03B0",
+      "code_bytes": 830,
+      "code_sha256": "a57f673d31a3670482727d6d588c23b72d2881aa817e3f5e3243b228385bd703",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        18,
+        22
+      ],
+      "global_far_ptr_ds_offsets": [
+        18898
+      ],
+      "id": "OVL_03B0_03BD",
+      "instruction_count": 298,
+      "ints": [],
+      "offset": "0x03BD",
+      "ret_kind": "far",
+      "retf_pop": 22,
+      "run_symbol": "pr_vm_run_ovl_03b0_03bd"
+    },
+    {
+      "bound_bytes": 823,
+      "bound_sha256": "49adc64222646d68d6a59011e5789b6a21a8c9fc7fd22c8d076ae957b8688c51",
+      "c_source": "src/recovered/batch16d/vm_ovl_03b0_0d9a_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03b0_0d9a",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0DAF",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0DC2",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x0E06",
+          "target_off": "0x0067",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x0ED2",
+          "target_off": "0x0CC5",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x0EE4",
+          "target_off": "0x07A4",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x0EF6",
+          "target_off": "0x0969",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F08",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F2F",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F39",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F48",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F67",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F71",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F80",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F9C",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0FA6",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0FB5",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x0FDD",
+          "target_off": "0x03BD",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x0FEB",
+          "target_off": "0x0A08",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x1000",
+          "target_off": "0x0CC5",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x100E",
+          "target_off": "0x0CC5",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x1023",
+          "target_off": "0x0C33",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x1038",
+          "target_off": "0x0C33",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x1049",
+          "target_off": "0x0C33",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x1057",
+          "target_off": "0x0C33",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "near",
+          "site": "0x1089",
+          "target_off": "0x0000",
+          "target_seg": "0x03B0"
+        }
+      ],
+      "canonical_seg": "0x03B0",
+      "code_bytes": 784,
+      "code_sha256": "f7da30b1ef0378e05b7543019da9e3b51ef699f8bc88178364750ee6f1de2963",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        8,
+        12,
+        36,
+        40
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03B0_0D9A",
+      "instruction_count": 312,
+      "ints": [],
+      "offset": "0x0D9A",
+      "ret_kind": "far",
+      "retf_pop": 40,
+      "run_symbol": "pr_vm_run_ovl_03b0_0d9a"
+    },
+    {
+      "bound_bytes": 111,
+      "bound_sha256": "ab3b63bfda8e2cc1c3d5e7ae1f2a7804ed3ae6089700e2c90fbf1813379d4db5",
+      "c_source": "src/recovered/batch16d/vm_ovl_03b0_10d1_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03b0_10d1",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x10E5",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x10FE",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x111B",
+          "target_off": "0x03BD",
+          "target_seg": "0x03B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x112A",
+          "target_off": "0x0DC0",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x03B0",
+      "code_bytes": 111,
+      "code_sha256": "ab3b63bfda8e2cc1c3d5e7ae1f2a7804ed3ae6089700e2c90fbf1813379d4db5",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03B0_10D1",
+      "instruction_count": 52,
+      "ints": [],
+      "offset": "0x10D1",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_03b0_10d1"
+    },
+    {
+      "bound_bytes": 307,
+      "bound_sha256": "c6bb0b220344d76f8924b0f96bcea506bb55dbdad753e2f945fa25bf782255e8",
+      "c_source": "src/recovered/batch16d/vm_ovl_03b4_016d_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03b4_016d",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x019B",
+          "target_off": "0x0034",
+          "target_seg": "0x03D5"
+        },
+        {
+          "kind": "near",
+          "site": "0x01D9",
+          "target_off": "0x00C7",
+          "target_seg": "0x03B4"
+        },
+        {
+          "kind": "near",
+          "site": "0x01E5",
+          "target_off": "0x00FB",
+          "target_seg": "0x03B4"
+        },
+        {
+          "kind": "near",
+          "site": "0x01F1",
+          "target_off": "0x012F",
+          "target_seg": "0x03B4"
+        },
+        {
+          "kind": "far",
+          "site": "0x0207",
+          "target_off": "0x0025",
+          "target_seg": "0x03D5"
+        },
+        {
+          "kind": "far",
+          "site": "0x0229",
+          "target_off": "0x0039",
+          "target_seg": "0x03D5"
+        },
+        {
+          "kind": "far",
+          "site": "0x0293",
+          "target_off": "0x0025",
+          "target_seg": "0x03CD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0299",
+          "target_off": "0x0000",
+          "target_seg": "0x03B4"
+        }
+      ],
+      "canonical_seg": "0x03B4",
+      "code_bytes": 307,
+      "code_sha256": "c6bb0b220344d76f8924b0f96bcea506bb55dbdad753e2f945fa25bf782255e8",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        18898
+      ],
+      "id": "OVL_03B4_016D",
+      "instruction_count": 114,
+      "ints": [],
+      "offset": "0x016D",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_03b4_016d"
+    },
+    {
+      "bound_bytes": 124,
+      "bound_sha256": "b282b24c8012e7d5853fac11c56dbe450dfa8eb63bb5b56a68db472092cc6d70",
+      "c_source": "src/recovered/batch16d/vm_ovl_03b6_0207_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03b6_0207",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0229",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x022E",
+          "target_off": "0x02E8",
+          "target_seg": "0x03F1"
+        },
+        {
+          "kind": "far",
+          "site": "0x024F",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0254",
+          "target_off": "0x02E8",
+          "target_seg": "0x03F1"
+        },
+        {
+          "kind": "far",
+          "site": "0x0275",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x027A",
+          "target_off": "0x02E8",
+          "target_seg": "0x03F1"
+        }
+      ],
+      "canonical_seg": "0x03B6",
+      "code_bytes": 124,
+      "code_sha256": "b282b24c8012e7d5853fac11c56dbe450dfa8eb63bb5b56a68db472092cc6d70",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03B6_0207",
+      "instruction_count": 66,
+      "ints": [],
+      "offset": "0x0207",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_03b6_0207"
+    },
+    {
+      "bound_bytes": 1005,
+      "bound_sha256": "f70bc8a6e2e1ba70bed94468ced97cddcc6e8a2a34fe1df8fa5149d5fc3fd9da",
+      "c_source": "src/recovered/batch16d/vm_ovl_03b9_00a2_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03b9_00a2",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x00B7",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x00C6",
+          "target_off": "0x0C10",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x00DF",
+          "target_off": "0x048F",
+          "target_seg": "0x03B9"
+        },
+        {
+          "kind": "far",
+          "site": "0x00F0",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0105",
+          "target_off": "0x0C10",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0116",
+          "target_off": "0x0C10",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x013B",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x014B",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0155",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0165",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0178",
+          "target_off": "0x0716",
+          "target_seg": "0x0802"
+        },
+        {
+          "kind": "far",
+          "site": "0x01B3",
+          "target_off": "0x0C10",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x021C",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0238",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0254",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x025D",
+          "target_off": "0x02B8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0298",
+          "target_off": "0x248E",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x02CC",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x02EC",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x030C",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0368",
+          "target_off": "0x023F",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0387",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0400",
+          "target_off": "0x02A5",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x043A",
+          "target_off": "0x1E5C",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0471",
+          "target_off": "0x0254",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x047F",
+          "target_off": "0x0254",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0484",
+          "target_off": "0x0104",
+          "target_seg": "0x0899"
+        }
+      ],
+      "canonical_seg": "0x03B9",
+      "code_bytes": 1005,
+      "code_sha256": "f70bc8a6e2e1ba70bed94468ced97cddcc6e8a2a34fe1df8fa5149d5fc3fd9da",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        12
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03B9_00A2",
+      "instruction_count": 404,
+      "ints": [],
+      "offset": "0x00A2",
+      "ret_kind": "far",
+      "retf_pop": 12,
+      "run_symbol": "pr_vm_run_ovl_03b9_00a2"
+    },
+    {
+      "bound_bytes": 224,
+      "bound_sha256": "72f15d7ea8bfc3d48a682ec3b09fedbfacf6f0d6ece6463b1a89e80d8e39156c",
+      "c_source": "src/recovered/batch16d/vm_ovl_03b9_04f9_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03b9_04f9",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0536",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x053B",
+          "target_off": "0x02E8",
+          "target_seg": "0x03F1"
+        },
+        {
+          "kind": "far",
+          "site": "0x056C",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0593",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x05BB",
+          "target_off": "0x05D9",
+          "target_seg": "0x03B9"
+        },
+        {
+          "kind": "near",
+          "site": "0x05C8",
+          "target_off": "0x0697",
+          "target_seg": "0x03B9"
+        }
+      ],
+      "canonical_seg": "0x03B9",
+      "code_bytes": 214,
+      "code_sha256": "2e59f8da68989b26ba5cb1eecdc1d9a5b481fcb9d81b95411e10edbdfeb17c57",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        23954
+      ],
+      "id": "OVL_03B9_04F9",
+      "instruction_count": 92,
+      "ints": [],
+      "offset": "0x04F9",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_03b9_04f9"
+    },
+    {
+      "bound_bytes": 341,
+      "bound_sha256": "71e4b3c7e13ebedde51d3abd7849ec8a06d975e520ed114ab02baf55d7e19b64",
+      "c_source": "src/recovered/batch16d/vm_ovl_03bd_0000_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03bd_0000",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x00A2",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x00B8",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x00CF",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x00E6",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "far",
+          "site": "0x010C",
+          "target_off": "0x002A",
+          "target_seg": "0x0428"
+        },
+        {
+          "kind": "far",
+          "site": "0x0146",
+          "target_off": "0x002A",
+          "target_seg": "0x0428"
+        },
+        {
+          "kind": "near",
+          "site": "0x014C",
+          "target_off": "0x05F3",
+          "target_seg": "0x03BD"
+        }
+      ],
+      "canonical_seg": "0x03BD",
+      "code_bytes": 341,
+      "code_sha256": "71e4b3c7e13ebedde51d3abd7849ec8a06d975e520ed114ab02baf55d7e19b64",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03BD_0000",
+      "instruction_count": 149,
+      "ints": [],
+      "offset": "0x0000",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_03bd_0000"
+    },
+    {
+      "bound_bytes": 2059,
+      "bound_sha256": "91ad423838c011d9356c7ca422b5456217ac3b15c126a4a513abe3329c4ced75",
+      "c_source": "src/recovered/batch16d/vm_ovl_03bd_05fd_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03bd_05fd",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0617",
+          "target_off": "0x0000",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x061E",
+          "target_off": "0x0174",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x06D5",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x06E4",
+          "target_off": "0x031F",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x06F8",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0723",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x073F",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0777",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0792",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x07F6",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0805",
+          "target_off": "0x031F",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0819",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0844",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0860",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0898",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x08B3",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0910",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0935",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x094E",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x09A7",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x09CC",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x09E5",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A87",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0AA6",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0AB6",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0AD5",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0B6D",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0B8C",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0B9C",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0BBB",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0C39",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0C58",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0C68",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0C87",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0CFB",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0D1A",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0D2A",
+          "target_off": "0x047B",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0D49",
+          "target_off": "0x0211",
+          "target_seg": "0x03BD"
+        },
+        {
+          "kind": "near",
+          "site": "0x0DAB",
+          "target_off": "0x05F3",
+          "target_seg": "0x03BD"
+        }
+      ],
+      "canonical_seg": "0x03BD",
+      "code_bytes": 1975,
+      "code_sha256": "f618ac7c5ada7bda627b378fc0d6072ac9a882ab0e3f81ae29cea289cb5055a0",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03BD_05FD",
+      "instruction_count": 827,
+      "ints": [],
+      "offset": "0x05FD",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_03bd_05fd"
+    },
+    {
+      "bound_bytes": 319,
+      "bound_sha256": "896cb77d4252e6948b83c9ef8f1888f68c5e01f11dde56bc6fa2719a61b1ac16",
+      "c_source": "src/recovered/batch16d/vm_ovl_03bd_10c7_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03bd_10c7",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x10E3",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x10F3",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x10FD",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x110D",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1120",
+          "target_off": "0x0716",
+          "target_seg": "0x0802"
+        },
+        {
+          "kind": "far",
+          "site": "0x1132",
+          "target_off": "0x00FF",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x1144",
+          "target_off": "0x0919",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1149",
+          "target_off": "0x084A",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x114E",
+          "target_off": "0x0059",
+          "target_seg": "0x0899"
+        },
+        {
+          "kind": "far",
+          "site": "0x1156",
+          "target_off": "0x00FF",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x115B",
+          "target_off": "0x0000",
+          "target_seg": "0x0899"
+        },
+        {
+          "kind": "far",
+          "site": "0x1179",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x119B",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x11BD",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x11DF",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x11ED",
+          "target_off": "0x0254",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x03BD",
+      "code_bytes": 319,
+      "code_sha256": "896cb77d4252e6948b83c9ef8f1888f68c5e01f11dde56bc6fa2719a61b1ac16",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        18898,
+        27228
+      ],
+      "id": "OVL_03BD_10C7",
+      "instruction_count": 124,
+      "ints": [],
+      "offset": "0x10C7",
+      "ret_kind": "far",
+      "retf_pop": 2,
+      "run_symbol": "pr_vm_run_ovl_03bd_10c7"
+    },
+    {
+      "bound_bytes": 34,
+      "bound_sha256": "ef7cbd4711c8a9a217975236f84b5647a8c5cf95050040bd56e9ce5acdef61b0",
+      "c_source": "src/recovered/batch16d/vm_ovl_03c6_00e3_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_00e3",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x00F3",
+          "target_off": "0x2A0D",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x00FE",
+          "target_off": "0x2A0D",
+          "target_seg": "0x0464"
+        }
+      ],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 34,
+      "code_sha256": "ef7cbd4711c8a9a217975236f84b5647a8c5cf95050040bd56e9ce5acdef61b0",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C6_00E3",
+      "instruction_count": 17,
+      "ints": [],
+      "offset": "0x00E3",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_03c6_00e3"
+    },
+    {
+      "bound_bytes": 34,
+      "bound_sha256": "94976ef2a24d913b603b17093f996d1099bf152b8af84e2e9e8a1730ead65644",
+      "c_source": "src/recovered/batch16d/vm_ovl_03c6_0105_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_0105",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0115",
+          "target_off": "0x2A0D",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0120",
+          "target_off": "0x2A0D",
+          "target_seg": "0x0464"
+        }
+      ],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 34,
+      "code_sha256": "94976ef2a24d913b603b17093f996d1099bf152b8af84e2e9e8a1730ead65644",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03C6_0105",
+      "instruction_count": 17,
+      "ints": [],
+      "offset": "0x0105",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_ovl_03c6_0105"
+    },
+    {
+      "bound_bytes": 662,
+      "bound_sha256": "450a147caeed969c65989e055a0730da5b248d214bf3a4e2f77172e463c311be",
+      "c_source": "src/recovered/batch16d/vm_ovl_03c6_0e11_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03c6_0e11",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0E1A",
+          "target_off": "0x01A5",
+          "target_seg": "0x08AE"
+        },
+        {
+          "kind": "far",
+          "site": "0x0E2A",
+          "target_off": "0x00DC",
+          "target_seg": "0x08AE"
+        },
+        {
+          "kind": "far",
+          "site": "0x0E2F",
+          "target_off": "0x0DBE",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "near",
+          "site": "0x0E73",
+          "target_off": "0x0C5F",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x0E80",
+          "target_off": "0x0BE7",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x0E8D",
+          "target_off": "0x0C0F",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x0E9D",
+          "target_off": "0x071A",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x0EB3",
+          "target_off": "0x0996",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x0EC1",
+          "target_off": "0x052B",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x0EEC",
+          "target_off": "0x0000",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F3F",
+          "target_off": "0x0D71",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0F4A",
+          "target_off": "0x1B52",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x100E",
+          "target_off": "0x00DC",
+          "target_seg": "0x08AE"
+        },
+        {
+          "kind": "far",
+          "site": "0x1013",
+          "target_off": "0x0DBE",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "near",
+          "site": "0x1023",
+          "target_off": "0x052B",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x102D",
+          "target_off": "0x0C5F",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x103E",
+          "target_off": "0x03A0",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "near",
+          "site": "0x1062",
+          "target_off": "0x0996",
+          "target_seg": "0x03C6"
+        },
+        {
+          "kind": "far",
+          "site": "0x109C",
+          "target_off": "0x01A5",
+          "target_seg": "0x08AE"
+        }
+      ],
+      "canonical_seg": "0x03C6",
+      "code_bytes": 662,
+      "code_sha256": "450a147caeed969c65989e055a0730da5b248d214bf3a4e2f77172e463c311be",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [
+        26390
+      ],
+      "id": "OVL_03C6_0E11",
+      "instruction_count": 257,
+      "ints": [],
+      "offset": "0x0E11",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_03c6_0e11"
+    },
+    {
+      "bound_bytes": 207,
+      "bound_sha256": "a5b556a0e92d93a9734a8f26f8775c34ad0a7bb6e5fb9cd3099b8d3266df482a",
+      "c_source": "src/recovered/batch16d/vm_ovl_03ce_0022_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03ce_0022",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0038",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0043",
+          "target_off": "0x00FF",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0055",
+          "target_off": "0x0919",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x005A",
+          "target_off": "0x084A",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x005F",
+          "target_off": "0x0000",
+          "target_seg": "0x0899"
+        },
+        {
+          "kind": "far",
+          "site": "0x0083",
+          "target_off": "0x0111",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x00D6",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x00E1",
+          "target_off": "0x2595",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x00E6",
+          "target_off": "0x0104",
+          "target_seg": "0x0899"
+        }
+      ],
+      "canonical_seg": "0x03CE",
+      "code_bytes": 207,
+      "code_sha256": "a5b556a0e92d93a9734a8f26f8775c34ad0a7bb6e5fb9cd3099b8d3266df482a",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        8
+      ],
+      "global_far_ptr_ds_offsets": [
+        24146
+      ],
+      "id": "OVL_03CE_0022",
+      "instruction_count": 76,
+      "ints": [],
+      "offset": "0x0022",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_ovl_03ce_0022"
+    },
+    {
+      "bound_bytes": 820,
+      "bound_sha256": "3046c9df720e9e30e4db427198b37ced3932f8a6cbdca6e96a59f11e6568095d",
+      "c_source": "src/recovered/batch16d/vm_ovl_03ce_01c8_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03ce_01c8",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x01DE",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x01F7",
+          "target_off": "0x0B57",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0201",
+          "target_off": "0x0C10",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x021C",
+          "target_off": "0x0B57",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0226",
+          "target_off": "0x0C10",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x023D",
+          "target_off": "0x182A",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0262",
+          "target_off": "0x0B57",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0271",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0287",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0292",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x02B2",
+          "target_off": "0x0111",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x02C3",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x02CE",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x02F3",
+          "target_off": "0x0111",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0306",
+          "target_off": "0x0C10",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0318",
+          "target_off": "0x0C10",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0333",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x033E",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x035E",
+          "target_off": "0x0111",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x036F",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x037A",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x039F",
+          "target_off": "0x0111",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x03AF",
+          "target_off": "0x0C10",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x03D9",
+          "target_off": "0x1E5C",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0401",
+          "target_off": "0x1E5C",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x041F",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0430",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x043B",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x045B",
+          "target_off": "0x0111",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0483",
+          "target_off": "0x1E5C",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x0494",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x049F",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x04C4",
+          "target_off": "0x0111",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x04EC",
+          "target_off": "0x1E5C",
+          "target_seg": "0x0464"
+        },
+        {
+          "kind": "far",
+          "site": "0x04F1",
+          "target_off": "0x0104",
+          "target_seg": "0x0899"
+        }
+      ],
+      "canonical_seg": "0x03CE",
+      "code_bytes": 820,
+      "code_sha256": "3046c9df720e9e30e4db427198b37ced3932f8a6cbdca6e96a59f11e6568095d",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        8
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03CE_01C8",
+      "instruction_count": 353,
+      "ints": [],
+      "offset": "0x01C8",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_ovl_03ce_01c8"
+    },
+    {
+      "bound_bytes": 243,
+      "bound_sha256": "44d1ec3bf8ca76fbeef7173c65b537bc3d8361303a7ca429bfc14fd1598d4642",
+      "c_source": "src/recovered/batch16d/vm_ovl_03d2_0004_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_03d2_0004",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0019",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x003E",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0059",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0074",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0085",
+          "target_off": "0x0DD3",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x009F",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x00A9",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x00B4",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x00BE",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x00C9",
+          "target_off": "0x0B98",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x00CE",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x00DB",
+          "target_off": "0x0BF5",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x00EC",
+          "target_off": "0x0DD3",
+          "target_seg": "0x0709"
+        }
+      ],
+      "canonical_seg": "0x03D2",
+      "code_bytes": 243,
+      "code_sha256": "44d1ec3bf8ca76fbeef7173c65b537bc3d8361303a7ca429bfc14fd1598d4642",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_03D2_0004",
+      "instruction_count": 111,
+      "ints": [],
+      "offset": "0x0004",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_03d2_0004"
+    }
+  ],
+  "inputs": {
+    "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
+    "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+  },
+  "register_symbol": "pr_vm_register_batch16d",
+  "schema_version": 1,
+  "split_dir": "src/recovered/batch16d"
+}
