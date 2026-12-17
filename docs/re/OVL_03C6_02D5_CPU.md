@@ -1,8 +1,9 @@
 # GAME.OVR unit `0x3C6` `+02D5` (`OVL_03C6_02D5`): lifted `pr_vm` body
 
 Evidence only. Zero credit or accounting changes: no row is added to any credit, strict, identity or ledger table.
-This document records the static facts of the original body, the lifted C body, its registered checker, its callers
-and callees, and an identity argument that is offered for review and not yet accepted.
+This document records the static facts of the original body, the lifted C body, its registered checker (static
+facts, a per-instruction differential and a whole-function oracle), its callers and callees, and an identity argument
+that is offered for review and not yet accepted.
 
 ## Pinned original code
 
@@ -16,7 +17,7 @@ The body is reached through overlay stub entry `03E0:0034` (entry slot 4 of the 
 
 ## Static facts, asserted by the checker against the media
 
-`tools/overlay/ovl03c6_02d5_cpu_audit.py` (`static_facts()`) stops before the differential if any of these differs:
+`tools/overlay/ovl03c6_02d5_cpu_audit.py` (`static_facts()`) stops before the differentials if any of these differs:
 
 - unit, entry and bound: `0x3C6`, `+02D5`, 203 bytes, with the SHA-256 above;
 - 87 decoded instructions that tile `[02D5,03A0)` exactly, and their mnemonic census;
@@ -25,7 +26,10 @@ The body is reached through overlay stub entry `03E0:0034` (entry slot 4 of the 
 - two conditional branches, both to `+039A`: `JBE` at `+032C` and `JE` at `+034A`;
 - a single `RETF 4` at `+039D`, the last instruction;
 - one relocation site in the span, at `+0398`, the segment word of the far call;
-- no interrupt, port, string, multiply or divide instruction (by the census).
+- no interrupt, port, string, multiply or divide instruction (by the census);
+- the row's own entry stub `03E0:0034` resolves to `0x3C6:02D5` (it is the entry, not a callee);
+- each of the four callee bodies in the media has the bound and SHA-256 that main already records for it, and every
+  return in it is the `RETF n` listed under "Callees" below.
 
 ## What the body does
 
@@ -54,21 +58,56 @@ game's data.
 
 - **Byte-exact emitter check:** `python3 -B tools/overlay/lift_unit_vm.py --check --manifest docs/re/vm_ovl03c6_02d5_manifest.json`
   -> `EMIT_CHECK OK (2 files)`.
-- **Registered checker:** `python3 -B tools/overlay/ovl03c6_02d5_cpu_audit.py --unicorn` prints
+- **Registered checker:** `python3 -B tools/overlay/ovl03c6_02d5_cpu_audit.py --unicorn` runs three steps and prints
 
   ```
-  STATIC_FACTS_OK: 203 bytes, 87 instructions, 3 near calls, 1 far call, 2 conditional branches, RETF 4, 1 relocation site
+  STATIC_FACTS_OK: 203 bytes, 87 instructions, 3 near calls, 1 far call, 2 conditional branches, RETF 4, 1 relocation site; 4 callee bodies match main's records
   INSN_ROW OVL_03C6_02D5 PASS starts=87/87 branch_outcomes=4/4 unprobed=0 cases=5632
+  WHOLE_FUNCTION_OK: 100 entry-to-return cases agree (27 return after +04BE, 32 return after +071A, 41 through the far call); 314 callee interceptions compared; 87/87 instruction starts and 4/4 branch outcomes reached from the entry
   ROW_EXECUTED OVL_03C6_02D5 PASS
   ```
 
-  The differential is the per-instruction comparison of [INSN_PROBE.md](INSN_PROBE.md), here with 64 random states
-  per instruction on top of the directed branch states: every instruction start agrees with Unicorn 2.1.4 on
-  registers, next `CS:IP`, `FLAGS`, all 1 MiB of RAM and port events. Of the 5,632 cases, 64 followed the far call
-  through its overlay stub, 2 states were redrawn for the 64 KiB offset wrap, none had OF masked, none faulted.
-- **Skip-instruction control (run once in scratch, not part of the checker):** a copy of the body with every one of
-  the 87 cases replaced by a no-op that only advances `pc` was probed the same way. The checker reported all 87
-  starts as disagreeing; no skipped instruction survived.
+### Step 2: per-instruction differential
+
+The comparison of [INSN_PROBE.md](INSN_PROBE.md), here with 64 random states per instruction on top of the directed
+branch states: every instruction start agrees with Unicorn 2.1.4 on registers, next `CS:IP`, `FLAGS`, all 1 MiB of RAM
+and port events. Of the 5,632 cases, 64 followed the far call through its overlay stub, 2 states were redrawn for the
+64 KiB offset wrap, none had OF masked, none faulted.
+
+### Step 3: whole-function oracle, callees intercepted at their entries
+
+The original bytes in Unicorn and the committed, unmodified C body in `pr_vm` each run from `+02D5` to the outer
+`RETF 4`. Neither side executes a callee. When either side arrives at a callee entry, the same scripted stand-in
+(`stand_in()` in the checker) takes over:
+
+- on the original side the run stops at the callee's entry address (`0x3C6:052B`, `:04BE`, `:071A`, and `0x3CE:04FC`
+  after the original has gone through stub `03E9:0039`);
+- on the C side the stand-in is entered through `pr_vm`'s unmapped-call hook, for the same four entries;
+- the stand-in records the callee, all 13 registers and `FLAGS` at its entry, and its stack argument words; writes the
+  case's two output bytes through the far pointers `+04BE` was passed; sets `AL` for `+071A`; overwrites AX, BX, CX,
+  DX, SI, DI, ES and the arithmetic flags with the case's values; and returns by popping the far return address and
+  the callee's `RETF n` argument bytes.
+
+A case passes only if the two interception lists are identical, the final registers, `FLAGS` and all 1 MiB of RAM are
+identical, the C side returns OK, and the call sequence is the one the case's path requires. The 100 cases are 36
+directed ones (12 per path, with edge bytes 00, 01, 7F, 80, FF for X, Y and the two origin bytes) and 64 seeded random
+ones. The run fails unless the cases together reach all 87 instruction starts and both outcomes of both branches from
+the entry.
+
+### Skip-instruction controls (run once in scratch, not part of the checker)
+
+Each control replaces lifted cases by a no-op that only advances `pc`.
+
+- **Against step 2**, all 87 cases replaced at once: the checker reported 87 of 87 starts as disagreeing.
+- **Against step 3**, one case replaced at a time, 87 builds: 79 were reported as a mismatch and 8 passed. Reading the
+  listing, each of the 8 has no effect that any path can observe:
+  - `+02E3` and `+02E9`, the two sign extensions of the first difference: only the low byte of that difference is
+    stored, and AX, DX and the flags are all rewritten by the second difference before the first call;
+  - `+02EF`, the second load of G: ES:DI already hold G from `+02DB`;
+  - `+035B`, `+035D`, `+0367`, `+0369` and `+0383`: AH is already zero and, for the two `MOV DI,AX`, DI already holds
+    the slot; the flags they set are rewritten by `SHL DI,1` before the far call.
+
+  Step 2 does report all eight, because it compares the state directly after each instruction.
 
 ## Callers
 
@@ -86,15 +125,20 @@ catalogued function finds exactly those seven sites:
 
 ## Callees (closure)
 
-No callee is lifted in this change. The checker compares each call at the callee's entry: the target `CS:IP` and the
-pushed return address.
+No callee is lifted in this change and no callee body runs in the checker. Step 1 checks each callee body in the media
+against the record main already holds; steps 2 and 3 intercept each callee at its entry.
 
-| Callee | Reached from | Status on main `371825bd` |
-| --- | --- | --- |
-| `OVL_03C6_052B` | near call `+030F` | registered checker `tools/overlay/batch6a_vm_cpu_audit.py`; not credited |
-| `OVL_03C6_04BE` | near call `+0325` | strict credit, `docs/re/U3C6_04BE_PARITY.md` |
-| `OVL_03C6_071A` | near call `+0345` | strict credit, `docs/re/U3C6_STEP_071A.md` |
-| `OVL_03CE_04FC` | far call `+0395` via stub `03E9:0039` | strict credit, `docs/re/OVL_03CE_04FC_CPU.md` (its line 51 names this call site) |
+| Callee | Reached from | Entry intercepted | Returns | Body | Main's record of that body | Status on main `371825bd` |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `OVL_03C6_052B` | near call `+030F` | `0x3C6:052B` | `RETF 6` | 446 B | `docs/re/vm_batch6a_manifest.json:573` (`code_sha256`) | registered checker `tools/overlay/batch6a_vm_cpu_audit.py`; not credited |
+| `OVL_03C6_04BE` | near call `+0325` | `0x3C6:04BE` | `RETF 0Ch` | 109 B | `docs/re/reviewed_function_identities.csv:180` | strict credit, `docs/re/U3C6_04BE_PARITY.md` |
+| `OVL_03C6_071A` | near call `+0345` | `0x3C6:071A` | `RETF 6` | 186 B | `docs/re/reviewed_function_identities.csv:182` | strict credit, `docs/re/U3C6_STEP_071A.md` |
+| `OVL_03CE_04FC` | far call `+0395` via stub `03E9:0039` | `0x3CE:04FC` | `RETF 0Ah` | 324 B | `docs/re/reviewed_function_identities.csv:195` | strict credit, `docs/re/OVL_03CE_04FC_CPU.md` (its line 51 names this call site) |
+
+The pinned hashes and return sizes are in the checker's `CALLEES` table (`tools/overlay/ovl03c6_02d5_cpu_audit.py:69`).
+
+`STUB_03E0_0034`, the alias in `function_backlog_reconciliation.csv:646`, is not a callee. It is slot 4 of unit
+`0x3C6`'s own stub segment: the 5-byte overlay-manager entry through which the six far callers reach this body.
 
 ## Identity argument (offered; not accepted; no identity row is added)
 
@@ -113,10 +157,16 @@ Whether this argument is accepted is for the two independent reviewers of a late
 
 ## Limits
 
-- The limits of [INSN_PROBE.md](INSN_PROBE.md) apply: the VRAM path of `pr_bus` is not exercised; a callee is compared
-  at its entry only; injected states are random plus edge values, not a proof over all states.
-- The body was **not** run from its entry to its return, and no native capture was made. The behaviour of the four
-  callees is outside this check.
-- The steps under "What the body does" are a reading of the instructions. No test here checks that prose.
-- The skip-instruction control was a single scratch run and is not reproduced by CI.
+- The callees are stand-ins. Step 3 shows that this body passes each callee the same arguments in the same machine
+  state as the original, and continues identically from whatever the callee returns. It says nothing about what the
+  four callees themselves do.
+- The stand-in follows the Turbo Pascal far-procedure convention: it may overwrite AX, BX, CX, DX, SI, DI, ES and the
+  arithmetic flags, and it preserves BP, SP (apart from the return), DS and SS. A callee that broke that convention is
+  not modelled.
+- The cases are synthetic worlds built by the checker. No native capture of the running game was made.
+- The limits of [INSN_PROBE.md](INSN_PROBE.md) apply to step 2: the VRAM path of `pr_bus` is not exercised and the
+  injected states are random plus edge values, not a proof over all states.
+- The steps under "What the body does" are a reading of the instructions. No test here checks that prose, and the
+  reasons given for the eight surviving controls are also a reading of the listing.
+- The skip-instruction controls were single scratch runs and are not reproduced by CI.
 - No readable (non-machine-level) translation is included.
