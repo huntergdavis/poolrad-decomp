@@ -58,6 +58,10 @@ is not a dispatch body (its tick count must equal its `switch (pc)` count).
   call resolves through the stub in the same step.
 - A callee is compared at its entry only: the target `CS:IP` and the pushed return address. Its body is checked as its
   own row.
+- A state whose memory operand would span the 64 KiB offset boundary is redrawn, not compared. The 8086, and
+  `pr_vm`, wrap to offset 0 of the same segment there; Unicorn keeps reading linearly, so the two differ for a reason
+  that is not a lifting error (#2263). The redraw count is reported per row. An instruction whose operand always
+  spans the boundary is reported as unprobed, which keeps its row `INCOMPLETE`.
 - The injected states are random plus edge values. They are evidence, not a proof over all states.
 - This checker does not run a function from entry to return. `verify_unicorn_vm.py` still does, and stays available as
   additional evidence wherever its runs complete.
@@ -74,7 +78,7 @@ Whether a given row's credit is granted remains with the two independent reviewe
 
 ## Tests
 
-`python3 -B -m unittest discover -s tools/overlay -p 'test_verify_insn_vm.py'` runs 9 media-free tests:
+`python3 -B -m unittest discover -s tools/overlay -p 'test_verify_insn_vm.py'` runs 12 media-free tests:
 
 - a synthetic branching function passes with 9/9 starts and 2/2 branch outcomes;
 - a wrong value planted in a **mid-function** instruction is reported at that instruction's address;
@@ -82,6 +86,9 @@ Whether a given row's credit is granted remains with the two independent reviewe
 - all 16 `Jcc` plus `LOOP`, `JCXZ`, `LOOPNE` and `LOOPE` get 40/40 outcomes from the directed states alone;
 - `IN`/`OUT` are probed, and a wrong port value is reported;
 - an `INT` keeps its row `INCOMPLETE`;
+- a relocated immediate is checked against the loaded image, with a binding of the same segment number present;
+- operands spanning the 64 KiB wrap are recognised for far-pointer, word, string and `LEAVE` forms; a `LES` row
+  passes with such states redrawn, and the same run fails when the redraw is switched off;
 - one and two workers give identical output;
 - a non-dispatch target source and an absent target id are refused.
 
