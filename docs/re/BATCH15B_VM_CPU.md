@@ -67,7 +67,7 @@ Status 5 is `PR_VM_ERR_CODE_GUARD` (`include/poolrad/vm.h:52`). The checker's me
 
   In each class, the first index of the range wraps to offset 0 of the table pointer. All 16 trials pass. The
   mutation `[BP+6] = CA98h` found a window with no zero word, so the walk never ends, in the original and in C alike
-  (the lifted bodies ignore `step_budget`). The single case then ran until the 900 s kill.
+  (the lifted bodies call `pr_vm_tick` per instruction, but the verifier passed a step budget of 0, which means unlimited). The single case then ran until the 900 s kill.
 
 ## The fixes (manifest data only; no C or tool change)
 
@@ -147,6 +147,6 @@ Runtime dependencies are lifted in the same batch, with zero credit and no cover
 - Verifier findings, not fixed here (each would change every VM checker and needs its own review):
   1. **A20.** Unicorn does not alias writes above 1 MiB back to low memory, but `pr_vm` does.
   2. **Sentinel.** A return is accepted on the linear address, not on `CS:IP`.
-  3. **No cap.** There is no instruction cap on the original, and the lifted C ignores `step_budget`.
+  3. **No cap.** There is no instruction cap on the original, and the verifier passes the C model a step budget of 0 (unlimited); the lifted bodies themselves call `pr_vm_tick`. An earlier version of this note said the lifted C ignores `step_budget`, which was wrong. Addressed by `docs/re/VERIFY_UNICORN_VM_CAPS.md`.
 - The lifter misses global far pointers that are loaded with `mov`/`mov` and forwarded through a local.
 - No parity, identity or credit claim.
