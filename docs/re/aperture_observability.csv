@@ -5,6 +5,9 @@ batch13a_vm_reg.c,flat,no,no
 batch14a_vm_reg.c,flat,no,no
 batch15a_vm_reg.c,flat,no,no
 batch15b_vm_reg.c,flat,no,no
+batch16a_vm_reg.c,flat,no,no
+batch16b_vm_reg.c,flat,no,no
+batch16c_vm_reg.c,flat,no,no
 batch4a_vm_reg.c,flat,no,no
 batch4b_vm_reg.c,flat,no,no
 batch4c_vm_reg.c,flat,no,no

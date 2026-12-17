@@ -377,11 +377,11 @@ class VmFactoryInfraTest(unittest.TestCase):
         self.assertIn((4, 2), bp_args)  # [BP+6] -> entry [SP+4], size 2
         self.assertEqual(ds_offs, [])
 
-    def test_relocation_segment_immediate_emits_runtime_cs(self):
+    def test_relocation_segment_immediate_emits_load_base_sum(self):
         # A 2-byte immediate that sits on a loader relocation fixup is a segment
-        # word: the binary stores the canonical segment and the loader adds the
-        # load base at run time. The emitter must render the runtime segment, not
-        # the canonical literal, so the lifted body matches the relocated image.
+        # word: the binary stores the link-time segment and the loader adds the
+        # load base at run time. The emitter must render that sum, not the literal
+        # and not a binding lookup (#2263: a unit id can equal a stub segment).
         #   mov ax, 0x1234  (B8 34 12, imm at span offset 1) ; retf (CB)
         code = bytes.fromhex("b83412cb")
         insns = luv.decode_cfg(code, 0)
@@ -391,8 +391,9 @@ class VmFactoryInfraTest(unittest.TestCase):
             "span": code, "reloc_imm_offsets": [1],
         }
         src, _ = luv.CFunctionEmitter(meta, insns).emit_function(emit_bus_wrapper=False)
-        self.assertIn("pr_vm_runtime_cs(vm, 0x1234u)", src)
-        self.assertNotIn("0x1234u)", src.replace("pr_vm_runtime_cs(vm, 0x1234u)", ""))
+        self.assertIn("vm->cpu.ax = (uint16_t)((uint16_t)(0x1234u + vm->load_base))", src)
+        self.assertNotIn("0x1234u)", src)
+        self.assertNotIn("pr_vm_runtime_cs", src)
         # Without the relocation marker the literal is emitted verbatim.
         meta_plain = dict(meta, reloc_imm_offsets=[])
         src_plain, _ = luv.CFunctionEmitter(meta_plain, insns).emit_function(emit_bus_wrapper=False)
