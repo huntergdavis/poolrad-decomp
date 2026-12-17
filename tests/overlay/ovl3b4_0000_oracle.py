@@ -4,7 +4,7 @@
 The 199 owner bytes at GAME.OVR file offset 0x2DB87 run under Unicorn (16-bit real mode), loaded at CS 0x03CA with the routine at IP 0.
 Its two external calls go to stubs: lcall 0x3E9:0x39 (five words pushed, RETF 0xA) and lcall 0x464:0x1B52 (no arguments, RETF 0). Each stub
 logs its pushed words, applies the case's DS writes, and pops its arguments with RETF. The same cases run through the C translation (the
-vector driver tests/overlay/ovl3b4_0000_harness.c linked with src/recovered/overlay_u3b4_entry2_0000.c). Compared per case: the call log,
+vector driver tests/overlay/ovl3b4_0000_harness.c linked with the effects-only translation). Compared per case: the call log,
 the status, and every DS byte that differs from its initial value. The status requires SP restored to entry+4 and BP to its entry value,
 and every stub entry to see the stack the routine implies (SP = entry SP - 4 - 2 x argument words - 4).
 
@@ -29,7 +29,7 @@ from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_BP, UC_X86_REG_CS, UC_X
                                UC_X86_REG_IP, UC_X86_REG_SP, UC_X86_REG_SS)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SRC = os.path.join(ROOT, "src", "recovered", "overlay_u3b4_entry2_0000.c")
+SRC = os.path.join(ROOT, "src", "recovered", "overlay_u3b4_entry2_0000_effects.c")
 INC = os.path.join(ROOT, "include")
 HARNESS = os.path.join(ROOT, "tests", "overlay", "ovl3b4_0000_harness.c")
 

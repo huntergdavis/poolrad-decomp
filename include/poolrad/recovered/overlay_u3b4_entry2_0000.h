@@ -8,9 +8,10 @@
  *
  * The routine computes two coordinate-like bytes from a table byte and the far record at DS:0x49D2, calls unit 0x3CE entry slot 5 (the
  * 0x3E9:0x39 stub) with five words, updates the byte DS:0x6DDC modulo 6, and calls the resident 0x464:0x1B52 with no arguments. It is
- * reached by a near call (push cs; call near 0x0000) from the view refresh at unit +0x016D. Its callees are hooks:
+ * reached by a near call (push cs; call near 0x0000) from the view refresh at unit +0x016D. This effects-only API uses hooks;
+ * see overlay_u3b4_entry2_0000_composed.h for the CPU entry with concrete callees:
  *   lcall 0x3E9:0x39, five words pushed in order (w1 first, w5 at the top of the stack); the callee returns with RETF 0xA;
- *   lcall 0x464:0x1B52, no arguments (resident, unresolved in this repository); its return is not used.
+ *   lcall 0x464:0x1B52, no arguments; its return is not used.
  *
  * Record reads, in the routine's order (each LES re-reads the far pointer from DS:0x49D2 and DS:0x49D4 before its access):
  *   1. word at +0x186 (one read; added to the table byte);

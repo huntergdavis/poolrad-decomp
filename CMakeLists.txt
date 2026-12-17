@@ -808,6 +808,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u1c_program_2e10.c
                                     src/recovered/overlay_u3b4_view_refresh_016d.c
                                     src/recovered/overlay_u3b4_entry2_0000.c
+                                    src/recovered/overlay_u3b4_entry2_0000_effects.c
                                     src/recovered/resident_video_init_4426.c
                                     src/recovered/resident_palette_2a0d.c
                                     src/recovered/overlay_u6f_entry6_0ec4.c
