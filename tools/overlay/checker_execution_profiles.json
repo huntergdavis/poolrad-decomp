@@ -49,6 +49,18 @@
   "tests/recovered/native_overlay_u38_link_roll_2b20.py": {
     "args": []
   },
+  "tools/overlay/batch15a_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "OVL_0038_165D",
+      "OVL_0038_1671",
+      "OVL_0038_1685",
+      "OVL_0038_170B",
+      "OVL_009E_0D63"
+    ]
+  },
   "tools/overlay/batch4a_vm_cpu_audit.py": {
     "args": [
       "--unicorn"

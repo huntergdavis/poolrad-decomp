@@ -1,0 +1,1811 @@
+{
+  "batch_name": "batch15a",
+  "c_header": "include/poolrad/batch15a_vm.h",
+  "c_source": "src/recovered/batch15a_vm_reg.c",
+  "c_sources": [
+    "src/recovered/batch15a/vm_ovl_0038_0058_cpu.c",
+    "src/recovered/batch15a/vm_ovl_0038_1545_cpu.c",
+    "src/recovered/batch15a/vm_ovl_0038_165d_cpu.c",
+    "src/recovered/batch15a/vm_ovl_0038_1671_cpu.c",
+    "src/recovered/batch15a/vm_ovl_0038_1685_cpu.c",
+    "src/recovered/batch15a/vm_ovl_0038_170b_cpu.c",
+    "src/recovered/batch15a/vm_ovl_009e_0160_cpu.c",
+    "src/recovered/batch15a/vm_ovl_009e_02fa_cpu.c",
+    "src/recovered/batch15a/vm_ovl_009e_0d63_cpu.c",
+    "src/recovered/batch15a/vm_ovl_009e_0de3_cpu.c",
+    "src/recovered/batch15a/vm_res_00ba_0767_cpu.c",
+    "src/recovered/batch15a/vm_res_00ba_0973_cpu.c",
+    "src/recovered/batch15a/vm_res_00ba_1037_cpu.c",
+    "src/recovered/batch15a/vm_res_00ba_17e3_cpu.c",
+    "src/recovered/batch15a/vm_res_00ba_1816_cpu.c",
+    "src/recovered/batch15a/vm_res_00ba_2199_cpu.c",
+    "src/recovered/batch15a/vm_res_03f1_0137_cpu.c",
+    "src/recovered/batch15a/vm_res_0709_00a0_cpu.c",
+    "src/recovered/batch15a/vm_res_0709_00b7_cpu.c",
+    "src/recovered/batch15a/vm_res_0709_01df_cpu.c",
+    "src/recovered/batch15a/vm_res_0709_0626_cpu.c",
+    "src/recovered/batch15a/vm_res_0709_0dbe_cpu.c",
+    "src/recovered/batch15a/vm_res_0a40_029c_cpu.c",
+    "src/recovered/batch15a_vm_reg.c"
+  ],
+  "count": 23,
+  "emit_bus_wrapper": true,
+  "functions": [
+    {
+      "bound_bytes": 181,
+      "bound_sha256": "ed2a074c44f59bdc71e42390a0a536d41c3683bcf184d93d0204592b458401b1",
+      "c_source": "src/recovered/batch15a/vm_ovl_0038_0058_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0038_0058",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x006C",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x0082",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x00C0",
+          "target_off": "0x0061",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x00CE",
+          "target_off": "0x002F",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x00E4",
+          "target_off": "0x0075",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x00E9",
+          "target_off": "0x0DBE",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x00EE",
+          "target_off": "0x17E3",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x0102",
+          "target_off": "0x0767",
+          "target_seg": "0x00BA"
+        }
+      ],
+      "canonical_seg": "0x0038",
+      "code_bytes": 181,
+      "code_sha256": "ed2a074c44f59bdc71e42390a0a536d41c3683bcf184d93d0204592b458401b1",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4,
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0038_0058",
+      "instruction_count": 62,
+      "ints": [],
+      "offset": "0x0058",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_0038_0058"
+    },
+    {
+      "bound_bytes": 166,
+      "bound_sha256": "a5299949379a3f719a3b07726812cb1c80e8de94c348dd2717f8b88184d4cb48",
+      "c_source": "src/recovered/batch15a/vm_ovl_0038_1545_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0038_1545",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x1571",
+          "target_off": "0x0043",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x158C",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1597",
+          "target_off": "0x16EC",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x159C",
+          "target_off": "0x0DBE",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x15B5",
+          "target_off": "0x0052",
+          "target_seg": "0x00B0"
+        },
+        {
+          "kind": "far",
+          "site": "0x15CF",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x15D5",
+          "target_off": "0x0058",
+          "target_seg": "0x0038"
+        }
+      ],
+      "canonical_seg": "0x0038",
+      "code_bytes": 153,
+      "code_sha256": "00c0966cfe6e76cc6f7d38a0168009d38d3b06e8f4a8d33efa0124463d7efa13",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        6
+      ],
+      "global_far_ptr_ds_offsets": [
+        26662
+      ],
+      "id": "OVL_0038_1545",
+      "instruction_count": 60,
+      "ints": [],
+      "offset": "0x1545",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_0038_1545"
+    },
+    {
+      "bound_bytes": 20,
+      "bound_sha256": "f29cc85f13099243c3b83f9d6b94e5c0108781948563447c7f47fad593f79d26",
+      "c_source": "src/recovered/batch15a/vm_ovl_0038_165d_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0038_165d",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x166A",
+          "target_off": "0x1545",
+          "target_seg": "0x0038"
+        }
+      ],
+      "canonical_seg": "0x0038",
+      "code_bytes": 20,
+      "code_sha256": "f29cc85f13099243c3b83f9d6b94e5c0108781948563447c7f47fad593f79d26",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0038_165D",
+      "instruction_count": 10,
+      "ints": [],
+      "offset": "0x165D",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_0038_165d"
+    },
+    {
+      "bound_bytes": 20,
+      "bound_sha256": "3cbd0eb154892edd02b4cf639823e7aea805983fd2d8010e1d6d5ff1aedfb500",
+      "c_source": "src/recovered/batch15a/vm_ovl_0038_1671_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0038_1671",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x167E",
+          "target_off": "0x1545",
+          "target_seg": "0x0038"
+        }
+      ],
+      "canonical_seg": "0x0038",
+      "code_bytes": 20,
+      "code_sha256": "3cbd0eb154892edd02b4cf639823e7aea805983fd2d8010e1d6d5ff1aedfb500",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0038_1671",
+      "instruction_count": 10,
+      "ints": [],
+      "offset": "0x1671",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_0038_1671"
+    },
+    {
+      "bound_bytes": 20,
+      "bound_sha256": "66dbd47a40a5cdc77021f2de5eecd24aaaaba684cd3317bbe07be448ef1df9a9",
+      "c_source": "src/recovered/batch15a/vm_ovl_0038_1685_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0038_1685",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x1692",
+          "target_off": "0x1545",
+          "target_seg": "0x0038"
+        }
+      ],
+      "canonical_seg": "0x0038",
+      "code_bytes": 20,
+      "code_sha256": "66dbd47a40a5cdc77021f2de5eecd24aaaaba684cd3317bbe07be448ef1df9a9",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0038_1685",
+      "instruction_count": 10,
+      "ints": [],
+      "offset": "0x1685",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_0038_1685"
+    },
+    {
+      "bound_bytes": 20,
+      "bound_sha256": "5ff6463838c72c14106089f29b2597937be84bfcd4b705deac3da64b5768c777",
+      "c_source": "src/recovered/batch15a/vm_ovl_0038_170b_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_0038_170b",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x1718",
+          "target_off": "0x1545",
+          "target_seg": "0x0038"
+        }
+      ],
+      "canonical_seg": "0x0038",
+      "code_bytes": 20,
+      "code_sha256": "5ff6463838c72c14106089f29b2597937be84bfcd4b705deac3da64b5768c777",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_0038_170B",
+      "instruction_count": 10,
+      "ints": [],
+      "offset": "0x170B",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_ovl_0038_170b"
+    },
+    {
+      "bound_bytes": 410,
+      "bound_sha256": "89a45482f4f42e1f4805cc4aa2448ebb685b777dbc7b91be985da4473bb208ba",
+      "c_source": "src/recovered/batch15a/vm_ovl_009e_0160_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_0160",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x018B",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x01A5",
+          "target_off": "0x0DC0",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x01BE",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x01EC",
+          "target_off": "0x2199",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x021C",
+          "target_off": "0x005C",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x022A",
+          "target_off": "0x0061",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0242",
+          "target_off": "0x0066",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x0250",
+          "target_off": "0x003E",
+          "target_seg": "0x03DB"
+        },
+        {
+          "kind": "far",
+          "site": "0x0274",
+          "target_off": "0x006B",
+          "target_seg": "0x03E0"
+        },
+        {
+          "kind": "far",
+          "site": "0x02CF",
+          "target_off": "0x1685",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x02F1",
+          "target_off": "0x0000",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 410,
+      "code_sha256": "89a45482f4f42e1f4805cc4aa2448ebb685b777dbc7b91be985da4473bb208ba",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        6
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_0160",
+      "instruction_count": 140,
+      "ints": [],
+      "offset": "0x0160",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_009e_0160"
+    },
+    {
+      "bound_bytes": 2029,
+      "bound_sha256": "c2257aa233411a697665bc2c2465d8b370fa8820fc2d80e173d0450756daf832",
+      "c_source": "src/recovered/batch15a/vm_ovl_009e_02fa_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_02fa",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0311",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0325",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0332",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x033F",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x034C",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0360",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x036D",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x037A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0387",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0394",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03A1",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03AE",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03BB",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03C8",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03DF",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03EC",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x03F9",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0406",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0413",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0420",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x042D",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x043A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0447",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0454",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0461",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0475",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0482",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x048F",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04A6",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04B3",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04C0",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04CD",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04DA",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04E7",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x04F4",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0501",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x050E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x051B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0528",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0535",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0542",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x054F",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0566",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0573",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0580",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x058D",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x059A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05A7",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05B4",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05C1",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05CE",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05DB",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05E8",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x05F5",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0602",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x060F",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x061C",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0629",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x063D",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x064A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0657",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0664",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0678",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0685",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0692",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x069F",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06AC",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06B9",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06D0",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06DD",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06EA",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x06F7",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0704",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0711",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x071E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x072B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0738",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0745",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0759",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0766",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0773",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0780",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x078D",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x079A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07A7",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07B4",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07C1",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07D5",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07E2",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07EF",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x07FC",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0809",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0816",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0823",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x083A",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0847",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0854",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0861",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x086E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x087B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0888",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0895",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08A2",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08AF",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08BC",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08C9",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08D6",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08E3",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x08F0",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0904",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0911",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x091E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x092B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0938",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x094C",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0959",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0966",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0973",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0987",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0994",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09A1",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09AE",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09BB",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09CF",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09DC",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09E9",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x09F6",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A03",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A10",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A24",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A31",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A3E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A51",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A5E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A6B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A7E",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A8B",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0A98",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0AA5",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0AB2",
+          "target_off": "0x0160",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 1985,
+      "code_sha256": "9ce9d83e68edd4ddf42dbf1215f0e6f0450219a64b948c0604f39d6cc60a4bc5",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_02FA",
+      "instruction_count": 911,
+      "ints": [],
+      "offset": "0x02FA",
+      "ret_kind": "far",
+      "retf_pop": 6,
+      "run_symbol": "pr_vm_run_ovl_009e_02fa"
+    },
+    {
+      "bound_bytes": 128,
+      "bound_sha256": "8f4aced71a850dfa923a0baaf8d791144e3c18babe75007143729dda247e1485",
+      "c_source": "src/recovered/batch15a/vm_ovl_009e_0d63_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_0d63",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x0D70",
+          "target_off": "0x0DE3",
+          "target_seg": "0x009E"
+        },
+        {
+          "kind": "near",
+          "site": "0x0DBA",
+          "target_off": "0x02FA",
+          "target_seg": "0x009E"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 128,
+      "code_sha256": "8f4aced71a850dfa923a0baaf8d791144e3c18babe75007143729dda247e1485",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [
+        8
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_0D63",
+      "instruction_count": 53,
+      "ints": [],
+      "offset": "0x0D63",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_ovl_009e_0d63"
+    },
+    {
+      "bound_bytes": 75,
+      "bound_sha256": "7df225682ebb94351984048ef7a4fdccc8de60f9ef2450751a696fde74c583ba",
+      "c_source": "src/recovered/batch15a/vm_ovl_009e_0de3_cpu.c",
+      "c_symbol": "pr_vm_body_ovl_009e_0de3",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0E0E",
+          "target_off": "0x11C0",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x009E",
+      "code_bytes": 75,
+      "code_sha256": "7df225682ebb94351984048ef7a4fdccc8de60f9ef2450751a696fde74c583ba",
+      "domain": "overlay",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "OVL_009E_0DE3",
+      "instruction_count": 29,
+      "ints": [],
+      "offset": "0x0DE3",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_ovl_009e_0de3"
+    },
+    {
+      "bound_bytes": 392,
+      "bound_sha256": "b4aec590b8c9f7c7056f090b987c6185021fabf930246372204dc6d3cdb35e3c",
+      "c_source": "src/recovered/batch15a/vm_res_00ba_0767_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_0767",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0797",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x079C",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x07B5",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x07BA",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x07EA",
+          "target_off": "0x0137",
+          "target_seg": "0x03F1"
+        },
+        {
+          "kind": "far",
+          "site": "0x080F",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "near",
+          "site": "0x0828",
+          "target_off": "0x1816",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x0875",
+          "target_off": "0x08EF",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "near",
+          "site": "0x08B7",
+          "target_off": "0x0973",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x08E2",
+          "target_off": "0x0137",
+          "target_seg": "0x03F1"
+        }
+      ],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 390,
+      "code_sha256": "d140492fbb4f613c4b25dfc96fdd850cfa758736ff2983a5202ef5d4f329effc",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_0767",
+      "instruction_count": 159,
+      "ints": [],
+      "offset": "0x0767",
+      "ret_kind": "far",
+      "retf_pop": 4,
+      "run_symbol": "pr_vm_run_res_00ba_0767"
+    },
+    {
+      "bound_bytes": 112,
+      "bound_sha256": "e5c33bda90f7eda4070892aa621001a1736d097d47f6bb525ecdb7e1be216c56",
+      "c_source": "src/recovered/batch15a/vm_res_00ba_0973_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_0973",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x09BB",
+          "target_off": "0x1037",
+          "target_seg": "0x00BA"
+        },
+        {
+          "kind": "far",
+          "site": "0x09BE",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        }
+      ],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 86,
+      "code_sha256": "a5093db76117998bf62e1d6a3b0ca1816f6109dd7d3bca570070a09c0f73ebd0",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_0973",
+      "instruction_count": 32,
+      "ints": [],
+      "offset": "0x0973",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_res_00ba_0973"
+    },
+    {
+      "bound_bytes": 60,
+      "bound_sha256": "b448dc38524a2573729f1c9a7cb69e667407ca95f02c826a2f65557bcee76b44",
+      "c_source": "src/recovered/batch15a/vm_res_00ba_1037_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_1037",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x1054",
+          "target_off": "0x1366",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1068",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 60,
+      "code_sha256": "b448dc38524a2573729f1c9a7cb69e667407ca95f02c826a2f65557bcee76b44",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        6
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_1037",
+      "instruction_count": 28,
+      "ints": [],
+      "offset": "0x1037",
+      "ret_kind": "far",
+      "retf_pop": 2,
+      "run_symbol": "pr_vm_run_res_00ba_1037"
+    },
+    {
+      "bound_bytes": 51,
+      "bound_sha256": "ff38dc638017b08a04cc181ecf6f5c9c594bbde77a873d01775dcb3981701087",
+      "c_source": "src/recovered/batch15a/vm_res_00ba_17e3_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_17e3",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x17F9",
+          "target_off": "0x0137",
+          "target_seg": "0x03F1"
+        },
+        {
+          "kind": "far",
+          "site": "0x180C",
+          "target_off": "0x0137",
+          "target_seg": "0x03F1"
+        }
+      ],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 48,
+      "code_sha256": "9b1d170fef90807823ffd669044689890a0a06446eb13e1c69b09f1c8a62b5f7",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_17E3",
+      "instruction_count": 25,
+      "ints": [],
+      "offset": "0x17E3",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_res_00ba_17e3"
+    },
+    {
+      "bound_bytes": 124,
+      "bound_sha256": "645caa0e81651dc9b2be1f156ea343d47f83a195f64f84a5c6fd828a89f50175",
+      "c_source": "src/recovered/batch15a/vm_res_00ba_1816_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_1816",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x1853",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x1882",
+          "target_off": "0x0B0B",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x1887",
+          "target_off": "0x0626",
+          "target_seg": "0x0709"
+        }
+      ],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 124,
+      "code_sha256": "645caa0e81651dc9b2be1f156ea343d47f83a195f64f84a5c6fd828a89f50175",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_1816",
+      "instruction_count": 49,
+      "ints": [],
+      "offset": "0x1816",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_res_00ba_1816"
+    },
+    {
+      "bound_bytes": 143,
+      "bound_sha256": "e60a79286f0a875f14d23c004533e4bd9ed9f1b9601b36caae57f1d5a66b3363",
+      "c_source": "src/recovered/batch15a/vm_res_00ba_2199_cpu.c",
+      "c_symbol": "pr_vm_body_res_00ba_2199",
+      "calls": [],
+      "canonical_seg": "0x00BA",
+      "code_bytes": 111,
+      "code_sha256": "721e86627eac3e72deed41d2a26283e7c95444d99fc4f762a9714b11504dfa9c",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        4,
+        10
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_00BA_2199",
+      "instruction_count": 37,
+      "ints": [],
+      "offset": "0x2199",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_res_00ba_2199"
+    },
+    {
+      "bound_bytes": 433,
+      "bound_sha256": "1258f9ea251527a82be56c60ecbd1f07e300c994bc0fdbac2a6537369080f5fc",
+      "c_source": "src/recovered/batch15a/vm_res_03f1_0137_cpu.c",
+      "c_symbol": "pr_vm_body_res_03f1_0137",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x01A5",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x01C7",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x01F1",
+          "target_off": "0x00B7",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x020C",
+          "target_off": "0x00B7",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x027E",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x029B",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x02B8",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "far",
+          "site": "0x02D5",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x03F1",
+      "code_bytes": 433,
+      "code_sha256": "1258f9ea251527a82be56c60ecbd1f07e300c994bc0fdbac2a6537369080f5fc",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_03F1_0137",
+      "instruction_count": 188,
+      "ints": [],
+      "offset": "0x0137",
+      "ret_kind": "far",
+      "retf_pop": 8,
+      "run_symbol": "pr_vm_run_res_03f1_0137"
+    },
+    {
+      "bound_bytes": 23,
+      "bound_sha256": "6b28b416d116890c77ab785a4763866b260b60a9b0f540f224b5db1b64c3760d",
+      "c_source": "src/recovered/batch15a/vm_res_0709_00a0_cpu.c",
+      "c_symbol": "pr_vm_body_res_0709_00a0",
+      "calls": [],
+      "canonical_seg": "0x0709",
+      "code_bytes": 23,
+      "code_sha256": "6b28b416d116890c77ab785a4763866b260b60a9b0f540f224b5db1b64c3760d",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0709_00A0",
+      "instruction_count": 10,
+      "ints": [],
+      "offset": "0x00A0",
+      "ret_kind": "far",
+      "retf_pop": 2,
+      "run_symbol": "pr_vm_run_res_0709_00a0"
+    },
+    {
+      "bound_bytes": 197,
+      "bound_sha256": "04febe9e3ae2b4a2427ae3ee9c9ce7928d3fe76721f1b9c90c8a7eae711b29a1",
+      "c_source": "src/recovered/batch15a/vm_res_0709_00b7_cpu.c",
+      "c_symbol": "pr_vm_body_res_0709_00b7",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x00FC",
+          "target_off": "0x00A0",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "near",
+          "site": "0x0100",
+          "target_off": "0x0000",
+          "target_seg": "0x0709"
+        },
+        {
+          "kind": "far",
+          "site": "0x0140",
+          "target_off": "0x16A8",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x0168",
+          "target_off": "0x00A0",
+          "target_seg": "0x0709"
+        }
+      ],
+      "canonical_seg": "0x0709",
+      "code_bytes": 186,
+      "code_sha256": "f26747c1e8836399f118763dfee5a2bdeace551495f75b5533772b888fa65ff5",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0709_00B7",
+      "instruction_count": 89,
+      "ints": [],
+      "offset": "0x00B7",
+      "ret_kind": "far",
+      "retf_pop": 12,
+      "run_symbol": "pr_vm_run_res_0709_00b7"
+    },
+    {
+      "bound_bytes": 1036,
+      "bound_sha256": "a9d1c72241b6810c3e0995b03cca98edc56cb76734e948333e360d82ef7e1840",
+      "c_source": "src/recovered/batch15a/vm_res_0709_01df_cpu.c",
+      "c_symbol": "pr_vm_body_res_0709_01df",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0207",
+          "target_off": "0x182A",
+          "target_seg": "0x0AF8"
+        }
+      ],
+      "canonical_seg": "0x0709",
+      "code_bytes": 1036,
+      "code_sha256": "a9d1c72241b6810c3e0995b03cca98edc56cb76734e948333e360d82ef7e1840",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [
+        24096
+      ],
+      "id": "RES_0709_01DF",
+      "instruction_count": 403,
+      "ints": [],
+      "offset": "0x01DF",
+      "ret_kind": "far",
+      "retf_pop": 12,
+      "run_symbol": "pr_vm_run_res_0709_01df"
+    },
+    {
+      "bound_bytes": 129,
+      "bound_sha256": "b9cd1d6249e9f10945fcf39c09ae313ba672693230d20b29d342bc04bd9894ed",
+      "c_source": "src/recovered/batch15a/vm_res_0709_0626_cpu.c",
+      "c_symbol": "pr_vm_body_res_0709_0626",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x063C",
+          "target_off": "0x0B25",
+          "target_seg": "0x0AF8"
+        },
+        {
+          "kind": "near",
+          "site": "0x0691",
+          "target_off": "0x01DF",
+          "target_seg": "0x0709"
+        }
+      ],
+      "canonical_seg": "0x0709",
+      "code_bytes": 129,
+      "code_sha256": "b9cd1d6249e9f10945fcf39c09ae313ba672693230d20b29d342bc04bd9894ed",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [
+        4
+      ],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0709_0626",
+      "instruction_count": 51,
+      "ints": [],
+      "offset": "0x0626",
+      "ret_kind": "far",
+      "retf_pop": 10,
+      "run_symbol": "pr_vm_run_res_0709_0626"
+    },
+    {
+      "bound_bytes": 21,
+      "bound_sha256": "a7b0396a671f47e30f7123716ac21bce6271d5508b6f4acbe9e7fad20aae861d",
+      "c_source": "src/recovered/batch15a/vm_res_0709_0dbe_cpu.c",
+      "c_symbol": "pr_vm_body_res_0709_0dbe",
+      "calls": [
+        {
+          "kind": "far",
+          "site": "0x0DCC",
+          "target_off": "0x029C",
+          "target_seg": "0x0A40"
+        }
+      ],
+      "canonical_seg": "0x0709",
+      "code_bytes": 21,
+      "code_sha256": "a7b0396a671f47e30f7123716ac21bce6271d5508b6f4acbe9e7fad20aae861d",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0709_0DBE",
+      "instruction_count": 10,
+      "ints": [],
+      "offset": "0x0DBE",
+      "ret_kind": "far",
+      "retf_pop": 0,
+      "run_symbol": "pr_vm_run_res_0709_0dbe"
+    },
+    {
+      "bound_bytes": 33,
+      "bound_sha256": "7ee3c156a50e06d1f23e4da738158d3cb48179223d3135c55b7976eae426e75e",
+      "c_source": "src/recovered/batch15a/vm_res_0a40_029c_cpu.c",
+      "c_symbol": "pr_vm_body_res_0a40_029c",
+      "calls": [
+        {
+          "kind": "near",
+          "site": "0x02B4",
+          "target_off": "0x02BD",
+          "target_seg": "0x0A40"
+        }
+      ],
+      "canonical_seg": "0x0A40",
+      "code_bytes": 33,
+      "code_sha256": "7ee3c156a50e06d1f23e4da738158d3cb48179223d3135c55b7976eae426e75e",
+      "domain": "resident",
+      "far_ptr_sp_offsets": [],
+      "global_far_ptr_ds_offsets": [],
+      "id": "RES_0A40_029C",
+      "instruction_count": 13,
+      "ints": [],
+      "offset": "0x029C",
+      "ret_kind": "far",
+      "retf_pop": 2,
+      "run_symbol": "pr_vm_run_res_0a40_029c"
+    }
+  ],
+  "inputs": {
+    "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
+    "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+  },
+  "register_symbol": "pr_vm_register_batch15a",
+  "schema_version": 1,
+  "split_dir": "src/recovered/batch15a"
+}
