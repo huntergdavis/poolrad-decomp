@@ -59,10 +59,23 @@ LOAD_BASE_PARAS = 0x1000  # Place resident image at 0x10000..0x24000, clear of I
 PR_VM_DEV_PORT_IN = 0
 PR_VM_DEV_PORT_OUT = 1
 PR_VM_DEV_VRAM_WRITE = 2
+PR_VM_ERR_BUDGET = 2  # pr_vm_status (include/poolrad/vm.h): the C step budget ran out (lifted bodies call pr_vm_tick per instruction)
+
+# Per-case execution caps. A case that hits either cap is a TIMEOUT failure, never a PASS and never a skipped
+# auto-cover candidate. Before these caps, an original or a C model that never returns (for example a table walk
+# with no terminator in the supplied world) hung the run until an outer kill. 0 disables a cap.
+DEFAULT_INSN_CAP = 20_000_000       # original (Unicorn) instructions per case
+DEFAULT_C_STEP_BUDGET = 20_000_000  # C model pr_vm_tick steps per case
 
 
 class OriginalPreReturnStopError(RuntimeError):
     """Raised when Unicorn stops before reaching the function return sentinel."""
+
+
+class ExecutionBudgetExhaustedError(AssertionError):
+    """TIMEOUT: the original exceeded the instruction cap, or the C model exceeded its step budget.
+
+    Deliberately not an OriginalPreReturnStopError, so the auto-cover pass cannot skip it: the row fails."""
 
 
 class PrCpu(ct.Structure):
@@ -602,8 +615,16 @@ class ReusableUnicorn16:
         self.call_events = []     # [(callee_seg, callee_off, is_return)]
         self.dev_events = []      # [(kind, addr, value, size)]
         self.int_service_fn = None
+        self.insn_cap = DEFAULT_INSN_CAP
+        self.insn_count = 0
+        self.budget_exhausted = False
 
         def hook_code(_uc, address, _size, _data):
+            self.insn_count += 1
+            if self.insn_cap and self.insn_count > self.insn_cap:
+                self.budget_exhausted = True
+                _uc.emu_stop()
+                return
             cs_now = _uc.reg_read(UX.UC_X86_REG_CS) & 0xFFFF
             ip_now = (address - (cs_now << 4)) & 0xFFFF
             if cs_now == self.body_cs and self.body_start <= ip_now < self.body_end:
@@ -703,6 +724,8 @@ class ReusableUnicorn16:
         self.return_stack.clear()
         self.call_events.clear()
         self.dev_events.clear()
+        self.insn_count = 0
+        self.budget_exhausted = False
 
         self.uc.mem_write(0, bytes(ram_in))
         self.uc.mem_write(RAM_SIZE, bytes(ram_in[:0x10000]))
@@ -812,6 +835,7 @@ def _execute_and_compare_case(
     post_case_hook=None,
     int_service_fn=None,
     int_service_ctx=None,
+    c_step_budget=DEFAULT_C_STEP_BUDGET,
 ):
     ega_c = PrEga()
     ct.memmove(ct.byref(ega_c), ct.byref(ega_init), ct.sizeof(PrEga))
@@ -840,6 +864,11 @@ def _execute_and_compare_case(
         cpu_init.cs, off, off + code_bytes, callee_map,
     )
 
+    if runner.budget_exhausted:
+        raise ExecutionBudgetExhaustedError(
+            f"{fid} [{label}]: TIMEOUT: original exceeded the instruction cap ({runner.insn_cap}) "
+            f"before the return sentinel; stopped at {cpu_u.cs:04X}:{cpu_u.ip:04X}"
+        )
     if (cpu_u.cs << 4) + cpu_u.ip != stop_lin:
         raise OriginalPreReturnStopError(f"{fid} [{label}]: original stopped before the return sentinel")
     run_pcs = set(runner._run_body_pcs)
@@ -860,7 +889,7 @@ def _execute_and_compare_case(
         ct.byref(ega_c),
         ct.byref(io_trace),
         ct.byref(call_trace),
-        ct.c_uint64(0),
+        ct.c_uint64(c_step_budget),
         FALLBACK_FN(0),
         None,
         (INT_SERVICE_FN(lambda _vm, no, cpu, _ctx: _int_service_c(int_service_fn, no, cpu)) if int_service_fn else INT_SERVICE_FN(0)),
@@ -868,6 +897,10 @@ def _execute_and_compare_case(
         ct.byref(callee_seg),
         ct.byref(callee_off),
     )
+    if rc == PR_VM_ERR_BUDGET:
+        raise ExecutionBudgetExhaustedError(
+            f"{fid} [{label}]: TIMEOUT: C model exceeded the step budget ({c_step_budget}) after the original returned"
+        )
     if rc != 0:
         raise AssertionError(
             f"{fid} [{label}]: pr_vm returned status={rc} "
@@ -966,6 +999,8 @@ def _verify_one_function(
     auto_cover_budget=0,
     post_case_hook=None,
     int_service_fn=None,
+    insn_cap=DEFAULT_INSN_CAP,
+    c_step_budget=DEFAULT_C_STEP_BUDGET,
 ):
     fid = fn_row["id"]
     cseg = int(fn_row["canonical_seg"], 16)
@@ -992,6 +1027,7 @@ def _verify_one_function(
         bpc = int(item["pc"], 16) if isinstance(item["pc"], str) else int(item["pc"])
         infeasible_branches.add((bpc, bool(item["taken"])))
 
+    runner.insn_cap = insn_cap
     runner.observed_body_pcs = set()
     runner.branch_map = branch_map
     runner.observed_branch_outcomes = set()
@@ -1038,6 +1074,7 @@ def _verify_one_function(
                 call_trace=call_trace,
                 post_case_hook=post_case_hook,
                 int_service_fn=int_service_fn,
+                c_step_budget=c_step_budget,
             )
         except OriginalPreReturnStopError as exc:
             raise AssertionError(str(exc)) from exc
@@ -1168,6 +1205,7 @@ def _verify_one_function(
                     call_trace=call_trace,
                     post_case_hook=post_case_hook,
                     int_service_fn=int_service_fn,
+                    c_step_budget=c_step_budget,
                 )
             except OriginalPreReturnStopError:
                 # Coverage was NOT committed because C comparison never ran.
@@ -1268,6 +1306,8 @@ def _fork_worker_run(idx_row):
             enforce_coverage=_WORKER_CTX["enforce_coverage"],
             auto_cover_budget=_WORKER_CTX["auto_cover_budget"],
             post_case_hook=None,
+            insn_cap=_WORKER_CTX["insn_cap"],
+            c_step_budget=_WORKER_CTX["c_step_budget"],
         )
     except Exception as exc:
         if type(exc).__name__ == "UcError":
@@ -1295,7 +1335,8 @@ def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C
                     target_ids=None, corpus_jsonl: Path = None,
                     enforce_coverage=False, post_case_hook=None,
                     obj_cache_dir=None, compile_jobs=None, workers=1,
-                    auto_cover_budget=0, int_service_fn=None):
+                    auto_cover_budget=0, int_service_fn=None,
+                    insn_cap=DEFAULT_INSN_CAP, c_step_budget=DEFAULT_C_STEP_BUDGET):
     t_total0 = time.monotonic()
     manifests = [json.loads(Path(p).read_text()) for p in manifest_paths]
     c_sources, include_dirs = _collect_manifest_sources(manifests, extra_sources)
@@ -1353,6 +1394,8 @@ def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C
                 "seed": seed,
                 "enforce_coverage": enforce_coverage,
                 "auto_cover_budget": auto_cover_budget,
+                "insn_cap": insn_cap,
+                "c_step_budget": c_step_budget,
             }
             ctx = mp.get_context("fork")
             pool = ctx.Pool(
@@ -1395,6 +1438,8 @@ def verify_manifest(manifest_paths, extra_sources=(), trials=16, seed=0x504F4F4C
                     auto_cover_budget=auto_cover_budget,
                     post_case_hook=post_case_hook,
                     int_service_fn=int_service_fn,
+                    insn_cap=insn_cap,
+                    c_step_budget=c_step_budget,
                 )
                 summary["functions_verified"] += 1
                 summary["total_trials"] += row_summary["cases"]
@@ -1424,6 +1469,10 @@ def main():
     parser.add_argument("--compile-jobs", type=int, default=None, help="Parallel C compile jobs (capped to host CPU limit)")
     parser.add_argument("--workers", type=int, default=1, help="Parallel live Unicorn worker processes (capped to host CPU limit)")
     parser.add_argument("--auto-cover", type=int, default=0, help="Live coverage-guided mutation budget per function (0=off)")
+    parser.add_argument("--insn-cap", type=int, default=DEFAULT_INSN_CAP,
+                        help="Original instructions per case before a TIMEOUT failure (0=no cap)")
+    parser.add_argument("--c-step-budget", type=int, default=DEFAULT_C_STEP_BUDGET,
+                        help="C model pr_vm_tick steps per case before a TIMEOUT failure (0=no budget)")
     parser.add_argument("--export-seeds", type=Path, default=None, help="Write discovered covering directed_cases to JSON")
     parser.add_argument("--report-json", type=Path, default=None, help="Write full timing/coverage summary JSON")
     coverage = parser.add_mutually_exclusive_group()
@@ -1464,6 +1513,8 @@ def main():
         compile_jobs=args.compile_jobs,
         workers=args.workers,
         auto_cover_budget=args.auto_cover,
+        insn_cap=args.insn_cap,
+        c_step_budget=args.c_step_budget,
     )
     if args.export_seeds and res.get("exported_seeds"):
         args.export_seeds.write_text(json.dumps(res["exported_seeds"], indent=2, sort_keys=True) + "\n")
