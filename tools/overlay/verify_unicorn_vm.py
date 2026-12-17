@@ -1059,33 +1059,89 @@ def _verify_one_function(
         cover_rng = random.Random(seed ^ 0xC07E5EED ^ int(hashlib.sha256(fid.encode()).hexdigest()[:8], 16))
         corpus_specs = [{}]
 
+        # Mirror make_trial_world's far-pointer target buffers so the mutator
+        # can flip fields inside dereferenced structs/records (es:[di+k], ds:[si+k]).
+        ptr_targets = []
+        buf_cursor = 0x0100
+        for _fp_off in fn_row.get("far_ptr_sp_offsets", []):
+            seg_name = "ds" if (buf_cursor & 0x0100) else "es"
+            ptr_targets.append((seg_name, buf_cursor))
+            buf_cursor += 0x0100
+        for g_ds_off in fn_row.get("global_far_ptr_ds_offsets", []):
+            if g_ds_off in (0x4A20, 0x5E52, 0x5E56):
+                continue
+            ptr_targets.append(("es", buf_cursor))
+            buf_cursor += 0x0100
+
+        # Enrich immediate pool with boundary neighbors (imm-1, imm, imm+1, 0, 1, 0xFF, 0xFFFF).
+        imm_pool = sorted({
+            v & 0xFFFF
+            for base_v in (list(imms) + [0, 1, 0x7F, 0x80, 0xFF, 0xFFFF])
+            for v in (base_v - 1, base_v, base_v + 1)
+        })
+
+        # Phase 1: deterministic zero/boundary sweep on scalar args, globals, and pointer targets.
+        det_queue = []
+        for sp_off, sz in scalar_bp[:12]:
+            for v in (0, 1, 0xFF if sz == 1 else 0xFFFF):
+                hx = f"{v & 0xFF:02x}" if sz == 1 else struct.pack("<H", v & 0xFFFF).hex()
+                det_queue.append({"ram_patches": [{"seg": "ss", "off": hex(0x7E00 + sp_off), "hex": hx}], "reg_overrides": {}})
+        for doff, sz in scalar_ds[:12]:
+            for v in (0, 1, 0xFF if sz == 1 else 0xFFFF):
+                hx = f"{v & 0xFF:02x}" if sz == 1 else struct.pack("<H", v & 0xFFFF).hex()
+                det_queue.append({"ram_patches": [{"seg": "ds", "off": hex(doff), "hex": hx}], "reg_overrides": {}})
+        for seg_name, base_off in ptr_targets[:6]:
+            for field_off in (0, 2, 3, 4, 8):
+                det_queue.append({"ram_patches": [{"seg": seg_name, "off": hex(base_off + field_off), "hex": "0000"}], "reg_overrides": {}})
+
         for step in range(auto_cover_budget):
             if (required_starts <= runner.observed_body_pcs) and (required_branches <= runner.observed_branch_outcomes):
                 break
-            parent = corpus_specs[cover_rng.randrange(len(corpus_specs))]
-            patches = list(parent.get("ram_patches", []))
-            reg_ovr = dict(parent.get("reg_overrides", {}))
-            n_mut = cover_rng.randint(1, 3)
-            for _ in range(n_mut):
-                choice_pool = ["reg"]
-                if scalar_bp:
-                    choice_pool.extend(["bp", "bp"])
-                if scalar_ds:
-                    choice_pool.extend(["ds", "ds"])
-                kind = cover_rng.choice(choice_pool)
-                val = cover_rng.choice(imms) if cover_rng.random() < 0.8 else cover_rng.randrange(0x10000)
-                if kind == "bp":
-                    sp_off, sz = cover_rng.choice(scalar_bp)
-                    hx = f"{val & 0xFF:02x}" if sz == 1 else struct.pack("<H", val & 0xFFFF).hex()
-                    patches.append({"seg": "ss", "off": hex(0x7E00 + sp_off), "hex": hx})
-                elif kind == "ds":
-                    doff, sz = cover_rng.choice(scalar_ds)
-                    hx = f"{val & 0xFF:02x}" if sz == 1 else struct.pack("<H", val & 0xFFFF).hex()
-                    patches.append({"seg": "ds", "off": hex(doff), "hex": hx})
+            if step < len(det_queue) and step < max(1, auto_cover_budget // 3):
+                base_cand = det_queue[step]
+                cand = {
+                    "name": f"autocover_{step}",
+                    "ram_patches": list(base_cand["ram_patches"]),
+                    "reg_overrides": dict(base_cand["reg_overrides"]),
+                }
+            else:
+                # Bias 60% toward newer corpus entries to climb multi-branch chains.
+                if len(corpus_specs) > 1 and cover_rng.random() < 0.6:
+                    parent = corpus_specs[cover_rng.randrange(len(corpus_specs) // 2, len(corpus_specs))]
                 else:
-                    rname = cover_rng.choice(("ax", "bx", "cx", "dx", "si", "di"))
-                    reg_ovr[rname] = hex(val & 0xFFFF)
-            cand = {"name": f"autocover_{step}", "ram_patches": patches[-8:], "reg_overrides": reg_ovr}
+                    parent = corpus_specs[cover_rng.randrange(len(corpus_specs))]
+                patches = list(parent.get("ram_patches", []))
+                reg_ovr = dict(parent.get("reg_overrides", {}))
+                n_mut = cover_rng.randint(1, 3)
+                for _ in range(n_mut):
+                    choice_pool = ["reg"]
+                    if scalar_bp:
+                        choice_pool.extend(["bp", "bp"])
+                    if scalar_ds:
+                        choice_pool.extend(["ds", "ds"])
+                    if ptr_targets:
+                        choice_pool.extend(["ptr", "ptr"])
+                    kind = cover_rng.choice(choice_pool)
+                    val = cover_rng.choice(imm_pool) if cover_rng.random() < 0.85 else cover_rng.randrange(0x10000)
+                    if kind == "bp":
+                        sp_off, sz = cover_rng.choice(scalar_bp)
+                        hx = f"{val & 0xFF:02x}" if sz == 1 else struct.pack("<H", val & 0xFFFF).hex()
+                        patches.append({"seg": "ss", "off": hex(0x7E00 + sp_off), "hex": hx})
+                    elif kind == "ds":
+                        doff, sz = cover_rng.choice(scalar_ds)
+                        stride = cover_rng.choice((0, 0, 0, sz, 2 * sz))
+                        hx = f"{val & 0xFF:02x}" if sz == 1 else struct.pack("<H", val & 0xFFFF).hex()
+                        patches.append({"seg": "ds", "off": hex((doff + stride) & 0xFFFF), "hex": hx})
+                    elif kind == "ptr":
+                        seg_name, base_off = cover_rng.choice(ptr_targets)
+                        field_off = cover_rng.choice((0, 1, 2, 3, 4, 6, 8, 10, 12, 0x11, 0x13, 0x15))
+                        sz = cover_rng.choice((1, 2))
+                        hx = f"{val & 0xFF:02x}" if sz == 1 else struct.pack("<H", val & 0xFFFF).hex()
+                        patches.append({"seg": seg_name, "off": hex((base_off + field_off) & 0xFFFF), "hex": hx})
+                    else:
+                        rname = cover_rng.choice(("ax", "bx", "cx", "dx", "si", "di"))
+                        reg_ovr[rname] = hex(val & 0xFFFF)
+                cand = {"name": f"autocover_{step}", "ram_patches": patches[-16:], "reg_overrides": reg_ovr}
             before_pcs = len(runner.observed_body_pcs)
             before_br = len(runner.observed_branch_outcomes)
             w = make_trial_world(cover_rng, loader, fn_row, trials + step, all_rows_by_addr, lib, case_spec=cand)
@@ -1199,19 +1255,24 @@ def _fork_worker_run(idx_row):
         _WORKER_RUNNER = ReusableUnicorn16(_WORKER_LIB)
     idx, fn_row = idx_row
     fid = fn_row["id"]
-    row_summary, out_line, seeds = _verify_one_function(
-        fn_row,
-        all_rows_by_addr=_WORKER_CTX["all_rows_by_addr"],
-        loader=_WORKER_CTX["loader"],
-        lib=_WORKER_LIB,
-        runner=_WORKER_RUNNER,
-        corpus_records=_WORKER_CTX["corpus_by_id"].get(fid, []),
-        trials=_WORKER_CTX["trials"],
-        seed=_WORKER_CTX["seed"],
-        enforce_coverage=_WORKER_CTX["enforce_coverage"],
-        auto_cover_budget=_WORKER_CTX["auto_cover_budget"],
-        post_case_hook=None,
-    )
+    try:
+        row_summary, out_line, seeds = _verify_one_function(
+            fn_row,
+            all_rows_by_addr=_WORKER_CTX["all_rows_by_addr"],
+            loader=_WORKER_CTX["loader"],
+            lib=_WORKER_LIB,
+            runner=_WORKER_RUNNER,
+            corpus_records=_WORKER_CTX["corpus_by_id"].get(fid, []),
+            trials=_WORKER_CTX["trials"],
+            seed=_WORKER_CTX["seed"],
+            enforce_coverage=_WORKER_CTX["enforce_coverage"],
+            auto_cover_budget=_WORKER_CTX["auto_cover_budget"],
+            post_case_hook=None,
+        )
+    except Exception as exc:
+        if type(exc).__name__ == "UcError":
+            raise RuntimeError(f"{fid}: Unicorn {type(exc).__name__}: {exc}") from None
+        raise
     return idx, row_summary, out_line, seeds
 
 
