@@ -325,6 +325,7 @@ overlay_u3c2_stack_load_061e_fixture.c,flat,no,no
 overlay_u3c2_stack_load_0900_fixture.c,flat,no,no
 overlay_u3c2_zero_store_05b1_fixture.c,flat,no,no
 overlay_u3c6_0105_cpu.c,flat,no,no
+overlay_u3c6_02d5_cpu.c,bus,yes-with-ega-oracle,no
 overlay_u3c6_04be_cpu.c,flat,no,no
 overlay_u3c6_0cb9_cpu.c,flat,no,no
 overlay_u3c6_1298_cpu.c,flat,no,no
