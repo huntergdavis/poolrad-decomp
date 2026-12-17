@@ -61,6 +61,15 @@
       "OVL_009E_0D63"
     ]
   },
+  "tools/overlay/batch15b_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "OVL_0077_0608",
+      "OVL_03BD_0174"
+    ]
+  },
   "tools/overlay/batch4a_vm_cpu_audit.py": {
     "args": [
       "--unicorn"
@@ -2057,6 +2066,76 @@
       "OVL_0086_1A8A",
       "OVL_0086_1ACC",
       "OVL_0086_1B11"
+    ]
+  },
+  "tools/overlay/batch16d_vm_insn_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "OVL_0086_1F41",
+      "OVL_0086_206F",
+      "OVL_0086_2217",
+      "OVL_0086_225D",
+      "OVL_0086_228A",
+      "OVL_0086_232F",
+      "OVL_0086_234C",
+      "OVL_0086_2385",
+      "OVL_0086_24D6",
+      "OVL_0086_2540",
+      "OVL_0086_2604",
+      "OVL_0086_263D",
+      "OVL_0086_266B",
+      "OVL_0086_2764",
+      "OVL_0086_2892",
+      "OVL_0086_28BC",
+      "OVL_0086_295B",
+      "OVL_0086_2BB7",
+      "OVL_0086_2C09",
+      "OVL_0086_2C43",
+      "OVL_0086_2E02",
+      "OVL_0086_2E4D",
+      "OVL_0086_2EE5",
+      "OVL_0086_2F4D",
+      "OVL_0086_2F99",
+      "OVL_0086_2FD0",
+      "OVL_0086_302A",
+      "OVL_0086_3058",
+      "OVL_0086_30A2",
+      "OVL_0086_30D9",
+      "OVL_0086_328A",
+      "OVL_0086_331A",
+      "OVL_009E_0026",
+      "OVL_009E_0160",
+      "OVL_009E_02FA",
+      "OVL_009E_0AE7",
+      "OVL_009E_0C4F",
+      "OVL_009E_0CB7",
+      "OVL_009E_0F06",
+      "OVL_009E_0FD2",
+      "OVL_009E_100A",
+      "OVL_009E_1041",
+      "OVL_009E_1081",
+      "OVL_009E_1344",
+      "OVL_009E_1656",
+      "OVL_009E_175D",
+      "OVL_009E_1869",
+      "OVL_03B0_03BD",
+      "OVL_03B0_0D9A",
+      "OVL_03B0_10D1",
+      "OVL_03B4_016D",
+      "OVL_03B6_0207",
+      "OVL_03B9_00A2",
+      "OVL_03B9_04F9",
+      "OVL_03BD_0000",
+      "OVL_03BD_05FD",
+      "OVL_03BD_10C7",
+      "OVL_03C6_00E3",
+      "OVL_03C6_0105",
+      "OVL_03C6_0E11",
+      "OVL_03CE_0022",
+      "OVL_03CE_01C8",
+      "OVL_03D2_0004"
     ]
   }
 }
