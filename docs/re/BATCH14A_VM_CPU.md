@@ -1,0 +1,81 @@
+# Batch 14a (`pr_vm` Factory): `OVL_03C6_07D4`
+
+Evidence-only lift and live Unicorn 2.1.4 + EGA differential verification via
+`tools/overlay/lift_unit_vm.py` and `tools/overlay/batch14a_vm_cpu_audit.py`.
+Zero credit or accounting changes.
+
+## Scope and filtering
+
+Every candidate was filtered before it was lifted: it is not in
+`docs/re/credit_evidence_kind.csv` and it is not returned by
+`check_checker_builds.discover(Path('.'))`. That left 350 canonical
+`OVL_xxxx_yyyy` / `RES_xxxx_yyyy` rows across 37 units. Each unit was lifted as
+its own batch with `--include-strict-deps` and replayed one row at a time with
+`verify_unicorn_vm.py --allow-partial-coverage --trials 16`, under a 30 s
+per-function timeout so a non-terminating function cannot stall the sweep.
+
+278 rows were swept (an additional 72 rows belong to units `OVL_007D` and
+`OVL_0086`, which were sampled earlier and did not produce a closing row).
+44 rows execute to the return sentinel with zero C/Unicorn mismatches; the
+other 234 stop for a reason outside this batch's reach (below). Of the 44,
+only `OVL_03C6_07D4` reaches 100% reachable instruction starts and 100%
+conditional branch outcomes.
+
+## Target function (1)
+
+| Original ID | Segment:Offset | Code bytes | Instructions | Directed cases | C source |
+| --- | --- | ---: | ---: | ---: | --- |
+| `OVL_03C6_07D4` | `0x03C6:0x07D4` | 450 | 167 | 4 | `src/recovered/batch14a/vm_ovl_03c6_07d4_cpu.c` |
+
+Runtime dependencies lifted in the same batch, zero credit and no coverage
+claim: `OVL_03CE_00F1`, `OVL_03C6_0068`, `RES_0464_08D4`.
+
+## Verification
+
+- **Byte-exact emitter check:** `python3 -B tools/overlay/lift_unit_vm.py --check --manifest docs/re/vm_batch14a_manifest.json` -> `EMIT_CHECK OK (6 files)`.
+- **Live differential:** `python3 -B tools/overlay/batch14a_vm_cpu_audit.py --unicorn` ->
+  `ROW_EXECUTED OVL_03C6_07D4 PASS`, `UNICORN_VM_FIXTURES_AGREE: 1 functions, 20 cases`, zero mismatches.
+- `OVL_03C6_07D4`: 167/167 reachable instruction starts and 40/40 conditional
+  branch outcomes.
+- Only `docs/re/vm_borland_rtl_manifest.json` and `docs/re/vm_batch14a_manifest.json` are loaded together.
+
+## Directed cases
+
+`OVL_03C6_07D4` reads two bytes of the far record at `DS:6716` into `[BP-7]` /
+`[BP-8]`, then clamps them against the byte arguments at `[BP+6]`, `[BP+8]`
+and `[BP+0A]`:
+
+- `arg_ff` (`[BP+6] = 0xFF`) takes the `0x0806 JNE` fall-through and the
+  `0x0850 JE` early jump, and drives the decrement loop at `0x087D`.
+- `dec_min` (`[BP+0A] = 0x10`) enters the decrement loop from the
+  `0x0872` path.
+- `inc_max` (`[BP+8] = 0x20`) enters the increment loop at `0x089A`.
+- `loop_ge` (`[BP+8] = 0`, record row byte `0x20`) enters the second increment
+  loop at `0x08D2` and leaves it through `0x08DE`.
+
+Without the directed cases the 16 random trials reach 141/167 starts and
+18/40 branch outcomes; with them all starts and all outcomes are observed.
+
+## Survey limits (rows that did not reach 100%)
+
+Across the 278 swept rows: 82 hit an undeclared software interrupt (e.g.
+`INT 0x21`), 68 call a callee outside the VM catalog, 49 decode an invalid
+instruction in Unicorn, and 35 run past the per-function timeout. Rows that do
+execute but stay below 100% (e.g. `OVL_005E_08B2` 27/331 starts,
+`OVL_0077_0EF8` 31/566 starts) need directed cases that were not built. A
+`--auto-cover 250` pass over the 42 rows that verified without it closed
+`OVL_03C6_07D4` and no other row; the exported mutation seeds for
+`OVL_009E_0D63` were replayed and rejected (mutation cases reached an unmapped
+callee), so no seed was committed. `OVL_009E_0C4F` stays at 40/41 starts
+(`0x0C74`, the `0x6822 == 0x14` rewrite): the RTL `Random(n)` wrapper
+(`RES_0AF8_11C0`) is a real near call that can overwrite the caller's
+registers, so seeding `DS:6822`, the stack argument, or `AX` before entry did
+not reach it.
+
+## Contract and limits
+
+Every reached segment is resident behind an `EA` stub in the same 1 MiB RAM
+image. EGA state is initialized per case and compared on the same trace. No
+case asserts a claim about code that was never executed: `EMIT_CHECK` compares
+every lifted byte against the original image, and the row passes only when the
+C body and the Unicorn 8086 agree instruction-for-instruction.
