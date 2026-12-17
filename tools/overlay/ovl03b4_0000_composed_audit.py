@@ -16,6 +16,8 @@ import ovl03ce_04fc_cpu_audit as draw
 import res0464_flush_1b52_cpu_audit as flush
 import verify_unicorn_vm as vm
 
+CHECKER_ROWS = ('OVL_03B4_0000',)
+
 W = draw.W
 SIZE = vm.RAM_SIZE
 ROOT = draw.ROOT
@@ -298,13 +300,22 @@ def verify(lib, src):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--work-dir', type=Path, required=True, help='scratch directory outside the repository')
+    ap.add_argument('--compile-only', action='store_true', help='compile, load and bind without game media')
+    ap.add_argument('--work-dir', type=Path, help='scratch directory outside the repository')
     args = ap.parse_args()
-    if args.work_dir.resolve().is_relative_to(ROOT):
-        ap.error('--work-dir must be outside the checkout')
-    args.work_dir.mkdir(parents=True, exist_ok=True)
+    if args.work_dir is None:
+        if not args.compile_only:
+            ap.error('--work-dir is required for the original-byte comparison')
+    else:
+        if args.work_dir.resolve().is_relative_to(ROOT):
+            ap.error('--work-dir must be outside the checkout')
+        args.work_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='03b4-', dir=args.work_dir) as tmp:
-        verify(library(Path(tmp)), inputs())
+        lib = library(Path(tmp))
+        if args.compile_only:
+            print('CHECKER_BUILD_OK')
+        else:
+            verify(lib, inputs())
 
 
 if __name__ == '__main__':
