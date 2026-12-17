@@ -1752,6 +1752,14 @@
       "OVL_007D_03D5"
     ]
   },
+  "tools/overlay/batch14a_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "OVL_03C6_07D4"
+    ]
+  },
   "tools/overlay/batch7b_vm_cpu_audit.py": {
     "args": [
       "--unicorn"
