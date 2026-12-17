@@ -94,20 +94,32 @@ directed ones (12 per path, with edge bytes 00, 01, 7F, 80, FF for X, Y and the 
 ones. The run fails unless the cases together reach all 87 instruction starts and both outcomes of both branches from
 the entry.
 
-### Skip-instruction controls (run once in scratch, not part of the checker)
+### Registered mutation check
 
-Each control replaces lifted cases by a no-op that only advances `pc`.
+`python3 -B tools/overlay/ovl03c6_02d5_mutations.py` builds mutated copies of the committed body and fails on any
+surprise. It prints one `caught` line per value mutant and ends
 
-- **Against step 2**, all 87 cases replaced at once: the checker reported 87 of 87 starts as disagreeing.
-- **Against step 3**, one case replaced at a time, 87 builds: 79 were reported as a mismatch and 8 passed. Reading the
-  listing, each of the 8 has no effect that any path can observe:
+```
+VALUE_MUTANTS: 20/20 caught by the whole-function oracle
+SINGLE_SKIPS: 79/87 caught by the whole-function oracle; not seen by it: +02E3, +02E9, +02EF, +035B, +035D, +0367, +0369, +0383
+ALL_SKIPPED: 87/87 starts reported by the per-instruction differential
+MUTATION_CHECK_OK: 20 value mutants and 87 single skips behaved as declared
+```
+
+- **Value mutants (20).** One substring changed inside one generated `case`: the address of G, both origin offsets,
+  both argument offsets, the zero argument, two near-call targets, both local-byte offsets, both branch conditions,
+  the slot shift, the slot pointer's segment word, both per-slot byte tables, the inner pointer offset, both record
+  byte offsets, the stub slot of the far call and the `RETF` size. The whole-function oracle reports all 20.
+- **Single skips (87).** Each instruction case, one at a time, replaced by a no-op that only advances `pc`. The
+  oracle reports 79. The script requires the other eight to pass it, by name, so a change in either direction fails
+  the run. Reading the listing, none of the eight has an effect that any path can observe:
   - `+02E3` and `+02E9`, the two sign extensions of the first difference: only the low byte of that difference is
     stored, and AX, DX and the flags are all rewritten by the second difference before the first call;
   - `+02EF`, the second load of G: ES:DI already hold G from `+02DB`;
   - `+035B`, `+035D`, `+0367`, `+0369` and `+0383`: AH is already zero and, for the two `MOV DI,AX`, DI already holds
     the slot; the flags they set are rewritten by `SHL DI,1` before the far call.
-
-  Step 2 does report all eight, because it compares the state directly after each instruction.
+- **All skips at once, against step 2.** The per-instruction differential reports 87 of 87 starts, which is what
+  covers those eight: it compares the state directly after each instruction.
 
 ## Callers
 
@@ -166,7 +178,7 @@ Whether this argument is accepted is for the two independent reviewers of a late
 - The cases are synthetic worlds built by the checker. No native capture of the running game was made.
 - The limits of [INSN_PROBE.md](INSN_PROBE.md) apply to step 2: the VRAM path of `pr_bus` is not exercised and the
   injected states are random plus edge values, not a proof over all states.
-- The steps under "What the body does" are a reading of the instructions. No test here checks that prose, and the
-  reasons given for the eight surviving controls are also a reading of the listing.
-- The skip-instruction controls were single scratch runs and are not reproduced by CI.
+- The steps under "What the body does" are a reading of the instructions. No test here checks that prose.
+- The mutation check is a registered script that reviewers can run; CI does not run it (it needs the owner media).
+  The eight skips it declares invisible to the whole-function oracle are justified by reading, not by a proof.
 - No readable (non-machine-level) translation is included.
