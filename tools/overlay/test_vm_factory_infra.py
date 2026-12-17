@@ -377,6 +377,28 @@ class VmFactoryInfraTest(unittest.TestCase):
         self.assertIn((4, 2), bp_args)  # [BP+6] -> entry [SP+4], size 2
         self.assertEqual(ds_offs, [])
 
+    def test_relocation_segment_immediate_emits_runtime_cs(self):
+        # A 2-byte immediate that sits on a loader relocation fixup is a segment
+        # word: the binary stores the canonical segment and the loader adds the
+        # load base at run time. The emitter must render the runtime segment, not
+        # the canonical literal, so the lifted body matches the relocated image.
+        #   mov ax, 0x1234  (B8 34 12, imm at span offset 1) ; retf (CB)
+        code = bytes.fromhex("b83412cb")
+        insns = luv.decode_cfg(code, 0)
+        meta = {
+            "id": "OVL_0001_0000", "domain": "overlay", "seg": 0x01,
+            "offset": 0, "file_offset": 0, "bound_bytes": len(code),
+            "span": code, "reloc_imm_offsets": [1],
+        }
+        src, _ = luv.CFunctionEmitter(meta, insns).emit_function(emit_bus_wrapper=False)
+        self.assertIn("pr_vm_runtime_cs(vm, 0x1234u)", src)
+        self.assertNotIn("0x1234u)", src.replace("pr_vm_runtime_cs(vm, 0x1234u)", ""))
+        # Without the relocation marker the literal is emitted verbatim.
+        meta_plain = dict(meta, reloc_imm_offsets=[])
+        src_plain, _ = luv.CFunctionEmitter(meta_plain, insns).emit_function(emit_bus_wrapper=False)
+        self.assertIn("vm->cpu.ax = (uint16_t)(0x1234u)", src_plain)
+        self.assertNotIn("pr_vm_runtime_cs", src_plain)
+
     def test_split_compile_cold_warm_and_register_symbol(self):
         cat = self._synthetic_catalog()
         with tempfile.TemporaryDirectory(prefix="test-lift-compile-") as tmp:
