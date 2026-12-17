@@ -1744,13 +1744,12 @@
       "RES_0A40_02FD"
     ]
   },
-  "tools/overlay/batch12a_vm_cpu_audit.py": {
+  "tools/overlay/batch13a_vm_cpu_audit.py": {
     "args": [
       "--unicorn"
     ],
     "rows": [
-      "OVL_0038_2901",
-      "OVL_0038_317A"
+      "OVL_007D_03D5"
     ]
   },
   "tools/overlay/batch7b_vm_cpu_audit.py": {
@@ -1759,6 +1758,15 @@
     ],
     "rows": [
       "RES_0802_0425"
+    ]
+  },
+  "tools/overlay/batch12a_vm_cpu_audit.py": {
+    "args": [
+      "--unicorn"
+    ],
+    "rows": [
+      "OVL_0038_317A",
+      "OVL_0038_2901"
     ]
   }
 }
