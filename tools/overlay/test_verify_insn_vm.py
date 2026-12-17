@@ -13,6 +13,7 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "overlay"))
@@ -40,6 +41,9 @@ ALL_BRANCH_CODE = b"".join(bytes((op, 0x01, 0x90)) for op in list(range(0x70, 0x
 # OUT DX,AL; OUT DX,AX; IN AL,DX; IN AX,DX; RETF: port events must match in order.
 PORT_CODE = bytes.fromhex("eeefecedcb")
 
+# LES DI,ES:[DI-2]; RETF. Its 4-byte operand spans the 64 KiB offset boundary when DI is 0, 1 or 0xFFFF.
+LES_CODE = bytes.fromhex("26c47dfecb")
+
 # INT 21h then RETF: the INT is not probed, so the row must not PASS.
 INT_CODE = bytes.fromhex("cd21cb")
 
@@ -54,9 +58,11 @@ class SyntheticLoader:
         return self.code_by_id[row["id"]]
 
 
-def make_world_fn(code_by_id):
+def make_world_fn(code_by_id, ram_patches=()):
     def world(_rng, _loader, fn_row, _idx, _all_rows, _lib, case_spec=None):
         ram = bytearray(vuv.RAM_SIZE)
+        for linear, data in ram_patches:
+            ram[linear:linear + len(data)] = data
         off = int(fn_row["offset"], 16)
         code = code_by_id[fn_row["id"]]
         base = (RUNTIME_CS << 4) + off
@@ -66,7 +72,7 @@ def make_world_fn(code_by_id):
     return world
 
 
-def lift(tmp: Path, name: str, functions: dict):
+def lift(tmp: Path, name: str, functions: dict, reloc_imm_offsets=()):
     """functions: {offset: code}. Returns (manifest_path, code_by_id, {id: body_c_path})."""
     cat = {"start_sha256": "0" * 64, "ovr_sha256": "1" * 64, "resident_image": b"", "ovr_bytes": b"",
            "stub_map": {}, "functions": {}}
@@ -74,7 +80,8 @@ def lift(tmp: Path, name: str, functions: dict):
     for off, code in functions.items():
         fid = f"OVL_{SEG:04X}_{off:04X}"
         cat["functions"][fid] = {"id": fid, "domain": "overlay", "seg": SEG, "offset": off, "file_offset": 0,
-                                 "bound_bytes": len(code), "span": code}
+                                 "bound_bytes": len(code), "span": code,
+                                 "reloc_imm_offsets": list(reloc_imm_offsets)}
         code_by_id[fid] = code
     split = tmp / name / "src"
     manifest = tmp / name / "m.json"
@@ -85,10 +92,10 @@ def lift(tmp: Path, name: str, functions: dict):
     return manifest, code_by_id, bodies
 
 
-def run(manifest, code_by_id, **kw):
+def run(manifest, code_by_id, ram_patches=(), **kw):
     out = io.StringIO()
     res = viv.verify_manifest([manifest], extra_sources=["src/vm/pr_borland_rtl.c"], loader=SyntheticLoader(code_by_id),
-                              world_fn=make_world_fn(code_by_id), out=out, **kw)
+                              world_fn=make_world_fn(code_by_id, ram_patches), out=out, **kw)
     return res, out.getvalue()
 
 
@@ -162,6 +169,68 @@ class VerifyInsnVmTest(unittest.TestCase):
         row = res["rows"][0]
         self.assertEqual(row["status"], "FAIL", text)
         self.assertIn("0x0000 out dx, al: port events", row["disagreements"][0])
+
+    def test_operand_crosses_wrap_recognises_far_pointer_word_string_and_leave_operands(self):
+        def first(code):
+            return luv.decode_cfg(code + b"\xcb", 0)[0]
+
+        def cpu(**regs):
+            return vuv.PrCpu(flags=0x0202, **regs)
+
+        les = first(bytes.fromhex("26c47dfe"))              # les di, es:[di - 2]: four bytes at DI-2
+        self.assertTrue(viv.operand_crosses_wrap(les, cpu(di=0x0000)))
+        self.assertTrue(viv.operand_crosses_wrap(les, cpu(di=0x0001)))
+        self.assertTrue(viv.operand_crosses_wrap(les, cpu(di=0xFFFF)))
+        self.assertFalse(viv.operand_crosses_wrap(les, cpu(di=0x0002)))
+        self.assertFalse(viv.operand_crosses_wrap(les, cpu(di=0xFFFE)))
+        word = first(bytes.fromhex("8b07"))                 # mov ax, [bx]: two bytes at BX
+        self.assertTrue(viv.operand_crosses_wrap(word, cpu(bx=0xFFFF)))
+        self.assertFalse(viv.operand_crosses_wrap(word, cpu(bx=0xFFFE)))
+        byte = first(bytes.fromhex("8a07"))                 # mov al, [bx]: one byte can never span
+        self.assertFalse(viv.operand_crosses_wrap(byte, cpu(bx=0xFFFF)))
+        movsw = first(bytes.fromhex("f3a5"))                # rep movsw
+        self.assertTrue(viv.operand_crosses_wrap(movsw, cpu(si=0xFFFC, di=0x0100, cx=3)))
+        self.assertFalse(viv.operand_crosses_wrap(movsw, cpu(si=0xFFFC, di=0x0100, cx=2)))
+        down = vuv.PrCpu(flags=0x0202 | viv.DF, si=0x0002, di=0x0100, cx=3)
+        self.assertTrue(viv.operand_crosses_wrap(movsw, down))
+        self.assertFalse(viv.operand_crosses_wrap(first(bytes.fromhex("89e5")), cpu(bp=0xFFFF)))   # mov bp, sp: no memory
+
+    def test_states_spanning_the_64k_wrap_are_redrawn_and_would_otherwise_fail(self):
+        # ES is 0x3800 in the synthetic world. Offset 0 of ES and the byte just past its 64 KiB hold different data,
+        # so a far-pointer read that spans the boundary differs between the 8086 wrap (pr_vm) and Unicorn.
+        patches = ((0x38000, bytes.fromhex("11223344")), (0x48000, bytes.fromhex("55667788")))
+        with tempfile.TemporaryDirectory(prefix="test-insn-wrap-") as tmp:
+            manifest, code, _ = lift(Path(tmp), "insn_wrap", {0x0000: LES_CODE})
+            res, text = run(manifest, code, ram_patches=patches, states=60)
+            row = res["rows"][0]
+            self.assertEqual(row["status"], "PASS", text)
+            self.assertGreater(row["states_redrawn_wrap"], 0)
+            with patch.object(viv, "operand_crosses_wrap", return_value=False):
+                res, text = run(manifest, code, ram_patches=patches, states=60)
+        row = res["rows"][0]
+        self.assertEqual(row["status"], "FAIL", text)
+        self.assertIn("0x0000 les di, ptr es:[di - 2]: es C=", row["disagreements"][0])
+
+    def test_relocated_immediate_is_load_base_sum_even_when_a_binding_has_the_same_segment(self):
+        # #2263: MOV DX,0x0068 with a relocation on its immediate. The file holds 0x0068; the loaded image holds
+        # 0x0068 + load base. A binding whose canonical segment is also 0x0068 must not change the lifted value.
+        raw = bytes.fromhex("ba6800cb")
+        loaded = bytes.fromhex("ba6810cb")              # load base 0x1000 added by the loader
+        with tempfile.TemporaryDirectory(prefix="test-insn-reloc-") as tmp:
+            manifest, code, bodies = lift(Path(tmp), "insn_reloc", {0x0000: raw}, reloc_imm_offsets=[1])
+            self.assertIn("(uint16_t)(0x0068u + vm->load_base)", bodies["OVL_00FE_0000"].read_text())
+
+            def world(_rng, _loader, fn_row, _idx, _all_rows, _lib, case_spec=None):
+                ram = bytearray(vuv.RAM_SIZE)
+                ram[RUNTIME_CS << 4:(RUNTIME_CS << 4) + len(loaded)] = loaded
+                cpu = vuv.PrCpu(cs=RUNTIME_CS, ip=0, ds=0x3000, es=0x3800, ss=0x4000, sp=0x7E00, bp=0x7F80, flags=0x0202)
+                return cpu, ram, vuv.PrEga(), [(RUNTIME_CS, SEG), (0x7777, 0x0068)], 0
+
+            out = io.StringIO()
+            res = viv.verify_manifest([manifest], extra_sources=["src/vm/pr_borland_rtl.c"], loader=SyntheticLoader(code),
+                                      world_fn=world, out=out, states=3)
+        self.assertEqual(res["rows"][0]["status"], "PASS", out.getvalue())
+        self.assertEqual(res["rows"][0]["starts_agree"], 2)
 
     def test_unprobed_instruction_makes_the_row_incomplete_and_the_cli_exit_nonzero(self):
         with tempfile.TemporaryDirectory(prefix="test-insn-int-") as tmp:

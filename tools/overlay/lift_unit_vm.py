@@ -71,9 +71,11 @@ def load_binary_catalog(root=ROOT):
     resident_fixups = set(rlm.relocations(start_bytes, bytearray(resident_image))[0])
 
     stub_map = {}
+    unit_fixups = {}
     for u in oi.find_units(start_bytes[rlm.HEADER_BYTES:], ovr_bytes):
         sseg = u["memory_segment"]
         tseg = u["stub_para"]
+        unit_fixups[tseg] = tuple(u["fixups"])
         for idx, raw_entry in enumerate(u["entries"]):
             stub_map[(sseg, 0x20 + 5 * idx)] = (tseg, raw_entry)
 
@@ -85,6 +87,9 @@ def load_binary_catalog(root=ROOT):
             oid = f"OVL_{uid:04X}_{off:04X}"
             fo = int(r["ovr_offset"], 16) if r["ovr_offset"].startswith("0x") else int(r["ovr_offset"])
             bnd = int(r["bound"])
+            # The overlay manager relocates a unit's own fixup sites when it loads the
+            # unit, exactly as the EXE loader relocates the resident image. Record the
+            # sites inside this span as span-relative byte offsets (#2263).
             ovl_rows[oid] = {
                 "id": oid,
                 "domain": "overlay",
@@ -93,6 +98,8 @@ def load_binary_catalog(root=ROOT):
                 "file_offset": fo,
                 "bound_bytes": bnd,
                 "span": ovr_bytes[fo:fo + bnd],
+                "reloc_imm_offsets": sorted({fx - off for fx in unit_fixups.get(uid, ())
+                                             if off <= fx < off + bnd}),
             }
 
     res_rows = {}
@@ -294,13 +301,17 @@ class CFunctionEmitter:
             mask = 0xFF if sz == 1 else 0xFFFF
             width = 2 if sz == 1 else 4
             # A 2-byte immediate that sits on a relocation fixup is a segment word:
-            # the binary stores the canonical segment and the loader adds the load
-            # base at run time. Emit the runtime segment, never the canonical literal,
-            # so the C body matches the relocated image Unicorn executes.
+            # the binary stores the link-time segment and the loader adds the load
+            # base at run time. Emit exactly that sum, never the literal, so the C
+            # body matches the relocated image Unicorn executes. It must not go
+            # through pr_vm_runtime_cs: that resolves overlay-unit bindings first,
+            # and a unit id can equal another unit's stub segment (0x0068 is both
+            # unit 0x68 and the stub segment of unit 0x5E), which would return an
+            # overlay arena where the original holds stub segment + load base (#2263).
             if (sz == 2 and self._cur_ins is not None
                     and (self._cur_ins.address - self.entry) + self._cur_ins.size - 2
                     in self.reloc_imm_offsets):
-                return f"pr_vm_runtime_cs(vm, 0x{op.imm & mask:0{width}X}u)"
+                return f"(uint16_t)(0x{op.imm & mask:0{width}X}u + vm->load_base)"
             return f"0x{op.imm & mask:0{width}X}u"
         if op.type == X.X86_OP_MEM:
             s, o = self.mem_addr(op)

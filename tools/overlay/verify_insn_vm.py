@@ -32,6 +32,9 @@ LIMITS (stated, fail-closed where possible):
     because the lifted call resolves through the stub in the same step.
   - A callee is compared at its entry only (target CS:IP and pushed return address). Its body is
     checked as its own row.
+  - A state whose memory operand would span the 64 KiB offset boundary is redrawn, not compared:
+    the 8086 (and pr_vm) wraps inside the segment there, while Unicorn reads on past it. An
+    instruction whose operand always spans the boundary is reported as unprobed.
   - Injected states are random plus edge values. They are not a proof over all states.
 """
 
@@ -54,6 +57,7 @@ import verify_unicorn_vm as vuv  # noqa: E402
 import vm_build_cache as vbc  # noqa: E402
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UcError, UC_HOOK_INSN, UC_HOOK_INTR  # noqa: E402
 import unicorn.x86_const as UX  # noqa: E402
+from capstone import x86_const as CX  # noqa: E402
 
 PROBE_HEADER = ROOT / "tools" / "overlay" / "vm_insn_probe.h"
 RAM_SIZE = vuv.RAM_SIZE
@@ -69,6 +73,8 @@ UNPROBED_MNEMONICS = ("int", "int3", "into", "insb", "insw", "outsb", "outsw", "
 IO_EVENT_CAPACITY = 8
 PR_VM_OK, PR_VM_ERR_BUDGET, PR_VM_ERR_UNMAPPED_CALL, PR_VM_ERR_DIV_ZERO = 0, 2, 3, 6
 DEFAULT_SEED = 0x494E534E  # "INSN"
+WRAP_REDRAW_LIMIT = 16
+FAR_POINTER_MNEMONICS = ("les", "lds", "lcall", "ljmp")
 
 
 def base_mnemonic(ins) -> str:
@@ -123,6 +129,39 @@ def shift_count(ins, cx: int):
         return int(ops[-1], 0) & 0x1F
     except ValueError:
         return None
+
+
+def operand_crosses_wrap(ins, cpu) -> bool:
+    """True when a memory operand of `ins` would span the 64 KiB offset boundary in state `cpu`.
+
+    There the 8086, and pr_vm, wrap to offset 0 of the same segment; Unicorn keeps reading linearly.
+    The two then disagree for a reason that is not a lifting error, so such a state is not usable.
+    """
+    mn = base_mnemonic(ins)
+
+    def reg(reg_id):
+        name = luv.R16.get(reg_id)
+        return getattr(cpu, name) if name else 0
+
+    for op in ins.operands:
+        if op.type != CX.X86_OP_MEM:
+            continue
+        offset = (reg(op.mem.base) + reg(op.mem.index) + op.mem.disp) & 0xFFFF
+        size = 4 if mn in FAR_POINTER_MNEMONICS else op.size
+        if offset + size > 0x10000:
+            return True
+    if mn[:4] in STRING_STEMS:
+        width = 2 if mn.endswith("w") else 1
+        count = max(1, cpu.cx) if ins.mnemonic.startswith("rep") else 1
+        for pointer in (cpu.si, cpu.di):
+            if cpu.flags & DF:
+                if pointer - width * (count - 1) < 0 or pointer + width > 0x10000:
+                    return True
+            elif pointer + width * count > 0x10000:
+                return True
+    if mn == "leave" and cpu.bp + 2 > 0x10000:
+        return True
+    return False
 
 
 def directed_states(ins, is_branch: bool):
@@ -228,7 +267,7 @@ def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, se
     summary = {
         "id": fid, "instructions": len(insns), "starts_agree": 0, "starts_disagree": 0, "starts_unprobed": 0,
         "branch_outcomes_expected": 2 * len(branch_map), "branch_outcomes_seen": 0, "cases": 0,
-        "cases_both_divide_fault": 0, "cases_of_masked": 0, "cases_stub_followed": 0,
+        "cases_both_divide_fault": 0, "cases_of_masked": 0, "cases_stub_followed": 0, "states_redrawn_wrap": 0,
         "unprobed": [], "disagreements": [], "missing_branch_outcomes": [],
     }
     seen_outcomes = set()
@@ -244,21 +283,29 @@ def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, se
         is_branch = ins.address in branch_map
         plans = directed_states(ins, is_branch) + [None] * states
         first_disagreement = None
+        always_wraps = False
         for plan in plans:
-            cpu = vuv.PrCpu()
-            ct.memmove(ct.byref(cpu), ct.byref(cpu0), ct.sizeof(vuv.PrCpu))
-            for reg in ("ax", "bx", "cx", "dx", "si", "di", "bp"):
-                setattr(cpu, reg, rng.choice(EDGE_WORDS) if rng.random() < 0.35 else rng.randrange(0x10000))
-            if is_string or mn in LOOP_MNEMONICS:
-                cpu.cx = rng.choice((0, 1, 2, 3, 5))
-            if mn in SHIFT_MNEMONICS and rng.random() < 0.7:
-                cpu.cx = (cpu.cx & 0xFF00) | rng.choice((0, 1, 2, 7, 8, 15, 16))
-            cpu.sp = 0x7000 + 2 * rng.randrange(0x400)
-            cpu.flags = BASE_FLAGS | (rng.randrange(0x10000) & ARITH_FLAGS)
-            if plan:
-                for key, value in plan.items():
-                    setattr(cpu, key, value)
-            cpu.ip = ins.address
+            for _attempt in range(WRAP_REDRAW_LIMIT + 1):
+                cpu = vuv.PrCpu()
+                ct.memmove(ct.byref(cpu), ct.byref(cpu0), ct.sizeof(vuv.PrCpu))
+                for reg in ("ax", "bx", "cx", "dx", "si", "di", "bp"):
+                    setattr(cpu, reg, rng.choice(EDGE_WORDS) if rng.random() < 0.35 else rng.randrange(0x10000))
+                if is_string or mn in LOOP_MNEMONICS:
+                    cpu.cx = rng.choice((0, 1, 2, 3, 5))
+                if mn in SHIFT_MNEMONICS and rng.random() < 0.7:
+                    cpu.cx = (cpu.cx & 0xFF00) | rng.choice((0, 1, 2, 7, 8, 15, 16))
+                cpu.sp = 0x7000 + 2 * rng.randrange(0x400)
+                cpu.flags = BASE_FLAGS | (rng.randrange(0x10000) & ARITH_FLAGS)
+                if plan:
+                    for key, value in plan.items():
+                        setattr(cpu, key, value)
+                cpu.ip = ins.address
+                if not operand_crosses_wrap(ins, cpu):
+                    break
+                summary["states_redrawn_wrap"] += 1
+            else:
+                always_wraps = True
+                break
 
             u, u_flags, u_ram, u_fault, stub_followed, u_dev = stepper.step(cpu, ram_img, ins, is_string, is_call)
             summary["cases"] += 1
@@ -338,7 +385,10 @@ def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, se
                     seen_outcomes.add((ins.address, True))
                 if u["ip"] == fall:
                     seen_outcomes.add((ins.address, False))
-        if first_disagreement is None:
+        if always_wraps and first_disagreement is None:
+            summary["starts_unprobed"] += 1
+            summary["unprobed"].append(f"0x{ins.address:04X} {ins.mnemonic} (operand always spans the 64 KiB wrap)")
+        elif first_disagreement is None:
             summary["starts_agree"] += 1
         else:
             summary["starts_disagree"] += 1
@@ -450,11 +500,12 @@ def verify_manifest(manifest_paths, *, target_ids=None, states=6, seed=DEFAULT_S
 
     totals = {"rows": len(results), "PASS": 0, "FAIL": 0, "INCOMPLETE": 0, "instructions": 0, "cases": 0,
               "starts_agree": 0, "starts_disagree": 0, "starts_unprobed": 0, "cases_of_masked": 0,
-              "cases_both_divide_fault": 0, "branch_outcomes_seen": 0, "branch_outcomes_expected": 0}
+              "cases_both_divide_fault": 0, "states_redrawn_wrap": 0, "branch_outcomes_seen": 0,
+              "branch_outcomes_expected": 0}
     for s in results:
         totals[s["status"]] += 1
         for key in ("instructions", "cases", "starts_agree", "starts_disagree", "starts_unprobed", "cases_of_masked",
-                    "cases_both_divide_fault", "branch_outcomes_seen", "branch_outcomes_expected"):
+                    "cases_both_divide_fault", "states_redrawn_wrap", "branch_outcomes_seen", "branch_outcomes_expected"):
             totals[key] += s[key]
         print(row_line(s), file=out)
         for text in s["disagreements"][:4]:
