@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Original-byte full-state parity for the readable U38 batch-1 handlers."""
+
+import ctypes
+from hashlib import sha256
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
+
+import check_overlay_u38_target_select_101d as helper
+
+ROOT = Path(__file__).resolve().parents[2]
+DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
+OV = 0xF000
+ROWS = {
+    "07e0": {
+        "start": 0x07E0, "end": 0x0918, "instructions": 103,
+        "sha": "e69db1e310b0ec6e71b5b97975e799e122561e24d933abd9ba02922b011f4fd4",
+        "symbol": "pr_u38_handler_07e0", "modes": 8,
+        "sources": ["src/recovered/overlay_u38_handler_07e0.c"],
+    },
+}
+LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678}
+ARG_BYTES = {
+    0x023F: 2, 0x16A8: 8, 0x1509: 8, 0x15F7: 8,
+    0x0254: 6, 0x0B0B: 4, 0x16EC: 12, 0x0BB8: 4,
+    0x0025: 12, 0x09E3: 4,
+}
+
+
+def source(row):
+    cfg = ROWS[row]
+    ovr = (DOS / "GAME.OVR").read_bytes()
+    exe = (DOS / "START.EXE").read_bytes()
+    assert len(ovr) == 206105 and sha256(ovr).hexdigest() == helper.OVR_SHA
+    assert len(exe) == 65231 and sha256(exe).hexdigest() == helper.EXE_SHA
+    start, end = cfg["start"], cfg["end"]
+    body = ovr[0xEC5B + start:0xEC5B + end]
+    assert len(body) == end - start and sha256(body).hexdigest() == cfg["sha"]
+    ins = list(Cs(CS_ARCH_X86, CS_MODE_16).disasm(body, start))
+    assert len(ins) == cfg["instructions"] and sum(i.size for i in ins) == len(body)
+    assert ins[-1].mnemonic == "retf" and ins[-1].op_str == "0xa"
+    return body, ins
+
+
+def frame(ram, cpu, words=12):
+    return tuple(helper.get16(ram, cpu.ss, cpu.sp + 2 * i) for i in range(words))
+
+
+def apply_retf(state, ram, argument_bytes):
+    state.ip = helper.get16(ram, state.ss, state.sp)
+    state.sp = (state.sp + 2) & 0xFFFF
+    state.cs = helper.get16(ram, state.ss, state.sp)
+    state.sp = (state.sp + 2 + argument_bytes) & 0xFFFF
+
+
+def put_ptr(ram, base, seg, off):
+    helper.put16(ram, base, 0, off)
+    helper.put16(ram, base, 2, seg)
+
+
+def init_07e0(ram, cpu, mode):
+    rec = (0x4000, 0x0100)
+    node1 = (0x5000, 0x0800)
+    node2 = (0x6000, 0x0900)
+    helper.put16(ram, cpu.ss, cpu.sp + 4, int(mode in (1, 3, 7)))
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    if mode in (2, 3):
+        helper.put16(ram, rec[0], rec[1] + 0xC8, node1[1])
+        helper.put16(ram, rec[0], rec[1] + 0xCA, node1[0])
+        ram[helper.physical(node1[0], node1[1] + 0x2E)] = 0x14
+        ram[helper.physical(node1[0], node1[1] + 0x31)] = 0xF3
+    elif mode in (4, 5, 7):
+        helper.put16(ram, rec[0], rec[1] + 0xC8, node1[1])
+        helper.put16(ram, rec[0], rec[1] + 0xCA, node1[0])
+        if mode in (4, 7):
+            helper.put16(ram, node1[0], node1[1] + 0x2A, node2[1])
+            helper.put16(ram, node1[0], node1[1] + 0x2C, node2[0])
+            ram[helper.physical(node2[0], node2[1] + 0x2E)] = 0x14
+            ram[helper.physical(node2[0], node2[1] + 0x31)] = 0xF3
+    ram[helper.physical(rec[0], rec[1] + 0xC7)] = 0x10 if mode == 6 else 0
+
+
+def effect(row, target, ram, cpu, index):
+    del row, index
+    if target == 0x023F:
+        cpu.ax = 0x0800
+        cpu.dx = 0x7000
+    cpu.flags = 0x7202
+    apply_retf(cpu, ram, ARG_BYTES[target])
+
+
+def make_case(row, body, ins, mode, layout):
+    ds, ss, sp = layout
+    ram = bytearray(helper.RAM_SIZE)
+    start = ROWS[row]["start"]
+    at = helper.physical(OV, start)
+    ram[at:at + len(body)] = body
+    targets = {}
+    for i in ins:
+        if i.mnemonic != "lcall":
+            continue
+        match = re.fullmatch(r"(0x[0-9a-f]+), (0x[0-9a-f]+)", i.op_str)
+        assert match, (row, i.address, i.op_str)
+        static_seg, off = (int(x, 16) for x in match.groups())
+        loaded = LOADED[static_seg]
+        helper.put16(ram, OV, i.address + 3, loaded)
+        targets[helper.physical(loaded, off)] = off
+    cpu = helper.Cpu(0xA5CD, 0x3456, 0x5678, 0x789A, 0x9ABC,
+                     0xBCDE, 0x7777, sp, OV, start, ds, 0x1111,
+                     ss, 0x72D3)
+    helper.put16(ram, ss, sp, 0x1234)
+    helper.put16(ram, ss, sp + 2, 0xD000)
+    for i in range(5):
+        helper.put16(ram, ss, sp + 4 + 2 * i, 0xA100 + i)
+    if row == "07e0":
+        init_07e0(ram, cpu, mode)
+    else:
+        raise AssertionError(row)
+    return ram, cpu, targets
+
+
+def compare(row, label, model, callback_type, body, ins):
+    mode, layout = label
+    memory, cpu, targets = make_case(row, body, ins, mode, layout)
+    original = Uc(UC_ARCH_X86, UC_MODE_16)
+    original.mem_map(0, helper.RAM_SIZE)
+    original.mem_write(0, bytes(memory))
+    for (name, _), reg in zip(helper.Cpu._fields_, helper.REGISTERS):
+        original.reg_write(reg, getattr(cpu, name))
+    expected_events = []
+    reached = [False]
+    start, end = ROWS[row]["start"], ROWS[row]["end"]
+
+    def on_code(emu, address, size, user):
+        del size, user
+        if address in targets:
+            target = targets[address]
+            state = helper.Cpu(*(emu.reg_read(reg) & 0xFFFF
+                                 for reg in helper.REGISTERS))
+            snapshot = bytearray(emu.mem_read(0, helper.RAM_SIZE))
+            expected_events.append((target, helper.snap(state), frame(snapshot, state)))
+            effect(row, target, snapshot, state, len(expected_events) - 1)
+            emu.mem_write(0, bytes(snapshot))
+            for (name, _), reg in zip(helper.Cpu._fields_, helper.REGISTERS):
+                emu.reg_write(reg, getattr(state, name))
+        elif address == helper.physical(0xD000, 0x1234):
+            reached[0] = True
+            emu.emu_stop()
+        else:
+            assert helper.physical(OV, start) <= address < helper.physical(OV, end), \
+                (row, label, hex(address))
+
+    original.hook_add(UC_HOOK_CODE, on_code)
+    original.emu_start(helper.physical(OV, start), helper.RAM_SIZE, count=1000)
+    assert reached[0], (row, label)
+    expected_ram = bytes(original.mem_read(0, helper.RAM_SIZE))
+    ram = (ctypes.c_uint8 * helper.RAM_SIZE).from_buffer_copy(memory)
+    actual_events = []
+
+    @callback_type
+    def external(context, target, ptr, size, state_ptr):
+        del context
+        assert size == helper.RAM_SIZE
+        state = state_ptr.contents
+        actual_events.append((target, helper.snap(state), frame(ptr, state)))
+        effect(row, target, ptr, state, len(actual_events) - 1)
+        return 1
+
+    assert model(ram, helper.RAM_SIZE, ctypes.byref(cpu), external, None) == 0
+    if bytes(ram) != expected_ram:
+        diff = [i for i, (a, b) in enumerate(zip(ram, expected_ram)) if a != b]
+        raise AssertionError((row, label, "RAM", [hex(i) for i in diff[:12]]))
+    if actual_events != expected_events:
+        for event_index, (actual, expected) in enumerate(zip(actual_events, expected_events)):
+            if actual != expected:
+                raise AssertionError((row, label, "event", event_index,
+                                      "expected", expected, "actual", actual))
+        raise AssertionError((row, label, "event counts",
+                              len(expected_events), len(actual_events)))
+    for (name, _), reg in zip(helper.Cpu._fields_, helper.REGISTERS):
+        actual, expected = getattr(cpu, name), original.reg_read(reg) & 0xFFFF
+        assert actual == expected, (row, label, name, hex(actual), hex(expected))
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in ROWS:
+        raise SystemExit("usage: check_overlay_u38_batch1.py ROW")
+    row = sys.argv[1]
+    body, ins = source(row)
+    callback_type = ctypes.CFUNCTYPE(
+        ctypes.c_int, ctypes.c_void_p, ctypes.c_int,
+        ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t, ctypes.POINTER(helper.Cpu))
+    with tempfile.TemporaryDirectory(prefix=f"poolrad-u38-{row}-",
+                                     dir=os.environ.get("POOLRAD_SCRATCH")) as tmp:
+        library = Path(tmp) / "model.so"
+        command = ["cc", "-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+                   "-shared", "-fPIC", "-I", str(ROOT / "include"),
+                   "-I", str(ROOT / "src/recovered")]
+        command += [str(ROOT / p) for p in ROWS[row]["sources"]]
+        command += ["-o", str(library)]
+        subprocess.run(command, check=True)
+        model = getattr(ctypes.CDLL(str(library)), ROWS[row]["symbol"])
+        model.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t,
+                          ctypes.POINTER(helper.Cpu), callback_type, ctypes.c_void_p]
+        model.restype = ctypes.c_int
+        layouts = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),
+                   (0xF123, 0xE000, 0x0002))
+        cases = [(mode, layout) for mode in range(ROWS[row]["modes"])
+                 for layout in layouts]
+        for label in cases:
+            compare(row, label, model, callback_type, body, ins)
+    print(f"u38:{row} original-byte full-state parity: {len(cases)} cases")
+
+
+if __name__ == "__main__":
+    main()

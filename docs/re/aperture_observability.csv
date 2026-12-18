@@ -188,6 +188,7 @@ overlay_u38_effects_install_31a2.c,flat,no,no
 overlay_u38_gated_append_001f_cpu.c,flat,no,no
 overlay_u38_handler_0400_cpu.c,flat,no,no
 overlay_u38_handler_0775_cpu.c,flat,no,no
+overlay_u38_handler_07e0.c,flat,no,no
 overlay_u38_handler_09c0_cpu.c,flat,no,no
 overlay_u38_handler_1086.c,flat,no,no
 overlay_u38_handler_1168_cpu.c,flat,no,no
