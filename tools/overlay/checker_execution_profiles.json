@@ -2,6 +2,9 @@
   "tests/recovered/check_overlay_u38_effect_match_12b2.py": {
     "args": []
   },
+  "tests/recovered/check_overlay_u38_handler_1086.py": {
+    "args": []
+  },
   "tests/recovered/check_overlay_u38_link_roll_2b20.py": {
     "args": []
   },

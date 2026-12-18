@@ -63,3 +63,7 @@ in Unicorn and compares full 1 MiB RAM, all 14 CPU fields, and ordered 12-word
 call frames in **15/15 cases** across five routes and three stack layouts. No
 callee body, native game capture, live gameplay integration, or end-to-end
 native parity is claimed.
+
+## Harness parity
+
+The harness has a per-row bit-coverage assertion (`--bit-coverage`) over the entry values AX, BX, CX, DX, SI, DI, ES, BP, the five argument words, the return CS and IP, the record and node pointer halves, and the stub-returned AX, DX and FLAGS, with the exceptions listed in the harness. It does not cover entry FLAGS, SP, DS, SS or the entry CS:IP, and it computes coverage from a parallel copy of the case values rather than from the values the cases run on; these gaps are tracked in issue #2289.

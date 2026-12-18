@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Original-byte full-state parity for U38 public entry 35 at +1086."""
 
+import argparse
 import ctypes
 from hashlib import sha256
 import os
@@ -15,6 +16,11 @@ from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
 import check_overlay_u38_target_select_101d as helper
 
 ROOT = Path(__file__).resolve().parents[2]
+CHECKER_ROWS = ("OVL_0038_1086",)
+
+callback_type = ctypes.CFUNCTYPE(
+    ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint8),
+    ctypes.c_size_t, ctypes.POINTER(helper.Cpu))
 DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
 BODY_SHA = "57814ae9517b0228e944dfed658634327392f6cc64275741c78facd62b103c5e"
 SELECTOR_SHA = "632b609ad14b0fff262cd578a81e144d5dbeab6418ee8ef68303ff9e60cea33a"
@@ -199,25 +205,40 @@ def compare(label, model, callback_type, body, selector):
         assert actual == expected, (label, name, hex(actual), hex(expected))
 
 
+def build_model(directory):
+    library = directory / "u38_1086.so"
+    subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Wpedantic",
+                    "-Werror", "-shared", "-fPIC", "-I", str(ROOT / "include"),
+                    str(ROOT / "src/recovered/overlay_u38_handler_1086.c"),
+                    str(ROOT / "src/recovered/overlay_u38_target_select_101d.c"),
+                    str(ROOT / "src/recovered/resident_character_target_select.c"),
+                    "-o", str(library)], cwd=ROOT, check=True)
+    model = ctypes.CDLL(str(library)).pr_u38_handler_1086
+    model.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t,
+                      ctypes.POINTER(helper.Cpu), callback_type,
+                      callback_type, ctypes.c_void_p]
+    model.restype = ctypes.c_int
+    return model
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compile-only", action="store_true",
+                        help="compile, load and bind the actual C model without media")
+    args = parser.parse_args()
+    if args.compile_only:
+        with tempfile.TemporaryDirectory(prefix="poolrad-u38-1086-",
+                                         dir=os.environ.get("POOLRAD_SCRATCH")) as temp:
+            build_model(Path(temp))
+        print("CHECKER_BUILD_OK")
+        return
     body, selector = source()
     callback_type = ctypes.CFUNCTYPE(
         ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint8),
         ctypes.c_size_t, ctypes.POINTER(helper.Cpu))
     with tempfile.TemporaryDirectory(prefix="poolrad-u38-1086-",
                                      dir=os.environ.get("POOLRAD_SCRATCH")) as tmp:
-        library = Path(tmp) / "model.so"
-        subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Wpedantic",
-                        "-Werror", "-shared", "-fPIC", "-I", str(ROOT / "include"),
-                        str(ROOT / "src/recovered/overlay_u38_handler_1086.c"),
-                        str(ROOT / "src/recovered/overlay_u38_target_select_101d.c"),
-                        str(ROOT / "src/recovered/resident_character_target_select.c"),
-                        "-o", str(library)], check=True)
-        model = ctypes.CDLL(str(library)).pr_u38_handler_1086
-        model.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t,
-                          ctypes.POINTER(helper.Cpu), callback_type,
-                          callback_type, ctypes.c_void_p]
-        model.restype = ctypes.c_int
+        model = build_model(Path(tmp))
         cases = [(mode, *layout, loaded_segment)
                  for loaded_segment in (0x00BA, 0x3456, 0xD123)
                  for mode in range(5)
