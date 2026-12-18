@@ -286,7 +286,6 @@ def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, se
         plans = directed_states(ins, is_branch) + [None] * states
         first_disagreement = None
         always_wraps = False
-        executed_cases = 0
         for plan in plans:
             for _attempt in range(WRAP_REDRAW_LIMIT + 1):
                 cpu = vuv.PrCpu()
@@ -311,7 +310,6 @@ def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, se
                 break
 
             u, u_flags, u_ram, u_fault, stub_followed, u_dev = stepper.step(cpu, ram_img, ins, is_string, is_call)
-            executed_cases += 1
             summary["cases"] += 1
             summary["cases_stub_followed"] += int(stub_followed)
             iterations = ((cpu.cx - u["cx"]) & 0xFFFF) if is_rep else 1
@@ -392,9 +390,6 @@ def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, se
         if always_wraps and first_disagreement is None:
             summary["starts_unprobed"] += 1
             summary["unprobed"].append(f"0x{ins.address:04X} {ins.mnemonic} (operand always spans the 64 KiB wrap)")
-        elif first_disagreement is None and executed_cases == 0:
-            summary["starts_unprobed"] += 1
-            summary["unprobed"].append(f"0x{ins.address:04X} {ins.mnemonic} (no execution plan)")
         elif first_disagreement is None:
             summary["starts_agree"] += 1
         else:

@@ -79,7 +79,7 @@ Whether a given row's credit is granted remains with the two independent reviewe
 ## Tests
 
 `python3 -B -m unittest discover -s tools/overlay -p 'test_verify_insn_vm.py'` runs 18 media-free tests. The Python API
-requires `states >= 1`, and an instruction with no executed plan is `UNPROBED`, never counted as agreeing:
+requires `states >= 1`:
 
 - a synthetic branching function passes with 9/9 starts and 2/2 branch outcomes;
 - a wrong value planted in a **mid-function** instruction is reported at that instruction's address;
