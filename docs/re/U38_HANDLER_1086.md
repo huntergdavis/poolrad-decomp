@@ -68,3 +68,47 @@ No native game capture was needed or run. Full +0x0FAC effects, reached game
 caller state, live gameplay integration, and end-to-end native parity remain
 unverified. This change adds **zero** credited routines and **zero** verified
 identities pending independent review.
+
+## Identity argument
+
+### Factor 1: how the game reaches this body
+
+Derived by disassembling `OVL_0038_31A2` from `resources/DOS/POOLRAD/GAME.OVR`
+(SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`),
+not copied from `OVL_0038_0CC3_CPU.md`.
+
+- L1, the installer store: in `OVL_0038_31A2` at `+33AD` `B8 CF 00` (`mov ax,00CFh`),
+  `+33B0` `BA 41 00` (`mov dx,0041h`), `+33B3` `A3 CC 68` (`mov [68CCh],ax`),
+  `+33B6` `89 16 CE 68` (`mov [68CEh],dx`). The segment word `0041h` at `+33B1`
+  is fixup-relocated.
+- L2, the slot: `68CCh = 6828h + 4·41h`, so slot 41, table base `DS:6828h`.
+- L3, the dispatch: `OVL_009E_0000` at `+0013` `mov al,[bp+10h]; xor ah,ah; mov di,ax; shl di,1; shl di,1`
+  then `+001E` `lcall [di+6828h]`.
+- L4, the stub: `0041:00CF` is `CD 3F 86 10 00`: `INT 3Fh` to offset `0x1086` of unit `0x38`,
+  whose stub header is at file offset `0xEC5Bh` in `GAME.OVR`.
+
+### Factor 2: documented game state the body itself uses
+
+The 24 instructions read only two documented game-state items; they write no game
+state directly (all writes happen through the `+0x101D` selector and `+0x0FAC` helper):
+
+- active-character pointer at `DS:5D92/5D94`, defined in
+  `docs/re/U38_TARGET_RESET_2B7D.md` ("passes the active character pointer from
+  `DS:5D92/5D94`") and reused in `docs/re/U38_HANDLER_1086.md` above.
+- the selected target's record byte at `+0x32`, defined in
+  `docs/re/U38_TARGET_RESET_2B7D.md` ("A nonnull selected target whose byte
+  `+0x32` is nonzero ...") and `docs/re/U38_TARGET_RESET_2B7D_CPU.md`.
+
+The entry-frame words `[BP+0x0C]` and `[BP+0x0E]` are forwarded caller arguments,
+not documented game variables; `DS:6818` is written only by the `+0x0FAC` helper,
+not by this body. No other documented variable or record field is read or written
+by these 24 instructions.
+
+### Body span, byte count, and reviewed_commit form
+
+- Body span: `OVL_0038 [0x1086,0x10C1)`; file `GAME.OVR [0xFCE1,0xFD1C)`; 59 bytes;
+  SHA-256 `57814ae9517b0228e944dfed658634327392f6cc64275741c78facd62b103c5e`.
+- `reviewed_commit` form: FORM 2. The evidence and C translation landed in an
+  earlier commit; this identity argument lands separately in this packet commit,
+  so if the row is later credited, `reviewed_commit` must be the commit that
+  contains this argument, with the author PR named in `review_pr`.
