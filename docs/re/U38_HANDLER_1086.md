@@ -81,11 +81,19 @@ not copied from `OVL_0038_0CC3_CPU.md`.
   `+33B0` `BA 41 00` (`mov dx,0041h`), `+33B3` `A3 CC 68` (`mov [68CCh],ax`),
   `+33B6` `89 16 CE 68` (`mov [68CEh],dx`). The segment word `0041h` at `+33B1`
   is fixup-relocated.
-- L2, the slot: `68CCh = 6828h + 4·41h`, so slot 41, table base `DS:6828h`.
+- L2, the slot: `(68CCh − 6828h) / 4 = 29h = 41` decimal, so the entry is
+  `6828h + 4·29h`, table base `DS:6828h`, slot 41 decimal (`29h`).
 - L3, the dispatch: `OVL_009E_0000` at `+0013` `mov al,[bp+10h]; xor ah,ah; mov di,ax; shl di,1; shl di,1`
   then `+001E` `lcall [di+6828h]`.
 - L4, the stub: `0041:00CF` is `CD 3F 86 10 00`: `INT 3Fh` to offset `0x1086` of unit `0x38`,
-  whose stub header is at file offset `0xEC5Bh` in `GAME.OVR`.
+  whose code offset in `GAME.OVR` is `0xEC5B`.
+
+### Reachability limits
+
+- `OVL_009E_0000` (the dispatcher) is NOT strict-credited.
+- None of the dispatcher's constant-index callers passes `29h` (`41` decimal).
+- The argument therefore rests on the credited installer `OVL_0038_31A2` being
+  the only writer of `DS:68CC`/`DS:68CE`.
 
 ### Factor 2: documented game state the body itself uses
 
@@ -93,11 +101,14 @@ The 24 instructions read only two documented game-state items; they write no gam
 state directly (all writes happen through the `+0x101D` selector and `+0x0FAC` helper):
 
 - active-character pointer at `DS:5D92/5D94`, defined in
-  `docs/re/U38_TARGET_RESET_2B7D.md` ("passes the active character pointer from
-  `DS:5D92/5D94`") and reused in `docs/re/U38_HANDLER_1086.md` above.
+  `docs/re/U38_TARGET_MASK81_25BC.md` and `docs/re/U38_TARGET_SELECTOR_CPU.md`
+  (which state that the body passes the active character pointer from
+  `DS:5D92/5D94`), not only in `docs/re/U38_TARGET_RESET_2B7D.md`.
 - the selected target's record byte at `+0x32`, defined in
   `docs/re/U38_TARGET_RESET_2B7D.md` ("A nonnull selected target whose byte
   `+0x32` is nonzero ...") and `docs/re/U38_TARGET_RESET_2B7D_CPU.md`.
+  The credited siblings `OVL_0038_2AE6` and `OVL_0038_2B7D` read record byte
+  `+32h` with the same pattern. The MEANING of byte `+32h` is not documented.
 
 The entry-frame words `[BP+0x0C]` and `[BP+0x0E]` are forwarded caller arguments,
 not documented game variables; `DS:6818` is written only by the `+0x0FAC` helper,
@@ -108,6 +119,8 @@ by these 24 instructions.
 
 - Body span: `OVL_0038 [0x1086,0x10C1)`; file `GAME.OVR [0xFCE1,0xFD1C)`; 59 bytes;
   SHA-256 `57814ae9517b0228e944dfed658634327392f6cc64275741c78facd62b103c5e`.
+- Author PR for this body: #2285, merged head
+  `4c5cdec3c2e96f2331e71da3adb2108d87c3e4b2`.
 - `reviewed_commit` form: FORM 2. The evidence and C translation landed in an
   earlier commit; this identity argument lands separately in this packet commit,
   so if the row is later credited, `reviewed_commit` must be the commit that

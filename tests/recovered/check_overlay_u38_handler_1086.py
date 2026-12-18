@@ -227,7 +227,8 @@ def main():
                         help="compile, load and bind the actual C model without media")
     args = parser.parse_args()
     if args.compile_only:
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory(prefix="poolrad-u38-1086-",
+                                         dir=os.environ.get("POOLRAD_SCRATCH")) as temp:
             build_model(Path(temp))
         print("CHECKER_BUILD_OK")
         return
@@ -237,18 +238,7 @@ def main():
         ctypes.c_size_t, ctypes.POINTER(helper.Cpu))
     with tempfile.TemporaryDirectory(prefix="poolrad-u38-1086-",
                                      dir=os.environ.get("POOLRAD_SCRATCH")) as tmp:
-        library = Path(tmp) / "model.so"
-        subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Wpedantic",
-                        "-Werror", "-shared", "-fPIC", "-I", str(ROOT / "include"),
-                        str(ROOT / "src/recovered/overlay_u38_handler_1086.c"),
-                        str(ROOT / "src/recovered/overlay_u38_target_select_101d.c"),
-                        str(ROOT / "src/recovered/resident_character_target_select.c"),
-                        "-o", str(library)], check=True)
-        model = ctypes.CDLL(str(library)).pr_u38_handler_1086
-        model.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t,
-                          ctypes.POINTER(helper.Cpu), callback_type,
-                          callback_type, ctypes.c_void_p]
-        model.restype = ctypes.c_int
+        model = build_model(Path(tmp))
         cases = [(mode, *layout, loaded_segment)
                  for loaded_segment in (0x00BA, 0x3456, 0xD123)
                  for mode in range(5)
