@@ -111,6 +111,7 @@ overlay_u23_append_0239_cpu.c,bus,yes-with-ega-oracle,yes
 overlay_u25_alloc_1951_cpu.c,flat,no,no
 overlay_u25_compare_strings_1815_cpu.c,flat,no,no
 overlay_u25_compare_words_18eb_cpu.c,flat,no,no
+overlay_u25_entry0_2215.c,bus,yes-with-ega-oracle,no
 overlay_u25_entry13_1684.c,flat,no,no
 overlay_u25_entry14_1788.c,flat,no,no
 overlay_u25_entry1_0136.c,flat,no,no
