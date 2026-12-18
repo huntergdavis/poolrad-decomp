@@ -60,7 +60,7 @@ The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers five
 routes, abort, transfer, and argument checks.
 `tests/recovered/check_overlay_u38_batch1.py 1ba8` executes the original bytes
 in Unicorn and compares full 1 MiB RAM, all 14 CPU fields, and ordered 12-word
-call frames in **15/15 cases** across five routes and three stack layouts. No
+call frames in **120/120 cases** across five routes, three stack layouts, and eight seed variants per (route, layout). No
 callee body, native game capture, live gameplay integration, or end-to-end
 native parity is claimed.
 
