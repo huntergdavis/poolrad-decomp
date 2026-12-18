@@ -6,8 +6,8 @@ U38 `[0A65,0B11)`, file `[0F6C0,0F76C)`. SHA-256:
 The 31A2-installed handler is U9E slot 30. No identity or credit is claimed.
 
 The model reads the record's `+108` far pointer Q. Nonzero Q byte `+2` triggers
-`0B0B` and `16EC`. It then clears Q bytes `+2/+1`, calls `0BB8`, decrements
-record byte `+112` by two when above `34h` or clamps it to `32h`, copies the
+`0B0B` and `16EC`. It then clears Q bytes `+2/+1`, calls `0BB8`, when record byte `+112` is above
+`0x34h` decrements it by two, otherwise sets it to `0x32h`, copies the
 result to `+111`, and calls `09E3` only when the record pointer equals
 `DS:5D92/5D94`. Every normal path returns with `RETF 0Ah`.
 
@@ -64,18 +64,21 @@ The body reads and writes the following documented fields:
 
 - record far pointer at `+0x108`/`+0x10A` of the character record A at
   `[bp+0xC]`/`[bp+0xE]` (read at `+0x0A6E`); P is the object at `A+0x108`,
-  defined in `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` (entry 4/6 chain:
-  "P = far pointer `A[0x108..0x10B]`") and `docs/formats/DOS_CHARACTER.md`
+  defined in `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` (entry 32: "P = far pointer
+  `A[0x108..0x10B]`"; entry 4 also defines P as "`A[0x108..]`") and
+  `docs/formats/DOS_CHARACTER.md`
   (`0x104..0x10b` in-memory far-pointer slots).
 - P byte `+2` (tested at `+0x0A73`; written `0` at `+0x0AA2`) and P byte `+1`
   (cleared at `+0x0AAF`). These are NOT documented: `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md`
   lists only P bytes 3 and 6 and the far pointer at 0xA for P.
-- record A bytes `+0x112` (handled at `+0x0AC2`..`+0x0AE1`: compared to `0x34`,
-  decremented by 2 or clamped to `0x32`) and `+0x111` (written at `+0x0AE9`).
-  These are bytes of the character record A read through `les di,[bp+0xC]`,
-  defined as `A[0x111]`/`A[0x112]` in `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md`
-  (entries 16 and 32: "record offsets ... `+0x111`, `+0x112`"). They are not
-  bytes of Q.
+- record A bytes `+0x112` (handled at `+0x0AC2`..`+0x0AE1`: compared to `0x34`
+  unsigned; if at most `0x34` set to `0x32`, otherwise decremented by 2) and
+  `+0x111` (written at `+0x0AE9`). These are bytes of the character record A
+  read through `les di,[bp+0xC]`, used as `A[0x111]` in entry 16 and as both
+  `A[0x111]` and `A[0x112]` in entry 28. The phrase "record offsets ... `+0x111`,
+  `+0x112`" is from the "Who calls the dispatcher" paragraph of
+  `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` ("record offsets these routines use
+  (`+0x15`, `+0x108..0x10B`, `+0x111`, `+0x112`)"). They are not bytes of Q.
 - active-character pointer at `DS:5D92`/`DS:5D94` (compared at `+0x0AF4`/`+0x0AFA`),
   defined in `docs/re/U38_TARGET_SELECTOR_CPU.md` and
   `docs/re/U38_TARGET_MASK81_25BC.md`.
