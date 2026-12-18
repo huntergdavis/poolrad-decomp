@@ -63,11 +63,20 @@ limit: computed addresses would not be seen.
 
 ### Factor 2: documented game state the body itself uses
 
-The body dereferences a signed byte at offset `+3` of the far-pointer object supplied
-at `[bp+8]`/`[bp+0A]` (read at `+0x14F2`..`+0x14F7`), documented as `P[3]` in
-`docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` (entry 32: "if signed `P[3] > 0`").
-No `DS` game variable is read or written directly by this body; the remaining fields
-are caller-supplied frame arguments.
+The body reads one byte at offset `+3` of the far-pointer object supplied at
+`[bp+8]`/`[bp+0A]` (the `les` at `+0x14F7`, read at `+0x14FA`) and pushes it
+to near `+0x001F`. That byte is `B[3]`: B is the dispatcher's third parameter
+at `[bp+8]`, not entry 32's P[3]. `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md`
+defines B in its "Who calls the dispatcher, and what A and B are" section as "a
+9-byte sidecar node in two callers ([RESIDENT_SIDECAR_LOOKUP.md]: key at +0,
+link at +5/+7, so byte 3 is payload), a different structure in unit 0x77, and
+null in three sites", and records that "B's type varies by caller". The same
+`B[3]` access is used by the strict-credited siblings `OVL_0038_05D6`
+(entry 13: "`A[0x15] = B[3]`") and `OVL_0038_2490` (entry 74: "`B[3] &= 0x0F`"
+/ "`B[3] |= 0x10`"). The body does not treat the byte as signed; it only pushes
+it. No `DS` game variable is read or written directly by this body; the remaining
+fields are caller-supplied frame arguments. B's type varies by caller and the
+game meaning of `B[3]` is unknown.
 
 ### Body span, byte count, and reviewed_commit form
 
