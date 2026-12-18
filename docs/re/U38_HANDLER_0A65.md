@@ -18,7 +18,7 @@ state at the boundary without rollback.
 The focused C11 strict-warning ASan/UBSan test covers seven routes, abort,
 transfer, and argument checks. `check_overlay_u38_batch1.py 0a65` compares full
 RAM, all CPU fields, and ordered call frames against original bytes in **42/42
-cases**, including both Q paths, field thresholds, active-pointer outcomes,
+cases**, including both P byte `+2` paths, field thresholds, active-pointer outcomes,
 two seed variants per (route, layout), DS/SS alias, and stack wrap. No callee body, native game capture, gameplay
 integration, or end-to-end native parity is claimed.
 
@@ -78,7 +78,7 @@ The body reads and writes the following documented fields:
   `A[0x111]` and `A[0x112]` in entry 28. The phrase "record offsets ... `+0x111`,
   `+0x112`" is from the "Who calls the dispatcher" paragraph of
   `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` ("record offsets these routines use
-  (`+0x15`, `+0x108..0x10B`, `+0x111`, `+0x112`)"). They are not bytes of Q.
+  (`+0x15`, `+0x108..0x10B`, `+0x111`, `+0x112`)"). They are bytes of the character record A; they are not bytes of P (the object at A[0x108]) and not bytes of Q (P[0xA..0xD]).
 - active-character pointer at `DS:5D92`/`DS:5D94` (compared at `+0x0AF4`/`+0x0AFA`),
   defined in `docs/re/U38_TARGET_SELECTOR_CPU.md` and
   `docs/re/U38_TARGET_MASK81_25BC.md`.
