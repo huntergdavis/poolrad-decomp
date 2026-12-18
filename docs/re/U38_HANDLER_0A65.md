@@ -15,9 +15,9 @@ result to `+111`, and calls `09E3` only when the record pointer equals
 callee effects and complete returns; abort and unexpected transfer preserve
 state at the boundary without rollback.
 
-The focused C11 strict-warning ASan/UBSan test covers six routes, abort,
+The focused C11 strict-warning ASan/UBSan test covers seven routes, abort,
 transfer, and argument checks. `check_overlay_u38_batch1.py 0a65` compares full
-RAM, all CPU fields, and ordered call frames against original bytes in **18/18
+RAM, all CPU fields, and ordered call frames against original bytes in **21/21
 cases**, including both Q paths, field thresholds, active-pointer outcomes,
 DS/SS alias, and stack wrap. No callee body, native game capture, gameplay
 integration, or end-to-end native parity is claimed.

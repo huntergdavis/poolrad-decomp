@@ -26,6 +26,9 @@ static pr_u38_101d_cpu setup(unsigned mode)
     if (mode == 1 || mode == 3) {
         u38b1_put16(DS0, 0x5D92u, REC_OFF);
         u38b1_put16(DS0, 0x5D94u, REC_SEG);
+    } else if (mode == 6) {
+        u38b1_put16(DS0, 0x5D92u, (uint16_t)(REC_OFF + 1u));
+        u38b1_put16(DS0, 0x5D94u, REC_SEG);
     }
     u38b1_put16(0xF000u, 0x0A8Du, 0x4567u);
     u38b1_put16(0xF000u, 0x0A98u, 0x3456u);
@@ -71,11 +74,11 @@ int main(void)
         PR_U38_0A65_STRLOAD_0B0B, PR_U38_0A65_DISPLAY_16EC,
         PR_U38_0A65_RECALC_0BB8, PR_U38_0A65_ACTIVE_09E3
     };
-    for (unsigned mode = 0; mode < 6u; ++mode) {
+    for (unsigned mode = 0; mode < 7u; ++mode) {
         fixture f = {0};
         pr_u38_101d_cpu cpu = setup(mode);
         uint8_t expected = mode == 1 ? 0x34u : mode == 2 ? 0x33u :
-                           mode == 4 ? 0xFDu : 0x32u;
+                           mode == 4 ? 0xFDu : mode == 6 ? 0x32u : 0x32u;
         U38B1_CHECK(pr_u38_handler_0a65(u38b1_ram, sizeof u38b1_ram, &cpu,
                                         call, &f) == PR_U38_0A65_OK);
         u38b1_returned(&cpu, SP0);
@@ -117,6 +120,6 @@ int main(void)
         U38B1_CHECK(pr_u38_handler_0a65(u38b1_ram, sizeof u38b1_ram, &cpu,
                                         call, &f) == PR_U38_0A65_ARGUMENT);
     }
-    puts("U38 +0A65: six routes, abort, transfer, and argument checks passed");
+    puts("U38 +0A65: seven routes, abort, transfer, and argument checks passed");
     return 0;
 }

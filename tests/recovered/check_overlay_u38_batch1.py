@@ -22,13 +22,13 @@ ROWS = {
     "07e0": {
         "start": 0x07E0, "end": 0x0918, "instructions": 103,
         "sha": "e69db1e310b0ec6e71b5b97975e799e122561e24d933abd9ba02922b011f4fd4",
-        "symbol": "pr_u38_handler_07e0", "modes": 8,
+        "symbol": "pr_u38_handler_07e0", "modes": 9,
         "sources": ["src/recovered/overlay_u38_handler_07e0.c"],
     },
     "0a65": {
         "start": 0x0A65, "end": 0x0B11, "instructions": 54,
         "sha": "6e01f0bd068676f7cce373b86d65d381ae966a4049d86637537bfc9827f48886",
-        "symbol": "pr_u38_handler_0a65", "modes": 6,
+        "symbol": "pr_u38_handler_0a65", "modes": 7,
         "sources": ["src/recovered/overlay_u38_handler_0a65.c"],
     },
     "0bcf": {
@@ -110,7 +110,7 @@ def init_07e0(ram, cpu, mode):
         helper.put16(ram, rec[0], rec[1] + 0xCA, node1[0])
         ram[helper.physical(node1[0], node1[1] + 0x2E)] = 0x14
         ram[helper.physical(node1[0], node1[1] + 0x31)] = 0xF3
-    elif mode in (4, 5, 7):
+    elif mode in (4, 5, 7, 8):
         helper.put16(ram, rec[0], rec[1] + 0xC8, node1[1])
         helper.put16(ram, rec[0], rec[1] + 0xCA, node1[0])
         if mode in (4, 7):
@@ -118,6 +118,9 @@ def init_07e0(ram, cpu, mode):
             helper.put16(ram, node1[0], node1[1] + 0x2C, node2[0])
             ram[helper.physical(node2[0], node2[1] + 0x2E)] = 0x14
             ram[helper.physical(node2[0], node2[1] + 0x31)] = 0xF3
+        if mode == 8:
+            ram[helper.physical(node1[0], node1[1] + 0x2E)] = 0x14
+            ram[helper.physical(node1[0], node1[1] + 0x31)] = 0x00
     ram[helper.physical(rec[0], rec[1] + 0xC7)] = 0x10 if mode == 6 else 0
 
 
@@ -134,6 +137,9 @@ def init_0a65(ram, cpu, mode):
     ram[helper.physical(rec[0], rec[1] + 0x112)] = values.get(mode, 0x34)
     if mode in (1, 3):
         helper.put16(ram, cpu.ds, 0x5D92, rec[1])
+        helper.put16(ram, cpu.ds, 0x5D94, rec[0])
+    elif mode == 6:
+        helper.put16(ram, cpu.ds, 0x5D92, (rec[1] + 1) & 0xFFFF)
         helper.put16(ram, cpu.ds, 0x5D94, rec[0])
 
 
