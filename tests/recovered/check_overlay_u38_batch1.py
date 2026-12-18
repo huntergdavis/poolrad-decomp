@@ -59,11 +59,11 @@ ROWS = {
 LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678, 0x03E0: 0x789A}
 ARG_BYTES = {
     0x023F: 2, 0x16A8: 8, 0x1509: 8, 0x15F7: 8,
-    0x0254: 6, 0x0B0B: 4, 0x16EC: 12, 0x0BB8: 4,
+    0x0254: 6, 0x0B0B: 12, 0x16EC: 4, 0x0BB8: 4,
     0x0025: 12, 0x09E3: 4,
     0x001F: 10, 0x0089: 8, 0x234A: 4,
     0x15EB: 8,
-    0x006B: 4, 0x0052: 12,
+    0x006B: 12, 0x0052: 12,
 }
 
 
@@ -183,23 +183,46 @@ def init_1935(ram, cpu, mode):
     ram[helper.physical(tgt[0], tgt[1] + 0x10)] = 0x13 if mode == 0 else 0x12
 
 
+def _stub_word(target, index, salt):
+    hi = ((target >> 4) ^ (index * 0x29) ^ salt) & 0xFF
+    if hi == 0:
+        hi = 0xA7
+    lo = ((target & 0xFF) ^ (index * 0x71) ^ (salt >> 1)) & 0xFF
+    return (hi << 8) | lo
+
+
 def effect(row, target, ram, cpu, index, mode):
-    del index
-    if target == 0x023F:
-        cpu.ax = 0x0800
-        cpu.dx = 0x7000
-    elif row == "14eb" and target == 0x001F:
+    # Distinct, unpredictable return values so callers cannot hardcode them.
+    cpu.ax = _stub_word(target, index, 0xC3)
+    cpu.dx = _stub_word(target, index, 0xB5)
+
+    # Preserve control-flow-relevant AL semantics for 14eb.
+    if row == "14eb" and target == 0x001F:
         cpu.ax = (cpu.ax & 0xFF00) | (0 if mode == 0 else 1)
     elif row == "14eb" and target == 0x0089:
         cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 2 else 0)
+
+    # 1935 re-reads DS:6826/6828 from memory after calls; mutate them so a
+    # constant-folded mutant diverges.
+    if row == "1935":
+        helper.put16(ram, cpu.ds, 0x6826,
+                     _stub_word(target, index, 0x5D) or 0xBEEF)
+        helper.put16(ram, cpu.ds, 0x6828,
+                     _stub_word(target, index, 0x6E) or 0xC0DE)
+
     cpu.flags = 0x7202
-    apply_retf(cpu, ram, ARG_BYTES[target])
+    arg = ARG_BYTES[target]
+    # 0052 is called twice in 1935 with different argument frame sizes.
+    if row == "1935" and target == 0x0052:
+        arg = 4 if index == 1 else 12
+    apply_retf(cpu, ram, arg)
 
 
 def make_case(row, body, ins, mode, layout):
     ds, ss, sp = layout
     ram = bytearray(helper.RAM_SIZE)
     start = ROWS[row]["start"]
+    end = ROWS[row]["end"]
     at = helper.physical(OV, start)
     ram[at:at + len(body)] = body
     targets = {}
