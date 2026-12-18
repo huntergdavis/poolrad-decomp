@@ -21,3 +21,62 @@ RAM, all CPU fields, and ordered call frames against original bytes in **42/42
 cases**, including both Q paths, field thresholds, active-pointer outcomes,
 two seed variants per (route, layout), DS/SS alias, and stack wrap. No callee body, native game capture, gameplay
 integration, or end-to-end native parity is claimed.
+
+## Identity argument
+
+identity argued, not accepted
+
+### Factor 1: how the game reaches this body
+
+Derived by disassembling `OVL_0038_31A2` from `resources/DOS/POOLRAD/GAME.OVR`
+(SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`).
+
+- L1, the installer store: in `OVL_0038_31A2` at code offset `+0x331E` `B8 A2 00`
+  (`mov ax,00A2h`), `+0x3321` `BA 41 00` (`mov dx,0041h`), `+0x3324` `A3 A0 68`
+  (`mov [68A0h],ax`), `+0x3327` `89 16 A2 68` (`mov [68A2h],dx`). The segment word
+  `0041h` at `+0x3322` is fixup-relocated.
+- L2, the slot: `(68A0h − 6828h) / 4 = 1Eh = 30` decimal.
+- L3, the dispatch: `OVL_009E_0000` at `+0013` ... `+001E` `lcall [di+6828h]`.
+- L4, the stub: `0041:00A2` is `CD 3F 65 0A 00`: `INT 3Fh` to offset `0x0A65` of unit
+  `0x38`. Entry index `(00A2h − 20h) / 5 = 1Ah = 26` decimal; resolves to unit offset
+  `0x0A65`.
+
+This row is stored into slot 30 only.
+
+### Sweep for other writers
+
+A byte-level sweep of `GAME.OVR` for `68A0h`/`68A2h` found only the installer stores
+at `+0x3324`/`+0x3327`; the other byte occurrences (e.g. `0x2DD72`, `0x82B8`) decode
+as unrelated instructions, not stores to those addresses. Method limit: computed
+addresses would not be seen.
+
+### Reachability limits
+
+- `OVL_009E_0000` is NOT strict-credited.
+- None of the dispatcher's constant-index callers passes `1Eh` (30 decimal). The three
+  data-dependent callers were not checked for this slot.
+- The argument rests on the credited installer `OVL_0038_31A2` being the only writer
+  of `DS:68A0`/`DS:68A2`.
+
+### Factor 2: documented game state the body itself uses
+
+The body reads and writes the following documented fields:
+
+- record far pointer at `+0x108`/`+0x10A` of the character record at `[bp+0xC]`/`[bp+0xE]`
+  (read at `+0x0A6F`..`+0x0A76`), defined in `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md`
+  and `docs/formats/DOS_CHARACTER.md`.
+- Q record bytes `+2` (tested at `+0x0A7C`) and `+1` (cleared at `+0x0A96`); Q record
+  bytes `+0x112` (read/decremented/clamped at `+0x0AAE`..`+0x0AB8`) and `+0x111`
+  (written at `+0x0AC2`), defined in `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md`.
+- active-character pointer at `DS:5D92`/`DS:5D94` (compared at `+0x0ACC`..`+0x0AD6`),
+  defined in `docs/re/U38_TARGET_SELECTOR_CPU.md` and `docs/re/U38_TARGET_MASK81_25BC.md`.
+  The game meaning of `+0x111`/`+0x112` is not established beyond their use as counters
+  in the effect entries.
+
+### Body span, byte count, and reviewed_commit form
+
+- Body span: `OVL_0038 [0x0A65,0x0B11)`; file `GAME.OVR [0xF6C0,0xF76C)`; 172 bytes;
+  SHA-256 `6e01f0bd068676f7cce373b86d65d381ae966a4049d86637537bfc9827f48886`.
+- Author PR for this body: #2286, merged head
+  `612add5937643c2e0404f0590be30c2d352a8a36`.
+- `reviewed_commit` form: FORM 2 (identity argument lands separately in this packet commit).
