@@ -62,14 +62,16 @@ Only `docs/re/vm_borland_rtl_manifest.json` and `docs/re/vm_batch14a_manifest.js
 `[BP-8]`, then clamps them against the byte arguments at `[BP+6]`, `[BP+8]`
 and `[BP+0A]`:
 
-- `arg_ff` (`[BP+6] = 0xFF`) takes the `0x0806 JNE` fall-through and the
-  `0x0850 JE` early jump, and drives the decrement loop at `0x087D`.
+- `arg_ff` (`[BP+6] = 0xFF`) is a directed case; the branch paths it
+  drives are not described here.
 - `dec_min` (`[BP+6] = 0x10`, `[BP+8] = 0`, `[BP+0A] = 0`) is a directed
   case; the `0x0870` branch it drives is not described further here.
-- `inc_max` (`[BP+8] = 0x20`) enters the increment loop at `0x089A`.
+- `inc_max` (`[BP+6] = 0`, `[BP+8] = 0x20`, `[BP+0A] = 0`, record byte
+  `ES:0x102 = 0`) is a directed case; the loop paths it drives are not
+  described here.
 - `loop_ge` (`[BP+6] = 0`, `[BP+8] = 0`, `[BP+0A] = 0x20`, record bytes
-  `ES:0x102 = 0x05`, `ES:0x103 = 0x00`) enters the second increment
-  loop at `0x08D2` and leaves it through `0x08DE`.
+  `ES:0x102 = 0x05`, `ES:0x103 = 0x00`) is a directed case; the loop paths
+  it drives are not described here.
 
 Without the directed cases the 16 random trials reach 141/167 starts and
 18/40 branch outcomes; with them all starts and 34/40 outcomes are observed.
