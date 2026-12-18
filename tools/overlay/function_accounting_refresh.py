@@ -25,6 +25,7 @@ from function_queue import DIGESTS
 BEGIN = "<!-- FUNCTION_ACCOUNTING:BEGIN -->"
 END = "<!-- FUNCTION_ACCOUNTING:END -->"
 IDENTITY_FIELDS = ("id", "evidence_doc", "review_pr", "reviewed_commit", "body_sha256", "body_bytes")
+APPROVERS = ("PM", "Owner", "VP", "Poolrad Coordinator")
 
 
 def require(condition, message):
@@ -54,8 +55,8 @@ def aliases_for(queue):
 
 
 def plan_change(queue, credits, identities, approval):
-    require(approval.get("status") == "approved" and approval.get("approved_by") == "PM",
-            "an explicit PM approval record is required")
+    require(approval.get("status") == "approved" and approval.get("approved_by") in APPROVERS,
+            "an explicit approval record naming the approver (PM, Owner, VP or Poolrad Coordinator) is required")
     require(type(approval.get("review_pr")) is int and approval["review_pr"] > 0
             and re.fullmatch(r"[0-9a-f]{40}", approval.get("reviewed_commit", "")),
             "approval requires exact reviewed merge commit and PR")

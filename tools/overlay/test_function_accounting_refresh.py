@@ -75,6 +75,24 @@ class AccountingRefreshTest(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 ar.plan_change(before, credits, [], approval)
 
+    def test_approved_by_accepts_named_approvers(self):
+        for name in ar.APPROVERS:
+            before, credits, approval = fixture()
+            approval["approved_by"] = name
+            plan = ar.plan_change(before, credits, [], approval)
+            self.assertEqual(plan["approval"]["approved_by"], name)
+
+    def test_approved_by_rejects_unnamed_or_missing_approvers(self):
+        for value in ("", None, "pm", "Reviewer"):
+            before, credits, approval = fixture()
+            approval["approved_by"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                ar.plan_change(before, credits, [], approval)
+        before, credits, approval = fixture()
+        del approval["approved_by"]
+        with self.assertRaises(ValueError):
+            ar.plan_change(before, credits, [], approval)
+
     def test_identity_only_does_not_gain_strict_credit(self):
         before, credits, approval = fixture()
         approval["strict_full_c"] = False
