@@ -114,6 +114,7 @@ overlay_u25_compare_words_18eb_cpu.c,flat,no,no
 overlay_u25_entry0_2215.c,bus,yes-with-ega-oracle,no
 overlay_u25_entry13_1684.c,flat,no,no
 overlay_u25_entry14_1788.c,flat,no,no
+overlay_u25_entry18_1a6f.c,bus,yes-with-ega-oracle,no
 overlay_u25_entry1_0136.c,flat,no,no
 overlay_u25_entry20_1cc3.c,flat,no,no
 overlay_u25_entry20_1cc3_cpu.c,flat,no,no
