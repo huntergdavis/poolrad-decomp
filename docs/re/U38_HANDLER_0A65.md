@@ -20,7 +20,7 @@ transfer, and argument checks. `check_overlay_u38_batch1.py 0a65` compares full
 RAM, all CPU fields, and ordered call frames against original bytes in **168/168
 cases**, including both P byte `+2` paths, field thresholds, active-pointer outcomes,
 eight seed variants per (route, layout), DS/SS alias, and stack wrap. No callee body, native game capture, gameplay
-integration, or end-to-end native parity is claimed. The harness asserts per-row bit coverage of all entry values, pointer halves and stub-returned AX, DX and FLAGS (`--bit-coverage`), with the exceptions listed in the harness.
+integration, or end-to-end native parity is claimed. The harness has a per-row bit-coverage assertion (`--bit-coverage`) over the entry values AX, BX, CX, DX, SI, DI, ES, BP, the five argument words, the return CS and IP, the record and node pointer halves, and the stub-returned AX, DX and FLAGS, with the exceptions listed in the harness. It does not cover entry FLAGS, SP, DS, SS or the entry CS:IP, and it computes coverage from a parallel copy of the case values rather than from the values the cases run on; these gaps are tracked in issue #2289.
 
 ## Identity argument
 
