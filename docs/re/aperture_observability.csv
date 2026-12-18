@@ -117,6 +117,7 @@ overlay_u25_entry1_0136.c,flat,no,no
 overlay_u25_entry20_1cc3.c,flat,no,no
 overlay_u25_entry20_1cc3_cpu.c,flat,no,no
 overlay_u25_entry23_1fb1.c,flat,no,no
+overlay_u25_entry24_20cc.c,bus,yes-with-ega-oracle,no
 overlay_u25_entry4_0341_cpu.c,bus,yes-with-ega-oracle,yes
 overlay_u25_entry5_0411.c,flat,no,no
 overlay_u25_entry5_0411_cpu.c,bus,yes-with-ega-oracle,yes

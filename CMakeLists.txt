@@ -523,6 +523,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u25_load_word_0e0c.c
                                     src/recovered/overlay_u25_store_word_0c77.c
                                     src/recovered/overlay_u25_entry23_1fb1.c
+                                    src/recovered/overlay_u25_entry24_20cc.c
                                     src/recovered/overlay_u6a_sort_0824.c
                                     src/recovered/overlay_u6a_record_remaining_025c.c
                                     src/recovered/overlay_u6a_record_clear_high_0159.c
