@@ -22,6 +22,6 @@ The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers two
 routes, abort, transfer, and argument checks.
 `tests/recovered/check_overlay_u38_batch1.py 1935` executes the original bytes
 in Unicorn and compares full 1 MiB RAM, all 14 CPU fields, and ordered 12-word
-call frames in **12/12 cases** across two routes, three stack layouts, and two seed variants per (route, layout). Loaded
+call frames in **48/48 cases** across two routes, three stack layouts, and eight seed variants per (route, layout). Loaded
 far-call segment words are relocated in both models. No callee body, native game
-capture, live gameplay integration, or end-to-end native parity is claimed.
+capture, live gameplay integration, or end-to-end native parity is claimed. The harness asserts per-row bit coverage of all entry values, pointer halves and stub-returned AX, DX and FLAGS (`--bit-coverage`), with the exceptions listed in the harness.

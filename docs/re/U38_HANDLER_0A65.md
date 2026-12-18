@@ -17,7 +17,7 @@ state at the boundary without rollback.
 
 The focused C11 strict-warning ASan/UBSan test covers seven routes, abort,
 transfer, and argument checks. `check_overlay_u38_batch1.py 0a65` compares full
-RAM, all CPU fields, and ordered call frames against original bytes in **42/42
+RAM, all CPU fields, and ordered call frames against original bytes in **168/168
 cases**, including both Q paths, field thresholds, active-pointer outcomes,
-two seed variants per (route, layout), DS/SS alias, and stack wrap. No callee body, native game capture, gameplay
-integration, or end-to-end native parity is claimed.
+eight seed variants per (route, layout), DS/SS alias, and stack wrap. No callee body, native game capture, gameplay
+integration, or end-to-end native parity is claimed. The harness asserts per-row bit coverage of all entry values, pointer halves and stub-returned AX, DX and FLAGS (`--bit-coverage`), with the exceptions listed in the harness.
