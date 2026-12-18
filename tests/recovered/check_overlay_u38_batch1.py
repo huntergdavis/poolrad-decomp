@@ -25,6 +25,12 @@ ROWS = {
         "symbol": "pr_u38_handler_07e0", "modes": 8,
         "sources": ["src/recovered/overlay_u38_handler_07e0.c"],
     },
+    "0a65": {
+        "start": 0x0A65, "end": 0x0B11, "instructions": 54,
+        "sha": "6e01f0bd068676f7cce373b86d65d381ae966a4049d86637537bfc9827f48886",
+        "symbol": "pr_u38_handler_0a65", "modes": 6,
+        "sources": ["src/recovered/overlay_u38_handler_0a65.c"],
+    },
 }
 LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678}
 ARG_BYTES = {
@@ -88,6 +94,22 @@ def init_07e0(ram, cpu, mode):
     ram[helper.physical(rec[0], rec[1] + 0xC7)] = 0x10 if mode == 6 else 0
 
 
+def init_0a65(ram, cpu, mode):
+    rec = (0x4000, 0x0100)
+    q = (0x5000, 0x0800)
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    helper.put16(ram, rec[0], rec[1] + 0x108, q[1])
+    helper.put16(ram, rec[0], rec[1] + 0x10A, q[0])
+    ram[helper.physical(q[0], q[1] + 1)] = 1
+    ram[helper.physical(q[0], q[1] + 2)] = int(mode in (1, 2, 5))
+    values = {1: 0x36, 2: 0x35, 3: 0x33, 4: 0xFF, 5: 0}
+    ram[helper.physical(rec[0], rec[1] + 0x112)] = values.get(mode, 0x34)
+    if mode in (1, 3):
+        helper.put16(ram, cpu.ds, 0x5D92, rec[1])
+        helper.put16(ram, cpu.ds, 0x5D94, rec[0])
+
+
 def effect(row, target, ram, cpu, index):
     del row, index
     if target == 0x023F:
@@ -122,6 +144,8 @@ def make_case(row, body, ins, mode, layout):
         helper.put16(ram, ss, sp + 4 + 2 * i, 0xA100 + i)
     if row == "07e0":
         init_07e0(ram, cpu, mode)
+    elif row == "0a65":
+        init_0a65(ram, cpu, mode)
     else:
         raise AssertionError(row)
     return ram, cpu, targets
