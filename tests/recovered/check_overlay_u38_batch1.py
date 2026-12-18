@@ -68,7 +68,44 @@ ARG_BYTES = {
 # DS/SS/SP layouts still provide alias and stack-wrap coverage.
 LAYOUTS = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),
            (0xF123, 0xE000, 0x0002))
-
+# 8 variants per (mode,layout): XOR patterns flip all/half/nibble bits so
+# w16(seed*mul^salt) covers every bit (odd mul makes w16 a permutation).
+_VARIANT_XOR = (0x0000, 0xFFFF, 0x5A5A, 0xA5A5, 0x3333, 0xCCCC, 0x0F0F, 0xF0F0)
+VARIANTS = tuple(range(len(_VARIANT_XOR)))
+# 8086 flag bits that are fixed by the machine or by execution context:
+# bit 1 always 1; bits 3,5 reserved 0; bit 8 TF cleared to avoid single-step;
+# bits 12-15 undefined/reserved 0 on 8086 real mode.
+FLAG_MACHINE_MASK = 0xF12A
+# Control-flow argument slots (0-based in argw list) per row.
+CF_ARGS = {
+    "07e0": {0, 3, 4},   # sp+4 mode selector, sp+10 rec off, sp+12 rec seg
+    "0a65": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "0bcf": set(),
+    "14eb": {1, 2, 3, 4},  # sp+6 rec off, sp+8 rec seg, sp+10/sp+12 arg copies
+    "16bb": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "1935": {3, 4},      # sp+10 rec off, sp+12 rec seg
+}
+# Exception table: (row or '*', value-name pattern) -> reason.
+# Checked by assert_bit_coverage; any other stuck bit is a failure.
+EXCEPTIONS = [
+    ("*", "flags", "bits 1,3,5,8,12-15 reserved/TF: fixed by 8086/machine (mask 0xF12A)"),
+    ("*", "stub*_flags", "bits 1,3,5,8,12-15 reserved/TF: fixed by 8086/machine (mask 0xF12A)"),
+    ("07e0", "arg0", "sp+4 is the mode selector (control flow)"),
+    ("07e0", "arg3", "sp+10 is rec offset (control-flow pointer)"),
+    ("07e0", "arg4", "sp+12 is rec segment (control-flow pointer)"),
+    ("0a65", "arg3", "sp+10 is rec offset (control-flow pointer)"),
+    ("0a65", "arg4", "sp+12 is rec segment (control-flow pointer)"),
+    ("14eb", "arg1", "sp+6 is rec offset (control-flow pointer)"),
+    ("14eb", "arg2", "sp+8 is rec segment (control-flow pointer)"),
+    ("14eb", "arg3", "sp+10 copied from argw[2] (control-flow setup)"),
+    ("14eb", "arg4", "sp+12 copied from argw[3] (control-flow setup)"),
+    ("16bb", "arg3", "sp+10 is rec offset (control-flow pointer)"),
+    ("16bb", "arg4", "sp+12 is rec segment (control-flow pointer)"),
+    ("1935", "arg3", "sp+10 is rec offset (control-flow pointer)"),
+    ("1935", "arg4", "sp+12 is rec segment (control-flow pointer)"),
+    ("14eb", "stub0_ax", "AL bits 1-7 fixed 0: 001F/0089 return boolean AL (control flow)"),
+    ("14eb", "stub1_ax", "AL bits 1-7 fixed 0: 001F/0089 may return boolean AL (control flow)"),
+]
 
 def source(row):
     cfg = ROWS[row]
@@ -102,21 +139,47 @@ def w16(seed, salt, mul=0x0137):
 
 def case_seed(mode, layout, variant):
     layout_index = LAYOUTS.index(layout)
-    return (mode * 0x00C5 + layout_index * 0x013B + variant * 0x02A7 + 0x19) & 0xFFFF
+    base = (mode * 0x00C5 + layout_index * 0x013B + 0x19) & 0xFFFF
+    return (base ^ _VARIANT_XOR[variant % len(_VARIANT_XOR)]) & 0xFFFF
+
+
+def _is_safe_seg(seg):
+    return (0x1000 <= seg <= 0x2000) or (0x4000 <= seg <= 0xCFFF)
 
 
 def safe_seg(seed, salt):
-    # Physical 0x10000-0x2FFEF: below stacks/stubs and above IVT/BIOS data.
-    return 0x1000 + (w16(seed, salt) & 0x0FFF)
+    # Map uniformly to two safe physical bands: 0x10000-0x2FEEF and
+    # 0x40000-0xDFEEF, avoiding IVT/BIOS, SS=0x3000 stack, SS=0xE000 stack,
+    # and code stubs at 0xF0000.  All 16 seg bits vary across the range.
+    raw = w16(seed, salt, 0x01C7)
+    total = 0x1001 + 0x9000  # 0xA001
+    v = raw % total
+    seg = (0x1000 + v) if v <= 0x1000 else (0x4000 + (v - 0x1001))
+    assert _is_safe_seg(seg)
+    return seg
 
 
 def safe_off(seed, salt):
-    # Keep 16-bit structures comfortably inside a segment.
-    return 0x0100 + (w16(seed, salt, 0x01A3) & 0x7E00)
+    # Keep 16-bit structures inside one segment (max field offset 0x120).
+    # Range 0x0000-0xFEDF lets every offset bit vary.
+    return w16(seed, salt, 0x01A3) % 0xFEE0
 
 
 def safe_ptr(seed, salt):
     return safe_seg(seed, salt), safe_off(seed, salt + 0x5A5A)
+
+
+def make_ptrs(seed):
+    rec = safe_ptr(seed, 0x1000)
+    n1 = safe_ptr(seed, 0x2000)
+    n2 = safe_ptr(seed, 0x3000)
+    # Ensure no physical overlap (0x200 byte span each).
+    phys = [(s * 16 + o, s * 16 + o + 0x200) for s, o in (rec, n1, n2)]
+    for i in range(3):
+        for j in range(i + 1, 3):
+            assert phys[i][1] <= phys[j][0] or phys[j][1] <= phys[i][0], (
+                seed, i, j, phys)
+    return rec, n1, n2
 
 
 def init_07e0(ram, cpu, mode, ctx):
@@ -205,37 +268,59 @@ def init_1935(ram, cpu, mode, ctx):
     ram[helper.physical(tgt[0], tgt[1] + 0x10)] = 0x13 if mode == 0 else 0x12
 
 
-def _stub_word(target, index, salt):
-    hi = ((target >> 4) ^ (index * 0x29) ^ salt) & 0xFF
+def _stub_word(target, index, salt, seed):
+    hi = ((target >> 4) ^ (index * 0x29) ^ salt ^ (seed & 0xFF)) & 0xFF
     if hi == 0:
         hi = 0xA7
-    lo = ((target & 0xFF) ^ (index * 0x71) ^ (salt >> 1)) & 0xFF
+    lo = ((target & 0xFF) ^ (index * 0x71) ^ (salt >> 1) ^ ((seed >> 8) & 0xFF)) & 0xFF
     return (hi << 8) | lo
+
+
+def _stub_seg(target, index, salt, seed):
+    # Segment value: must keep DX:AX physical within 1MB if used as far pointer.
+    v = _stub_word(target, index, salt, seed) % 0xC000
+    if (v & 0xFF00) == 0x9000:
+        v = (v & 0x00FF) | 0xA000
+    return v
 
 
 def frame_constants(seed):
     # CS uses a 0x0107 step so both bytes move across cases.
     ret_cs = (0x1234 + seed * 0x0107) & 0xFFFF
     ret_ip = w16(seed, 0x5C3A, 0x013D)
+    # BP is a passthrough value (pushed then popped); keep it full-width.
     bp = w16(seed, 0xA55A, 0x01F3)
+    # Keep exit physical address within mapped RAM and below OV code/stubs.
+    ret_cs %= 0xC000  # 0x0000-0xBFFF => phys <= 0xCFFEF
+    if (ret_cs & 0xFF00) == 0x9000:
+        ret_cs = (ret_cs & 0x00FF) | 0xA000
+    if ret_cs == 0xD000:
+        ret_cs = 0xC001
     if ret_cs == OV:
-        ret_cs ^= 0x8000
+        ret_cs ^= 0x0001
     if ret_ip == 0x1234:
         ret_ip ^= 0x8001
     if bp == 0x7777:
         bp ^= 0x8002
-    # Keep BP inside a safe stack window so handler pushes don't alias code.
-    bp = 0x6000 | (bp & 0x07FE)
+    phys = ret_cs * 16 + ret_ip
+    assert phys < helper.RAM_SIZE
+    assert phys < helper.physical(OV, 0)  # below code/stub segment
     assert len({ret_cs, ret_ip, bp, OV}) == 4
     assert ret_cs not in (0xD000, OV) and ret_ip != 0x1234 and bp != 0x7777
     assert (ret_cs & 0xFF00) != 0x9000
     return ret_cs, ret_ip, bp
 
+def stub_flags(seed, index):
+    # Derive per call from seed; keep reserved bits valid.
+    # 8086: bit 1 always 1, bits 3,5 reserved 0, bit 8 TF clear, 12-15 0.
+    raw = w16(seed, 0x7C3D + index * 0x02C1, 0x01B7 + index * 0x0022)
+    return (raw & 0x0ED5) | 0x0002
 
-def effect(row, target, ram, cpu, index, mode):
+
+def effect(row, target, ram, cpu, index, mode, seed):
     # Distinct, unpredictable return values so callers cannot hardcode them.
-    cpu.ax = _stub_word(target, index, 0xC3)
-    cpu.dx = _stub_word(target, index, 0xB5)
+    cpu.ax = _stub_word(target, index, 0xC3, seed)
+    cpu.dx = _stub_seg(target, index, 0xB5, seed)
 
     # Preserve control-flow-relevant AL semantics for 14eb.
     if row == "14eb" and target == 0x001F:
@@ -247,11 +332,11 @@ def effect(row, target, ram, cpu, index, mode):
     # constant-folded mutant diverges.
     if row == "1935":
         helper.put16(ram, cpu.ds, 0x6826,
-                     _stub_word(target, index, 0x5D) or 0xBEEF)
+                     _stub_word(target, index, 0x5D, seed) or 0xBEEF)
         helper.put16(ram, cpu.ds, 0x6828,
-                     _stub_word(target, index, 0x6E) or 0xC0DE)
+                     _stub_word(target, index, 0x6E, seed) or 0xC0DE)
 
-    cpu.flags = 0x7202
+    cpu.flags = stub_flags(seed, index)
     arg = ARG_BYTES[target]
     # 0052 is called twice in 1935 with different argument frame sizes.
     if row == "1935" and target == 0x0052:
@@ -307,22 +392,9 @@ def make_case(row, body, ins, mode, layout, variant):
     argw = argw + [argw5]
 
     # Per-case pointer chain; keep every structure in safe low RAM.
-    rec = safe_ptr(seed, 0x1000)
-    node1 = safe_ptr(seed, 0x2000)
-    node2 = safe_ptr(seed, 0x3000)
-    # Force distinct segments so the three structures cannot overlap.
-    segs = [rec[0], node1[0], node2[0]]
-    seen = set()
-    for i, s in enumerate(segs):
-        while s in seen:
-            s = 0x1000 + ((s - 0x1000 + 0x0111) & 0x0FFF)
-        seen.add(s)
-        segs[i] = s
-    rec = (segs[0], rec[1])
-    node1 = (segs[1], node1[1])
-    node2 = (segs[2], node2[1])
+    rec, node1, node2 = make_ptrs(seed)
     for seg, _off in (rec, node1, node2):
-        assert 0x1000 <= seg <= 0x1FFF
+        assert (0x1000 <= seg <= 0x2000) or (0x4000 <= seg <= 0xCFFF)
     ctx = {
         "rec": rec, "node1": node1, "node2": node2,
         "argw": argw, "recbyte": w16(seed, 0x9933, 0x01E7) & 0xFF,
@@ -342,12 +414,12 @@ def make_case(row, body, ins, mode, layout, variant):
         init_1935(ram, cpu, mode, ctx)
     else:
         raise AssertionError(row)
-    return ram, cpu, targets, ret_cs, ret_ip
+    return ram, cpu, targets, ret_cs, ret_ip, seed
 
 
 def compare(row, label, model, callback_type, body, ins):
     mode, layout, variant = label
-    memory, cpu, targets, ret_cs, ret_ip = make_case(row, body, ins, mode, layout, variant)
+    memory, cpu, targets, ret_cs, ret_ip, seed = make_case(row, body, ins, mode, layout, variant)
     original = Uc(UC_ARCH_X86, UC_MODE_16)
     original.mem_map(0, helper.RAM_SIZE)
     original.mem_write(0, bytes(memory))
@@ -366,7 +438,7 @@ def compare(row, label, model, callback_type, body, ins):
                                  for reg in helper.REGISTERS))
             snapshot = bytearray(emu.mem_read(0, helper.RAM_SIZE))
             expected_events.append((target, helper.snap(state), frame(snapshot, state)))
-            effect(row, target, snapshot, state, len(expected_events) - 1, mode)
+            effect(row, target, snapshot, state, len(expected_events) - 1, mode, seed)
             emu.mem_write(0, bytes(snapshot))
             for (name, _), reg in zip(helper.Cpu._fields_, helper.REGISTERS):
                 emu.reg_write(reg, getattr(state, name))
@@ -390,7 +462,7 @@ def compare(row, label, model, callback_type, body, ins):
         assert size == helper.RAM_SIZE
         state = state_ptr.contents
         actual_events.append((target, helper.snap(state), frame(ptr, state)))
-        effect(row, target, ptr, state, len(actual_events) - 1, mode)
+        effect(row, target, ptr, state, len(actual_events) - 1, mode, seed)
         return 1
 
     assert model(ram, helper.RAM_SIZE, ctypes.byref(cpu), external, None) == 0
@@ -408,12 +480,201 @@ def compare(row, label, model, callback_type, body, ins):
         actual, expected = getattr(cpu, name), original.reg_read(reg) & 0xFFFF
         assert actual == expected, (row, label, name, hex(actual), hex(expected))
 
+def _collect_stub_calls(row, body, ins, mode, layout, variant):
+    """Run Unicorn to record stub (target, index) for a case."""
+    memory, cpu, targets, ret_cs, ret_ip, seed = make_case(row, body, ins, mode, layout, variant)
+    original = Uc(UC_ARCH_X86, UC_MODE_16)
+    original.mem_map(0, helper.RAM_SIZE)
+    original.mem_write(0, bytes(memory))
+    for (name, _), reg in zip(helper.Cpu._fields_, helper.REGISTERS):
+        original.reg_write(reg, getattr(cpu, name))
+    events = []
+    reached = [False]
+    start, end = ROWS[row]["start"], ROWS[row]["end"]
+    exit_addr = helper.physical(ret_cs, ret_ip)
+
+    def on_code(emu, address, size, user):
+        del size, user
+        if address in targets:
+            target = targets[address]
+            state = helper.Cpu(*(emu.reg_read(reg) & 0xFFFF
+                                 for reg in helper.REGISTERS))
+            snapshot = bytearray(emu.mem_read(0, helper.RAM_SIZE))
+            events.append((target, len(events)))
+            effect(row, target, snapshot, state, len(events) - 1, mode, seed)
+            emu.mem_write(0, bytes(snapshot))
+            for (name, _), reg in zip(helper.Cpu._fields_, helper.REGISTERS):
+                emu.reg_write(reg, getattr(state, name))
+        elif address == exit_addr:
+            reached[0] = True
+            emu.emu_stop()
+        else:
+            assert helper.physical(OV, start) <= address < helper.physical(OV, end), \
+                (row, (mode, layout, variant), hex(address))
+
+    original.hook_add(UC_HOOK_CODE, on_code)
+    original.emu_start(helper.physical(OV, start), helper.RAM_SIZE, count=1000)
+    assert reached[0], (row, (mode, layout, variant))
+    return events
+
+
+def _case_values(row, body, ins, mode, layout, variant):
+    """Values that must have full bit coverage for this case."""
+    seed = case_seed(mode, layout, variant)
+    ret_cs, ret_ip, bp = frame_constants(seed)
+    ax = w16(seed, 0xB341, 0x0143)
+    bx = w16(seed, 0x24C7, 0x0151)
+    cx = w16(seed, 0x6E13, 0x0163)
+    dx = w16(seed, 0xD2A9, 0x017F)
+    si = w16(seed, 0x91E5, 0x018D)
+    di = w16(seed, 0x3B7C, 0x0199)
+    es = w16(seed, 0x58A1, 0x01AB)
+    argw = [w16(seed, 0xA100 + i * 0x1111, 0x01C3 + i * 2) for i in range(4)]
+    argw.append(w16(seed, 0xF00D, 0x01D1))
+    rec, n1, n2 = make_ptrs(seed)
+    # Actual arg values as the row sees them (control-flow args overwritten).
+    actual_argw = list(argw)
+    if row == "07e0":
+        actual_argw[0] = int(mode in (1, 3, 7))
+        actual_argw[3] = rec[1]
+        actual_argw[4] = rec[0]
+    elif row == "0a65":
+        actual_argw[3] = rec[1]
+        actual_argw[4] = rec[0]
+    elif row == "14eb":
+        actual_argw[1] = rec[1]
+        actual_argw[2] = rec[0]
+        actual_argw[3] = argw[2]
+        actual_argw[4] = argw[3]
+    elif row in ("16bb", "1935"):
+        actual_argw[3] = rec[1]
+        actual_argw[4] = rec[0]
+    vals = {
+        "ret_cs": ret_cs, "ret_ip": ret_ip, "bp": bp,
+        "ax": ax, "bx": bx, "cx": cx, "dx": dx, "si": si, "di": di, "es": es,
+        "arg0": actual_argw[0], "arg1": actual_argw[1], "arg2": actual_argw[2],
+        "arg3": actual_argw[3], "arg4": actual_argw[4],
+        "rec_seg": rec[0], "rec_off": rec[1],
+        "node1_seg": n1[0], "node1_off": n1[1],
+        "node2_seg": n2[0], "node2_off": n2[1],
+    }
+    # Stub-return AX/DX/FLAGS per call index (only for calls this case reaches).
+    calls = _collect_stub_calls(row, body, ins, mode, layout, variant)
+    for index, (target, _) in enumerate(calls):
+        vals[f"stub{index}_ax"] = _stub_word(target, index, 0xC3, seed)
+        vals[f"stub{index}_dx"] = _stub_seg(target, index, 0xB5, seed)
+        vals[f"stub{index}_flags"] = stub_flags(seed, index)
+        # 14eb AL is control-flow constrained on certain targets.
+        if row == "14eb" and target == 0x001F:
+            vals[f"stub{index}_ax"] = (vals[f"stub{index}_ax"] & 0xFF00) | (0 if mode == 0 else 1)
+        elif row == "14eb" and target == 0x0089:
+            vals[f"stub{index}_ax"] = (vals[f"stub{index}_ax"] & 0xFF00) | (1 if mode == 2 else 0)
+    return vals
+
+
+
+def _exception_reason(row, name, stuck_mask):
+    """Return reason string if stuck_mask is fully explained by exceptions."""
+    reasons = []
+    explained = 0
+    # Machine-reserved flag bits.
+    if "flags" in name:
+        m = stuck_mask & FLAG_MACHINE_MASK
+        if m:
+            explained |= m
+            reasons.append("bits 1,3,5,8,12-15 reserved/TF: fixed by 8086/machine (mask 0xF12A)")
+    # Control-flow argument words.
+    if name.startswith("arg"):
+        arg_index = int(name[3:])
+        if arg_index in CF_ARGS.get(row, set()):
+            explained |= 0xFFFF
+            reasons.append(f"arg{arg_index} is control-flow fixed by row {row}")
+    # 14eb stub AX: 001F/0089 force AL to boolean (bit 0 varies across modes, bits 1-7 fixed 0).
+    if row == "14eb" and name.startswith("stub") and name.endswith("_ax"):
+        m = stuck_mask & 0x00FE
+        if m:
+            explained |= m
+            reasons.append("AL bits 1-7 fixed 0: 001F/0089 return boolean AL (control flow)")
+    # 14eb stub0 AX bit 0 is not excepted (varies: mode0->0, mode1/2->1).
+    if stuck_mask & ~explained:
+        return None
+    return "; ".join(reasons) if reasons else "no stuck bits"
+
+
+def assert_bit_coverage(row, body=None, ins=None, report=False):
+    """Assert every bit varies for every required value, with named exceptions."""
+    if body is None or ins is None:
+        body, ins = source(row)
+    cases = [(mode, layout, variant)
+             for mode in range(ROWS[row]["modes"])
+             for layout in LAYOUTS
+             for variant in VARIANTS]
+    # Collect per-value bitmasks across all cases.
+    seen = {}  # name -> {'or':0,'and':0xFFFF,'count':0}
+    for mode, layout, variant in cases:
+        vals = _case_values(row, body, ins, mode, layout, variant)
+        for name, value in vals.items():
+            if name not in seen:
+                seen[name] = {"or": 0, "and": 0xFFFF, "count": 0}
+            seen[name]["or"] |= value & 0xFFFF
+            seen[name]["and"] &= value & 0xFFFF
+            seen[name]["count"] += 1
+
+    failures = []
+    lines = []
+    for name in sorted(seen.keys()):
+        info = seen[name]
+        stuck = (~(info["or"] ^ info["and"])) & 0xFFFF  # bits that never changed
+        reason = _exception_reason(row, name, stuck)
+        unexplained = stuck & ~0
+        # compute unexplained bits
+        explained = 0
+        if "flags" in name:
+            explained |= FLAG_MACHINE_MASK
+        if name.startswith("arg"):
+            arg_index = int(name[3:])
+            if arg_index in CF_ARGS.get(row, set()):
+                explained |= 0xFFFF
+        if row == "14eb" and name.startswith("stub") and name.endswith("_ax"):
+            explained |= 0x00FE
+        unexplained = stuck & ~explained
+        ok = unexplained == 0
+        status = "OK" if ok else "FAIL"
+        exc_note = reason if (stuck != 0 and reason) else ""
+        lines.append(f"  {status} {name}: stuck=0x{stuck:04X} seen={info['count']}"
+                     + (f"  exc={exc_note}" if exc_note else ""))
+        if not ok:
+            failures.append((row, name, f"0x{unexplained:04X}", f"stuck=0x{stuck:04X}"))
+    header = f"{row} ({len(cases)} cases)"
+    if report:
+        print(header)
+        for line in lines:
+            print(line)
+    if failures:
+        for rown, name, bad, stuck in failures:
+            raise AssertionError(
+                f"bit coverage failure: row={rown} value={name} stuck_bits={bad} ({stuck})")
+    return lines
+
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--bit-coverage":
+        row = sys.argv[2]
+        if row == "all":
+            rows = list(ROWS.keys())
+        elif row in ROWS:
+            rows = [row]
+        else:
+            raise SystemExit("usage: check_overlay_u38_batch1.py [--bit-coverage] ROW|all")
+        for r in rows:
+            body, ins = source(r)
+            assert_bit_coverage(r, body, ins, report=True)
+        return
     if len(sys.argv) != 2 or sys.argv[1] not in ROWS:
-        raise SystemExit("usage: check_overlay_u38_batch1.py ROW")
+        raise SystemExit("usage: check_overlay_u38_batch1.py [--bit-coverage] ROW|all")
     row = sys.argv[1]
     body, ins = source(row)
+    assert_bit_coverage(row, body, ins, report=False)
     callback_type = ctypes.CFUNCTYPE(
         ctypes.c_int, ctypes.c_void_p, ctypes.c_int,
         ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t, ctypes.POINTER(helper.Cpu))
@@ -433,7 +694,7 @@ def main():
         cases = [(mode, layout, variant)
                  for mode in range(ROWS[row]["modes"])
                  for layout in LAYOUTS
-                 for variant in (0, 1)]
+                 for variant in VARIANTS]
         for label in cases:
             compare(row, label, model, callback_type, body, ins)
     print(f"u38:{row} original-byte full-state parity: {len(cases)} cases")
@@ -441,4 +702,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
