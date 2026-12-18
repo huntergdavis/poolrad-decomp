@@ -98,7 +98,7 @@ static inline uint16_t u38b1_add(pr_u38_101d_cpu *cpu, uint16_t left, uint16_t r
     return result;
 }
 
-static void u38b1_enter_far(uint8_t *ram, pr_u38_101d_cpu *cpu,
+static inline void u38b1_enter_far(uint8_t *ram, pr_u38_101d_cpu *cpu,
                             uint16_t segment_fixup, uint16_t target_ip,
                             uint16_t return_ip)
 {
