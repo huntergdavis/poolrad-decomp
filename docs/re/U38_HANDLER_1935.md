@@ -25,3 +25,60 @@ in Unicorn and compares full 1 MiB RAM, all 14 CPU fields, and ordered 12-word
 call frames in **12/12 cases** across two routes, three stack layouts, and two seed variants per (route, layout). Loaded
 far-call segment words are relocated in both models. No callee body, native game
 capture, live gameplay integration, or end-to-end native parity is claimed.
+
+## Identity argument
+
+identity argued, not accepted
+
+### Factor 1: how the game reaches this body
+
+Derived by disassembling `OVL_0038_31A2` from `resources/DOS/POOLRAD/GAME.OVR`
+(SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`).
+
+- L1, the installer store: in `OVL_0038_31A2` at code offset `+0x3581` `B8 5B 01`
+  (`mov ax,015Bh`), `+0x3584` `BA 41 00` (`mov dx,0041h`), `+0x3587` `A3 5C 69`
+  (`mov [695Ch],ax`), `+0x358A` `89 16 5E 69` (`mov [695Eh],dx`). The segment word
+  `0041h` at `+0x3585` is fixup-relocated.
+- L2, the slot: `(695Ch − 6828h) / 4 = 4Dh = 77` decimal.
+- L3, the dispatch: `OVL_009E_0000` at `+0013` ... `+001E` `lcall [di+6828h]`.
+- L4, the stub: `0041:015B` is `CD 3F 35 19 00`: `INT 3Fh` to offset `0x1935` of unit
+  `0x38`. Entry index `(015Bh − 20h) / 5 = 3Fh = 63` decimal; resolves to unit offset
+  `0x1935`.
+
+This row is stored into slot 77 only.
+
+### Sweep for other writers
+
+A byte-level sweep of `GAME.OVR` for `695Ch`/`695Eh` found only the installer stores
+at `+0x3587`/`+0x358A`. Method limit: computed addresses would not be seen.
+
+### Reachability limits
+
+- `OVL_009E_0000` is NOT strict-credited.
+- None of the dispatcher's constant-index callers passes `4Dh` (77 decimal). The three
+  data-dependent callers were not checked for this slot.
+- The argument rests on the credited installer `OVL_0038_31A2` being the only writer
+  of `DS:695C`/`DS:695E`.
+
+### Factor 2: documented game state the body itself uses
+
+The body reads the following documented fields (offsets into the character record
+behind the far pointer at `[bp+0xC]`/`[bp+0xE]`, per
+`docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` and `docs/re/OVERLAY_UNIT38_WALK_ENTRIES.md`):
+
+- far pointer at record `+0x108`/`+0x10A` (read at `+0x1941`..`+0x1948`);
+- far pointer at the resulting object `+0x0A`/`+0x0C` (read at `+0x194A`..`+0x1953`);
+- byte `+0x10` of that object, compared to `0x13` (read at `+0x1956`..`+0x195E`).
+
+It also writes the dispatcher's temporary far-pointer variable `DS:6826`/`DS:6828`
+(at `+0x1954`..`+0x1957`), documented in `docs/re/OVERLAY_UNIT38_WALK_ENTRIES.md`
+(entry 110) as the scratch slot `Q`. The game meaning of byte `+0x10` is not
+documented anywhere found.
+
+### Body span, byte count, and reviewed_commit form
+
+- Body span: `OVL_0038 [0x1935,0x19D9)`; file `GAME.OVR [0x10590,0x10634)`; 164 bytes;
+  SHA-256 `01c6fde8e8da168ee961fd17f877bb89be4e113ba404061d475825361fa90de0`.
+- Author PR for this body: #2287, merged head
+  `ca0e2d0030323e3aeb7bdd1efae713322404e204`.
+- `reviewed_commit` form: FORM 2 (identity argument lands separately in this packet commit).
