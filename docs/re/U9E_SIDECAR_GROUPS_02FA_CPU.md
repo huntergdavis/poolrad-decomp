@@ -67,7 +67,7 @@ strict full-chain readiness. It cannot resume itself from a PENDING PC.
 
 The original-byte Unicorn differential passed **593 cases**, comparing
 CPU14, all **1,048,576 RAM bytes**, stop status and callee diagnostic.
-It covered **911/911 caller starts, 40/40 conditional outcomes and
+It covered **911/911 caller starts, all 40 conditional outcomes and
 140/140 group CALL sites**. Reached composition totals are 2,190 starts
 and 185 conditional outcomes; uncovered transitive sites remain in the
 report, so this is not complete dependency coverage.
