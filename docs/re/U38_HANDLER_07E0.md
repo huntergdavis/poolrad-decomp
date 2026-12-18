@@ -70,19 +70,29 @@ limit: a write through a computed pointer would not appear in this sweep.
 
 ### Factor 2: documented game state the body itself uses
 
-The body reads the following documented record fields (all offsets into the 285-byte
-character record behind the far pointer at `[bp+0xC]`/`[bp+0xE]`, per
-`docs/re/OVERLAY_UNIT38_WALK_ENTRIES.md` and `docs/formats/DOS_CHARACTER.md`):
+The body reads the following documented record fields (offsets into the 285-byte
+character record behind the far pointer at `[bp+0xC]`/`[bp+0xE]`):
 
-- far-pointer chain head at record `+0xC8`/`+0xCA` (read at `+0x07E4`..`+0x07E8`);
-- probe byte `+0x2E` (compared to `0x14` at `+0x0802`..`+0x0808`);
-- probe byte `+0x31` (compared to `0xF3` at `+0x080C`..`+0x0814`);
-- link words `+0x2A`/`+0x2C` (read at `+0x081A`..`+0x0820`);
-- threshold byte `+0xC7` (compared to `0x10` at `+0x0846`..`+0x084E`).
+- record far-pointer chain head at `+0xC8`/`+0xCA` (read at `+0x07E6`..`+0x07EE`);
+  `docs/formats/DOS_CHARACTER.md` lists `0xc8..0xcb` among the in-memory
+  far-pointer slots ("In-memory far-pointer slots, not portable file offsets").
+- threshold byte `+0xC7` (compared to `0x10` at `+0x086C`).
 
-The meaning of byte `+0xC7` is not documented anywhere found. The body also writes
-record byte `+0x2E` (set to `0x14` at `+0x086A`). No `DS` game variable is read or
-written directly by this body; all state is reached through the record pointer.
+Only `+0xC8`/`+0xCA` and `+0xC7` are offsets into the character record. The
+remaining reads are fields of CHAIN NODES reached from record `+0xC8` and linked
+through node `+0x2A`, per `docs/re/OVERLAY_UNIT38_WALK_ENTRIES.md` entry 110
+("head at record `+0xC8`, link at node `+0x2A`"): byte `+0x2E` (compared to
+`0x14` at `+0x080E`), byte `+0x31` (compared to `0xF3` at `+0x0818`), and
+link words `+0x2A`/`+0x2C` (read at `+0x0828`/`+0x082C`).
+
+The body does NOT write record byte `+0x2E`. It writes a NEW `0x3F`-byte object
+returned by the far call `0AF8:023F` (with `0x3F` pushed at `+0x0877`..`+0x087A`):
+`+0x2E = 14h` at `+0x089A`, `+0x30 = 14h` at `+0x08A2`, `+0x31 = F3h` at
+`+0x08AA`, `+0x32 = 1` at `+0x08B2`, `+0x3D = 17h` at `+0x08BA`, and
+`+0x3E = 89h` at `+0x08C2`; it then passes that object with the record to
+`00BA:15F7` at `+0x08D3`. The meaning of byte `+0xC7` is not documented anywhere
+found. No `DS` game variable is read or written directly by this body; all state
+is reached through the record pointer.
 
 ### Body span, byte count, and reviewed_commit form
 
