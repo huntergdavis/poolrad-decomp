@@ -18,9 +18,9 @@ The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers the
 two-call route, abort, transfer, and argument checks.
 `tests/recovered/check_overlay_u38_batch1.py 0bcf` executes the original bytes
 in Unicorn and compares full 1 MiB RAM, all 14 CPU fields, and ordered 12-word
-call frames in **6/6 cases** across three stack layouts and two seed variants per layout. Loaded far-call segment
+call frames in **24/24 cases** across three stack layouts and eight seed variants per layout. Loaded far-call segment
 words are relocated in both models. No callee body, native game capture, live
-gameplay integration, or end-to-end native parity is claimed.
+gameplay integration, or end-to-end native parity is claimed. The harness has a per-row bit-coverage assertion (`--bit-coverage`) over the entry values AX, BX, CX, DX, SI, DI, ES, BP, the five argument words, the return CS and IP, the record and node pointer halves, and the stub-returned AX, DX and FLAGS, with the exceptions listed in the harness. It does not cover entry FLAGS, SP, DS, SS or the entry CS:IP, and it computes coverage from a parallel copy of the case values rather than from the values the cases run on; these gaps are tracked in issue #2289.
 
 ## Identity argument
 
@@ -73,3 +73,4 @@ factor 2 not established
 - Author PR for this body: #2287, merged head
   `ca0e2d0030323e3aeb7bdd1efae713322404e204`.
 - `reviewed_commit` form: FORM 2 (identity argument lands separately in this packet commit).
+

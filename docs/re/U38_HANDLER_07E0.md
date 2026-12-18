@@ -21,10 +21,10 @@ The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers nine
 routes (null, found, walked, selector, threshold, allocation), abort, transfer,
 and argument checks. `tests/recovered/check_overlay_u38_batch1.py 07e0` executes
 the original bytes in Unicorn and compares full 1 MiB RAM, all 14 CPU fields,
-and ordered 12-word call frames in **54/54 cases** across nine routes, two seed variants per (route, layout), DS/SS
+and ordered 12-word call frames in **216/216 cases** across nine routes, eight seed variants per (route, layout), DS/SS
 alias, and stack wrap. Loaded far-call segment words are relocated in both
 models. No callee body, native game capture, live gameplay integration, or
-end-to-end native parity is claimed.
+end-to-end native parity is claimed. The harness has a per-row bit-coverage assertion (`--bit-coverage`) over the entry values AX, BX, CX, DX, SI, DI, ES, BP, the five argument words, the return CS and IP, the record and node pointer halves, and the stub-returned AX, DX and FLAGS, with the exceptions listed in the harness. It does not cover entry FLAGS, SP, DS, SS or the entry CS:IP, and it computes coverage from a parallel copy of the case values rather than from the values the cases run on; these gaps are tracked in issue #2289.
 
 ## Identity argument
 
@@ -104,3 +104,4 @@ is reached through the record pointer.
   earlier commit; this identity argument lands separately in this packet commit,
   so if the row is later credited, `reviewed_commit` must be the commit that
   contains this argument, with the author PR named in `review_pr`.
+

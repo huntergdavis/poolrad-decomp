@@ -17,10 +17,10 @@ state at the boundary without rollback.
 
 The focused C11 strict-warning ASan/UBSan test covers seven routes, abort,
 transfer, and argument checks. `check_overlay_u38_batch1.py 0a65` compares full
-RAM, all CPU fields, and ordered call frames against original bytes in **42/42
+RAM, all CPU fields, and ordered call frames against original bytes in **168/168
 cases**, including both P byte `+2` paths, field thresholds, active-pointer outcomes,
-two seed variants per (route, layout), DS/SS alias, and stack wrap. No callee body, native game capture, gameplay
-integration, or end-to-end native parity is claimed.
+eight seed variants per (route, layout), DS/SS alias, and stack wrap. No callee body, native game capture, gameplay
+integration, or end-to-end native parity is claimed. The harness has a per-row bit-coverage assertion (`--bit-coverage`) over the entry values AX, BX, CX, DX, SI, DI, ES, BP, the five argument words, the return CS and IP, the record and node pointer halves, and the stub-returned AX, DX and FLAGS, with the exceptions listed in the harness. It does not cover entry FLAGS, SP, DS, SS or the entry CS:IP, and it computes coverage from a parallel copy of the case values rather than from the values the cases run on; these gaps are tracked in issue #2289.
 
 ## Identity argument
 
@@ -94,3 +94,4 @@ directly by this body.
 - Author PR for this body: #2286, merged head
   `612add5937643c2e0404f0590be30c2d352a8a36`.
 - `reviewed_commit` form: FORM 2 (identity argument lands separately in this packet commit).
+
