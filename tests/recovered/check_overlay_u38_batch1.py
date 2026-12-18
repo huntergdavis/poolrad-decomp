@@ -191,6 +191,23 @@ def _stub_word(target, index, salt):
     return (hi << 8) | lo
 
 
+LAYOUTS = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),
+           (0xF123, 0xE000, 0x0002))
+
+
+def frame_constants(mode, layout):
+    # Vary return CS/IP and entry BP per (mode, layout) so a mutant that
+    # hardcodes the old fixed values (0xD000, 0x1234, 0x7777) fails.
+    layout_index = LAYOUTS.index(layout)
+    seed = mode * 7 + layout_index * 13
+    ret_ip = (0x2000 + seed * 0x11) & 0xFFFF
+    ret_cs = (0x9000 + seed * 0x07) & 0xFFFF
+    bp = (0x6000 + seed * 0x0D) & 0xFFFF
+    assert len({ret_cs, ret_ip, bp, OV}) == 4
+    assert ret_cs != 0xD000 and ret_ip != 0x1234 and bp != 0x7777
+    return ret_cs, ret_ip, bp
+
+
 def effect(row, target, ram, cpu, index, mode):
     # Distinct, unpredictable return values so callers cannot hardcode them.
     cpu.ax = _stub_word(target, index, 0xC3)
@@ -220,6 +237,7 @@ def effect(row, target, ram, cpu, index, mode):
 
 def make_case(row, body, ins, mode, layout):
     ds, ss, sp = layout
+    ret_cs, ret_ip, bp = frame_constants(mode, layout)
     ram = bytearray(helper.RAM_SIZE)
     start = ROWS[row]["start"]
     end = ROWS[row]["end"]
@@ -243,10 +261,10 @@ def make_case(row, body, ins, mode, layout):
                 continue
             targets[helper.physical(OV, off)] = off
     cpu = helper.Cpu(0xA5CD, 0x3456, 0x5678, 0x789A, 0x9ABC,
-                     0xBCDE, 0x7777, sp, OV, start, ds, 0x1111,
+                     0xBCDE, bp, sp, OV, start, ds, 0x1111,
                      ss, 0x72D3)
-    helper.put16(ram, ss, sp, 0x1234)
-    helper.put16(ram, ss, sp + 2, 0xD000)
+    helper.put16(ram, ss, sp, ret_ip)
+    helper.put16(ram, ss, sp + 2, ret_cs)
     for i in range(5):
         helper.put16(ram, ss, sp + 4 + 2 * i, 0xA100 + i)
     if row == "07e0":
@@ -263,12 +281,12 @@ def make_case(row, body, ins, mode, layout):
         init_1935(ram, cpu, mode)
     else:
         raise AssertionError(row)
-    return ram, cpu, targets
+    return ram, cpu, targets, ret_cs, ret_ip
 
 
 def compare(row, label, model, callback_type, body, ins):
     mode, layout = label
-    memory, cpu, targets = make_case(row, body, ins, mode, layout)
+    memory, cpu, targets, ret_cs, ret_ip = make_case(row, body, ins, mode, layout)
     original = Uc(UC_ARCH_X86, UC_MODE_16)
     original.mem_map(0, helper.RAM_SIZE)
     original.mem_write(0, bytes(memory))
@@ -277,6 +295,7 @@ def compare(row, label, model, callback_type, body, ins):
     expected_events = []
     reached = [False]
     start, end = ROWS[row]["start"], ROWS[row]["end"]
+    exit_addr = helper.physical(ret_cs, ret_ip)
 
     def on_code(emu, address, size, user):
         del size, user
@@ -290,7 +309,7 @@ def compare(row, label, model, callback_type, body, ins):
             emu.mem_write(0, bytes(snapshot))
             for (name, _), reg in zip(helper.Cpu._fields_, helper.REGISTERS):
                 emu.reg_write(reg, getattr(state, name))
-        elif address == helper.physical(0xD000, 0x1234):
+        elif address == exit_addr:
             reached[0] = True
             emu.emu_stop()
         else:
@@ -350,10 +369,8 @@ def main():
         model.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t,
                           ctypes.POINTER(helper.Cpu), callback_type, ctypes.c_void_p]
         model.restype = ctypes.c_int
-        layouts = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),
-                   (0xF123, 0xE000, 0x0002))
         cases = [(mode, layout) for mode in range(ROWS[row]["modes"])
-                 for layout in layouts]
+                 for layout in LAYOUTS]
         for label in cases:
             compare(row, label, model, callback_type, body, ins)
     print(f"u38:{row} original-byte full-state parity: {len(cases)} cases")
