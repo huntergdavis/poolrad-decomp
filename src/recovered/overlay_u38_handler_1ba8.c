@@ -45,8 +45,8 @@ pr_u38_1ba8_status pr_u38_handler_1ba8(
         if ((uint16_t)(ptr_off | ptr_seg) == 0u)
             break;
 
-        u38b1_push16(ram, cpu, ptr_seg);
-        u38b1_push16(ram, cpu, ptr_off);
+        u38b1_push16(ram, cpu, u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 2u)));
+        u38b1_push16(ram, cpu, u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 4u)));
         cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | 0x52u);
         u38b1_push16(ram, cpu, cpu->ax);
         cpu->ax = u38b1_logic(cpu, 0u, 16u);
@@ -57,8 +57,8 @@ pr_u38_1ba8_status pr_u38_handler_1ba8(
                            PR_U38_1BA8_DISPATCH_002A, 0x1BD8u, 0x1BDAu);
         if (status != PR_U38_1BA8_OK) return status;
 
-        cpu->di = ptr_off;
-        cpu->es = ptr_seg;
+        cpu->di = u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 4u));
+        cpu->es = u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 2u));
         (void)u38b1_sub(cpu,
                         u38b1_read8(ram, cpu->es, (uint16_t)(cpu->di + 0x10Du)),
                         0u, 8u);
@@ -71,8 +71,8 @@ pr_u38_1ba8_status pr_u38_handler_1ba8(
                                PR_U38_1BA8_ZERO_TEST_23B7, 0x1BF1u, 0x1BF3u);
             if (status != PR_U38_1BA8_OK) return status;
 
-            cpu->di = ptr_off;
-            cpu->es = ptr_seg;
+            cpu->di = u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 4u));
+            cpu->es = u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 2u));
             (void)u38b1_sub(cpu, (uint8_t)cpu->ax,
                             u38b1_read8(ram, cpu->es, (uint16_t)(cpu->di + 0x10Eu)),
                             8u);
@@ -80,8 +80,8 @@ pr_u38_1ba8_status pr_u38_handler_1ba8(
                 u38b1_read8(ram, cpu->es, (uint16_t)(cpu->di + 0x10Eu))) {
                 u38b1_write8(ram, cpu->ss, (uint16_t)(cpu->bp - 5u), 0u);
 
-                cpu->di = ptr_off;
-                cpu->es = ptr_seg;
+                cpu->di = u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 4u));
+                cpu->es = u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 2u));
                 cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) |
                     u38b1_read8(ram, cpu->es, (uint16_t)(cpu->di + 0x10Eu)));
                 if ((uint8_t)cpu->ax >= 0x80u)
@@ -100,8 +100,8 @@ pr_u38_1ba8_status pr_u38_handler_1ba8(
                     u38b1_write8(ram, cpu->ss, (uint16_t)(cpu->bp - 5u), r);
                 }
 
-                cpu->di = ptr_off;
-                cpu->es = ptr_seg;
+                cpu->di = u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 4u));
+                cpu->es = u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 2u));
                 (void)u38b1_sub(cpu,
                     u38b1_read8(ram, cpu->es, (uint16_t)(cpu->di + 0x2Eu)),
                     7u, 8u);
@@ -111,8 +111,8 @@ pr_u38_1ba8_status pr_u38_handler_1ba8(
                     u38b1_write8(ram, cpu->ss, (uint16_t)(cpu->bp - 5u), r);
                 }
 
-                u38b1_push16(ram, cpu, ptr_seg);
-                u38b1_push16(ram, cpu, ptr_off);
+                u38b1_push16(ram, cpu, u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 2u)));
+                u38b1_push16(ram, cpu, u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 4u)));
                 cpu->ax = (uint16_t)(cpu->ax & 0xFF00u);
                 u38b1_push16(ram, cpu, cpu->ax);
                 cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) |
@@ -123,8 +123,8 @@ pr_u38_1ba8_status pr_u38_handler_1ba8(
                 if (status != PR_U38_1BA8_OK) return status;
                 u38b1_write8(ram, cpu->ss, (uint16_t)(cpu->bp - 6u), (uint8_t)cpu->ax);
 
-                u38b1_push16(ram, cpu, ptr_seg);
-                u38b1_push16(ram, cpu, ptr_off);
+                u38b1_push16(ram, cpu, u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 2u)));
+                u38b1_push16(ram, cpu, u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 4u)));
                 cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | 0x34u);
                 u38b1_push16(ram, cpu, cpu->ax);
                 cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | 0x01u);
@@ -163,8 +163,8 @@ pr_u38_1ba8_status pr_u38_handler_1ba8(
             }
         }
 
-        cpu->di = ptr_off;
-        cpu->es = ptr_seg;
+        cpu->di = u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 4u));
+        cpu->es = u38b1_read16(ram, cpu->ss, (uint16_t)(cpu->bp - 2u));
         cpu->ax = u38b1_read16(ram, cpu->es, (uint16_t)(cpu->di + 0x104u));
         cpu->dx = u38b1_read16(ram, cpu->es, (uint16_t)(cpu->di + 0x106u));
         u38b1_write16(ram, cpu->ss, (uint16_t)(cpu->bp - 4u), cpu->ax);

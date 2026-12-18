@@ -60,7 +60,7 @@ static uint16_t arg_bytes(pr_u38_1ba8_target target)
     case PR_U38_1BA8_ZERO_TEST_23B7: return 4u;
     case PR_U38_1BA8_ROLL_0043: return 8u;
     case PR_U38_1BA8_ROLL_0048: return 10u;
-    case PR_U38_1BA8_STRLOAD_0B0B: return 4u;
+    case PR_U38_1BA8_STRLOAD_0B0B: return 18u;
     case PR_U38_1BA8_DISPLAY_0084: return 0u;
     }
     return 0u;

@@ -27,9 +27,8 @@ checks returned CS:IP and reports abort or unexpected transfer without rollback.
 | 0x1C11 | `jb 0x1C16` (byte [ds:di+6814h] < 6) | skip increment | increment [bp-5] | 3 | 4 |
 | 0x1C1E | `jne 0x1C24` (byte es:[di+2Eh] != 7) | skip add | add 2 to [bp-5] | 3 | 4 |
 
-Mutant test: each C condition above was temporarily replaced with `1` and then
-`0` in a scratch copy; the parity harness failed for every mutant (B1 forced-0
-hung/timed out; all others produced RAM/state mismatches).
+Mutant test: each of the five conditionals above was forced true and then false in a
+scratch copy of the C; all ten variants failed the 1ba8 parity harness.
 
 
 ## Values read after a callback
