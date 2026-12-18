@@ -31,12 +31,39 @@ ROWS = {
         "symbol": "pr_u38_handler_0a65", "modes": 7,
         "sources": ["src/recovered/overlay_u38_handler_0a65.c"],
     },
+    "0bcf": {
+        "start": 0x0BCF, "end": 0x0C06, "instructions": 22,
+        "sha": "9f1ec667c9bd2c225500980e91f7ea7112afcd9858ac407b2433fbd8c23dec4a",
+        "symbol": "pr_u38_handler_0bcf", "modes": 1,
+        "sources": ["src/recovered/overlay_u38_handler_0bcf.c"],
+    },
+    "14eb": {
+        "start": 0x14EB, "end": 0x152F, "instructions": 29,
+        "sha": "b6404c1e62e4f5d7665d68e50005e0603f31c5aaafa1d7dd96ac1848ee56323d",
+        "symbol": "pr_u38_handler_14eb", "modes": 3,
+        "sources": ["src/recovered/overlay_u38_handler_14eb.c"],
+    },
+    "16bb": {
+        "start": 0x16BB, "end": 0x16E6, "instructions": 17,
+        "sha": "f836a42074f5f95a66aa729cf7af148d7c3d3301bd1bafec98d8ede8680fc54d",
+        "symbol": "pr_u38_handler_16bb", "modes": 2,
+        "sources": ["src/recovered/overlay_u38_handler_16bb.c"],
+    },
+    "1935": {
+        "start": 0x1935, "end": 0x19D9, "instructions": 64,
+        "sha": "01c6fde8e8da168ee961fd17f877bb89be4e113ba404061d475825361fa90de0",
+        "symbol": "pr_u38_handler_1935", "modes": 2,
+        "sources": ["src/recovered/overlay_u38_handler_1935.c"],
+    },
 }
-LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678}
+LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678, 0x03E0: 0x789A}
 ARG_BYTES = {
     0x023F: 2, 0x16A8: 8, 0x1509: 8, 0x15F7: 8,
-    0x0254: 6, 0x0B0B: 4, 0x16EC: 12, 0x0BB8: 4,
+    0x0254: 6, 0x0B0B: 12, 0x16EC: 4, 0x0BB8: 4,
     0x0025: 12, 0x09E3: 4,
+    0x001F: 10, 0x0089: 8, 0x234A: 4,
+    0x15EB: 8,
+    0x006B: 12, 0x0052: 12,
 }
 
 
@@ -116,31 +143,105 @@ def init_0a65(ram, cpu, mode):
         helper.put16(ram, cpu.ds, 0x5D94, rec[0])
 
 
-def effect(row, target, ram, cpu, index):
-    del row, index
-    if target == 0x023F:
-        cpu.ax = 0x0800
-        cpu.dx = 0x7000
+def init_0bcf(ram, cpu, mode):
+    del ram, cpu, mode
+
+
+def init_14eb(ram, cpu, mode):
+    del mode
+    rec = (0x4000, 0x0200)
+    helper.put16(ram, cpu.ss, cpu.sp + 6, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 8, rec[0])
+    helper.put16(ram, cpu.ss, cpu.sp + 10, 0x5555)
+    helper.put16(ram, cpu.ss, cpu.sp + 12, 0x6666)
+    ram[helper.physical(rec[0], rec[1] + 3)] = 0x99
+
+
+def init_16bb(ram, cpu, mode):
+    rec = (0x4000, 0x0200)
+    p1 = (0x5000, 0x0300)
+    p2 = (0x6000, 0x0400)
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    helper.put16(ram, rec[0], rec[1] + 0x108, p1[1])
+    helper.put16(ram, rec[0], rec[1] + 0x10A, p1[0])
+    helper.put16(ram, p1[0], p1[1] + 0x0A, p2[1])
+    helper.put16(ram, p1[0], p1[1] + 0x0C, p2[0])
+    ram[helper.physical(p2[0], p2[1] + 0x2E)] = 2 if mode == 1 else 5
+
+
+def init_1935(ram, cpu, mode):
+    rec = (0x4000, 0x0200)
+    p1 = (0x5000, 0x0300)
+    tgt = (0x6000, 0x0400)
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    helper.put16(ram, rec[0], rec[1] + 0x108, p1[1])
+    helper.put16(ram, rec[0], rec[1] + 0x10A, p1[0])
+    helper.put16(ram, p1[0], p1[1] + 0x0A, tgt[1])
+    helper.put16(ram, p1[0], p1[1] + 0x0C, tgt[0])
+    ram[helper.physical(tgt[0], tgt[1] + 0x10)] = 0x13 if mode == 0 else 0x12
+
+
+def _stub_word(target, index, salt):
+    hi = ((target >> 4) ^ (index * 0x29) ^ salt) & 0xFF
+    if hi == 0:
+        hi = 0xA7
+    lo = ((target & 0xFF) ^ (index * 0x71) ^ (salt >> 1)) & 0xFF
+    return (hi << 8) | lo
+
+
+def effect(row, target, ram, cpu, index, mode):
+    # Distinct, unpredictable return values so callers cannot hardcode them.
+    cpu.ax = _stub_word(target, index, 0xC3)
+    cpu.dx = _stub_word(target, index, 0xB5)
+
+    # Preserve control-flow-relevant AL semantics for 14eb.
+    if row == "14eb" and target == 0x001F:
+        cpu.ax = (cpu.ax & 0xFF00) | (0 if mode == 0 else 1)
+    elif row == "14eb" and target == 0x0089:
+        cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 2 else 0)
+
+    # 1935 re-reads DS:6826/6828 from memory after calls; mutate them so a
+    # constant-folded mutant diverges.
+    if row == "1935":
+        helper.put16(ram, cpu.ds, 0x6826,
+                     _stub_word(target, index, 0x5D) or 0xBEEF)
+        helper.put16(ram, cpu.ds, 0x6828,
+                     _stub_word(target, index, 0x6E) or 0xC0DE)
+
     cpu.flags = 0x7202
-    apply_retf(cpu, ram, ARG_BYTES[target])
+    arg = ARG_BYTES[target]
+    # 0052 is called twice in 1935 with different argument frame sizes.
+    if row == "1935" and target == 0x0052:
+        arg = 4 if index == 1 else 12
+    apply_retf(cpu, ram, arg)
 
 
 def make_case(row, body, ins, mode, layout):
     ds, ss, sp = layout
     ram = bytearray(helper.RAM_SIZE)
     start = ROWS[row]["start"]
+    end = ROWS[row]["end"]
     at = helper.physical(OV, start)
     ram[at:at + len(body)] = body
     targets = {}
     for i in ins:
-        if i.mnemonic != "lcall":
-            continue
-        match = re.fullmatch(r"(0x[0-9a-f]+), (0x[0-9a-f]+)", i.op_str)
-        assert match, (row, i.address, i.op_str)
-        static_seg, off = (int(x, 16) for x in match.groups())
-        loaded = LOADED[static_seg]
-        helper.put16(ram, OV, i.address + 3, loaded)
-        targets[helper.physical(loaded, off)] = off
+        if i.mnemonic == "lcall":
+            match = re.fullmatch(r"(0x[0-9a-f]+), (0x[0-9a-f]+)", i.op_str)
+            assert match, (row, i.address, i.op_str)
+            static_seg, off = (int(x, 16) for x in match.groups())
+            loaded = LOADED[static_seg]
+            helper.put16(ram, OV, i.address + 3, loaded)
+            targets[helper.physical(loaded, off)] = off
+        elif i.mnemonic == "call":
+            match = re.fullmatch(r"(0x[0-9a-f]+)", i.op_str)
+            if not match:
+                continue
+            off = int(match.group(1), 16)
+            if start <= off < end:
+                continue
+            targets[helper.physical(OV, off)] = off
     cpu = helper.Cpu(0xA5CD, 0x3456, 0x5678, 0x789A, 0x9ABC,
                      0xBCDE, 0x7777, sp, OV, start, ds, 0x1111,
                      ss, 0x72D3)
@@ -152,6 +253,14 @@ def make_case(row, body, ins, mode, layout):
         init_07e0(ram, cpu, mode)
     elif row == "0a65":
         init_0a65(ram, cpu, mode)
+    elif row == "0bcf":
+        init_0bcf(ram, cpu, mode)
+    elif row == "14eb":
+        init_14eb(ram, cpu, mode)
+    elif row == "16bb":
+        init_16bb(ram, cpu, mode)
+    elif row == "1935":
+        init_1935(ram, cpu, mode)
     else:
         raise AssertionError(row)
     return ram, cpu, targets
@@ -177,7 +286,7 @@ def compare(row, label, model, callback_type, body, ins):
                                  for reg in helper.REGISTERS))
             snapshot = bytearray(emu.mem_read(0, helper.RAM_SIZE))
             expected_events.append((target, helper.snap(state), frame(snapshot, state)))
-            effect(row, target, snapshot, state, len(expected_events) - 1)
+            effect(row, target, snapshot, state, len(expected_events) - 1, mode)
             emu.mem_write(0, bytes(snapshot))
             for (name, _), reg in zip(helper.Cpu._fields_, helper.REGISTERS):
                 emu.reg_write(reg, getattr(state, name))
@@ -201,7 +310,7 @@ def compare(row, label, model, callback_type, body, ins):
         assert size == helper.RAM_SIZE
         state = state_ptr.contents
         actual_events.append((target, helper.snap(state), frame(ptr, state)))
-        effect(row, target, ptr, state, len(actual_events) - 1)
+        effect(row, target, ptr, state, len(actual_events) - 1, mode)
         return 1
 
     assert model(ram, helper.RAM_SIZE, ctypes.byref(cpu), external, None) == 0

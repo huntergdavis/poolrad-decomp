@@ -191,13 +191,17 @@ overlay_u38_handler_0775_cpu.c,flat,no,no
 overlay_u38_handler_07e0.c,flat,no,no
 overlay_u38_handler_09c0_cpu.c,flat,no,no
 overlay_u38_handler_0a65.c,flat,no,no
+overlay_u38_handler_0bcf.c,flat,no,no
 overlay_u38_handler_1086.c,flat,no,no
 overlay_u38_handler_1168_cpu.c,flat,no,no
 overlay_u38_handler_12fb_cpu.c,flat,no,no
 overlay_u38_handler_1399_cpu.c,flat,no,no
+overlay_u38_handler_14eb.c,flat,no,no
 overlay_u38_handler_165d_cpu.c,flat,no,no
+overlay_u38_handler_16bb.c,flat,no,no
 overlay_u38_handler_176f_cpu.c,flat,no,no
 overlay_u38_handler_18b5_cpu.c,flat,no,no
+overlay_u38_handler_1935.c,flat,no,no
 overlay_u38_helper_cluster_cpu.c,flat,no,no
 overlay_u38_leaf_2002.c,flat,no,no
 overlay_u38_link_message_2bc8.c,flat,no,no
