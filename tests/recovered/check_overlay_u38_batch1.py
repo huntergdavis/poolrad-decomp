@@ -55,6 +55,12 @@ ROWS = {
         "symbol": "pr_u38_handler_1935", "modes": 2,
         "sources": ["src/recovered/overlay_u38_handler_1935.c"],
     },
+    "19d9": {
+        "start": 0x19D9, "end": 0x1A19, "instructions": 26,
+        "sha": "e9e4b2dd61908e296217aa7d7e6fe79d427a67860495110e76b80c7bcc6cb938",
+        "symbol": "pr_u38_handler_19d9", "modes": 2,
+        "sources": ["src/recovered/overlay_u38_handler_19d9.c"],
+    },
     "23a4": {
         "start": 0x23A4, "end": 0x23C2, "instructions": 12,
         "sha": "23bdf12714731e6096b6388aa0d14f0ed327e72a6da1297aac9e7b1d50dd82c9",
@@ -93,6 +99,7 @@ ARG_BYTES = {
     0x0039: 20, 0x002A: 10, 0x0084: 0,
     0x15EB: 8,
     0x006B: 12, 0x0052: 12,
+    0x008E: 4,
 }
 ROW_ARG_BYTES = {
     "1ba8": {0x002A: 10, 0x23B7: 4, 0x0043: 8, 0x0048: 10, 0x0B0B: 18, 0x0084: 0},
@@ -117,6 +124,7 @@ CF_ARGS = {
     "14eb": {1, 2, 3, 4},  # sp+6 rec off, sp+8 rec seg, sp+10/sp+12 arg copies
     "16bb": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "1935": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "19d9": {1, 2, 3, 4},  # sp+6 other off, sp+8 other seg, sp+10 rec off, sp+12 rec seg
     "23a4": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23c2": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23ec": {3, 4},      # sp+10 rec off, sp+12 rec seg
@@ -139,10 +147,15 @@ EXCEPTIONS = [
     ("16bb", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("1935", "arg3", "sp+10 is rec offset (control-flow pointer)"),
     ("1935", "arg4", "sp+12 is rec segment (control-flow pointer)"),
+    ("19d9", "arg1", "sp+6 is other offset (control-flow pointer)"),
+    ("19d9", "arg2", "sp+8 is other segment (control-flow pointer)"),
+    ("19d9", "arg3", "sp+10 is rec offset (control-flow pointer)"),
+    ("19d9", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("14eb", "stub0_ax", "AL bits 1-7 fixed 0: 001F/0089 return boolean AL (control flow)"),
     ("14eb", "stub1_ax", "AL bits 1-7 fixed 0: 001F/0089 may return boolean AL (control flow)"),
     ("1ba8", "stub*_ax", "AL bits 0,2-7 fixed 0: 23B7 returns AL in {0,2} (control flow)"),
     ("23ec", "stub0_ax", "AL bits 1-7 fixed 0: 2199 returns boolean AL (control flow)"),
+    ("19d9", "stub0_ax", "AL bit 0 varies by mode (probe returns 0/1); bits 1-7 fixed 0"),
 ]
 
 def source(row):
@@ -306,6 +319,29 @@ def init_1935(ram, cpu, mode, ctx):
     ram[helper.physical(tgt[0], tgt[1] + 0x10)] = 0x13 if mode == 0 else 0x12
 
 
+def init_19d9(ram, cpu, mode, ctx):
+    rec = ctx["rec"]
+    other = ctx["node1"]
+    # Entry stack (before prologue): sp+0/2=ret, sp+4=arg0, sp+6=arg1, sp+8=arg2,
+    # sp+10=arg3, sp+12=arg4. After prologue (push bp; mov bp,sp; sub sp,2):
+    # bp=entry_sp, [bp+8]=arg1=other_off, [bp+A]=arg2=other_seg,
+    # [bp+C]=arg3=rec_off, [bp+E]=arg4=rec_seg.
+    helper.put16(ram, cpu.ss, cpu.sp + 6, other[1])   # [bp+0x8] other offset
+    helper.put16(ram, cpu.ss, cpu.sp + 8, other[0])   # [bp+0xA] other segment
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])    # [bp+0xC] record offset
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])    # [bp+0xE] record segment
+    # Seed distinct non-zero bytes around the two read offsets so a wrong
+    # offset is detected. Vary per mode/variant via ctx["recbyte"] and seed.
+    rec_base = helper.physical(rec[0], rec[1])
+    other_base = helper.physical(other[0], other[1])
+    ram[rec_base + 0x11A] = 0xA5
+    ram[rec_base + 0x11B] = 0x00 if mode == 0 else 0x01
+    ram[rec_base + 0x11C] = 0x5A
+    ram[other_base + 0x02] = 0x3C
+    ram[other_base + 0x03] = ctx["recbyte"]  # varies per case
+    ram[other_base + 0x04] = 0xC3
+
+
 def init_23a4(ram, cpu, mode, ctx):
     del mode
     rec = ctx["rec"]
@@ -446,6 +482,8 @@ def effect(row, target, ram, cpu, index, mode, seed):
         cpu.ax = (cpu.ax & 0xFF00) | (2 if mode in (3, 4) else 0)
     elif row == "23ec" and target == 0x2199:
         cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 0 else 0)
+    elif row == "19d9" and target == 0x008E:
+        cpu.ax = (cpu.ax & 0xFF00) | (0 if mode == 0 else 1)
 
     # 1935 re-reads DS:6826/6828 from memory after calls; mutate them so a
     # constant-folded mutant diverges.
@@ -573,6 +611,8 @@ def make_case(row, body, ins, mode, layout, variant):
         init_16bb(ram, cpu, mode, ctx)
     elif row == "1935":
         init_1935(ram, cpu, mode, ctx)
+    elif row == "19d9":
+        init_19d9(ram, cpu, mode, ctx)
     elif row == "23a4":
         init_23a4(ram, cpu, mode, ctx)
     elif row == "1ba8":
@@ -786,6 +826,12 @@ def _exception_reason(row, name, stuck_mask):
         if m:
             explained |= m
             reasons.append("AL bits 1-7 fixed 0: 2199 returns boolean AL (control flow)")
+    # 19d9 stub0 AX: probe returns AL in {0,1}; bit 0 varies, bits 1-7 fixed 0.
+    if row == "19d9" and name == "stub0_ax":
+        m = stuck_mask & 0x00FE
+        if m:
+            explained |= m
+            reasons.append("AL bits 1-7 fixed 0: probe returns 0/1 (control flow)")
     # 14eb stub0 AX bit 0 is not excepted (varies: mode0->0, mode1/2->1).
     if stuck_mask & ~explained:
         return None
