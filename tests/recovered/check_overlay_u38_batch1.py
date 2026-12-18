@@ -67,6 +67,12 @@ ROWS = {
         "symbol": "pr_u38_handler_1ba8", "modes": 5,
         "sources": ["src/recovered/overlay_u38_handler_1ba8.c"],
     },
+    "23c2": {
+        "start": 0x23C2, "end": 0x23E0, "instructions": 12,
+        "sha": "6449872ce0317073774b9d9a78fbfa478ac43711f766c821a3881e6befb89085",
+        "symbol": "pr_u38_handler_23c2", "modes": 1,
+        "sources": ["src/recovered/overlay_u38_handler_23c2.c"],
+    },
 }
 LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678, 0x03E0: 0x789A,
           0x0068: 0x9ABC, 0x03DB: 0xABCD}
@@ -242,6 +248,18 @@ def init_1ba8(ram, cpu, mode):
         ram[helper.physical(rec[0], rec[1] + 0x2E)] = 7
 
 
+def init_23c2(ram, cpu, mode):
+    del mode
+    rec = (0x4000, 0x0200)
+    p1 = (0x5000, 0x0300)
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    helper.put16(ram, rec[0], rec[1] + 0x108, p1[1])
+    helper.put16(ram, rec[0], rec[1] + 0x10A, p1[0])
+    helper.put16(ram, p1[0], p1[1] + 0x0A, 0x1111)
+    helper.put16(ram, p1[0], p1[1] + 0x0C, 0x2222)
+
+
 def effect(row, target, ram, cpu, index, mode):
     del index
     if target == 0x023F:
@@ -305,6 +323,8 @@ def make_case(row, body, ins, mode, layout):
         init_23a4(ram, cpu, mode)
     elif row == "1ba8":
         init_1ba8(ram, cpu, mode)
+    elif row == "23c2":
+        init_23c2(ram, cpu, mode)
     else:
         raise AssertionError(row)
     return ram, cpu, targets

@@ -1,0 +1,31 @@
+# U38 routine: readable handler at +0x23C2
+
+`pr_u38_handler_23c2` is a hand-written translation of all 30 reachable bytes /
+12 instructions at U38 `[23C2,23E0)`, file `[1101D,1103B)`. SHA-256:
+`6449872ce0317073774b9d9a78fbfa478ac43711f766c821a3881e6befb89085`.
+No identity or credit is claimed.
+
+The model loads the far pointer at `[bp+0C/bp+0E]`, follows `+108h`, pushes the
+far pointer at `+0Ch/+0Ah` of that inner object, pushes `02h`, then calls the
+same-segment helper `CS:2122h` before returning. The routine returns with
+`RETF 0Ah`.
+
+The same-segment target `2122h` remains a host boundary. The host supplies
+callee effects and the complete near/far return; the model checks returned CS:IP
+and reports abort or unexpected transfer without rollback.
+
+## Conditional branches
+
+This routine has no conditional branches.
+
+| Offset | Condition | Taken outcome | Not-taken outcome | Harness mode |
+|---|---|---|---|---|
+| (none) | — | — | — | mode 0 (single path) |
+
+The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers one
+route, abort, transfer, and argument checks.
+`tests/recovered/check_overlay_u38_batch1.py 23c2` executes the original bytes
+in Unicorn and compares full 1 MiB RAM, all 14 CPU fields, and ordered 12-word
+call frames in **3/3 cases** across one route and three stack layouts. No
+callee body, native game capture, live gameplay integration, or end-to-end
+native parity is claimed.
