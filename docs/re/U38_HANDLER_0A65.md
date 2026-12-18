@@ -62,16 +62,27 @@ addresses would not be seen.
 
 The body reads and writes the following documented fields:
 
-- record far pointer at `+0x108`/`+0x10A` of the character record at `[bp+0xC]`/`[bp+0xE]`
-  (read at `+0x0A6F`..`+0x0A76`), defined in `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md`
-  and `docs/formats/DOS_CHARACTER.md`.
-- Q record bytes `+2` (tested at `+0x0A7C`) and `+1` (cleared at `+0x0A96`); Q record
-  bytes `+0x112` (read/decremented/clamped at `+0x0AAE`..`+0x0AB8`) and `+0x111`
-  (written at `+0x0AC2`), defined in `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md`.
-- active-character pointer at `DS:5D92`/`DS:5D94` (compared at `+0x0ACC`..`+0x0AD6`),
-  defined in `docs/re/U38_TARGET_SELECTOR_CPU.md` and `docs/re/U38_TARGET_MASK81_25BC.md`.
-  The game meaning of `+0x111`/`+0x112` is not established beyond their use as counters
-  in the effect entries.
+- record far pointer at `+0x108`/`+0x10A` of the character record A at
+  `[bp+0xC]`/`[bp+0xE]` (read at `+0x0A6E`); P is the object at `A+0x108`,
+  defined in `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` (entry 4/6 chain:
+  "P = far pointer `A[0x108..0x10B]`") and `docs/formats/DOS_CHARACTER.md`
+  (`0x104..0x10b` in-memory far-pointer slots).
+- P byte `+2` (tested at `+0x0A73`; written `0` at `+0x0AA2`) and P byte `+1`
+  (cleared at `+0x0AAF`). These are NOT documented: `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md`
+  lists only P bytes 3 and 6 and the far pointer at 0xA for P.
+- record A bytes `+0x112` (handled at `+0x0AC2`..`+0x0AE1`: compared to `0x34`,
+  decremented by 2 or clamped to `0x32`) and `+0x111` (written at `+0x0AE9`).
+  These are bytes of the character record A read through `les di,[bp+0xC]`,
+  defined as `A[0x111]`/`A[0x112]` in `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md`
+  (entries 16 and 32: "record offsets ... `+0x111`, `+0x112`"). They are not
+  bytes of Q.
+- active-character pointer at `DS:5D92`/`DS:5D94` (compared at `+0x0AF4`/`+0x0AFA`),
+  defined in `docs/re/U38_TARGET_SELECTOR_CPU.md` and
+  `docs/re/U38_TARGET_MASK81_25BC.md`.
+
+The game meaning of `+0x111`/`+0x112` is not established beyond their use as
+counters in the effect entries. No other `DS` game variable is read or written
+directly by this body.
 
 ### Body span, byte count, and reviewed_commit form
 
