@@ -64,10 +64,11 @@ and `[BP+0A]`:
 
 - `arg_ff` (`[BP+6] = 0xFF`) takes the `0x0806 JNE` fall-through and the
   `0x0850 JE` early jump, and drives the decrement loop at `0x087D`.
-- `dec_min` (`[BP+0A] = 0x10`) enters the decrement loop from the
-  `0x0872` path.
+- `dec_min` (`[BP+6] = 0x10`, `[BP+8] = 0`, `[BP+0A] = 0`) is a directed
+  case; the `0x0870` branch it drives is not described further here.
 - `inc_max` (`[BP+8] = 0x20`) enters the increment loop at `0x089A`.
-- `loop_ge` (`[BP+8] = 0`, record row byte `0x20`) enters the second increment
+- `loop_ge` (`[BP+6] = 0`, `[BP+8] = 0`, `[BP+0A] = 0x20`, record bytes
+  `ES:0x102 = 0x05`, `ES:0x103 = 0x00`) enters the second increment
   loop at `0x08D2` and leaves it through `0x08DE`.
 
 Without the directed cases the 16 random trials reach 141/167 starts and
