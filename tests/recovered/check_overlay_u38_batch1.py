@@ -65,6 +65,9 @@ ARG_BYTES = {
     0x15EB: 8,
     0x006B: 12, 0x0052: 12,
 }
+# DS/SS/SP layouts still provide alias and stack-wrap coverage.
+LAYOUTS = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),
+           (0xF123, 0xE000, 0x0002))
 
 
 def source(row):
@@ -93,15 +96,34 @@ def apply_retf(state, ram, argument_bytes):
     state.sp = (state.sp + 2 + argument_bytes) & 0xFFFF
 
 
-def put_ptr(ram, base, seg, off):
-    helper.put16(ram, base, 0, off)
-    helper.put16(ram, base, 2, seg)
+def w16(seed, salt, mul=0x0137):
+    return (seed * mul ^ salt) & 0xFFFF
 
 
-def init_07e0(ram, cpu, mode):
-    rec = (0x4000, 0x0100)
-    node1 = (0x5000, 0x0800)
-    node2 = (0x6000, 0x0900)
+def case_seed(mode, layout, variant):
+    layout_index = LAYOUTS.index(layout)
+    return (mode * 0x00C5 + layout_index * 0x013B + variant * 0x02A7 + 0x19) & 0xFFFF
+
+
+def safe_seg(seed, salt):
+    # Physical 0x10000-0x2FFEF: below stacks/stubs and above IVT/BIOS data.
+    return 0x1000 + (w16(seed, salt) & 0x0FFF)
+
+
+def safe_off(seed, salt):
+    # Keep 16-bit structures comfortably inside a segment.
+    return 0x0100 + (w16(seed, salt, 0x01A3) & 0x7E00)
+
+
+def safe_ptr(seed, salt):
+    return safe_seg(seed, salt), safe_off(seed, salt + 0x5A5A)
+
+
+def init_07e0(ram, cpu, mode, ctx):
+    rec = ctx["rec"]
+    node1 = ctx["node1"]
+    node2 = ctx["node2"]
+    # Control-flow selector and record pointer are set after arg randomisation.
     helper.put16(ram, cpu.ss, cpu.sp + 4, int(mode in (1, 3, 7)))
     helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
     helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
@@ -124,9 +146,9 @@ def init_07e0(ram, cpu, mode):
     ram[helper.physical(rec[0], rec[1] + 0xC7)] = 0x10 if mode == 6 else 0
 
 
-def init_0a65(ram, cpu, mode):
-    rec = (0x4000, 0x0100)
-    q = (0x5000, 0x0800)
+def init_0a65(ram, cpu, mode, ctx):
+    rec = ctx["rec"]
+    q = ctx["node1"]
     helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
     helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
     helper.put16(ram, rec[0], rec[1] + 0x108, q[1])
@@ -143,24 +165,24 @@ def init_0a65(ram, cpu, mode):
         helper.put16(ram, cpu.ds, 0x5D94, rec[0])
 
 
-def init_0bcf(ram, cpu, mode):
-    del ram, cpu, mode
+def init_0bcf(ram, cpu, mode, ctx):
+    del ram, cpu, mode, ctx
 
 
-def init_14eb(ram, cpu, mode):
+def init_14eb(ram, cpu, mode, ctx):
     del mode
-    rec = (0x4000, 0x0200)
+    rec = ctx["rec"]
     helper.put16(ram, cpu.ss, cpu.sp + 6, rec[1])
     helper.put16(ram, cpu.ss, cpu.sp + 8, rec[0])
-    helper.put16(ram, cpu.ss, cpu.sp + 10, 0x5555)
-    helper.put16(ram, cpu.ss, cpu.sp + 12, 0x6666)
-    ram[helper.physical(rec[0], rec[1] + 3)] = 0x99
+    helper.put16(ram, cpu.ss, cpu.sp + 10, ctx["argw"][2])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, ctx["argw"][3])
+    ram[helper.physical(rec[0], rec[1] + 3)] = ctx["recbyte"]
 
 
-def init_16bb(ram, cpu, mode):
-    rec = (0x4000, 0x0200)
-    p1 = (0x5000, 0x0300)
-    p2 = (0x6000, 0x0400)
+def init_16bb(ram, cpu, mode, ctx):
+    rec = ctx["rec"]
+    p1 = ctx["node1"]
+    p2 = ctx["node2"]
     helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
     helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
     helper.put16(ram, rec[0], rec[1] + 0x108, p1[1])
@@ -170,10 +192,10 @@ def init_16bb(ram, cpu, mode):
     ram[helper.physical(p2[0], p2[1] + 0x2E)] = 2 if mode == 1 else 5
 
 
-def init_1935(ram, cpu, mode):
-    rec = (0x4000, 0x0200)
-    p1 = (0x5000, 0x0300)
-    tgt = (0x6000, 0x0400)
+def init_1935(ram, cpu, mode, ctx):
+    rec = ctx["rec"]
+    p1 = ctx["node1"]
+    tgt = ctx["node2"]
     helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
     helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
     helper.put16(ram, rec[0], rec[1] + 0x108, p1[1])
@@ -189,6 +211,25 @@ def _stub_word(target, index, salt):
         hi = 0xA7
     lo = ((target & 0xFF) ^ (index * 0x71) ^ (salt >> 1)) & 0xFF
     return (hi << 8) | lo
+
+
+def frame_constants(seed):
+    # CS uses a 0x0107 step so both bytes move across cases.
+    ret_cs = (0x1234 + seed * 0x0107) & 0xFFFF
+    ret_ip = w16(seed, 0x5C3A, 0x013D)
+    bp = w16(seed, 0xA55A, 0x01F3)
+    if ret_cs == OV:
+        ret_cs ^= 0x8000
+    if ret_ip == 0x1234:
+        ret_ip ^= 0x8001
+    if bp == 0x7777:
+        bp ^= 0x8002
+    # Keep BP inside a safe stack window so handler pushes don't alias code.
+    bp = 0x6000 | (bp & 0x07FE)
+    assert len({ret_cs, ret_ip, bp, OV}) == 4
+    assert ret_cs not in (0xD000, OV) and ret_ip != 0x1234 and bp != 0x7777
+    assert (ret_cs & 0xFF00) != 0x9000
+    return ret_cs, ret_ip, bp
 
 
 def effect(row, target, ram, cpu, index, mode):
@@ -218,8 +259,10 @@ def effect(row, target, ram, cpu, index, mode):
     apply_retf(cpu, ram, arg)
 
 
-def make_case(row, body, ins, mode, layout):
+def make_case(row, body, ins, mode, layout, variant):
     ds, ss, sp = layout
+    seed = case_seed(mode, layout, variant)
+    ret_cs, ret_ip, bp = frame_constants(seed)
     ram = bytearray(helper.RAM_SIZE)
     start = ROWS[row]["start"]
     end = ROWS[row]["end"]
@@ -242,33 +285,69 @@ def make_case(row, body, ins, mode, layout):
             if start <= off < end:
                 continue
             targets[helper.physical(OV, off)] = off
-    cpu = helper.Cpu(0xA5CD, 0x3456, 0x5678, 0x789A, 0x9ABC,
-                     0xBCDE, 0x7777, sp, OV, start, ds, 0x1111,
-                     ss, 0x72D3)
-    helper.put16(ram, ss, sp, 0x1234)
-    helper.put16(ram, ss, sp + 2, 0xD000)
-    for i in range(5):
-        helper.put16(ram, ss, sp + 4 + 2 * i, 0xA100 + i)
+    # Entry CPU state is fully seed-derived (both bytes vary) per case.
+    ax = w16(seed, 0xB341, 0x0143)
+    bx = w16(seed, 0x24C7, 0x0151)
+    cx = w16(seed, 0x6E13, 0x0163)
+    dx = w16(seed, 0xD2A9, 0x017F)
+    si = w16(seed, 0x91E5, 0x018D)
+    di = w16(seed, 0x3B7C, 0x0199)
+    es = w16(seed, 0x58A1, 0x01AB)
+    flags = ((w16(seed, 0x7C3D, 0x01B7) & 0x0ED5) | 0x0002)  # no TF
+    cpu = helper.Cpu(ax, bx, cx, dx, si, di, bp, sp, OV, start, ds, es, ss, flags)
+    helper.put16(ram, ss, sp, ret_ip)
+    helper.put16(ram, ss, sp + 2, ret_cs)
+    # Five argument words are seed-derived; init_* overwrites control-flow args.
+    argw = [w16(seed, 0xA100 + i * 0x1111, 0x01C3 + i * 2) for i in range(4)]
+    for i, value in enumerate(argw):
+        helper.put16(ram, ss, sp + 4 + 2 * i, value)
+    # Keep argument slots within the 16-bit stack word range.
+    argw5 = w16(seed, 0xF00D, 0x01D1)
+    helper.put16(ram, ss, sp + 12, argw5)
+    argw = argw + [argw5]
+
+    # Per-case pointer chain; keep every structure in safe low RAM.
+    rec = safe_ptr(seed, 0x1000)
+    node1 = safe_ptr(seed, 0x2000)
+    node2 = safe_ptr(seed, 0x3000)
+    # Force distinct segments so the three structures cannot overlap.
+    segs = [rec[0], node1[0], node2[0]]
+    seen = set()
+    for i, s in enumerate(segs):
+        while s in seen:
+            s = 0x1000 + ((s - 0x1000 + 0x0111) & 0x0FFF)
+        seen.add(s)
+        segs[i] = s
+    rec = (segs[0], rec[1])
+    node1 = (segs[1], node1[1])
+    node2 = (segs[2], node2[1])
+    for seg, _off in (rec, node1, node2):
+        assert 0x1000 <= seg <= 0x1FFF
+    ctx = {
+        "rec": rec, "node1": node1, "node2": node2,
+        "argw": argw, "recbyte": w16(seed, 0x9933, 0x01E7) & 0xFF,
+    }
+
     if row == "07e0":
-        init_07e0(ram, cpu, mode)
+        init_07e0(ram, cpu, mode, ctx)
     elif row == "0a65":
-        init_0a65(ram, cpu, mode)
+        init_0a65(ram, cpu, mode, ctx)
     elif row == "0bcf":
-        init_0bcf(ram, cpu, mode)
+        init_0bcf(ram, cpu, mode, ctx)
     elif row == "14eb":
-        init_14eb(ram, cpu, mode)
+        init_14eb(ram, cpu, mode, ctx)
     elif row == "16bb":
-        init_16bb(ram, cpu, mode)
+        init_16bb(ram, cpu, mode, ctx)
     elif row == "1935":
-        init_1935(ram, cpu, mode)
+        init_1935(ram, cpu, mode, ctx)
     else:
         raise AssertionError(row)
-    return ram, cpu, targets
+    return ram, cpu, targets, ret_cs, ret_ip
 
 
 def compare(row, label, model, callback_type, body, ins):
-    mode, layout = label
-    memory, cpu, targets = make_case(row, body, ins, mode, layout)
+    mode, layout, variant = label
+    memory, cpu, targets, ret_cs, ret_ip = make_case(row, body, ins, mode, layout, variant)
     original = Uc(UC_ARCH_X86, UC_MODE_16)
     original.mem_map(0, helper.RAM_SIZE)
     original.mem_write(0, bytes(memory))
@@ -277,6 +356,7 @@ def compare(row, label, model, callback_type, body, ins):
     expected_events = []
     reached = [False]
     start, end = ROWS[row]["start"], ROWS[row]["end"]
+    exit_addr = helper.physical(ret_cs, ret_ip)
 
     def on_code(emu, address, size, user):
         del size, user
@@ -290,7 +370,7 @@ def compare(row, label, model, callback_type, body, ins):
             emu.mem_write(0, bytes(snapshot))
             for (name, _), reg in zip(helper.Cpu._fields_, helper.REGISTERS):
                 emu.reg_write(reg, getattr(state, name))
-        elif address == helper.physical(0xD000, 0x1234):
+        elif address == exit_addr:
             reached[0] = True
             emu.emu_stop()
         else:
@@ -350,10 +430,10 @@ def main():
         model.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t,
                           ctypes.POINTER(helper.Cpu), callback_type, ctypes.c_void_p]
         model.restype = ctypes.c_int
-        layouts = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),
-                   (0xF123, 0xE000, 0x0002))
-        cases = [(mode, layout) for mode in range(ROWS[row]["modes"])
-                 for layout in layouts]
+        cases = [(mode, layout, variant)
+                 for mode in range(ROWS[row]["modes"])
+                 for layout in LAYOUTS
+                 for variant in (0, 1)]
         for label in cases:
             compare(row, label, model, callback_type, body, ins)
     print(f"u38:{row} original-byte full-state parity: {len(cases)} cases")
@@ -361,3 +441,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
