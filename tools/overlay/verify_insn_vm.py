@@ -242,6 +242,8 @@ class OriginalStepper:
 
 def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, seed, world_fn=None):
     """Probe every decoded instruction start of one row. Returns a JSON-able summary dict."""
+    if states < 1:
+        raise ValueError("states must be at least 1")
     world_fn = world_fn or vuv.make_trial_world
     fid = fn_row["id"]
     cseg = int(fn_row["canonical_seg"], 16)
@@ -284,6 +286,7 @@ def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, se
         plans = directed_states(ins, is_branch) + [None] * states
         first_disagreement = None
         always_wraps = False
+        executed_cases = 0
         for plan in plans:
             for _attempt in range(WRAP_REDRAW_LIMIT + 1):
                 cpu = vuv.PrCpu()
@@ -308,6 +311,7 @@ def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, se
                 break
 
             u, u_flags, u_ram, u_fault, stub_followed, u_dev = stepper.step(cpu, ram_img, ins, is_string, is_call)
+            executed_cases += 1
             summary["cases"] += 1
             summary["cases_stub_followed"] += int(stub_followed)
             iterations = ((cpu.cx - u["cx"]) & 0xFFFF) if is_rep else 1
@@ -388,6 +392,9 @@ def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, se
         if always_wraps and first_disagreement is None:
             summary["starts_unprobed"] += 1
             summary["unprobed"].append(f"0x{ins.address:04X} {ins.mnemonic} (operand always spans the 64 KiB wrap)")
+        elif first_disagreement is None and executed_cases == 0:
+            summary["starts_unprobed"] += 1
+            summary["unprobed"].append(f"0x{ins.address:04X} {ins.mnemonic} (no execution plan)")
         elif first_disagreement is None:
             summary["starts_agree"] += 1
         else:
@@ -437,6 +444,8 @@ def verify_manifest(manifest_paths, *, target_ids=None, states=6, seed=DEFAULT_S
                     obj_cache_dir=None, compile_jobs=None, loader=None, world_fn=None, out=sys.stdout):
     """Probe the target rows of the given manifests. Returns the full result dict; prints one line per row."""
     global _POOL_CTX
+    if states < 1:
+        raise ValueError("states must be at least 1")
     t0 = time.monotonic()
     manifests = [json.loads(Path(p).read_text()) for p in manifest_paths]
     c_sources, include_dirs = vuv._collect_manifest_sources(manifests, extra_sources)
