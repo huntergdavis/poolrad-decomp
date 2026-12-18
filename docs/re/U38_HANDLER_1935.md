@@ -63,17 +63,20 @@ at `+0x3587`/`+0x358A`. Method limit: computed addresses would not be seen.
 ### Factor 2: documented game state the body itself uses
 
 The body reads the following documented fields (offsets into the character record
-behind the far pointer at `[bp+0xC]`/`[bp+0xE]`, per
-`docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` and `docs/re/OVERLAY_UNIT38_WALK_ENTRIES.md`):
+A behind the far pointer at `[bp+0xC]`/`[bp+0xE]`):
 
-- far pointer at record `+0x108`/`+0x10A` (read at `+0x1941`..`+0x1948`);
-- far pointer at the resulting object `+0x0A`/`+0x0C` (read at `+0x194A`..`+0x1953`);
-- byte `+0x10` of that object, compared to `0x13` (read at `+0x1956`..`+0x195E`).
+- far pointer at record `+0x108`/`+0x10A` (read at `+0x193E`);
+- far pointer at the resulting object P's `+0x0A`/`+0x0C` (read at `+0x1943`/`+0x1947`);
+- byte `+0x10` of that resulting object Q, compared to `0x13` (compare starts at
+  `+0x1956`).
 
-It also writes the dispatcher's temporary far-pointer variable `DS:6826`/`DS:6828`
-(at `+0x1954`..`+0x1957`), documented in `docs/re/OVERLAY_UNIT38_WALK_ENTRIES.md`
-(entry 110) as the scratch slot `Q`. The game meaning of byte `+0x10` is not
-documented anywhere found.
+It also writes `DS:6826`/`DS:6828` (stores at `+0x194B`/`+0x194E`), which is
+unit 0x38's scratch far pointer Q, documented in
+`docs/re/OVERLAY_UNIT38_WALK_ENTRIES.md` (entry 110: "`Q` = far pointer at
+`P[0xA..0xD]`, stored to `[0x6826]/[0x6828]`") and
+`docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` (entry 4: "`[0x6826]/[0x6828] = Q`
+(always)"). It is written at 16 unit-0x38 sites, not a dispatcher temporary.
+The game meaning of byte `+0x10` of Q is not documented anywhere found.
 
 ### Body span, byte count, and reviewed_commit form
 
