@@ -19,6 +19,7 @@ SOURCES = (
     "tests/recovered/overlay_u25_entry18_1a6f_oracle.c",
 )
 UNIT, ENTRY, END = 0x0025, 0x1A6F, 0x1CC3
+EXPECTED_BOUNDARY_VISITS = 31
 SYSTEM = 0x0AF8
 STRCMP, STRLOAD, GETMEM, MOVE, STRSTORE = ((SYSTEM, off) for off in (0x0C10, 0x0B0B, 0x023F, 0x0A3F, 0x0B25))
 OVERLAY = (0x03E9, 0x0034)
@@ -300,8 +301,11 @@ def verify(obj_cache):
     need(observed_starts == starts, f"missing caller starts: {sorted(starts - observed_starts)}")
     need(observed_branches == expected_branches, f"missing branch outcomes: {sorted(expected_branches - observed_branches)}")
     need(set(observed_sites) == set(CALLS), f"missing call sites: {sorted(set(CALLS) - observed_sites.keys())}")
+    visits = sum(observed_sites.values())
+    need(visits == EXPECTED_BOUNDARY_VISITS,
+         f"boundary visit count: expected {EXPECTED_BOUNDARY_VISITS}, observed {visits}")
     print(f"THREE_WAY_OK: {len(CASES)} cases; {len(starts)}/191 starts; {len(observed_branches)}/12 outcomes; "
-          f"{sum(observed_sites.values())} boundary visits at {len(observed_sites)}/10 sites; full CPU/FLAGS/RAM; zero credit")
+          f"{visits} boundary visits at {len(observed_sites)}/10 sites; full CPU/FLAGS/RAM; zero credit")
 
 
 def main():
