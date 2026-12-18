@@ -5,9 +5,9 @@ U38 `[0A65,0B11)`, file `[0F6C0,0F76C)`. SHA-256:
 `6e01f0bd068676f7cce373b86d65d381ae966a4049d86637537bfc9827f48886`.
 The 31A2-installed handler is U9E slot 30. No identity or credit is claimed.
 
-The model reads the record's `+108` far pointer Q. Nonzero Q byte `+2` triggers
-`0B0B` and `16EC`. It then clears Q bytes `+2/+1`, calls `0BB8`, when record byte `+112` is above
-`0x34h` decrements it by two, otherwise sets it to `0x32h`, copies the
+The model reads the record's `+108` far pointer P. Nonzero P byte `+2` triggers
+`0B0B` and `16EC`. It then clears P bytes `+2/+1`, calls `0BB8`, when record byte `+112` is above
+`0x34` decrements it by two, otherwise sets it to `0x32`, copies the
 result to `+111`, and calls `09E3` only when the record pointer equals
 `DS:5D92/5D94`. Every normal path returns with `RETF 0Ah`.
 
