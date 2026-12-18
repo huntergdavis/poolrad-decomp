@@ -124,7 +124,7 @@ CF_ARGS = {
     "14eb": {1, 2, 3, 4},  # sp+6 rec off, sp+8 rec seg, sp+10/sp+12 arg copies
     "16bb": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "1935": {3, 4},      # sp+10 rec off, sp+12 rec seg
-    "19d9": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "19d9": {1, 2, 3, 4},  # sp+6 other off, sp+8 other seg, sp+10 rec off, sp+12 rec seg
     "23a4": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23c2": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23ec": {3, 4},      # sp+10 rec off, sp+12 rec seg
@@ -147,10 +147,15 @@ EXCEPTIONS = [
     ("16bb", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("1935", "arg3", "sp+10 is rec offset (control-flow pointer)"),
     ("1935", "arg4", "sp+12 is rec segment (control-flow pointer)"),
+    ("19d9", "arg1", "sp+6 is other offset (control-flow pointer)"),
+    ("19d9", "arg2", "sp+8 is other segment (control-flow pointer)"),
+    ("19d9", "arg3", "sp+10 is rec offset (control-flow pointer)"),
+    ("19d9", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("14eb", "stub0_ax", "AL bits 1-7 fixed 0: 001F/0089 return boolean AL (control flow)"),
     ("14eb", "stub1_ax", "AL bits 1-7 fixed 0: 001F/0089 may return boolean AL (control flow)"),
     ("1ba8", "stub*_ax", "AL bits 0,2-7 fixed 0: 23B7 returns AL in {0,2} (control flow)"),
     ("23ec", "stub0_ax", "AL bits 1-7 fixed 0: 2199 returns boolean AL (control flow)"),
+    ("19d9", "stub0_ax", "AL bit 0 varies by mode (probe returns 0/1); bits 1-7 fixed 0"),
 ]
 
 def source(row):
@@ -317,12 +322,24 @@ def init_1935(ram, cpu, mode, ctx):
 def init_19d9(ram, cpu, mode, ctx):
     rec = ctx["rec"]
     other = ctx["node1"]
-    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])   # [bp+0xc]
-    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])   # [bp+0xe]
-    helper.put16(ram, cpu.ss, cpu.sp + 8, other[1])  # [bp+0x8]
-    helper.put16(ram, cpu.ss, cpu.sp + 10, other[0]) # [bp+0xa]
-    ram[helper.physical(rec[0], rec[1] + 0x11B)] = 0x00 if mode == 0 else 0x01
-    ram[helper.physical(other[0], other[1] + 0x03)] = 0x42
+    # Entry stack (before prologue): sp+0/2=ret, sp+4=arg0, sp+6=arg1, sp+8=arg2,
+    # sp+10=arg3, sp+12=arg4. After prologue (push bp; mov bp,sp; sub sp,2):
+    # bp=entry_sp, [bp+8]=arg1=other_off, [bp+A]=arg2=other_seg,
+    # [bp+C]=arg3=rec_off, [bp+E]=arg4=rec_seg.
+    helper.put16(ram, cpu.ss, cpu.sp + 6, other[1])   # [bp+0x8] other offset
+    helper.put16(ram, cpu.ss, cpu.sp + 8, other[0])   # [bp+0xA] other segment
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])    # [bp+0xC] record offset
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])    # [bp+0xE] record segment
+    # Seed distinct non-zero bytes around the two read offsets so a wrong
+    # offset is detected. Vary per mode/variant via ctx["recbyte"] and seed.
+    rec_base = helper.physical(rec[0], rec[1])
+    other_base = helper.physical(other[0], other[1])
+    ram[rec_base + 0x11A] = 0xA5
+    ram[rec_base + 0x11B] = 0x00 if mode == 0 else 0x01
+    ram[rec_base + 0x11C] = 0x5A
+    ram[other_base + 0x02] = 0x3C
+    ram[other_base + 0x03] = ctx["recbyte"]  # varies per case
+    ram[other_base + 0x04] = 0xC3
 
 
 def init_23a4(ram, cpu, mode, ctx):
@@ -809,6 +826,12 @@ def _exception_reason(row, name, stuck_mask):
         if m:
             explained |= m
             reasons.append("AL bits 1-7 fixed 0: 2199 returns boolean AL (control flow)")
+    # 19d9 stub0 AX: probe returns AL in {0,1}; bit 0 varies, bits 1-7 fixed 0.
+    if row == "19d9" and name == "stub0_ax":
+        m = stuck_mask & 0x00FE
+        if m:
+            explained |= m
+            reasons.append("AL bits 1-7 fixed 0: probe returns 0/1 (control flow)")
     # 14eb stub0 AX bit 0 is not excepted (varies: mode0->0, mode1/2->1).
     if stuck_mask & ~explained:
         return None
