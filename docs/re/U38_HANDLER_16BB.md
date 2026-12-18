@@ -60,15 +60,20 @@ at `+0x3512`/`+0x3515`. Method limit: computed addresses would not be seen.
 ### Factor 2: documented game state the body itself uses
 
 The body reads the following documented record fields (offsets into the character record
-behind the far pointer at `[bp+0xC]`/`[bp+0xE]`, per
-`docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` and `docs/re/OVERLAY_UNIT38_WALK_ENTRIES.md`):
+A behind the far pointer at `[bp+0xC]`/`[bp+0xE]`):
 
-- far pointer at record `+0x108`/`+0x10A` (read at `+0x16C3`..`+0x16CA`);
-- far pointer at the resulting object `+0x0A`/`+0x0C` (read at `+0x16CD`..`+0x16D4`);
-- byte `+0x2E` of that object, compared to `2` (read at `+0x16DB`).
+- far pointer at record `+0x108`/`+0x10A` (the `les` at `+0x16C1`);
+- far pointer at the resulting object P's `+0x0A`/`+0x0C` (the `les` at `+0x16C6`);
+- byte `+0x2E` of that resulting object Q, compared to `2` (read at `+0x16CA`).
 
-The meaning of byte `+0x2E` is not established beyond its documentation as a linked
-byte (`docs/re/RESIDENT_CHARACTER_LINK_FLAGS.md`).
+The chain `A+0x108 -> P+0xA -> Q` is documented in the credited entries 4 and 110
+of the unit 0x38 entry docs (`docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` entry 4:
+"P = `A[0x108..]`; Q = `P[0xA..0xD]`"; `docs/re/OVERLAY_UNIT38_WALK_ENTRIES.md`
+entry 110: "head at record `+0xC8`, link at node `+0x2A`"). The cited
+`docs/re/RESIDENT_CHARACTER_LINK_FLAGS.md` does NOT define this byte: its `+0x2E`
+is a byte of the object linked from character `+0xCC`/`+0xCE`, a different
+structure. Here the byte is `Q[+0x2E]`, and `Q[+0x2E]` itself is undocumented.
+No `DS` game variable is read or written directly by this body.
 
 ### Body span, byte count, and reviewed_commit form
 
