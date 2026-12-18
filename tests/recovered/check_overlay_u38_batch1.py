@@ -61,8 +61,15 @@ ROWS = {
         "symbol": "pr_u38_handler_23a4", "modes": 1,
         "sources": ["src/recovered/overlay_u38_handler_23a4.c"],
     },
+    "1ba8": {
+        "start": 0x1BA8, "end": 0x1C8D, "instructions": 86,
+        "sha": "b9c8e02ab99754575487bd7a3231c91f6ea3f21e9c226beb9f157c972058ac64",
+        "symbol": "pr_u38_handler_1ba8", "modes": 5,
+        "sources": ["src/recovered/overlay_u38_handler_1ba8.c"],
+    },
 }
-LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678, 0x03E0: 0x789A}
+LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678, 0x03E0: 0x789A,
+          0x0068: 0x9ABC, 0x03DB: 0xABCD}
 ARG_BYTES = {
     0x023F: 2, 0x16A8: 8, 0x1509: 8, 0x15F7: 8,
     0x0254: 6, 0x0B0B: 4, 0x16EC: 12, 0x0BB8: 4,
@@ -71,6 +78,15 @@ ARG_BYTES = {
     0x15EB: 8,
     0x006B: 4, 0x0052: 12,
     0x2122: 6,
+    0x23B7: 4, 0x2199: 10, 0x19DE: 2,
+    0x1A29: 12, 0x005C: 4, 0x0061: 4,
+    0x0039: 20, 0x002A: 10, 0x0084: 0,
+}
+ROW_ARG_BYTES = {
+    "1ba8": {0x0043: 8, 0x0048: 10},
+    "1cad": {0x0043: 8},
+    "1e77": {0x0043: 24, 0x0048: 8},
+    "23ec": {0x0048: 12},
 }
 
 
@@ -196,6 +212,36 @@ def init_23a4(ram, cpu, mode):
     helper.put16(ram, p1[0], p1[1] + 0x0C, 0x2222)
 
 
+def init_1ba8(ram, cpu, mode):
+    rec = (0x4000, 0x0100)
+    helper.put16(ram, cpu.ss, cpu.sp + 10, 0x3333)
+    helper.put16(ram, cpu.ss, cpu.sp + 12, 0x4444)
+    if mode == 0:
+        helper.put16(ram, cpu.ds, 0x5D96, 0)
+        helper.put16(ram, cpu.ds, 0x5D98, 0)
+        return
+    helper.put16(ram, cpu.ds, 0x5D96, rec[1])
+    helper.put16(ram, cpu.ds, 0x5D98, rec[0])
+    helper.put16(ram, rec[0], rec[1] + 0x104, 0)
+    helper.put16(ram, rec[0], rec[1] + 0x106, 0)
+    if mode == 1:
+        ram[helper.physical(rec[0], rec[1] + 0x10D)] = 0
+        ram[helper.physical(rec[0], rec[1] + 0x10E)] = 0
+    elif mode == 2:
+        ram[helper.physical(rec[0], rec[1] + 0x10D)] = 1
+        ram[helper.physical(rec[0], rec[1] + 0x10E)] = 5
+    elif mode == 3:
+        ram[helper.physical(rec[0], rec[1] + 0x10D)] = 1
+        ram[helper.physical(rec[0], rec[1] + 0x10E)] = 2
+        ram[helper.physical(cpu.ds, 0x6816)] = 3
+        ram[helper.physical(rec[0], rec[1] + 0x2E)] = 5
+    elif mode == 4:
+        ram[helper.physical(rec[0], rec[1] + 0x10D)] = 1
+        ram[helper.physical(rec[0], rec[1] + 0x10E)] = 2
+        ram[helper.physical(cpu.ds, 0x6816)] = 6
+        ram[helper.physical(rec[0], rec[1] + 0x2E)] = 7
+
+
 def effect(row, target, ram, cpu, index, mode):
     del index
     if target == 0x023F:
@@ -205,8 +251,12 @@ def effect(row, target, ram, cpu, index, mode):
         cpu.ax = (cpu.ax & 0xFF00) | (0 if mode == 0 else 1)
     elif row == "14eb" and target == 0x0089:
         cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 2 else 0)
+    elif row == "1ba8" and target == 0x23B7:
+        cpu.ax = (cpu.ax & 0xFF00) | (2 if mode in (3, 4) else 0)
     cpu.flags = 0x7202
-    apply_retf(cpu, ram, ARG_BYTES[target])
+    row_args = ROW_ARG_BYTES.get(row, {})
+    arg_bytes = row_args[target] if target in row_args else ARG_BYTES[target]
+    apply_retf(cpu, ram, arg_bytes)
 
 
 def make_case(row, body, ins, mode, layout):
@@ -253,6 +303,8 @@ def make_case(row, body, ins, mode, layout):
         init_1935(ram, cpu, mode)
     elif row == "23a4":
         init_23a4(ram, cpu, mode)
+    elif row == "1ba8":
+        init_1ba8(ram, cpu, mode)
     else:
         raise AssertionError(row)
     return ram, cpu, targets

@@ -1,0 +1,40 @@
+# U38 routine: readable handler at +0x1BA8
+
+`pr_u38_handler_1ba8` is a hand-written translation of all 229 reachable bytes /
+86 instructions at U38 `[1BA8,1C8D)`, file `[10803,108E8)`. SHA-256:
+`b9c8e02ab99754575487bd7a3231c91f6ea3f21e9c226beb9f157c972058ac64`.
+No identity or credit is claimed.
+
+The model loads the far pointer at `DS:5D96h/5D98h` into the local `[bp-4]/[bp-2]`
+chain. While the pointer is non-null it calls `00B0:002Ah`, then checks byte
+`+10Dh` of the current node: when zero it skips to the next node; otherwise it
+calls `00BA:23B7h` and compares AL to byte `+10Eh`. On a match it computes a
+bonus byte from `[DS:6814h + index]` and byte `+2Eh`, calls `00B0:0043h`,
+`00B0:0048h`, `0AF8:0B0Bh`, and `00B0:0084h`, then advances through the `+104h`
+next pointer. It returns with `RETF 0Ah` after restoring SP from BP.
+
+All far targets (`002A`, `23B7`, `0043`, `0048`, `0B0B`, `0084`) remain host
+boundaries. The host supplies callee effects and complete far returns; the model
+checks returned CS:IP and reports abort or unexpected transfer without rollback.
+
+## Conditional branches
+
+| Offset | Condition | Taken outcome | Not-taken outcome | Harness mode (taken) | Harness mode (not taken) |
+|---|---|---|---|---|---|
+| 0x1BC1 | `jne 0x1BC6` (ptr OR != 0) | enter loop body | exit loop | 1,2,3,4 (first iteration) | 0; 1,2,3,4 (second iteration) |
+| 0x1BE3 | `jne 0x1BE8` (byte es:[di+10Dh] != 0) | continue body | skip to next node | 2,3,4 | 1 |
+| 0x1BFB | `jne 0x1C71` (AL != es:[di+10Eh]) | skip to next node | continue to bonus/calls | 2 | 3,4 |
+| 0x1C11 | `jb 0x1C16` (byte [ds:di+6814h] < 6) | skip increment | increment [bp-5] | 3 | 4 |
+| 0x1C1E | `jne 0x1C24` (byte es:[di+2Eh] != 7) | skip add | add 2 to [bp-5] | 3 | 4 |
+
+Mutant test: each C condition above was temporarily replaced with `1` and then
+`0` in a scratch copy; the parity harness failed for every mutant (B1 forced-0
+hung/timed out; all others produced RAM/state mismatches).
+
+The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers five
+routes, abort, transfer, and argument checks.
+`tests/recovered/check_overlay_u38_batch1.py 1ba8` executes the original bytes
+in Unicorn and compares full 1 MiB RAM, all 14 CPU fields, and ordered 12-word
+call frames in **15/15 cases** across five routes and three stack layouts. No
+callee body, native game capture, live gameplay integration, or end-to-end
+native parity is claimed.
