@@ -1,0 +1,76 @@
+# U38 routine: readable handler at +0x1BA8
+
+`pr_u38_handler_1ba8` is a hand-written translation of all 229 reachable bytes /
+86 instructions at U38 `[1BA8,1C8D)`, file `[10803,108E8)`. SHA-256:
+`b9c8e02ab99754575487bd7a3231c91f6ea3f21e9c226beb9f157c972058ac64`.
+No identity or credit is claimed.
+
+The model loads the far pointer at `DS:5D96h/5D98h` into the local `[bp-4]/[bp-2]`
+chain. While the pointer is non-null it calls `00B0:002Ah`, then checks byte
+`+10Dh` of the current node: when zero it skips to the next node; otherwise it
+calls `00BA:23B7h` and compares AL to byte `+10Eh`. On a match it computes a
+bonus byte from `[DS:6814h + index]` and byte `+2Eh`, calls `00B0:0043h`,
+`00B0:0048h`, `0AF8:0B0Bh`, and `00B0:0084h`, then advances through the `+104h`
+next pointer. It returns with `RETF 0Ah` after restoring SP from BP.
+
+All far targets (`002A`, `23B7`, `0043`, `0048`, `0B0B`, `0084`) remain host
+boundaries. The host supplies callee effects and complete far returns; the model
+checks returned CS:IP and reports abort or unexpected transfer without rollback.
+
+## Conditional branches
+
+| Offset | Condition | Taken outcome | Not-taken outcome | Harness mode (taken) | Harness mode (not taken) |
+|---|---|---|---|---|---|
+| 0x1BC1 | `jne 0x1BC6` (ptr OR != 0) | enter loop body | exit loop | 1,2,3,4 (first iteration) | 0; 1,2,3,4 (second iteration) |
+| 0x1BE3 | `jne 0x1BE8` (byte es:[di+10Dh] != 0) | continue body | skip to next node | 2,3,4 | 1 |
+| 0x1BFB | `jne 0x1C71` (AL != es:[di+10Eh]) | skip to next node | continue to bonus/calls | 2 | 3,4 |
+| 0x1C11 | `jb 0x1C16` (byte [ds:di+6814h] < 6) | skip increment | increment [bp-5] | 3 | 4 |
+| 0x1C1E | `jne 0x1C24` (byte es:[di+2Eh] != 7) | skip add | add 2 to [bp-5] | 3 | 4 |
+
+Mutant test: each of the five conditionals above was forced true and then false in a
+scratch copy of the C; all ten variants failed the 1ba8 parity harness.
+
+
+## Values read after a callback
+
+- `00B0:002A` (0x1BD5, returns 0x1BDA): reads node byte **es:[di+0x10D]** from
+  memory through pointer [bp-4]/[bp-2] (`cmp byte ptr es:[di+0x10D],0` at
+  0x1BDD). No AX/DX/flags read. Stub mutates +10D to a mode-consistent value
+  (0 for mode 1, 0xA5 for modes 2-4) so a cached read diverges.
+- `00BA:23B7` (0x1BEE, returns 0x1BF3): reads **AL** (`cmp al,es:[di+0x10E]`
+  at 0x1BF6) and node byte **es:[di+0x10E]** (memory through pointer) at
+  0x1BF6 and again at 0x1C04; reads **DS:[0x6814+index]** (DS global, index
+  from +10E) at 0x1C0C; reads **es:[di+0x2E]** (memory through pointer) at
+  0x1C19. No DX read. Stub returns unpredictable AX/DX with AH poisoned, then
+  sets AL to 2 for modes 3-4 / 0 otherwise; stub mutates +10E, DS:6814+index,
+  and +2E to mode-consistent non-init values.
+- `00B0:0043` (0x1C31, returns 0x1C36): reads **AL** (`mov [bp-6],al` at
+  0x1C36). No DX/flags/memory read. Stub returns unpredictable AX/DX (AH
+  poisoned).
+- `00B0:0048` (0x1C48, returns 0x1C4D): reads **AL** (`xor ah,ah` at 0x1C4D
+  preserves AL). No DX/flags/memory read. Stub returns unpredictable AX/DX (AH
+  poisoned).
+- `0AF8:0B0B` (0x1C67, returns 0x1C6C): no register/flag/global/memory read
+  (falls through to 0084). Stub returns unpredictable AX/DX.
+- `00B0:0084` (0x1C6C, returns 0x1C71): no AX/DX/flags read; control reaches
+  0x1C71 which reads node **es:[di+0x104]/+0x106** (memory through pointer) to
+  advance the list. The stub leaves these link words at their initialized values
+  (0 for the single-node/end-of-list case; node2 for the two-node modes 2-4), and
+  in mode 4 mutates them to 0 after the callback so a cached link diverges.
+- Modes 2, 3 and 4 use a two-node list: the first node's +0x104/+0x106 link
+  points to node2, and node2's +0x10D is 0, +0x10E is 5 (init; the 23B7 stub
+  then mutates the current node's +0x10E to a mode-consistent value).
+- Frame-slot rewrite: after the `00B0:0043` callback in mode 3, the harness
+  rewrites the caller's [bp-4]/[bp-2] node pointer slots to 0 identically on both
+  sides, so a cached pointer diverges.
+The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers five
+routes, abort, transfer, and argument checks.
+`tests/recovered/check_overlay_u38_batch1.py 1ba8` executes the original bytes
+in Unicorn and compares full 1 MiB RAM, all 14 CPU fields, and ordered 12-word
+call frames in **120/120 cases** across five routes, three stack layouts, and eight seed variants per (route, layout). No
+callee body, native game capture, live gameplay integration, or end-to-end
+native parity is claimed.
+
+## Harness parity
+
+The harness has a per-row bit-coverage assertion (`--bit-coverage`) over the entry values AX, BX, CX, DX, SI, DI, ES, BP, the five argument words, the return CS and IP, the record and node pointer halves, and the stub-returned AX, DX and FLAGS, with the exceptions listed in the harness. It does not cover entry FLAGS, SP, DS, SS or the entry CS:IP, and it computes coverage from a parallel copy of the case values rather than from the values the cases run on; these gaps are tracked in issue #2289.

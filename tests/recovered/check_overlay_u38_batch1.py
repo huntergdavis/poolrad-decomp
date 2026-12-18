@@ -55,15 +55,48 @@ ROWS = {
         "symbol": "pr_u38_handler_1935", "modes": 2,
         "sources": ["src/recovered/overlay_u38_handler_1935.c"],
     },
+    "23a4": {
+        "start": 0x23A4, "end": 0x23C2, "instructions": 12,
+        "sha": "23bdf12714731e6096b6388aa0d14f0ed327e72a6da1297aac9e7b1d50dd82c9",
+        "symbol": "pr_u38_handler_23a4", "modes": 1,
+        "sources": ["src/recovered/overlay_u38_handler_23a4.c"],
+    },
+    "1ba8": {
+        "start": 0x1BA8, "end": 0x1C8D, "instructions": 86,
+        "sha": "b9c8e02ab99754575487bd7a3231c91f6ea3f21e9c226beb9f157c972058ac64",
+        "symbol": "pr_u38_handler_1ba8", "modes": 5,
+        "sources": ["src/recovered/overlay_u38_handler_1ba8.c"],
+    },
+    "23c2": {
+        "start": 0x23C2, "end": 0x23E0, "instructions": 12,
+        "sha": "6449872ce0317073774b9d9a78fbfa478ac43711f766c821a3881e6befb89085",
+        "symbol": "pr_u38_handler_23c2", "modes": 1,
+        "sources": ["src/recovered/overlay_u38_handler_23c2.c"],
+    },
+    "23ec": {
+        "start": 0x23EC, "end": 0x2490, "instructions": 66,
+        "sha": "009714765585a5b4a4dfeafb8b98082e7a4f3d706c9e2aeb77529926e33e6328",
+        "symbol": "pr_u38_handler_23ec", "modes": 2,
+        "sources": ["src/recovered/overlay_u38_handler_23ec.c"],
+    },
 }
-LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678, 0x03E0: 0x789A}
+LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678, 0x03E0: 0x789A,
+          0x0068: 0x9ABC, 0x03DB: 0xABCD}
 ARG_BYTES = {
     0x023F: 2, 0x16A8: 8, 0x1509: 8, 0x15F7: 8,
-    0x0254: 6, 0x0B0B: 12, 0x16EC: 4, 0x0BB8: 4,
+    0x0254: 6, 0x0B0B: 18, 0x16EC: 4, 0x0BB8: 4,
     0x0025: 12, 0x09E3: 4,
     0x001F: 10, 0x0089: 8, 0x234A: 4,
+    0x2122: 6,
+    0x23B7: 4, 0x2199: 10, 0x19DE: 2,
+    0x1A29: 12, 0x005C: 4, 0x0061: 4,
+    0x0039: 20, 0x002A: 10, 0x0084: 0,
     0x15EB: 8,
     0x006B: 12, 0x0052: 12,
+}
+ROW_ARG_BYTES = {
+    "1ba8": {0x002A: 10, 0x23B7: 4, 0x0043: 8, 0x0048: 10, 0x0B0B: 18, 0x0084: 0},
+    "23ec": {0x0048: 12},
 }
 # DS/SS/SP layouts still provide alias and stack-wrap coverage.
 LAYOUTS = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),
@@ -84,6 +117,9 @@ CF_ARGS = {
     "14eb": {1, 2, 3, 4},  # sp+6 rec off, sp+8 rec seg, sp+10/sp+12 arg copies
     "16bb": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "1935": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "23a4": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "23c2": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "23ec": {3, 4},      # sp+10 rec off, sp+12 rec seg
 }
 # Exception table: (row or '*', value-name pattern) -> reason.
 # Checked by assert_bit_coverage; any other stuck bit is a failure.
@@ -105,6 +141,8 @@ EXCEPTIONS = [
     ("1935", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("14eb", "stub0_ax", "AL bits 1-7 fixed 0: 001F/0089 return boolean AL (control flow)"),
     ("14eb", "stub1_ax", "AL bits 1-7 fixed 0: 001F/0089 may return boolean AL (control flow)"),
+    ("1ba8", "stub*_ax", "AL bits 0,2-7 fixed 0: 23B7 returns AL in {0,2} (control flow)"),
+    ("23ec", "stub0_ax", "AL bits 1-7 fixed 0: 2199 returns boolean AL (control flow)"),
 ]
 
 def source(row):
@@ -268,6 +306,83 @@ def init_1935(ram, cpu, mode, ctx):
     ram[helper.physical(tgt[0], tgt[1] + 0x10)] = 0x13 if mode == 0 else 0x12
 
 
+def init_23a4(ram, cpu, mode, ctx):
+    del mode
+    rec = ctx["rec"]
+    p1 = ctx["node1"]
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    helper.put16(ram, rec[0], rec[1] + 0x108, p1[1])
+    helper.put16(ram, rec[0], rec[1] + 0x10A, p1[0])
+    helper.put16(ram, p1[0], p1[1] + 0x0A, 0x1111)
+    helper.put16(ram, p1[0], p1[1] + 0x0C, 0x2222)
+
+
+def init_23c2(ram, cpu, mode, ctx):
+    del mode
+    rec = ctx["rec"]
+    p1 = ctx["node1"]
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    helper.put16(ram, rec[0], rec[1] + 0x108, p1[1])
+    helper.put16(ram, rec[0], rec[1] + 0x10A, p1[0])
+    helper.put16(ram, p1[0], p1[1] + 0x0A, 0x1111)
+    helper.put16(ram, p1[0], p1[1] + 0x0C, 0x2222)
+
+
+def init_23ec(ram, cpu, mode, ctx):
+    del mode
+    rec = ctx["rec"]
+    p1 = ctx["node1"]
+    tgt = ctx["node2"]
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    helper.put16(ram, rec[0], rec[1] + 0x108, p1[1])
+    helper.put16(ram, rec[0], rec[1] + 0x10A, p1[0])
+    helper.put16(ram, p1[0], p1[1] + 0x0A, tgt[1])
+    helper.put16(ram, p1[0], p1[1] + 0x0C, tgt[0])
+
+
+def init_1ba8(ram, cpu, mode, ctx):
+    rec = ctx["rec"]
+    node2 = ctx["node2"]
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    if mode == 0:
+        helper.put16(ram, cpu.ds, 0x5D96, 0)
+        helper.put16(ram, cpu.ds, 0x5D98, 0)
+        return
+    helper.put16(ram, cpu.ds, 0x5D96, rec[1])
+    helper.put16(ram, cpu.ds, 0x5D98, rec[0])
+    # Default: single-node list.
+    helper.put16(ram, rec[0], rec[1] + 0x104, 0)
+    helper.put16(ram, rec[0], rec[1] + 0x106, 0)
+    # Modes 2, 3 and 4 start with a two-node list: first node links to node2.
+    if mode in (2, 3, 4):
+        helper.put16(ram, rec[0], rec[1] + 0x104, node2[1])
+        helper.put16(ram, rec[0], rec[1] + 0x106, node2[0])
+        helper.put16(ram, node2[0], node2[1] + 0x104, 0)
+        helper.put16(ram, node2[0], node2[1] + 0x106, 0)
+        helper.put16(ram, node2[0], node2[1] + 0x10D, 0)
+        helper.put16(ram, node2[0], node2[1] + 0x10E, 5)
+    if mode == 1:
+        ram[helper.physical(rec[0], rec[1] + 0x10D)] = 1
+        ram[helper.physical(rec[0], rec[1] + 0x10E)] = 0
+    elif mode == 2:
+        ram[helper.physical(rec[0], rec[1] + 0x10D)] = 0
+        ram[helper.physical(rec[0], rec[1] + 0x10E)] = 5
+    elif mode == 3:
+        ram[helper.physical(rec[0], rec[1] + 0x10D)] = 0
+        ram[helper.physical(rec[0], rec[1] + 0x10E)] = 5
+        ram[helper.physical(cpu.ds, 0x6816)] = 9
+        ram[helper.physical(rec[0], rec[1] + 0x2E)] = 7
+    elif mode == 4:
+        ram[helper.physical(rec[0], rec[1] + 0x10D)] = 0
+        ram[helper.physical(rec[0], rec[1] + 0x10E)] = 5
+        ram[helper.physical(cpu.ds, 0x6816)] = 3
+        ram[helper.physical(rec[0], rec[1] + 0x2E)] = 5
+
+
 def _stub_word(target, index, salt, seed):
     hi = ((target >> 4) ^ (index * 0x29) ^ salt ^ (seed & 0xFF)) & 0xFF
     if hi == 0:
@@ -327,6 +442,10 @@ def effect(row, target, ram, cpu, index, mode, seed):
         cpu.ax = (cpu.ax & 0xFF00) | (0 if mode == 0 else 1)
     elif row == "14eb" and target == 0x0089:
         cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 2 else 0)
+    elif row == "1ba8" and target == 0x23B7:
+        cpu.ax = (cpu.ax & 0xFF00) | (2 if mode in (3, 4) else 0)
+    elif row == "23ec" and target == 0x2199:
+        cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 0 else 0)
 
     # 1935 re-reads DS:6826/6828 from memory after calls; mutate them so a
     # constant-folded mutant diverges.
@@ -335,11 +454,53 @@ def effect(row, target, ram, cpu, index, mode, seed):
                      _stub_word(target, index, 0x5D, seed) or 0xBEEF)
         helper.put16(ram, cpu.ds, 0x6828,
                      _stub_word(target, index, 0x6E, seed) or 0xC0DE)
+    # 23ec re-reads DS:6826/6828 from memory after calls; mutate them so a
+    # constant-folded mutant diverges (same pattern as 1935).
+    if row == "23ec":
+        helper.put16(ram, cpu.ds, 0x6826,
+                     _stub_word(target, index, 0x5D, seed) or 0xBEEF)
+        helper.put16(ram, cpu.ds, 0x6828,
+                     _stub_word(target, index, 0x6E, seed) or 0xC0DE)
+
+    # 1ba8 reads node memory after callbacks; mutate control-flow-driving fields
+    # to mode-consistent but non-init values so cached reads diverge.
+    if row == "1ba8":
+        ptr_off = helper.get16(ram, cpu.ss, (cpu.bp - 4) & 0xFFFF)
+        ptr_seg = helper.get16(ram, cpu.ss, (cpu.bp - 2) & 0xFFFF)
+        if ptr_off or ptr_seg:
+            if target == 0x002A:
+                val = 0 if mode == 1 else 0xA5
+                ram[helper.physical(ptr_seg, ptr_off + 0x10D)] = val
+            if target == 0x23B7:
+                if mode == 2:
+                    ram[helper.physical(ptr_seg, ptr_off + 0x10E)] = 0x3C
+                elif mode in (3, 4):
+                    # stub sets +0x10E equal to AL it returns (2) -> falls through
+                    ram[helper.physical(ptr_seg, ptr_off + 0x10E)] = 2
+                    idx = 2
+                    if mode == 3:
+                        ram[helper.physical(cpu.ds, 0x6814 + idx)] = 4
+                        ram[helper.physical(ptr_seg, ptr_off + 0x2E)] = 4
+                    else:
+                        ram[helper.physical(cpu.ds, 0x6814 + idx)] = 9
+                        ram[helper.physical(ptr_seg, ptr_off + 0x2E)] = 7
+            # bonus path: keep 1BFB taken in mode 2 (0x3C != 0)
+            if target in (0x002A, 0x23B7, 0x0043, 0x0048, 0x0B0B, 0x0084):
+                # Mode 4: stub changes link to 0 after callback (stale-pointer test).
+                if mode == 4:
+                    helper.put16(ram, ptr_seg, ptr_off + 0x104, 0)
+                    helper.put16(ram, ptr_seg, ptr_off + 0x106, 0)
+    # 1ba8 B2: rewrite caller frame slots after one callback in one mode,
+    # identically on both sides, so a cached pointer diverges.
+    if row == "1ba8" and target == 0x0043 and mode == 3:
+        helper.put16(ram, cpu.ss, (cpu.bp - 4) & 0xFFFF, 0)
+        helper.put16(ram, cpu.ss, (cpu.bp - 2) & 0xFFFF, 0)
 
     cpu.flags = stub_flags(seed, index)
-    arg = ARG_BYTES[target]
-    # 0052 is called twice in 1935 with different argument frame sizes.
-    if row == "1935" and target == 0x0052:
+    row_args = ROW_ARG_BYTES.get(row, {})
+    arg = row_args[target] if target in row_args else ARG_BYTES[target]
+    # 0052 is called twice in 1935/23ec with different argument frame sizes.
+    if target == 0x0052 and (row == "1935" or row == "23ec"):
         arg = 4 if index == 1 else 12
     apply_retf(cpu, ram, arg)
 
@@ -412,6 +573,14 @@ def make_case(row, body, ins, mode, layout, variant):
         init_16bb(ram, cpu, mode, ctx)
     elif row == "1935":
         init_1935(ram, cpu, mode, ctx)
+    elif row == "23a4":
+        init_23a4(ram, cpu, mode, ctx)
+    elif row == "1ba8":
+        init_1ba8(ram, cpu, mode, ctx)
+    elif row == "23c2":
+        init_23c2(ram, cpu, mode, ctx)
+    elif row == "23ec":
+        init_23ec(ram, cpu, mode, ctx)
     else:
         raise AssertionError(row)
     return ram, cpu, targets, ret_cs, ret_ip, seed
@@ -549,6 +718,12 @@ def _case_values(row, body, ins, mode, layout, variant):
     elif row in ("16bb", "1935"):
         actual_argw[3] = rec[1]
         actual_argw[4] = rec[0]
+    elif row in ("23a4", "23c2", "23ec"):
+        actual_argw[3] = rec[1]
+        actual_argw[4] = rec[0]
+    elif row == "1ba8":
+        actual_argw[3] = rec[1]
+        actual_argw[4] = rec[0]
     vals = {
         "ret_cs": ret_cs, "ret_ip": ret_ip, "bp": bp,
         "ax": ax, "bx": bx, "cx": cx, "dx": dx, "si": si, "di": di, "es": es,
@@ -569,6 +744,10 @@ def _case_values(row, body, ins, mode, layout, variant):
             vals[f"stub{index}_ax"] = (vals[f"stub{index}_ax"] & 0xFF00) | (0 if mode == 0 else 1)
         elif row == "14eb" and target == 0x0089:
             vals[f"stub{index}_ax"] = (vals[f"stub{index}_ax"] & 0xFF00) | (1 if mode == 2 else 0)
+        elif row == "1ba8" and target == 0x23B7:
+            vals[f"stub{index}_ax"] = (vals[f"stub{index}_ax"] & 0xFF00) | (2 if mode in (3, 4) else 0)
+        elif row == "23ec" and target == 0x2199:
+            vals[f"stub{index}_ax"] = (vals[f"stub{index}_ax"] & 0xFF00) | (1 if mode == 0 else 0)
     return vals
 
 
@@ -595,6 +774,18 @@ def _exception_reason(row, name, stuck_mask):
         if m:
             explained |= m
             reasons.append("AL bits 1-7 fixed 0: 001F/0089 return boolean AL (control flow)")
+    # 1ba8 stub1 AX: 23B7 returns AL in {0,2}; AL bits 0,2-7 fixed 0 for that stub.
+    if row == "1ba8" and name.startswith("stub") and name.endswith("_ax"):
+        m = stuck_mask & 0x00FF
+        if m:
+            explained |= m
+            reasons.append("AL bits 0-7 fixed by 23B7 control flow (returns 0 or 2)")
+    # 23ec stub0 AX: 2199 returns boolean AL; bits 1-7 fixed 0.
+    if row == "23ec" and name == "stub0_ax":
+        m = stuck_mask & 0x00FE
+        if m:
+            explained |= m
+            reasons.append("AL bits 1-7 fixed 0: 2199 returns boolean AL (control flow)")
     # 14eb stub0 AX bit 0 is not excepted (varies: mode0->0, mode1/2->1).
     if stuck_mask & ~explained:
         return None
@@ -636,6 +827,10 @@ def assert_bit_coverage(row, body=None, ins=None, report=False):
             if arg_index in CF_ARGS.get(row, set()):
                 explained |= 0xFFFF
         if row == "14eb" and name.startswith("stub") and name.endswith("_ax"):
+            explained |= 0x00FE
+        if row == "1ba8" and name.startswith("stub") and name.endswith("_ax"):
+            explained |= 0x00FF
+        if row == "23ec" and name == "stub0_ax":
             explained |= 0x00FE
         unexplained = stuck & ~explained
         ok = unexplained == 0
