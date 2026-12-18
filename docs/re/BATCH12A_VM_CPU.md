@@ -32,7 +32,7 @@ Runtime dependencies lifted in the same unit, zero credit:
 
 `OVL_0038_317A` branches at `0x3181` on the byte argument at `SS:BP+6`. The
 directed case `arg6_zero` (`SS:0x7E04 = 0x0000`) closes the taken outcome next to
-the 16 random trials' fall-through, giving 15/15 reachable starts and 2/2
+the random trials' fall-through, giving 15/15 reachable starts and 2/2
 conditional outcomes. `OVL_0038_2901` has no conditional sites: 10/10 starts.
 
 ## Verification

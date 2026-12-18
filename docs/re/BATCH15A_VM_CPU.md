@@ -27,16 +27,18 @@ timeout:
   (INT 16h AH=01h, INT 21h AH=2Ch), `OVL_0038_23A4` and `OVL_0038_23C2`
   (INT 00h/08h, which are CPU exceptions, not software INTs).
 - So on this pool the dominant cost is execution time, not an undeclared INT:
-  most rows are long functions that a 16-trial differential does not finish in
+  most rows are long functions that the differential sweep does not finish in
   a minute. Adding an INT service function does not unblock them, and a stub
   that pretends to answer DOS would hide the very behaviour the differential
   is supposed to compare, so none of the INT rows above is claimed here.
 
 ## Target functions (5)
 
-Each row reaches 100% of its reachable instruction starts and 100% of its
-conditional branch outcomes, live Unicorn 2.1.4 + EGA, zero C/Unicorn
-mismatches, with the batch's 16 random trials plus a `--auto-cover 250` pass.
+Each selected row reaches 100% of its reachable instruction starts and 100% of
+its conditional branch outcomes, live Unicorn 2.1.4 + EGA, zero C/Unicorn
+mismatches, in the documented default run. The checker defaults to `--trials 1`,
+so it supplies one random trial per selected target, and `--auto-cover 250` is
+also a default. The measured run reports five `PASS` rows and 49 compared cases.
 
 | Original ID | Segment:Offset | Code bytes | Instructions | Starts | Branch outcomes | C source |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -51,20 +53,50 @@ The four `OVL_0038` rows are the `INT 3Fh` dispatch trampolines of the resident
 the resident dispatcher, pop `BP`, `retf 0xA`. `OVL_009E_0D63` is a 128-byte
 table walker whose starts split across a DS record and a DS table read.
 
-Runtime dependencies lifted in the same batch, zero credit and no coverage
-claim: `OVL_0038_0058`, `OVL_0038_1545`, `OVL_009E_0160`, `OVL_009E_02FA`,
-`OVL_009E_0DE3`, `RES_00BA_0767`, `RES_00BA_0973`, `RES_00BA_1037`,
-`RES_00BA_17E3`, `RES_00BA_1816`, `RES_00BA_2199`, `RES_03F1_0137`,
-`RES_0709_00A0`, `RES_0709_00B7`, `RES_0709_01DF`, `RES_0709_0626`,
-`RES_0709_0DBE`, `RES_0A40_029C`.
+### Dependency-body coverage gap
 
-## Why `--auto-cover 250` is the default
+The registry contains 23 bodies: the five selected targets above and 18 runtime
+dependency bodies. The checker's `CHECKER_ROWS` and
+`target_ids=set(CHECKER_ROWS)` select only those five targets. Consequently,
+the following 18 dependency bodies are **not verified by this checker**, even
+though they are compiled into its shared object and may execute as callees:
 
-Without it, `OVL_009E_0D63` covers 48/53 starts and the four `OVL_0038` rows
-are only reachable through the random trials. The mutation pass drives the
-missing starts and branch outcomes deterministically (three consecutive runs
-give identical counts). `OVL_0086_232F` (9/9 starts) was also lifted in an
-earlier revision of this batch, but it only completes when its far callee
+| Dependency body | Registry line (`src/recovered/batch15a_vm_reg.c`) |
+| --- | ---: |
+| `OVL_0038_0058` | 7 |
+| `OVL_0038_1545` | 8 |
+| `OVL_009E_0160` | 13 |
+| `OVL_009E_02FA` | 14 |
+| `OVL_009E_0DE3` | 16 |
+| `RES_00BA_0767` | 17 |
+| `RES_00BA_0973` | 18 |
+| `RES_00BA_1037` | 19 |
+| `RES_00BA_17E3` | 20 |
+| `RES_00BA_1816` | 21 |
+| `RES_00BA_2199` | 22 |
+| `RES_03F1_0137` | 23 |
+| `RES_0709_00A0` | 24 |
+| `RES_0709_00B7` | 25 |
+| `RES_0709_01DF` | 26 |
+| `RES_0709_0626` | 27 |
+| `RES_0709_0DBE` | 28 |
+| `RES_0A40_029C` | 29 |
+
+Tracked follow-up [#2279](https://github.com/huntergdavis/poolrad-decomp/issues/2279)
+owns this dependency-coverage gap. None of these functions gets credit until
+that gap is closed. This remains a zero-credit batch, and no existing strict
+credit depends on this checker.
+
+## Default trial and auto-cover behavior
+
+Without an explicit flag, the checker uses its `--auto-cover` default of 250
+and passes that value to `verify_manifest` as `auto_cover_budget`. This
+mutation budget supplements the single random trial for each selected target.
+The full-coverage requirement and the reported `PASS` results apply only to the
+five selected targets, not to the dependency bodies listed above.
+
+`OVL_0086_232F` (9/9 starts) was also lifted in an earlier revision of this
+batch, but it only completes when its far callee
 `0x00B0:0x006B` is mapped, and that segment is not in the VM catalog, so it is
 not claimed here.
 
