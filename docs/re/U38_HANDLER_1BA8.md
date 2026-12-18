@@ -54,7 +54,15 @@ scratch copy of the C; all ten variants failed the 1ba8 parity harness.
   (falls through to 0084). Stub returns unpredictable AX/DX.
 - `00B0:0084` (0x1C6C, returns 0x1C71): no AX/DX/flags read; control reaches
   0x1C71 which reads node **es:[di+0x104]/+0x106** (memory through pointer) to
-  advance the list. Stub keeps +104/+106 as 0 (end-of-list, as init set).
+  advance the list. The stub leaves these link words at their initialized values
+  (0 for the single-node/end-of-list case; node2 for the two-node modes 2-4), and
+  in mode 4 mutates them to 0 after the callback so a cached link diverges.
+- Modes 2, 3 and 4 use a two-node list: the first node's +0x104/+0x106 link
+  points to node2, and node2's +0x10D is 0, +0x10E is 5 (init; the 23B7 stub
+  then mutates the current node's +0x10E to a mode-consistent value).
+- Frame-slot rewrite: after the `00B0:0043` callback in mode 3, the harness
+  rewrites the caller's [bp-4]/[bp-2] node pointer slots to 0 identically on both
+  sides, so a cached pointer diverges.
 The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers five
 routes, abort, transfer, and argument checks.
 `tests/recovered/check_overlay_u38_batch1.py 1ba8` executes the original bytes
