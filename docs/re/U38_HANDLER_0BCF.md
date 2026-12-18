@@ -60,7 +60,9 @@ unrelated `mov al,0x68`. Method limit: computed addresses would not be seen.
 ### Factor 2: documented game state the body itself uses
 
 This body forwards its caller's frame arguments and calls the dispatcher twice; it
-reads and writes no documented game variable or record field of its own.
+reads and writes no documented game variable or record field of its own. Its only
+memory operands are the frame slots it forwards, and it selects the constant effect
+types 2Bh and 2Ch for the dispatcher.
 
 factor 2 not established
 
