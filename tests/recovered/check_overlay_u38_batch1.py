@@ -120,7 +120,6 @@ CF_ARGS = {
     "23a4": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23c2": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23ec": {3, 4},      # sp+10 rec off, sp+12 rec seg
-    "1ba8": {3, 4},      # sp+10/sp+12 fixed constants (control flow)
 }
 # Exception table: (row or '*', value-name pattern) -> reason.
 # Checked by assert_bit_coverage; any other stuck bit is a failure.
@@ -346,8 +345,8 @@ def init_23ec(ram, cpu, mode, ctx):
 
 def init_1ba8(ram, cpu, mode, ctx):
     rec = ctx["rec"]
-    helper.put16(ram, cpu.ss, cpu.sp + 10, 0x3333)
-    helper.put16(ram, cpu.ss, cpu.sp + 12, 0x4444)
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
     if mode == 0:
         helper.put16(ram, cpu.ds, 0x5D96, 0)
         helper.put16(ram, cpu.ds, 0x5D98, 0)
@@ -704,8 +703,8 @@ def _case_values(row, body, ins, mode, layout, variant):
         actual_argw[3] = rec[1]
         actual_argw[4] = rec[0]
     elif row == "1ba8":
-        actual_argw[3] = 0x3333
-        actual_argw[4] = 0x4444
+        actual_argw[3] = rec[1]
+        actual_argw[4] = rec[0]
     vals = {
         "ret_cs": ret_cs, "ret_ip": ret_ip, "bp": bp,
         "ax": ax, "bx": bx, "cx": cx, "dx": dx, "si": si, "di": di, "es": es,
