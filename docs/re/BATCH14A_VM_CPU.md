@@ -18,8 +18,8 @@ per-function timeout so a non-terminating function cannot stall the sweep.
 `OVL_0086`, which were sampled earlier and did not produce a closing row).
 44 rows execute to the return sentinel with zero C/Unicorn mismatches; the
 other 234 stop for a reason outside this batch's reach (below). Of the 44,
-only `OVL_03C6_07D4` reaches 100% reachable instruction starts and 100%
-conditional branch outcomes.
+only `OVL_03C6_07D4` reaches 100% reachable instruction starts; its
+conditional branch coverage is 34/40, not complete.
 
 ## Target function (1)
 
@@ -35,9 +35,26 @@ claim: `OVL_03CE_00F1`, `OVL_03C6_0068`, `RES_0464_08D4`.
 - **Byte-exact emitter check:** `python3 -B tools/overlay/lift_unit_vm.py --check --manifest docs/re/vm_batch14a_manifest.json` -> `EMIT_CHECK OK (6 files)`.
 - **Live differential:** `python3 -B tools/overlay/batch14a_vm_cpu_audit.py --unicorn` ->
   `ROW_EXECUTED OVL_03C6_07D4 PASS`, `UNICORN_VM_FIXTURES_AGREE: 1 functions, 20 cases`, zero mismatches.
-- `OVL_03C6_07D4`: 167/167 reachable instruction starts and 40/40 conditional
+- `OVL_03C6_07D4`: 167/167 reachable instruction starts and 34/40 conditional
   branch outcomes.
-- Only `docs/re/vm_borland_rtl_manifest.json` and `docs/re/vm_batch14a_manifest.json` are loaded together.
+
+The six missing branch outcomes are all **taken** (the fall-through direction
+was observed), in `src/recovered/batch14a/vm_ovl_03c6_07d4_cpu.c:240-393`:
+
+- `0x0868`: taken missing.
+- `0x0870`: taken missing.
+- `0x0898`: taken missing.
+- `0x08A6`: taken missing.
+- `0x08BB`: taken missing.
+- `0x08D8`: taken missing.
+
+**Checker gap:** `tools/overlay/verify_unicorn_vm.py:1196-1220` records missing
+branch outcomes in its row summary but does not fail on them, so the checker
+can print `PASS` with 34/40 outcomes. Follow-up
+[#2278](https://github.com/huntergdavis/poolrad-decomp/issues/2278) tracks this
+gap. The function gets **NO strict credit** until that gap is fixed.
+
+Only `docs/re/vm_borland_rtl_manifest.json` and `docs/re/vm_batch14a_manifest.json` are loaded together.
 
 ## Directed cases
 
@@ -54,7 +71,7 @@ and `[BP+0A]`:
   loop at `0x08D2` and leaves it through `0x08DE`.
 
 Without the directed cases the 16 random trials reach 141/167 starts and
-18/40 branch outcomes; with them all starts and all outcomes are observed.
+18/40 branch outcomes; with them all starts and 34/40 outcomes are observed.
 
 ## Survey limits (rows that did not reach 100%)
 
@@ -63,8 +80,9 @@ Across the 278 swept rows: 82 hit an undeclared software interrupt (e.g.
 instruction in Unicorn, and 35 run past the per-function timeout. Rows that do
 execute but stay below 100% (e.g. `OVL_005E_08B2` 27/331 starts,
 `OVL_0077_0EF8` 31/566 starts) need directed cases that were not built. A
-`--auto-cover 250` pass over the 42 rows that verified without it closed
-`OVL_03C6_07D4` and no other row; the exported mutation seeds for
+`--auto-cover 250` pass over the 42 rows that verified without it reached all
+instruction starts for `OVL_03C6_07D4` but left the six branch outcomes above
+unobserved, and reached full coverage for no other row; the exported mutation seeds for
 `OVL_009E_0D63` were replayed and rejected (mutation cases reached an unmapped
 callee), so no seed was committed. `OVL_009E_0C4F` stays at 40/41 starts
 (`0x0C74`, the `0x6822 == 0x14` rewrite): the RTL `Random(n)` wrapper
@@ -77,5 +95,7 @@ not reach it.
 Every reached segment is resident behind an `EA` stub in the same 1 MiB RAM
 image. EGA state is initialized per case and compared on the same trace. No
 case asserts a claim about code that was never executed: `EMIT_CHECK` compares
-every lifted byte against the original image, and the row passes only when the
-C body and the Unicorn 8086 agree instruction-for-instruction.
+every lifted byte against the original image. For each executed case the
+verifier compares final registers, masked flags, RAM and EGA state, plus ordered
+device and call traces (`tools/overlay/verify_unicorn_vm.py:853-930`). It does
+**not** compare C and Unicorn state after each instruction.
