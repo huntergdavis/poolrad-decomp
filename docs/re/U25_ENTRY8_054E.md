@@ -74,5 +74,7 @@ independently probes the existing lift, not the readable rewrite
 `--compile-only` mode exercises media-free build/link only.
 
 The whole-function evidence uses synthetic state with the real StrLoad body
-and identical scripted overlay boundaries. It is not native gameplay, an
-overlay-manager test, a device-path test, full callee closure, or strict credit.
+and identical scripted overlay boundaries. No fixture points into the EGA
+aperture; the bus-aware census row is a source classification, not aperture
+evidence. This is not native gameplay, an overlay-manager test, a device-path
+test, full callee closure, or strict credit.

@@ -208,6 +208,10 @@ static pr_vm_status update_secondary(pr_vm *vm)
 
 pr_vm_status pr_u25_entry8_054e(pr_vm *vm)
 {
+    const pr_bus *bus = vm ? vm->bus : NULL;
+    if (!bus || !bus->ram)
+        return PR_VM_ERR_ARG;
+
     pr_cpu *c = &vm->cpu;
     pr_vm_status st;
     pr_tp_enter(vm, 16);

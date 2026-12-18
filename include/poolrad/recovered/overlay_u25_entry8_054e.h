@@ -7,6 +7,7 @@
  * to return IP/CS, a far pointer (off, seg) to two state bytes, then
  * three word slots whose low bytes the caller consumes. Returns with
  * RETF 0Ah; all CPU and memory effects, including dead stack, are live.
+ * Requires a VM with a RAM-backed bus.
  *
  * Uses the same VM bindings, dispatch keys and unmapped-call contract as
  * the Batch 16a lift. See docs/re/U25_ENTRY8_054E.md for the boundaries.
