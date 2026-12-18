@@ -31,6 +31,12 @@ ROWS = {
         "symbol": "pr_u38_handler_0a65", "modes": 6,
         "sources": ["src/recovered/overlay_u38_handler_0a65.c"],
     },
+    "0bcf": {
+        "start": 0x0BCF, "end": 0x0C06, "instructions": 22,
+        "sha": "9f1ec667c9bd2c225500980e91f7ea7112afcd9858ac407b2433fbd8c23dec4a",
+        "symbol": "pr_u38_handler_0bcf", "modes": 1,
+        "sources": ["src/recovered/overlay_u38_handler_0bcf.c"],
+    },
 }
 LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678}
 ARG_BYTES = {
@@ -110,6 +116,10 @@ def init_0a65(ram, cpu, mode):
         helper.put16(ram, cpu.ds, 0x5D94, rec[0])
 
 
+def init_0bcf(ram, cpu, mode):
+    del ram, cpu, mode
+
+
 def effect(row, target, ram, cpu, index):
     del row, index
     if target == 0x023F:
@@ -146,6 +156,8 @@ def make_case(row, body, ins, mode, layout):
         init_07e0(ram, cpu, mode)
     elif row == "0a65":
         init_0a65(ram, cpu, mode)
+    elif row == "0bcf":
+        init_0bcf(ram, cpu, mode)
     else:
         raise AssertionError(row)
     return ram, cpu, targets
