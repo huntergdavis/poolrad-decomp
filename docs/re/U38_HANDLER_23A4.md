@@ -22,6 +22,15 @@ This routine has no conditional branches.
 |---|---|---|---|---|
 | (none) | — | — | — | mode 0 (single path) |
 
+
+## Values read after a callback
+
+No register, flag, DS global, or memory value is read after the sole callback
+returns.
+
+- `CS:2122` (0x23BA, returns 0x23BE): next instructions are `pop bp; retf 0xA`.
+  AX, DX, flags, and memory are not read. Stub still returns unpredictable
+  AX/DX (hardened harness path); no memory mutation needed.
 The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers one
 route, abort, transfer, and argument checks.
 `tests/recovered/check_overlay_u38_batch1.py 23a4` executes the original bytes

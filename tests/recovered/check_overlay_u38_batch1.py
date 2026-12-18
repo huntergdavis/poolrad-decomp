@@ -22,13 +22,13 @@ ROWS = {
     "07e0": {
         "start": 0x07E0, "end": 0x0918, "instructions": 103,
         "sha": "e69db1e310b0ec6e71b5b97975e799e122561e24d933abd9ba02922b011f4fd4",
-        "symbol": "pr_u38_handler_07e0", "modes": 8,
+        "symbol": "pr_u38_handler_07e0", "modes": 9,
         "sources": ["src/recovered/overlay_u38_handler_07e0.c"],
     },
     "0a65": {
         "start": 0x0A65, "end": 0x0B11, "instructions": 54,
         "sha": "6e01f0bd068676f7cce373b86d65d381ae966a4049d86637537bfc9827f48886",
-        "symbol": "pr_u38_handler_0a65", "modes": 6,
+        "symbol": "pr_u38_handler_0a65", "modes": 7,
         "sources": ["src/recovered/overlay_u38_handler_0a65.c"],
     },
     "0bcf": {
@@ -84,11 +84,11 @@ LOADED = {0x00BA: 0x3456, 0x0AF8: 0x4567, 0x00B0: 0x5678, 0x03E0: 0x789A,
           0x0068: 0x9ABC, 0x03DB: 0xABCD}
 ARG_BYTES = {
     0x023F: 2, 0x16A8: 8, 0x1509: 8, 0x15F7: 8,
-    0x0254: 6, 0x0B0B: 4, 0x16EC: 12, 0x0BB8: 4,
+    0x0254: 6, 0x0B0B: 12, 0x16EC: 4, 0x0BB8: 4,
     0x0025: 12, 0x09E3: 4,
     0x001F: 10, 0x0089: 8, 0x234A: 4,
     0x15EB: 8,
-    0x006B: 4, 0x0052: 12,
+    0x006B: 12, 0x0052: 12,
     0x2122: 6,
     0x23B7: 4, 0x2199: 10, 0x19DE: 2,
     0x1A29: 12, 0x005C: 4, 0x0061: 4,
@@ -145,7 +145,7 @@ def init_07e0(ram, cpu, mode):
         helper.put16(ram, rec[0], rec[1] + 0xCA, node1[0])
         ram[helper.physical(node1[0], node1[1] + 0x2E)] = 0x14
         ram[helper.physical(node1[0], node1[1] + 0x31)] = 0xF3
-    elif mode in (4, 5, 7):
+    elif mode in (4, 5, 7, 8):
         helper.put16(ram, rec[0], rec[1] + 0xC8, node1[1])
         helper.put16(ram, rec[0], rec[1] + 0xCA, node1[0])
         if mode in (4, 7):
@@ -153,6 +153,9 @@ def init_07e0(ram, cpu, mode):
             helper.put16(ram, node1[0], node1[1] + 0x2C, node2[0])
             ram[helper.physical(node2[0], node2[1] + 0x2E)] = 0x14
             ram[helper.physical(node2[0], node2[1] + 0x31)] = 0xF3
+        if mode == 8:
+            ram[helper.physical(node1[0], node1[1] + 0x2E)] = 0x14
+            ram[helper.physical(node1[0], node1[1] + 0x31)] = 0x00
     ram[helper.physical(rec[0], rec[1] + 0xC7)] = 0x10 if mode == 6 else 0
 
 
@@ -169,6 +172,9 @@ def init_0a65(ram, cpu, mode):
     ram[helper.physical(rec[0], rec[1] + 0x112)] = values.get(mode, 0x34)
     if mode in (1, 3):
         helper.put16(ram, cpu.ds, 0x5D92, rec[1])
+        helper.put16(ram, cpu.ds, 0x5D94, rec[0])
+    elif mode == 6:
+        helper.put16(ram, cpu.ds, 0x5D92, (rec[1] + 1) & 0xFFFF)
         helper.put16(ram, cpu.ds, 0x5D94, rec[0])
 
 
@@ -279,29 +285,91 @@ def init_23ec(ram, cpu, mode):
     helper.put16(ram, p1[0], p1[1] + 0x0C, tgt[0])
 
 
+def _stub_word(target, index, salt):
+    hi = ((target >> 4) ^ (index * 0x29) ^ salt) & 0xFF
+    if hi == 0:
+        hi = 0xA7
+    lo = ((target & 0xFF) ^ (index * 0x71) ^ (salt >> 1)) & 0xFF
+    return (hi << 8) | lo
+
+
 def effect(row, target, ram, cpu, index, mode):
-    del index
-    if target == 0x023F:
-        cpu.ax = 0x0800
-        cpu.dx = 0x7000
-    elif row == "14eb" and target == 0x001F:
+    # Distinct, unpredictable return values so callers cannot hardcode them.
+    cpu.ax = _stub_word(target, index, 0xC3)
+    cpu.dx = _stub_word(target, index, 0xB5)
+
+    # Preserve control-flow-relevant AL semantics for 14eb.
+    if row == "14eb" and target == 0x001F:
         cpu.ax = (cpu.ax & 0xFF00) | (0 if mode == 0 else 1)
     elif row == "14eb" and target == 0x0089:
         cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 2 else 0)
+    # Preserve control-flow-relevant AL semantics for 1ba8/23ec (AH stays poisoned).
     elif row == "1ba8" and target == 0x23B7:
         cpu.ax = (cpu.ax & 0xFF00) | (2 if mode in (3, 4) else 0)
     elif row == "23ec" and target == 0x2199:
         cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 0 else 0)
+
+    # 1935 re-reads DS:6826/6828 from memory after calls; mutate them so a
+    # constant-folded mutant diverges.
+    if row == "1935":
+        helper.put16(ram, cpu.ds, 0x6826,
+                     _stub_word(target, index, 0x5D) or 0xBEEF)
+        helper.put16(ram, cpu.ds, 0x6828,
+                     _stub_word(target, index, 0x6E) or 0xC0DE)
+    # 23ec re-reads DS:6826/6828 from memory after calls; mutate them so a
+    # constant-folded mutant diverges (same pattern as 1935).
+    if row == "23ec":
+        helper.put16(ram, cpu.ds, 0x6826,
+                     _stub_word(target, index, 0x5D) or 0xBEEF)
+        helper.put16(ram, cpu.ds, 0x6828,
+                     _stub_word(target, index, 0x6E) or 0xC0DE)
+
+    # 1ba8 reads node memory after callbacks; mutate control-flow-driving fields
+    # to mode-consistent but non-init values so cached reads diverge.
+    if row == "1ba8":
+        ptr_off = helper.get16(ram, cpu.ss, (cpu.bp - 4) & 0xFFFF)
+        ptr_seg = helper.get16(ram, cpu.ss, (cpu.bp - 2) & 0xFFFF)
+        if ptr_off or ptr_seg:
+            # +10D: read after 002A (nonzero means "has entry").
+            if target == 0x002A:
+                val = 0 if mode == 1 else 0xA5
+                ram[helper.physical(ptr_seg, ptr_off + 0x10D)] = val
+            # +10E/+2E/DS:6814[idx]: read after 23B7 on the matching path.
+            if target == 0x23B7:
+                if mode == 2:
+                    # AL is 0 (stub); make +10E differ from init (5) but != 0.
+                    ram[helper.physical(ptr_seg, ptr_off + 0x10E)] = 0x3C
+                elif mode in (3, 4):
+                    # AL is 2 (stub); +10E must equal AL for the branch.
+                    ram[helper.physical(ptr_seg, ptr_off + 0x10E)] = 2
+                    idx = 2
+                    # DS:[6814+idx] compared against 6 after 23B7.
+                    if mode == 3:
+                        ram[helper.physical(cpu.ds, 0x6814 + idx)] = 4  # <6, !=init 3
+                        ram[helper.physical(ptr_seg, ptr_off + 0x2E)] = 4  # !=7, !=init 5
+                    else:
+                        ram[helper.physical(cpu.ds, 0x6814 + idx)] = 9  # >=6, !=init 6
+                        ram[helper.physical(ptr_seg, ptr_off + 0x2E)] = 7  # ==7
+            # +104/+106: read after 0084 (and other paths) to advance pointer.
+            # Init sets them to 0 (end of list); keep 0 so the loop terminates.
+            if target in (0x002A, 0x23B7, 0x0043, 0x0048, 0x0B0B, 0x0084):
+                helper.put16(ram, ptr_seg, ptr_off + 0x104, 0)
+                helper.put16(ram, ptr_seg, ptr_off + 0x106, 0)
+
     cpu.flags = 0x7202
     row_args = ROW_ARG_BYTES.get(row, {})
-    arg_bytes = row_args[target] if target in row_args else ARG_BYTES[target]
-    apply_retf(cpu, ram, arg_bytes)
+    arg = row_args[target] if target in row_args else ARG_BYTES[target]
+    # 0052 is called twice in 1935 with different argument frame sizes.
+    if row == "1935" and target == 0x0052:
+        arg = 4 if index == 1 else 12
+    apply_retf(cpu, ram, arg)
 
 
 def make_case(row, body, ins, mode, layout):
     ds, ss, sp = layout
     ram = bytearray(helper.RAM_SIZE)
     start = ROWS[row]["start"]
+    end = ROWS[row]["end"]
     at = helper.physical(OV, start)
     ram[at:at + len(body)] = body
     targets = {}

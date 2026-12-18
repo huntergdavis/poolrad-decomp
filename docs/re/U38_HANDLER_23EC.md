@@ -26,6 +26,26 @@ returned CS:IP and reports abort or unexpected transfer without rollback.
 Mutant test: the C condition for 0x2420 was temporarily replaced with `1` and
 then `0` in a scratch copy; the parity harness failed for both mutants.
 
+
+## Values read after a callback
+
+- `00BA:2199` (0x2419, returns 0x241E): reads **AL** (`or al,al` at 0x241E)
+  and the flags from that OR via `jne 0x248A` (0x2420). DX not read. Stub
+  returns unpredictable AX/DX with AH poisoned, then sets AL to 1 for mode 0 /
+  0 for mode 1 (control-flow value).
+- `00B0:0052` first (0x2437, returns 0x243C): reads **DS:6828** word
+  (0x243C push) and **DS:6826** word (0x2440 push) from memory. No AX/DX/flags
+  read. Stub mutates DS:6826/6828 to unpredictable values.
+- `00B0:0048` (0x2451, returns 0x2456): reads **AL** (`xor ah,ah` at 0x2456
+  preserves AL) then uses it in `shl ax,cl`/`add ax,0xF`. No DX/flags read.
+  Stub returns unpredictable AX/DX (AH poisoned).
+- `00B0:0052` second (0x2463, returns 0x2468): reads **DS:6828** word
+  (0x2468 push) and **DS:6826** word (0x246C push) from memory. No AX/DX/flags
+  read. Stub mutates DS:6826/6828 to unpredictable values.
+- `0AF8:0B0B` (0x247A, returns 0x247F): no register/flag/global/memory read
+  (next instruction overwrites AL). Stub still returns unpredictable AX/DX.
+- `00BA:16EC` (0x2485, returns 0x248A): no read (epilogue follows). Stub still
+  returns unpredictable AX/DX.
 The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers two
 routes, abort, transfer, and argument checks.
 `tests/recovered/check_overlay_u38_batch1.py 23ec` executes the original bytes

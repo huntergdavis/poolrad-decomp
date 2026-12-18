@@ -31,6 +31,31 @@ Mutant test: each C condition above was temporarily replaced with `1` and then
 `0` in a scratch copy; the parity harness failed for every mutant (B1 forced-0
 hung/timed out; all others produced RAM/state mismatches).
 
+
+## Values read after a callback
+
+- `00B0:002A` (0x1BD5, returns 0x1BDA): reads node byte **es:[di+0x10D]** from
+  memory through pointer [bp-4]/[bp-2] (`cmp byte ptr es:[di+0x10D],0` at
+  0x1BDD). No AX/DX/flags read. Stub mutates +10D to a mode-consistent value
+  (0 for mode 1, 0xA5 for modes 2-4) so a cached read diverges.
+- `00BA:23B7` (0x1BEE, returns 0x1BF3): reads **AL** (`cmp al,es:[di+0x10E]`
+  at 0x1BF6) and node byte **es:[di+0x10E]** (memory through pointer) at
+  0x1BF6 and again at 0x1C04; reads **DS:[0x6814+index]** (DS global, index
+  from +10E) at 0x1C0C; reads **es:[di+0x2E]** (memory through pointer) at
+  0x1C19. No DX read. Stub returns unpredictable AX/DX with AH poisoned, then
+  sets AL to 2 for modes 3-4 / 0 otherwise; stub mutates +10E, DS:6814+index,
+  and +2E to mode-consistent non-init values.
+- `00B0:0043` (0x1C31, returns 0x1C36): reads **AL** (`mov [bp-6],al` at
+  0x1C36). No DX/flags/memory read. Stub returns unpredictable AX/DX (AH
+  poisoned).
+- `00B0:0048` (0x1C48, returns 0x1C4D): reads **AL** (`xor ah,ah` at 0x1C4D
+  preserves AL). No DX/flags/memory read. Stub returns unpredictable AX/DX (AH
+  poisoned).
+- `0AF8:0B0B` (0x1C67, returns 0x1C6C): no register/flag/global/memory read
+  (falls through to 0084). Stub returns unpredictable AX/DX.
+- `00B0:0084` (0x1C6C, returns 0x1C71): no AX/DX/flags read; control reaches
+  0x1C71 which reads node **es:[di+0x104]/+0x106** (memory through pointer) to
+  advance the list. Stub keeps +104/+106 as 0 (end-of-list, as init set).
 The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers five
 routes, abort, transfer, and argument checks.
 `tests/recovered/check_overlay_u38_batch1.py 1ba8` executes the original bytes

@@ -36,7 +36,7 @@ static pr_u38_101d_cpu setup(unsigned mode)
         u38b1_put16(REC_SEG, REC_OFF + 0xCAu, NODE1_SEG);
         u38b1_ram[u38b1_at(NODE1_SEG, NODE1_OFF + 0x2Eu)] = 0x14u;
         u38b1_ram[u38b1_at(NODE1_SEG, NODE1_OFF + 0x31u)] = 0xF3u;
-    } else if (mode == 4 || mode == 5 || mode == 7) {
+    } else if (mode == 4 || mode == 5 || mode == 7 || mode == 8) {
         u38b1_put16(REC_SEG, REC_OFF + 0xC8u, NODE1_OFF);
         u38b1_put16(REC_SEG, REC_OFF + 0xCAu, NODE1_SEG);
         if (mode == 4 || mode == 7) {
@@ -44,6 +44,10 @@ static pr_u38_101d_cpu setup(unsigned mode)
             u38b1_put16(NODE1_SEG, NODE1_OFF + 0x2Cu, NODE2_SEG);
             u38b1_ram[u38b1_at(NODE2_SEG, NODE2_OFF + 0x2Eu)] = 0x14u;
             u38b1_ram[u38b1_at(NODE2_SEG, NODE2_OFF + 0x31u)] = 0xF3u;
+        }
+        if (mode == 8) {
+            u38b1_ram[u38b1_at(NODE1_SEG, NODE1_OFF + 0x2Eu)] = 0x14u;
+            u38b1_ram[u38b1_at(NODE1_SEG, NODE1_OFF + 0x31u)] = 0x00u;
         }
     }
     u38b1_ram[u38b1_at(REC_SEG, REC_OFF + 0xC7u)] =
@@ -107,13 +111,13 @@ int main(void)
     static const pr_u38_07e0_target removal[] = {
         PR_U38_07E0_REMOVE_1509, PR_U38_07E0_RECALC_0BB8
     };
-    for (unsigned mode = 0; mode < 8u; ++mode) {
+    for (unsigned mode = 0; mode < 9u; ++mode) {
         fixture f = {.mode = mode};
         pr_u38_101d_cpu cpu = setup(mode);
         U38B1_CHECK(pr_u38_handler_07e0(u38b1_ram, sizeof u38b1_ram, &cpu,
                                         call, &f) == PR_U38_07E0_OK);
         u38b1_returned(&cpu, SP0);
-        if (mode == 0 || mode == 5) {
+        if (mode == 0 || mode == 5 || mode == 8) {
             check_sequence(&f, allocation, 7u);
             U38B1_CHECK(u38b1_ram[u38b1_at(0x7000u, 0x0800u + 0x3Eu)] == 0x89u);
         } else if (mode == 3 || mode == 7) {
@@ -152,6 +156,6 @@ int main(void)
         U38B1_CHECK(pr_u38_handler_07e0(u38b1_ram, sizeof u38b1_ram, &cpu,
                                         call, &f) == PR_U38_07E0_ARGUMENT);
     }
-    puts("U38 +07E0: eight routes, abort, transfer, and argument checks passed");
+    puts("U38 +07E0: nine routes, abort, transfer, and argument checks passed");
     return 0;
 }
