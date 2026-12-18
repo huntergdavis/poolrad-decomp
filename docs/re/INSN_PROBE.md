@@ -78,7 +78,8 @@ Whether a given row's credit is granted remains with the two independent reviewe
 
 ## Tests
 
-`python3 -B -m unittest discover -s tools/overlay -p 'test_verify_insn_vm.py'` runs 12 media-free tests:
+`python3 -B -m unittest discover -s tools/overlay -p 'test_verify_insn_vm.py'` runs 18 media-free tests. The Python API
+requires `states >= 1`:
 
 - a synthetic branching function passes with 9/9 starts and 2/2 branch outcomes;
 - a wrong value planted in a **mid-function** instruction is reported at that instruction's address;
@@ -90,7 +91,9 @@ Whether a given row's credit is granted remains with the two independent reviewe
 - operands spanning the 64 KiB wrap are recognised for far-pointer, word, string and `LEAVE` forms; a `LES` row
   passes with such states redrawn, and the same run fails when the redraw is switched off;
 - one and two workers give identical output;
-- a non-dispatch target source and an absent target id are refused.
+- a non-dispatch target source and an absent target id are refused;
+- direct API calls cover zero-state rejection, actual non-branch execution with one state, multi-iteration REP stepping,
+  EA-stub following, matching divide faults, and the shift/rotate OF mask.
 
 ## Result on the Factory bodies already on main
 

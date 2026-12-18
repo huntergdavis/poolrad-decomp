@@ -242,6 +242,8 @@ class OriginalStepper:
 
 def probe_function(fn_row, *, lib, stepper, loader, all_rows_by_addr, states, seed, world_fn=None):
     """Probe every decoded instruction start of one row. Returns a JSON-able summary dict."""
+    if states < 1:
+        raise ValueError("states must be at least 1")
     world_fn = world_fn or vuv.make_trial_world
     fid = fn_row["id"]
     cseg = int(fn_row["canonical_seg"], 16)
@@ -437,6 +439,8 @@ def verify_manifest(manifest_paths, *, target_ids=None, states=6, seed=DEFAULT_S
                     obj_cache_dir=None, compile_jobs=None, loader=None, world_fn=None, out=sys.stdout):
     """Probe the target rows of the given manifests. Returns the full result dict; prints one line per row."""
     global _POOL_CTX
+    if states < 1:
+        raise ValueError("states must be at least 1")
     t0 = time.monotonic()
     manifests = [json.loads(Path(p).read_text()) for p in manifest_paths]
     c_sources, include_dirs = vuv._collect_manifest_sources(manifests, extra_sources)

@@ -47,6 +47,21 @@ LES_CODE = bytes.fromhex("26c47dfecb")
 # INT 21h then RETF: the INT is not probed, so the row must not PASS.
 INT_CODE = bytes.fromhex("cd21cb")
 
+# MOV AX,2; RETF: a non-branch row whose states=1 plan must really execute.
+MOV_CODE = bytes.fromhex("b80200cb")
+
+# REP STOSW; RETF: Unicorn must run the whole REP instruction, not just one iteration.
+REP_CODE = bytes.fromhex("f3abcb")
+
+# LCALL 0x0019:0x0020; RETF: the registered Borland stub jumps to unit 0x17 entry 0x0809.
+STUB_CALL_CODE = bytes.fromhex("9a20001900cb")
+
+# DIV byte ptr [0x2000]; RETF: the zero-filled synthetic data segment guarantees a divide fault.
+DIV_ZERO_CODE = bytes.fromhex("f6360020cb")
+
+# SHL AX,2; RETF: count 2 always exercises the architecturally undefined-OF mask.
+SHIFT_CODE = bytes.fromhex("c1e002cb")
+
 
 class SyntheticLoader:
     load_base = 0x1000
@@ -120,6 +135,81 @@ class VerifyInsnVmTest(unittest.TestCase):
         self.assertEqual((row["branch_outcomes_seen"], row["branch_outcomes_expected"]), (2, 2))
         self.assertEqual(len(res["wrapped_sources"]), 1)
         self.assertIn("INSN_ROW OVL_00FE_0000 PASS starts=9/9 branch_outcomes=2/2 unprobed=0", text)
+
+    def test_public_apis_reject_zero_states(self):
+        with self.assertRaisesRegex(ValueError, "states must be at least 1"):
+            viv.verify_manifest([], states=0)
+        with self.assertRaisesRegex(ValueError, "states must be at least 1"):
+            viv.probe_function(None, lib=None, stepper=None, loader=None, all_rows_by_addr={}, states=0, seed=0)
+
+    def test_non_branch_row_with_one_state_executes_and_detects_a_mutant(self):
+        with tempfile.TemporaryDirectory(prefix="test-insn-one-state-") as tmp:
+            manifest, code, bodies = lift(Path(tmp), "insn_one_state", {0x0000: MOV_CODE})
+            mutate_case(bodies["OVL_00FE_0000"], 0x0000, "0x0002u", "0x0003u")
+            res, text = run(manifest, code, states=1)
+        row = res["rows"][0]
+        self.assertEqual(row["status"], "FAIL", text)
+        self.assertEqual(row["cases"], 2)
+        self.assertEqual((row["starts_agree"], row["starts_disagree"]), (1, 1))
+        self.assertTrue(row["disagreements"][0].startswith("0x0000 mov ax, 2: ax C=0x0003 original=0x0002"))
+
+    def test_rep_string_runs_all_iterations_through_the_api(self):
+        observed = []
+        real_step = viv.OriginalStepper.step
+
+        def recording_step(stepper, cpu, ram_img, ins, is_string, is_call):
+            result = real_step(stepper, cpu, ram_img, ins, is_string, is_call)
+            if is_string:
+                observed.append((ins.mnemonic, cpu.cx, result[0]["cx"]))
+            return result
+
+        with tempfile.TemporaryDirectory(prefix="test-insn-rep-") as tmp:
+            manifest, code, _ = lift(Path(tmp), "insn_rep", {0x0000: REP_CODE})
+            with patch.object(viv.OriginalStepper, "step", new=recording_step):
+                res, text = run(manifest, code, states=4)
+        row = res["rows"][0]
+        self.assertEqual(row["status"], "PASS", text)
+        self.assertEqual(row["cases"], 8)
+        self.assertTrue(any(mn == "rep stosw" and before > 1 and after == 0 for mn, before, after in observed), observed)
+
+    def test_far_call_follows_ea_stub_through_the_api(self):
+        stub = bytes.fromhex("ea09080060")  # JMP FAR 0x6000:0x0809
+        with tempfile.TemporaryDirectory(prefix="test-insn-stub-") as tmp:
+            manifest, code, _ = lift(Path(tmp), "insn_stub", {0x0000: STUB_CALL_CODE})
+            base_world = make_world_fn(code, (((0x1019 << 4) + 0x0020, stub),))
+
+            def world(rng, loader, fn_row, idx, all_rows, lib, case_spec=None):
+                cpu, ram, ega, bindings, stop = base_world(rng, loader, fn_row, idx, all_rows, lib, case_spec)
+                loaded = bytes.fromhex("9a20001910cb")  # stub segment 0x0019 + load base 0x1000
+                base = (RUNTIME_CS << 4) + int(fn_row["offset"], 16)
+                ram[base:base + len(loaded)] = loaded
+                return cpu, ram, ega, bindings + [(0x6000, 0x0017)], stop
+
+            out = io.StringIO()
+            res = viv.verify_manifest([manifest], extra_sources=["src/vm/pr_borland_rtl.c"], loader=SyntheticLoader(code),
+                                      world_fn=world, out=out, states=1)
+        row = res["rows"][0]
+        self.assertEqual(row["status"], "PASS", out.getvalue())
+        self.assertEqual(row["cases_stub_followed"], 1)
+        self.assertEqual(row["cases"], 2)
+
+    def test_divide_fault_is_matched_through_the_api(self):
+        with tempfile.TemporaryDirectory(prefix="test-insn-div-") as tmp:
+            manifest, code, _ = lift(Path(tmp), "insn_div", {0x0000: DIV_ZERO_CODE})
+            res, text = run(manifest, code, states=1)
+        row = res["rows"][0]
+        self.assertEqual(row["status"], "PASS", text)
+        self.assertEqual(row["cases_both_divide_fault"], 1)
+        self.assertEqual(row["cases"], 2)
+
+    def test_shift_count_above_one_masks_of_through_the_api(self):
+        with tempfile.TemporaryDirectory(prefix="test-insn-shift-") as tmp:
+            manifest, code, _ = lift(Path(tmp), "insn_shift", {0x0000: SHIFT_CODE})
+            res, text = run(manifest, code, states=1)
+        row = res["rows"][0]
+        self.assertEqual(row["status"], "PASS", text)
+        self.assertEqual(row["cases_of_masked"], 1)
+        self.assertEqual(row["cases"], 2)
 
     def test_wrong_value_in_a_mid_function_instruction_is_reported_at_its_address(self):
         with tempfile.TemporaryDirectory(prefix="test-insn-mut-") as tmp:
