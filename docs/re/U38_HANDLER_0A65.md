@@ -79,7 +79,7 @@ The body reads and writes the following documented fields:
   `+0x112`" is from the "Who calls the dispatcher" paragraph of
   `docs/re/OVERLAY_UNIT38_EFFECT_ENTRIES.md` ("record offsets these routines use
   (`+0x15`, `+0x108..0x10B`, `+0x111`, `+0x112`)"). They are bytes of the character record A; they are not bytes of P (the object at A[0x108]) and not bytes of Q (P[0xA..0xD]).
-- active-character pointer at `DS:5D92`/`DS:5D94` (compared at `+0x0AF4`/`+0x0AFA`),
+- active-character pointer at `DS:5D92`/`DS:5D94` (compared at `+0x0AF4` against `DS:5D94` (segment half) and `+0x0AFA` against `DS:5D92` (offset half)),
   defined in `docs/re/U38_TARGET_SELECTOR_CPU.md` and
   `docs/re/U38_TARGET_MASK81_25BC.md`.
 
