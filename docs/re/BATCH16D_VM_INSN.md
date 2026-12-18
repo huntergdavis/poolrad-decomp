@@ -58,7 +58,7 @@ to its return in this batch.
 | `OVL_0086_331A` | `0x0086:0x331A` | 249 | 113 | 113/113 | 2/2 | 710 | `src/recovered/batch16d/vm_ovl_0086_331a_cpu.c` |
 | `OVL_009E_0026` | `0x009E:0x0026` | 282 | 94 | 94/94 | 20/20 | 884 | `src/recovered/batch16d/vm_ovl_009e_0026_cpu.c` |
 | `OVL_009E_0160` | `0x009E:0x0160` | 410 | 140 | 140/140 | 22/22 | 1192 | `src/recovered/batch16d/vm_ovl_009e_0160_cpu.c` |
-| `OVL_009E_02FA` | `0x009E:0x02FA` | 1985 | 911 | 911/911 | 40/40 | 6106 | `src/recovered/batch16d/vm_ovl_009e_02fa_cpu.c` |
+| `OVL_009E_02FA` | `0x009E:0x02FA` | 1985 | 911 | 911/911 | all 40 | 6106 | `src/recovered/batch16d/vm_ovl_009e_02fa_cpu.c` |
 | `OVL_009E_0AE7` | `0x009E:0x0AE7` | 360 | 164 | 164/164 | 16/16 | 1240 | `src/recovered/batch16d/vm_ovl_009e_0ae7_cpu.c` |
 | `OVL_009E_0C4F` | `0x009E:0x0C4F` | 104 | 41 | 41/41 | 8/8 | 374 | `src/recovered/batch16d/vm_ovl_009e_0c4f_cpu.c` |
 | `OVL_009E_0CB7` | `0x009E:0x0CB7` | 172 | 65 | 65/65 | 10/10 | 550 | `src/recovered/batch16d/vm_ovl_009e_0cb7_cpu.c` |
