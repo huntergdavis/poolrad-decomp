@@ -117,6 +117,7 @@ OVL_0038_1452,unit-test,poolrad_overlay_unit38_effects_tests
 OVL_0038_1472,checker,u38_sidecar_1472_audit.py
 OVL_0038_1490,audit,tools/overlay/u38_helper_cluster_audit.py
 OVL_0038_14EB,checker,batch16b_vm_insn_audit.py
+OVL_0038_16BB,checker,batch16b_vm_insn_audit.py
 OVL_0038_171F,unit-test,poolrad_overlay_unit38_effects_tests
 OVL_0038_1730,checker,u38_roll_append_1730_audit.py
 OVL_0038_2002,audit,tests/recovered/check_overlay_u38_leaf_2002.py;tools/overlay/u38_leaf_2002_native.py
