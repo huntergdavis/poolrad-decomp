@@ -67,6 +67,12 @@ ROWS = {
         "symbol": "pr_u38_handler_1a19", "modes": 1,
         "sources": ["src/recovered/overlay_u38_handler_1a19.c"],
     },
+    "1a4c": {
+        "start": 0x1A4C, "end": 0x1A7F, "instructions": 20,
+        "sha": "b1f1720911f57985b850a703d5fcf735f80cce37ace7655c4e3e0865d50faedc",
+        "symbol": "pr_u38_handler_1a4c", "modes": 1,
+        "sources": ["src/recovered/overlay_u38_handler_1a4c.c"],
+    },
     "23a4": {
         "start": 0x23A4, "end": 0x23C2, "instructions": 12,
         "sha": "23bdf12714731e6096b6388aa0d14f0ed327e72a6da1297aac9e7b1d50dd82c9",
@@ -135,6 +141,7 @@ CF_ARGS = {
     "1935": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "19d9": {1, 2, 3, 4},  # sp+6 other off, sp+8 other seg, sp+10 rec off, sp+12 rec seg
     "1a19": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "1a4c": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23a4": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23c2": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23ec": {3, 4},      # sp+10 rec off, sp+12 rec seg
@@ -163,6 +170,8 @@ EXCEPTIONS = [
     ("19d9", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("1a19", "arg3", "sp+10 is rec offset (control-flow pointer)"),
     ("1a19", "arg4", "sp+12 is rec segment (control-flow pointer)"),
+    ("1a4c", "arg3", "sp+10 is rec offset (control-flow pointer)"),
+    ("1a4c", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("14eb", "stub0_ax", "AL bits 1-7 fixed 0: 001F/0089 return boolean AL (control flow)"),
     ("14eb", "stub1_ax", "AL bits 1-7 fixed 0: 001F/0089 may return boolean AL (control flow)"),
     ("1ba8", "stub*_ax", "AL bits 0,2-7 fixed 0: 23B7 returns AL in {0,2} (control flow)"),
@@ -379,6 +388,11 @@ def init_roll_apply(ram, cpu, ctx, flag_salt):
 def init_1a19(ram, cpu, mode, ctx):
     del mode
     init_roll_apply(ram, cpu, ctx, 0x96)
+
+
+def init_1a4c(ram, cpu, mode, ctx):
+    del mode
+    init_roll_apply(ram, cpu, ctx, 0x69)
 
 
 def init_23a4(ram, cpu, mode, ctx):
@@ -654,6 +668,8 @@ def make_case(row, body, ins, mode, layout, variant):
         init_19d9(ram, cpu, mode, ctx)
     elif row == "1a19":
         init_1a19(ram, cpu, mode, ctx)
+    elif row == "1a4c":
+        init_1a4c(ram, cpu, mode, ctx)
     elif row == "23a4":
         init_23a4(ram, cpu, mode, ctx)
     elif row == "1ba8":
@@ -805,7 +821,7 @@ def _case_values(row, body, ins, mode, layout, variant):
     elif row == "1ba8":
         actual_argw[3] = rec[1]
         actual_argw[4] = rec[0]
-    elif row == "1a19":
+    elif row in ("1a19", "1a4c"):
         actual_argw[3] = rec[1]
         actual_argw[4] = rec[0]
     vals = {
