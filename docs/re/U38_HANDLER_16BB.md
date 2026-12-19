@@ -83,3 +83,12 @@ No `DS` game variable is read or written directly by this body.
   `ca0e2d0030323e3aeb7bdd1efae713322404e204`.
 - `reviewed_commit` form: FORM 2 (identity argument lands separately in this packet commit).
 
+## Credit evidence
+
+The strict credit for `OVL_0038_16BB` rests on the readable-C parity harness
+`tests/recovered/check_overlay_u38_batch1.py 16bb` (48 original-byte full-state cases) and its
+`--bit-coverage 16bb` assertion. The generated `checker` label in
+`docs/re/credit_evidence_kind.csv` reads `batch16b_vm_insn_audit.py`
+because that is what the checker registry discovers for this id. The VM
+per-instruction audit `batch16b_vm_insn_audit.py` checks the generated VM body,
+not this hand-written C, and is a cross-check only, not the backing for this credit.

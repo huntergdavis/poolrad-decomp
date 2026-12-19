@@ -125,3 +125,13 @@ by these 24 instructions.
   earlier commit; this identity argument lands separately in this packet commit,
   so if the row is later credited, `reviewed_commit` must be the commit that
   contains this argument, with the author PR named in `review_pr`.
+
+## Credit evidence
+
+The strict credit for `OVL_0038_1086` rests on the readable-C parity harness
+`tests/recovered/check_overlay_u38_handler_1086.py` (360 original-byte full-state cases) and its
+`--bit-coverage` assertion. The generated `checker` label in
+`docs/re/credit_evidence_kind.csv` reads `check_overlay_u38_handler_1086.py;batch16b_vm_insn_audit.py`
+because that is what the checker registry discovers for this id. The VM
+per-instruction audit `batch16b_vm_insn_audit.py` checks the generated VM body,
+not this hand-written C, and is a cross-check only, not the backing for this credit.
