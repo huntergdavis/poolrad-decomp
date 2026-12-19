@@ -73,6 +73,12 @@ ROWS = {
         "symbol": "pr_u38_handler_1aaa", "modes": 6,
         "sources": ["src/recovered/overlay_u38_handler_1aaa.c"],
     },
+    "1cad": {
+        "start": 0x1CAD, "end": 0x1E63, "instructions": 155,
+        "sha": "8c984ace9a0f459580655707da09108e1906b2464c7f420fabb88e92362a08c7",
+        "symbol": "pr_u38_handler_1cad", "modes": 6,
+        "sources": ["src/recovered/overlay_u38_handler_1cad.c"],
+    },
     "23a4": {
         "start": 0x23A4, "end": 0x23C2, "instructions": 12,
         "sha": "23bdf12714731e6096b6388aa0d14f0ed327e72a6da1297aac9e7b1d50dd82c9",
@@ -122,6 +128,11 @@ ROW_ARG_BYTES = {
     # RETF 8; SYSTEM StrLoad 0AF8:0B0B RETF 4 (leaves the temp pointer);
     # U9E entry 20 (body 1656) RETF 14h.  Global 0B0B/0084 differ (see doc).
     "1aaa": {0x23B7: 4, 0x0043: 8, 0x0B0B: 4, 0x0084: 20},
+    # Plus resident 00BA:16EC RETF 0Ch, 19DE RETF 2, 1A29 RETF 0Ch, 2199
+    # RETF 0Ah; U3C6 entries 12/13 (005C/0061) RETF 4; U38 +0058 RETF 0Ah.
+    # Global 16EC differs (see doc).
+    "1cad": {0x0B0B: 4, 0x16EC: 12, 0x19DE: 2, 0x005C: 4, 0x0061: 4,
+             0x1A29: 12, 0x2199: 10, 0x0043: 8, 0x0058: 10},
 }
 # DS/SS/SP layouts still provide alias and stack-wrap coverage.
 LAYOUTS = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),
@@ -145,6 +156,7 @@ CF_ARGS = {
     "1a19": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "1a4c": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "1aaa": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "1cad": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23a4": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23c2": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23ec": {3, 4},      # sp+10 rec off, sp+12 rec seg
@@ -173,6 +185,8 @@ EXCEPTIONS = [
     ("1a4c", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("1aaa", "arg3", "sp+10 is rec offset (control-flow pointer)"),
     ("1aaa", "arg4", "sp+12 is rec segment (control-flow pointer)"),
+    ("1cad", "arg3", "sp+10 is rec offset (control-flow pointer)"),
+    ("1cad", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("14eb", "stub0_ax", "AL bits 1-7 fixed 0: 001F/0089 return boolean AL (control flow)"),
     ("14eb", "stub1_ax", "AL bits 1-7 fixed 0: 001F/0089 may return boolean AL (control flow)"),
     ("1ba8", "stub*_ax", "AL bits 0,2-7 fixed 0: 23B7 returns AL in {0,2} (control flow)"),
@@ -428,6 +442,78 @@ def init_1aaa(ram, cpu, mode, ctx):
                     index += 2  # 0B0B, 0084
 
 
+def _al_gate(ax, nonzero):
+    # Gate AL for a stub whose AL drives a branch: 0, or the stub's own AL
+    # (5Ah if that happens to be 0).  AH is left as the stub returned it.
+    return (ax & 0xFF00) | (((ax & 0xFF) or 0x5A) if nonzero else 0)
+
+
+# 1CAD: 2199 returns AL=0 (no list scan) in these modes; the final 0043
+# returns AL=0 (the +0058 notice runs) in these modes.
+_1CAD_NO_SCAN = (0, 5)
+_1CAD_NOTICE = (0, 3, 4)
+# 1CAD target-list shapes by mode: (node, mark, {field: byte}) in list order.
+# A node matches when marked and one of +2Fh/+30h/+31h is 76h; neighbours
+# +2Eh/+32h carry 76h and the tag bytes carry 75h/77h near misses.
+_1CAD_LISTS = (
+    (),
+    (),
+    (("rec", 0, {0x2F: 0x76, 0x30: 0x76, 0x31: 0x76}),
+     ("node1", 1, {0x2F: 0x75, 0x30: 0x77, 0x31: 0x75}),
+     ("node2", 1, {0x2F: 0x76}),
+     ("node1b", 1, {0x30: 0x76})),
+    (("node2", 1, {0x2F: 0x77, 0x30: 0x76}),),
+    (("node1", 1, {0x2F: 0x75, 0x30: 0x77, 0x31: 0x77}),
+     ("rec", 1, {0x2F: 0x77, 0x30: 0x75, 0x31: 0x76})),
+    (),
+)
+
+
+def init_1cad(ram, cpu, mode, ctx):
+    # rec at [bp+0Ch]; rec+108h -> node1; node1+0Ah/+0Ch -> target (node2),
+    # published at DS:6826.  The target's +C8h list links through +2Ah.
+    rec = ctx["rec"]
+    p1 = ctx["node1"]
+    tgt = ctx["node2"]
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    helper.put16(ram, rec[0], rec[1] + 0x104, 0x1C3D)
+    helper.put16(ram, rec[0], rec[1] + 0x106, 0x2D4E)
+    helper.put16(ram, rec[0], rec[1] + 0x108, p1[1])
+    helper.put16(ram, rec[0], rec[1] + 0x10A, p1[0])
+    helper.put16(ram, rec[0], rec[1] + 0x10C, 0x3E5F)
+    helper.put16(ram, p1[0], p1[1] + 0x08, 0x4F61)
+    helper.put16(ram, p1[0], p1[1] + 0x0A, tgt[1])
+    helper.put16(ram, p1[0], p1[1] + 0x0C, tgt[0])
+    helper.put16(ram, p1[0], p1[1] + 0x0E, 0x5A72)
+    # Stale target pointer: overwritten at +1CC3 before any read.
+    helper.put16(ram, cpu.ds, 0x6826, ctx["argw"][0])
+    helper.put16(ram, cpu.ds, 0x6828, ctx["argw"][1])
+    # List nodes sit in free parts of the three spans (fields <= +0B5h).
+    ptrs = {"rec": rec, "node1": (p1[0], p1[1] + 0x40), "node2": tgt,
+            "node1b": (p1[0], p1[1] + 0x80)}
+    shape = _1CAD_LISTS[mode]
+    chain = [ptrs[name] for name, _, _ in shape]
+    head = chain[0] if chain else (0, 0)
+    helper.put16(ram, tgt[0], tgt[1] + 0xC6, 0x6B1D)
+    helper.put16(ram, tgt[0], tgt[1] + 0xC8, head[1])
+    helper.put16(ram, tgt[0], tgt[1] + 0xCA, head[0])
+    helper.put16(ram, tgt[0], tgt[1] + 0xCC, 0x7C2E)
+    for position, (name, mark, tags) in enumerate(shape):
+        seg, off = ptrs[name]
+        link = chain[position + 1] if position + 1 < len(chain) else (0, 0)
+        helper.put16(ram, seg, off + 0x28, 0x8D3F)
+        helper.put16(ram, seg, off + 0x2A, link[1])
+        helper.put16(ram, seg, off + 0x2C, link[0])
+        ram[helper.physical(seg, off + 0x2E)] = 0x76
+        for field in (0x2F, 0x30, 0x31):
+            ram[helper.physical(seg, off + field)] = tags.get(field, 0x74)
+        ram[helper.physical(seg, off + 0x32)] = 0x76
+        ram[helper.physical(seg, off + 0x33)] = ctx["recbyte"] | 1
+        ram[helper.physical(seg, off + 0x34)] = (ctx["recbyte"] | 1) if mark else 0
+        ram[helper.physical(seg, off + 0x35)] = ctx["recbyte"] | 2
+
+
 def init_23a4(ram, cpu, mode, ctx):
     del mode
     rec = ctx["rec"]
@@ -568,6 +654,10 @@ def effect(row, target, ram, cpu, index, mode, seed):
         cpu.ax = (cpu.ax & 0xFF00) | (2 if mode in (3, 4) else 0)
     elif row == "23ec" and target == 0x2199:
         cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 0 else 0)
+    elif row == "1cad" and target == 0x2199:
+        cpu.ax = _al_gate(cpu.ax, mode not in _1CAD_NO_SCAN)
+    elif row == "1cad" and target == 0x0043:
+        cpu.ax = _al_gate(cpu.ax, mode not in _1CAD_NOTICE)
 
     # 1935 re-reads DS:6826/6828 from memory after calls; mutate them so a
     # constant-folded mutant diverges.
@@ -702,6 +792,8 @@ def make_case(row, body, ins, mode, layout, variant):
         init_1a4c(ram, cpu, mode, ctx)
     elif row == "1aaa":
         init_1aaa(ram, cpu, mode, ctx)
+    elif row == "1cad":
+        init_1cad(ram, cpu, mode, ctx)
     elif row == "23a4":
         init_23a4(ram, cpu, mode, ctx)
     elif row == "1ba8":
@@ -859,6 +951,9 @@ def _case_values(row, body, ins, mode, layout, variant):
     elif row == "1aaa":
         actual_argw[3] = rec[1]
         actual_argw[4] = rec[0]
+    elif row == "1cad":
+        actual_argw[3] = rec[1]
+        actual_argw[4] = rec[0]
     vals = {
         "ret_cs": ret_cs, "ret_ip": ret_ip, "bp": bp,
         "ax": ax, "bx": bx, "cx": cx, "dx": dx, "si": si, "di": di, "es": es,
@@ -883,6 +978,10 @@ def _case_values(row, body, ins, mode, layout, variant):
             vals[f"stub{index}_ax"] = (vals[f"stub{index}_ax"] & 0xFF00) | (2 if mode in (3, 4) else 0)
         elif row == "23ec" and target == 0x2199:
             vals[f"stub{index}_ax"] = (vals[f"stub{index}_ax"] & 0xFF00) | (1 if mode == 0 else 0)
+        elif row == "1cad" and target == 0x2199:
+            vals[f"stub{index}_ax"] = _al_gate(vals[f"stub{index}_ax"], mode not in _1CAD_NO_SCAN)
+        elif row == "1cad" and target == 0x0043:
+            vals[f"stub{index}_ax"] = _al_gate(vals[f"stub{index}_ax"], mode not in _1CAD_NOTICE)
     return vals
 
 
