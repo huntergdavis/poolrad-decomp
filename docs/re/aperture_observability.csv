@@ -202,6 +202,7 @@ overlay_u38_handler_16bb.c,flat,no,no
 overlay_u38_handler_176f_cpu.c,flat,no,no
 overlay_u38_handler_18b5_cpu.c,flat,no,no
 overlay_u38_handler_1935.c,flat,no,no
+overlay_u38_handler_1a19.c,flat,no,no
 overlay_u38_handler_1ba8.c,flat,no,no
 overlay_u38_handler_23a4.c,flat,no,no
 overlay_u38_handler_23c2.c,flat,no,no

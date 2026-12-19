@@ -55,6 +55,12 @@ ROWS = {
         "symbol": "pr_u38_handler_1935", "modes": 2,
         "sources": ["src/recovered/overlay_u38_handler_1935.c"],
     },
+    "1a19": {
+        "start": 0x1A19, "end": 0x1A4C, "instructions": 20,
+        "sha": "b6a4d6dd51c5ce55d7e7546b75a15cbbb3b82f8a2436c67fb522e451f908f3de",
+        "symbol": "pr_u38_handler_1a19", "modes": 1,
+        "sources": ["src/recovered/overlay_u38_handler_1a19.c"],
+    },
     "23a4": {
         "start": 0x23A4, "end": 0x23C2, "instructions": 12,
         "sha": "23bdf12714731e6096b6388aa0d14f0ed327e72a6da1297aac9e7b1d50dd82c9",
@@ -93,6 +99,9 @@ ARG_BYTES = {
     0x0039: 20, 0x002A: 10, 0x0084: 0,
     0x15EB: 8,
     0x006B: 12, 0x0052: 12,
+    # U9E stub 00B0: entry 9 roll(count, range) pops 2 words (cf. OVL_0038_2D38,
+    # which pushes exactly two); entry 19 (OVL_009E_1344) ends RETF 0Ah.
+    0x004D: 4, 0x007F: 10,
 }
 ROW_ARG_BYTES = {
     "1ba8": {0x002A: 10, 0x23B7: 4, 0x0043: 8, 0x0048: 10, 0x0B0B: 18, 0x0084: 0},
@@ -117,6 +126,7 @@ CF_ARGS = {
     "14eb": {1, 2, 3, 4},  # sp+6 rec off, sp+8 rec seg, sp+10/sp+12 arg copies
     "16bb": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "1935": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "1a19": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23a4": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23c2": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23ec": {3, 4},      # sp+10 rec off, sp+12 rec seg
@@ -139,6 +149,8 @@ EXCEPTIONS = [
     ("16bb", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("1935", "arg3", "sp+10 is rec offset (control-flow pointer)"),
     ("1935", "arg4", "sp+12 is rec segment (control-flow pointer)"),
+    ("1a19", "arg3", "sp+10 is rec offset (control-flow pointer)"),
+    ("1a19", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("14eb", "stub0_ax", "AL bits 1-7 fixed 0: 001F/0089 return boolean AL (control flow)"),
     ("14eb", "stub1_ax", "AL bits 1-7 fixed 0: 001F/0089 may return boolean AL (control flow)"),
     ("1ba8", "stub*_ax", "AL bits 0,2-7 fixed 0: 23B7 returns AL in {0,2} (control flow)"),
@@ -304,6 +316,33 @@ def init_1935(ram, cpu, mode, ctx):
     helper.put16(ram, p1[0], p1[1] + 0x0A, tgt[1])
     helper.put16(ram, p1[0], p1[1] + 0x0C, tgt[0])
     ram[helper.physical(tgt[0], tgt[1] + 0x10)] = 0x13 if mode == 0 else 0x12
+
+
+def init_roll_apply(ram, cpu, ctx, flag_salt):
+    # 1A19/1A4C: rec at [bp+0Ch]; rec+108h -> node1; node1+0Ah/+0Ch is the
+    # far pointer pushed before the roll and consumed by 007F.  Neighbouring
+    # words get distinct non-zero values so an off-by-two read diverges.
+    rec = ctx["rec"]
+    p1 = ctx["node1"]
+    tgt = ctx["node2"]
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    helper.put16(ram, rec[0], rec[1] + 0x104, 0x1C3D)
+    helper.put16(ram, rec[0], rec[1] + 0x106, 0x2D4E)
+    helper.put16(ram, rec[0], rec[1] + 0x108, p1[1])
+    helper.put16(ram, rec[0], rec[1] + 0x10A, p1[0])
+    helper.put16(ram, rec[0], rec[1] + 0x10C, 0x3E5F)
+    helper.put16(ram, p1[0], p1[1] + 0x08, 0x4F61)
+    helper.put16(ram, p1[0], p1[1] + 0x0A, tgt[1])
+    helper.put16(ram, p1[0], p1[1] + 0x0C, tgt[0])
+    helper.put16(ram, p1[0], p1[1] + 0x0E, 0x5A72)
+    # Prior latch flags vary per case so OR/AND mutants of the store diverge.
+    ram[helper.physical(cpu.ds, 0x6819)] = ctx["recbyte"] ^ flag_salt
+
+
+def init_1a19(ram, cpu, mode, ctx):
+    del mode
+    init_roll_apply(ram, cpu, ctx, 0x96)
 
 
 def init_23a4(ram, cpu, mode, ctx):
@@ -573,6 +612,8 @@ def make_case(row, body, ins, mode, layout, variant):
         init_16bb(ram, cpu, mode, ctx)
     elif row == "1935":
         init_1935(ram, cpu, mode, ctx)
+    elif row == "1a19":
+        init_1a19(ram, cpu, mode, ctx)
     elif row == "23a4":
         init_23a4(ram, cpu, mode, ctx)
     elif row == "1ba8":
@@ -722,6 +763,9 @@ def _case_values(row, body, ins, mode, layout, variant):
         actual_argw[3] = rec[1]
         actual_argw[4] = rec[0]
     elif row == "1ba8":
+        actual_argw[3] = rec[1]
+        actual_argw[4] = rec[0]
+    elif row == "1a19":
         actual_argw[3] = rec[1]
         actual_argw[4] = rec[0]
     vals = {
