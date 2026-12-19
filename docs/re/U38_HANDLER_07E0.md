@@ -3,7 +3,7 @@
 `pr_u38_handler_07e0` is a hand-written translation of all 312 reachable bytes /
 103 instructions at U38 `[07E0,0918)`, file `[0F43B,0F573)`. SHA-256:
 `e69db1e310b0ec6e71b5b97975e799e122561e24d933abd9ba02922b011f4fd4`.
-The 31A2-installed handler is U9E slot 23. No identity or credit is claimed.
+The 31A2-installed handler is U9E slot 23. Identity and credit: see the Identity argument section.
 
 The model walks the record's `+C8` far-pointer chain until null or the node with
 bytes `+2E=14h` and `+31=F3h`. A nonzero selector conditionally calls `1509`
@@ -28,7 +28,7 @@ end-to-end native parity is claimed. The harness has a per-row bit-coverage asse
 
 ## Identity argument
 
-identity argued, not accepted
+identity ACCEPTED by VP 2026-12-18 per owner decision; credit approved in this PR
 
 ### Factor 1: how the game reaches this body
 

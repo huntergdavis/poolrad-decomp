@@ -3,7 +3,7 @@
 `pr_u38_handler_1935` is a hand-written translation of all 164 reachable bytes /
 64 instructions at U38 `[1935,19D9)`, file `[10590,10634)`. SHA-256:
 `01c6fde8e8da168ee961fd17f877bb89be4e113ba404061d475825361fa90de0`.
-No identity or credit is claimed.
+Identity and credit: see the Identity argument section.
 
 The model loads the far pointer at `[bp+0C/bp+0E]`, follows `+108h`, copies the
 far pointer at `+0Ah/+0Ch` into `DS:6826h/6828h`, and compares byte
@@ -28,7 +28,7 @@ capture, live gameplay integration, or end-to-end native parity is claimed. The 
 
 ## Identity argument
 
-identity argued, not accepted
+identity ACCEPTED by VP 2026-12-18 per owner decision; credit approved in this PR
 
 ### Factor 1: how the game reaches this body
 

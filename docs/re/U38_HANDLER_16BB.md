@@ -3,7 +3,7 @@
 `pr_u38_handler_16bb` is a hand-written translation of all 43 reachable bytes /
 17 instructions at U38 `[16BB,16E6)`, file `[10316,10341)`. SHA-256:
 `f836a42074f5f95a66aa729cf7af148d7c3d3301bd1bafec98d8ede8680fc54d`.
-No identity or credit is claimed.
+Identity and credit: see the Identity argument section.
 
 The model loads the far pointer at `[bp+0C/bp+0E]`, follows `+108h` then
 `+0Ah`, and compares byte `+2Eh` to `2`. If the byte is not `2`, it calls the
@@ -25,7 +25,7 @@ native parity is claimed. The harness has a per-row bit-coverage assertion (`--b
 
 ## Identity argument
 
-identity argued, not accepted
+identity ACCEPTED by VP 2026-12-18 per owner decision; credit approved in this PR
 
 ### Factor 1: how the game reaches this body
 

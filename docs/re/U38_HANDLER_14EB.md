@@ -3,7 +3,7 @@
 `pr_u38_handler_14eb` is a hand-written translation of all 68 reachable bytes /
 29 instructions at U38 `[14EB,152F)`, file `[10146,1018A)`. SHA-256:
 `b6404c1e62e4f5d7665d68e50005e0603f31c5aaafa1d7dd96ac1848ee56323d`.
-No identity or credit is claimed.
+Identity and credit: see the Identity argument section.
 
 The model pushes the record pointer `[bp+0C/bp+0E]`, constant `3Eh`, the byte at
 `es:[di+3]` from the far pointer at `[bp+8/bp+0A]`, and constant `3Ch`, then
@@ -27,7 +27,7 @@ capture, live gameplay integration, or end-to-end native parity is claimed. The 
 
 ## Identity argument
 
-identity argued, not accepted
+identity ACCEPTED by VP 2026-12-18 per owner decision; credit approved in this PR
 
 ### Factor 1: how the game reaches this body
 
