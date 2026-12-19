@@ -67,6 +67,12 @@ ROWS = {
         "symbol": "pr_u38_handler_1a4c", "modes": 1,
         "sources": ["src/recovered/overlay_u38_handler_1a4c.c"],
     },
+    "1aaa": {
+        "start": 0x1AAA, "end": 0x1B91, "instructions": 94,
+        "sha": "7f0edda17913fe16133ea87f05e1f8d5181faab5193f6f03f754cb1950e07ca6",
+        "symbol": "pr_u38_handler_1aaa", "modes": 6,
+        "sources": ["src/recovered/overlay_u38_handler_1aaa.c"],
+    },
     "23a4": {
         "start": 0x23A4, "end": 0x23C2, "instructions": 12,
         "sha": "23bdf12714731e6096b6388aa0d14f0ed327e72a6da1297aac9e7b1d50dd82c9",
@@ -112,6 +118,10 @@ ARG_BYTES = {
 ROW_ARG_BYTES = {
     "1ba8": {0x002A: 10, 0x23B7: 4, 0x0043: 8, 0x0048: 10, 0x0B0B: 18, 0x0084: 0},
     "23ec": {0x0048: 12},
+    # Callee RETF operands: resident 00BA:23B7 RETF 4; U9E entry 7 (body 0D63)
+    # RETF 8; SYSTEM StrLoad 0AF8:0B0B RETF 4 (leaves the temp pointer);
+    # U9E entry 20 (body 1656) RETF 14h.  Global 0B0B/0084 differ (see doc).
+    "1aaa": {0x23B7: 4, 0x0043: 8, 0x0B0B: 4, 0x0084: 20},
 }
 # DS/SS/SP layouts still provide alias and stack-wrap coverage.
 LAYOUTS = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),
@@ -134,6 +144,7 @@ CF_ARGS = {
     "1935": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "1a19": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "1a4c": {3, 4},      # sp+10 rec off, sp+12 rec seg
+    "1aaa": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23a4": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23c2": {3, 4},      # sp+10 rec off, sp+12 rec seg
     "23ec": {3, 4},      # sp+10 rec off, sp+12 rec seg
@@ -160,6 +171,8 @@ EXCEPTIONS = [
     ("1a19", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("1a4c", "arg3", "sp+10 is rec offset (control-flow pointer)"),
     ("1a4c", "arg4", "sp+12 is rec segment (control-flow pointer)"),
+    ("1aaa", "arg3", "sp+10 is rec offset (control-flow pointer)"),
+    ("1aaa", "arg4", "sp+12 is rec segment (control-flow pointer)"),
     ("14eb", "stub0_ax", "AL bits 1-7 fixed 0: 001F/0089 return boolean AL (control flow)"),
     ("14eb", "stub1_ax", "AL bits 1-7 fixed 0: 001F/0089 may return boolean AL (control flow)"),
     ("1ba8", "stub*_ax", "AL bits 0,2-7 fixed 0: 23B7 returns AL in {0,2} (control flow)"),
@@ -357,6 +370,62 @@ def init_1a19(ram, cpu, mode, ctx):
 def init_1a4c(ram, cpu, mode, ctx):
     del mode
     init_roll_apply(ram, cpu, ctx, 0x69)
+
+
+# 1AAA list shapes: (node, marked, matched, kind) in list order, by mode.
+# Kinds cover both notification arms and every bound of the signed tests.
+_1AAA_LISTS = (
+    (),
+    (("node1", False, True, 0), ("node2", True, False, 0)),
+    (("node1", True, True, 0x00), ("node2", True, True, 0x03)),
+    (("node1", True, True, 0x04), ("node2", True, True, 0x05)),
+    (("node1", True, True, 0xFF), ("node2", True, True, 0x06),
+     ("rec", True, True, 0x80)),
+    (("node2", True, True, 0x01), ("rec", False, False, 0x02),
+     ("node1", True, True, 0x02), ("node1b", True, True, 0x7F)),
+)
+
+
+def init_1aaa(ram, cpu, mode, ctx):
+    # Head DS:5D96 -> records linked through +104h/+106h.  A marked record
+    # (+10Dh) whose +10Eh equals the AL that 23B7 returns at that call index
+    # takes the 0043 roll and, for kinds 0..3 / 4..5, the StrLoad+0084 pair.
+    seed = ctx["seed"]
+    rec = ctx["rec"]
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])
+    ptrs = {"rec": rec, "node1": ctx["node1"], "node2": ctx["node2"],
+            # A fourth record at node1+10h: its fields (+72h..+74h,
+            # +102h..+10Fh) miss node1's and stay within +11Fh.
+            "node1b": (ctx["node1"][0], ctx["node1"][1] + 0x10)}
+    shape = _1AAA_LISTS[mode]
+    chain = [ptrs[name] for name, *_ in shape]
+    head = chain[0] if chain else (0, 0)
+    helper.put16(ram, cpu.ds, 0x5D96, head[1])
+    helper.put16(ram, cpu.ds, 0x5D98, head[0])
+    index = 0
+    for position, (name, marked, matched, kind) in enumerate(shape):
+        seg, off = ptrs[name]
+        link = chain[position + 1] if position + 1 < len(chain) else (0, 0)
+        al = _stub_word(0x23B7, index, 0xC3, seed) & 0xFF
+        ram[helper.physical(seg, off + 0x10C)] = ctx["recbyte"] ^ 0x3C
+        ram[helper.physical(seg, off + 0x10D)] = (
+            (ctx["recbyte"] | 1) if marked else 0)
+        ram[helper.physical(seg, off + 0x10E)] = al if matched else al ^ 0x5A
+        ram[helper.physical(seg, off + 0x10F)] = al ^ 0xFF
+        ram[helper.physical(seg, off + 0x72)] = kind ^ 0x11
+        ram[helper.physical(seg, off + 0x73)] = kind
+        ram[helper.physical(seg, off + 0x74)] = kind ^ 0x22
+        helper.put16(ram, seg, off + 0x102, 0x6B1D)
+        helper.put16(ram, seg, off + 0x104, link[1])
+        helper.put16(ram, seg, off + 0x106, link[0])
+        helper.put16(ram, seg, off + 0x108, 0x7C2E)
+        if marked:
+            index += 1  # 23B7
+            if matched:
+                index += 1  # 0043
+                if kind <= 5:
+                    index += 2  # 0B0B, 0084
 
 
 def init_23a4(ram, cpu, mode, ctx):
@@ -613,6 +682,7 @@ def make_case(row, body, ins, mode, layout, variant):
         "rec": rec, "node1": node1, "node2": node2,
         "argw": argw, "recbyte": w16(seed, 0x9933, 0x01E7) & 0xFF,
     }
+    ctx["seed"] = seed  # rows that force a stub-AL match in memory
 
     if row == "07e0":
         init_07e0(ram, cpu, mode, ctx)
@@ -630,6 +700,8 @@ def make_case(row, body, ins, mode, layout, variant):
         init_1a19(ram, cpu, mode, ctx)
     elif row == "1a4c":
         init_1a4c(ram, cpu, mode, ctx)
+    elif row == "1aaa":
+        init_1aaa(ram, cpu, mode, ctx)
     elif row == "23a4":
         init_23a4(ram, cpu, mode, ctx)
     elif row == "1ba8":
@@ -782,6 +854,9 @@ def _case_values(row, body, ins, mode, layout, variant):
         actual_argw[3] = rec[1]
         actual_argw[4] = rec[0]
     elif row in ("1a19", "1a4c"):
+        actual_argw[3] = rec[1]
+        actual_argw[4] = rec[0]
+    elif row == "1aaa":
         actual_argw[3] = rec[1]
         actual_argw[4] = rec[0]
     vals = {
