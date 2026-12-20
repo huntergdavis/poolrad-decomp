@@ -62,10 +62,14 @@ Final state: CS:IP = caller return, SP = SP0+4. The stack is balanced.
 
 ## Branch coverage
 
-| Branch | Lift evidence | Direction | Case(s) | What pins it |
-|---|---|---|---|---|
-| 000Dh JZ 0041h (`pr_cc_e(&vm->cpu) ? 0x0041u : 0x000Fu`, lift case 000Dh) | ZF from OR AX,[6DBDh] at 0009h | taken (ZF set, ptr null) | `zero_ptr_exit_jz_taken` | initial `[6DBBh]=0000h,[6DBDh]=0000h`; call count is 3 (exit path only: 0AF8:0254 exit, 0464:2595, 03E0:002F); no loop 0AF8:0254 call recorded. |
-| 000Dh JZ 0041h (`pr_cc_e(&vm->cpu) ? 0x0041u : 0x000Fu`, lift case 000Dh) | ZF from OR AX,[6DBDh] at 0009h | not taken then taken | `two_iterations_then_exit_jz_not_taken_then_taken` | iteration 1: ptr `2000h:1000h` nonzero => not taken, call[0] sees args `0013h,1000h,2000h` and locals `3000h,4000h`; iteration 2: ptr `4000h:3000h` nonzero => not taken, call[1] sees args `0013h,3000h,4000h` and locals `0000h,0000h`; iteration 3: ptr `0000h:0000h` => taken, exit calls follow. |
+| Branch | Lift evidence | Direction / pass | Case | OR arithmetic (offset [6DBBh] OR segment [6DBDh] = result, ZF) | Calls / what pins it |
+|---|---|---|---|---|---|
+| 000Dh JZ 0041h (`pr_cc_e(&vm->cpu) ? 0x0041u : 0x000Fu`, lift case 000Dh) | ZF from OR AX,[6DBDh] at 0009h (lift case 0006h loads AX=[6DBBh], case 0009h ORs AX with [6DBDh]) | taken (ptr null) | `zero_ptr_exit_jz_taken` | pass 1: 0000h OR 0000h = 0000h, ZF=1, JZ taken | 3 calls (exit path only: 0AF8:0254 exit, 0464:2595, 03E0:002F); no loop 0AF8:0254 call recorded. |
+| 000Dh JZ 0041h (`pr_cc_e(&vm->cpu) ? 0x0041u : 0x000Fu`, lift case 000Dh) | ZF from OR AX,[6DBDh] at 0009h | not taken, not taken, taken | `two_iterations_then_exit_jz_not_taken_then_taken` | pass 1: 1000h OR 2000h = 3000h, ZF=0, JZ not taken; pass 2: 3000h OR 4000h = 7000h, ZF=0, JZ not taken; pass 3: 0000h OR 0000h = 0000h, ZF=1, JZ taken | 5 calls (2 loop 0AF8:0254 + 0AF8:0254 exit + 0464:2595 + 03E0:002F); call[0] sees args `0013h,1000h,2000h` and locals `3000h,4000h`; call[1] sees args `0013h,3000h,4000h` and locals `0000h,0000h`; call[2] sees `6DBB=0000h 6DBD=0000h`. |
+| 000Dh JZ 0041h (`pr_cc_e(&vm->cpu) ? 0x0041u : 0x000Fu`, lift case 000Dh) | ZF from OR AX,[6DBDh] at 0009h | not taken (offset zero, segment nonzero), then taken | `offset_zero_seg_nonzero_jz_not_taken` | pass 1: 0000h OR 2000h = 2000h, ZF=0, JZ not taken; pass 2: 0000h OR 0000h = 0000h, ZF=1, JZ taken | 4 calls (1 loop 0AF8:0254 + 0AF8:0254 exit + 0464:2595 + 03E0:002F); pins that a zero offset with a nonzero segment is not treated as null (segment word must be ORed). |
+| 000Dh JZ 0041h (`pr_cc_e(&vm->cpu) ? 0x0041u : 0x000Fu`, lift case 000Dh) | ZF from OR AX,[6DBDh] at 0009h | not taken (offset nonzero, segment zero), then taken | `offset_nonzero_seg_zero_jz_not_taken` | pass 1: 0600h OR 0000h = 0600h, ZF=0, JZ not taken; pass 2: 0000h OR 0000h = 0000h, ZF=1, JZ taken | 4 calls (1 loop 0AF8:0254 + 0AF8:0254 exit + 0464:2595 + 03E0:002F); pins that a nonzero offset with a zero segment is not treated as null (offset word must be ORed). Node is at 0000h:0600h (phys 000600h), next-pointer words at 0000h:0604h/0606h (phys 000604h-000607h), above the real-mode IVT (000000h-0003FFh) and below DS globals (016716h-016DBDh, DS=1000h) and SS stack (0301F0h-030224h, SS=3000h, SP=0220h); no overlap with IVT, stack, globals, or code on the model side (explicit phys() addressing) or lift side (pr_vm_rd16/pr_vm_wr16 linear addressing; lift executes as C switch, not RAM). |
+| 000Dh JZ 0041h (`pr_cc_e(&vm->cpu) ? 0x0041u : 0x000Fu`, lift case 000Dh) | ZF from OR AX,[6DBDh] at 0009h | not taken (both nonzero), then taken | `one_iteration_both_nonzero_jz_not_taken` | pass 1: 0200h OR 5000h = 5200h, ZF=0, JZ not taken; pass 2: 0000h OR 0000h = 0000h, ZF=1, JZ taken | 4 calls (1 loop 0AF8:0254 + 0AF8:0254 exit + 0464:2595 + 03E0:002F); one-iteration case with both pointer words nonzero and a null next pointer, values different from `two_iterations_then_exit_jz_not_taken_then_taken`. |
+| 000Dh JZ 0041h (`pr_cc_e(&vm->cpu) ? 0x0041u : 0x000Fu`, lift case 000Dh) | ZF from OR AX,[6DBDh] at 0009h | not taken, not taken (offset zero, segment nonzero next pointer), taken | `second_pass_offset_zero_seg_nonzero` | pass 1: 0100h OR 2000h = 2100h, ZF=0, JZ not taken; pass 2: 0000h OR 5000h = 5000h, ZF=0, JZ not taken; pass 3: 0000h OR 0000h = 0000h, ZF=1, JZ taken | 5 calls (2 loop 0AF8:0254 + 0AF8:0254 exit + 0464:2595 + 03E0:002F); node A next pointer is 0000h:5000h (offset zero, segment nonzero) so the second pass must loop again, ending at node B next pointer 0000h:0000h. |
 
 ## Per-call coverage
 
@@ -90,15 +94,17 @@ Final state: CS:IP = caller return, SP = SP0+4. The stack is balanced.
 
 ## Test
 
-`tests/recovered/test_overlay_u2f_handler_0000.c` runs the model and the lift on identical RAM/CPU state with the same callee stubs and compares all registers, FLAGS, SP, full 1 MiB RAM, and the call sequence (target, CS, IP, SP, AX, DX, FLAGS, 8 stack words, globals, locals) on both sides.
+`tests/recovered/test_overlay_u2f_handler_0000.c` runs the model and the lift on identical RAM/CPU state with the same callee stubs and compares all registers, FLAGS, SP, full 1 MiB RAM, and the call sequence (target, CS, IP, SP, AX, DX, FLAGS, 8 stack words, globals, locals) on both sides. 6 cases.
 
 - `zero_ptr_exit_jz_taken`: `6DBBh/6DBDh` null, JZ taken immediately, 3 exit-path calls.
 - `two_iterations_then_exit_jz_not_taken_then_taken`: two-node chain (`2000h:1000h` -> `4000h:3000h` -> `0000h:0000h`), JZ not taken twice then taken, 5 calls.
+- `offset_zero_seg_nonzero_jz_not_taken`: `6DBBh=0000h`, `6DBDh=2000h`, node at 2000h:0000h with null next pointer, 1 loop call + 3 exit calls (4 calls). OR pass 1: 0000h OR 2000h = 2000h, ZF=0.
+- `offset_nonzero_seg_zero_jz_not_taken`: `6DBBh=0600h`, `6DBDh=0000h`, node at 0000h:0600h with null next pointer, 1 loop call + 3 exit calls (4 calls). OR pass 1: 0600h OR 0000h = 0600h, ZF=0. Node placed at phys 000600h (above IVT 000000h-0003FFh, below globals/stack) as documented in the coverage table.
+- `one_iteration_both_nonzero_jz_not_taken`: `6DBBh=0200h`, `6DBDh=5000h`, node at 5000h:0200h with null next pointer, 1 loop call + 3 exit calls (4 calls). OR pass 1: 0200h OR 5000h = 5200h, ZF=0.
+- `second_pass_offset_zero_seg_nonzero`: `6DBBh=0100h`, `6DBDh=2000h`, node A at 2000h:0100h with next pointer 0000h:5000h (offset zero, segment nonzero), node B at 5000h:0000h with null next pointer, 2 loop calls + 3 exit calls (5 calls). OR pass 1: 0100h OR 2000h = 2100h, ZF=0; pass 2: 0000h OR 5000h = 5000h, ZF=0.
 
-## Reproduction
+## Limits
 
-```sh
-cmake --build /path/to/build --target poolrad_overlay_u2f_handler_0000_tests -j4
-/path/to/build/poolrad_overlay_u2f_handler_0000_tests
-python3 tools/overlay/check_byte_dumps.py
-```
+Round 1 missed that the null test OR was not pinned: the two original cases used an all-zero pointer and a both-nonzero pointer, so a mutant that tested only the offset word (or only the segment word) passed both. Round 2 fixes this with half-zero pointer cases (offset zero/segment nonzero and offset nonzero/segment zero, on the first pass and on a next-pointer pass) that force the OR to consume both words.
+
+No other routine is claimed. The lift is the oracle. This work does not change the lift, the model, CMakeLists, or any credit/accounting table.

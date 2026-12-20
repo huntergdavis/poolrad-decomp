@@ -653,6 +653,13 @@ int main(void)
      * 2. 004D -> 0052: 0AF8:0254 (RETF 6), args [6718],[6716],0x04E9
      * 3. 005F -> 0064: 0464:2595 (RETF 4), args DS,DI(0x6E36)
      * 4. 0064 -> 0069: 03E0:002F (RETF 0), no args (stub -> 03C6:0105)
+     *
+     * Null test at 0006h-000Dh (lift cases 0006/0009/000D):
+     *   AX = [6DBBh] (offset); AX = OR(AX, [6DBDh]) (segment); JZ 0041h.
+     * ZF is set only when offset|segment == 0000h. A half-zero pointer
+     * (offset==0000h,segment!=0000h OR offset!=0000h,segment==0000h) must
+     * NOT be treated as null. Cases below pin both half-zero forms on the
+     * first pass and the offset-zero/segment-nonzero form on a second pass.
      */
     const case_def cases[] = {
         {
@@ -714,6 +721,171 @@ int main(void)
             { 0x6111u, 0x6222u, 0x6333u, 0x6444u, 0x6555u }, /* ret_di */
             { 0x7111u, 0x7222u, 0x7333u, 0x7444u, 0x7555u }, /* ret_es */
             { 0x1000u, 0x1000u, 0x1000u, 0x1000u, 0x1000u }, /* ret_ds = keep DS */
+            { 0x0012u, 0x0083u, 0x0213u, 0x0312u, 0x0046u }, /* ret_flags */
+            /* scribble globals per call */
+            { 0xDEADu, 0xCAFEu, 0xE003u, 0xE004u, 0xE005u }, /* scribble_6dbb */
+            { 0xBEEFu, 0xBABEu, 0xF003u, 0xF004u, 0xF005u }, /* scribble_6dbd */
+            { 0xAA01u, 0xAA02u, 0xAAAAu, 0xAA04u, 0xAA05u }, /* scribble_6716 */
+            { 0xBB01u, 0xBB02u, 0xBBBBu, 0xBB04u, 0xBB05u }, /* scribble_6718 */
+            { 0xCC01u, 0xCC02u, 0xCC03u, 0x1111u, 0x3333u }, /* scribble_6b84 */
+            { 0xDD01u, 0xDD02u, 0xDD03u, 0x2222u, 0x4444u }  /* scribble_6b86 */
+        },
+        {
+            /* Pass 1: offset=0000h, segment=2000h => OR 0000h|2000h=2000h, ZF=0
+             * (JZ not taken, loop runs). Node at 2000h:0000h has next 0000:0000.
+             * Pass 2: offset=0000h, segment=0000h => OR 0000h|0000h=0000h, ZF=1
+             * (JZ taken, exit). Pins that the OR reads the segment word. */
+            "offset_zero_seg_nonzero_jz_not_taken",
+            0x0200u, 0xCCCCu,  /* sp, bp */
+            0x1000u, 0x3000u,  /* ds, ss */
+            0x5A5Au, 0x1111u, 0x2222u, 0x3333u, 0x4444u, 0x5555u, 0x6666u, 0x0282u,
+            0x5555u, 0x6666u,  /* ret_ip, ret_cs */
+            0x00ABu,           /* load_base */
+            /* init globals */
+            0x0000u, 0x2000u,  /* 6DBB=offset zero, 6DBD=segment nonzero */
+            0x3344u, 0x7788u,  /* 6716, 6718 */
+            0xDEADu, 0xBEEFu,  /* 6B84, 6B86 */
+            /* node A at 2000:0000, next = 0000:0000 (null) */
+            1, 0x2000u, 0x0000u, 0x0000u, 0x0000u,
+            /* node B: not used */
+            0, 0, 0, 0, 0,
+            /* stub returns per call: [0]=0AF8 loop, [1]=0AF8 exit, [2]=0464, [3]=03E0 */
+            { 0xA101u, 0xA202u, 0xA303u, 0xA404u }, /* ret_ax */
+            { 0xB101u, 0xB202u, 0xB303u, 0xB404u }, /* ret_bx */
+            { 0xC101u, 0xC202u, 0xC303u, 0xC404u }, /* ret_cx */
+            { 0xD101u, 0xD202u, 0xD303u, 0xD404u }, /* ret_dx */
+            { 0x5101u, 0x5202u, 0x5303u, 0x5404u }, /* ret_si */
+            { 0x6101u, 0x6202u, 0x6303u, 0x6404u }, /* ret_di */
+            { 0x7101u, 0x7202u, 0x7303u, 0x7404u }, /* ret_es */
+            { 0x1000u, 0x1000u, 0x1000u, 0x1000u }, /* ret_ds = keep DS */
+            { 0x0212u, 0x0283u, 0x0313u, 0x0056u }, /* ret_flags */
+            /* scribble globals per call */
+            { 0xDE11u, 0xDE22u, 0xDE33u, 0xDE44u }, /* scribble_6dbb */
+            { 0xBE11u, 0xBE22u, 0xBE33u, 0xBE44u }, /* scribble_6dbd */
+            { 0xAA11u, 0xAAAAu, 0xAA33u, 0xAA44u }, /* scribble_6716 */
+            { 0xBB11u, 0xBBBBu, 0xBB33u, 0xBB44u }, /* scribble_6718 */
+            { 0xCC11u, 0xCC22u, 0x1111u, 0x3333u }, /* scribble_6b84 */
+            { 0xDD11u, 0xDD22u, 0x2222u, 0x4444u }  /* scribble_6b86 */
+        },
+        {
+            /* Pass 1: offset=0600h, segment=0000h => OR 0600h|0000h=0600h, ZF=0
+             * (JZ not taken, loop runs). Node at 0000h:0600h has next 0000:0000.
+             * Pass 2: offset=0000h, segment=0000h => OR 0000h|0000h=0000h, ZF=1
+             * (JZ taken, exit). Pins that the OR reads the offset word.
+             *
+             * Placement (case ii): node is at 0000h:0600h (phys 0x00600); the
+             * next-pointer words read by the lift are at 0000h:0604h/0606h
+             * (phys 0x00604-0x00607). This is above the real-mode IVT
+             * (0x00000h-0x003FFh) and below DS globals (0x16716h-0x16DBDh,
+             * DS=1000h) and the SS stack (0x301F0h-0x30224h, SS=3000h,
+             * SP=0220h). It does not overlap the IVT, the stack, the globals,
+             * or code. Safe on the model side (phys() computes 0x00600-0x00607
+             * explicitly) and on the lift side (pr_vm_rd16/pr_vm_wr16 use the
+             * same linear address; the lift executes from a C switch, not RAM).
+             */
+            "offset_nonzero_seg_zero_jz_not_taken",
+            0x0220u, 0xDDDDu,  /* sp, bp */
+            0x1000u, 0x3000u,  /* ds, ss */
+            0x6B6Bu, 0x1212u, 0x2323u, 0x3434u, 0x4545u, 0x5656u, 0x6767u, 0x0246u,
+            0x7777u, 0x8888u,  /* ret_ip, ret_cs */
+            0x0055u,           /* load_base */
+            /* init globals */
+            0x0600u, 0x0000u,  /* 6DBB=offset nonzero, 6DBD=segment zero */
+            0x5566u, 0x99AAu,  /* 6716, 6718 */
+            0x0BADu, 0xF00Du,  /* 6B84, 6B86 */
+            /* node A at 0000:0600, next = 0000:0000 (null) */
+            1, 0x0000u, 0x0600u, 0x0000u, 0x0000u,
+            /* node B: not used */
+            0, 0, 0, 0, 0,
+            /* stub returns per call: [0]=0AF8 loop, [1]=0AF8 exit, [2]=0464, [3]=03E0 */
+            { 0xA111u, 0xA212u, 0xA313u, 0xA414u }, /* ret_ax */
+            { 0xB111u, 0xB212u, 0xB313u, 0xB414u }, /* ret_bx */
+            { 0xC111u, 0xC212u, 0xC313u, 0xC414u }, /* ret_cx */
+            { 0xD111u, 0xD212u, 0xD313u, 0xD414u }, /* ret_dx */
+            { 0x5111u, 0x5212u, 0x5313u, 0x5414u }, /* ret_si */
+            { 0x6111u, 0x6212u, 0x6313u, 0x6414u }, /* ret_di */
+            { 0x7111u, 0x7212u, 0x7313u, 0x7414u }, /* ret_es */
+            { 0x1000u, 0x1000u, 0x1000u, 0x1000u }, /* ret_ds = keep DS */
+            { 0x0212u, 0x0283u, 0x0313u, 0x0056u }, /* ret_flags */
+            /* scribble globals per call */
+            { 0xDE11u, 0xDE22u, 0xDE33u, 0xDE44u }, /* scribble_6dbb */
+            { 0xBE11u, 0xBE22u, 0xBE33u, 0xBE44u }, /* scribble_6dbd */
+            { 0xAA11u, 0xAAAAu, 0xAA33u, 0xAA44u }, /* scribble_6716 */
+            { 0xBB11u, 0xBBBBu, 0xBB33u, 0xBB44u }, /* scribble_6718 */
+            { 0xCC11u, 0xCC22u, 0x1111u, 0x3333u }, /* scribble_6b84 */
+            { 0xDD11u, 0xDD22u, 0x2222u, 0x4444u }  /* scribble_6b86 */
+        },
+        {
+            /* Pass 1: offset=0200h, segment=5000h => OR 0200h|5000h=5200h, ZF=0
+             * (JZ not taken, loop runs). Node at 5000h:0200h has next 0000:0000.
+             * Pass 2: offset=0000h, segment=0000h => OR 0000h|0000h=0000h, ZF=1
+             * (JZ taken, exit). One iteration, both words nonzero, values
+             * different from two_iterations_then_exit_jz_not_taken_then_taken. */
+            "one_iteration_both_nonzero_jz_not_taken",
+            0x0240u, 0xEEEEu,  /* sp, bp */
+            0x1000u, 0x3000u,  /* ds, ss */
+            0x3C3Cu, 0x1357u, 0x2468u, 0x3579u, 0x468Au, 0x579Bu, 0x68ACu, 0x0312u,
+            0xABCDu, 0xDCBAu,  /* ret_ip, ret_cs */
+            0x0010u,           /* load_base */
+            /* init globals */
+            0x0200u, 0x5000u,  /* 6DBB=offset nonzero, 6DBD=segment nonzero */
+            0x1122u, 0x3344u,  /* 6716, 6718 */
+            0x5566u, 0x7788u,  /* 6B84, 6B86 */
+            /* node A at 5000:0200, next = 0000:0000 (null) */
+            1, 0x5000u, 0x0200u, 0x0000u, 0x0000u,
+            /* node B: not used */
+            0, 0, 0, 0, 0,
+            /* stub returns per call: [0]=0AF8 loop, [1]=0AF8 exit, [2]=0464, [3]=03E0 */
+            { 0xA119u, 0xA229u, 0xA339u, 0xA449u }, /* ret_ax */
+            { 0xB119u, 0xB229u, 0xB339u, 0xB449u }, /* ret_bx */
+            { 0xC119u, 0xC229u, 0xC339u, 0xC449u }, /* ret_cx */
+            { 0xD119u, 0xD229u, 0xD339u, 0xD449u }, /* ret_dx */
+            { 0x5119u, 0x5229u, 0x5339u, 0x5449u }, /* ret_si */
+            { 0x6119u, 0x6229u, 0x6339u, 0x6449u }, /* ret_di */
+            { 0x7119u, 0x7229u, 0x7339u, 0x7449u }, /* ret_es */
+            { 0x1000u, 0x1000u, 0x1000u, 0x1000u }, /* ret_ds = keep DS */
+            { 0x0212u, 0x0283u, 0x0313u, 0x0056u }, /* ret_flags */
+            /* scribble globals per call */
+            { 0xDE19u, 0xDE29u, 0xDE39u, 0xDE49u }, /* scribble_6dbb */
+            { 0xBE19u, 0xBE29u, 0xBE39u, 0xBE49u }, /* scribble_6dbd */
+            { 0xAA19u, 0xAAAAu, 0xAA39u, 0xAA49u }, /* scribble_6716 */
+            { 0xBB19u, 0xBBBBu, 0xBB39u, 0xBB49u }, /* scribble_6718 */
+            { 0xCC19u, 0xCC29u, 0x1111u, 0x3333u }, /* scribble_6b84 */
+            { 0xDD19u, 0xDD29u, 0x2222u, 0x4444u }  /* scribble_6b86 */
+        },
+        {
+            /* Pass 1: offset=0100h, segment=2000h => OR 0100h|2000h=2100h, ZF=0
+             * (JZ not taken). Node A at 2000h:0100h has next 0000:5000.
+             * Pass 2: offset=0000h, segment=5000h => OR 0000h|5000h=5000h, ZF=0
+             * (JZ not taken) -- half-zero next pointer must loop again.
+             * Node B at 5000h:0000h has next 0000:0000.
+             * Pass 3: offset=0000h, segment=0000h => OR 0000h|0000h=0000h, ZF=1
+             * (JZ taken, exit). Pins the offset-zero/segment-nonzero case on a
+             * second pass (next pointer), not just the initial pointer. */
+            "second_pass_offset_zero_seg_nonzero",
+            0x0280u, 0x9999u,  /* sp, bp */
+            0x1000u, 0x3000u,  /* ds, ss */
+            0x4D4Du, 0x147Au, 0x258Bu, 0x369Cu, 0x47ADu, 0x58BEu, 0x69CFu, 0x0086u,
+            0x2468u, 0x1357u,  /* ret_ip, ret_cs */
+            0x0007u,           /* load_base */
+            /* init globals */
+            0x0100u, 0x2000u,  /* 6DBB=offset nonzero, 6DBD=segment nonzero */
+            0x5A6Bu, 0x7C8Du,  /* 6716, 6718 */
+            0x9E0Fu, 0x1A2Bu,  /* 6B84, 6B86 */
+            /* node A at 2000:0100, next = 0000:5000 (offset zero, seg nonzero) */
+            1, 0x2000u, 0x0100u, 0x0000u, 0x5000u,
+            /* node B at 5000:0000, next = 0000:0000 (null) */
+            1, 0x5000u, 0x0000u, 0x0000u, 0x0000u,
+            /* stub returns per call:
+             * [0]=loop nodeA, [1]=loop nodeB, [2]=exit, [3]=0464, [4]=03E0 */
+            { 0xA1A1u, 0xA2A2u, 0xA3A3u, 0xA4A4u, 0xA5A5u }, /* ret_ax */
+            { 0xB1B1u, 0xB2B2u, 0xB3B3u, 0xB4B4u, 0xB5B5u }, /* ret_bx */
+            { 0xC1C1u, 0xC2C2u, 0xC3C3u, 0xC4C4u, 0xC5C5u }, /* ret_cx */
+            { 0xD1D1u, 0xD2D2u, 0xD3D3u, 0xD4D4u, 0xD5D5u }, /* ret_dx */
+            { 0x51A1u, 0x52A2u, 0x53A3u, 0x54A4u, 0x55A5u }, /* ret_si */
+            { 0x61A1u, 0x62A2u, 0x63A3u, 0x64A4u, 0x65A5u }, /* ret_di */
+            { 0x71A1u, 0x72A2u, 0x73A3u, 0x74A4u, 0x75A5u }, /* ret_es */
+            { 0x1000u, 0x1000u, 0x1000u, 0x1000u, 0x1000u }, /* ret_ds */
             { 0x0012u, 0x0083u, 0x0213u, 0x0312u, 0x0046u }, /* ret_flags */
             /* scribble globals per call */
             { 0xDEADu, 0xCAFEu, 0xE003u, 0xE004u, 0xE005u }, /* scribble_6dbb */
