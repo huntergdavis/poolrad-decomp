@@ -69,6 +69,7 @@ typedef struct {
 
 typedef struct {
     unsigned count;
+    unsigned overflow;
     unsigned n0af8;
     unsigned n0464;
     unsigned n03e0;
@@ -148,7 +149,12 @@ static void record_call(stub_state *s, pr_u2f_0000_target target,
                         uint16_t cs, uint16_t ip, uint16_t ax, uint16_t dx,
                         uint16_t flags, uint16_t ds, uint16_t bp)
 {
-    call_rec *r = &s->rec[s->count++];
+    call_rec *r;
+    if (s->count >= 8u) {
+        s->overflow = s->count + 1u;
+        return;
+    }
+    r = &s->rec[s->count++];
     r->target = target;
     r->cs = cs;
     r->ip = ip;
@@ -246,6 +252,10 @@ static int model_call(void *context, pr_u2f_0000_target target,
     (void)ram_size;
     record_call(s, target, ram, cpu->ss, cpu->sp, cpu->cs, cpu->ip,
                 cpu->ax, cpu->dx, cpu->flags, cpu->ds, cpu->bp);
+    if (s->overflow) {
+        fprintf(stderr, "  call overflow: count=%u (max 8)\n", s->overflow);
+        return 0;
+    }
     switch (target) {
     case PR_U2F_0000_TARGET_0AF8_0254:
         apply_0af8_0254(s, ram, cpu->ss, &cpu->sp, &cpu->cs, &cpu->ip,
@@ -309,6 +319,10 @@ static pr_vm_status vm_fallback(pr_vm *vm, uint16_t canonical_seg,
     bp = vm->cpu.bp;
 
     record_call(s, target, ram, ss, sp, cs, ip, ax, dx, flags, ds_reg, bp);
+    if (s->overflow) {
+        fprintf(stderr, "  call overflow: count=%u (max 8)\n", s->overflow);
+        return PR_VM_ERR_UNMAPPED_CALL;
+    }
 
     switch (target) {
     case PR_U2F_0000_TARGET_0AF8_0254:
@@ -625,6 +639,14 @@ static int run_case(const case_def *c)
     ok &= compare_cpu(&mcpu, &vcpu, c->name);
     ok &= compare_ram(model_ram, vm_ram, c->name);
     ok &= compare_calls(&ms, &vs, c->name);
+    if (ms.overflow) {
+        fprintf(stderr, "  %s: model call overflow (count=%u max 8)\n", c->name, ms.overflow);
+        ok = 0;
+    }
+    if (vs.overflow) {
+        fprintf(stderr, "  %s: lift call overflow (count=%u max 8)\n", c->name, vs.overflow);
+        ok = 0;
+    }
 
     print_calls(&ms, c->name);
 
