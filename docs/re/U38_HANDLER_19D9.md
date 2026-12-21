@@ -3,7 +3,7 @@
 `pr_u38_handler_19d9` is a hand-written translation of all 64 reachable bytes /
 26 instructions at U38 `[19D9,1A19)`, file `[10634,10674)` (hex). SHA-256:
 `e9e4b2dd61908e296217aa7d7e6fe79d427a67860495110e76b80c7bcc6cb938`.
-Identity is argued below and is pending review; no credit is claimed.
+Identity was argued below and REFUSED on factor 2 (VP ruling 2026-12-21); this routine is evidence-only and no credit is claimed.
 
 The model loads the record far pointer at `[bp+0xC]/[bp+0xE]` and the other
 argument far pointer at `[bp+0x8]/[bp+0xA]`. It reads byte `+0x11B` of the
@@ -46,7 +46,7 @@ Mutant sensitivity (all mutants fail parity; M2, M7, M9, M10 also fail C test):
 
 ## Identity argument
 
-Status: identity PENDING review; NOT accepted; no credit.
+Status: identity REFUSED (VP ruling 2026-12-21); evidence-only; no credit. Re-open only with new evidence about 9E:1869's reads and writes of the record pointer and byte +11Bh.
 
 ### Factor 1: how the game reaches this body
 
@@ -171,6 +171,5 @@ unknown, factor 2 is not settled by repository evidence available now.
 - `reviewed_commit` form: FORM 2 (translation merged earlier in #2295; merge commit
   `f0e883ef8480465525e29f6d4959ac239bb3d7a7`, author PR head before merge
   `c7bf109eddbd225f5b8ca39ce2fbb3c6dd519ca8`; the identity argument lands in this packet
-  commit). The identity argument is argued here and is pending review; it is not accepted
-  and no credit is approved.
+  commit). The identity argument was reviewed and REFUSED on factor 2 (VP ruling 2026-12-21); it is not accepted and no credit is approved.
 
