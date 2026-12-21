@@ -2,8 +2,8 @@
 
 ## Scope and provenance
 
-This is a hand-written C translation of the reachable wrapper, not a new
-identity or credit claim. The pinned-main premise check found only the
+This is a hand-written C translation of the reachable wrapper (identity and
+credit: see below). The pinned-main premise check found only the
 uncredited generated VM body `src/recovered/batch16b/vm_ovl_0038_1086_cpu.c`,
 `strict_full_c=0`, and the U9E dispatcher's slot-41 named gap. No credited
 identity, hand-written C translation, or focused 1086 test was present.
@@ -59,15 +59,15 @@ words, both callback aborts, and invalid arguments.
 
 `tests/recovered/check_overlay_u38_handler_1086.py` executes the original 59
 wrapper bytes and the original 105-byte +0x101D selector in Unicorn. It
-intercepts only the loaded resident +0x2E8B entry and +0x0FAC. Forty-five cases
-compare the complete 1 MiB RAM, all 14 CPU fields, and ordered six-word resident
-and five-word +0x0FAC entry frames. The matrix covers all five return routes,
-DS/SS alias, 16-bit stack wrap, and three loaded resident segments.
+intercepts only the loaded resident +0x2E8B entry and +0x0FAC. 360 cases compare
+the complete 1 MiB RAM, all 14 CPU fields, and ordered six-word resident and
+five-word +0x0FAC entry frames: all five return routes x three stack layouts (incl.
+DS/SS alias and 16-bit stack wrap) x three loaded resident segments x eight seed variants.
 
 No native game capture was needed or run. Full +0x0FAC effects, reached game
 caller state, live gameplay integration, and end-to-end native parity remain
-unverified. This change adds **zero** credited routines and **zero** verified
-identities pending independent review.
+unverified. Status: identity ACCEPTED by VP 2026-12-18 per owner decision; credit
+approved in this PR.
 
 ## Identity argument
 
@@ -125,3 +125,13 @@ by these 24 instructions.
   earlier commit; this identity argument lands separately in this packet commit,
   so if the row is later credited, `reviewed_commit` must be the commit that
   contains this argument, with the author PR named in `review_pr`.
+
+## Credit evidence
+
+The strict credit for `OVL_0038_1086` rests on the readable-C parity harness
+`tests/recovered/check_overlay_u38_handler_1086.py` (360 original-byte full-state cases) and its
+`--bit-coverage` assertion. The generated `checker` label in
+`docs/re/credit_evidence_kind.csv` reads `check_overlay_u38_handler_1086.py;batch16b_vm_insn_audit.py`
+because that is what the checker registry discovers for this id. The VM
+per-instruction audit `batch16b_vm_insn_audit.py` checks the generated VM body,
+not this hand-written C, and is a cross-check only, not the backing for this credit.

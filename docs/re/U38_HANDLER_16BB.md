@@ -3,7 +3,7 @@
 `pr_u38_handler_16bb` is a hand-written translation of all 43 reachable bytes /
 17 instructions at U38 `[16BB,16E6)`, file `[10316,10341)`. SHA-256:
 `f836a42074f5f95a66aa729cf7af148d7c3d3301bd1bafec98d8ede8680fc54d`.
-No identity or credit is claimed.
+Identity and credit: see the Identity argument section.
 
 The model loads the far pointer at `[bp+0C/bp+0E]`, follows `+108h` then
 `+0Ah`, and compares byte `+2Eh` to `2`. If the byte is not `2`, it calls the
@@ -25,7 +25,7 @@ native parity is claimed. The harness has a per-row bit-coverage assertion (`--b
 
 ## Identity argument
 
-identity argued, not accepted
+identity ACCEPTED by VP 2026-12-18 per owner decision; credit approved in this PR
 
 ### Factor 1: how the game reaches this body
 
@@ -83,3 +83,12 @@ No `DS` game variable is read or written directly by this body.
   `ca0e2d0030323e3aeb7bdd1efae713322404e204`.
 - `reviewed_commit` form: FORM 2 (identity argument lands separately in this packet commit).
 
+## Credit evidence
+
+The strict credit for `OVL_0038_16BB` rests on the readable-C parity harness
+`tests/recovered/check_overlay_u38_batch1.py 16bb` (48 original-byte full-state cases) and its
+`--bit-coverage 16bb` assertion. The generated `checker` label in
+`docs/re/credit_evidence_kind.csv` reads `batch16b_vm_insn_audit.py`
+because that is what the checker registry discovers for this id. The VM
+per-instruction audit `batch16b_vm_insn_audit.py` checks the generated VM body,
+not this hand-written C, and is a cross-check only, not the backing for this credit.
