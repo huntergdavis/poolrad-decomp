@@ -56,6 +56,12 @@ ROWS = {
         "symbol": "pr_u38_handler_1935", "modes": 2,
         "sources": ["src/recovered/overlay_u38_handler_1935.c"],
     },
+    "19d9": {
+        "start": 0x19D9, "end": 0x1A19, "instructions": 26,
+        "sha": "e9e4b2dd61908e296217aa7d7e6fe79d427a67860495110e76b80c7bcc6cb938",
+        "symbol": "pr_u38_handler_19d9", "modes": 2,
+        "sources": ["src/recovered/overlay_u38_handler_19d9.c"],
+    },
     "1a19": {
         "start": 0x1A19, "end": 0x1A4C, "instructions": 20,
         "sha": "b6a4d6dd51c5ce55d7e7546b75a15cbbb3b82f8a2436c67fb522e451f908f3de",
@@ -127,6 +133,7 @@ ARG_BYTES = {
     # U9E stub 00B0: entry 9 roll(count, range) pops 2 words (cf. OVL_0038_2D38,
     # which pushes exactly two); entry 19 (OVL_009E_1344) ends RETF 0Ah.
     0x004D: 4, 0x007F: 10,
+    0x008E: 4,
 }
 ROW_ARG_BYTES = {
     "1ba8": {0x002A: 10, 0x23B7: 4, 0x0043: 8, 0x0048: 10, 0x0B0B: 18, 0x0084: 0},
@@ -178,6 +185,8 @@ EXCEPTIONS = [
     ("*", "ds", 0x3EDC, "DS: " + _LAYOUT_REASON),
     ("*", "ss", 0x2FFF, "SS: " + _LAYOUT_REASON),
     ("*", "sp", 0x0FFD, "SP: " + _LAYOUT_REASON),
+    ("19d9", "stub0_ax", 0x00FE,
+     "AL bits 1-7 fixed 0: 008E probe returns 0/1 (control flow)"),
     ("1ba8", "stub*_ax", 0x00FF,
      "AL bits 0,2-7 fixed 0: 23B7 returns AL in {0,2} (control flow)"),
     ("23ec", "stub0_ax", 0x00FE,
@@ -348,6 +357,29 @@ def init_1935(ram, cpu, mode, ctx):
     helper.put16(ram, p1[0], p1[1] + 0x0A, tgt[1])
     helper.put16(ram, p1[0], p1[1] + 0x0C, tgt[0])
     ram[helper.physical(tgt[0], tgt[1] + 0x10)] = 0x13 if mode == 0 else 0x12
+
+
+def init_19d9(ram, cpu, mode, ctx):
+    rec = ctx["rec"]
+    other = ctx["node1"]
+    # Entry stack (before prologue): sp+0/2=ret, sp+4=arg0, sp+6=arg1, sp+8=arg2,
+    # sp+10=arg3, sp+12=arg4. After prologue (push bp; mov bp,sp; sub sp,2):
+    # bp=entry_sp, [bp+8]=arg1=other_off, [bp+A]=arg2=other_seg,
+    # [bp+C]=arg3=rec_off, [bp+E]=arg4=rec_seg.
+    helper.put16(ram, cpu.ss, cpu.sp + 6, other[1])   # [bp+0x8] other offset
+    helper.put16(ram, cpu.ss, cpu.sp + 8, other[0])   # [bp+0xA] other segment
+    helper.put16(ram, cpu.ss, cpu.sp + 10, rec[1])    # [bp+0xC] record offset
+    helper.put16(ram, cpu.ss, cpu.sp + 12, rec[0])    # [bp+0xE] record segment
+    # Seed distinct non-zero bytes around the two read offsets so a wrong
+    # offset is detected. Vary per mode/variant via ctx["recbyte"] and seed.
+    rec_base = helper.physical(rec[0], rec[1])
+    other_base = helper.physical(other[0], other[1])
+    ram[rec_base + 0x11A] = 0xA5
+    ram[rec_base + 0x11B] = 0x00 if mode == 0 else 0x01
+    ram[rec_base + 0x11C] = 0x5A
+    ram[other_base + 0x02] = 0x3C
+    ram[other_base + 0x03] = ctx["recbyte"]  # varies per case
+    ram[other_base + 0x04] = 0xC3
 
 
 def init_roll_apply(ram, cpu, ctx, flag_salt):
@@ -694,6 +726,8 @@ def effect(row, target, ram, cpu, index, mode, seed):
         cpu.ax = (cpu.ax & 0xFF00) | (2 if mode in (3, 4) else 0)
     elif row == "23ec" and target == 0x2199:
         cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 0 else 0)
+    elif row == "19d9" and target == 0x008E:
+        cpu.ax = (cpu.ax & 0xFF00) | (0 if mode == 0 else 1)
     elif row == "1cad" and target == 0x2199:
         cpu.ax = _al_gate(cpu.ax, mode not in _1CAD_NO_SCAN)
     elif row == "1cad" and target == 0x0043:
@@ -832,6 +866,8 @@ def make_case(row, body, ins, mode, layout, variant):
         init_16bb(ram, cpu, mode, ctx)
     elif row == "1935":
         init_1935(ram, cpu, mode, ctx)
+    elif row == "19d9":
+        init_19d9(ram, cpu, mode, ctx)
     elif row == "1a19":
         init_1a19(ram, cpu, mode, ctx)
     elif row == "1a4c":
