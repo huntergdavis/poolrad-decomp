@@ -1,34 +1,34 @@
 {
   "artifacts_sha256": {
-    "classification": "2adffaf3d86d35535fd50148f326689a6fb968c4332fed6864375b4f9039ecba",
-    "full_c_map": "bd567f941582d6fba66bf1a21a4beda54e789ee960d09984f160d33db5262a5e",
+    "classification": "6218a8a94dc7b07eb5b097d05909ee6fd4871806d869262417be787214b63b3b",
+    "full_c_map": "e1cbb465056c28529b2f7cf8df5c352c12eafedd40568a2d093a962854303dbf",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "ea0ce11d0bb39711744da3e1638495e36a83395b23f11d09c73a79d06a706bc2",
-    "reviewed_identities": "c9ee1fb7aa50ceaa7e8cf99aab7f564ec37d9c6cf479fa14199a747daad85466"
+    "reviewed_identities": "067d4ac281260b4a1aba34e3c608146d27a7e0fce818c67ba716cad43232226f"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "fcc42368ad83341652d367a9756583f2c146d0a3f49bc1002475688824294b70",
+  "queue_sha256": "47c588149a76a89f8a5f3f844cee8e5060293e8a424ec27512d3189241ab88e8",
   "reviewed_change": {
     "approval_reference": "Owner decision 2026-12-18, verbatim: \"named approver can be me, or vp, or you\". The VP's identity ruling ACCEPT for this row is posted on PR #2336; the VP extended it to 8babf08e and gave the standing ruling \"merge and account after two PASSes\" (2026-12-22).",
     "approved_by": "VP",
     "body_bytes": 45,
-    "body_sha256": "9c7eb924589cc515c6b3d82181ec005bd59faa7f778092cedc415dd2ce00dd8a",
+    "body_sha256": "906643b520ce52fcd0fd79cac6dec09ae2f81bd4030353213431b14615a748c2",
     "checker": "poolrad_overlay_u86_spell_callers_tests: 290 checks over 16 handlers, against the generated lift of the original bytes, not the original instructions",
-    "code_added_in_commit": "bbe4e151b0878d3137636d644900db2be7db5140",
-    "evidence_doc": "docs/re/U86_INVISIBILITY_1A16_CPU.md",
+    "code_added_in_commit": "5e13ba44d9138176285548a6caac4fb3cbad15a5",
+    "evidence_doc": "docs/re/U86_KNOCK_1A4F_CPU.md",
     "game_identity": true,
     "identity_argument": "docs/re/U86_SPELL_IDENTITIES_2.md:1-93",
     "identity_delta": 1,
     "identity_pr": 2336,
     "identity_pr_head": "5bdd04fd09c41a1589c165d9a0bcb8a18eebafc5",
     "identity_pr_merge": "fcc8d0a6e905b6e84f918b64e27a022f7eb994a1",
-    "original_id": "OVL_0086_1A16",
+    "original_id": "OVL_0086_1A4F",
     "review_pr": 2336,
     "reviewed_commit": "5bdd04fd09c41a1589c165d9a0bcb8a18eebafc5",
     "reviewed_commit_form": "Reviewed head of the identity PR. The C was already on main and is unchanged at this head; both reviews covered it",
@@ -38,15 +38,15 @@
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 306,
+    "overlay": 307,
     "resident": 70
   },
-  "strict_full_c_originals": 376,
-  "unknown_ownership": 404,
+  "strict_full_c_originals": 377,
+  "unknown_ownership": 403,
   "verified_game_by_domain": {
-    "overlay": 334,
+    "overlay": 335,
     "resident": 71
   },
-  "verified_game_identities": 405,
+  "verified_game_identities": 406,
   "whole_game_denominator": "unknown"
 }
