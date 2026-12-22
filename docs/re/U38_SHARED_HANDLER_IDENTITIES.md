@@ -1,6 +1,6 @@
 # Unit 0x38 handlers in the shared C file: identity arguments
 
-Proposed identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). They are not accepted yet, and this document claims no credit. The C of these handlers is in `src/recovered/overlay_u38_handler_18b5_cpu.c`, which holds several handlers. Each row stands or falls on its own.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP accepted both on 2026-12-22, on condition that the reviewers recompute the installer facts. This document claims no credit. The C of these handlers is in `src/recovered/overlay_u38_handler_18b5_cpu.c`, which holds several handlers. Each row stands or falls on its own.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`; unit 0x38 code starts at file offset EC5Bh.
 
