@@ -3,7 +3,8 @@
 `pr_u38_handler_23ec` is a hand-written translation of all 164 reachable bytes /
 66 instructions at U38 `[23EC,2490)`, file `[11047,110EB)`. SHA-256:
 `009714765585a5b4a4dfeafb8b98082e7a4f3d706c9e2aeb77529926e33e6328`.
-No identity or credit is claimed.
+No credit is claimed here. Identity: see
+[U38_EFFECT_SLOT_IDENTITIES.md](U38_EFFECT_SLOT_IDENTITIES.md).
 
 The model loads the far pointer at `[bp+0C/bp+0E]`, follows `+108h`, copies the
 far pointer at `+0Ah/+0Ch` into `DS:6826h/6828h`, then calls `00BA:2199h`. If
@@ -56,4 +57,4 @@ native parity is claimed.
 
 ## Harness parity
 
-The harness has a per-row bit-coverage assertion (`--bit-coverage`) over the entry values AX, BX, CX, DX, SI, DI, ES, BP, the five argument words, the return CS and IP, the record and node pointer halves, and the stub-returned AX, DX and FLAGS, with the exceptions listed in the harness. It does not cover entry FLAGS, SP, DS, SS or the entry CS:IP, and it computes coverage from a parallel copy of the case values rather than from the values the cases run on; these gaps are tracked in issue #2289.
+The harness has a per-row bit-coverage assertion (`--bit-coverage`). It covers all 14 entry CPU fields, the return CS and IP, the five argument words, both halves of the three record and node pointers, and the stub-returned AX, DX and FLAGS, all read back from the cases that actually run, with the exceptions listed in the harness. It does not measure the memory values that the branches test.
