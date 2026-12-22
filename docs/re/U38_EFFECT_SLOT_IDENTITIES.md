@@ -1,6 +1,6 @@
 # Unit 0x38 effect-table rows: identity arguments
 
-This document proposes identity for several handlers of the effect table at `DS:6828h`. Each row stands or falls on its own. The C, its checks and its limits are in each row's own document. This change adds no code and claims no credit.
+This document gives the identity arguments for two handlers of the effect table at `DS:6828h`. Each row stands or falls on its own. The C, its checks and its limits are in each row's own document.
 
 Standard: [two-factor identity](REVIEW_LANE_HANDOFF.md#identity-standard-two-factor-adopted-2026-10-20), with its table-entry rule. GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`; unit 0x38 code starts at file offset EC5Bh.
 
@@ -8,8 +8,8 @@ Standard: [two-factor identity](REVIEW_LANE_HANDOFF.md#identity-standard-two-fac
 
 | Row | Identity |
 |---|---|
-| `OVL_0038_1BA8` | proposed, not yet accepted |
-| `OVL_0038_23EC` | proposed, not yet accepted |
+| `OVL_0038_1BA8` | accepted by the VP, 2026-12-22 (ruling on PR #2333) |
+| `OVL_0038_23EC` | accepted by the VP, 2026-12-22 (ruling on PR #2333) |
 
 ## Bodies
 

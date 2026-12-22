@@ -3,7 +3,7 @@
 `pr_u38_handler_1ba8` is a hand-written translation of all 229 reachable bytes /
 86 instructions at U38 `[1BA8,1C8D)`, file `[10803,108E8)`. SHA-256:
 `b9c8e02ab99754575487bd7a3231c91f6ea3f21e9c226beb9f157c972058ac64`.
-No credit is claimed here. Identity: see
+Identity: accepted by the VP on PR #2333; see
 [U38_EFFECT_SLOT_IDENTITIES.md](U38_EFFECT_SLOT_IDENTITIES.md).
 
 The model loads the far pointer at `DS:5D96h/5D98h` into the local `[bp-4]/[bp-2]`
@@ -83,3 +83,7 @@ native parity is claimed.
 ## Harness parity
 
 The harness has a per-row bit-coverage assertion (`--bit-coverage`). It covers all 14 entry CPU fields, the return CS and IP, the five argument words, both halves of the three record and node pointers, and the stub-returned AX, DX and FLAGS, all read back from the cases that actually run, with the exceptions listed in the harness. It does not measure the memory values that the branches test.
+
+## Credit evidence
+
+The strict credit for `OVL_0038_1BA8` rests on `tests/recovered/check_overlay_u38_batch1.py 1ba8`, which compares this hand-written C with the original instructions in 168 cases, over 1 MiB of RAM and all 14 CPU fields, with the called routines replaced by stubs. The generated label in `docs/re/credit_evidence_kind.csv` reads `batch16b_vm_insn_audit.py`, because that is what the checker registry finds for this id. That audit checks the generated lift, not this C, and is not the backing for this credit.
