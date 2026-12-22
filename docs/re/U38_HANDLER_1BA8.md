@@ -36,7 +36,8 @@ time limit.
 Further mutants, all rejected by the harness: testing `+10Eh` instead of `+10Dh`
 at 0x1BE3 (mode 5), zero-extending the table index instead of sign-extending it
 (mode 6), and moving the compared constants 6 and 7 by one or widening the
-equality test (modes 3, 4 and 6 use values next to the constants).
+equality test (modes 3, 4 and 6 use values next to the constants), and reading
+a word instead of a byte at 0x1C11 (mode 3) or 0x1C1E (mode 4).
 
 
 ## Values read after a callback

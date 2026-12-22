@@ -787,6 +787,9 @@ def effect(row, target, ram, cpu, index, mode, seed):
                     else:
                         ram[helper.physical(cpu.ds, 0x6814 + idx)] = 6
                         ram[helper.physical(ptr_seg, ptr_off + 0x2E)] = 7
+                    # nonzero next byte: a word read of either field diverges
+                    ram[helper.physical(cpu.ds, 0x6814 + idx + 1)] = 1
+                    ram[helper.physical(ptr_seg, ptr_off + 0x2F)] = 1
                 elif mode == 6:
                     ram[helper.physical(ptr_seg, ptr_off + 0x10E)] = 0x80
                     ram[helper.physical(cpu.ds, 0x6794)] = 6  # 6814h - 80h
