@@ -96,7 +96,7 @@ The 0AF8:0B0B + 03F1:02E8 pair is the SYSTEM string-copy + resident-selector seq
 
 ## Stack balance (body path)
 
-| Point | SP relative to entry (SP0) |
+| Point | SP relative to entry (SP0), decimal bytes |
 |---|---:|
 | entry | SP0 (frame: [SP0]=ret_ip, [SP0+2]=ret_cs) |
 | after 04F9h PUSH BP | SP0-2 |
@@ -104,8 +104,8 @@ The 0AF8:0B0B + 03F1:02E8 pair is the SYSTEM string-copy + resident-selector seq
 | after 052Bh (6 scalar pushes) | SP0-26 |
 | after 0535h (dest+src ptr pushes) | SP0-34 |
 | at 0536h CALL FAR (after push CS,IP) | SP0-38 |
-| after 0B0B RETF 4 | SP0-26 (8 words remain) |
-| at 053Bh CALL FAR (after push CS,IP) | SP0-30 |
+| after 0B0B RETF 4 | SP0-30 (8 words remain) |
+| at 053Bh CALL FAR (after push CS,IP) | SP0-34 |
 | after 02E8 RETF 10h | SP0-14 |
 | after 056Bh (6 pushes) | SP0-26 |
 | at 056Ch CALL FAR (after push CS,IP) | SP0-30 |
