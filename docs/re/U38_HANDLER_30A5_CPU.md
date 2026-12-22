@@ -38,3 +38,5 @@ a record write aliasing the saved pointer, binding failures,
 host relocation and transfer, odd SP, and offset and A20 wrap.
 The +2F57 and +2EDA sibling suites passed 57 comparisons with
 their inherited AF exceptions. The existing +1168 CTest passed.
+
+Identity argument: see [U38_SHARED_HANDLER_IDENTITIES.md](U38_SHARED_HANDLER_IDENTITIES.md).

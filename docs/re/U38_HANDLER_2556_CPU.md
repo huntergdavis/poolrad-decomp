@@ -34,3 +34,5 @@ with exact flags. The oracle executes original +0000 and StrLoad.
 Cases cover all three paths, binding and host stops, A20 aliases,
 the outer return at FFFCh, a moved window frame, and a stack alias
 where the helper's clear changes its return IP.
+
+Identity argument: see [U38_SHARED_HANDLER_IDENTITIES.md](U38_SHARED_HANDLER_IDENTITIES.md).
