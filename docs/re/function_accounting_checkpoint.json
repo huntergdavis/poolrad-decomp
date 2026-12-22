@@ -1,53 +1,53 @@
 {
   "artifacts_sha256": {
-    "classification": "8b2df7f41f3bfd75218793189a523222b2743104b0d0282523df7894ec26f881",
-    "full_c_map": "39b461e3001670e6114540b5e47d677b57680b7d3eedf29d67187d277d026b43",
+    "classification": "57021717268f76e2606b7b366f33ec7caacd5b688979de33431205e55e85e4b2",
+    "full_c_map": "17331fb759351cc219e75eccf501487442d8c306dad976399b164f3855454713",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "ea0ce11d0bb39711744da3e1638495e36a83395b23f11d09c73a79d06a706bc2",
-    "reviewed_identities": "c988dbc58f8ddc0594a8b6b4219d5146ce02a90221b6c61957d83642608ca2f0"
+    "reviewed_identities": "41414bc24dc6ac7cc7952a551ec20478faa7b245baca850d6ddd07a7bcdcc4c3"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "1684854f3c851ad2225a33d22f30bd507c0bf465cb329eb09d84d41499bc0c90",
+  "queue_sha256": "b6dd593cb15e4f3de4b568f7ab053c09ee9d21a296f5dfbe9e3b2059fd30afca",
   "reviewed_change": {
-    "approval_reference": "Owner decision 2026-12-18, verbatim: \"named approver can be me, or vp, or you\" (and earlier the same day: \"I don't care, any agent reviewer can sign off, or you, or the vp. Anyone.\"). VP decision relayed by the Poolrad coordinator 2026-12-19T10:29Z, verbatim: \"VP decision: (c) for FIVE rows only: 1086, 07E0, 14EB, 16BB and 1935. Identity is ACCEPTED for these per my per-row rulings. 0A65 is NEEDS-MORE and 0BCF is REJECTED, so neither goes in. Approver: VP (I sign approved_by \"VP\"; approval_reference cites the owner's 2026-12-18 decision and this relay).\"",
+    "approval_reference": "Owner decision 2026-12-18, verbatim: \"named approver can be me, or vp, or you\". VP decision to the Poolrad coordinator, 2026-12-22, verbatim: \"OVL_002F_0000 identity: ACCEPT at 7d6d576b, checked against the original bytes, posted on PR #2327. On beam's exact-head SUPPORTED: broker verdicts, merge, then accounting 364 -> 365 with approved_by VP.\" The ruling is also posted on PR #2327 (2026-12-22T07:34:24Z).",
     "approved_by": "VP",
-    "author_pr_head": "4c5cdec3c2e96f2331e71da3adb2108d87c3e4b2",
-    "author_pr_merge": "1ad4c9c3ecf2df21fbffcad16eb461886724a26d",
-    "body_bytes": 59,
-    "body_sha256": "57814ae9517b0228e944dfed658634327392f6cc64275741c78facd62b103c5e",
-    "checker": "tests/recovered/check_overlay_u38_handler_1086.py: exit 0, 360 cases; --bit-coverage: exit 0",
-    "evidence_doc": "docs/re/U38_HANDLER_1086.md",
+    "author_pr_head": "7d6d576b438aab9f958e9177467cba7090e88ba3",
+    "author_pr_merge": "285741bcaf27b3f2f7e1296f9a50634371a53c5c",
+    "body_bytes": 122,
+    "body_sha256": "fdce1e6abc47a3a33254aa35f5dfa90b48ea6d3f115226c55fd7dc50c5241249",
+    "checker": "CTest poolrad_overlay_u2f_handler_0000_tests: exit 0, 6 cases, against the generated lift",
+    "evidence_doc": "docs/re/U2F_HANDLER_0000.md",
     "game_identity": true,
-    "identity_argument": "docs/re/U38_HANDLER_1086.md:72-127",
+    "identity_argument": "docs/re/U2F_HANDLER_0000.md:106-125",
     "identity_delta": 1,
-    "identity_pr": 2288,
-    "identity_pr_head": "94f29db083b00339fceccbe5164e8ffa486e7158",
-    "identity_pr_merge": "499cc0bfce2648d0cd14f480af8e21b767a59f7a",
-    "original_id": "OVL_0038_1086",
-    "review_pr": 2285,
-    "reviewed_commit": "94f29db083b00339fceccbe5164e8ffa486e7158",
-    "reviewed_commit_form": "FORM 2 (docs/re/REVIEW_LANE_HANDOFF.md:326-331): commit containing the identity argument; author PR in review_pr",
+    "identity_pr": 2327,
+    "identity_pr_head": "7d6d576b438aab9f958e9177467cba7090e88ba3",
+    "identity_pr_merge": "285741bcaf27b3f2f7e1296f9a50634371a53c5c",
+    "original_id": "OVL_002F_0000",
+    "review_pr": 2327,
+    "reviewed_commit": "7d6d576b438aab9f958e9177467cba7090e88ba3",
+    "reviewed_commit_form": "Reviewed head of the author PR, which contains the C, the test and the identity argument",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 294,
+    "overlay": 295,
     "resident": 70
   },
-  "strict_full_c_originals": 364,
-  "unknown_ownership": 416,
+  "strict_full_c_originals": 365,
+  "unknown_ownership": 415,
   "verified_game_by_domain": {
-    "overlay": 322,
+    "overlay": 323,
     "resident": 71
   },
-  "verified_game_identities": 393,
+  "verified_game_identities": 394,
   "whole_game_denominator": "unknown"
 }

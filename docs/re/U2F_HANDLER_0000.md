@@ -1,6 +1,6 @@
 # U2F routine: readable handler at +0000h
 
-`pr_u2f_handler_0000` is a hand-written translation of the 122 bound bytes at U2F `[0000h,007Ah)` (122 code bytes, reachable end 007Ah, RETF 0000h). No credit is claimed. An identity argument is proposed below and is not yet accepted. The machine lift `pr_vm_body_ovl_002f_0000` (`src/recovered/batch16a/vm_ovl_002f_0000_cpu.c`, registered in `src/recovered/batch16a_vm_reg.c:67`) is the oracle, not the credited body.
+`pr_u2f_handler_0000` is a hand-written translation of the 122 bound bytes at U2F `[0000h,007Ah)` (122 code bytes, reachable end 007Ah, RETF 0000h). Identity and credit: see the Identity argument and Credit evidence sections. The machine lift `pr_vm_body_ovl_002f_0000` (`src/recovered/batch16a/vm_ovl_002f_0000_cpu.c`, registered in `src/recovered/batch16a_vm_reg.c:67`) is the oracle, not the credited body.
 
 The routine is a far proc (RETF 0000h, no argument cleanup). It allocates 6 local bytes (`SUB SP,0006h`). It has one conditional branch (JZ at 000Dh) and four far calls. The 0006h-003Fh path is a loop (000Dh not taken enters the body; 003Fh jumps back to 0006h). The 0041h path is the exit (000Dh taken).
 
@@ -103,7 +103,7 @@ Final state: CS:IP = caller return, SP = SP0+4. The stack is balanced.
 - `one_iteration_both_nonzero_jz_not_taken`: `6DBBh=0200h`, `6DBDh=5000h`, node at 5000h:0200h with null next pointer, 1 loop call + 3 exit calls (4 calls). OR pass 1: 0200h OR 5000h = 5200h, ZF=0.
 - `second_pass_offset_zero_seg_nonzero`: `6DBBh=0100h`, `6DBDh=2000h`, node A at 2000h:0100h with next pointer 5000h:0000h (segment 5000h, offset 0000h), node B at 5000h:0000h with null next pointer, 2 loop calls + 3 exit calls (5 calls). OR pass 1: 0100h OR 2000h = 2100h, ZF=0; pass 2: 0000h OR 5000h = 5000h, ZF=0.
 
-## Identity argument (proposed, not yet accepted)
+## Identity argument (accepted by the VP on PR #2327, 2026-12-22)
 
 Standard: [two-factor identity](REVIEW_LANE_HANDOFF.md#identity-standard-two-factor-adopted-2026-10-20). Body: unit 0x2F `[0000h,007Ah)`, 122 bytes, 41 instructions, SHA-256 `fdce1e6abc47a3a33254aa35f5dfa90b48ea6d3f115226c55fd7dc50c5241249` (GAME.OVR file offset 9807h).
 
@@ -129,3 +129,7 @@ Limits: this argument is static. It names the grid only as the cited documents d
 Round 1 missed that the null test OR was not pinned: the two original cases used an all-zero pointer and a both-nonzero pointer, so a mutant that tested only the offset word (or only the segment word) passed both. Round 2 fixes this with half-zero pointer cases (offset zero/segment nonzero and offset nonzero/segment zero, on the first pass and on a next-pointer pass) that force the OR to consume both words.
 
 No other routine is claimed. The lift is the oracle. Scope against `origin/main`: this row adds the model, its header, the parity test, this document and the CMakeLists entries for them. It does not change the lift or any credit/accounting table.
+
+## Credit evidence
+
+The strict credit for `OVL_002F_0000` rests on the readable-C parity test `poolrad_overlay_u2f_handler_0000_tests` (6 cases against the generated lift, comparing registers, FLAGS, 1 MiB of RAM and the call record). Four mutants built in review all failed it. The generated `checker` label in `docs/re/credit_evidence_kind.csv` reads `batch16a_vm_insn_audit.py` because that is what the checker registry finds for this id. That audit checks the generated lift against the original instructions. It does not check this hand-written C, so it backs the test's reference and is not itself the backing for this credit.
