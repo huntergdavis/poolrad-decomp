@@ -1,6 +1,6 @@
 # Unit 0x86 spell handlers: identity arguments for the other 13
 
-Proposed identity arguments under the two-factor standard in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). They are not accepted yet, and this document claims no credit. The argument is the one made for the first three handlers in [U86_SPELL_IDENTITIES.md](U86_SPELL_IDENTITIES.md). [DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md) defines the spell ID byte.
+Identity arguments under the two-factor standard in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP accepted all 13 on 2026-12-22; the ruling is posted on PR #2336. The strict credit of these rows rests on the test described under Checks, which compares the C with the generated lift of the original bytes, not directly with the original instructions. The argument is the one made for the first three handlers in [U86_SPELL_IDENTITIES.md](U86_SPELL_IDENTITIES.md). [DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md) defines the spell ID byte.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`; unit 0x86 code starts at file offset 27018h.
 
