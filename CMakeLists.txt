@@ -552,6 +552,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u2f_speed_10f6_cpu.c
                                     src/recovered/overlay_u2f_bandage_0fff_cpu.c
                                     src/recovered/overlay_u3b9_handler_04f9.c
+                                    src/recovered/overlay_u2f_handler_0000.c
                                     src/recovered/overlay_u3b9_entry6_05d9_cpu.c
                                     src/recovered/overlay_u3b9_entry7_0708_cpu.c
                                     src/recovered/overlay_u3b9_entry7_0708_composed.c
@@ -2600,6 +2601,12 @@ if(BUILD_TESTING)
     target_link_libraries(poolrad_overlay_u3b9_handler_04f9_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_overlay_u3b9_handler_04f9_tests
              COMMAND poolrad_overlay_u3b9_handler_04f9_tests)
+    add_executable(poolrad_overlay_u2f_handler_0000_tests
+                   tests/recovered/test_overlay_u2f_handler_0000.c
+                   src/recovered/batch16a/vm_ovl_002f_0000_cpu.c)
+    target_link_libraries(poolrad_overlay_u2f_handler_0000_tests PRIVATE poolrad_recovered)
+    add_test(NAME poolrad_overlay_u2f_handler_0000_tests
+             COMMAND poolrad_overlay_u2f_handler_0000_tests)
     add_executable(poolrad_overlay_u3b9_entry7_0708_cpu_tests
                    tests/recovered/test_overlay_u3b9_entry7_0708_cpu.c)
     target_link_libraries(poolrad_overlay_u3b9_entry7_0708_cpu_tests PRIVATE poolrad_recovered)
