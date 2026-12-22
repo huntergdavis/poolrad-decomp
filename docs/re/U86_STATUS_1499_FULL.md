@@ -81,3 +81,5 @@ IP is neither read nor checked (IP is first written at the lcall).
 Build script `tests/recovered/build_u86_1499_full.sh`. **Not compiled or run** at this
 head. No strict credit: the +08C3 and SYSTEM 0B0B bodies are hooks, and callee and native
 oracles are open.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).

@@ -2608,6 +2608,27 @@ if(BUILD_TESTING)
     target_link_libraries(poolrad_overlay_u3b9_handler_04f9_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_overlay_u3b9_handler_04f9_tests
              COMMAND poolrad_overlay_u3b9_handler_04f9_tests)
+    add_executable(poolrad_overlay_u86_spell_callers_tests
+                   tests/recovered/test_overlay_u86_spell_callers.c
+                   src/recovered/batch16c/vm_ovl_0086_10e9_cpu.c
+                   src/recovered/batch16c/vm_ovl_0086_1123_cpu.c
+                   src/recovered/batch16c/vm_ovl_0086_1822_cpu.c
+                   src/recovered/batch16c/vm_ovl_0086_1162_cpu.c
+                   src/recovered/batch16c/vm_ovl_0086_1499_cpu.c
+                   src/recovered/batch16c/vm_ovl_0086_17e9_cpu.c
+                   src/recovered/batch16c/vm_ovl_0086_1a16_cpu.c
+                   src/recovered/batch16c/vm_ovl_0086_1a4f_cpu.c
+                   src/recovered/batch16c/vm_ovl_0086_1acc_cpu.c
+                   src/recovered/batch16d/vm_ovl_0086_225d_cpu.c
+                   src/recovered/batch16d/vm_ovl_0086_234c_cpu.c
+                   src/recovered/batch16d/vm_ovl_0086_2604_cpu.c
+                   src/recovered/batch16d/vm_ovl_0086_263d_cpu.c
+                   src/recovered/batch16d/vm_ovl_0086_2f99_cpu.c
+                   src/recovered/batch16d/vm_ovl_0086_302a_cpu.c
+                   src/recovered/batch16d/vm_ovl_0086_30a2_cpu.c)
+    target_link_libraries(poolrad_overlay_u86_spell_callers_tests PRIVATE poolrad_recovered)
+    add_test(NAME poolrad_overlay_u86_spell_callers_tests
+             COMMAND poolrad_overlay_u86_spell_callers_tests)
     add_executable(poolrad_overlay_u2f_handler_0000_tests
                    tests/recovered/test_overlay_u2f_handler_0000.c
                    src/recovered/batch16a/vm_ovl_002f_0000_cpu.c)

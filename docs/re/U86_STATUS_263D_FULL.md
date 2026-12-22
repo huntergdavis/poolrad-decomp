@@ -91,3 +91,5 @@ Prior-session recall: `deja` (45 s CLI timeout) and the MCP recall (which return
 session) gave nothing to reuse; the template is this lane's own `claude/c1r-u86-225d-full`
 (pF static PASS). Reused review evidence: C4 i16744/i16753 (original-byte screen and source
 review) and pF i16750.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).

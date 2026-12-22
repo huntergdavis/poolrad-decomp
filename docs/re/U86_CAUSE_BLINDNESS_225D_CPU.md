@@ -33,3 +33,5 @@ both saved-BP byte aliases, relocated bindings and frames, stack and
 physical A20 seams, and host stops and transfers. Malformed bindings
 were compared at their pre-instruction guards. Native loading,
 activation, actual blindness effects, display and EGA remain unverified.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).
