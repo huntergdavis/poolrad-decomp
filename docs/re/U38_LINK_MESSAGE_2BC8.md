@@ -64,5 +64,27 @@ Capture SHA-256:
 `76cd00aebaf9467fcc36de9d0795b6718782ee13fd29c8e8ce0fc65bf193348d`.
 
 The native callee is synthetic, and there is no reached game caller
-frame. Full +0x0FAC effects and integration remain open. This is a
-provisional wrapper candidate with no strict identity or count claim.
+frame. Full +0x0FAC effects and integration remain open. When this
+was merged it made no identity or count claim; the identity argument below
+was added later.
+
+## Identity argument (proposed, not yet accepted)
+
+Standard: [two-factor identity](REVIEW_LANE_HANDOFF.md#identity-standard-two-factor-adopted-2026-10-20), with its table-entry rule. Body: unit 0x38 `[2BC8h,2C11h)`, 73 bytes, 26 instructions, SHA-256 `10817b3e62b587de5facc5278c0fc6bd0e09fe0eb53a80e2c445d795582ac5fe` (GAME.OVR file offset 11823h).
+
+**Factor 1, reached from game code.** The body is an entry of the effect table, and the table's installer is credited.
+
+- The store: credited `OVL_0038_31A2` ([U38_EFFECTS_INSTALL_31A2.md](U38_EFFECTS_INSTALL_31A2.md)) loads AX with 0228h at +37A3h and DX with 0041h at +37A6h, then stores them in `DS:6A08h` (+37A9h) and `DS:6A0Ah` (+37ACh). The segment word at +37A7h is in unit 0x38's fixup table.
+- The slot: (6A08h - 6828h) / 4 = 78h = 120.
+- The stub: `0041:0228` is entry (0228h - 20h) / 5 = 104 of unit 0x38, which is +2BC8h.
+- A search of GAME.OVR for the byte pairs of 6A08h and 6A0Ah finds no other store in unit 0x38. The other two matches for 6A08h lie outside this unit and were not decoded. A computed address would not be found this way.
+
+**Factor 2, operates on documented game state.** The body reads the active character's record itself. It uses its arguments only to forward two of them.
+
+| Step | Evidence |
+|---|---|
+| It loads the active character pointer from `DS:5D92` | +2BCEh. [OVL_0023_0239_CPU.md](OVL_0023_0239_CPU.md), the evidence document of credited `OVL_0023_0239`, defines `DS:[5D92]` as the far pointer to the active character record |
+| It reads the far link at record `+CCh/+CEh` | [RESIDENT_CHARACTER_TARGET_SELECT.md](RESIDENT_CHARACTER_TARGET_SELECT.md) and [U38_TARGET_SELECTOR_CPU.md](U38_TARGET_SELECTOR_CPU.md), the evidence document of credited `OVL_0038_101D`, both document that link |
+| It dereferences the link and compares the linked object's byte `+2Eh` with 57h and 58h | [RESIDENT_CHARACTER_TARGET_SELECT.md](RESIDENT_CHARACTER_TARGET_SELECT.md) reads the same byte through the same link and uses it as a table index |
+
+Limits: this argument is static. It does not show that the dispatcher `OVL_009E_0000` is ever called for slot 120. It does not name the values 57h and 58h, and it makes no claim about the callee at +0FACh.
