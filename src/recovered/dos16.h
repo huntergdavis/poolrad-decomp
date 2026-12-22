@@ -1,0 +1,178 @@
+/* Helpers for routines written as readable C on 16-bit registers and flat RAM. */
+#ifndef POOLRAD_DOS16_H
+#define POOLRAD_DOS16_H
+
+#include "poolrad/recovered/dos16_handlers.h"
+#include <stdbool.h>
+
+/* AF after a shift is undefined on the 8086. The project's rule is 1, as DOSBox-X
+ * leaves it. The checker builds with 0, as Unicorn leaves it. */
+#ifndef DOS16_SHIFT_AF
+#define DOS16_SHIFT_AF 1
+#endif
+
+typedef pr_dos16_cpu cpu;
+typedef struct {
+    uint8_t *ram;
+    pr_dos16_call call;
+    void *context;
+    pr_dos16_status status;
+} machine;
+
+/* memory: seg:off, with off wrapping at 16 bits; words are little-endian */
+static inline size_t dos16_at(uint16_t seg, uint16_t off)
+{
+    return (((size_t)seg << 4) + off) & (PR_DOS16_RAM_SIZE - 1u);
+}
+static inline uint8_t rd8(machine *m, uint16_t seg, uint16_t off) { return m->ram[dos16_at(seg, off)]; }
+static inline void wr8(machine *m, uint16_t seg, uint16_t off, uint8_t v) { m->ram[dos16_at(seg, off)] = v; }
+static inline uint16_t rd16(machine *m, uint16_t seg, uint16_t off)
+{
+    return (uint16_t)(rd8(m, seg, off) | rd8(m, seg, (uint16_t)(off + 1u)) << 8);
+}
+static inline void wr16(machine *m, uint16_t seg, uint16_t off, uint16_t v)
+{
+    wr8(m, seg, off, (uint8_t)v);
+    wr8(m, seg, (uint16_t)(off + 1u), (uint8_t)(v >> 8));
+}
+/* LES: sets ES from seg:off+2 and returns the word at seg:off */
+static inline uint16_t les(machine *m, cpu *c, uint16_t seg, uint16_t off)
+{
+    uint16_t value = rd16(m, seg, off);
+    c->es = rd16(m, seg, (uint16_t)(off + 2u));
+    return value;
+}
+
+/* stack */
+static inline void push16(machine *m, cpu *c, uint16_t v)
+{
+    c->sp = (uint16_t)(c->sp - 2u);
+    wr16(m, c->ss, c->sp, v);
+}
+static inline uint16_t pop16(machine *m, cpu *c)
+{
+    uint16_t value = rd16(m, c->ss, c->sp);
+    c->sp = (uint16_t)(c->sp + 2u);
+    return value;
+}
+
+/* byte registers */
+static inline uint8_t get_al(const cpu *c) { return (uint8_t)c->ax; }
+static inline uint8_t get_ah(const cpu *c) { return (uint8_t)(c->ax >> 8); }
+static inline uint8_t get_cl(const cpu *c) { return (uint8_t)c->cx; }
+static inline void set_al(cpu *c, uint8_t v) { c->ax = (uint16_t)((c->ax & 0xFF00u) | v); }
+static inline void set_ah(cpu *c, uint8_t v) { c->ax = (uint16_t)((c->ax & 0x00FFu) | v << 8); }
+static inline void set_cl(cpu *c, uint8_t v) { c->cx = (uint16_t)((c->cx & 0xFF00u) | v); }
+
+/* arithmetic: each returns the result and sets CF, PF, AF, ZF, SF and OF like the instruction */
+static inline void dos16_flags(cpu *c, uint32_t result, uint32_t sign, bool cf, bool af, bool of)
+{
+    uint8_t p = (uint8_t)result;
+    p ^= (uint8_t)(p >> 4);
+    p ^= (uint8_t)(p >> 2);
+    p ^= (uint8_t)(p >> 1);
+    c->flags = (uint16_t)((c->flags & ~0x08D5u) | (cf ? 0x01u : 0u) | ((p & 1u) ? 0u : 0x04u) |
+                          (af ? 0x10u : 0u) | (result ? 0u : 0x40u) |
+                          ((result & sign) ? 0x80u : 0u) | (of ? 0x800u : 0u));
+}
+static inline uint32_t dos16_add(cpu *c, uint32_t a, uint32_t b, uint32_t mask)
+{
+    uint32_t wide = a + b, r = wide & mask, sign = (mask + 1u) >> 1;
+    dos16_flags(c, r, sign, wide > mask, ((a ^ b ^ r) & 0x10u) != 0u, (~(a ^ b) & (a ^ r) & sign) != 0u);
+    return r;
+}
+static inline uint32_t dos16_sub(cpu *c, uint32_t a, uint32_t b, uint32_t mask)
+{
+    uint32_t r = (a - b) & mask, sign = (mask + 1u) >> 1;
+    dos16_flags(c, r, sign, a < b, ((a ^ b ^ r) & 0x10u) != 0u, ((a ^ b) & (a ^ r) & sign) != 0u);
+    return r;
+}
+static inline uint32_t dos16_logic(cpu *c, uint32_t r, uint32_t mask)
+{
+    dos16_flags(c, r, (mask + 1u) >> 1, false, false, false);
+    return r;
+}
+static inline uint16_t add16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_add(c, a, b, 0xFFFFu); }
+static inline uint8_t sub8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_sub(c, a, b, 0xFFu); }
+static inline uint16_t sub16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_sub(c, a, b, 0xFFFFu); }
+static inline uint8_t and8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a & b, 0xFFu); }
+static inline uint8_t or8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a | b, 0xFFu); }
+static inline uint8_t xor8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a ^ b, 0xFFu); }
+static inline uint16_t xor16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_logic(c, a ^ b, 0xFFFFu); }
+static inline uint16_t inc16(cpu *c, uint16_t a) /* CF kept */
+{
+    uint16_t cf = c->flags & 1u, r = add16(c, a, 1u);
+    c->flags = (uint16_t)((c->flags & ~1u) | cf);
+    return r;
+}
+static inline uint16_t dos16_shift(cpu *c, uint16_t a, unsigned n, bool left)
+{
+    uint32_t before, r;
+    bool carry;
+    n &= 31u;
+    if (n == 0u)
+        return a;
+    if (left) {
+        before = n > 16u ? 0u : ((uint32_t)a << (n - 1u)) & 0xFFFFu; /* before the last one-bit step */
+        r = (before << 1) & 0xFFFFu;
+        carry = (before & 0x8000u) != 0u;
+    } else {
+        before = n > 16u ? 0u : (uint32_t)a >> (n - 1u);
+        r = before >> 1;
+        carry = (before & 1u) != 0u;
+    }
+    dos16_flags(c, r, 0x8000u, carry, DOS16_SHIFT_AF, ((before ^ r) & 0x8000u) != 0u);
+    return (uint16_t)r;
+}
+static inline uint16_t shl16(cpu *c, uint16_t a, unsigned n) { return dos16_shift(c, a, n, true); }
+static inline uint16_t shr16(cpu *c, uint16_t a, unsigned n) { return dos16_shift(c, a, n, false); }
+static inline bool flag_z(const cpu *c) { return (c->flags & 0x40u) != 0u; }
+
+/* RETF n */
+static inline void retf(machine *m, cpu *c, uint16_t n)
+{
+    c->ip = pop16(m, c);
+    c->cs = pop16(m, c);
+    c->sp = (uint16_t)(c->sp + n);
+}
+
+/* Outside calls. ret_ip is the offset after the call instruction. False means that
+ * the callee did not come back: the routine must return at once and change nothing. */
+static inline bool dos16_enter(machine *m, cpu *c, uint16_t seg, uint16_t off, uint16_t ret_ip, uint16_t new_cs)
+{
+    uint16_t caller_cs = c->cs;
+    push16(m, c, caller_cs);
+    push16(m, c, ret_ip);
+    c->cs = new_cs;
+    c->ip = off;
+    if (!m->call(m->context, seg, off, m->ram, c))
+        m->status = PR_DOS16_CALL_ABORT;
+    else if (c->cs != caller_cs || c->ip != ret_ip)
+        m->status = PR_DOS16_TRANSFER;
+    return m->status == PR_DOS16_OK;
+}
+/* CALL FAR seg:off. The loaded segment word is the last word of the instruction. */
+#define DOS16_CALL_FAR(seg, off)                                                              \
+    static bool call_##seg##_##off(machine *m, cpu *c, uint16_t ret_ip)                       \
+    {                                                                                         \
+        return dos16_enter(m, c, 0x##seg, 0x##off, ret_ip, rd16(m, c->cs, (uint16_t)(ret_ip - 2u))); \
+    }
+/* PUSH CS and a near call: a far call inside the unit. */
+#define DOS16_CALL_NEAR(off)                                                                  \
+    static bool call_near_##off(machine *m, cpu *c, uint16_t ret_ip)                          \
+    {                                                                                         \
+        return dos16_enter(m, c, 0u, 0x##off, ret_ip, c->cs);                                 \
+    }
+/* The public function around a routine. */
+#define DOS16_HANDLER(name, entry, routine)                                                   \
+    pr_dos16_status name(uint8_t *ram, size_t ram_size, pr_dos16_cpu *state,                  \
+                         pr_dos16_call call, void *context)                                   \
+    {                                                                                         \
+        machine m = {ram, call, context, PR_DOS16_OK};                                        \
+        if (!ram || !state || !call || ram_size != PR_DOS16_RAM_SIZE || state->ip != (entry)) \
+            return PR_DOS16_ARGUMENT;                                                         \
+        routine(&m, state);                                                                   \
+        return m.status;                                                                      \
+    }
+
+#endif

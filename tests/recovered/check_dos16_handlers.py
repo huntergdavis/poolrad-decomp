@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Original-byte full-state parity for routines written on src/recovered/dos16.h.
+
+    check_dos16_handlers.py OVL_0038_0775 | all | --compile-only
+
+Each case fills 1 MiB of RAM and all registers from its seed, changes the bytes
+listed in dos16_cases/<ID>.json, and runs the original instructions in Unicorn
+and the C from that same state. Outside calls are stubs, the same on both sides:
+they set AX, BX, CX, DX, SI, DI, ES and FLAGS from the seed, may change listed
+memory, and return as the callee's own RETF does. Compared are the state at
+every outside call (14 registers and all RAM) and the state at the end. In a
+case with "stop" the C's callback refuses that call; the C must return
+CALL_ABORT with the state at the callee's entry.
+
+AF after a shift is undefined. The library sets it to 1. This checker builds the
+C with 0, as Unicorn leaves it, so it says nothing about AF after a shift.
+"""
+import ctypes
+import functools
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import random
+import subprocess
+import sys
+import tempfile
+
+CHECKER_ROWS = ("OVL_0038_0775", "OVL_0038_0B1B", "OVL_0038_0C4B")
+
+ROOT = Path(__file__).resolve().parents[2]
+DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
+OVR_SHA = "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614"
+EXE_SHA = "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
+RAM_SIZE = 1 << 20
+CODE_SEG = 0xF000            # where the original body is placed
+REGS = ("ax", "bx", "cx", "dx", "si", "di", "bp", "sp", "cs", "ip", "ds", "es", "ss", "flags")
+SCRATCH = ("ax", "bx", "cx", "dx", "si", "di", "es")   # changed by every stub
+LAYOUTS = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),       # DS, SS, SP
+           (0xD123, 0xE000, 0x0006), (0xD123, 0xE000, 0x2106))
+FLAG_BITS = 0x0ED5           # CF PF AF ZF SF IF DF OF; TF would single-step
+OK, CALL_ABORT = 0, 2
+
+
+class Cpu(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_uint16) for name in REGS]
+
+
+RAM_PTR = ctypes.POINTER(ctypes.c_uint8)
+CALLBACK = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_uint16, ctypes.c_uint16,
+                            RAM_PTR, ctypes.POINTER(Cpu))
+
+
+def linear(seg, off):
+    return seg * 16 + (off & 0xFFFF)
+
+
+def word(ram, seg, off):
+    return ram[linear(seg, off)] | ram[linear(seg, off + 1)] << 8
+
+
+@functools.lru_cache(2)
+def random_ram(seed):
+    return random.Random(seed).randbytes(RAM_SIZE)
+
+
+def poke(ram, case, call):
+    for when, address, value in case["pokes"]:
+        if when == call:
+            data = bytes.fromhex(value)
+            ram[address:address + len(data)] = data
+
+
+def load(row):
+    data = json.loads((Path(__file__).parent / "dos16_cases" / (row + ".json")).read_text())
+    assert data["id"] == row and data["cases"]
+    return data
+
+
+def original(row):
+    """The body from GAME.OVR with its call segments loaded, and the stub addresses."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+    sys.path.insert(0, str(ROOT / "tools/overlay"))
+    from overlay_inventory import find_units, parse_mz
+    ovr, exe = (DOS / "GAME.OVR").read_bytes(), (DOS / "START.EXE").read_bytes()
+    assert sha256(ovr).hexdigest() == OVR_SHA and sha256(exe).hexdigest() == EXE_SHA
+    unit = next(u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if u["stub_para"] == row["unit"])
+    start, end = row["start"], row["end"]
+    body = ovr[unit["ovr_offset"] + start:unit["ovr_offset"] + end]
+    assert sha256(body).hexdigest() == row["sha256"]
+    ins = list(Cs(CS_ARCH_X86, CS_MODE_16).disasm(body, start))
+    assert sum(i.size for i in ins) == len(body) and ins[-1].mnemonic == "retf"
+    far, near = set(), set()
+    for i in ins:                        # the case file must list exactly the calls in the bytes
+        if i.mnemonic == "lcall":
+            far.add(tuple(int(x, 16) for x in i.op_str.split(", ")))
+        elif i.mnemonic == "call":
+            near.add((0, int(i.op_str, 16)))
+    assert {(c["seg"], c["off"]) for c in row["calls"] if c["far"]} == far
+    assert {(c["seg"], c["off"]) for c in row["calls"] if not c["far"]} == near
+    assert sorted(site for site, _ in row["fixups"]) == sorted(f for f in unit["fixups"] if start <= f < end)
+    image = bytearray(body)
+    for site, value in row["fixups"]:
+        image[site - start:site - start + 2] = value.to_bytes(2, "little")
+    stubs = {linear(c["load"] if c["far"] else CODE_SEG, c["off"]): (c["seg"], c["off"], c["args"]) for c in row["calls"]}
+    assert len(stubs) == len(row["calls"])
+    return bytes(image), stubs
+
+
+def entry(row, image, case):
+    rng = random.Random("e%d" % case["seed"])
+    ram = bytearray(random_ram(case["seed"]))
+    ds, ss, sp = LAYOUTS[case["layout"]]
+    at = linear(CODE_SEG, row["start"])
+    ram[at:at + len(image)] = image
+    ret_cs, ret_ip = rng.randrange(0x1000, 0xC000), rng.randrange(0x10000)
+    for off, value in ((sp, ret_ip), (sp + 2, ret_cs)):
+        ram[linear(ss, off)], ram[linear(ss, off + 1)] = value & 0xFF, value >> 8
+    regs = {name: rng.randrange(0x10000) for name in REGS}
+    regs.update(cs=CODE_SEG, ip=row["start"], ds=ds, ss=ss, sp=sp, flags=rng.randrange(0x10000) & FLAG_BITS | 2)
+    poke(ram, case, 0)
+    return ram, regs, linear(ret_cs, ret_ip)
+
+
+def stub(case, number, ram, regs, args):
+    """What outside call number (from 1) does to the state."""
+    rng = random.Random("c%d.%d" % (case["seed"], number))
+    for name in SCRATCH:
+        regs[name] = rng.randrange(0x10000)
+    regs["ax"] = case["al"].get(str(number), regs["ax"])
+    regs["flags"] = rng.randrange(0x10000) & FLAG_BITS | 2
+    regs["ip"], regs["cs"] = word(ram, regs["ss"], regs["sp"]), word(ram, regs["ss"], regs["sp"] + 2)
+    regs["sp"] = (regs["sp"] + 4 + args) & 0xFFFF
+    poke(ram, case, number)
+
+
+def run_original(row, image, stubs, case, reached):
+    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
+    from unicorn import x86_const as x86
+    ids = [getattr(x86, "UC_X86_REG_" + ("EFLAGS" if n == "flags" else n.upper())) for n in REGS]
+    ram, regs, exit_at = entry(row, image, case)
+    low = linear(CODE_SEG, row["start"])
+    high = low + len(image)
+    assert not low <= exit_at < high and exit_at not in stubs
+    emu = Uc(UC_ARCH_X86, UC_MODE_16)
+    emu.mem_map(0, RAM_SIZE)
+    emu.mem_write(0, bytes(ram))
+    events, done = [], []
+
+    def read():
+        return {name: emu.reg_read(i) & 0xFFFF for name, i in zip(REGS, ids)}
+
+    def write(values):
+        for name, i in zip(REGS, ids):
+            emu.reg_write(i, values[name])
+
+    def on_code(_emu, address, _size, _user):
+        if address in stubs:
+            seg, off, args = stubs[address]
+            state, memory = read(), bytearray(emu.mem_read(0, RAM_SIZE))
+            events.append((seg, off, state, bytes(memory)))
+            if case["stop"] == len(events):
+                done.append("stop")
+                emu.emu_stop()
+                return
+            after = dict(state)
+            stub(case, len(events), memory, after, args)
+            emu.mem_write(0, bytes(memory))
+            write(after)
+        elif address == exit_at:
+            done.append("return")
+            emu.emu_stop()
+        else:
+            assert low <= address < high, hex(address)
+            reached.add(address - (CODE_SEG << 4))
+
+    write(regs)
+    emu.hook_add(UC_HOOK_CODE, on_code)
+    emu.emu_start(low, RAM_SIZE, count=20000)
+    assert done == ["stop" if case["stop"] else "return"], done
+    if case["stop"]:
+        return events, events[-1][2], events[-1][3]
+    memory = bytes(emu.mem_read(0, RAM_SIZE))
+    assert memory[low:high] == image, "the case overwrites the code"
+    return events, read(), memory
+
+
+def difference(got_regs, got_ram, want_regs, want_ram):
+    out = [(n, hex(got_regs[n]), hex(want_regs[n])) for n in REGS if got_regs[n] != want_regs[n]]
+    if got_ram != want_ram:
+        out.append(("RAM", [hex(i) for i in range(RAM_SIZE) if got_ram[i] != want_ram[i]][:12]))
+    return out
+
+
+def compare(row, image, stubs, model, number, case, reached):
+    events, want_regs, want_ram = run_original(row, image, stubs, case, reached)
+    ram, regs, _ = entry(row, image, case)
+    memory = (ctypes.c_uint8 * RAM_SIZE).from_buffer(ram)
+    state, got = Cpu(**regs), []
+    args_of = {(seg, off): args for seg, off, args in stubs.values()}
+
+    @CALLBACK
+    def outside(_context, seg, off, _ram, cpu):
+        now = {n: getattr(cpu[0], n) for n in REGS}
+        got.append((seg, off, now, bytes(memory)))
+        k = len(got)
+        if case["stop"] == k or k > len(events) or (seg, off) != events[k - 1][:2]:
+            return 0
+        after = dict(now)
+        stub(case, k, ram, after, args_of[(seg, off)])
+        for n in REGS:
+            setattr(cpu[0], n, after[n])
+        return 1
+
+    status = model(memory, RAM_SIZE, ctypes.byref(state), outside, None)
+    where = (row["id"], "case", number)
+    for k, (mine, theirs) in enumerate(zip(got, events), 1):
+        assert mine[:2] == theirs[:2], where + ("call", k, mine[:2], "original", theirs[:2])
+        delta = difference(mine[2], mine[3], theirs[2], theirs[3])
+        assert not delta, where + ("state at call", k, delta)
+    assert len(got) == len(events), where + ("calls", len(got), "original", len(events))
+    delta = difference({n: getattr(state, n) for n in REGS}, bytes(memory), want_regs, want_ram)
+    assert not delta, where + ("final state", delta)
+    assert status == (CALL_ABORT if case["stop"] else OK), where + ("status", status)
+
+
+def build(rows, folder):
+    library = Path(folder) / "dos16_handlers.so"
+    command = ["cc", "-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-O1", "-shared", "-fPIC",
+               "-DDOS16_SHIFT_AF=0", "-I", str(ROOT / "include"), "-I", str(ROOT / "src/recovered")]
+    command += [str(ROOT / row["source"]) for row in rows] + ["-o", str(library)]
+    subprocess.run(command, check=True)
+    loaded, models = ctypes.CDLL(str(library)), {}
+    for row in rows:
+        model = models[row["id"]] = getattr(loaded, row["symbol"])
+        model.argtypes = [RAM_PTR, ctypes.c_size_t, ctypes.POINTER(Cpu), CALLBACK, ctypes.c_void_p]
+        model.restype = ctypes.c_int
+    return models
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in CHECKER_ROWS + ("all", "--compile-only"):
+        raise SystemExit("usage: check_dos16_handlers.py ROW|all|--compile-only")
+    rows = [load(row) for row in (CHECKER_ROWS if sys.argv[1] in ("all", "--compile-only") else sys.argv[1:])]
+    with tempfile.TemporaryDirectory(prefix="poolrad-dos16-") as folder:
+        models = build(rows, folder)
+        if sys.argv[1] == "--compile-only":
+            print("CHECKER_BUILD_OK")
+            return
+        for row in rows:
+            image, stubs = original(row)
+            reached = set()
+            for number, case in enumerate(row["cases"], 1):
+                compare(row, image, stubs, models[row["id"]], number, case, reached)
+            print("%s original-byte full-state parity: %d cases, %d instructions reached" % (
+                row["id"], len(row["cases"]), len(reached)))
+
+
+if __name__ == "__main__":
+    main()

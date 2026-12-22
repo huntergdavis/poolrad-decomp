@@ -110,6 +110,12 @@ ROWS = {
         "symbol": "pr_u38_handler_23c2", "modes": 1,
         "sources": ["src/recovered/overlay_u38_handler_23c2.c"],
     },
+    "05eb": {
+        "start": 0x05EB, "end": 0x0647, "instructions": 35,
+        "sha": "bb3ec9bf7f2ef1f80d82faafc0273eabeb727253daf7de13a36337386856421c",
+        "symbol": "pr_u38_handler_05eb", "modes": 6,
+        "sources": ["src/recovered/overlay_u38_handler_05eb.c"],
+    },
     "23ec": {
         "start": 0x23EC, "end": 0x2490, "instructions": 66,
         "sha": "009714765585a5b4a4dfeafb8b98082e7a4f3d706c9e2aeb77529926e33e6328",
@@ -133,6 +139,7 @@ ARG_BYTES = {
     # U9E stub 00B0: entry 9 roll(count, range) pops 2 words (cf. OVL_0038_2D38,
     # which pushes exactly two); entry 19 (OVL_009E_1344) ends RETF 0Ah.
     0x004D: 4, 0x007F: 10,
+    0x0767: 4,  # resident 00BA:0767, RETF 4
     0x008E: 4,
 }
 ROW_ARG_BYTES = {
@@ -331,6 +338,31 @@ def init_14eb(ram, cpu, mode, ctx):
     helper.put16(ram, cpu.ss, cpu.sp + 10, ctx["argw"][2])
     helper.put16(ram, cpu.ss, cpu.sp + 12, ctx["argw"][3])
     ram[helper.physical(rec[0], rec[1] + 3)] = ctx["recbyte"]
+
+
+# 05EB: byte +11Bh of record B as the 001F stub leaves it, and DS:49F3 as the
+# 007F stub leaves it.  001F returns AL=0 in mode 0.  The values sit next to
+# the compared constants 1 and 5.
+_05EB_LEVEL = (0x02, 0x01, 0x02, 0x80, 0x02, 0x00)
+_05EB_STATE = (0x04, 0x04, 0x05, 0x04, 0x06, 0x04)
+
+
+def init_05eb(ram, cpu, mode, ctx):
+    a, b = ctx["node1"], ctx["rec"]
+    helper.put16(ram, cpu.ss, cpu.sp + 6, a[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 8, a[0])
+    helper.put16(ram, cpu.ss, cpu.sp + 10, b[1])
+    helper.put16(ram, cpu.ss, cpu.sp + 12, b[0])
+    ram[helper.physical(a[0], a[1] + 3)] = ctx["recbyte"]
+    # Values that would take the other branch if they were read too early.
+    ram[helper.physical(b[0], b[1] + 0x11B)] = (
+        0x02 if _05EB_LEVEL[mode] <= 1 else 0x01)
+    ram[helper.physical(b[0], b[1] + 0x11C)] = 0x01  # exposes a word compare
+    ram[helper.physical(cpu.ds, 0x49F3)] = (
+        0x04 if _05EB_STATE[mode] == 5 else 0x05)
+    ram[helper.physical(cpu.ds, 0x49F4)] = 0x01      # exposes a word compare
+    ram[helper.physical(cpu.ds, 0x6819)] = 0xA7
+    ram[helper.physical(cpu.ds, 0x681A)] = 0x3C
 
 
 def init_16bb(ram, cpu, mode, ctx):
@@ -732,6 +764,8 @@ def effect(row, target, ram, cpu, index, mode, seed):
         cpu.ax = _al_gate(cpu.ax, mode != 0)
     elif row == "14eb" and target == 0x0089:
         cpu.ax = _al_gate(cpu.ax, mode == 2)
+    elif row == "05eb" and target == 0x001F:
+        cpu.ax = _al_gate(cpu.ax, mode != 0)
     elif row == "1ba8" and target == 0x23B7:
         cpu.ax = (cpu.ax & 0xFF00) | {3: 2, 4: 2, 6: 0x80}.get(mode, 0)
     elif row == "23ec" and target == 0x2199:
@@ -763,6 +797,21 @@ def effect(row, target, ram, cpu, index, mode, seed):
                      _stub_word(target, index, 0x5D, seed) or 0xBEEF)
         helper.put16(ram, cpu.ds, 0x6828,
                      _stub_word(target, index, 0x6E, seed) or 0xC0DE)
+
+    # 05eb rereads record B through its frame slots after 001F, and DS:49F3 and
+    # DS:5D92/5D94 after 007F.  Mode 4 also moves the frame slots to record A.
+    if row == "05eb" and target == 0x001F:
+        if mode == 4:
+            for slot in (0x0C, 0x0E):
+                helper.put16(ram, cpu.ss, (cpu.bp + slot) & 0xFFFF,
+                             helper.get16(ram, cpu.ss, (cpu.bp + slot - 4) & 0xFFFF))
+        off = helper.get16(ram, cpu.ss, (cpu.bp + 0x0C) & 0xFFFF)
+        seg = helper.get16(ram, cpu.ss, (cpu.bp + 0x0E) & 0xFFFF)
+        ram[helper.physical(seg, off + 0x11B)] = _05EB_LEVEL[mode]
+    if row == "05eb" and target == 0x007F:
+        ram[helper.physical(cpu.ds, 0x49F3)] = _05EB_STATE[mode]
+        helper.put16(ram, cpu.ds, 0x5D92, _stub_word(target, index, 0x5D, seed))
+        helper.put16(ram, cpu.ds, 0x5D94, _stub_word(target, index, 0x6E, seed))
 
     # 1ba8 reads node memory after callbacks; mutate control-flow-driving fields
     # to mode-consistent but non-init values so cached reads diverge.
@@ -881,6 +930,8 @@ def make_case(row, body, ins, mode, layout, variant):
         init_0bcf(ram, cpu, mode, ctx)
     elif row == "14eb":
         init_14eb(ram, cpu, mode, ctx)
+    elif row == "05eb":
+        init_05eb(ram, cpu, mode, ctx)
     elif row == "16bb":
         init_16bb(ram, cpu, mode, ctx)
     elif row == "1935":
