@@ -149,6 +149,7 @@ OVL_0038_2AE6,checker,u38_target_gate_2ae6_cpu_audit.py
 OVL_0038_2B20,checker,check_overlay_u38_link_roll_2b20.py;native_overlay_u38_link_roll_2b20.py;u38_link_roll_2b20_cpu_audit.py
 OVL_0038_2B63,unit-test,poolrad_overlay_unit38_effects_tests
 OVL_0038_2B7D,checker,u38_target_reset_2b7d_cpu_audit.py
+OVL_0038_2BC8,checker,batch16b_vm_insn_audit.py
 OVL_0038_2D38,audit,tools/overlay/u33_grid_roll_0000_audit.py
 OVL_0038_2D88,checker,u38_effect_scale_clear_2d88_cpu_audit.py
 OVL_0038_2DE4,checker,u38_roll_clear_2de4_audit.py
