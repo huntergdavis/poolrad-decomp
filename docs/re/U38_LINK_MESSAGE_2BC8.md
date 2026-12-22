@@ -68,7 +68,7 @@ frame. Full +0x0FAC effects and integration remain open. When this
 was merged it made no identity or count claim; the identity argument below
 was added later.
 
-## Identity argument (proposed, not yet accepted)
+## Identity argument (accepted by the VP on PR #2331, 2026-12-22)
 
 Standard: [two-factor identity](REVIEW_LANE_HANDOFF.md#identity-standard-two-factor-adopted-2026-10-20), with its table-entry rule. Body: unit 0x38 `[2BC8h,2C11h)`, 73 bytes, 26 instructions, SHA-256 `10817b3e62b587de5facc5278c0fc6bd0e09fe0eb53a80e2c445d795582ac5fe` (GAME.OVR file offset 11823h).
 
@@ -88,3 +88,7 @@ Standard: [two-factor identity](REVIEW_LANE_HANDOFF.md#identity-standard-two-fac
 | It dereferences the link and compares the linked object's byte `+2Eh` with 57h and 58h | [RESIDENT_CHARACTER_TARGET_SELECT.md](RESIDENT_CHARACTER_TARGET_SELECT.md) reads the same byte through the same link and uses it as a table index |
 
 Limits: this argument is static. It does not show that the dispatcher `OVL_009E_0000` is ever called for slot 120. It does not name the values 57h and 58h, and it makes no claim about the callee at +0FACh.
+
+## Credit evidence
+
+The strict credit for `OVL_0038_2BC8` rests on `tests/recovered/check_overlay_u38_link_message_2bc8.py`, which compares this hand-written C with the original instructions: 30 cases over 1 MiB of RAM and all 14 CPU fields, with the callee at +0FACh replaced by a stub. Reviewers built eleven different single-change mutants of the C, and all failed it. The generated label in `docs/re/credit_evidence_kind.csv` reads `batch16b_vm_insn_audit.py`, because that is what the checker registry finds for this id. That audit checks the generated lift, not this C, and is not the backing for this credit.
