@@ -1,6 +1,6 @@
 # U3B9 routine: readable handler at +04F9h
 
-`pr_overlay_u3b9_handler_04f9` is a hand-written translation of the 214 code bytes at U3B9 `[04F9h,05CFh)` (214 code bytes within a 224-byte bound; lift header `src/recovered/batch16d/vm_ovl_03b9_04f9_cpu.c:3` states `reachable_end=0x05CF (214 code B, 224 bound B)`). No identity or semantic claim is made for this routine or for any of its six callees. Zero credit.
+`pr_overlay_u3b9_handler_04f9` is a hand-written translation of the 214 code bytes at U3B9 `[04F9h,05CFh)` (214 code bytes within a 224-byte bound; lift header `src/recovered/batch16d/vm_ovl_03b9_04f9_cpu.c:3` states `reachable_end=0x05CF (214 code B, 224 bound B)`). An identity argument for this routine is proposed below and is not yet accepted. No claim is made about its six callees. Zero credit.
 
 The machine lift `pr_vm_body_ovl_03b9_04f9` (`src/recovered/batch16d/vm_ovl_03b9_04f9_cpu.c`, registered in `src/recovered/batch16d_vm_reg.c:60`) is the oracle, not the credited body.
 
@@ -137,11 +137,35 @@ The test (`tests/recovered/test_overlay_u3b9_handler_04f9.c`) runs model and lif
 
 Both sides of both conditional jumps are covered. The byte fields are read as bytes and used as table indexes; the DS lookup tables (`DS:286Fh+i`, `DS:287Dh+i`) are filled with a deterministic pattern so any index-dependent read is pinned by the full-RAM comparison.
 
+## Identity argument (proposed, not yet accepted)
+
+Standard: [two-factor identity](REVIEW_LANE_HANDOFF.md#identity-standard-two-factor-adopted-2026-10-20). Body: unit 0x3B9 `[04F9h,05CFh)`, 214 bytes, 92 instructions, SHA-256 `2e59f8da68989b26ba5cb1eecdc1d9a5b481fcb9d81b95411e10edbdfeb17c57` (GAME.OVR file offset 2E5C7h).
+
+**Factor 1, reached from game code.** The entry stub is `03D0:0034` (entry 4; stub offset `20h + 5*4`). Two far calls reach it, each inside a `game_evidenced` caller, and each segment word is in the calling unit's fixup table:
+
+| Caller (`docs/re/function_backlog_reconciliation.csv`) | Caller extent | Call | Relocated segment word |
+|---|---|---|---|
+| `OVL_006C_33E7`, `game_evidenced` | [33E7h,34DFh) | +340Dh | +3410h |
+| `OVL_0077_004A`, `game_evidenced` | [004Ah,050Dh) | +0504h | +0507h |
+
+**Factor 2, operates on documented game state.** The body reads the active character's record itself. It receives no arguments.
+
+| Step | Evidence |
+|---|---|
+| The pointer | `LES DI,[5D92h]` at +04FFh, +050Bh and +0540h |
+| The pointer is documented | [OVL_0023_0239_CPU.md](OVL_0023_0239_CPU.md), the evidence document of credited `OVL_0023_0239`: `DS:[5D92]` is the far pointer to the active character record |
+| The record is documented | [DOS_CHARACTER.md](../formats/DOS_CHARACTER.md): 285 bytes, offsets 0 to 11Ch |
+| This body dereferences it | reads the bytes at record +0BBh and +0BCh: tests both for zero at +0503h and +050Fh and returns if either is zero, then uses them as indexes into the DS tables at 286Fh and 287Dh (+054Dh..+0581h and +059Bh..+05B5h) |
+
+Supporting only, not relied on: the two table bytes are the arguments of the near call to `03B9:05D9` at +05BBh. Credited `OVL_03B9_05D9` is documented as the game's two-slot portrait bitmap cache loader ([OVL_03B9_05D9_CPU.md](OVL_03B9_05D9_CPU.md)).
+
+Limits: this argument is static. No document names the record bytes +0BBh and +0BCh, and this one does not name them either.
+
 ## Limits
 
-- No identity or semantic claim for 03B9:04F9 or any of its six callees.
+- The identity argument above is proposed, not accepted. It makes no claim about the six callees beyond what their own cited documents say.
 - Zero credit. No credit/accounting table was edited.
 - Not run on original DOS binaries. No replay evidence.
 - All six callees are host stub boundaries in the model and test; their internal behavior is not re-proven here (only their cleanup count and call boundary are used).
 - The lift is the oracle. The 10 bytes of the bound from 05CFh to 05D9h are not characterised.
-- Body-span and bound-span digests are quoted from `docs/re/vm_batch16d_manifest.json` (digest only; no original game bytes appear in this document).
+- The bound-span digest is quoted from `docs/re/vm_batch16d_manifest.json`. The body-span digest was also recomputed from GAME.OVR. No original game bytes appear in this document.
