@@ -24,7 +24,7 @@ Credited `OVL_0038_31A2` ([U38_EFFECTS_INSTALL_31A2.md](U38_EFFECTS_INSTALL_31A2
 | `OVL_0038_0B1B` | +3338h | +333Bh | +333Eh | +3341h | `DS:68A8h` | 32 | `0041:00A7` | 27 | +333Ch |
 | `OVL_0038_0C4B` | +3393h | +3396h | +3399h | +339Ch | `DS:68C4h` | 39 | `0041:00C5` | 33 | +3397h |
 
-In unit 0x38's code, the byte pairs of these eight cell words occur only in these stores.
+Each cell address, and the address two bytes after it for the segment word, is written only here: in unit 0x38's code, each of these eight 16-bit addresses (`6864h`, `6866h`, `6880h`, `6882h`, `68A8h`, `68AAh`, `68C4h`, `68C6h`) occurs as a byte pair exactly once, in its store. The stub offsets are ordinary small numbers and do occur elsewhere.
 
 ## Factor 2: operates on documented game state
 
