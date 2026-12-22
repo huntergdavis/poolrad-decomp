@@ -26,7 +26,9 @@ import subprocess
 import sys
 import tempfile
 
-CHECKER_ROWS = ("OVL_0038_0775", "OVL_0038_0B1B", "OVL_0038_0C4B")
+CHECKER_ROWS = ("OVL_0033_1244", "OVL_0038_0775", "OVL_0038_09C0", "OVL_0038_0B1B",
+                "OVL_0038_0C4B", "OVL_0038_10DE", "OVL_009E_0C4F", "OVL_009E_0D63",
+                "OVL_03C6_00E3")
 
 ROOT = Path(__file__).resolve().parents[2]
 DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))

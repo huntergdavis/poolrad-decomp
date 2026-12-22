@@ -63,6 +63,8 @@ static inline uint8_t get_cl(const cpu *c) { return (uint8_t)c->cx; }
 static inline void set_al(cpu *c, uint8_t v) { c->ax = (uint16_t)((c->ax & 0xFF00u) | v); }
 static inline void set_ah(cpu *c, uint8_t v) { c->ax = (uint16_t)((c->ax & 0x00FFu) | v << 8); }
 static inline void set_cl(cpu *c, uint8_t v) { c->cx = (uint16_t)((c->cx & 0xFF00u) | v); }
+/* CBW: AX = AL sign-extended; FLAGS kept */
+static inline void cbw(cpu *c) { c->ax = (uint16_t)((c->ax & 0xFFu) | ((c->ax & 0x80u) ? 0xFF00u : 0u)); }
 
 /* arithmetic: each returns the result and sets CF, PF, AF, ZF, SF and OF like the instruction */
 static inline void dos16_flags(cpu *c, uint32_t result, uint32_t sign, bool cf, bool af, bool of)
@@ -105,6 +107,13 @@ static inline uint16_t inc16(cpu *c, uint16_t a) /* CF kept */
     c->flags = (uint16_t)((c->flags & ~1u) | cf);
     return r;
 }
+static inline uint8_t dec8(cpu *c, uint8_t a) /* CF kept */
+{
+    uint16_t cf = c->flags & 1u;
+    uint8_t r = sub8(c, a, 1u);
+    c->flags = (uint16_t)((c->flags & ~1u) | cf);
+    return r;
+}
 static inline uint16_t dos16_shift(cpu *c, uint16_t a, unsigned n, bool left)
 {
     uint32_t before, r;
@@ -127,6 +136,7 @@ static inline uint16_t dos16_shift(cpu *c, uint16_t a, unsigned n, bool left)
 static inline uint16_t shl16(cpu *c, uint16_t a, unsigned n) { return dos16_shift(c, a, n, true); }
 static inline uint16_t shr16(cpu *c, uint16_t a, unsigned n) { return dos16_shift(c, a, n, false); }
 static inline bool flag_z(const cpu *c) { return (c->flags & 0x40u) != 0u; }
+static inline bool flag_c(const cpu *c) { return (c->flags & 1u) != 0u; }
 
 /* RETF n */
 static inline void retf(machine *m, cpu *c, uint16_t n)

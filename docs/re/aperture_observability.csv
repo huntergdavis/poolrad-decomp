@@ -165,6 +165,7 @@ overlay_u33_grid_pair_0d13.c,flat,no,no
 overlay_u33_grid_pattern_040f.c,flat,no,no
 overlay_u33_grid_pattern_0615.c,flat,no,no
 overlay_u33_grid_roll_0000.c,flat,no,no
+overlay_u33_handler_1244_dos16.c,flat,no,no
 overlay_u33_neighbourhood_0810.c,flat,no,no
 overlay_u33_pair_writer_0b97.c,flat,no,no
 overlay_u33_party_attach_12e1_cpu.c,flat,no,no
@@ -193,11 +194,13 @@ overlay_u38_handler_0775_cpu.c,flat,no,no
 overlay_u38_handler_0775_dos16.c,flat,no,no
 overlay_u38_handler_07e0.c,flat,no,no
 overlay_u38_handler_09c0_cpu.c,flat,no,no
+overlay_u38_handler_09c0_dos16.c,flat,no,no
 overlay_u38_handler_0a65.c,flat,no,no
 overlay_u38_handler_0b1b_dos16.c,flat,no,no
 overlay_u38_handler_0bcf.c,flat,no,no
 overlay_u38_handler_0c4b_dos16.c,flat,no,no
 overlay_u38_handler_1086.c,flat,no,no
+overlay_u38_handler_10de_dos16.c,flat,no,no
 overlay_u38_handler_1168_cpu.c,flat,no,no
 overlay_u38_handler_12fb_cpu.c,flat,no,no
 overlay_u38_handler_1399_cpu.c,flat,no,no
@@ -358,6 +361,7 @@ overlay_u3c6_04be_cpu.c,flat,no,no
 overlay_u3c6_0cb9_cpu.c,flat,no,no
 overlay_u3c6_1298_cpu.c,flat,no,no
 overlay_u3c6_caller_10a7_cpu.c,flat,no,no
+overlay_u3c6_handler_00e3_dos16.c,flat,no,no
 overlay_u3c6_in_range_06e9.c,flat,no,no
 overlay_u3c6_mov_sp_bp_0062.c,flat,no,no
 overlay_u3c6_rebuild_03a0.c,flat,no,no
@@ -565,6 +569,8 @@ overlay_u9e_entry8_roll.c,flat,no,no
 overlay_u9e_entry8_system_call_0e0e.c,flat,no,no
 overlay_u9e_entry9_roll_latch_0e2e.c,flat,no,no
 overlay_u9e_entry_1081.c,flat,no,no
+overlay_u9e_handler_0c4f_dos16.c,flat,no,no
+overlay_u9e_handler_0d63_dos16.c,flat,no,no
 overlay_u9e_list_append_0e52_cpu.c,flat,no,no
 overlay_u9e_list_release_0026_cpu.c,flat,no,no
 overlay_u9e_sidecar_0160_cpu.c,flat,no,no

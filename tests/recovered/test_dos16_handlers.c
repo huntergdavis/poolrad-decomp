@@ -16,11 +16,20 @@ static const row rows[] = {
     {"OVL_0038_0775", pr_ovl_0038_0775, 0x0775, 10, 4},
     {"OVL_0038_0B1B", pr_ovl_0038_0b1b, 0x0B1B, 10, 2},
     {"OVL_0038_0C4B", pr_ovl_0038_0c4b, 0x0C4B, 10, 2},
+    {"OVL_0033_1244", pr_ovl_0033_1244, 0x1244, 0, 6},
+    {"OVL_0038_09C0", pr_ovl_0038_09c0, 0x09C0, 10, 1},
+    {"OVL_0038_10DE", pr_ovl_0038_10de, 0x10DE, 10, 2},
+    {"OVL_009E_0C4F", pr_ovl_009e_0c4f, 0x0C4F, 6, 1},
+    {"OVL_009E_0D63", pr_ovl_009e_0d63, 0x0D63, 8, 1},
+    {"OVL_03C6_00E3", pr_ovl_03c6_00e3, 0x00E3, 0, 0},
 };
 
 /* Argument bytes that each outside routine removes. */
 static const struct { uint16_t seg, off, bytes; } callees[] = {
     {0x00BA, 0x2199, 10}, {0x0AF8, 0x0B0B, 4}, {0x0000, 0x0058, 10}, {0x00B0, 0x002A, 10}, {0x00BA, 0x16EC, 12},
+    {0x0000, 0x0000, 2}, {0x0000, 0x001F, 10}, {0x0000, 0x02FA, 6}, {0x0000, 0x0810, 0}, {0x0000, 0x0DE3, 4},
+    {0x0000, 0x11B4, 0}, {0x00B0, 0x0048, 4}, {0x00B0, 0x0052, 12}, {0x03E9, 0x0025, 8}, {0x0464, 0x2A0D, 4},
+    {0x0AF8, 0x023F, 2},
 };
 
 typedef struct { unsigned calls, refuse, misreturn; pr_dos16_cpu at_call; } host;
