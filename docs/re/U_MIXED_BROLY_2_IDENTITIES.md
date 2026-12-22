@@ -96,14 +96,14 @@ All ten are by Qwen3.8-Flash-Next Coder, run locally from the disassembly. The c
 | `OVL_0038_10DE` | `overlay_u38_handler_10de_dos16.c` | 48 | 60 of 60 |
 | `OVL_007D_0B0A` | `overlay_u7d_handler_0b0a_dos16.c` | 45 | 63 of 63 |
 | `OVL_009E_0C4F` | `overlay_u9e_handler_0c4f_dos16.c` | 40 | 41 of 41 |
-| `OVL_009E_0CB7` | `overlay_u9e_handler_0cb7_dos16.c` | 43 | 65 of 65 |
+| `OVL_009E_0CB7` | `overlay_u9e_handler_0cb7_dos16.c` | 44 | 65 of 65 |
 | `OVL_009E_0D63` | `overlay_u9e_handler_0d63_dos16.c` | 42 | 53 of 53 |
 | `OVL_03C6_00E3` | `overlay_u3c6_handler_00e3_dos16.c` | 42 | 17 of 17 |
 | `OVL_03C6_0AF8` | `overlay_u3c6_handler_0af8_dos16.c` | 53 | 98 of 98 |
 
 It runs the original instructions and the C from the same state, and compares 1 MiB of RAM, all 14 CPU fields and the state at every outside call. Outside calls are stubs.
 
-The coordinator wrote the checker, the helpers in `src/recovered/dos16.h` (this change adds `cbw`, `dec8`, `inc8`, `or16`, `flag_c`, `get_dl` and `set_dl`), the public functions, the C test and this document, and removed one unused helper function from the C of `OVL_001C_0BD1`.
+The coordinator wrote the checker, the helpers in `src/recovered/dos16.h` (this change adds `cbw`, `dec8`, `inc8`, `or16`, `flag_c`, `get_dl` and `set_dl`), the public functions, the C test and this document, and, in the C of `OVL_001C_0BD1`, removed one unused helper function and three unused constants and rewrote the comment on the stack frame, which was wrong.
 
 Changes to the generated cases:
 
@@ -111,17 +111,18 @@ Changes to the generated cases:
 - All 9 generated cases of `007D_0B0A` were replaced. 8 of them had the same problem, and the ninth reached only 31 of 63 instructions. The 45 new cases build party lists of 0 to 8 members.
 
 - 2 cases were added to `0038_10DE` (C+10h is 3 and 4) and 3 to `03C6_0AF8`, because single-change mutants showed gaps there.
+- 1 case was added to `009E_0CB7`, in which the two values compared at +0D52h are equal. A reviewer's mutant (`>=` changed to `>`) passed without it.
 
-Each C file was also changed in one place at a time: every constant plus 1, every branch inverted, and every call and assignment statement removed. That made 797 changed versions:
+Each C file was also changed in one place at a time: every constant plus 1, every branch inverted, and every call and assignment statement removed. That made 793 changed versions:
 
 - 731 were rejected with a mismatch.
 - 27 did not compile.
 - 5, all of `007D_0B0A`, never finish, because the walk no longer reaches the end of the list.
-- 34 passed. Each was read, and none changes the result:
+- 30 passed. Each was read, and none changes the result:
 
 | What the change does | Where |
 |---|---|
-| Changes a named constant that nothing uses, or the size of an array | `001C_0BD1` lines 18, 19 and 20 (two); `0033_1244` line 75; `009E_0CB7` line 13 (two); `03C6_0AF8` line 17 |
+| Changes a named constant that nothing uses, or the size of an array | `0033_1244` line 75; `009E_0CB7` line 13 (two); `03C6_0AF8` line 17 |
 | Removes a load that repeats a value still in place | `001C_0BD1` 72; `0038_09C0` 112; `007D_0B0A` 65, 72 and 95; `009E_0C4F` 42; `009E_0CB7` 73; `009E_0D63` 91; `03C6_0AF8` 132, 133 and 161 |
 | Changes or removes an operation whose FLAGS are overwritten, or set to the same values, before anything reads them | `001C_0BD1` 32 and 38; `007D_0B0A` 24; `009E_0C4F` 63 and 68; `009E_0CB7` 39 and 93 (two); `009E_0D63` 39; `03C6_0AF8` 130 |
 | Clears or sign-extends into an AH that is already 0 | `009E_0C4F` 69 and 73; `009E_0CB7` 123; `03C6_0AF8` 66 and 160 |

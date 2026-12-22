@@ -11,13 +11,13 @@ DOS16_CALL_FAR(007C, 0057)
 DOS16_CALL_FAR(002B, 0034)
 DOS16_CALL_FAR(002B, 002F)
 
-/* Stack frame slots in this routine.
-   The locals block is 0x104 bytes below BP; the local string buffer
-   starts at BP-0x104, so its data begins at BP-3, and its last byte
-   is at BP-0x103. One byte at BP-1 holds a flag from a callee. */
-enum { FLAG = 0xFF, /* bp - 1 */
-       STR_DATA = 0xFD, /* bp - 3 */
-       STR_LAST = 0x103 - 0x100 }; /* bp - 0x103 (as offset from bp) */
+/* Stack frame: 0x104 bytes of locals below BP. Three parts are used:
+     BP-1            one byte, the new map ID that CALL 002B:0025 returns;
+     BP-3..BP-2      a string of at most one character (length byte, then
+                     the character), filled by CALL 0AF8:1366;
+     BP-0x103..BP-4  a 256-byte string buffer (length byte first), whose
+                     address goes to CALL 0AF8:0B0B.
+   The byte at BP-0x104 is not used. */
 
 /* XOR a register with itself: clears the register and sets FLAGS (ZF). The
    helper only computes, so store the zero ourselves. */
