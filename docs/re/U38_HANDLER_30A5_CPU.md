@@ -14,7 +14,8 @@ game callable despite the historical unresolved ownership label.
 | U38 [30A5h,311Bh), file offset 72960 | `87555bc0a67742ce0d25cfb777c911ac4639c5000967bdbd2683f2ec20a5020d` |
 
 The unique 118-byte body has two fixups and ends with RETF 0Ah.
-A 25-byte Pascal string follows the return. A nonzero low mode byte
+A 24-character Pascal string (25 bytes with its length byte) follows the
+return. A nonzero low mode byte
 or a match between the low nibble of item +3Dh and actor +A0h
 skips the update. Otherwise the caller clears item +34h, reloads
 the item pointer and reads the high nibble of its live +3Dh byte.
@@ -38,3 +39,5 @@ a record write aliasing the saved pointer, binding failures,
 host relocation and transfer, odd SP, and offset and A20 wrap.
 The +2F57 and +2EDA sibling suites passed 57 comparisons with
 their inherited AF exceptions. The existing +1168 CTest passed.
+
+Identity argument: see [U38_SHARED_HANDLER_IDENTITIES.md](U38_SHARED_HANDLER_IDENTITIES.md).
