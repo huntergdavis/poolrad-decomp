@@ -1,6 +1,6 @@
 # Unit 0x86 spell handlers: identity arguments for +10E9h, +1123h and +1822h
 
-Proposed identity arguments under the two-factor standard in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). They are not accepted yet, and this document claims no credit. [DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md) defines the spell ID byte and covers 13 more handlers of the same shape, which are not proposed here.
+Proposed identity arguments under the two-factor standard in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). They are not accepted yet, and this document claims no credit. [DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md) defines the spell ID byte and covers 13 more handlers of the same shape, proposed in [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`; unit 0x86 code starts at file offset 27018h.
 

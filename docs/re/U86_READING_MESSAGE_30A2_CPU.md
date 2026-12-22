@@ -21,3 +21,5 @@ host frame changes, stack and A20 boundaries, and stops and transfers.
 The flat A20-off model requires nonwrapping reached stack frames.
 Native loading, activation, worker effects, display and EGA remain
 unverified. Credit is one bounded caller. Strict full-C credit is zero.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).

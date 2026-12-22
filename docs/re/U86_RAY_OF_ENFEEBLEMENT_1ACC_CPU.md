@@ -37,3 +37,5 @@ frames, A20 seams, and host stops and transfers. Malformed call
 sites were compared at the pre-instruction guard boundary.
 Native activation, loader execution, weakening effects, display
 and EGA remain unverified.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).
