@@ -26,10 +26,14 @@ import subprocess
 import sys
 import tempfile
 
-CHECKER_ROWS = ("OVL_001C_0BD1", "OVL_0033_1244", "OVL_0038_0775", "OVL_0038_09C0",
-                "OVL_0038_0B1B", "OVL_0038_0C4B", "OVL_0038_10DE", "OVL_007D_0B0A",
-                "OVL_009E_0C4F", "OVL_009E_0CB7", "OVL_009E_0D63", "OVL_03C6_00E3",
-                "OVL_03C6_0AF8")
+CHECKER_ROWS = ("OVL_001C_0BD1", "OVL_001C_179B", "OVL_0031_0FC1", "OVL_0033_1244",
+                "OVL_0033_1E31", "OVL_0038_0058", "OVL_0038_0775", "OVL_0038_09C0",
+                "OVL_0038_0B1B", "OVL_0038_0C4B", "OVL_0038_10DE", "OVL_005E_2414",
+                "OVL_005E_3B93", "OVL_0068_073B", "OVL_006C_1F37", "OVL_007D_0B0A",
+                "OVL_007D_0BB2", "OVL_0086_0A91", "OVL_0086_266B", "OVL_0086_331A",
+                "OVL_009E_0C4F", "OVL_009E_0CB7", "OVL_009E_0D63", "OVL_009E_175D",
+                "OVL_009E_1869", "OVL_03BD_10C7", "OVL_03C6_00E3", "OVL_03C6_0AF8",
+                "OVL_03CE_0022")
 
 ROOT = Path(__file__).resolve().parents[2]
 DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
