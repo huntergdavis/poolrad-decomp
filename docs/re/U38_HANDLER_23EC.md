@@ -3,7 +3,8 @@
 `pr_u38_handler_23ec` is a hand-written translation of all 164 reachable bytes /
 66 instructions at U38 `[23EC,2490)`, file `[11047,110EB)`. SHA-256:
 `009714765585a5b4a4dfeafb8b98082e7a4f3d706c9e2aeb77529926e33e6328`.
-No identity or credit is claimed.
+No credit is claimed here. Identity: see
+[U38_EFFECT_SLOT_IDENTITIES.md](U38_EFFECT_SLOT_IDENTITIES.md).
 
 The model loads the far pointer at `[bp+0C/bp+0E]`, follows `+108h`, copies the
 far pointer at `+0Ah/+0Ch` into `DS:6826h/6828h`, then calls `00BA:2199h`. If

@@ -3,7 +3,8 @@
 `pr_u38_handler_1ba8` is a hand-written translation of all 229 reachable bytes /
 86 instructions at U38 `[1BA8,1C8D)`, file `[10803,108E8)`. SHA-256:
 `b9c8e02ab99754575487bd7a3231c91f6ea3f21e9c226beb9f157c972058ac64`.
-No identity or credit is claimed.
+No credit is claimed here. Identity: see
+[U38_EFFECT_SLOT_IDENTITIES.md](U38_EFFECT_SLOT_IDENTITIES.md).
 
 The model loads the far pointer at `DS:5D96h/5D98h` into the local `[bp-4]/[bp-2]`
 chain. While the pointer is non-null it calls `00B0:002Ah`, then checks byte
