@@ -60,9 +60,11 @@ static inline uint16_t pop16(machine *m, cpu *c)
 static inline uint8_t get_al(const cpu *c) { return (uint8_t)c->ax; }
 static inline uint8_t get_ah(const cpu *c) { return (uint8_t)(c->ax >> 8); }
 static inline uint8_t get_cl(const cpu *c) { return (uint8_t)c->cx; }
+static inline uint8_t get_dl(const cpu *c) { return (uint8_t)c->dx; }
 static inline void set_al(cpu *c, uint8_t v) { c->ax = (uint16_t)((c->ax & 0xFF00u) | v); }
 static inline void set_ah(cpu *c, uint8_t v) { c->ax = (uint16_t)((c->ax & 0x00FFu) | v << 8); }
 static inline void set_cl(cpu *c, uint8_t v) { c->cx = (uint16_t)((c->cx & 0xFF00u) | v); }
+static inline void set_dl(cpu *c, uint8_t v) { c->dx = (uint16_t)((c->dx & 0xFF00u) | v); }
 /* CBW: AX = AL sign-extended; FLAGS kept */
 static inline void cbw(cpu *c) { c->ax = (uint16_t)((c->ax & 0xFFu) | ((c->ax & 0x80u) ? 0xFF00u : 0u)); }
 
@@ -99,8 +101,16 @@ static inline uint8_t sub8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16
 static inline uint16_t sub16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_sub(c, a, b, 0xFFFFu); }
 static inline uint8_t and8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a & b, 0xFFu); }
 static inline uint8_t or8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a | b, 0xFFu); }
+static inline uint16_t or16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_logic(c, a | b, 0xFFFFu); }
 static inline uint8_t xor8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a ^ b, 0xFFu); }
 static inline uint16_t xor16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_logic(c, a ^ b, 0xFFFFu); }
+static inline uint8_t inc8(cpu *c, uint8_t a) /* CF kept */
+{
+    uint16_t cf = c->flags & 1u;
+    uint8_t r = (uint8_t)dos16_add(c, a, 1u, 0xFFu);
+    c->flags = (uint16_t)((c->flags & ~1u) | cf);
+    return r;
+}
 static inline uint16_t inc16(cpu *c, uint16_t a) /* CF kept */
 {
     uint16_t cf = c->flags & 1u, r = add16(c, a, 1u);

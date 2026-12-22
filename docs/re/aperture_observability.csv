@@ -51,6 +51,7 @@ overlay_u1c_gosub_0111.c,flat,no,no
 overlay_u1c_gosub_0111_cpu.c,flat,no,no
 overlay_u1c_goto_00f4.c,flat,no,no
 overlay_u1c_goto_00f4_cpu.c,flat,no,no
+overlay_u1c_handler_0bd1_dos16.c,flat,no,no
 overlay_u1c_horizontal_menu_10d1.c,flat,no,no
 overlay_u1c_if_0b52.c,flat,no,no
 overlay_u1c_input_number_0951.c,flat,no,no
@@ -362,6 +363,7 @@ overlay_u3c6_0cb9_cpu.c,flat,no,no
 overlay_u3c6_1298_cpu.c,flat,no,no
 overlay_u3c6_caller_10a7_cpu.c,flat,no,no
 overlay_u3c6_handler_00e3_dos16.c,flat,no,no
+overlay_u3c6_handler_0af8_dos16.c,flat,no,no
 overlay_u3c6_in_range_06e9.c,flat,no,no
 overlay_u3c6_mov_sp_bp_0062.c,flat,no,no
 overlay_u3c6_rebuild_03a0.c,flat,no,no
@@ -459,6 +461,7 @@ overlay_u77_weighted_28be_cpu.c,flat,no,no
 overlay_u7d_carry_02f2.c,flat,no,no
 overlay_u7d_entry1.c,flat,no,no
 overlay_u7d_entry_05f0_cpu.c,bus,yes-with-ega-oracle,yes
+overlay_u7d_handler_0b0a_dos16.c,flat,no,no
 overlay_u7d_heal_0871_cpu.c,flat,no,no
 overlay_u7d_list_timer_0000_cpu.c,flat,no,no
 overlay_u7d_memorize_0925_cpu.c,flat,no,no
@@ -570,6 +573,7 @@ overlay_u9e_entry8_system_call_0e0e.c,flat,no,no
 overlay_u9e_entry9_roll_latch_0e2e.c,flat,no,no
 overlay_u9e_entry_1081.c,flat,no,no
 overlay_u9e_handler_0c4f_dos16.c,flat,no,no
+overlay_u9e_handler_0cb7_dos16.c,flat,no,no
 overlay_u9e_handler_0d63_dos16.c,flat,no,no
 overlay_u9e_list_append_0e52_cpu.c,flat,no,no
 overlay_u9e_list_release_0026_cpu.c,flat,no,no
