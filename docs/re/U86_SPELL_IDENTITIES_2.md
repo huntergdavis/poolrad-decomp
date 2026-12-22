@@ -83,7 +83,7 @@ What each body does. Options are the low bytes of the four words pushed after th
 
 ## Checks
 
-`tests/recovered/test_overlay_u86_spell_callers.c` runs each C model against the generated lift of the same bytes: nine cases per function, comparing all 14 CPU fields, 1 MiB of RAM and the state at the worker call, plus two error checks per function. For each of the 13 functions, nine wrong versions of the C failed the test: a wrong spell ID address, a wrong option byte, a cleared AH, a wrong literal offset, a wrong destination, a smaller stack frame, a wrong return address for the worker, a wrong final return, and an unrestored BP.
+`tests/recovered/test_overlay_u86_spell_callers.c` runs each C model against the generated lift of the same bytes: nine cases per function, comparing all 14 CPU fields, 1 MiB of RAM and the state at the worker call, plus two error checks per function. It also makes the callees break their contract, and checks that each model stops as its header says: a worker that returns to another IP or CS, or stops the run; a damaged call to the worker; and for the three `_full` models a copy or worker that changes SS, SP, BP or the code, and an entry stack that wraps or overlaps the body, where the header documents a check. Deleting any one of these checks from the models of `OVL_0086_1162`, `1499`, `17E9`, `263D`, `30A2` and of the pilot's `10E9` made the test fail. For each of the 13 functions, nine wrong versions of the C failed the test: a wrong spell ID address, a wrong option byte, a cleared AH, a wrong literal offset, a wrong destination, a smaller stack frame, a wrong return address for the worker, a wrong final return, and an unrestored BP.
 
 ## Limits
 

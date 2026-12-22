@@ -151,23 +151,64 @@ static void apply_stub(stub_rec *r, uint8_t *ram, cpu14 *cpu)
     }
 }
 
+/* A callee that breaks its contract. "at" is the call it applies to: 1 is the
+ * string copy, 2 the worker. It is 0 in the parity cases. */
+typedef enum { F_NONE, F_IP, F_CS, F_SS, F_SP, F_BP, F_SP_BP, F_BODY, F_DISP, F_CALL, F_STOP } fault_kind;
+static struct { int at; fault_kind kind; uint16_t body, near_disp_at; } fault;
+
+/* Applied to the state a host hands back. "on_stack": the model performs the
+ * return itself, so a wrong return address is still on the stack. */
+static int inject_fault(int at, int on_stack, uint8_t *ram, cpu14 *c, uint16_t body_cs)
+{
+    const uint16_t ip = rd16(ram, c->ss, c->sp);
+    const uint16_t cs = rd16(ram, c->ss, (uint16_t)(c->sp + 2u));
+
+    if (fault.at != at) return 0;
+    switch (fault.kind) {
+    case F_NONE: case F_CALL: break;
+    case F_IP: if (on_stack) wr16(ram, c->ss, c->sp, (uint16_t)(ip ^ 1u)); else c->ip ^= 1u; break;
+    case F_CS: if (on_stack) wr16(ram, c->ss, (uint16_t)(c->sp + 2u), (uint16_t)(cs ^ 1u)); else c->cs ^= 1u; break;
+    case F_BP: c->bp = (uint16_t)(c->bp + 2u); break;
+    case F_BODY: ram[phys(body_cs, fault.body)] ^= 0xFFu; break;
+    case F_DISP: wr16(ram, body_cs, fault.near_disp_at,
+                      (uint16_t)(rd16(ram, body_cs, fault.near_disp_at) + 1u)); break;
+    case F_STOP: return 1;
+    /* The next three keep a valid return address at the moved stack top, so
+     * only a check of SS or SP itself can notice them. */
+    case F_SS: c->ss ^= 1u; break;
+    case F_SP: c->sp = (uint16_t)(c->sp - 2u); break;
+    case F_SP_BP: c->sp = (uint16_t)(c->sp - 2u); c->bp = (uint16_t)(c->bp - 2u); break;
+    }
+    if (on_stack && (fault.kind == F_SS || fault.kind == F_SP || fault.kind == F_SP_BP)) {
+        wr16(ram, c->ss, c->sp, ip);
+        wr16(ram, c->ss, (uint16_t)(c->sp + 2u), cs);
+    }
+    return 0;
+}
+
 /* --- model side wrappers --- */
 typedef int (*model_host_fn)(void *ctx, uint8_t *ram, size_t ram_size, pr_system_leaf_cpu *cpu);
 
 static int model_host_10e9(void *ctx, uint8_t *ram, size_t ram_size, pr_u86_10e9_cpu *cpu)
 {
     cpu14 c; stub_rec *r = (stub_rec *)ctx; (void)ram_size;
-    cpu_from_leaf(&c, cpu); apply_stub(r, ram, &c); leaf_from_cpu(cpu, &c); return 0;
+    int stop;
+    cpu_from_leaf(&c, cpu); apply_stub(r, ram, &c); stop = inject_fault(2, 0, ram, &c, cpu->cs);
+    leaf_from_cpu(cpu, &c); return stop;
 }
 static int model_host_1123(void *ctx, uint8_t *ram, size_t ram_size, pr_u86_1123_cpu *cpu)
 {
     cpu14 c; stub_rec *r = (stub_rec *)ctx; (void)ram_size;
-    cpu_from_leaf(&c, cpu); apply_stub(r, ram, &c); leaf_from_cpu(cpu, &c); return 0;
+    int stop;
+    cpu_from_leaf(&c, cpu); apply_stub(r, ram, &c); stop = inject_fault(2, 0, ram, &c, cpu->cs);
+    leaf_from_cpu(cpu, &c); return stop;
 }
 static int model_host_1822(void *ctx, uint8_t *ram, size_t ram_size, pr_u86_1822_cpu *cpu)
 {
     cpu14 c; stub_rec *r = (stub_rec *)ctx; (void)ram_size;
-    cpu_from_leaf(&c, cpu); apply_stub(r, ram, &c); leaf_from_cpu(cpu, &c); return 0;
+    int stop;
+    cpu_from_leaf(&c, cpu); apply_stub(r, ram, &c); stop = inject_fault(2, 0, ram, &c, cpu->cs);
+    leaf_from_cpu(cpu, &c); return stop;
 }
 
 static int run_model_10e9(uint8_t *ram, cpu14 *cpu, stub_rec *rec)
@@ -200,9 +241,10 @@ static int run_model_1822(uint8_t *ram, cpu14 *cpu, stub_rec *rec)
 #define MODEL_CPU(E, FN) \
 static int model_host_##E(void *ctx, uint8_t *ram, size_t ram_size, pr_u86_##E##_cpu *cpu) \
 { \
-    cpu14 c; (void)ram_size; \
-    cpu_from_leaf(&c, cpu); apply_stub((stub_rec *)ctx, ram, &c); leaf_from_cpu(cpu, &c); \
-    return 0; \
+    cpu14 c; int stop; (void)ram_size; \
+    cpu_from_leaf(&c, cpu); apply_stub((stub_rec *)ctx, ram, &c); \
+    stop = inject_fault(2, 0, ram, &c, cpu->cs); leaf_from_cpu(cpu, &c); \
+    return stop; \
 } \
 static int run_model_##E(uint8_t *ram, cpu14 *cpu, stub_rec *rec) \
 { \
@@ -246,10 +288,12 @@ static int full_hook(full_ctx *fc, uint8_t *ram, cpu14 *c, int is_worker)
         leaf_from_cpu(&leaf, c);
         if (pr_system_strload_0b0b(ram, RAM_SIZE, &leaf) != PR_SYSTEM_LEAF_RETURNED) return 0;
         cpu_from_leaf(c, &leaf);
+        (void)inject_fault(1, 0, ram, c, c->cs);
     } else {
         const cpu14 entry = *c;
         apply_stub(fc->rec, ram, c);
         c->cs = entry.cs; c->ip = entry.ip; c->sp = entry.sp;
+        (void)inject_fault(2, 1, ram, c, c->cs);
     }
     return 1;
 }
@@ -276,6 +320,15 @@ static int run_model_##E(uint8_t *ram, cpu14 *cpu, stub_rec *rec) \
 { \
     full_ctx fc = { rec, 0, 0 }; \
     return run_full_##E(ram, cpu, &fc); \
+} \
+static int bad_arguments_##E(uint8_t *ram) \
+{ \
+    pr_u86_##E##_full_cpu m; \
+    memset(&m, 0, sizeof m); m.sp = 0x100u; \
+    return pr_u86_status_##E##_full(NULL, RAM_SIZE, &m, model_host_##E, NULL) == 1 && \
+           pr_u86_status_##E##_full(ram, RAM_SIZE, NULL, model_host_##E, NULL) == 1 && \
+           pr_u86_status_##E##_full(ram, RAM_SIZE, &m, NULL, NULL) == 1 && \
+           pr_u86_status_##E##_full(ram, RAM_SIZE - 1u, &m, model_host_##E, NULL) == 1; \
 }
 
 MODEL_FULL(1162, 1162)
@@ -719,25 +772,113 @@ static int check_abort(const row_def *row, full_run_fn full_run)
     return ok;
 }
 
+static int stop_checks, stop_failures;
+
+static void expect(const row_def *row, const char *what, int got, int want)
+{
+    ++stop_checks;
+    if (got == want) { printf("  OK  %s/%s status=%d\n", row->name, what, got); return; }
+    ++stop_failures;
+    fprintf(stderr, "  %s/%s: status %d, expected %d\n", row->name, what, got, want);
+}
+
+static int run_fault(const row_def *row, model_run_fn run, int at, fault_kind kind,
+                     uint16_t ss, uint16_t sp, stub_rec *rec)
+{
+    case_def c = { "fault", 0u, 0x3000u, 0x2000u, 0x4000u, 0x0100u, 0x0100u,
+        0xBEEF, 1, 2, 3, 4, 5, 0x0002u, 0x1111u, 0x2222u, 0u, 0u };
+    uint8_t *ram = (uint8_t *)malloc(RAM_SIZE);
+    cpu14 cpu;
+    int st;
+
+    if (!ram) { fprintf(stderr, "OOM\n"); exit(1); }
+    if (sp != 0u) { c.ss = ss; c.sp = sp; }
+    memset(rec, 0, sizeof *rec);
+    setup_case(ram, row, &c, &cpu);
+    fault.at = at; fault.kind = kind;
+    fault.body = row->entry_ip; fault.near_disp_at = (uint16_t)(row->near_site + 1u);
+    /* At 0 the worker call itself is damaged before the model starts. */
+    if (at == 0 && kind == F_DISP)
+        wr16(ram, cpu.cs, fault.near_disp_at, (uint16_t)(row->near_disp + 1u));
+    if (at == 0 && kind == F_CALL)
+        ram[phys(cpu.cs, row->near_site)] = 0x90u;
+    st = run(ram, &cpu, rec);
+    fault.at = 0; fault.kind = F_NONE;
+    free(ram);
+    /* A bad copy must stop the model before it calls the worker, and a refused
+     * entry before it calls anything. */
+    if (st != 0 && at < 2 && rec->count != 0u) return -2;
+    return st;
+}
+
+/* Every documented way a model stops because of what a callee did. */
+static void check_stops(const row_def *row, model_run_fn run, int (*bad_arguments)(uint8_t *))
+{
+    static const struct { const char *what; int at; fault_kind kind; } contract[] = {
+        { "copy_changed_ss", 1, F_SS }, { "copy_changed_sp", 1, F_SP },
+        { "worker_changed_ss", 2, F_SS }, { "worker_changed_sp", 2, F_SP },
+        { "worker_changed_bp", 2, F_BP }, { "worker_changed_sp_and_bp", 2, F_SP_BP },
+    };
+    const uint16_t cs = CANON_CS;
+    const int is_full = bad_arguments != NULL;
+    const int transfer = is_full ? 3 : 4;
+    stub_rec rec;
+
+    expect(row, "worker_returned_to_other_ip", run_fault(row, run, 2, F_IP, 0, 0, &rec), transfer);
+    expect(row, "worker_returned_to_other_cs", run_fault(row, run, 2, F_CS, 0, 0, &rec), transfer);
+    if (!is_full) {
+        expect(row, "worker_stopped", run_fault(row, run, 2, F_STOP, 0, 0, &rec), 3);
+        expect(row, "bad_near_call_byte", run_fault(row, run, 0, F_CALL, 0, 0, &rec), 2);
+        expect(row, "bad_near_call_target", run_fault(row, run, 0, F_DISP, 0, 0, &rec), 2);
+        return;
+    }
+    {
+        uint8_t *ram = (uint8_t *)malloc(RAM_SIZE);
+        if (!ram) { fprintf(stderr, "OOM\n"); exit(1); }
+        expect(row, "bad_arguments", bad_arguments(ram) ? 1 : -1, 1);
+        free(ram);
+    }
+    expect(row, "copy_returned_to_other_ip", run_fault(row, run, 1, F_IP, 0, 0, &rec), transfer);
+    expect(row, "copy_returned_to_other_cs", run_fault(row, run, 1, F_CS, 0, 0, &rec), transfer);
+    expect(row, "copy_patched_worker_call", run_fault(row, run, 1, F_DISP, 0, 0, &rec), 0);
+    expect(row, "patched_worker_entry", rec.ip[0], WORKER_IP + 1);
+    if (strcmp(row->name, "1162") == 0)
+        return; /* its header documents no stack or code checks */
+    for (size_t i = 0; i < sizeof contract / sizeof contract[0]; ++i)
+        expect(row, contract[i].what,
+               run_fault(row, run, contract[i].at, contract[i].kind, 0, 0, &rec), transfer);
+    expect(row, "copy_changed_body", run_fault(row, run, 1, F_BODY, 0, 0, &rec), 5);
+    expect(row, "worker_changed_body", run_fault(row, run, 2, F_BODY, 0, 0, &rec), 5);
+    expect(row, "sp_below_window", run_fault(row, run, 0, F_NONE, 0x3000u, 0x0023u, &rec), 4);
+    expect(row, "sp_lowest", run_fault(row, run, 0, F_NONE, 0x3000u, 0x0024u, &rec), 0);
+    expect(row, "sp_highest", run_fault(row, run, 0, F_NONE, 0x3000u, 0xFFFCu, &rec), 0);
+    expect(row, "sp_above_window", run_fault(row, run, 0, F_NONE, 0x3000u, 0xFFFDu, &rec), 4);
+    expect(row, "stack_reaches_first_body_byte",
+           run_fault(row, run, 0, F_NONE, cs, (uint16_t)(row->entry_ip - 3u), &rec), 5);
+    expect(row, "stack_reaches_last_body_byte",
+           run_fault(row, run, 0, F_NONE, cs, (uint16_t)(row->entry_ip + 44u + 0x24u), &rec), 5);
+}
+
 int main(void)
 {
-    struct { const row_def *row; model_run_fn mr; lift_run_fn lr; full_run_fn fr; } rows[] = {
-        { &ROWS[0], run_model_10e9, run_lift_10e9, NULL },
-        { &ROWS[1], run_model_1123, run_lift_1123, NULL },
-        { &ROWS[2], run_model_1822, run_lift_1822, NULL },
-        { &ROWS[3], run_model_17e9, run_lift_17e9, NULL },
-        { &ROWS[4], run_model_1a16, run_lift_1a16, NULL },
-        { &ROWS[5], run_model_1a4f, run_lift_1a4f, NULL },
-        { &ROWS[6], run_model_1acc, run_lift_1acc, NULL },
-        { &ROWS[7], run_model_225d, run_lift_225d, NULL },
-        { &ROWS[8], run_model_234c, run_lift_234c, NULL },
-        { &ROWS[9], run_model_2604, run_lift_2604, NULL },
-        { &ROWS[10], run_model_2f99, run_lift_2f99, NULL },
-        { &ROWS[11], run_model_302a, run_lift_302a, NULL },
-        { &ROWS[12], run_model_30a2, run_lift_30a2, NULL },
-        { &ROWS[13], run_model_1162, run_lift_1162, run_full_1162 },
-        { &ROWS[14], run_model_1499, run_lift_1499, run_full_1499 },
-        { &ROWS[15], run_model_263d, run_lift_263d, run_full_263d },
+    struct { const row_def *row; model_run_fn mr; lift_run_fn lr; full_run_fn fr;
+             int (*bad_arguments)(uint8_t *); } rows[] = {
+        { &ROWS[0], run_model_10e9, run_lift_10e9, NULL, NULL },
+        { &ROWS[1], run_model_1123, run_lift_1123, NULL, NULL },
+        { &ROWS[2], run_model_1822, run_lift_1822, NULL, NULL },
+        { &ROWS[3], run_model_17e9, run_lift_17e9, NULL, NULL },
+        { &ROWS[4], run_model_1a16, run_lift_1a16, NULL, NULL },
+        { &ROWS[5], run_model_1a4f, run_lift_1a4f, NULL, NULL },
+        { &ROWS[6], run_model_1acc, run_lift_1acc, NULL, NULL },
+        { &ROWS[7], run_model_225d, run_lift_225d, NULL, NULL },
+        { &ROWS[8], run_model_234c, run_lift_234c, NULL, NULL },
+        { &ROWS[9], run_model_2604, run_lift_2604, NULL, NULL },
+        { &ROWS[10], run_model_2f99, run_lift_2f99, NULL, NULL },
+        { &ROWS[11], run_model_302a, run_lift_302a, NULL, NULL },
+        { &ROWS[12], run_model_30a2, run_lift_30a2, NULL, NULL },
+        { &ROWS[13], run_model_1162, run_lift_1162, run_full_1162, bad_arguments_1162 },
+        { &ROWS[14], run_model_1499, run_lift_1499, run_full_1499, bad_arguments_1499 },
+        { &ROWS[15], run_model_263d, run_lift_263d, run_full_263d, bad_arguments_263d },
     };
     int failed = 0;
     int total = 0;
@@ -756,15 +897,18 @@ int main(void)
         if (!(rows[r].fr ? check_abort(rows[r].row, rows[r].fr)
                          : check_arg_code(rows[r].row, rows[r].mr)))
             failed++;
+        check_stops(rows[r].row, rows[r].mr, rows[r].bad_arguments);
     }
 
+    total += stop_checks;
+    failed += stop_failures;
     if (failed) {
         fprintf(stderr, "%d check(s) FAILED\n", failed);
         printf("TEST_EXIT:1\n");
         return 1;
     }
-    printf("All %d checks passed (%zu rows x (9 parity + 2 error)).\n", total,
-           sizeof(rows) / sizeof(rows[0]));
+    printf("All %d checks passed (%zu rows x (9 parity + 2 error), and %d stop checks).\n",
+           total, sizeof(rows) / sizeof(rows[0]), stop_checks);
     printf("TEST_EXIT:0\n");
     return 0;
 }
