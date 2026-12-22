@@ -38,3 +38,5 @@ passed all 20 comparisons.
 
 Native activation, downstream lock and door effects, display, and
 EGA behavior remain unverified.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).

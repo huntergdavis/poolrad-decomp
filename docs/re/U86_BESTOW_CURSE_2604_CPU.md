@@ -31,3 +31,5 @@ executions. Cases cover live ID and AH, both saved-BP aliases,
 relocated bindings and outer frames, stack/A20 boundaries,
 the adjacent scratch sentinel, and code and host stops and transfers.
 Native activation, actual curse effects, display and EGA remain unverified.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).

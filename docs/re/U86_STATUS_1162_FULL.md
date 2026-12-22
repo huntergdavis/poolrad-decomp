@@ -39,3 +39,5 @@ with stack-only returns.
 Scope is flat A20-off RAM and nonwrapping reached frames. Native loading, activation,
 resistance effects, display and EGA remain unverified. One bounded callable
 is eligible on merge. Strict full-C credit is zero.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).

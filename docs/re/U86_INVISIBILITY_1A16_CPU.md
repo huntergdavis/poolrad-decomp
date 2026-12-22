@@ -33,3 +33,5 @@ and return frames, AH preservation, a stack alias of DS:681B,
 the physical A20 seam, and reached code and hook stops and
 transfers were compared. The existing StrLoad and +1499 status
 regressions passed.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).
