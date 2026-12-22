@@ -1,53 +1,52 @@
 {
   "artifacts_sha256": {
-    "classification": "37b4fe0955d4c6c7c6e4fecf95462abafc95cd9bc1dcd50f98b50b3d9c1357c5",
-    "full_c_map": "80d598bb1ab3411468118b354d4bed6d0fe5f6ac26b698d3844f221618c04a51",
+    "classification": "cb92a0f196b864d636a62acf8c1fec9b105d40a1a42d273f547e07ccdc0af4bf",
+    "full_c_map": "27b80168d3bb93d7fff4cbaffcdd03f0e841ff506b485d8976c082b9426f5803",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "ea0ce11d0bb39711744da3e1638495e36a83395b23f11d09c73a79d06a706bc2",
-    "reviewed_identities": "c15d3f65ae28837251bbe5706e4b3172cd1b77f3de96db8da19704315fd3f5dc"
+    "reviewed_identities": "27bc81928b626d02d6d059bb07b52f29f788f0e23701925e64bce309ebc62071"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "4f466d6ccd81c56eac4c789ba7c3ee66d7d6147c75a5749a730b16562f599b6e",
+  "queue_sha256": "6b2a372b8ffe78e31caf7a8458cf3edc211bdce75dcb58ba2e68f6de96a45d11",
   "reviewed_change": {
-    "approval_reference": "Owner decision 2026-12-18, verbatim: \"named approver can be me, or vp, or you\". VP decision to the Poolrad coordinator, 2026-12-22, verbatim: \"03B9_04F9: ACCEPT at 99e6564e, checked against the bytes, posted on #2329. YES: on subq's PASS, broker verdicts, merge and accounting 365 -> 366 with approved_by VP.\" The ruling is also posted on PR #2329 (2026-12-22T09:28:32Z).",
+    "approval_reference": "Owner decision 2026-12-18, verbatim: \"named approver can be me, or vp, or you\". VP ruling at 327e649f, 2026-12-22, verbatim: \"OVL_0038_23EC: ACCEPT.\" and \"Standing rule applies: merge and accounting (+2) on both reviews.\" The ruling is posted on PR #2333. The VP later confirmed the merge at ff6800d8 on both reviews.",
     "approved_by": "VP",
-    "author_pr_head": "99e6564ebc053385967589e020ff5a454b8f6abe",
-    "author_pr_merge": "88785acbcac3cc11b35d2689ae80ce4829f8f2f0",
-    "body_bytes": 214,
-    "body_sha256": "2e59f8da68989b26ba5cb1eecdc1d9a5b481fcb9d81b95411e10edbdfeb17c57",
-    "checker": "CTest poolrad_overlay_u3b9_handler_04f9_tests: exit 0, 6 cases, against the generated lift",
-    "evidence_doc": "docs/re/U3B9_HANDLER_04F9.md",
+    "body_bytes": 164,
+    "body_sha256": "009714765585a5b4a4dfeafb8b98082e7a4f3d706c9e2aeb77529926e33e6328",
+    "checker": "tests/recovered/check_overlay_u38_batch1.py 23ec: exit 0, 48 cases, against the original instructions",
+    "code_added_in_commit": "6a7e22948e6b8960d16469a1ccbec97c2b697131",
+    "evidence_doc": "docs/re/U38_HANDLER_23EC.md",
     "game_identity": true,
-    "identity_argument": "docs/re/U3B9_HANDLER_04F9.md:140-162",
+    "identity_argument": "docs/re/U38_EFFECT_SLOT_IDENTITIES.md:1-63",
     "identity_delta": 1,
-    "identity_pr": 2329,
-    "identity_pr_head": "99e6564ebc053385967589e020ff5a454b8f6abe",
-    "identity_pr_merge": "88785acbcac3cc11b35d2689ae80ce4829f8f2f0",
-    "original_id": "OVL_03B9_04F9",
-    "review_pr": 2329,
-    "reviewed_commit": "99e6564ebc053385967589e020ff5a454b8f6abe",
-    "reviewed_commit_form": "Reviewed head of the author PR, which contains the C, the test and the identity argument",
+    "identity_pr": 2333,
+    "identity_pr_head": "ff6800d8e3e40b4991c05046803432319b1d8a1e",
+    "identity_pr_merge": "44d15efdd23fede023d01a9f91071c11c8dd2b0f",
+    "original_id": "OVL_0038_23EC",
+    "review_pr": 2333,
+    "reviewed_commit": "ff6800d8e3e40b4991c05046803432319b1d8a1e",
+    "reviewed_commit_form": "Reviewed head of the identity PR. The C was already on main and is unchanged at this head; both reviews covered it",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 296,
+    "overlay": 299,
     "resident": 70
   },
-  "strict_full_c_originals": 366,
-  "unknown_ownership": 414,
+  "strict_full_c_originals": 369,
+  "unknown_ownership": 411,
   "verified_game_by_domain": {
-    "overlay": 324,
+    "overlay": 327,
     "resident": 71
   },
-  "verified_game_identities": 395,
+  "verified_game_identities": 398,
   "whole_game_denominator": "unknown"
 }
