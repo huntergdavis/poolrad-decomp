@@ -2601,6 +2601,14 @@ if(BUILD_TESTING)
     target_link_libraries(poolrad_overlay_u3b9_handler_04f9_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_overlay_u3b9_handler_04f9_tests
              COMMAND poolrad_overlay_u3b9_handler_04f9_tests)
+    add_executable(poolrad_overlay_u86_spell_callers_tests
+                   tests/recovered/test_overlay_u86_spell_callers.c
+                   src/recovered/batch16c/vm_ovl_0086_10e9_cpu.c
+                   src/recovered/batch16c/vm_ovl_0086_1123_cpu.c
+                   src/recovered/batch16c/vm_ovl_0086_1822_cpu.c)
+    target_link_libraries(poolrad_overlay_u86_spell_callers_tests PRIVATE poolrad_recovered)
+    add_test(NAME poolrad_overlay_u86_spell_callers_tests
+             COMMAND poolrad_overlay_u86_spell_callers_tests)
     add_executable(poolrad_overlay_u2f_handler_0000_tests
                    tests/recovered/test_overlay_u2f_handler_0000.c
                    src/recovered/batch16a/vm_ovl_002f_0000_cpu.c)

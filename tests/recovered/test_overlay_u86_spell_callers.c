@@ -1,0 +1,569 @@
+/* Shared parity test for three U86 spell callers (10E9, 1123, 1822).
+ * Runs the hand-written C model and the generated VM lift on identical state
+ * with identical stubs and compares all 14 CPU fields, full 1 MiB RAM, and the
+ * +08C3 call record. Table-driven: adding a row needs a new row entry and a
+ * small wrapper pair.
+ */
+#include "poolrad/batch16c_vm.h"
+#include "poolrad/recovered/overlay_u86_detection_10e9_cpu.h"
+#include "poolrad/recovered/overlay_u86_protection_1123_cpu.h"
+#include "poolrad/recovered/overlay_u86_silence_1822_cpu.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define RAM_SIZE PR_SYSTEM_LEAF_RAM_SIZE
+#define CANON_CS 0x0086u
+#define STRLOAD_CANON 0x0AF8u
+#define STRLOAD_IP 0x0B0Bu
+#define WORKER_IP 0x08C3u
+#define STACK_REC_WORDS 12u
+
+typedef struct {
+    uint16_t ax, bx, cx, dx, si, di, bp, sp, cs, ip, ds, es, ss, flags;
+} cpu14;
+
+typedef struct {
+    unsigned count;
+    unsigned overflow;
+    uint16_t cs[4], ip[4], sp[4], bp[4];
+    uint16_t ax[4], bx[4], cx[4], dx[4], si[4], di[4], ds[4], es[4], ss[4], flags[4];
+    uint16_t stack[4][STACK_REC_WORDS];
+} stub_rec;
+
+typedef struct {
+    const char *name;
+    uint16_t entry_ip;
+    uint16_t locals;      /* sub sp, locals */
+    uint16_t str_src;     /* DS:DI source offset in caller */
+    uint16_t far_site;    /* offset of 9A 0B 0B <seg> */
+    uint16_t far_ret;     /* return ip after far call */
+    uint16_t near_site;   /* offset of E8 disp16 */
+    uint16_t near_disp;   /* displacement word checked by model */
+    uint16_t near_ret;    /* return ip after near call */
+    uint16_t min_sp;
+    uint16_t dst_bp_delta; /* e.g. 0xFFF4 for bp-0x0C */
+} row_def;
+
+typedef struct {
+    const char *label;
+    uint16_t load_base;
+    uint16_t ss, ds, es;
+    uint16_t sp, bp;
+    uint16_t ax, bx, cx, dx, si, di, flags;
+    uint16_t ret_ip, ret_cs;
+    uint8_t spell_id;
+    uint8_t str_len;      /* byte stored at str_src */
+} case_def;
+
+static size_t phys(uint16_t seg, uint16_t off)
+{
+    return (((size_t)seg << 4u) + off) & (RAM_SIZE - 1u);
+}
+static uint16_t rd16(const uint8_t *ram, uint16_t seg, uint16_t off)
+{
+    size_t a = phys(seg, off);
+    return (uint16_t)(ram[a] | ((uint16_t)ram[(a + 1u) & (RAM_SIZE - 1u)] << 8u));
+}
+static void wr16(uint8_t *ram, uint16_t seg, uint16_t off, uint16_t v)
+{
+    size_t a = phys(seg, off);
+    ram[a] = (uint8_t)v;
+    ram[(a + 1u) & (RAM_SIZE - 1u)] = (uint8_t)(v >> 8u);
+}
+
+static void cpu_from_leaf(cpu14 *o, const pr_system_leaf_cpu *c)
+{
+    o->ax=c->ax; o->bx=c->bx; o->cx=c->cx; o->dx=c->dx; o->si=c->si; o->di=c->di;
+    o->bp=c->bp; o->sp=c->sp; o->cs=c->cs; o->ip=c->ip; o->ds=c->ds; o->es=c->es;
+    o->ss=c->ss; o->flags=c->flags;
+}
+static void leaf_from_cpu(pr_system_leaf_cpu *o, const cpu14 *c)
+{
+    o->ax=c->ax; o->bx=c->bx; o->cx=c->cx; o->dx=c->dx; o->si=c->si; o->di=c->di;
+    o->bp=c->bp; o->sp=c->sp; o->cs=c->cs; o->ip=c->ip; o->ds=c->ds; o->es=c->es;
+    o->ss=c->ss; o->flags=c->flags;
+}
+static void cpu_from_pr(cpu14 *o, const pr_cpu *c)
+{
+    o->ax=c->ax; o->bx=c->bx; o->cx=c->cx; o->dx=c->dx; o->si=c->si; o->di=c->di;
+    o->bp=c->bp; o->sp=c->sp; o->cs=c->cs; o->ip=c->ip; o->ds=c->ds; o->es=c->es;
+    o->ss=c->ss; o->flags=c->flags;
+}
+static void pr_from_cpu(pr_cpu *o, const cpu14 *c)
+{
+    o->ax=c->ax; o->bx=c->bx; o->cx=c->cx; o->dx=c->dx; o->si=c->si; o->di=c->di;
+    o->bp=c->bp; o->sp=c->sp; o->cs=c->cs; o->ip=c->ip; o->ds=c->ds; o->es=c->es;
+    o->ss=c->ss; o->flags=c->flags;
+}
+
+static void record_stub(stub_rec *r, const uint8_t *ram, const cpu14 *cpu)
+{
+    unsigned idx = r->count++;
+    if (idx >= 4u) { r->overflow = r->count; return; }
+    r->cs[idx]=cpu->cs; r->ip[idx]=cpu->ip; r->sp[idx]=cpu->sp; r->bp[idx]=cpu->bp;
+    r->ax[idx]=cpu->ax; r->bx[idx]=cpu->bx; r->cx[idx]=cpu->cx; r->dx[idx]=cpu->dx;
+    r->si[idx]=cpu->si; r->di[idx]=cpu->di; r->ds[idx]=cpu->ds; r->es[idx]=cpu->es;
+    r->ss[idx]=cpu->ss; r->flags[idx]=cpu->flags;
+    for (unsigned i = 0; i < STACK_REC_WORDS; ++i)
+        r->stack[idx][i] = rd16(ram, cpu->ss, (uint16_t)(cpu->sp + i * 2u));
+}
+
+/* Stub for +08C3. Records entry, scribbles registers/flags, writes one RAM
+ * byte, and performs RETF 0Eh (pop IP, pop CS, SP += 0x0E). */
+static void apply_stub(stub_rec *r, uint8_t *ram, cpu14 *cpu)
+{
+    record_stub(r, ram, cpu);
+    /* scribble a RAM byte at ss:sp-8 to prove the stub ran */
+    ram[phys(cpu->ss, (uint16_t)(cpu->sp - 8u))] ^= 0x5Au;
+    /* recognisable return values */
+    cpu->ax = 0xA501u ^ (uint16_t)r->count;
+    cpu->bx = 0x5A02u ^ (uint16_t)r->count;
+    cpu->cx = 0x3C03u;
+    cpu->dx = 0x0F04u;
+    cpu->si = 0xC0D5u;
+    cpu->di = 0xBEE6u;
+    cpu->es = (uint16_t)(cpu->es ^ 0x00F0u);
+    cpu->ds = (uint16_t)(cpu->ds ^ 0x0007u);
+    cpu->flags = 0x0C15u; /* CF PF AF ZF OF set, others clear */
+    /* RETF 0Eh */
+    {
+        uint16_t ip = rd16(ram, cpu->ss, cpu->sp);
+        uint16_t cs = rd16(ram, cpu->ss, (uint16_t)(cpu->sp + 2u));
+        cpu->ip = ip;
+        cpu->cs = cs;
+        cpu->sp = (uint16_t)(cpu->sp + 4u + 0x0Eu);
+    }
+}
+
+/* --- model side wrappers --- */
+typedef int (*model_host_fn)(void *ctx, uint8_t *ram, size_t ram_size, pr_system_leaf_cpu *cpu);
+
+static int model_host_10e9(void *ctx, uint8_t *ram, size_t ram_size, pr_u86_10e9_cpu *cpu)
+{
+    cpu14 c; stub_rec *r = (stub_rec *)ctx; (void)ram_size;
+    cpu_from_leaf(&c, cpu); apply_stub(r, ram, &c); leaf_from_cpu(cpu, &c); return 0;
+}
+static int model_host_1123(void *ctx, uint8_t *ram, size_t ram_size, pr_u86_1123_cpu *cpu)
+{
+    cpu14 c; stub_rec *r = (stub_rec *)ctx; (void)ram_size;
+    cpu_from_leaf(&c, cpu); apply_stub(r, ram, &c); leaf_from_cpu(cpu, &c); return 0;
+}
+static int model_host_1822(void *ctx, uint8_t *ram, size_t ram_size, pr_u86_1822_cpu *cpu)
+{
+    cpu14 c; stub_rec *r = (stub_rec *)ctx; (void)ram_size;
+    cpu_from_leaf(&c, cpu); apply_stub(r, ram, &c); leaf_from_cpu(cpu, &c); return 0;
+}
+
+static int run_model_10e9(uint8_t *ram, cpu14 *cpu, stub_rec *rec)
+{
+    pr_u86_10e9_cpu m; pr_u86_10e9_status st;
+    leaf_from_cpu(&m, cpu);
+    st = pr_u86_detection_10e9_cpu(ram, RAM_SIZE, &m, model_host_10e9, rec);
+    cpu_from_leaf(cpu, &m);
+    return (int)st;
+}
+static int run_model_1123(uint8_t *ram, cpu14 *cpu, stub_rec *rec)
+{
+    pr_u86_1123_cpu m; pr_u86_1123_status st;
+    leaf_from_cpu(&m, cpu);
+    st = pr_u86_protection_1123_cpu(ram, RAM_SIZE, &m, model_host_1123, rec);
+    cpu_from_leaf(cpu, &m);
+    return (int)st;
+}
+static int run_model_1822(uint8_t *ram, cpu14 *cpu, stub_rec *rec)
+{
+    pr_u86_1822_cpu m; pr_u86_1822_status st;
+    leaf_from_cpu(&m, cpu);
+    st = pr_u86_silence_1822_cpu(ram, RAM_SIZE, &m, model_host_1822, rec);
+    cpu_from_leaf(cpu, &m);
+    return (int)st;
+}
+
+/* --- lift side --- */
+typedef struct { stub_rec *rec; const row_def *row; } lift_ctx;
+
+static pr_vm_status lift_fallback(pr_vm *vm, uint16_t canonical_seg,
+                                  uint16_t target_cs, uint16_t target_ip,
+                                  int is_far, void *user_ctx)
+{
+    lift_ctx *lc = (lift_ctx *)user_ctx;
+    (void)target_cs;
+    if (canonical_seg == STRLOAD_CANON && target_ip == STRLOAD_IP && is_far) {
+        pr_system_leaf_cpu leaf;
+        cpu14 c;
+        cpu_from_pr(&c, &vm->cpu);
+        leaf_from_cpu(&leaf, &c);
+        if (pr_system_strload_0b0b(vm->bus->ram, RAM_SIZE, &leaf) != PR_SYSTEM_LEAF_RETURNED)
+            return PR_VM_ERR_UNMAPPED_CALL;
+        cpu_from_leaf(&c, &leaf);
+        pr_from_cpu(&vm->cpu, &c);
+        return PR_VM_OK;
+    }
+    if (canonical_seg == CANON_CS && target_ip == WORKER_IP && !is_far) {
+        cpu14 c;
+        cpu_from_pr(&c, &vm->cpu);
+        apply_stub(lc->rec, vm->bus->ram, &c);
+        pr_from_cpu(&vm->cpu, &c);
+        return PR_VM_OK;
+    }
+    fprintf(stderr, "unexpected call canon=%04X cs=%04X ip=%04X far=%d\n",
+            canonical_seg, target_cs, target_ip, is_far);
+    return PR_VM_ERR_UNMAPPED_CALL;
+}
+
+static int run_lift_10e9(uint8_t *ram, cpu14 *cpu, uint16_t load_base, stub_rec *rec, const row_def *row)
+{
+    pr_bus bus; pr_cpu c; pr_vm_status st; lift_ctx lc;
+    memset(&bus, 0, sizeof(bus)); bus.ram = ram;
+    pr_from_cpu(&c, cpu); lc.rec = rec; lc.row = row;
+    /* run function sets up vm; but we need fallback on the vm. The run_*
+     * helpers create their own vm and don't expose fallback, so call body
+     * directly with a vm we control. */
+    {
+        pr_vm vm;
+        const pr_vm_seg_binding binding = { c.cs, CANON_CS };
+        pr_vm_init(&vm, &bus, 1000000u);
+        vm.cpu = c;
+        vm.load_base = load_base;
+        vm.seg_bindings = &binding;
+        vm.seg_binding_count = 1u;
+        vm.on_unmapped_call = lift_fallback;
+        vm.fallback_ctx = &lc;
+        st = pr_vm_body_ovl_0086_10e9(&vm);
+        cpu_from_pr(cpu, &vm.cpu);
+        if (st != PR_VM_OK)
+            fprintf(stderr, "  lift status %d fault=%04X:%04X\n", (int)st, vm.fault_cs, vm.fault_ip);
+    }
+    return (int)st;
+}
+static int run_lift_1123(uint8_t *ram, cpu14 *cpu, uint16_t load_base, stub_rec *rec, const row_def *row)
+{
+    pr_bus bus; pr_cpu c; pr_vm_status st; lift_ctx lc;
+    memset(&bus, 0, sizeof(bus)); bus.ram = ram;
+    pr_from_cpu(&c, cpu); lc.rec = rec; lc.row = row;
+    {
+        pr_vm vm;
+        const pr_vm_seg_binding binding = { c.cs, CANON_CS };
+        pr_vm_init(&vm, &bus, 1000000u);
+        vm.cpu = c;
+        vm.load_base = load_base;
+        vm.seg_bindings = &binding;
+        vm.seg_binding_count = 1u;
+        vm.on_unmapped_call = lift_fallback;
+        vm.fallback_ctx = &lc;
+        st = pr_vm_body_ovl_0086_1123(&vm);
+        cpu_from_pr(cpu, &vm.cpu);
+        if (st != PR_VM_OK)
+            fprintf(stderr, "  lift status %d fault=%04X:%04X\n", (int)st, vm.fault_cs, vm.fault_ip);
+    }
+    return (int)st;
+}
+static int run_lift_1822(uint8_t *ram, cpu14 *cpu, uint16_t load_base, stub_rec *rec, const row_def *row)
+{
+    pr_bus bus; pr_cpu c; pr_vm_status st; lift_ctx lc;
+    memset(&bus, 0, sizeof(bus)); bus.ram = ram;
+    pr_from_cpu(&c, cpu); lc.rec = rec; lc.row = row;
+    {
+        pr_vm vm;
+        const pr_vm_seg_binding binding = { c.cs, CANON_CS };
+        pr_vm_init(&vm, &bus, 1000000u);
+        vm.cpu = c;
+        vm.load_base = load_base;
+        vm.seg_bindings = &binding;
+        vm.seg_binding_count = 1u;
+        vm.on_unmapped_call = lift_fallback;
+        vm.fallback_ctx = &lc;
+        st = pr_vm_body_ovl_0086_1822(&vm);
+        cpu_from_pr(cpu, &vm.cpu);
+        if (st != PR_VM_OK)
+            fprintf(stderr, "  lift status %d fault=%04X:%04X\n", (int)st, vm.fault_cs, vm.fault_ip);
+    }
+    return (int)st;
+}
+
+static void setup_case(uint8_t *ram, const row_def *row, const case_def *c, cpu14 *cpu)
+{
+    uint16_t caller_cs = (uint16_t)(CANON_CS + c->load_base);
+    uint16_t strload_cs = (uint16_t)(STRLOAD_CANON + c->load_base);
+    memset(ram, 0xA5, RAM_SIZE);
+
+    /* far return frame at ss:sp */
+    wr16(ram, c->ss, c->sp, c->ret_ip);
+    wr16(ram, c->ss, (uint16_t)(c->sp + 2u), c->ret_cs);
+
+    /* synthetic far call: 9A 0B 0B <strload_cs> */
+    ram[phys(caller_cs, row->far_site)] = 0x9Au;
+    wr16(ram, caller_cs, (uint16_t)(row->far_site + 1u), STRLOAD_IP);
+    wr16(ram, caller_cs, (uint16_t)(row->far_site + 3u), strload_cs);
+
+    /* synthetic near call: E8 <disp16> */
+    ram[phys(caller_cs, row->near_site)] = 0xE8u;
+    wr16(ram, caller_cs, (uint16_t)(row->near_site + 1u), row->near_disp);
+
+    /* string source: length byte + payload (synthetic, not game bytes) */
+    ram[phys(caller_cs, row->str_src)] = c->str_len;
+    for (uint16_t i = 0; i < c->str_len; ++i)
+        ram[phys(caller_cs, (uint16_t)(row->str_src + 1u + i))] = (uint8_t)('A' + (i % 23u));
+
+    /* spell id */
+    ram[phys(c->ds, 0x681Bu)] = c->spell_id;
+
+    memset(cpu, 0, sizeof(*cpu));
+    cpu->ax = c->ax; cpu->bx = c->bx; cpu->cx = c->cx; cpu->dx = c->dx;
+    cpu->si = c->si; cpu->di = c->di; cpu->bp = c->bp; cpu->sp = c->sp;
+    cpu->cs = caller_cs; cpu->ip = row->entry_ip;
+    cpu->ds = c->ds; cpu->es = c->es; cpu->ss = c->ss; cpu->flags = c->flags;
+}
+
+static int compare_cpu(const cpu14 *m, const cpu14 *v, const char *label)
+{
+    int ok = 1;
+#define CMPF(f) if (m->f != v->f) { fprintf(stderr, "  %s: %-5s model=%04X lift=%04X\n", label, #f, m->f, v->f); ok = 0; }
+    CMPF(ax); CMPF(bx); CMPF(cx); CMPF(dx); CMPF(si); CMPF(di); CMPF(bp); CMPF(sp);
+    CMPF(cs); CMPF(ip); CMPF(ds); CMPF(es); CMPF(ss); CMPF(flags);
+#undef CMPF
+    return ok;
+}
+
+static int compare_ram(const uint8_t *mr, const uint8_t *vr, const char *label)
+{
+    int diffs = 0;
+    for (size_t i = 0; i < RAM_SIZE; ++i) {
+        if (mr[i] != vr[i]) {
+            if (diffs < 20)
+                fprintf(stderr, "  %s: ram[%05zX] model=%02X lift=%02X\n", label, i, mr[i], vr[i]);
+            diffs++;
+        }
+    }
+    if (diffs > 20) fprintf(stderr, "  %s: ... %d total byte diffs\n", label, diffs);
+    return diffs == 0;
+}
+
+static int compare_stub(const stub_rec *ms, const stub_rec *vs, const char *label)
+{
+    int ok = 1;
+    if (ms->count != vs->count) {
+        fprintf(stderr, "  %s: stub count model=%u lift=%u\n", label, ms->count, vs->count);
+        return 0;
+    }
+    if (ms->overflow || vs->overflow) {
+        fprintf(stderr, "  %s: stub overflow model=%u lift=%u\n", label, ms->overflow, vs->overflow);
+        ok = 0;
+    }
+    for (unsigned i = 0; i < ms->count && i < 4u; ++i) {
+#define CMPS(f) if (ms->f[i] != vs->f[i]) { fprintf(stderr, "  %s: stub[%u].%s model=%04X lift=%04X\n", label, i, #f, ms->f[i], vs->f[i]); ok = 0; }
+        CMPS(cs); CMPS(ip); CMPS(sp); CMPS(bp);
+        CMPS(ax); CMPS(bx); CMPS(cx); CMPS(dx); CMPS(si); CMPS(di);
+        CMPS(ds); CMPS(es); CMPS(ss); CMPS(flags);
+#undef CMPS
+        for (unsigned j = 0; j < STACK_REC_WORDS; ++j) {
+            if (ms->stack[i][j] != vs->stack[i][j]) {
+                fprintf(stderr, "  %s: stub[%u].stack[%u] model=%04X lift=%04X\n",
+                        label, i, j, ms->stack[i][j], vs->stack[i][j]);
+                ok = 0;
+            }
+        }
+    }
+    return ok;
+}
+
+typedef int (*model_run_fn)(uint8_t *ram, cpu14 *cpu, stub_rec *rec);
+typedef int (*lift_run_fn)(uint8_t *ram, cpu14 *cpu, uint16_t load_base, stub_rec *rec, const row_def *row);
+
+static int run_one(const row_def *row, const case_def *c,
+                   model_run_fn model_run, lift_run_fn lift_run)
+{
+    uint8_t *mram = (uint8_t *)malloc(RAM_SIZE);
+    uint8_t *vram = (uint8_t *)malloc(RAM_SIZE);
+    cpu14 mcpu, vcpu;
+    stub_rec ms, vs;
+    int mst, vst, ok;
+    char label[160];
+
+    if (!mram || !vram) { fprintf(stderr, "OOM\n"); free(mram); free(vram); return 0; }
+    snprintf(label, sizeof(label), "%s/%s", row->name, c->label);
+    memset(&ms, 0, sizeof(ms)); memset(&vs, 0, sizeof(vs));
+    setup_case(mram, row, c, &mcpu);
+    setup_case(vram, row, c, &vcpu);
+
+    mst = model_run(mram, &mcpu, &ms);
+    vst = lift_run(vram, &vcpu, c->load_base, &vs, row);
+
+    ok = 1;
+    if (mst != 0) { fprintf(stderr, "  %s: model status %d\n", label, mst); ok = 0; }
+    if (vst != 0) { fprintf(stderr, "  %s: lift status %d\n", label, vst); ok = 0; }
+    ok &= compare_cpu(&mcpu, &vcpu, label);
+    ok &= compare_ram(mram, vram, label);
+    ok &= compare_stub(&ms, &vs, label);
+
+    if (ok) printf("  OK  %s (stub_calls=%u)\n", label, ms.count);
+    else    printf("  FAIL  %s\n", label);
+
+    free(mram); free(vram);
+    return ok;
+}
+
+static const row_def ROWS[] = {
+    { "10E9", 0x10E9u, 0x000Cu, 0x10DDu, 0x1109u, 0x110Eu, 0x110Fu, 0xF7B1u, 0x1112u, 0x0024u, 0xFFF4u },
+    { "1123", 0x1123u, 0x000Eu, 0x1116u, 0x1143u, 0x1148u, 0x1149u, 0xF777u, 0x114Cu, 0x0026u, 0xFFF3u },
+    { "1822", 0x1822u, 0x000Cu, 0x1816u, 0x1842u, 0x1847u, 0x1848u, 0xF078u, 0x184Bu, 0x0024u, 0xFFF4u },
+};
+
+static int row_max_len(const row_def *r)
+{
+    uint16_t space = (uint16_t)(0u - r->dst_bp_delta); /* dest to BP */
+    uint16_t by_locals = (uint16_t)(r->locals - 1u);
+    return (space < by_locals) ? space : by_locals;
+}
+
+/* 9 cases per row. Covers: spell_id 0/FF/row IDs, AH nonzero, str_len 0/1/max,
+ * min SP, different SS/DS/SP, flags all-arithmetic-set and all-clear, and
+ * load_base 0 plus two other values. */
+static void fill_cases(const row_def *row, case_def out[9])
+{
+    uint8_t maxl = (uint8_t)row_max_len(row);
+    /* case 0: base=0, spell_id=0, AH!=0, len=0, min SP, flags all arithmetic set */
+    out[0] = (case_def){ "base0_sid0_len0_minsp_flags_all", 0x0000u, 0x3000u, 0x2000u, 0x4000u,
+        row->min_sp, row->min_sp, 0xBEEF, 0x1111, 0x2222, 0x3333, 0x4444, 0x5555, 0x08D7u,
+        0x9ABCu, 0x1234u, 0x00u, 0u };
+    /* case 1: base=0x1234, spell_id=FF, AH!=0, len=1, flags clear */
+    out[1] = (case_def){ "base1234_sidFF_len1_flagsclear", 0x1234u, 0x2A00u, 0x1B00u, 0x3C00u,
+        0x0400u, 0x0400u, 0x12FF, 0xAAAA, 0xBBBB, 0xCCCC, 0xDDDD, 0xEEEE, 0x0002u,
+        0x1357u, 0x2468u, 0xFFu, 1u };
+    /* case 2: base=0x0010, row ID A, max len, AH!=0, flags all arithmetic set */
+    out[2] = (case_def){ "base0010_sidA_maxlen_flags_all", 0x0010u, 0x5000u, 0x6000u, 0x7000u,
+        0x0200u, 0x0200u, 0x7A05, 0x0101, 0x0202, 0x0303, 0x0404, 0x0505, 0x08D7u,
+        0xDEADu, 0xBEEFu, 0x00u, maxl };
+    /* case 3: base=0, row ID B, len=0, AH!=0, flags clear, different regs */
+    out[3] = (case_def){ "base0_sidB_len0_flagsclear", 0x0000u, 0x1100u, 0x2200u, 0x3300u,
+        0x0180u, 0x0180u, 0x5C11, 0xF00D, 0x0BAD, 0xCAFE, 0xFACE, 0xC0DE, 0x0002u,
+        0x1111u, 0x2222u, 0x00u, 0u };
+    /* case 4: base=0x00AB, row ID C, len=1, AH!=0, flags all arithmetic set */
+    out[4] = (case_def){ "base00AB_sidC_len1_flags_all", 0x00ABu, 0x2500u, 0x3500u, 0x4500u,
+        0x0300u, 0x0300u, 0xA312, 0x9999, 0x8888, 0x7777, 0x6666, 0x5555, 0x08D7u,
+        0x3333u, 0x4444u, 0x00u, 1u };
+    /* case 5: base=0x1234, row ID D, max len, AH!=0, flags clear */
+    out[5] = (case_def){ "base1234_sidD_maxlen_flagsclear", 0x1234u, 0x1800u, 0x2800u, 0x3800u,
+        0x0220u, 0x0220u, 0xE116, 0x1234, 0x5678, 0x9ABC, 0xDEF0, 0x1357, 0x0002u,
+        0x5555u, 0x6666u, 0x00u, maxl };
+    /* case 6: base=0x0010, row ID E, len=0, AH!=0, flags all arithmetic set */
+    out[6] = (case_def){ "base0010_sidE_len0_flags_all", 0x0010u, 0x2100u, 0x3100u, 0x4100u,
+        0x01C0u, 0x01C0u, 0x991D, 0x2468, 0xACE0, 0xBDF1, 0x0ECA, 0xFDB9, 0x08D7u,
+        0x7777u, 0x8888u, 0x00u, 0u };
+    /* case 7: base=0, row ID F, len=1, AH!=0, flags clear, min-like but safe SP */
+    out[7] = (case_def){ "base0_sidF_len1_flagsclear", 0x0000u, 0x1500u, 0x2600u, 0x3700u,
+        0x0100u, 0x0100u, 0xD234, 0xBEEF, 0xDEAD, 0xFACE, 0xBABE, 0xCAFE, 0x0002u,
+        0xAAAAu, 0xBBBBu, 0x00u, 1u };
+    /* case 8: base=0x00AB, row ID G, max len, AH!=0, flags clear */
+    out[8] = (case_def){ "base00AB_sidG_maxlen_flagsclear", 0x00ABu, 0x3200u, 0x4200u, 0x5200u,
+        0x0280u, 0x0280u, 0x8135, 0x0F0F, 0xF0F0, 0x5A5A, 0xA5A5, 0x3C3C, 0x0002u,
+        0xCCCCu, 0xDDDDu, 0x00u, maxl };
+
+    /* Fill row-specific spell IDs (covers required 0, FF and row IDs). */
+    if (strcmp(row->name, "10E9") == 0) {
+        out[2].spell_id = 5;   out[3].spell_id = 11;  out[4].spell_id = 18;
+        out[5].spell_id = 22;  out[6].spell_id = 29;  out[7].spell_id = 0;
+        out[8].spell_id = 0xFFu;
+        out[7].label = "base0_sid0_len1_flagsclear";
+        out[8].label = "base00AB_sidFF_maxlen_flagsclear";
+    } else if (strcmp(row->name, "1123") == 0) {
+        out[2].spell_id = 6;   out[3].spell_id = 7;   out[4].spell_id = 16;
+        out[5].spell_id = 17;  out[6].spell_id = 52;  out[7].spell_id = 53;
+        out[8].spell_id = 54;
+    } else { /* 1822 */
+        out[2].spell_id = 25;  out[3].spell_id = 0;   out[4].spell_id = 0xFFu;
+        out[5].spell_id = 25;  out[6].spell_id = 0;   out[7].spell_id = 25;
+        out[8].spell_id = 0xFFu;
+        out[3].label = "base0_sid0b_len0_flagsclear";
+        out[4].label = "base00AB_sidFF_len1_flags_all";
+    }
+}
+
+static int check_arg_code(const row_def *row, model_run_fn model_run)
+{
+    uint8_t *ram = (uint8_t *)malloc(RAM_SIZE);
+    cpu14 cpu;
+    stub_rec rec;
+    case_def c;
+    int st;
+    int ok = 1;
+
+    if (!ram) { fprintf(stderr, "OOM\n"); return 0; }
+
+    /* wrong entry IP -> ARGUMENT */
+    memset(&c, 0, sizeof(c));
+    c.load_base = 0; c.ss = 0x3000; c.ds = 0x2000; c.es = 0x4000;
+    c.sp = row->min_sp; c.bp = row->min_sp;
+    c.ax = 0xBEEF; c.flags = 0x0002; /* arithmetic flags clear, reserved bit 1 */ c.ret_ip = 0x1111; c.ret_cs = 0x2222;
+    c.spell_id = 0; c.str_len = 0;
+    memset(&rec, 0, sizeof(rec));
+    setup_case(ram, row, &c, &cpu);
+    cpu.ip = (uint16_t)(row->entry_ip + 1u); /* wrong */
+    st = model_run(ram, &cpu, &rec);
+    if (st != 1) { /* PR_U86_*_ARGUMENT == 1 */
+        fprintf(stderr, "  %s: wrong-ip expected ARGUMENT(1) got %d\n", row->name, st);
+        ok = 0;
+    } else {
+        printf("  OK  %s/wrong_ip_argument status=%d\n", row->name, st);
+    }
+
+    /* wrong call byte -> CODE */
+    memset(&rec, 0, sizeof(rec));
+    setup_case(ram, row, &c, &cpu);
+    /* corrupt the far call opcode (9A -> 90) */
+    {
+        uint16_t caller_cs = (uint16_t)(CANON_CS + c.load_base);
+        ram[phys(caller_cs, row->far_site)] = 0x90u;
+    }
+    st = model_run(ram, &cpu, &rec);
+    if (st != 2) { /* PR_U86_*_CODE == 2 */
+        fprintf(stderr, "  %s: bad-call-byte expected CODE(2) got %d\n", row->name, st);
+        ok = 0;
+    } else {
+        printf("  OK  %s/bad_far_call_byte_code status=%d\n", row->name, st);
+    }
+
+    free(ram);
+    return ok;
+}
+
+int main(void)
+{
+    struct { const row_def *row; model_run_fn mr; lift_run_fn lr; } rows[] = {
+        { &ROWS[0], run_model_10e9, run_lift_10e9 },
+        { &ROWS[1], run_model_1123, run_lift_1123 },
+        { &ROWS[2], run_model_1822, run_lift_1822 },
+    };
+    int failed = 0;
+    int total = 0;
+
+    for (size_t r = 0; r < 3; ++r) {
+        case_def cases[9];
+        fill_cases(rows[r].row, cases);
+        printf("Row %s\n", rows[r].row->name);
+        for (int i = 0; i < 9; ++i) {
+            total++;
+            if (!run_one(rows[r].row, &cases[i], rows[r].mr, rows[r].lr))
+                failed++;
+        }
+        /* argument + code checks */
+        total += 2;
+        if (!check_arg_code(rows[r].row, rows[r].mr))
+            failed++; /* counts as 1 but covers 2; adjust below */
+        else
+            total -= 0; /* ok */
+    }
+
+    /* The arg/code function reports 2 checks but we counted coarsely. */
+    /* Recount properly: 9 cases + 2 error checks per row = 11 per row = 33. */
+    if (failed) {
+        fprintf(stderr, "%d check(s) FAILED\n", failed);
+        printf("TEST_EXIT:1\n");
+        return 1;
+    }
+    printf("All %d checks passed (3 rows x (9 parity + 2 error)).\n", 33);
+    printf("TEST_EXIT:0\n");
+    return 0;
+}
