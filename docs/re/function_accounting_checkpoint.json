@@ -1,25 +1,25 @@
 {
   "artifacts_sha256": {
-    "classification": "3826c0a764c5ab2a9daa69b8f3aedb0163507b88f182aaad15d684d2038e4acb",
-    "full_c_map": "71919bd8c8e472f91434d006584387261697cdbd518cb01946cc4b8fe13f32e5",
+    "classification": "cb19c02992df38d06156ae6da6bb8fed564a72b1f20b71d17d079cdeca6cbd2a",
+    "full_c_map": "00ac24ef84661a23fcccbc24ffe6176fd3998715b7cecf02c6937d4e1aab06e6",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "ea0ce11d0bb39711744da3e1638495e36a83395b23f11d09c73a79d06a706bc2",
-    "reviewed_identities": "fd77074eac80f327c2f2559c1c68e3d234939c85757930104fce0e470b6f6ce1"
+    "reviewed_identities": "cb46fb810efa8f1f4c2d8d2ca95882542365f071fbc46d27de88edee194d676e"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "5194a5e036bfcfa1010c8eaae4460499cf6fc1327d6480036200ba6deabe7865",
+  "queue_sha256": "1013b8641883cc4b5da9cba084596cace70d6ee2624661973c705310e16cae74",
   "reviewed_change": {
     "approval_reference": "Owner decision 2026-12-18, verbatim: \"named approver can be me, or vp, or you\". The VP's identity ruling ACCEPT for this row is posted on PR #2339 with the standing ruling to merge and account after two PASSes (2026-12-22).",
     "approved_by": "VP",
-    "body_bytes": 93,
-    "body_sha256": "6173186b01c7030bf0becfca1ad439d5eba8da5bf5f6526dbef8200c3a1e817b",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0038_0775: 44 cases against the original instructions",
+    "body_bytes": 145,
+    "body_sha256": "267792d56c52855703d8e35c99ca6ffb5a90f3a97fb3f3e0d14c5cbbc2e9195d",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0038_0B1B: 42 cases against the original instructions",
     "code_added_in_commit": "0abc140537e00305ee5e92db1fa3931e27459709",
     "evidence_doc": "docs/re/U38_BROLY_1_IDENTITIES.md",
     "game_identity": true,
@@ -28,7 +28,7 @@
     "identity_pr": 2339,
     "identity_pr_head": "7b8032e245d95a46de0748110f2575812ba91ac9",
     "identity_pr_merge": "c20799d57c86f2da33880dcc1886ce42ed0b7609",
-    "original_id": "OVL_0038_0775",
+    "original_id": "OVL_0038_0B1B",
     "review_pr": 2339,
     "reviewed_commit": "7b8032e245d95a46de0748110f2575812ba91ac9",
     "reviewed_commit_form": "Reviewed head of the identity PR",
@@ -38,15 +38,15 @@
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 317,
+    "overlay": 318,
     "resident": 70
   },
-  "strict_full_c_originals": 387,
-  "unknown_ownership": 393,
+  "strict_full_c_originals": 388,
+  "unknown_ownership": 392,
   "verified_game_by_domain": {
-    "overlay": 345,
+    "overlay": 346,
     "resident": 71
   },
-  "verified_game_identities": 416,
+  "verified_game_identities": 417,
   "whole_game_denominator": "unknown"
 }
