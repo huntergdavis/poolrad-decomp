@@ -1,6 +1,6 @@
 # U3B9 routine: readable handler at +04F9h
 
-`pr_overlay_u3b9_handler_04f9` is a hand-written translation of the 214 code bytes at U3B9 `[04F9h,05CFh)` (214 code bytes within a 224-byte bound; lift header `src/recovered/batch16d/vm_ovl_03b9_04f9_cpu.c:3` states `reachable_end=0x05CF (214 code B, 224 bound B)`). An identity argument for this routine is proposed below and is not yet accepted. No claim is made about its six callees. Zero credit.
+`pr_overlay_u3b9_handler_04f9` is a hand-written translation of the 214 code bytes at U3B9 `[04F9h,05CFh)` (214 code bytes within a 224-byte bound; lift header `src/recovered/batch16d/vm_ovl_03b9_04f9_cpu.c:3` states `reachable_end=0x05CF (214 code B, 224 bound B)`). Identity and credit: see the Identity argument and Credit evidence sections. No claim is made about its six callees.
 
 The machine lift `pr_vm_body_ovl_03b9_04f9` (`src/recovered/batch16d/vm_ovl_03b9_04f9_cpu.c`, registered in `src/recovered/batch16d_vm_reg.c:60`) is the oracle, not the credited body.
 
@@ -137,7 +137,7 @@ The test (`tests/recovered/test_overlay_u3b9_handler_04f9.c`) runs model and lif
 
 Both sides of both conditional jumps are covered. The byte fields are read as bytes and used as table indexes; the DS lookup tables (`DS:286Fh+i`, `DS:287Dh+i`) are filled with a deterministic pattern so any index-dependent read is pinned by the full-RAM comparison.
 
-## Identity argument (proposed, not yet accepted)
+## Identity argument (accepted by the VP on PR #2329, 2026-12-22)
 
 Standard: [two-factor identity](REVIEW_LANE_HANDOFF.md#identity-standard-two-factor-adopted-2026-10-20). Body: unit 0x3B9 `[04F9h,05CFh)`, 214 bytes, 92 instructions, SHA-256 `2e59f8da68989b26ba5cb1eecdc1d9a5b481fcb9d81b95411e10edbdfeb17c57` (GAME.OVR file offset 2E5C7h).
 
@@ -163,9 +163,13 @@ Limits: this argument is static. No document names the record bytes +0BBh and +0
 
 ## Limits
 
-- The identity argument above is proposed, not accepted. It makes no claim about the six callees beyond what their own cited documents say.
-- Zero credit. No credit/accounting table was edited.
+- The identity argument above makes no claim about the six callees beyond what their own cited documents say.
+- The translation PR (#2329) edited no credit or accounting table. Credit was recorded separately; see Credit evidence.
 - Not run on original DOS binaries. No replay evidence.
 - All six callees are host stub boundaries in the model and test; their internal behavior is not re-proven here (only their cleanup count and call boundary are used).
 - The lift is the oracle. The 10 bytes of the bound from 05CFh to 05D9h are not characterised.
 - The bound-span digest is quoted from `docs/re/vm_batch16d_manifest.json`. The body-span digest was also recomputed from GAME.OVR. No original game bytes appear in this document.
+
+## Credit evidence
+
+The strict credit for `OVL_03B9_04F9` rests on the readable-C parity test `poolrad_overlay_u3b9_handler_04f9_tests` (6 cases against the generated lift, comparing registers, FLAGS, 1 MiB of RAM and the call record). Reviewers built ten mutants: nine failed it, and the tenth is equivalent, because it skips a FLAGS update that a later instruction overwrites before anything reads it. The generated `checker` label in `docs/re/credit_evidence_kind.csv` reads `batch16d_vm_insn_audit.py` because that is what the checker registry finds for this id. That audit checks the generated lift against the original instructions. It does not check this hand-written C, so it backs the test's reference and is not itself the backing for this credit.
