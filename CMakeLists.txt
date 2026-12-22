@@ -474,6 +474,9 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u38_handler_1e77.c
                                     src/recovered/overlay_u38_handler_23a4.c
                                     src/recovered/overlay_u38_handler_05eb.c
+                                    src/recovered/overlay_u38_handler_0775_dos16.c
+                                    src/recovered/overlay_u38_handler_0b1b_dos16.c
+                                    src/recovered/overlay_u38_handler_0c4b_dos16.c
                                     src/recovered/overlay_u38_handler_1ba8.c
                                     src/recovered/overlay_u38_handler_23c2.c
                                     src/recovered/overlay_u38_handler_23ec.c
@@ -1660,6 +1663,10 @@ if(BUILD_TESTING)
     target_link_libraries(poolrad_overlay_u38_handler_23a4_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_overlay_u38_handler_23a4_tests
              COMMAND poolrad_overlay_u38_handler_23a4_tests)
+
+    add_executable(poolrad_dos16_handlers_tests tests/recovered/test_dos16_handlers.c)
+    target_link_libraries(poolrad_dos16_handlers_tests PRIVATE poolrad_recovered)
+    add_test(NAME poolrad_dos16_handlers_tests COMMAND poolrad_dos16_handlers_tests)
 
     add_executable(poolrad_overlay_u38_handler_05eb_tests
                    tests/recovered/test_overlay_u38_handler_05eb.c)

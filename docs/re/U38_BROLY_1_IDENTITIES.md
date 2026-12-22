@@ -1,6 +1,6 @@
 # Unit 0x38 handlers +05EBh, +0775h, +0B1Bh and +0C4Bh: identity arguments
 
-Proposed identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). They are not accepted yet, and this document claims no credit. Each row stands or falls on its own.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP accepted all four at `39b56f63` on 2026-12-22. This document claims no credit. Each row stands or falls on its own.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`; unit 0x38 code starts at file offset EC5Bh.
 
@@ -44,9 +44,30 @@ A handler gets two far pointers from the dispatcher. At [BP+8] is the effect nod
 
 **Weakest row: `OVL_0038_0775`.** The only documented state its body uses is the gate byte, and it writes that byte without testing it. Both record pointers are either forwarded or unused.
 
+## C and checks
+
+| Function | C | Author | Checker | Cases | Instructions reached |
+|---|---|---|---|---|---|
+| `OVL_0038_05EB` | `overlay_u38_handler_05eb.c` | flint-v1.1 (free, OpenRouter) | `check_overlay_u38_batch1.py 05eb` | 144 | 35 of 35 |
+| `OVL_0038_0775` | `overlay_u38_handler_0775_dos16.c` | Qwen3.8-Flash-Next Coder, run locally | `check_dos16_handlers.py OVL_0038_0775` | 44 | 40 of 40 |
+| `OVL_0038_0B1B` | `overlay_u38_handler_0b1b_dos16.c` | the same Qwen model | `check_dos16_handlers.py OVL_0038_0B1B` | 42 | 47 of 47 |
+| `OVL_0038_0C4B` | `overlay_u38_handler_0c4b_dos16.c` | the same Qwen model | `check_dos16_handlers.py OVL_0038_0C4B` | 43 | 37 of 37 |
+
+Both checkers run the original instructions and the C from the same state. They compare 1 MiB of RAM, all 14 CPU fields and the state at every outside call. Outside calls are stubs.
+
+The authors had the disassembly of their routine. The coordinator wrote the checkers, the shared helpers in `src/recovered/dos16.h`, the public functions around Qwen's routines, the C test `test_dos16_handlers.c` and this document.
+
+Each C file was also changed in one place at a time. For the three `dos16` routines the changes were every constant plus 1, every branch inverted, and every register load, push, compare and memory write removed; for `OVL_0038_05EB` they were 23 chosen ones. 17 removals did not compile and are not counted. The checkers rejected all others but these 11, which make no difference unless a write lands on the routine's own stack frame:
+
+- `OVL_0038_0B1B`: any one of the eight later reloads of the character pointer removed.
+- `OVL_0038_0C4B`: either of the two reloads of the node pointer removed.
+- `OVL_0038_0C4B`: `OR AL,AL` removed. The `AND` before it leaves the same flags.
+
 ## Limits
 
 - The arguments are static. They do not show that the dispatcher ever reaches slot 15, 22, 32 or 39.
 - The dispatcher `OVL_009E_0000` is not credited. The argument rests on its table's installer.
 - The type of N varies by caller, as [OVERLAY_UNIT38_EFFECT_ENTRIES.md](OVERLAY_UNIT38_EFFECT_ENTRIES.md) records. N+3 is a node byte when the caller passes an effect node.
 - Nothing is claimed about the called routines, or about what the handlers mean in play.
+- AF after `SHL` or `SHR` is undefined. In `OVL_0038_0C4B` it is still visible at the return. The C sets it to 1, which is the project's rule; the checker builds the C with 0, as Unicorn leaves it. So this flag is not checked. No other flag is exempt.
+- No case places a record over the routine's own stack frame on purpose.
