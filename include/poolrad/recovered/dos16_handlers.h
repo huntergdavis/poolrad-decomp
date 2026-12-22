@@ -28,8 +28,18 @@ typedef int (*pr_dos16_call)(void *context, uint16_t seg, uint16_t off,
 typedef pr_dos16_status pr_dos16_handler(uint8_t *ram, size_t ram_size, pr_dos16_cpu *cpu,
                                          pr_dos16_call call, void *context);
 
+pr_dos16_handler pr_ovl_001c_0bd1;
+pr_dos16_handler pr_ovl_0033_1244;
 pr_dos16_handler pr_ovl_0038_0775;
+pr_dos16_handler pr_ovl_0038_09c0;
 pr_dos16_handler pr_ovl_0038_0b1b;
 pr_dos16_handler pr_ovl_0038_0c4b;
+pr_dos16_handler pr_ovl_0038_10de;
+pr_dos16_handler pr_ovl_007d_0b0a;
+pr_dos16_handler pr_ovl_009e_0c4f;
+pr_dos16_handler pr_ovl_009e_0cb7;
+pr_dos16_handler pr_ovl_009e_0d63;
+pr_dos16_handler pr_ovl_03c6_00e3;
+pr_dos16_handler pr_ovl_03c6_0af8;
 
 #endif
