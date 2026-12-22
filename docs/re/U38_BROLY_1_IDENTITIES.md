@@ -1,6 +1,6 @@
 # Unit 0x38 handlers +05EBh, +0775h, +0B1Bh and +0C4Bh: identity arguments
 
-Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP accepted all four at `39b56f63` on 2026-12-22. This document claims no credit. Each row stands or falls on its own.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP accepted all four at `39b56f63` on 2026-12-22; the ruling is posted on PR #2339. The strict credit of these rows rests on the checkers listed under "C and checks", which run the original instructions. Each row stands or falls on its own.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`; unit 0x38 code starts at file offset EC5Bh.
 
