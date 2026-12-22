@@ -22,14 +22,21 @@ checks returned CS:IP and reports abort or unexpected transfer without rollback.
 
 | Offset | Condition | Taken outcome | Not-taken outcome | Harness mode (taken) | Harness mode (not taken) |
 |---|---|---|---|---|---|
-| 0x1BC1 | `jne 0x1BC6` (ptr OR != 0) | enter loop body | exit loop | 1,2,3,4 (first iteration) | 0; 1,2,3,4 (second iteration) |
-| 0x1BE3 | `jne 0x1BE8` (byte es:[di+10Dh] != 0) | continue body | skip to next node | 2,3,4 | 1 |
-| 0x1BFB | `jne 0x1C71` (AL != es:[di+10Eh]) | skip to next node | continue to bonus/calls | 2 | 3,4 |
-| 0x1C11 | `jb 0x1C16` (byte [ds:di+6814h] < 6) | skip increment | increment [bp-5] | 3 | 4 |
-| 0x1C1E | `jne 0x1C24` (byte es:[di+2Eh] != 7) | skip add | add 2 to [bp-5] | 3 | 4 |
+| 0x1BC1 | `jne 0x1BC6` (ptr OR != 0) | enter loop body | exit loop | 1 to 6 (first iteration) | 0; 1 to 6 (last iteration) |
+| 0x1BE3 | `jne 0x1BE8` (byte es:[di+10Dh] != 0) | continue body | skip to next node | 2,3,4,6 | 1,5 |
+| 0x1BFB | `jne 0x1C71` (AL != es:[di+10Eh]) | skip to next node | continue to bonus/calls | 2 | 3,4,6 |
+| 0x1C11 | `jb 0x1C16` (byte [ds:di+6814h] < 6) | skip increment | increment [bp-5] | 3 | 4,6 |
+| 0x1C1E | `jne 0x1C24` (byte es:[di+2Eh] != 7) | skip add | add 2 to [bp-5] | 3,6 | 4 |
 
 Mutant test: each of the five conditionals above was forced true and then false in a
-scratch copy of the C; all ten variants failed the 1ba8 parity harness.
+scratch copy of the C. Nine variants failed the 1ba8 parity harness. The tenth
+removes the only loop exit (0x1BC1) and does not terminate, so it was stopped by a
+time limit.
+
+Further mutants, all rejected by the harness: testing `+10Eh` instead of `+10Dh`
+at 0x1BE3 (mode 5), zero-extending the table index instead of sign-extending it
+(mode 6), and moving the compared constants 6 and 7 by one or widening the
+equality test (modes 3, 4 and 6 use values next to the constants).
 
 
 ## Values read after a callback
@@ -37,13 +44,13 @@ scratch copy of the C; all ten variants failed the 1ba8 parity harness.
 - `00B0:002A` (0x1BD5, returns 0x1BDA): reads node byte **es:[di+0x10D]** from
   memory through pointer [bp-4]/[bp-2] (`cmp byte ptr es:[di+0x10D],0` at
   0x1BDD). No AX/DX/flags read. Stub mutates +10D to a mode-consistent value
-  (0 for mode 1, 0xA5 for modes 2-4) so a cached read diverges.
+  (0 for modes 1 and 5, 0xA5 for modes 2-4 and 6) so a cached read diverges.
 - `00BA:23B7` (0x1BEE, returns 0x1BF3): reads **AL** (`cmp al,es:[di+0x10E]`
   at 0x1BF6) and node byte **es:[di+0x10E]** (memory through pointer) at
   0x1BF6 and again at 0x1C04; reads **DS:[0x6814+index]** (DS global, index
   from +10E) at 0x1C0C; reads **es:[di+0x2E]** (memory through pointer) at
   0x1C19. No DX read. Stub returns unpredictable AX/DX with AH poisoned, then
-  sets AL to 2 for modes 3-4 / 0 otherwise; stub mutates +10E, DS:6814+index,
+  sets AL to 2 for modes 3-4, 80h for mode 6, 0 otherwise; stub mutates +10E, DS:6814+index,
   and +2E to mode-consistent non-init values.
 - `00B0:0043` (0x1C31, returns 0x1C36): reads **AL** (`mov [bp-6],al` at
   0x1C36). No DX/flags/memory read. Stub returns unpredictable AX/DX (AH
@@ -68,10 +75,10 @@ The focused C11 `-Wall -Wextra -Wpedantic -Werror` ASan/UBSan test covers five
 routes, abort, transfer, and argument checks.
 `tests/recovered/check_overlay_u38_batch1.py 1ba8` executes the original bytes
 in Unicorn and compares full 1 MiB RAM, all 14 CPU fields, and ordered 12-word
-call frames in **120/120 cases** across five routes, three stack layouts, and eight seed variants per (route, layout). No
+call frames in **168/168 cases** across seven routes, three stack layouts, and eight seed variants per (route, layout). No
 callee body, native game capture, live gameplay integration, or end-to-end
 native parity is claimed.
 
 ## Harness parity
 
-The harness has a per-row bit-coverage assertion (`--bit-coverage`) over the entry values AX, BX, CX, DX, SI, DI, ES, BP, the five argument words, the return CS and IP, the record and node pointer halves, and the stub-returned AX, DX and FLAGS, with the exceptions listed in the harness. It does not cover entry FLAGS, SP, DS, SS or the entry CS:IP, and it computes coverage from a parallel copy of the case values rather than from the values the cases run on; these gaps are tracked in issue #2289.
+The harness has a per-row bit-coverage assertion (`--bit-coverage`). It covers all 14 entry CPU fields, the return CS and IP, the five argument words, both halves of the three record and node pointers, and the stub-returned AX, DX and FLAGS, all read back from the cases that actually run, with the exceptions listed in the harness. It does not measure the memory values that the branches test.

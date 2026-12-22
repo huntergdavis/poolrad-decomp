@@ -57,4 +57,4 @@ native parity is claimed.
 
 ## Harness parity
 
-The harness has a per-row bit-coverage assertion (`--bit-coverage`) over the entry values AX, BX, CX, DX, SI, DI, ES, BP, the five argument words, the return CS and IP, the record and node pointer halves, and the stub-returned AX, DX and FLAGS, with the exceptions listed in the harness. It does not cover entry FLAGS, SP, DS, SS or the entry CS:IP, and it computes coverage from a parallel copy of the case values rather than from the values the cases run on; these gaps are tracked in issue #2289.
+The harness has a per-row bit-coverage assertion (`--bit-coverage`). It covers all 14 entry CPU fields, the return CS and IP, the five argument words, both halves of the three record and node pointers, and the stub-returned AX, DX and FLAGS, all read back from the cases that actually run, with the exceptions listed in the harness. It does not measure the memory values that the branches test.

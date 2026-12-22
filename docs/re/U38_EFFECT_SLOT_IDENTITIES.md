@@ -53,7 +53,7 @@ The accepted argument for credited `OVL_0038_1935` ([U38_HANDLER_1935.md](U38_HA
 
 `tests/recovered/check_overlay_u38_batch1.py` compares each row's C with the original instructions, over registers, FLAGS and memory, with the called routines replaced by stubs:
 
-- `1ba8`: 120 cases, exit 0; `--bit-coverage 1ba8`: exit 0.
+- `1ba8`: 168 cases, exit 0; `--bit-coverage 1ba8`: exit 0.
 - `23ec`: 48 cases, exit 0; `--bit-coverage 23ec`: exit 0.
 
 ## Limits

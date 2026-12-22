@@ -101,7 +101,7 @@ ROWS = {
     "1ba8": {
         "start": 0x1BA8, "end": 0x1C8D, "instructions": 86,
         "sha": "b9c8e02ab99754575487bd7a3231c91f6ea3f21e9c226beb9f157c972058ac64",
-        "symbol": "pr_u38_handler_1ba8", "modes": 5,
+        "symbol": "pr_u38_handler_1ba8", "modes": 7,
         "sources": ["src/recovered/overlay_u38_handler_1ba8.c"],
     },
     "23c2": {
@@ -187,8 +187,8 @@ EXCEPTIONS = [
     ("*", "sp", 0x0FFD, "SP: " + _LAYOUT_REASON),
     ("19d9", "stub0_ax", 0x00FE,
      "AL bits 1-7 fixed 0: 008E probe returns 0/1 (control flow)"),
-    ("1ba8", "stub*_ax", 0x00FF,
-     "AL bits 0,2-7 fixed 0: 23B7 returns AL in {0,2} (control flow)"),
+    ("1ba8", "stub*_ax", 0x007D,
+     "AL bits 0,2-6 fixed 0: 23B7 returns AL in {0,2,80h} (control flow)"),
     ("23ec", "stub0_ax", 0x00FE,
      "AL bits 1-7 fixed 0: 2199 returns boolean AL (control flow)"),
 ]
@@ -660,6 +660,16 @@ def init_1ba8(ram, cpu, mode, ctx):
         ram[helper.physical(rec[0], rec[1] + 0x10E)] = 5
         ram[helper.physical(cpu.ds, 0x6816)] = 3
         ram[helper.physical(rec[0], rec[1] + 0x2E)] = 5
+    elif mode == 5:
+        # +10Dh becomes 0 after 002A while +10Eh stays nonzero: the node is
+        # skipped, so a test of the wrong one of the two bytes diverges.
+        ram[helper.physical(rec[0], rec[1] + 0x10D)] = 1
+        ram[helper.physical(rec[0], rec[1] + 0x10E)] = 5
+    elif mode == 6:
+        # The 23B7 stub sets +10Eh to 80h: the table index is sign-extended.
+        ram[helper.physical(rec[0], rec[1] + 0x10D)] = 0
+        ram[helper.physical(rec[0], rec[1] + 0x10E)] = 5
+        ram[helper.physical(rec[0], rec[1] + 0x2E)] = 7
 
 
 def _stub_word(target, index, salt, seed):
@@ -723,7 +733,7 @@ def effect(row, target, ram, cpu, index, mode, seed):
     elif row == "14eb" and target == 0x0089:
         cpu.ax = _al_gate(cpu.ax, mode == 2)
     elif row == "1ba8" and target == 0x23B7:
-        cpu.ax = (cpu.ax & 0xFF00) | (2 if mode in (3, 4) else 0)
+        cpu.ax = (cpu.ax & 0xFF00) | {3: 2, 4: 2, 6: 0x80}.get(mode, 0)
     elif row == "23ec" and target == 0x2199:
         cpu.ax = (cpu.ax & 0xFF00) | (1 if mode == 0 else 0)
     elif row == "19d9" and target == 0x008E:
@@ -761,7 +771,7 @@ def effect(row, target, ram, cpu, index, mode, seed):
         ptr_seg = helper.get16(ram, cpu.ss, (cpu.bp - 2) & 0xFFFF)
         if ptr_off or ptr_seg:
             if target == 0x002A:
-                val = 0 if mode == 1 else 0xA5
+                val = 0 if mode in (1, 5) else 0xA5
                 ram[helper.physical(ptr_seg, ptr_off + 0x10D)] = val
             if target == 0x23B7:
                 if mode == 2:
@@ -770,12 +780,18 @@ def effect(row, target, ram, cpu, index, mode, seed):
                     # stub sets +0x10E equal to AL it returns (2) -> falls through
                     ram[helper.physical(ptr_seg, ptr_off + 0x10E)] = 2
                     idx = 2
+                    # values next to the compared constants 6 and 7
                     if mode == 3:
-                        ram[helper.physical(cpu.ds, 0x6814 + idx)] = 4
-                        ram[helper.physical(ptr_seg, ptr_off + 0x2E)] = 4
+                        ram[helper.physical(cpu.ds, 0x6814 + idx)] = 5
+                        ram[helper.physical(ptr_seg, ptr_off + 0x2E)] = 6
                     else:
-                        ram[helper.physical(cpu.ds, 0x6814 + idx)] = 9
+                        ram[helper.physical(cpu.ds, 0x6814 + idx)] = 6
                         ram[helper.physical(ptr_seg, ptr_off + 0x2E)] = 7
+                elif mode == 6:
+                    ram[helper.physical(ptr_seg, ptr_off + 0x10E)] = 0x80
+                    ram[helper.physical(cpu.ds, 0x6794)] = 6  # 6814h - 80h
+                    ram[helper.physical(cpu.ds, 0x6894)] = 5  # 6814h + 80h
+                    ram[helper.physical(ptr_seg, ptr_off + 0x2E)] = 8
             # bonus path: keep 1BFB taken in mode 2 (0x3C != 0)
             if target in (0x002A, 0x23B7, 0x0043, 0x0048, 0x0B0B, 0x0084):
                 # Mode 4: stub changes link to 0 after callback (stale-pointer test).
