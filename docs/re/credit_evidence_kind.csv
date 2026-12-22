@@ -261,6 +261,7 @@ OVL_03B4_00FB,audit,tools/overlay/u3b4_case_maps_audit.py
 OVL_03B4_012F,audit,tools/overlay/u3b4_case_maps_audit.py
 OVL_03B6_0000,checker,ovl03b6_0000_cpu_audit.py
 OVL_03B9_048F,checker,u3b9_bitmap_set_release_048f_audit.py
+OVL_03B9_04F9,checker,batch16d_vm_insn_audit.py
 OVL_03B9_05D9,checker,ovl03b9_05d9_cpu_audit.py
 OVL_03B9_0708,checker,ovl03b9_0708_cpu_audit.py
 OVL_03BD_0155,checker,ovl_03bd_0155_cpu_audit.py
