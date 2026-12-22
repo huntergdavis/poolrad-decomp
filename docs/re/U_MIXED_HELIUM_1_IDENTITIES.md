@@ -1,10 +1,8 @@
 # Sixteen routines in ten overlay units: identity arguments
 
-Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). Each row stands or falls on its own. No row here has credit.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP ruled on them on 2026-12-22, on the version with SHA-256 `ccf2bd9a162fb4e90db222259e04ad11f099692bd01fa97d19f4fbbb68488141`: fifteen accepted, and `OVL_03CE_0022` deferred. Each row stands or falls on its own. No row here has credit.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`. Quoted texts are Pascal strings in the routine's own code segment unless the row says otherwise.
-
-**Weakest: `OVL_03CE_0022`**, see its section below. `OVL_0038_0058` and `OVL_007D_0BB2` are the next weakest: both rest only on record fields and callers, with no text.
 
 `OVL_001C_179B` and `OVL_03BD_10C7` are already `game_verified` in `function_backlog_reconciliation.csv`.
 
@@ -45,7 +43,7 @@ The other fourteen are called directly. Every far call carries a relocation on i
 
 | Function | Call sites | Caller status |
 |---|---|---|
-| `OVL_001C_179B` | near, `OVL_001C_2F2D` +307Eh, after `CMP AL,24h` at +3079h | `game_verified` |
+| `OVL_001C_179B` | near, `OVL_001C_2F2D` +307Eh | `game_verified` |
 | `OVL_0031_0FC1` | near, `OVL_0031_000F` +001Ch, +01ACh; `OVL_0031_07F2` +0849h | `game_evidenced`, both |
 | `OVL_0033_1E31` | far (stub `003B:0025`), `OVL_002F_007A` +0092h | `game_evidenced` |
 | `OVL_0038_0058` | 9 near sites, among them credited `OVL_0038_0775` +07ABh and `OVL_0038_0B1B` +0B49h | strict credit, both |
@@ -53,12 +51,14 @@ The other fourteen are called directly. Every far call carries a relocation on i
 | `OVL_005E_3B93` | far (stub `0068:0098`), `OVL_002F_031A` +058Ah; `OVL_0031_0FC1` +10A3h | `game_evidenced`, both |
 | `OVL_0068_073B` | near, `OVL_0068_0D6D` +102Eh | `game_evidenced` |
 | `OVL_006C_1F37` | near, `OVL_006C_0161` +036Ah | `game_evidenced` |
-| `OVL_007D_0BB2` | near, `OVL_007D_0C9A` +0DCCh, right after its call of credited `OVL_007D_0B0A` at +0DC3h | `game_evidenced` |
+| `OVL_007D_0BB2` | near, `OVL_007D_0C9A` +0DCCh | `game_evidenced` |
 | `OVL_0086_331A` | near, `OVL_0086_0C20` +0D57h; far (stub `0096:0048`), `OVL_007D_0925` +09BAh, `OVL_007D_09E7` +0AD5h | `game_evidenced`, all |
 | `OVL_009E_175D` | 9 far sites (stub `00B0:0089`), among them credited `OVL_0038_14EB` +1517h | strict credit |
 | `OVL_009E_1869` | far (stub `00B0:008E`), `OVL_0038_19D9` +19EEh, `OVL_0038_2730` +278Bh, `OVL_0038_2866` +287Ah, `OVL_0086_206F` +21B6h | `game_evidenced`, all |
 | `OVL_03BD_10C7` | far (stub `03D5:0043`), `OVL_001C_0C74` +0CE1h; `OVL_006F_1602` +1BDEh | `game_verified`; `game_evidenced` |
 | `OVL_03CE_0022` | 5 far sites (stub `03E9:0025`), among them `OVL_001C_0C74` +0D18h, `OVL_001C_179B` +1852h and credited `OVL_0033_1244` +1266h, +1282h, +129Ch | `game_verified`, both; strict credit |
+
+`OVL_001C_2F2D` calls `OVL_001C_179B` after `CMP AL,24h` at +3079h. `OVL_007D_0C9A` calls `OVL_007D_0BB2` right after its call of credited `OVL_007D_0B0A` at +0DC3h.
 
 ## Factor 2: operates on documented game state
 
@@ -83,6 +83,38 @@ The other fourteen are called directly. Every far call carries a relocation on i
 | `OVL_03BD_10C7` | Loads a 3D map | Loads block ID from "GEO" + digit of the saved ECL file byte `DS:5376` + ".dax"; its error text is "Unable to load geo in Load3DMap.". Copies 400h bytes to the map at `DS:6A5C`, and stores the ID in window 0 at +18Ah, which SAVGAM holds. See [U3BD_WALLSET_ENTRY7.md](U3BD_WALLSET_ENTRY7.md) | +10CEh; +10E8h..+1120h; +113Ch; +1160h..+11DFh; +11F7h |
 | `OVL_03CE_0022` | Loads 24x24 combat tiles | Its error text is "Start range error in Load24x24Set". Copies a loaded picture block into the tile set at `DS:5E52`, at a start index given by the caller, up to 7Fh. Credited `OVL_03CE_00F1` draws tiles from this set ([OVL_03CE_00F1_CPU.md](OVL_03CE_00F1_CPU.md)) | +003Dh..+0055h; +0088h..+00D6h |
 
+### Texts
+
+Pascal strings in the code segment of the routine's unit. The body loads each offset.
+
+| Function | Text offset | Text |
+|---|---|---|
+| `OVL_001C_179B` | 178Fh | `BACPAC` |
+| `OVL_001C_179B` | 1796h | `ICON` |
+| `OVL_0031_0FC1` | 0FAEh | `Magic On` |
+| `OVL_0031_0FC1` | 0FB7h | `Magic Off` |
+| `OVL_0033_1E31` | 1E1Eh | `A battle begins...` |
+| `OVL_005E_2414` | 23F5h | `Camp Only Spell` |
+| `OVL_005E_2414` | 2405h | `Begins Casting` |
+| `OVL_005E_3B93` | 3B79h | `STING` |
+| `OVL_005E_3B93` | 3B7Fh | `The Gods intervene!` |
+| `OVL_006C_1F37` | 1ED2h | `Drop ` |
+| `OVL_006C_1F37` | 1ED8h | ` forever? ` |
+| `OVL_006C_1F37` | 1EE3h | `Are you sure? ` |
+| `OVL_006C_1F37` | 1EF2h | `You dump ` |
+| `OVL_006C_1F37` | 1EFCh | ` out back.` |
+| `OVL_006C_1F37` | 1F07h | ` bids you farewell.` |
+| `OVL_006C_1F37` | 1F1Bh | ` breathes a sigh of relief.` |
+| `OVL_0086_0A91` | 0A7Eh | `Cast Spell on whom` |
+| `OVL_0086_331A` | 3305h | `Casts a Spell` |
+| `OVL_0086_331A` | 3313h | `Spell:` |
+| `OVL_009E_1869` | 1848h | `stands up and grins` |
+| `OVL_009E_1869` | 185Ch | `gets back up` |
+| `OVL_03BD_10C7` | 109Dh | `GEO` |
+| `OVL_03BD_10C7` | 10A1h | `.dax` |
+| `OVL_03BD_10C7` | 10A6h | `Unable to load geo in Load3DMap.` |
+| `OVL_03CE_0022` | 0000h | `Start range error in Load24x24Set` |
+
 ### The spell tables
 
 Both are initialized data in START.EXE, unpacked, data segment paragraph 0C7Ch.
@@ -99,9 +131,17 @@ These are inferences from the code above, and no row needs them to be accepted:
 - **C+10Dh:** takes part in the fight.
 - **C+10Eh:** side.
 
-### `OVL_03CE_0022` is the weakest
+### `OVL_03CE_0022` is deferred
 
-Its unit is `game_or_other_library_unresolved`, and the body touches no saved state and no character. For it: the name in its error text, its callers, and the fixed game tile set `DS:5E52`. Against it: a general tile library could look the same, which is why `OVL_03C6_00E3` was rejected. `OVL_03CE_04FC`, in the same unit, was accepted on the bitmap table `DS:5E5A`.
+The VP's reason: factor 2 needs a merged document that defines the structure the body works on. [OVL_03CE_00F1_CPU.md](OVL_03CE_00F1_CPU.md) only names the tile set `DS:5E52/5E54`, and says itself that forwarding it is not a game-state use. An error text and callers are not factor 2. The C stays at zero credit. The row reopens with a document, from evidenced code, on who allocates `DS:5E52`, its tile size and count, and its use in combat.
+
+## C and checks
+
+`OVL_0038_0058`, `OVL_0068_073B`, `OVL_009E_1869` and `OVL_03CE_0022` are by Qwen3.8-Flash-Next Coder, run locally. The other twelve are by Gemini Helium. The coordinator wrote the helpers, the C test and this document, and corrected comments and names in `OVL_0068_073B` and comments in `OVL_0038_0058`.
+
+`check_dos16_handlers.py ROW` passes for all sixteen, with every instruction reached. No generated case was dropped. One was changed: a case of `OVL_0038_0058` told the second and third outside call to change the bytes at 106898h and 106899h, past the 1 MiB of memory. Those two changes were removed from it, and its other inputs were kept.
+
+`tools/overlay/review_facts.py` checks the tables of this document against the game files. `tests/recovered/test_review_facts.py` shows that it notices wrong claims.
 
 ## Limits
 
