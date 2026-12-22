@@ -1,6 +1,6 @@
 # U2F routine: readable handler at +0000h
 
-`pr_u2f_handler_0000` is a hand-written translation of the 122 bound bytes at U2F `[0000h,007Ah)` (122 code bytes, reachable end 007Ah, RETF 0000h). No identity or credit is claimed. The machine lift `pr_vm_body_ovl_002f_0000` (`src/recovered/batch16a/vm_ovl_002f_0000_cpu.c`, registered in `src/recovered/batch16a_vm_reg.c:67`) is the oracle, not the credited body.
+`pr_u2f_handler_0000` is a hand-written translation of the 122 bound bytes at U2F `[0000h,007Ah)` (122 code bytes, reachable end 007Ah, RETF 0000h). No credit is claimed. An identity argument is proposed below and is not yet accepted. The machine lift `pr_vm_body_ovl_002f_0000` (`src/recovered/batch16a/vm_ovl_002f_0000_cpu.c`, registered in `src/recovered/batch16a_vm_reg.c:67`) is the oracle, not the credited body.
 
 The routine is a far proc (RETF 0000h, no argument cleanup). It allocates 6 local bytes (`SUB SP,0006h`). It has one conditional branch (JZ at 000Dh) and four far calls. The 0006h-003Fh path is a loop (000Dh not taken enters the body; 003Fh jumps back to 0006h). The 0041h path is the exit (000Dh taken).
 
@@ -102,6 +102,27 @@ Final state: CS:IP = caller return, SP = SP0+4. The stack is balanced.
 - `offset_nonzero_seg_zero_jz_not_taken`: `6DBBh=0600h`, `6DBDh=0000h`, node at 0000h:0600h with null next pointer, 1 loop call + 3 exit calls (4 calls). OR pass 1: 0600h OR 0000h = 0600h, ZF=0. Node placed at phys 000600h (above IVT 000000h-0003FFh, below globals/stack) as documented in the coverage table.
 - `one_iteration_both_nonzero_jz_not_taken`: `6DBBh=0200h`, `6DBDh=5000h`, node at 5000h:0200h with null next pointer, 1 loop call + 3 exit calls (4 calls). OR pass 1: 0200h OR 5000h = 5200h, ZF=0.
 - `second_pass_offset_zero_seg_nonzero`: `6DBBh=0100h`, `6DBDh=2000h`, node A at 2000h:0100h with next pointer 5000h:0000h (segment 5000h, offset 0000h), node B at 5000h:0000h with null next pointer, 2 loop calls + 3 exit calls (5 calls). OR pass 1: 0100h OR 2000h = 2100h, ZF=0; pass 2: 0000h OR 5000h = 5000h, ZF=0.
+
+## Identity argument (proposed, not yet accepted)
+
+Standard: [two-factor identity](REVIEW_LANE_HANDOFF.md#identity-standard-two-factor-adopted-2026-10-20). Body: unit 0x2F `[0000h,007Ah)`, 122 bytes, 41 instructions, SHA-256 `fdce1e6abc47a3a33254aa35f5dfa90b48ea6d3f115226c55fd7dc50c5241249` (GAME.OVR file offset 9807h).
+
+**Factor 1, reached from game code.** `OVL_002F_007A` makes the call: `PUSH CS` at +0129h, then a near `CALL 0000h` at +012Ah. The site is inside that caller's extent `[007Ah,0131h)` (183 bytes, 66 instructions, contiguous decode). `docs/re/function_backlog_reconciliation.csv` classes `OVL_002F_007A` as `game_evidenced`. The call is near, so it has no segment word to relocate.
+
+**Factor 2, operates on documented game state.** The body releases the map grid and clears its pointer:
+
+| Step | Evidence |
+|---|---|
+| The grid is allocated and its pointer stored | Unit 0x33 +12A1h..+12ADh: `MOV AX,04E9h`, `PUSH AX`, `CALL FAR 0AF8:023F`, then AX to `DS:6716h` and DX to `DS:6718h` |
+| The structure is documented | [U33_CLIPPED_WRITER_0221.md](U33_CLIPPED_WRITER_0221.md), the evidence document of credited `OVL_0033_0221`: 1,257 (`04E9h`) bytes, seven header bytes plus 50*25 cells, game-owned. Credited `OVL_0033_0E9E` reads the same grid ([U33_GRID_BANDS_0E9E.md](U33_GRID_BANDS_0E9E.md)) |
+| This body releases the same allocation | +0041h..+004Dh pushes `[6718h]`, `[6716h]` and the same size `04E9h`, then calls `0AF8:0254` (SYSTEM FreeMem, `system_freemem_0254_cpu`) |
+| This body then clears the pointer | +0052h..+0057h stores zero to `DS:6716h` and `DS:6718h` |
+
+The body itself reads and writes the documented pointer; it does not only forward an argument.
+
+Supporting only, not relied on: the loop at +0006h..+003Fh frees 13h-byte nodes from the list at `DS:6DBBh`, following the link at node +4. [OVL_0038_0CC3_CPU.md](OVL_0038_0CC3_CPU.md) edits the same list, but no document defines it.
+
+Limits: this argument is static. It names the grid only as the cited documents do. It makes no claim about the callees `0464:2595` and `03E0:002F`, or about the procedure pointer stored at `DS:6B84h`.
 
 ## Limits
 
