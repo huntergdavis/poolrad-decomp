@@ -1,6 +1,6 @@
 # Ten routines in units 0x1C, 0x33, 0x38, 0x7D, 0x9E and 0x3C6: identity arguments
 
-Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP ruled on them at `bb4e4b54` on 2026-12-22: nine accepted, and `OVL_03C6_00E3` rejected for now. The ruling is posted on PR #2341. This document claims no credit. Each row stands or falls on its own.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP ruled on them at `bb4e4b54` on 2026-12-22: nine accepted, and `OVL_03C6_00E3` rejected for now. The ruling is posted on PR #2341. The strict credit of the nine rests on the checker under "C and checks", which runs the original instructions; `OVL_03C6_00E3` has no credit. Each row stands or falls on its own.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`.
 
