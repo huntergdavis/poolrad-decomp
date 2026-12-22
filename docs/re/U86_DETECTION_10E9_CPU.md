@@ -25,3 +25,5 @@ spell ID 5 reached this caller via the relocated slot, with a saved return IP of
 activation of the other four IDs,
 detection effects, display and EGA remain unverified. The five aliases
 count as one bounded callable. Strict full-C credit is zero.
+
+Identity argument: see [U86_SPELL_IDENTITIES.md](U86_SPELL_IDENTITIES.md).

@@ -23,3 +23,5 @@ nonwrapping reached stack frames. Retained captures establish installation
 with zero observed arrivals. Native loading, activation, protection
 effects, display and EGA remain unverified. Credit is one bounded caller
 across all seven aliases. Strict full-C credit is zero.
+
+Identity argument: see [U86_SPELL_IDENTITIES.md](U86_SPELL_IDENTITIES.md).

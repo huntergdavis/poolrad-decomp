@@ -21,3 +21,5 @@ endpoints, and stops/transfers. The flat A20-off model requires
 nonwrapping reached stack frames. Native loading, activation, silence
 effects, display and EGA remain unverified. Credit is one bounded caller.
 Strict full-C credit is zero.
+
+Identity argument: see [U86_SPELL_IDENTITIES.md](U86_SPELL_IDENTITIES.md).
