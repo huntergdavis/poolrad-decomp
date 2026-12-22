@@ -30,3 +30,5 @@ Cases exercised live ID and AH, stack aliases, relocated bindings
 and frames, A20 seams, stops and transfers. Malformed bindings
 were compared at their pre-instruction guards. Native loading,
 activation, disease effects, display and EGA remain unverified.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).

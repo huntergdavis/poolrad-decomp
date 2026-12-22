@@ -31,3 +31,5 @@ bindings and frames, A20 and stack boundaries, the adjacent
 scratch sentinel, and stops and transfers. Malformed call sites
 were compared at their pre-instruction guards. Native loading,
 activation, worker effects, display and EGA remain unverified.
+
+Identity argument: see [U86_SPELL_IDENTITIES_2.md](U86_SPELL_IDENTITIES_2.md).
