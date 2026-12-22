@@ -44,7 +44,7 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x1c:0x25cb,0x1c,0x25cb,13073,B,0,game_verified,verified,1,slot_hi;slot_lo,4,2,7,2,5,0,0,0,1,159,159
 0x1c:0x266a,0x1c,0x266a,13232,B,0,game_verified,verified,0,ecl_cmp;party,2,4,3,1,2,0,0,0,1,181,181
 0x1c:0x271f,0x1c,0x271f,13413,B,0,game_verified,verified,0,ecl_pc,0,1,1,0,0,1,0,0,1,86,86
-0x1c:0x2775,0x1c,0x2775,13499,B,0,game_verified,verified,3,active_char;ecl_stop;party;win1;window,10,8,26,3,19,4,0,0,1,813,813
+0x1c:0x2775,0x1c,0x2775,13499,B,0,game_verified,verified,3,active_char;ecl_stop;party;win1;window,11,8,26,3,19,4,0,0,1,813,813
 0x1c:0x2aa2,0x1c,0x2aa2,14312,B,0,game_verified,verified,0,ecl_flag;ecl_pc,0,3,1,0,1,0,0,0,1,31,31
 0x1c:0x2ac1,0x1c,0x2ac1,14343,B,0,game_verified,verified,0,,2,0,3,0,3,0,0,0,1,42,42
 0x1c:0x2aeb,0x1c,0x2aeb,14385,B,0,game_verified,verified,0,ecl_flag;ecl_pc;window,0,4,0,0,0,0,0,0,1,41,41
@@ -559,7 +559,7 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x9e:0x0160,0x9e,0x0160,176202,B,0,game_evidenced,provisional,0,party,5,6,11,3,5,2,1,0,0,410,410
 0x9e:0x02fa,0x9e,0x02fa,176612,A,21,game_or_other_library_unresolved,unresolved,0,,0,0,140,0,0,0,140,0,0,1985,2029
 0x9e:0x0ae7,0x9e,0x0ae7,178641,A,4,game_evidenced,provisional,2,,2,0,14,2,1,5,6,0,0,360,360
-0x9e:0x0c4f,0x9e,0x0c4f,179001,A,1,game_evidenced,provisional,0,,1,1,2,0,0,0,2,0,0,104,104
+0x9e:0x0c4f,0x9e,0x0c4f,179001,A,1,game_verified,verified,0,,1,1,2,0,0,0,2,0,1,104,104
 0x9e:0x0cb7,0x9e,0x0cb7,179105,A,2,game_evidenced,provisional,0,win1,1,2,4,0,0,0,4,0,0,172,172
 0x9e:0x0d63,0x9e,0x0d63,179277,A,14,game_evidenced,provisional,0,,1,2,2,0,0,0,2,0,0,128,128
 0x9e:0x0de3,0x9e,0x0de3,179405,A,122,game_verified,verified,0,,0,0,1,1,0,0,0,0,1,75,75
