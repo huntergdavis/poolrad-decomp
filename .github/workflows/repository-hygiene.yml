@@ -128,6 +128,8 @@ jobs:
       # broken claim and flag an audit that lacks the check it targets.
       - name: Test infeasible-exclusion fail-closed harness
         run: python3 -m unittest discover -s tools/overlay -p 'test_check_exclusion_fail_closed.py'
+      - name: Handler checker refuses rows without complete runs
+        run: python3 -m unittest discover -s tests/recovered -p 'test_check_dos16_handlers.py'
       - name: No verbatim original-byte dumps in tracked documentation
         run: |
           python3 tools/overlay/check_byte_dumps.py
