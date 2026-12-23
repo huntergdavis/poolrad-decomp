@@ -1,25 +1,25 @@
 {
   "artifacts_sha256": {
-    "classification": "1403cdca600cd1910691cdc6b71b0466387ff072d31becebb264ae87b70b3f80",
-    "full_c_map": "6a26d35f978cbee890b0dccbd3f1b5632ea309323953ec886f8f273e77fb852b",
+    "classification": "264cb9d69a44877ab7dcce09213c59568b3bc2c2e6acabaab3656344fd153679",
+    "full_c_map": "e77f53dc59cee6bae1a9dfc00b2f56ec89d5be606ada994314c58645f09dc0cf",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "ea0ce11d0bb39711744da3e1638495e36a83395b23f11d09c73a79d06a706bc2",
-    "reviewed_identities": "2e7d0ecfb217939ff2c66ecbbf7f649ed341773871128ddf2b4a4fbeaf9a78cd"
+    "reviewed_identities": "9c300564c6ef45416572ce3095d8e78702516d7475bb2e6f8e3ac989e4afbeb0"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "639ec67d25b8ec203df3f0e4f46a0060d9c2d672a12dde347630397ce8e94ffd",
+  "queue_sha256": "873cd2d71e20daeae2616911ac3c2e0ecdc750b004e9bad2afeebdc8765c685c",
   "reviewed_change": {
     "approval_reference": "Owner decision 2026-12-18, verbatim: \"named approver can be me, or vp, or you\". The VP's identity ruling ACCEPT for this row (2026-12-22) is posted on PR #2343; on 2026-12-23 the VP ordered the accounting of the fifteen accepted rows after two PASSes.",
     "approved_by": "VP",
-    "body_bytes": 285,
-    "body_sha256": "6fe0a98cb913e734fd4c6401e1624b7b7c21b8e7b7eec2c9458b3367699b6057",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0086_0A91: 47 cases against the original instructions",
+    "body_bytes": 249,
+    "body_sha256": "6f3b35e0555eac1a06ead5e90d1d9b2d3fc01dfd290f309afa19030964bc18ee",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0086_266B: 49 cases against the original instructions",
     "code_added_in_commit": "2ffd1e8b8a439725c4242c608b0d0d3e92313602",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_1_IDENTITIES.md",
     "game_identity": true,
@@ -28,7 +28,7 @@
     "identity_pr": 2343,
     "identity_pr_head": "2b351250bc52804f1e0c30f04741eb3404c7f9d7",
     "identity_pr_merge": "e5ecbc7b24c4d5eb666bba44f366e14209e667e3",
-    "original_id": "OVL_0086_0A91",
+    "original_id": "OVL_0086_266B",
     "review_pr": 2343,
     "reviewed_commit": "2b351250bc52804f1e0c30f04741eb3404c7f9d7",
     "reviewed_commit_form": "Reviewed head of the identity PR",
@@ -38,15 +38,15 @@
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 340,
+    "overlay": 341,
     "resident": 70
   },
-  "strict_full_c_originals": 410,
-  "unknown_ownership": 372,
+  "strict_full_c_originals": 411,
+  "unknown_ownership": 371,
   "verified_game_by_domain": {
-    "overlay": 366,
+    "overlay": 367,
     "resident": 71
   },
-  "verified_game_identities": 437,
+  "verified_game_identities": 438,
   "whole_game_denominator": "unknown"
 }
