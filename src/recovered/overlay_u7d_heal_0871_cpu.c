@@ -1,4 +1,4 @@
-/* GAME.OVR U7D [0871,0917); docs/re/U7D_HEAL_0871_CPU.md. */
+/* SUPERSEDED for OVL_007D_0871 by overlay_u7d_handler_0871_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U7D [0871,0917); docs/re/U7D_HEAL_0871_CPU.md. */
 #include "poolrad/recovered/overlay_u7d_heal_0871_cpu.h"
 #include "poolrad/recovered/resident_a40_delay_029c_cpu.h"
 #include "poolrad/recovered/system_string_leaves_cpu.h"

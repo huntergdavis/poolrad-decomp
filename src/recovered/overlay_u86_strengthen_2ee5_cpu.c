@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [2EE5,2F4D); docs/re/U86_STRENGTHEN_2EE5_CPU.md. */
+/* SUPERSEDED for OVL_0086_2EE5 by overlay_u86_handler_2ee5_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [2EE5,2F4D); docs/re/U86_STRENGTHEN_2EE5_CPU.md. */
 #include "poolrad/recovered/overlay_u86_strengthen_2ee5_cpu.h"
 
 #include <string.h>

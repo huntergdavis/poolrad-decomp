@@ -1,4 +1,4 @@
-/* GAME.OVR unit 0x77:+299C..+2B0C; external effects supplied by caller. */
+/* SUPERSEDED for OVL_0077_299C by overlay_u77_handler_299c_dos16.c; kept for its own tests and audits. */ /* GAME.OVR unit 0x77:+299C..+2B0C; external effects supplied by caller. */
 #include "poolrad/recovered/overlay_u77_spell_299c.h"
 
 #include <stddef.h>

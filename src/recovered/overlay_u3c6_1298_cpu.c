@@ -1,4 +1,4 @@
-/* GAME.OVR unit 0x3C6 + 0x1298 (entry 19) on live CPU/RAM; see the header.
+/* SUPERSEDED for OVL_03C6_1298 by overlay_u3c6_handler_1298_dos16.c; kept for its own tests and audits. */ /* GAME.OVR unit 0x3C6 + 0x1298 (entry 19) on live CPU/RAM; see the header.
  * Comments name the original offsets: +1298..+12F8 for the body, +0C5F..+0CB6
  * (entry 15), +0BE7..+0C0C (entry 12) and +0C0F..+0C34 (entry 13) for the
  * folded near callees. Entry 10 (+0996) is the hook. */

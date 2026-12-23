@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [2FD0,301D); docs/re/U86_HEALING_2FD0_CPU.md. */
+/* SUPERSEDED for OVL_0086_2FD0 by overlay_u86_handler_2fd0_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [2FD0,301D); docs/re/U86_HEALING_2FD0_CPU.md. */
 #include "poolrad/recovered/overlay_u86_healing_2fd0_cpu.h"
 
 #include <string.h>

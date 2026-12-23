@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [2BB7,2BFF); docs/re/U86_LIGHTNING_BOLT_2BB7_CPU.md. */
+/* SUPERSEDED for OVL_0086_2BB7 by overlay_u86_handler_2bb7_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [2BB7,2BFF); docs/re/U86_LIGHTNING_BOLT_2BB7_CPU.md. */
 #include "poolrad/recovered/overlay_u86_lightning_bolt_2bb7_cpu.h"
 
 #include <string.h>

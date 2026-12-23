@@ -1,4 +1,4 @@
-/* Bounded C model of GAME.OVR unit 0x68 +0x0818; see
+/* SUPERSEDED for OVL_0068_0818 by overlay_u68_handler_0818_dos16.c; kept for its own tests and audits. */ /* Bounded C model of GAME.OVR unit 0x68 +0x0818; see
  * docs/re/U68_TILE_STEP_0818.md. */
 #include "poolrad/recovered/overlay_u68_tile_step_0818.h"
 

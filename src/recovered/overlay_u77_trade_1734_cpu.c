@@ -1,4 +1,4 @@
-/* GAME.OVR U77 [1734,17DC); docs/re/U77_TRADE_1734_CPU.md. */
+/* SUPERSEDED for OVL_0077_1734 by overlay_u77_handler_1734_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U77 [1734,17DC); docs/re/U77_TRADE_1734_CPU.md. */
 #include "poolrad/recovered/overlay_u77_trade_1734_cpu.h"
 #include "poolrad/recovered/overlay_0077_275b_cpu.h"
 #include "poolrad/recovered/system_string_leaves_cpu.h"

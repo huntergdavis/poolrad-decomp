@@ -1,4 +1,4 @@
-/* GAME.OVR unit 0x25:+1684..+1787, complete 260-byte public entry 13,
+/* SUPERSEDED for OVL_0025_1684 by overlay_u25_handler_1684_dos16.c; kept for its own tests and audits. */ /* GAME.OVR unit 0x25:+1684..+1787, complete 260-byte public entry 13,
  * composed with the full-state +156D near callee. Its 32-byte set constant
  * is the preceding CS:1664..1683, read only by the set-test callee. */
 #include "poolrad/recovered/overlay_u25_entry13_1684.h"

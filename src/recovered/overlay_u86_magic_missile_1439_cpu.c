@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [1439,148D); docs/re/U86_MAGIC_MISSILE_1439_CPU.md. */
+/* SUPERSEDED for OVL_0086_1439 by overlay_u86_handler_1439_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [1439,148D); docs/re/U86_MAGIC_MISSILE_1439_CPU.md. */
 #include "poolrad/recovered/overlay_u86_magic_missile_1439_cpu.h"
 
 #include <string.h>

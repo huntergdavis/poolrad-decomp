@@ -10,6 +10,9 @@ It reads four kinds of tables, found by their header row:
                                          and that no caller has less than the status claimed
   behaviour    | Function | What it is |    every +offset is an instruction of the body,
                                          every "quote" is in the text table
+  citations    in the section "## Factor 2"    each state cell or record field is named in the document
+                                         cited for it: `X` ([DOC](path)), or a clause
+                                         "X, Y and Z in [DOC](path)" of a paragraph
   texts        | Function | Text offset |   the Pascal string, and that the body loads its offset
 Every function in the bodies table needs a call site or a store.
 --facts prints all call sites, stores and accesses that the bytes hold.
@@ -155,6 +158,52 @@ def tables(text):
             yield kind, cells[0].strip("`"), cells[1:]
 
 
+LINK = r"\[[^\]]+\]\(([^)#]+)\)"
+STATE = r"DS:([0-9A-F]{4})(?:/([0-9A-F]{4}))?|C\+([0-9A-F]{2,3})h|\[(4[0-9A-F]{3})\]"
+
+
+def citations(text):
+    """(what is cited, the documents cited for it) in the section on factor 2."""
+    section = re.split(r"(?m)^## ", text.partition("\n## Factor 2")[2])[0]
+    for line in section.splitlines():
+        if line.startswith("|"):
+            for m in re.finditer(r"((?:`[^`]+`[ ,/]*(?:and )?)+)\(((?:%s(?:, | / | and )?)+)\)" % LINK, line):
+                yield m[1], re.findall(LINK, m[2])
+        else:
+            start = 0
+            for m in re.finditer(LINK, line):
+                yield re.split(r"[;.] ", line[start:m.start()])[-1], [m[1]]
+                start = m.end()
+
+
+def uncited(text, folder):
+    """Returns (number of citations checked, those whose document does not name the cell or field)."""
+    count, bad = 0, []
+    for what, links in citations(text):
+        for x in links:
+            count += 1
+            if not (folder / x).is_file():
+                bad.append("there is no document " + x)
+        known = "\n".join((folder / x).read_text(errors="replace") for x in links if (folder / x).is_file())
+        chunks = re.findall(r"`([^`]+)`", what) or [what]
+        if what.rstrip().endswith("`"):   # `an expression` ([DOC](path)): the document is for its last cell
+            chunks = [m[-1][0] for m in ([x for x in re.finditer(STATE, c)] for c in chunks) if m]
+        else:
+            chunks = [m[0] for m in re.finditer(STATE, what)]
+        for cell in chunks:
+            numbers = [x for x in re.fullmatch(STATE, cell).groups() if x]
+            if len(numbers) == 2 and int(numbers[1], 16) == int(numbers[0], 16) + 2:
+                numbers.pop()             # the segment word of a pointer that is named by its offset word
+            for number in numbers:
+                count += 1
+                name = number.lstrip("0")
+                found = (re.search(r"(?<![0-9A-F])0*%s(?![0-9A-F])" % name, known.replace("0x", " "), re.I) if name
+                         else re.search(r"(?:0x0{2,3}|\+0{1,3}h)(?![0-9A-F])", known, re.I))   # offset 0 must be written as an offset
+                if not found:
+                    bad.append("%s is not in %s" % (cell, ", ".join(links)))
+    return count, bad
+
+
 def check(text, game):
     """Returns (claims checked, list of failures)."""
     bad, count, bodies, reached = [], 0, {}, set()
@@ -258,6 +307,8 @@ def main(arguments):
         for name in names:
             facts(name, game)
     count, bad = check(text, game)
+    cited, wrong = uncited(text, Path(arguments[0]).resolve().parent)
+    count, bad = count + cited, bad + ["citation: " + x for x in wrong]
     for line in bad:
         print("FAIL", line)
     print("%d functions, %d claims checked, %d failed" % (len(names), count, len(bad)))

@@ -15,9 +15,9 @@ DOS16_CALL_FAR(00BA, 23DB)
 /*
  * OVL_009E_1869 (entry IP 1869h, retf 6 -- three argument words).
  *
- * The three 03E0 helpers build a key (two far-pointer copies taken from the
- * frame slot at bp+8h, plus the words they hand back in AX); the 03E0:007Ah
- * call says whether the key matched.  On a match the record pointed at by
+ * The far pointer in the frame slot at bp+8h is pushed three times: 03E0:005Ch
+ * and 03E0:0061h take one copy each, and their AX results are pushed. The third
+ * copy goes to 03E0:007Ah, whose AL selects the path.  On a match the record pointed at by
  * [bp+8] is stamped 10Ch=0, 10Dh=1, 11Bh=[bp+6]; when DS:49F3h is 5 the
  * 03E0:007Fh helper is run over the record too.  Then, depending on the
  * record byte at ES:[di+10Eh], the buffer at bp-2Ah is filled with the

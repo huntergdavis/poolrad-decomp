@@ -1,4 +1,4 @@
-/* Bounded model of GAME.OVR unit 0x1c +0x0856 (ECL opcode 0x0E PICTURE); see
+/* SUPERSEDED for OVL_001C_0856 by overlay_u1c_handler_0856_dos16.c; kept for its own tests and audits. */ /* Bounded model of GAME.OVR unit 0x1c +0x0856 (ECL opcode 0x0E PICTURE); see
  * docs/re/U1C_PICTURE_0856.md. */
 #include "poolrad/recovered/overlay_u1c_picture_0856.h"
 

@@ -100,6 +100,12 @@ static inline uint32_t dos16_logic(cpu *c, uint32_t r, uint32_t mask)
 }
 static inline uint16_t add16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_add(c, a, b, 0xFFFFu); }
 static inline uint8_t add8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_add(c, a, b, 0xFFu); }
+static inline uint16_t adc16(cpu *c, uint16_t a, uint16_t b) /* a + b + CF */
+{
+    uint32_t wide = (uint32_t)a + b + (c->flags & 1u), r = wide & 0xFFFFu;
+    dos16_flags(c, r, 0x8000u, wide > 0xFFFFu, ((a ^ b ^ r) & 0x10u) != 0u, (~(a ^ b) & (a ^ r) & 0x8000u) != 0u);
+    return (uint16_t)r;
+}
 static inline uint8_t sub8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_sub(c, a, b, 0xFFu); }
 static inline uint16_t sub16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_sub(c, a, b, 0xFFFFu); }
 static inline uint8_t and8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a & b, 0xFFu); }

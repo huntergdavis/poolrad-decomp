@@ -1,4 +1,4 @@
-/* Bounded model of GAME.OVR unit 0x1c +0x2B7E (ECL opcode 0x36, ADD NPC); see docs/re/U1C_ADD_NPC_2B7E.md. */
+/* SUPERSEDED for OVL_001C_2B7E by overlay_u1c_handler_2b7e_dos16.c; kept for its own tests and audits. */ /* Bounded model of GAME.OVR unit 0x1c +0x2B7E (ECL opcode 0x36, ADD NPC); see docs/re/U1C_ADD_NPC_2B7E.md. */
 #include "poolrad/recovered/overlay_u1c_add_npc_2b7e.h"
 
 #include <string.h>
