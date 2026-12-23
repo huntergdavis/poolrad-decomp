@@ -141,6 +141,8 @@ The VP's reason: factor 2 needs a merged document that defines the structure the
 
 `check_dos16_handlers.py ROW` passes for all sixteen, with every instruction reached. No generated case was dropped. One was changed: a case of `OVL_0038_0058` told the second and third outside call to change the bytes at 106898h and 106899h, past the 1 MiB of memory. Those two changes were removed from it, and its other inputs were kept.
 
+After the credit, one entry of the case file of `OVL_001C_179B` was corrected: its outside call `0035:0025` removes no bytes from the stack, where the file said 4. The C was not changed, and its 63 cases pass.
+
 ### Single-change mutants
 
 Each of 2,020 changes to the sixteen C files was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.
