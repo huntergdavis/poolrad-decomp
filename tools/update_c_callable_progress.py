@@ -12,7 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs/re/progress.json"
 STRICT_CSV = ROOT / "docs/re/strict_full_c_addresses.csv"
 BACKLOG_CSV = ROOT / "docs/re/function_backlog_reconciliation.csv"
-LOCKED_DENOMINATOR = 813
+EMPTY_CSV = ROOT / "docs/re/empty_unit_init.csv"
+# The owner decided on 2026-12-23 that the 44 empty unit initializations leave the total of 813
+# (docs/re/STARTUP_UNITS.md). They are listed by name, and none of them can be credited.
+FORMER_DENOMINATOR = 813
+EMPTY_UNIT_INITS = 44
+LOCKED_DENOMINATOR = FORMER_DENOMINATOR - EMPTY_UNIT_INITS
 RES_SEG_OFF_RE = re.compile(r"^RES_([0-9A-Fa-f]{4})_([0-9A-Fa-f]{4})$")
 
 
@@ -90,8 +95,27 @@ def resolve_id(item_id, by_id, by_alias):
     return None
 
 
-def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV):
+def load_empty_inits(by_id, path=EMPTY_CSV):
+    """The IDs that left the total: 44 different callable rows of the backlog."""
+    ids = set()
+    with path.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            item_id = row["id"].strip()
+            if row["class"].strip() != "empty_unit_init":
+                raise ValueError(f"{item_id} in {path.name} has another class")
+            if item_id in ids:
+                raise ValueError(f"duplicate ID in {path.name}: {item_id}")
+            if item_id not in by_id or by_id[item_id]["kind"].strip() != "callable":
+                raise ValueError(f"{item_id} in {path.name} is not a callable backlog row")
+            ids.add(item_id)
+    if len(ids) != EMPTY_UNIT_INITS:
+        raise ValueError(f"{path.name} has {len(ids)} rows, expected {EMPTY_UNIT_INITS}")
+    return ids
+
+
+def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_csv=EMPTY_CSV):
     by_id, by_alias = load_backlog_index(backlog_csv)
+    empty_inits = load_empty_inits(by_id, empty_csv)
     seen_ids = set()
     seen_routines = {}
     count = 0
@@ -117,6 +141,11 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV):
                     f"{target['kind']!r}, expected 'callable'"
                 )
             routine_id = target["id"].strip()
+            if routine_id in empty_inits:
+                raise ValueError(
+                    f"{item_id} is an empty unit initialization ({routine_id}); "
+                    "it is not in the total and cannot be credited"
+                )
             if routine_id in seen_routines:
                 raise ValueError(
                     f"two IDs name the same routine ({routine_id}): "

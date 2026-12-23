@@ -869,6 +869,7 @@ slot_a_u6f_02da_decision.c,flat,no,no
 slot_a_u6f_031f_return.c,flat,no,no
 slot_a_u6f_1937_precall.c,flat,no,no
 slot_a_u6f_19ea_caller.c,flat,no,no
+startup_units.c,flat,no,no
 system_blockread_14fb_cpu.c,flat,no,no
 system_close_1491_cpu.c,flat,no,no
 system_filecheck_14b6_cpu.c,flat,no,no
