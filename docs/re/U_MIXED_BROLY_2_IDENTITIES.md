@@ -131,6 +131,7 @@ The second group assumes that no record lies over the routine's own stack frame.
 
 ## Limits
 
+- An outside routine returns with the caller's BP; otherwise the C stops with `PR_DOS16_TRANSFER` ([DOS16_OUTSIDE_CALLS.md](DOS16_OUTSIDE_CALLS.md)).
 - The arguments are static. They do not show that the dispatcher ever reaches slot 28 or 43.
 - Nothing is claimed about the called routines, or about what the routines mean in play beyond the documents cited.
 - `0AF8:023F` has two exits, removing 2 and 0 argument bytes. The stub removes 2, its normal exit.

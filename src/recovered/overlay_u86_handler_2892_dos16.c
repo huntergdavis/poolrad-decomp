@@ -52,7 +52,7 @@ static void ovl_0086_2892(machine *m, cpu *c)
     c->bp = c->sp;                             /* MOV BP, SP */
     c->sp = sub16(c, c->sp, LOCALS_BYTES);     /* SUB SP, 0xA (FLAGS reach the first call) */
 
-    /* MOV AL, 2AH ; PUSH AX  - first argument: the selector/size byte. */
+    /* MOV AL, 2AH ; PUSH AX  - first argument: AX with AL 2Ah. */
     set_al(c, 0x2A);
     push16(m, c, c->ax);
 

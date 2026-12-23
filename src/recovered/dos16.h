@@ -197,17 +197,18 @@ static inline void retf(machine *m, cpu *c, uint16_t n)
 }
 
 /* Outside calls. ret_ip is the offset after the call instruction. False means that
- * the callee did not come back: the routine must return at once and change nothing. */
+ * the callee did not come back, or came back without the caller's BP: the routine must
+ * return at once and change nothing. The C relies on BP: it computes frame addresses once. */
 static inline bool dos16_enter(machine *m, cpu *c, uint16_t seg, uint16_t off, uint16_t ret_ip, uint16_t new_cs)
 {
-    uint16_t caller_cs = c->cs;
+    uint16_t caller_cs = c->cs, caller_bp = c->bp;
     push16(m, c, caller_cs);
     push16(m, c, ret_ip);
     c->cs = new_cs;
     c->ip = off;
     if (!m->call(m->context, seg, off, m->ram, c))
         m->status = PR_DOS16_CALL_ABORT;
-    else if (c->cs != caller_cs || c->ip != ret_ip)
+    else if (c->cs != caller_cs || c->ip != ret_ip || c->bp != caller_bp)
         m->status = PR_DOS16_TRANSFER;
     return m->status == PR_DOS16_OK;
 }

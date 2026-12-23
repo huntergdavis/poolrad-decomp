@@ -32,14 +32,14 @@ DOS16_CALL_NEAR(0F4F)
  *
  * The routine reserves 0xA bytes of locals, calls the global helper
  * 00BA:23B7 with the far pointer stored at 0x5D92 (segment word at 0x5D94),
- * pushes the AX it leaves behind, then uses the Turbo Pascal protected-call
+ * pushes the AX it leaves behind, then uses the Turbo Pascal string
  * helper 0AF8:0B0B with the far pointer of the local slot (SS:BP-0xA) and
- * CS:1036h - a nested routine in this unit - and finally calls 0F4Fh.
+ * CS:1036h - a string in this unit - and finally calls 0F4Fh.
  */
 
 #define LOCALS_BYTES 0x0A      /* SUB SP, 0xA */
 #define LOCAL_SLOT   0xFFF6u   /* BP - 0xA, wrapped to 16 bits */
-#define NESTED_IP    0x1036    /* the nested routine called through 0AF8:0B0B */
+#define STRING_IP    0x1036    /* the string passed to 0AF8:0B0B */
 
 /* Push the far pointer kept at 0x5D92: segment word first, then the offset word. */
 static void push_global_pointer(machine *m, cpu *c)
@@ -74,13 +74,13 @@ static void ovl_0086_1040(machine *m, cpu *c)
 
     /* SS:BP-0xA, then CS:1036h - the two far pointers for 0AF8:0B0B. */
     push_far_pointer(m, c, c->ss, c->di);
-    c->di = NESTED_IP;
+    c->di = STRING_IP;
     push_far_pointer(m, c, c->cs, c->di);
 
     if (!call_0AF8_0B0B(m, c, 0x1063))
         return;
 
-    /* PUSH CS ; CALL 0F4Fh - a far call inside this unit. */
+    /* PUSH CS ; CALL 0F4Fh - a near call with CS pushed. */
     if (!call_near_0F4F(m, c, 0x1067))
         return;
 

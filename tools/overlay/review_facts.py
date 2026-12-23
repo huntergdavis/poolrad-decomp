@@ -52,6 +52,11 @@ class Game:
             assert hashlib.sha256(exe).hexdigest() == EXE_SHA, "START.EXE is not the pinned file"
         self.units = {u["stub_para"]: u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], self.ovr)}
         self.segments = {u["memory_segment"]: k for k, u in self.units.items()}
+        # Five stubs hold the start plus 800h (OVERLAY_FUNCTION_LEDGER.md); no other start lacks PUSH BP / MOV BP,SP.
+        for u in self.units.values():
+            code = self.ovr[u["ovr_offset"]:u["ovr_offset"] + u["code_size"]]
+            u["entries"] = [e if code[e:e + 3] == b"\x55\x89\xe5" else e - 0x800 for e in u["entries"]]
+            assert all(code[e:e + 3] == b"\x55\x89\xe5" for e in u["entries"]), "a stub leads to no routine"
         self.code = {k: self.ovr[u["ovr_offset"]:u["ovr_offset"] + u["code_size"]] for k, u in self.units.items()}
         self.md = Cs(CS_ARCH_X86, CS_MODE_16)
         self.md.detail = True
