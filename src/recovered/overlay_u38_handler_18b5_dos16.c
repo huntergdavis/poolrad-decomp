@@ -41,7 +41,7 @@ static bool body(machine *m, cpu *c)
     wr16(m, c->ds, 0x6826, c->ax);
     wr16(m, c->ds, 0x6828, c->dx);
 
-    /* 03E0:006B: frame words, 4Bh, CFh, then the global pointer (removed) */
+    /* 03E0:006B takes the global pointer; the frame words, 4Bh and CFh stay for 00B0:0052 */
     push_frame_word(m, c, 0x0E);
     push_frame_word(m, c, 0x0C);
     push_al(m, c, 0x4B);
