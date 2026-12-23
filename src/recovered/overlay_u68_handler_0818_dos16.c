@@ -117,9 +117,9 @@ static bool body(machine *m, cpu *c)
     bool water = is_water_tile(c, tile);
     if (water) {
         c->di = les(m, c, c->ds, 0x49D2);
-        uint16_t boat = rd16(m, c->es, (uint16_t)(c->di + 0x344));
-        cmp16(c, boat, 0);
-        if (boat == 0) {
+        uint16_t word344 = rd16(m, c->es, (uint16_t)(c->di + 0x344));
+        cmp16(c, word344, 0);
+        if (word344 == 0) {
             c->di = (uint16_t)(c->bp - 0x27);
             push16(m, c, c->ss);
             push16(m, c, c->di);
