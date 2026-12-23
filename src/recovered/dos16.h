@@ -67,6 +67,8 @@ static inline void set_cl(cpu *c, uint8_t v) { c->cx = (uint16_t)((c->cx & 0xFF0
 static inline void set_dl(cpu *c, uint8_t v) { c->dx = (uint16_t)((c->dx & 0xFF00u) | v); }
 /* CBW: AX = AL sign-extended; FLAGS kept */
 static inline void cbw(cpu *c) { c->ax = (uint16_t)((c->ax & 0xFFu) | ((c->ax & 0x80u) ? 0xFF00u : 0u)); }
+/* CWD: DX = 0 or FFFFh from the sign of AX; FLAGS kept */
+static inline void cwd(cpu *c) { c->dx = (c->ax & 0x8000u) ? 0xFFFFu : 0u; }
 
 /* arithmetic: each returns the result and sets CF, PF, AF, ZF, SF and OF like the instruction */
 static inline void dos16_flags(cpu *c, uint32_t result, uint32_t sign, bool cf, bool af, bool of)
@@ -97,13 +99,18 @@ static inline uint32_t dos16_logic(cpu *c, uint32_t r, uint32_t mask)
     return r;
 }
 static inline uint16_t add16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_add(c, a, b, 0xFFFFu); }
+static inline uint8_t add8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_add(c, a, b, 0xFFu); }
 static inline uint8_t sub8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_sub(c, a, b, 0xFFu); }
 static inline uint16_t sub16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_sub(c, a, b, 0xFFFFu); }
 static inline uint8_t and8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a & b, 0xFFu); }
+static inline uint16_t and16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_logic(c, a & b, 0xFFFFu); }
 static inline uint8_t or8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a | b, 0xFFu); }
 static inline uint16_t or16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_logic(c, a | b, 0xFFFFu); }
 static inline uint8_t xor8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a ^ b, 0xFFu); }
 static inline uint16_t xor16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_logic(c, a ^ b, 0xFFFFu); }
+/* CMP: only FLAGS change */
+static inline void cmp8(cpu *c, uint8_t a, uint8_t b) { (void)dos16_sub(c, a, b, 0xFFu); }
+static inline void cmp16(cpu *c, uint16_t a, uint16_t b) { (void)dos16_sub(c, a, b, 0xFFFFu); }
 static inline uint8_t inc8(cpu *c, uint8_t a) /* CF kept */
 {
     uint16_t cf = c->flags & 1u;
@@ -145,8 +152,29 @@ static inline uint16_t dos16_shift(cpu *c, uint16_t a, unsigned n, bool left)
 }
 static inline uint16_t shl16(cpu *c, uint16_t a, unsigned n) { return dos16_shift(c, a, n, true); }
 static inline uint16_t shr16(cpu *c, uint16_t a, unsigned n) { return dos16_shift(c, a, n, false); }
+/* MUL word: DX:AX = AX * v. CF and OF say that DX is not 0. The 8086 leaves SF, ZF, AF
+ * and PF undefined; here SF, ZF and PF follow AX and AF is 0, as in pr_vm_mul16. */
+static inline void mul16(cpu *c, uint16_t v)
+{
+    uint32_t r = (uint32_t)c->ax * v;
+    c->ax = (uint16_t)r;
+    c->dx = (uint16_t)(r >> 16);
+    dos16_flags(c, c->ax, 0x8000u, c->dx != 0u, false, c->dx != 0u);
+}
+/* DIV word: AX = DX:AX / v, DX = the rest. The 8086 leaves FLAGS undefined; here they are
+ * kept. The divide error (v is 0, or DX is not below v) is not modelled: nothing changes. */
+static inline void div16(cpu *c, uint16_t v)
+{
+    uint32_t a = (uint32_t)c->dx << 16 | c->ax;
+    if (c->dx >= v)
+        return;
+    c->ax = (uint16_t)(a / v);
+    c->dx = (uint16_t)(a % v);
+}
 static inline bool flag_z(const cpu *c) { return (c->flags & 0x40u) != 0u; }
 static inline bool flag_c(const cpu *c) { return (c->flags & 1u) != 0u; }
+static inline bool flag_s(const cpu *c) { return (c->flags & 0x80u) != 0u; }
+static inline bool flag_o(const cpu *c) { return (c->flags & 0x800u) != 0u; }
 
 /* RETF n */
 static inline void retf(machine *m, cpu *c, uint16_t n)

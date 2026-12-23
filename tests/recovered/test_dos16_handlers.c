@@ -3,6 +3,7 @@
  * game files. What the routines compute is checked by check_dos16_handlers.py. */
 #include "poolrad/recovered/dos16_handlers.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct {
@@ -26,21 +27,54 @@ static const row rows[] = {
     {"OVL_007D_0B0A", pr_ovl_007d_0b0a, 0x0B0A, 0, 0},
     {"OVL_009E_0CB7", pr_ovl_009e_0cb7, 0x0CB7, 10, 2},
     {"OVL_03C6_0AF8", pr_ovl_03c6_0af8, 0x0AF8, 10, 5},
+    {"OVL_001C_179B", pr_ovl_001c_179b, 0x179B, 0, 3},
+    {"OVL_0031_0FC1", pr_ovl_0031_0fc1, 0x0FC1, 4, 3},
+    {"OVL_0033_1E31", pr_ovl_0033_1e31, 0x1E31, 0, 19},
+    {"OVL_0038_0058", pr_ovl_0038_0058, 0x0058, 10, 8},
+    {"OVL_005E_2414", pr_ovl_005e_2414, 0x2414, 8, 6},
+    {"OVL_005E_3B93", pr_ovl_005e_3b93, 0x3B93, 0, 2},
+    {"OVL_0068_073B", pr_ovl_0068_073b, 0x073B, 0, 5},
+    {"OVL_006C_1F37", pr_ovl_006c_1f37, 0x1F37, 0, 0},
+    {"OVL_007D_0BB2", pr_ovl_007d_0bb2, 0x0BB2, 4, 0},
+    {"OVL_0086_0A91", pr_ovl_0086_0a91, 0x0A91, 8, 0},
+    {"OVL_0086_266B", pr_ovl_0086_266b, 0x266B, 0, 6},
+    {"OVL_0086_331A", pr_ovl_0086_331a, 0x331A, 10, 7},
+    {"OVL_009E_175D", pr_ovl_009e_175d, 0x175D, 8, 2},
+    {"OVL_009E_1869", pr_ovl_009e_1869, 0x1869, 6, 6},
+    {"OVL_03BD_10C7", pr_ovl_03bd_10c7, 0x10C7, 2, 16},
+    {"OVL_03CE_0022", pr_ovl_03ce_0022, 0x0022, 8, 4},
 };
 
-/* Argument bytes that each outside routine removes. */
-static const struct { uint16_t seg, off, bytes; } callees[] = {
-    {0x00BA, 0x2199, 10}, {0x0AF8, 0x0B0B, 4}, {0x0000, 0x0058, 10}, {0x00B0, 0x002A, 10}, {0x00BA, 0x16EC, 12},
-    {0x0000, 0x052B, 6}, {0x0000, 0x071A, 6}, {0x0000, 0x0925, 8}, {0x0000, 0x0996, 8}, {0x0000, 0x09E7, 8},
-    {0x0000, 0x0BE7, 4}, {0x0000, 0x0C0F, 4}, {0x0000, 0x0C5F, 4}, {0x0000, 0x0FD2, 4}, {0x002B, 0x0025, 2},
-    {0x002B, 0x002A, 2}, {0x002B, 0x002F, 0}, {0x002B, 0x0034, 2}, {0x007C, 0x0057, 4}, {0x03E9, 0x0039, 10},
-    {0x0464, 0x1B52, 0}, {0x0AF8, 0x0B98, 4}, {0x0AF8, 0x1366, 12},
-    {0x0000, 0x0000, 2}, {0x0000, 0x001F, 10}, {0x0000, 0x02FA, 6}, {0x0000, 0x0810, 0}, {0x0000, 0x0DE3, 4},
-    {0x0000, 0x11B4, 0}, {0x00B0, 0x0048, 4}, {0x00B0, 0x0052, 12}, {0x03E9, 0x0025, 8}, {0x0464, 0x2A0D, 4},
-    {0x0AF8, 0x023F, 2},
+/* Argument bytes that each outside routine removes. The callback gets segment 0 for a
+ * near call, so those are listed by the unit of the caller. */
+typedef struct { uint16_t place, off, bytes; } callee;
+static const callee far_callees[] = {
+    {0x0022, 0x0025, 0}, {0x0025, 0x0025, 0}, {0x0028, 0x0025, 0}, {0x002B, 0x0025, 2}, {0x002B, 0x002A, 2},
+    {0x002B, 0x002F, 0}, {0x002B, 0x0034, 2}, {0x002B, 0x003E, 6}, {0x0035, 0x0025, 4}, {0x0068, 0x007F, 0},
+    {0x0068, 0x0098, 0}, {0x007C, 0x0057, 4}, {0x0085, 0x005C, 12}, {0x008C, 0x0025, 4}, {0x0096, 0x0039, 10},
+    {0x00B0, 0x002A, 10}, {0x00B0, 0x002F, 6}, {0x00B0, 0x0048, 4}, {0x00B0, 0x004D, 4}, {0x00B0, 0x0052, 12},
+    {0x00B0, 0x0061, 4}, {0x00BA, 0x0767, 4}, {0x00BA, 0x09E3, 4}, {0x00BA, 0x1693, 4}, {0x00BA, 0x16EC, 12},
+    {0x00BA, 0x17E3, 0}, {0x00BA, 0x1816, 10}, {0x00BA, 0x2199, 10}, {0x00BA, 0x23DB, 0}, {0x00BA, 0x2637, 4},
+    {0x00BA, 0x26C2, 2}, {0x00BA, 0x27D9, 0}, {0x00BA, 0x2B88, 0}, {0x00BA, 0x2C48, 10}, {0x03C5, 0x002F, 0},
+    {0x03C5, 0x0039, 10}, {0x03D0, 0x002F, 4}, {0x03D5, 0x002A, 6}, {0x03D5, 0x0034, 4}, {0x03DB, 0x003E, 14},
+    {0x03E0, 0x0052, 8}, {0x03E0, 0x005C, 4}, {0x03E0, 0x0061, 4}, {0x03E0, 0x006B, 4}, {0x03E0, 0x0075, 4},
+    {0x03E0, 0x007A, 10}, {0x03E0, 0x007F, 8}, {0x03E9, 0x0025, 8}, {0x03E9, 0x0034, 8}, {0x03E9, 0x0039, 10},
+    {0x03F1, 0x0137, 8}, {0x0464, 0x00FF, 0}, {0x0464, 0x0111, 14}, {0x0464, 0x1B52, 0}, {0x0464, 0x248E, 12},
+    {0x0464, 0x2595, 4}, {0x0464, 0x2A0D, 4}, {0x0709, 0x0626, 10}, {0x0709, 0x0DBE, 0}, {0x0802, 0x0716, 18},
+    {0x0899, 0x0000, 0}, {0x0899, 0x0059, 0}, {0x0899, 0x0104, 0}, {0x0899, 0x0122, 0}, {0x08AE, 0x00DC, 2},
+    {0x0A40, 0x02FD, 0}, {0x0AF8, 0x023F, 2}, {0x0AF8, 0x0254, 6}, {0x0AF8, 0x084A, 4}, {0x0AF8, 0x0919, 6},
+    {0x0AF8, 0x0B0B, 4}, {0x0AF8, 0x0B25, 10}, {0x0AF8, 0x0B98, 4}, {0x0AF8, 0x0C10, 8}, {0x0AF8, 0x0DC0, 6},
+    {0x0AF8, 0x1366, 12}, {0x0AF8, 0x1685, 10}, {0x0AF8, 0x16A8, 8}, {0x0AF8, 0x16BC, 2},
+};
+static const callee near_callees[] = {
+    {0x0033, 0x0810, 0}, {0x0033, 0x11B4, 0}, {0x0033, 0x1244, 0}, {0x0033, 0x12E1, 0}, {0x0033, 0x19F5, 0},
+    {0x0038, 0x0000, 2}, {0x0038, 0x001F, 10}, {0x0038, 0x0058, 10}, {0x006C, 0x3291, 4}, {0x007D, 0x0925, 8},
+    {0x007D, 0x09E7, 8}, {0x0086, 0x08C3, 14}, {0x009E, 0x0000, 12}, {0x009E, 0x02FA, 6}, {0x009E, 0x0DE3, 4},
+    {0x009E, 0x0FD2, 4}, {0x03C6, 0x052B, 6}, {0x03C6, 0x071A, 6}, {0x03C6, 0x0996, 8}, {0x03C6, 0x0BE7, 4},
+    {0x03C6, 0x0C0F, 4}, {0x03C6, 0x0C5F, 4},
 };
 
-typedef struct { unsigned calls, refuse, misreturn; pr_dos16_cpu at_call; } host;
+typedef struct { uint16_t unit; unsigned calls, refuse, misreturn; pr_dos16_cpu at_call; } host;
 static uint8_t ram[PR_DOS16_RAM_SIZE], snapshot[PR_DOS16_RAM_SIZE];
 static unsigned checks, failures;
 
@@ -66,12 +100,15 @@ static int outside(void *context, uint16_t seg, uint16_t off, uint8_t *memory, p
         memcpy(snapshot, memory, sizeof snapshot);
         return 0;
     }
-    for (size_t i = 0; i < sizeof callees / sizeof *callees; ++i) {
-        if (callees[i].seg != seg || callees[i].off != off)
+    const callee *list = seg ? far_callees : near_callees;
+    size_t count = seg ? sizeof far_callees / sizeof *far_callees : sizeof near_callees / sizeof *near_callees;
+    uint16_t place = seg ? seg : h->unit;
+    for (size_t i = 0; i < count; ++i) {
+        if (list[i].place != place || list[i].off != off)
             continue;
         cpu->ip = word(cpu->ss, cpu->sp);
         cpu->cs = word(cpu->ss, (uint16_t)(cpu->sp + 2u));
-        cpu->sp = (uint16_t)(cpu->sp + 4u + callees[i].bytes);
+        cpu->sp = (uint16_t)(cpu->sp + 4u + list[i].bytes);
         cpu->ax = 1u;
         if (h->calls == h->misreturn) {
             cpu->ip ^= 1u;
@@ -99,7 +136,8 @@ int main(void)
 {
     for (size_t i = 0; i < sizeof rows / sizeof *rows; ++i) {
         const row *r = &rows[i];
-        host h = {0};
+        const uint16_t unit = (uint16_t)strtoul(r->name + 4, NULL, 16);
+        host h = {.unit = unit};
         pr_dos16_cpu cpu = start(r), before = cpu;
         expect(r->run(NULL, sizeof ram, &cpu, outside, &h) == PR_DOS16_ARGUMENT, r->name, "null RAM");
         expect(r->run(ram, sizeof ram - 1u, &cpu, outside, &h) == PR_DOS16_ARGUMENT, r->name, "RAM size");
@@ -116,12 +154,12 @@ int main(void)
         expect(h.calls == r->calls, r->name, "number of outside calls");
 
         for (unsigned k = 1; k <= r->calls; ++k) {
-            memset(&h, 0, sizeof h);
+            h = (host){.unit = unit};
             h.refuse = k;
             cpu = start(r);
             expect(r->run(ram, sizeof ram, &cpu, outside, &h) == PR_DOS16_CALL_ABORT, r->name, "refused call status");
             expect(h.calls == k && !memcmp(&cpu, &h.at_call, sizeof cpu) && !memcmp(ram, snapshot, sizeof ram), r->name, "refused call state");
-            memset(&h, 0, sizeof h);
+            h = (host){.unit = unit};
             h.misreturn = k;
             cpu = start(r);
             expect(r->run(ram, sizeof ram, &cpu, outside, &h) == PR_DOS16_TRANSFER, r->name, "transfer status");
