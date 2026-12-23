@@ -22,7 +22,7 @@ static void push_far_pointer(machine *m, cpu *c, uint16_t seg, uint16_t off)
 /* Between prologue and epilogue. Returns false when a callee never came back. */
 static bool body(machine *m, cpu *c)
 {
-    /* 1015-101F: read the length-prefixed byte via the global pointer, push it as a word. */
+    /* 1015-101F: read record byte 10Eh through the global pointer, push it as a word. */
     c->di = les(m, c, c->ds, 0x5D92);
     push_al_from(m, c, c->es, (uint16_t)(c->di + 0x10E));
 

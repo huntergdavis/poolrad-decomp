@@ -46,12 +46,12 @@ static bool body(machine *m, cpu *c)
     push_al_value(m, c, 0);
     push_al_value(m, c, 0);
 
-    /* The reserved locals as a far pointer: their offset, then their segment. */
+    /* The reserved locals as a far pointer: segment pushed first, then offset. */
     c->di = (uint16_t)(c->bp - LOCALS);
     push16(m, c, c->ss);
     push16(m, c, c->di);
 
-    /* A code offset inside this routine, as a far pointer too. */
+    /* A string in the code segment before this routine, as a far pointer too. */
     c->di = 0x2DF8;
     push16(m, c, c->cs);
     push16(m, c, c->di);

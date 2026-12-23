@@ -7,8 +7,8 @@ DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(08C3)
 
 enum {
-    FLAG_BYTE = 0x681B,   /* the byte this unit keeps at DS:681Bh */
-    OWN_BYTE = 0x10A6     /* offset of this routine's own byte variable */
+    FLAG_BYTE = 0x681B,   /* the current spell ID, DS:681Bh */
+    OWN_BYTE = 0x10A6     /* offset of an empty string in the code segment */
 };
 
 /* MOV AL,value; PUSH AX. AH is left as it was, and AX is pushed whole. */
@@ -24,7 +24,7 @@ static void ovl_0086_10a7(machine *m, cpu *c)
     c->bp = c->sp;
     c->sp = sub16(c, c->sp, 2);   /* SUB SP,2 sets FLAGS that reach the first call */
 
-    /* Far call 0B0:4Dh: flag byte (read), two zero words, 1, then 8. */
+    /* 00B0:004D takes 1 and 8; spell ID and two words with AL 0 stay for 08C3. */
     push_al(m, c, rd8(m, c->ds, FLAG_BYTE));
     push_al(m, c, 0);
     push_al(m, c, 0);

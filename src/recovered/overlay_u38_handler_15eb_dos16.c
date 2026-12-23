@@ -15,7 +15,7 @@ DOS16_CALL_FAR(00B0, 0052)
  * pair to further routines.
  */
 
-enum { REC_ARG = 0x0A, PTR_ARG = 0x08 };   /* frame arguments: record pointer, then pointer */
+enum { REC_ARG = 0x0A, PTR_ARG = 0x08 };   /* frame arguments: record pointer, then a word passed on */
 
 /* PUSH word [6828h] ; PUSH word [6826h] -- the two globals, higher address first. */
 static void push_global_pair(machine *m, cpu *c)
@@ -51,7 +51,7 @@ static bool body(machine *m, cpu *c)
     if (!call_00B0_0043(m, c, 0x161B))
         return false;
 
-    /* OR AL, AL ; JNE 1657 -- an empty result leaves immediately. */
+    /* OR AL, AL ; JNE 1657 -- a result other than 0 leaves immediately. */
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (!flag_z(c))
         return true;

@@ -24,13 +24,13 @@ static void clear_ah(cpu *c)
 
 static bool body(machine *m, cpu *c)
 {
-    /* Two arguments, each read fresh from the global flag byte. */
+    /* Two arguments, each read fresh from the current spell ID. */
     push_al(m, c, rd8(m, c->ds, FLAG_BYTE));
     push_al(m, c, rd8(m, c->ds, FLAG_BYTE));
     if (!call_00BA_26C2(m, c, 0x24E9))
         return false;
 
-    /* Build the address word: (sign-extended byte at es:di+10Eh) << 4 + DX. */
+    /* Build a word argument: (sign-extended byte at es:di+10Eh) << 4 + DX. */
     clear_ah(c);
     c->dx = c->ax;
     c->di = les(m, c, c->ds, RECORD_TABLE);
@@ -41,7 +41,7 @@ static bool body(machine *m, cpu *c)
     c->ax = add16(c, c->ax, c->dx);
     push16(m, c, c->ax);
 
-    /* Three zero words, then the far pointer to the local word and the string. */
+    /* AX three times with AL 0, then the far pointers to the local buffer and the string. */
     push_al(m, c, 0);
     push_al(m, c, 0);
     push_al(m, c, 0);

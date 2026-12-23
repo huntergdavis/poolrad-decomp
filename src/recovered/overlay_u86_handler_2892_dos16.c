@@ -30,9 +30,9 @@ DOS16_CALL_NEAR(2764)
  *   28BA  pop bp
  *   28BB  retf
  *
- * It reserves 0xA bytes of locals, then calls the Turbo Pascal protected-call
- * helper with the far pointer of the local slot (SS:BP-0xA) followed by the
- * far pointer CS:2888h, i.e. a nested routine in this unit. Finally it drops
+ * It reserves 0xA bytes of locals, then loads a string through
+ * 0AF8:0B0B with the far pointer of the local slot (SS:BP-0xA) followed by the
+ * far pointer CS:2888h, a string in this unit. Finally it drops
  * the locals by setting SP back to BP, pops BP and returns.
  */
 

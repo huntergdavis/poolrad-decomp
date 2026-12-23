@@ -5,7 +5,7 @@
 DOS16_CALL_FAR(03CA, 0025)
 
 /*
- * Routine at 0AF8h-ish unit, offset 2AA2h.
+ * Routine at unit 1Ch, offset 2AA2h.
  *
  * Disassembly:
  *   2AA2  push bp
