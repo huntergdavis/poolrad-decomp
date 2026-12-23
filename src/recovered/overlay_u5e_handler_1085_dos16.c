@@ -100,7 +100,7 @@ static void ovl_005e_1085(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 6);   /* SUB SP,6 sets FLAGS that survive to the first call */
+    c->sp = sub16(c, c->sp, 6);   /* SUB SP,6 */
     if (!body(m, c))
         return;
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));   /* 1127: MOV AL,BYTE [bp-1] */

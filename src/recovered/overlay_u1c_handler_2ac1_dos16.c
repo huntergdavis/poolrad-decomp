@@ -31,8 +31,7 @@ static void ovl_001c_2ac1(machine *m, cpu *c)
     if (!call_002B_0025(m, c, 0x2AD8))
         return;
 
-    /* MOV byte [bp-1], AL then read the local again (a callee may have
-     * written it, so read memory, not the register). */
+    /* MOV byte [bp-1], AL; then the local is read back into AL. */
     wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));
     local = rd8(m, c->ss, (uint16_t)(c->bp - 1));
     set_al(c, local);

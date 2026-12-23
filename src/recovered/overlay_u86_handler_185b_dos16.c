@@ -111,7 +111,7 @@ static void ovl_0086_185b(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 0x14);   /* SUB SP,20 sets FLAGS that survive to the first call */
+    c->sp = sub16(c, c->sp, 0x14);   /* SUB SP,20 */
     if (!body(m, c))
         return;
     c->sp = c->bp;               /* 1900: MOV SP,BP */

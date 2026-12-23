@@ -102,7 +102,7 @@ static void ovl_0038_0a65(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 0x0C);   /* SUB SP,12 sets FLAGS that survive to the first call */
+    c->sp = sub16(c, c->sp, 0x0C);   /* SUB SP,12 */
     if (!body(m, c))
         return;
     c->sp = c->bp;

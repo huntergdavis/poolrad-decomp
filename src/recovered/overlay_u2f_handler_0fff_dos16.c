@@ -88,7 +88,7 @@ static void ovl_002f_0fff(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 0x12);   /* SUB SP,18 sets FLAGS that survive to the first call */
+    c->sp = sub16(c, c->sp, 0x12);   /* SUB SP,18 */
 
     wr8(m, c->ss, (uint16_t)(c->bp - 6), 0);
     c->ax = rd16(m, c->ds, 0x5D96);

@@ -33,7 +33,7 @@ static void ovl_001c_0951(machine *m, cpu *c)
     if (!call_002B_004D(m, c, 0x0970))
         return;
 
-    /* Store AX into the bp-6 local; LEA DI,[bp-2] makes DI its address.
+    /* Store AX into the bp-6 local; LEA DI,[bp-2]: DI = bp-2.
      * Call 3 (removes 6 bytes): SS, DI and a word with AL=0Ah. */
     wr16(m, c->ss, (uint16_t)(c->bp - 6), c->ax);
     c->di = (uint16_t)(c->bp - 2);

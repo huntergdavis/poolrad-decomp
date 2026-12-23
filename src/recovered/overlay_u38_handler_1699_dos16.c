@@ -6,8 +6,8 @@ DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_NEAR(15EB)
 
 /* Stack frame of ovl_0038_1699 (bp points at the saved BP word pushed in the
- * prologue). The two argument words reused by both calls are the far pointer
- * stored at bp+0xE (segment, higher address) and bp+0xC (offset). */
+ * prologue). The far pointer at bp+0xE (segment, higher address) and bp+0xC
+ * (offset) is pushed before the first call and taken by the second. */
 enum { REC_OFF = 0x0C, REC_SEG = 0x0E };
 
 /* Push the far pointer stored in the frame in the original's order:
