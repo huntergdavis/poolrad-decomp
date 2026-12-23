@@ -1,24 +1,40 @@
-# Merged C callable progress
+# Callable Progress Topline
 
-The Desk reads `docs/re/progress.json` from `main`. Both fields are JSON
-integers. `merged_c_callables` counts independently reviewed bounded C
-callables merged into `main`. `locked_denominator` is 813, comprising 722
-game routines and 91 source-unresolved routines. For the status label,
-format `100 * merged_c_callables / locked_denominator` to one decimal place.
+`docs/re/progress.json` records the Desk topline count:
+`merged_c_callables` is the number of rows in
+`docs/re/strict_full_c_addresses.csv`, over the locked denominator `813`.
 
-The initial count of 382 includes the Friends merge at `46fe663f`.
-For each PR that adds bounded callable credit, update the manifest in that
-same PR, before publishing the commit for final review. For example, when
-the PR's base has 382 merged callables and the PR adds one:
+## Command
+
+To update `docs/re/progress.json` from the CSV:
 
 ```sh
-python3 tools/update_c_callable_progress.py --expected 382 --credit 1
+python3 tools/update_c_callable_progress.py
 ```
 
-Review the credit alongside the callable. The Coordinator serializes credited
-merges and verifies immediately before accepting each PR that its proposed
-count equals the live main count plus the reviewed credit. If the live count
-has advanced, regenerate against the new base and review the new head before
-merging. Merge publishes the new count with the code. A PR with zero credit
-leaves the manifest unchanged. This total includes bounded models and
-does not represent strict full-C or native gameplay coverage.
+To verify without writing anything:
+
+```sh
+python3 tools/update_c_callable_progress.py --check
+```
+
+Every accounting PR changes `docs/re/strict_full_c_addresses.csv` and
+`docs/re/progress.json` together, and CI runs `--check` to enforce that they
+match.
+
+## History
+
+On 2026-12-23, the strict count (`400`) replaced the old bounded count
+(`402`). The old count was updated by hand, went stale, and had no list of
+routine names behind it.
+
+## What the check does not prove
+
+`docs/re/function_backlog_reconciliation.csv` has 808 rows with
+`kind == "callable"`, not 813. The census (`FUNCTION_CEILING_CENSUS.md`) found
+seven more routines that have no row in the table: 2 in an overlay unit and 5
+in the timer driver at segment `08AE`. No credited ID is one of them;
+crediting one requires adding a row first.
+
+`808 + 7 = 815`, and the file that explains `815` against `813` was not found,
+so that discrepancy remains open. The locked denominator remains `813`.

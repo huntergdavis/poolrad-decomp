@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""Apply an independently reviewed callable credit to the Desk manifest."""
+"""Compute or verify the Desk topline from docs/re/strict_full_c_addresses.csv."""
 
 import argparse
+import csv
 import json
+import re
+import sys
 from pathlib import Path
 
-MANIFEST = Path(__file__).resolve().parents[1] / "docs/re/progress.json"
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "docs/re/progress.json"
+STRICT_CSV = ROOT / "docs/re/strict_full_c_addresses.csv"
+BACKLOG_CSV = ROOT / "docs/re/function_backlog_reconciliation.csv"
+LOCKED_DENOMINATOR = 813
+RES_SEG_OFF_RE = re.compile(r"^RES_([0-9A-Fa-f]{4})_([0-9A-Fa-f]{4})$")
 
 
 def unique_object(pairs):
@@ -17,36 +25,144 @@ def unique_object(pairs):
     return result
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--expected", type=int, required=True,
-                        help="merged count from the PR's main base")
-    parser.add_argument("--credit", type=int, required=True,
-                        help="number of bounded callables approved for this PR")
-    args = parser.parse_args()
-
+def load_manifest(path=MANIFEST):
     try:
-        progress = json.loads(MANIFEST.read_text(encoding="utf-8"),
-                              object_pairs_hook=unique_object)
+        progress = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=unique_object,
+        )
     except (OSError, ValueError) as exc:
-        parser.error(f"cannot read callable progress: {exc}")
+        raise ValueError(f"cannot read callable progress: {exc}") from exc
     if not isinstance(progress, dict) or set(progress) != {
-        "merged_c_callables", "locked_denominator"
+        "merged_c_callables",
+        "locked_denominator",
     }:
-        parser.error("invalid callable progress fields")
+        raise ValueError("invalid callable progress fields")
     current = progress["merged_c_callables"]
     denominator = progress["locked_denominator"]
-    if (type(current) is not int or type(denominator) is not int
-            or denominator != 813 or not 0 <= current <= denominator):
-        parser.error("invalid callable progress manifest")
-    if current != args.expected:
-        parser.error(f"expected {args.expected} merged callables, found {current}")
-    if not 1 <= args.credit <= denominator - current:
-        parser.error("credit must be positive and fit within the locked denominator")
+    if (
+        type(current) is not int
+        or type(denominator) is not int
+        or denominator != LOCKED_DENOMINATOR
+        or not 0 <= current <= denominator
+    ):
+        raise ValueError("invalid callable progress manifest")
+    return progress
 
-    progress["merged_c_callables"] = current + args.credit
+
+def load_backlog_index(path=BACKLOG_CSV):
+    by_id = {}
+    by_alias = {}
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or not {"id", "aliases", "kind"}.issubset(
+            reader.fieldnames
+        ):
+            raise ValueError(f"missing required columns in {path}")
+        for row in reader:
+            row_id = row["id"].strip()
+            if not row_id:
+                continue
+            by_id[row_id] = row
+            aliases = row["aliases"].strip()
+            if aliases:
+                for alias in aliases.split(";"):
+                    alias = alias.strip()
+                    if alias and alias not in by_alias:
+                        by_alias[alias] = row
+    return by_id, by_alias
+
+
+def resolve_id(item_id, by_id, by_alias):
+    if item_id in by_id:
+        return by_id[item_id]
+    if item_id in by_alias:
+        return by_alias[item_id]
+    match = RES_SEG_OFF_RE.match(item_id)
+    if match:
+        seg = int(match.group(1), 16)
+        off = int(match.group(2), 16)
+        image_id = f"RES_IMAGE_{seg * 16 + off:05X}"
+        if image_id in by_id:
+            return by_id[image_id]
+        if image_id in by_alias:
+            return by_alias[image_id]
+    return None
+
+
+def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV):
+    by_id, by_alias = load_backlog_index(backlog_csv)
+    seen_ids = set()
+    seen_routines = {}
+    count = 0
+
+    with strict_csv.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or "id" not in reader.fieldnames:
+            raise ValueError(f"missing 'id' column in {strict_csv}")
+        for row in reader:
+            item_id = row["id"].strip()
+            if not item_id:
+                raise ValueError(f"empty ID in {strict_csv}")
+            if item_id in seen_ids:
+                raise ValueError(f"duplicate ID in CSV: {item_id}")
+            seen_ids.add(item_id)
+
+            target = resolve_id(item_id, by_id, by_alias)
+            if target is None:
+                raise ValueError(f"ID does not resolve in backlog CSV: {item_id}")
+            if target["kind"].strip() != "callable":
+                raise ValueError(
+                    f"ID {item_id} resolves to {target['id']} with kind "
+                    f"{target['kind']!r}, expected 'callable'"
+                )
+            routine_id = target["id"].strip()
+            if routine_id in seen_routines:
+                raise ValueError(
+                    f"two IDs name the same routine ({routine_id}): "
+                    f"{seen_routines[routine_id]} and {item_id}"
+                )
+            seen_routines[routine_id] = item_id
+            count += 1
+
+    if count > LOCKED_DENOMINATOR:
+        raise ValueError(
+            f"strict count {count} exceeds locked denominator {LOCKED_DENOMINATOR}"
+        )
+    return count
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="verify progress.json without modifying it",
+    )
+    args = parser.parse_args(argv)
+
+    try:
+        progress = load_manifest(MANIFEST)
+        expected = compute_strict_count(STRICT_CSV, BACKLOG_CSV)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    if args.check:
+        current = progress["merged_c_callables"]
+        if current != expected:
+            print(
+                f"error: progress.json has merged_c_callables={current}, "
+                f"expected {expected} from {STRICT_CSV.name}",
+                file=sys.stderr,
+            )
+            return 1
+        return 0
+
+    progress["merged_c_callables"] = expected
     MANIFEST.write_text(json.dumps(progress, indent=2) + "\n", encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
