@@ -18,9 +18,13 @@ The body sets the mode byte `DS:49F3` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)
 - the body must have the SHA-256 of the case file, and its name must be segment and start,
 - the segment words of its far calls must be exactly the places in the body that START.EXE's relocation table lists.
 
+For every row, resident or overlay, the cases that run to the end must together reach every instruction. A case that stops at a call does not count: with only such a case, C that pushes the wrong word after that call would pass. `tests/recovered/test_check_dos16_handlers.py` tests this rule without game files.
+
 It refuses a case file with a wrong segment, start, hash or name, a missing or moved relocation, a missing call, or both `unit` and `segment`.
 
 ## Limits
 
+- The body runs at segment F000h, and the case file chooses the loaded segment words and the bytes each callee removes. Neither comes from a loaded START.EXE. A routine that compares segments or reads data in its own segment needs another check.
+- A near call must have the frame of a far one (`PUSH CS` first). A callee that returns near is not supported.
 - The checker uses Unicorn, not DOS hardware, and stubs the outside calls.
 - A routine that uses interrupts, port output or an indirect call still cannot be checked this way.

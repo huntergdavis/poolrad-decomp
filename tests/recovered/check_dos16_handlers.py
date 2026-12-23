@@ -13,7 +13,8 @@ they set AX, BX, CX, DX, SI, DI, ES and FLAGS from the seed, may change listed
 memory, and return as the callee's own RETF does. Compared are the state at
 every outside call (14 registers and all RAM) and the state at the end. In a
 case with "stop" the C's callback refuses that call; the C must return
-CALL_ABORT with the state at the callee's entry.
+CALL_ABORT with the state at the callee's entry. A row passes only if its cases
+that run to the end reach every instruction; cases with "stop" do not count.
 
 AF after a shift is undefined. The library sets it to 1. This checker builds the
 C with 0, as Unicorn leaves it, so it says nothing about AF after a shift.
@@ -142,12 +143,30 @@ def original(row):
     assert {(c["seg"], c["off"]) for c in row["calls"] if c["far"]} == far
     assert {(c["seg"], c["off"]) for c in row["calls"] if not c["far"]} == near
     assert sorted(site for site, _ in row["fixups"]) == sorted(f for f in sites if start <= f < end)
+    loaded = dict(row["fixups"])          # each far call goes where its loaded segment word says
+    assert all(c["args"] >= 0 and c["args"] % 2 == 0 for c in row["calls"])
+    load_of = {(c["seg"], c["off"]): c["load"] for c in row["calls"] if c["far"]}
+    for i in ins:
+        if i.mnemonic == "lcall":
+            assert loaded[i.address + 3] == load_of[tuple(int(x, 16) for x in i.op_str.split(", "))]
     image = bytearray(body)
     for site, value in row["fixups"]:
         image[site - start:site - start + 2] = value.to_bytes(2, "little")
     stubs = {linear(c["load"] if c["far"] else CODE_SEG, c["off"]): (c["seg"], c["off"], c["args"]) for c in row["calls"]}
     assert len(stubs) == len(row["calls"])
     return bytes(image), stubs
+
+
+def instruction_starts(row, image):
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+    return {i.address for i in Cs(CS_ARCH_X86, CS_MODE_16).disasm(image, row["start"])}
+
+
+def require_coverage(name, instructions, returned, reached):
+    """Refuse a row whose cases never run to the end, or miss instructions when they do."""
+    assert returned, (name, "no case runs to the end")
+    missing = sorted(instructions - reached)
+    assert not missing, (name, "not reached by a case that runs to the end", [hex(a) for a in missing])
 
 
 def entry(row, image, case):
@@ -292,9 +311,11 @@ def main():
             return
         for row in rows:
             image, stubs = original(row)
-            reached = set()
+            reached, returned = set(), 0
             for number, case in enumerate(row["cases"], 1):
-                compare(row, image, stubs, models[row["id"]], number, case, reached)
+                compare(row, image, stubs, models[row["id"]], number, case, set() if case["stop"] else reached)
+                returned += not case["stop"]
+            require_coverage(row["id"], instruction_starts(row, image), returned, reached)
             print("%s original-byte full-state parity: %d cases, %d instructions reached" % (
                 row["id"], len(row["cases"]), len(reached)))
 
