@@ -251,6 +251,7 @@ overlay_u38_handler_1aaa_dos16.c,flat,no,no
 overlay_u38_handler_1ba8.c,flat,no,no
 overlay_u38_handler_1cad.c,flat,no,no
 overlay_u38_handler_1e77.c,flat,no,no
+overlay_u38_handler_1e77_dos16.c,flat,no,no
 overlay_u38_handler_23a4.c,flat,no,no
 overlay_u38_handler_23a4_dos16.c,flat,no,no
 overlay_u38_handler_23c2.c,flat,no,no
