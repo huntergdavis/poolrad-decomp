@@ -1,6 +1,6 @@
 # Sixteen routines in ten overlay units: identity arguments
 
-Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP ruled on them on 2026-12-22, on the version with SHA-256 `ccf2bd9a162fb4e90db222259e04ad11f099692bd01fa97d19f4fbbb68488141`: fifteen accepted, and `OVL_03CE_0022` deferred. Each row stands or falls on its own. No row here has credit.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP ruled on them on 2026-12-22, on the version with SHA-256 `ccf2bd9a162fb4e90db222259e04ad11f099692bd01fa97d19f4fbbb68488141`: fifteen accepted, and `OVL_03CE_0022` deferred. The strict credit of the fifteen rests on the checker under "C and checks", which runs the original instructions; `OVL_03CE_0022` has no credit. Each row stands or falls on its own.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`. Quoted texts are Pascal strings in the routine's own code segment unless the row says otherwise.
 
