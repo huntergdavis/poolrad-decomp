@@ -1,4 +1,4 @@
-/* Bounded model of GAME.OVR unit 0x1c +0x0817 (ECL opcode 0x0D); see docs/re/U1C_APPROACH_0817.md. */
+/* SUPERSEDED for OVL_001C_0817 by overlay_u1c_handler_0817_dos16.c; kept for its own tests and audits. */ /* Bounded model of GAME.OVR unit 0x1c +0x0817 (ECL opcode 0x0D); see docs/re/U1C_APPROACH_0817.md. */
 #include "poolrad/recovered/overlay_u1c_approach_0817.h"
 
 #include <string.h>

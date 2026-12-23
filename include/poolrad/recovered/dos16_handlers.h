@@ -16,12 +16,14 @@ typedef enum {
     PR_DOS16_OK = 0,
     PR_DOS16_ARGUMENT,   /* null pointer, RAM not 1 MiB, or IP not the entry; nothing changed */
     PR_DOS16_CALL_ABORT, /* the callback refused an outside call; state is as at the callee's entry */
-    PR_DOS16_TRANSFER    /* an outside call came back to another CS:IP; state is as it left it */
+    PR_DOS16_TRANSFER    /* an outside call came back to another CS:IP or with another BP; state is as it left it */
 } pr_dos16_status;
 
 /* Runs one outside call. The return address is pushed and CS:IP is the target.
  * seg and off are the call's segment and offset in the original file; seg is 0
- * for a near call inside the unit. Return 0 to refuse the call. */
+ * for a near call inside the unit. Return 0 to refuse the call.
+ * An outside routine returns with the caller's BP; otherwise the C stops with
+ * PR_DOS16_TRANSFER. docs/re/DOS16_OUTSIDE_CALLS.md says what is known of the original's. */
 typedef int (*pr_dos16_call)(void *context, uint16_t seg, uint16_t off,
                              uint8_t *ram, pr_dos16_cpu *cpu);
 
@@ -43,6 +45,46 @@ pr_dos16_handler pr_ovl_005e_2414;
 pr_dos16_handler pr_ovl_005e_3b93;
 pr_dos16_handler pr_ovl_0068_073b;
 pr_dos16_handler pr_ovl_006c_1f37;
+pr_dos16_handler pr_ovl_001c_0001;
+pr_dos16_handler pr_ovl_001c_02e0;
+pr_dos16_handler pr_ovl_001c_0817;
+pr_dos16_handler pr_ovl_001c_2aa2;
+pr_dos16_handler pr_ovl_001e_0401;
+pr_dos16_handler pr_ovl_001e_0751;
+pr_dos16_handler pr_ovl_001e_083a;
+pr_dos16_handler pr_ovl_0025_20cc;
+pr_dos16_handler pr_ovl_0031_0203;
+pr_dos16_handler pr_ovl_0038_070f;
+pr_dos16_handler pr_ovl_0038_0fac;
+pr_dos16_handler pr_ovl_0038_1545;
+pr_dos16_handler pr_ovl_0038_15eb;
+pr_dos16_handler pr_ovl_0038_176f;
+pr_dos16_handler pr_ovl_0038_19d9;
+pr_dos16_handler pr_ovl_0038_1a19;
+pr_dos16_handler pr_ovl_0038_1a4c;
+pr_dos16_handler pr_ovl_0038_23a4;
+pr_dos16_handler pr_ovl_0038_23c2;
+pr_dos16_handler pr_ovl_0038_2610;
+pr_dos16_handler pr_ovl_0038_2c1c;
+pr_dos16_handler pr_ovl_005e_0000;
+pr_dos16_handler pr_ovl_005e_2998;
+pr_dos16_handler pr_ovl_006c_34df;
+pr_dos16_handler pr_ovl_0086_100f;
+pr_dos16_handler pr_ovl_0086_1040;
+pr_dos16_handler pr_ovl_0086_106b;
+pr_dos16_handler pr_ovl_0086_10a7;
+pr_dos16_handler pr_ovl_0086_1190;
+pr_dos16_handler pr_ovl_0086_14c7;
+pr_dos16_handler pr_ovl_0086_19c3;
+pr_dos16_handler pr_ovl_0086_1a8a;
+pr_dos16_handler pr_ovl_0086_2217;
+pr_dos16_handler pr_ovl_0086_24d6;
+pr_dos16_handler pr_ovl_0086_2892;
+pr_dos16_handler pr_ovl_0086_2c09;
+pr_dos16_handler pr_ovl_0086_2e02;
+pr_dos16_handler pr_ovl_0086_3058;
+pr_dos16_handler pr_ovl_009e_1656;
+pr_dos16_handler pr_ovl_03c6_02d5;
 pr_dos16_handler pr_ovl_007d_0b0a;
 pr_dos16_handler pr_ovl_007d_0bb2;
 pr_dos16_handler pr_ovl_0086_0a91;

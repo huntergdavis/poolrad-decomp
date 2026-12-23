@@ -1,4 +1,4 @@
-/* GAME.OVR U5E [0000,0123); docs/re/U5E_MEMBER_SETUP_0000_CPU.md. */
+/* SUPERSEDED for OVL_005E_0000 by overlay_u5e_handler_0000_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U5E [0000,0123); docs/re/U5E_MEMBER_SETUP_0000_CPU.md. */
 #include "poolrad/recovered/overlay_u5e_member_setup_0000_cpu.h"
 #include "poolrad/recovered/overlay_u5e_entry2_0123.h"
 #include "poolrad/recovered/overlay_u5e_half_0e52.h"

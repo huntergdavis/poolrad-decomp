@@ -1,4 +1,4 @@
-/* GAME.OVR U38: readable translation of [23C2,23E0). */
+/* SUPERSEDED for OVL_0038_23C2 by overlay_u38_handler_23c2_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U38: readable translation of [23C2,23E0). */
 #include "poolrad/recovered/overlay_u38_handler_23c2.h"
 #include "overlay_u38_batch1_internal.h"
 

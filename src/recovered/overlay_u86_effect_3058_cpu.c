@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [3058,3092); docs/re/U86_EFFECT_3058_CPU.md. */
+/* SUPERSEDED for OVL_0086_3058 by overlay_u86_handler_3058_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [3058,3092); docs/re/U86_EFFECT_3058_CPU.md. */
 #include "poolrad/recovered/overlay_u86_effect_3058_cpu.h"
 
 #include <string.h>

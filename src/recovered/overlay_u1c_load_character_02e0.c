@@ -1,4 +1,4 @@
-/* Translation of unit 0x1c +0x02E0 (ECL opcode 0x0A, LOAD CHARACTER). File 0x1026, 212 bytes, 70 instructions, RETF.
+/* SUPERSEDED for OVL_001C_02E0 by overlay_u1c_handler_02e0_dos16.c; kept for its own tests and audits. */ /* Translation of unit 0x1c +0x02E0 (ECL opcode 0x0A, LOAD CHARACTER). File 0x1026, 212 bytes, 70 instructions, RETF.
  * Each block below names the file offsets it translates (unit-relative, +0x02E0 base). The disassembly was taken with capstone in
  * 16-bit mode. Claim and checks: docs/re/U1C_LOAD_CHARACTER_02E0.md. */
 #include "poolrad/recovered/overlay_u1c_load_character_02e0.h"

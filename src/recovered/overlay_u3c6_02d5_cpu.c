@@ -1,4 +1,4 @@
-#include "poolrad/recovered/overlay_u3c6_02d5_cpu.h"
+/* SUPERSEDED for OVL_03C6_02D5 by overlay_u3c6_handler_02d5_dos16.c; kept for its own tests and audits. */ #include "poolrad/recovered/overlay_u3c6_02d5_cpu.h"
 #include "poolrad/borland_rtl.h"
 
 /* OVL_03C6_02D5: canonical_seg=0x03C6 entry=0x02D5 reachable_end=0x03A0 (203 code B, 203 bound B) */

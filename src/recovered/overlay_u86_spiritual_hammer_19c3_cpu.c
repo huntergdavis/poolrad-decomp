@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [19C3,1A09); docs/re/U86_SPIRITUAL_HAMMER_19C3_CPU.md. */
+/* SUPERSEDED for OVL_0086_19C3 by overlay_u86_handler_19c3_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [19C3,1A09); docs/re/U86_SPIRITUAL_HAMMER_19C3_CPU.md. */
 #include "poolrad/recovered/overlay_u86_spiritual_hammer_19c3_cpu.h"
 
 #define MASK (PR_SYSTEM_LEAF_RAM_SIZE - 1u)

@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [2C09,2C37); docs/re/U86_SLOW_2C09_CPU.md. */
+/* SUPERSEDED for OVL_0086_2C09 by overlay_u86_handler_2c09_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [2C09,2C37); docs/re/U86_SLOW_2C09_CPU.md. */
 #include "poolrad/recovered/overlay_u86_slow_2c09_cpu.h"
 
 #include "poolrad/recovered/resident_00ba_zero_test_23b7_cpu.h"
