@@ -4,10 +4,11 @@ An outside routine returns with the caller's BP; otherwise the C stops with `PR_
 
 - **Why it matters:** the original uses BP live, while the C computes frame addresses such as BP-5 once and uses them after outside calls. If a called routine came back with another BP, the two would differ.
 - **What supports it:** `tools/overlay/check_callee_bp.py` checks the original's routines. It starts with the 127 outside routines in the committed case files and 172 more in the handler tables, and follows their direct calls to the end: 682 routines. For 681 of them it runs every path with a symbolic SP, BP and stack, and every path that returns gives back the caller's BP, with SP at the return address. By reading: one, that is `Intr`, which enters the interrupt with a `RETF`.
-- **What that takes for granted:** no store through a computed address hits the slot that holds the caller's BP; the 9 routines with indirect calls reach only the routines the script names for them, and those keep BP; interrupts keep BP. It is an analysis of the code, not of a run of the game.
+- **What it refuses:** instructions it does not model (32-bit operands, writes to SS, `PUSHA`, `POPA`, `ENTER`, `LEAVE`, other changes of SP), and stores at a fixed BP offset into the return address or the caller's frame. No routine it reached has any of these.
+- **What it takes for granted:** no store through a computed address, string instructions included, hits a slot that holds a caller's BP or a return address. The 9 routines with indirect calls reach only the kinds of routine that the script lists for them; those keep BP and remove exactly the bytes listed there. Interrupts keep BP and SS:SP. `INT 23h` (Ctrl-Break) and the library's end of the program do not come back. It is an analysis of the code, not of a run of the game.
 - **What enforces it:** `dos16_enter` compares BP after each outside call, as it compares CS:IP. The C test covers it at each outside call that a routine makes when RAM is 0 and every callee returns AL = 1; not every call site is reached that way.
 
-The VP accepted this on 2026-12-23, after a review showed that the C relied on it without saying so. Two later reviews showed that the first version of the script only recognised patterns; their counterexamples are in `tests/recovered/test_check_callee_bp.py`.
+The VP accepted this on 2026-12-23, after a review showed that the C relied on it without saying so. Later reviews found routines that earlier versions of the script would have let pass; those counterexamples are in `tests/recovered/test_check_callee_bp.py`.
 
 ## Stubs that hold a shifted start
 
