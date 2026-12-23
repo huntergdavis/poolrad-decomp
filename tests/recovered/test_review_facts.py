@@ -60,6 +60,17 @@ def main():
             text = changed(old, new, part)
         report(what, F.check(text, game)[1], want)
 
+    folder = ROOT / "docs/re"
+    report("citations as written", F.uncited(DOC, folder)[1], None)
+    cell = "`DS:681B` with 40h ([DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md))"
+    for what, old, new, want in (
+            ("document without the cell, table", cell, "`DS:681B` ([U86_PROCVARS_3413.md](RESIDENT_PARTY_COUNT.md))", "DS:681B is not in"),
+            ("cell the document does not name", cell, "`DS:6C95/6C97` ([a](U86_CURE_LIGHT_WOUNDS_106B_CPU.md))", "DS:6C95/6C97 is not in"),
+            ("cited document is missing", cell, "`DS:681B` ([a](NO_SUCH_FILE.md))", "DS:681B is not in"),
+            ("wrong field in the introduction", "C+104h, the next pointer,", "C+105h, the next pointer,", "C+105h is not in")):
+        assert DOC.count(old) == 1, what
+        report(what, F.uncited(DOC.replace(old, new), folder)[1], want)
+
     body = re.search(r"\| `OVL_0033_1E31` \| \S+ \| (\w+)h", DOC)
     at = int(body[1], 16)
     ovr = bytearray(game.ovr)
