@@ -53,6 +53,8 @@ jobs:
         run: python3 -m unittest discover -s tools/overlay -p 'test_strict_candidate_queue.py'
       - name: Unit ownership table (no identity, no credit)
         run: python3 -m unittest discover -s tools/overlay -p 'test_unit_ownership.py'
+      - name: Start-up units checker refuses a wrong table (no media)
+        run: python3 -m unittest discover -s tools/overlay -p 'test_startup_units.py'
       - name: Test callable progress topline updater
         run: python3 -m unittest discover -s tools -p 'test_update_c_callable_progress.py'
       - name: Verify callable progress topline matches strict CSV
