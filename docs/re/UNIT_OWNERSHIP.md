@@ -8,7 +8,7 @@
 - It gives no credit, is no factor 2, and does not make a caller valid for factor 1. Each of the 78 routines still needs its own two-factor argument.
 - A routine that turns out to be library code, such as a known runtime or toolkit body, loses the value and leaves the table.
 
-No accounting tool reads the table, so no count changes. `tools/overlay/unit_ownership.py` checks it: every row is a callable backlog row whose owner was open, is not the initialization of a unit, is in the unit given, and that unit has at least three verified game routines. Its test also pins the 78 IDs.
+No accounting tool reads the table, so no count changes. `tools/overlay/unit_ownership.py` checks it: every row is a callable backlog row whose owner was open, is not the initialization of a unit, is in the unit given, and that unit has at least three verified game routines. It also pins the 78 IDs, because the backlog is a snapshot in which a routine verified since then still looks open. A listed routine that is verified later stays in the table.
 
 ## Evidence
 
@@ -95,4 +95,4 @@ The verified routines are those of 2026-12-23, after the credit change that brou
 
 ## Still open
 
-Thirty-four routines stay open, because their unit has fewer than three verified routines: 18 in resident 0464, 10 in resident 08AE, 2 in resident 03F1, 1 in resident 042B, and `OVL_0017_0000`, `OVL_03B6_0207` and `OVL_03D2_0004`. The 44 empty unit initializations are not in the table.
+Thirty-four routines stay open, because their unit has fewer than three verified routines: 18 in resident 0464, 10 in resident 08AE, 2 in resident 03F1, 1 in resident 042B (`RES_IMAGE_04354`, the initialization of that unit, which has real code), and `OVL_0017_0000`, `OVL_03B6_0207` and `OVL_03D2_0004`. The 44 empty unit initializations are not in the table.

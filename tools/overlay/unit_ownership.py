@@ -7,10 +7,15 @@ tool reads this table. A routine that turns out to be library code is removed fr
 """
 import collections
 import csv
+import hashlib
 import sys
 from pathlib import Path
 
 RE = Path(__file__).resolve().parents[2] / "docs/re"
+# SHA-256 of the sorted IDs, one per line: the VP ruled on exactly these rows. The backlog is a snapshot, so a row
+# verified since then still looks open there; only this pin keeps it out. A new set needs a new ruling, except that
+# a routine found to be library code is removed. A listed row that gets verified later stays: its unit is the same.
+RULED = "d39bb08c98d6f82a2ec90641de10ddf72c993497fce23f1feaa503dd20238946"
 MINIMUM = 3  # verified game routines a unit must hold
 # first paragraph of each resident unit, from the start-up list of START.EXE; 0 is the main program
 RESIDENT = (0x000, 0x0BA, 0x3DA, 0x3ED, 0x3F1, 0x42B, 0x464, 0x709, 0x802, 0x899, 0x8AE, 0xA31, 0xA40, 0xAF8)
@@ -50,6 +55,8 @@ def problems(owned, backlog, overlay, identities):
             verified.add("OVL_%04X_%04X" % tuple(int(x, 16) for x in r["id"].split(":")))
     per_unit = collections.Counter(unit_of(rows[i]) for i in verified if i in rows)
     found = []
+    if hashlib.sha256("\n".join(sorted(r["id"] for r in owned)).encode()).hexdigest() != RULED:
+        found.append("the rows are not the ones the VP ruled on (RULED)")
     for name, count in collections.Counter(r["id"] for r in owned).items():
         if count > 1:
             found.append(name + " is listed twice")

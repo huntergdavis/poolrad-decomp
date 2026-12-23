@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """unit_ownership.py: the committed table passes, and each rule refuses what it should."""
 import copy
-import hashlib
 import unittest
 
 import unit_ownership as uo
-
-
-RULED = "d39bb08c98d6f82a2ec90641de10ddf72c993497fce23f1feaa503dd20238946"  # of the sorted IDs, one per line
 
 
 class UnitOwnershipTest(unittest.TestCase):
@@ -24,10 +20,7 @@ class UnitOwnershipTest(unittest.TestCase):
 
     def test_committed_table(self):
         self.assertEqual(uo.problems(self.owned, *self.rest), [])
-        ids = sorted(r["id"] for r in self.owned)
-        self.assertEqual(len(ids), 78)
-        self.assertEqual(hashlib.sha256("\n".join(ids).encode()).hexdigest(), RULED,
-                         "the VP ruled on exactly these rows; a removed library routine needs a new digest")
+        self.assertEqual(len(self.owned), 78)
 
     def test_refusals(self):
         add = lambda name, unit: lambda t: t.append(dict(id=name, unit=unit, ownership="game_unit",
@@ -47,6 +40,14 @@ class UnitOwnershipTest(unittest.TestCase):
                             ("OVL_001C_13D7", "never open"), ("OVL_0038_19D9", "never open")):
             self.refused(lambda t: t[0].update(id=name, unit=uo.unit_of(rows[name])), words)
         self.refused(lambda t: t[0].update(evidence_doc="docs/re/OTHER.md"), "another document")
+
+    def test_only_the_ruled_rows_pass(self):
+        rows = {r["id"]: r for r in self.rest[0]}
+        for name in ("OVL_0025_0411", "OVL_0025_0511"):  # verified or evidenced since the snapshot
+            self.refused(lambda t: t[0].update(id=name, unit=uo.unit_of(rows[name])), "not the ones the VP ruled on")
+        self.refused(lambda t: t.pop(), "not the ones the VP ruled on")
+        order = list(reversed(self.owned))
+        self.assertEqual(uo.problems(order, *self.rest), [])
 
     def test_no_accounting_tool_reads_the_table(self):
         tools = uo.RE.parents[1] / "tools"
