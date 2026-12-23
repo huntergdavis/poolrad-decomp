@@ -36,7 +36,7 @@ static void push_al(machine *m, cpu *c, uint8_t v)
     push16(m, c, c->ax);
 }
 
-/* PUSH the local pair bp-2h (segment-ish word) then bp-4h. */
+/* PUSH the local pair bp-2h (the segment word) then bp-4h. */
 static void push_local_pair(machine *m, cpu *c)
 {
     push_frame_word(m, c, -2);

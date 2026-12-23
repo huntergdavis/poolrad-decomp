@@ -89,7 +89,7 @@ static void ovl_001e_0928(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 0x114);   /* SUB SP,114h: FLAGS survive to the CMP */
+    c->sp = sub16(c, c->sp, 0x114);   /* SUB SP,114h: the CMP that follows replaces the FLAGS */
     if (!body(m, c))
         return;                        /* a callee did not come back */
     c->sp = c->bp;

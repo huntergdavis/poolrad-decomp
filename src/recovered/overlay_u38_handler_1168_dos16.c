@@ -65,9 +65,9 @@ static bool body(machine *m, cpu *c)
         push_al(m, c, 0);
         if (!call_00B0_007F(m, c, 0x11AF))
             return false;
-        uint8_t counter = rd8(m, c->ds, 0x49F3);
-        cmp8(c, counter, 5);
-        if (counter != 5) {
+        uint8_t mode = rd8(m, c->ds, 0x49F3);
+        cmp8(c, mode, 5);
+        if (mode != 5) {
             push16(m, c, rd16(m, c->ds, 0x5D94));
             push16(m, c, rd16(m, c->ds, 0x5D92));
             if (!call_00BA_0767(m, c, 0x11C3))

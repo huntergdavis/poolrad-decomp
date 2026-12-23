@@ -107,7 +107,7 @@ static void ovl_007d_0871(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 0x20);   /* SUB SP,20h: FLAGS survive to the CMP */
+    c->sp = sub16(c, c->sp, 0x20);   /* SUB SP,20h: the INC that follows replaces most FLAGS */
     if (!body(m, c))
         return;                        /* a callee did not come back */
     c->sp = c->bp;

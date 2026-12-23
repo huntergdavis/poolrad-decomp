@@ -47,7 +47,7 @@ static void ovl_0086_1439(machine *m, cpu *c)
         return;
     wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));
 
-    /* 0B0:004D: the flag byte again, two zeros, the local byte as a halved word, then 4. */
+    /* 0B0:004D: takes the halved local byte and 4; the spell ID and two words with AL 0 stay for 08C3. */
     push_al(m, c, rd8(m, c->ds, 0x681B));
     push_al(m, c, 0);
     push_al(m, c, 0);

@@ -46,9 +46,9 @@ static bool body(machine *m, cpu *c)
 
     /* if the field is above 25, clamp it back to 25 */
     load_rec_pointer(m, c);
-    uint8_t counter = rd8(m, c->es, (uint16_t)(c->di + 0x15));
-    cmp8(c, counter, 0x19);
-    if (counter > 0x19) { /* JBE (CF || ZF) skips the clamp; clamp only when above 25 */
+    uint8_t field = rd8(m, c->es, (uint16_t)(c->di + 0x15));
+    cmp8(c, field, 0x19);
+    if (field > 0x19) { /* JBE (CF || ZF) skips the clamp; clamp only when above 25 */
         load_rec_pointer(m, c);
         wr8(m, c->es, (uint16_t)(c->di + 0x15), 0x19);
     }
