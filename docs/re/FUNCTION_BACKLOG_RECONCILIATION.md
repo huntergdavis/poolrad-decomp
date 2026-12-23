@@ -87,6 +87,12 @@ seven addresses read from the census corrections:
 | `RES_08AE_157A` | Timer-handler near helper |
 | `RES_08AE_160B` | Timer-handler near helper; its table targets are interior labels |
 
+**45 empty bodies (44 unit initializations, 1 handler), status open.** Each is `PUSH BP; MOV BP,SP; POP BP; RETF` and nothing else. All 45 stay in the 808, with no credit. The main program of START.EXE begins with 48 far calls, one after another: 35 to entry 0 of each overlay stub and 13 to resident units. Of the 35, 34 reach an empty body that is the last five bytes of its unit; the 35th is `OVL_0016_00AC`, which has real code. Ten of the 13 reach an empty body.
+
+- Overlay: `OVL_0017_0809`, `OVL_0019_0359`, `OVL_001C_3508`, `OVL_001E_0F32`, `OVL_0020_1671`, `OVL_0023_0798`, `OVL_0025_2215`, `OVL_002F_127A`, `OVL_0031_1922`, `OVL_0033_1F8D`, `OVL_0036_0615`, `OVL_0038_38A9`, `OVL_005E_3C6D`, `OVL_0068_10A7`, `OVL_006A_1FD9`, `OVL_006C_4454`, `OVL_006F_23E0`, `OVL_0075_08F6`, `OVL_0077_2B0D`, `OVL_007D_0E60`, `OVL_007F_2256`, `OVL_0086_37B0`, `OVL_009B_045E`, `OVL_009E_1932`, `OVL_03B0_1245`, `OVL_03B4_02A0`, `OVL_03B6_0283`, `OVL_03B9_07C0`, `OVL_03BD_1206`, `OVL_03C2_0BD9`, `OVL_03C6_12FB`, `OVL_03CE_0640`, `OVL_03D2_00F7`, `OVL_040C_02AD`.
+- Resident: `RES_IMAGE_03C3E`, `RES_IMAGE_03DA0`, `RES_IMAGE_03ED0`, `RES_IMAGE_04277`, `RES_IMAGE_0708A`, `RES_IMAGE_08012`, `RES_IMAGE_08988`, `RES_IMAGE_08ACC`, `RES_IMAGE_08CB2`, `RES_IMAGE_0A310`.
+- Handler: `OVL_0086_3092`. Its unit's own initialization is `OVL_0086_37B0`; the unit stores its stub `0096:0151` in a handler table at +3788h.
+
 These seven rows are separate from the 898-row queue. Their addresses and
 ingress are read from the prior census, not re-decoded here; their evidence
 state in this join is conservatively `address_only`. The static CEILING
