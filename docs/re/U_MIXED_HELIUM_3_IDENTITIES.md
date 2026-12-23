@@ -1,6 +1,6 @@
 # Twenty-seven routines in eleven overlay units: identity arguments
 
-Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP accepted all twenty-seven on 2026-12-23, on the version with SHA-256 `430dc4113b188693a3d787bce493227d91d02fad46e23d80a3a2791038552910`; afterwards only this paragraph, the row of `OVL_005E_0123` and the section on shared C changed. They carry no credit in this change. Each row stands or falls on its own.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP accepted all twenty-seven on 2026-12-23, on the version with SHA-256 `430dc4113b188693a3d787bce493227d91d02fad46e23d80a3a2791038552910`; afterwards only this paragraph, the row of `OVL_005E_0123`, the reasons for the rows left out and the section on shared C changed. They carry no credit in this change. Each row stands or falls on its own.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`.
 
@@ -152,7 +152,7 @@ Pascal strings in the code segment of the routine's unit. The body loads each of
 
 Eight more routines have C in the same change, at zero credit:
 
-- **No merged document we found defines the state they work on:** `OVL_001E_0013`, `OVL_001E_0249`, `OVL_0025_1684`, `OVL_0077_1734`, `OVL_0086_228A`, `OVL_03C6_1298`.
+- **They have a document of their own, but we have no argument yet that the body itself uses documented state:** `OVL_001E_0013` ([U1E_CURE_CONFIRM_0013_CPU.md](U1E_CURE_CONFIRM_0013_CPU.md)), `OVL_001E_0249` ([U1E_CURE_BLINDNESS_0249_CPU.md](U1E_CURE_BLINDNESS_0249_CPU.md)), `OVL_0025_1684` ([U25_ENTRY13_1684.md](U25_ENTRY13_1684.md)), `OVL_0077_1734` ([U77_TRADE_1734_CPU.md](U77_TRADE_1734_CPU.md)), `OVL_0086_228A` ([U86_DISEASE_REMOVAL_228A_CPU.md](U86_DISEASE_REMOVAL_228A_CPU.md)), `OVL_03C6_1298` ([U3C6_1298_RECORD.md](U3C6_1298_RECORD.md)).
 - **They only pass a pointer on:** `OVL_0086_2E4D` and `OVL_0086_2FD0`. Each pushes the target pointer for a call and never reads the record.
 
 ## Changes to shared C in this packet
