@@ -11,11 +11,15 @@ For each it runs every path with a symbolic SP, BP and stack: what is pushed whe
 caller's BP, and how many bytes each called routine removes. On every path to a return, BP must be the caller's BP and
 SP must point at the return address. A routine that fails, or that the analysis cannot follow, must be in NAMED: read
 by hand, with the reason. Indirect calls must be in INDIRECT, with where they go. Anything else is a failure (exit 1).
+Instructions that the analysis does not model are refused, not skipped: 32-bit operands or addresses, writes to SS,
+PUSHA, POPA, ENTER, LEAVE, and any other change of SP. A store at a fixed BP offset may not touch the return address
+or anything above the routine's own arguments, that is, the frame of its caller.
 What it takes for granted:
   - a called routine keeps BP and removes what its own returns say (it is checked itself, unless it is NAMED);
-  - an indirect call keeps BP; the handler tables hold only the routines that the installers store;
+  - an indirect call keeps BP and removes the bytes that INDIRECT says; the handler tables hold only the routines that
+    the installers store;
   - no store through a computed address hits the slot that holds the caller's BP; stores at a fixed BP offset are followed;
-  - interrupts keep BP and SP."""
+  - interrupts keep BP and SS:SP; INT 23h (Ctrl-Break) and the library's end of the program do not come back."""
 import collections
 import json
 from pathlib import Path
@@ -113,6 +117,7 @@ class Walk:
 
 
 CALLER = "caller's BP"
+REFUSED = {"pusha", "pushaw", "pushal", "popa", "popaw", "popal", "enter", "leave", "iret", "iretd", "lss", "pushfd", "popfd"}
 FREE = {"cmp", "test", "nop", "cld", "std", "cli", "sti", "cwde", "cdq", "cbw", "cwd", "clc", "stc", "cmc", "int", "out", "in", "sahf", "lahf"}
 
 
@@ -122,10 +127,12 @@ def removed(ins):
     return found.pop() if len(found) == 1 else None
 
 
-def paths(ins, start, target_of, removes, halt=frozenset(), indirect=None, limit=4000):
+def paths(ins, start, target_of, removes, halt=frozenset(), indirect=None, own=None, limit=4000):
     """None if every path to a return gives back the caller's BP, else what goes wrong.
     A state is (SP, BP, slots). SP counts from 0 at the entry; BP is CALLER, a number (a known address) or None;
-    slots maps a known address to CALLER or None for every pushed word that is still on the stack."""
+    slots maps a known address to CALLER or None for every pushed word that is still on the stack.
+    own is (size of the return address, argument bytes) of the routine itself."""
+    own = own or removed(ins)
     todo, seen, returns, ends = [(start, 0, CALLER, ())], set(), 0, 0
     while todo:
         state = todo.pop()
@@ -144,6 +151,8 @@ def paths(ins, start, target_of, removes, halt=frozenset(), indirect=None, limit
         m, ops, slots = i.mnemonic, i.operands, dict(slots)
         where = "+%04Xh %s %s" % (at, m, i.op_str)
         name = [i.reg_name(o.reg) if o.type == 1 else None for o in ops]
+        if 0x66 in i.prefix or 0x67 in i.prefix or m in REFUSED or "ss" in {i.reg_name(x) for x in i.regs_access()[1]}:
+            return where + ": not modelled"
         if (m, i.op_str) == BREAK:
             ends += 1
             continue
@@ -201,10 +210,12 @@ def paths(ins, start, target_of, removes, halt=frozenset(), indirect=None, limit
                 bp = None
             if "sp" in written:
                 return where + ": SP changes in a way that is not followed"
-        if m not in FREE and m not in ("push", "call", "lcall") and ops and ops[0].type == 3 and isinstance(bp, int):
+        if m not in FREE and m not in ("push", "call", "lcall", "mul", "div", "imul", "idiv") and ops and ops[0].type == 3 and isinstance(bp, int):
             mem = ops[0].mem
             if mem.base and i.reg_name(mem.base) == "bp" and not mem.index and (not mem.segment or i.reg_name(mem.segment) == "ss"):
                 low = bp + (mem.disp if mem.disp < 0x8000 else mem.disp - 0x10000)
+                if own is None or low + ops[0].size > 0 and low < own[0] or low + ops[0].size > sum(own):
+                    return where + ": a store into the return address or the caller's frame"
                 for a in list(slots):
                     if low - 2 < a < low + ops[0].size:
                         slots[a] = None
@@ -237,7 +248,7 @@ def main(arguments):
             kind[k] = "failed"
             bad.append("%s %04X:%04X (%s): %s" % (k + (why, e)))
             continue
-        wrong = paths(ins, k[2], lambda i: walk.target_of(k, i), walk.removes, HALT.get(k[:2], frozenset()), INDIRECT.get(k, (None,))[0])
+        wrong = paths(ins, k[2], lambda i: walk.target_of(k, i), walk.removes, HALT.get(k[:2], frozenset()), INDIRECT.get(k, (None,))[0], walk.removes(k))
         kind[k] = "followed" if wrong is None else "named" if k in NAMED else "failed"
         if wrong and k not in NAMED:
             bad.append("%s %04X:%04X (%s): %s" % (k + (why, wrong)))
