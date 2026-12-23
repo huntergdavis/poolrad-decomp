@@ -14,6 +14,10 @@ RE = Path(__file__).resolve().parents[2] / "docs/re"
 MINIMUM = 3  # verified game routines a unit must hold
 # first paragraph of each resident unit, from the start-up list of START.EXE; 0 is the main program
 RESIDENT = (0x000, 0x0BA, 0x3DA, 0x3ED, 0x3F1, 0x42B, 0x464, 0x709, 0x802, 0x899, 0x8AE, 0xA31, 0xA40, 0xAF8)
+# where the start-up list enters the resident units: their initializations, never in the table
+RESIDENT_START = (0x03C3E, 0x03DA0, 0x03ED0, 0x04277, 0x04354, 0x0708A, 0x08012, 0x08988, 0x08ACC, 0x08CB2,
+                  0x0A310, 0x0A400, 0x0AF80)
+OPEN = ("unresolved", "helper_candidate", "game_or_other_library_unresolved")
 
 
 def table(name):
@@ -27,6 +31,13 @@ def unit_of(row):
         return "overlay " + row["id"][4:8]
     address = int(row["original_address"].removeprefix("image:"), 16)
     return "resident %04X" % max(p for p in RESIDENT if p * 16 <= address)
+
+
+def initialization(row):
+    """The unit's initialization: stub entry 0 (offset 20h) of an overlay unit, or a resident start-up target."""
+    if row["domain"] == "overlay":
+        return any(a.startswith("STUB_") and a.endswith("_0020") for a in row["aliases"].split(";"))
+    return int(row["original_address"].removeprefix("image:"), 16) in RESIDENT_START
 
 
 def problems(owned, backlog, overlay, identities):
@@ -51,6 +62,12 @@ def problems(owned, backlog, overlay, identities):
             found.append("%s has the value %s, not game_unit" % (r["id"], r["ownership"]))
         if row["kind"] != "callable":
             found.append("%s is %s in the backlog, not callable" % (r["id"], row["kind"]))
+        if row["queue_classification"] not in OPEN:
+            found.append("%s is %s in the backlog, so its owner was never open" % (r["id"], row["queue_classification"]))
+        if initialization(row):
+            found.append(r["id"] + " is the initialization of its unit")
+        if r["evidence_doc"] != "docs/re/UNIT_OWNERSHIP.md":
+            found.append(r["id"] + " names another document")
         if r["unit"] != unit_of(row):
             found.append("%s is in %s, not %s" % (r["id"], unit_of(row), r["unit"]))
         elif per_unit[r["unit"]] < MINIMUM:

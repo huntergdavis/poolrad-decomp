@@ -8,11 +8,11 @@
 - It gives no credit, is no factor 2, and does not make a caller valid for factor 1. Each of the 78 routines still needs its own two-factor argument.
 - A routine that turns out to be library code, such as a known runtime or toolkit body, loses the value and leaves the table.
 
-No accounting tool reads the table, so no count changes. `tools/overlay/unit_ownership.py` checks it: every row is a callable backlog row, is in the unit given, and that unit has at least three verified game routines.
+No accounting tool reads the table, so no count changes. `tools/overlay/unit_ownership.py` checks it: every row is a callable backlog row whose owner was open, is not the initialization of a unit, is in the unit given, and that unit has at least three verified game routines. Its test also pins the 78 IDs.
 
 ## Evidence
 
-The main program of START.EXE begins with 48 far calls, one after another, at image offsets 0006h to 00F1h. START.EXE is packed with EXEPACK; the offsets are those of the unpacked image. Each call goes to the initialization of one compiled unit: 35 go to entry 0 of the 35 overlay stubs, 13 to resident units. In 34 of the 35 overlay units the initialization is an empty body in the last five bytes of the unit; the 35th is unit 0016 with its real initialization, also at its end. So the list shows real compilation units, each built whole from one source, and a unit that holds verified game routines is a unit of the game.
+The main program of START.EXE begins with 48 far calls, one after another, at image offsets 0006h to 00F1h. START.EXE is packed with EXEPACK; the offsets are those of the unpacked image. Each call goes to the initialization of one compiled unit: 35 go to entry 0 of the 35 overlay stubs, 13 to resident units. In 34 of the 35 overlay units the initialization is an empty body in the last five bytes of the unit; the 35th is unit 0016 with its real initialization, also at its end. So the list shows real compilation units. The compiler builds a unit as a whole, so a unit that holds verified game routines is a unit of the game.
 
 START.EXE SHA-256 `d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd`, GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`.
 
