@@ -4,14 +4,18 @@
     check_callee_bp.py [--list]
 
 The C computes frame addresses once and uses them after outside calls; dos16_enter stops with PR_DOS16_TRANSFER
-if BP changed. This script shows from GAME.OVR and START.EXE that the original's routines keep BP. It starts with every
-outside routine named in tests/recovered/dos16_cases and every routine that an installer stores in a handler table,
-and follows their own direct calls to the end, because a frame is restored only if the nested routines keep BP too.
-Each must be one of these:
-  frame     starts with PUSH BP / MOV BP,SP, writes BP nowhere else, and has POP BP right before every RET
-  no write  no instruction writes BP
-  named     read by hand and listed in NAMED with the reason
-Anything else, any stub that leads to no known routine and any indirect call that is not in INDIRECT is a failure (exit status 1)."""
+if BP changed. This script checks the original's routines in GAME.OVR and START.EXE. It starts with every outside
+routine named in tests/recovered/dos16_cases and every routine that an installer stores in a handler table, and follows
+their direct calls to the end.
+For each it runs every path with a symbolic SP, BP and stack: what is pushed where, whether a slot still holds the
+caller's BP, and how many bytes each called routine removes. On every path to a return, BP must be the caller's BP and
+SP must point at the return address. A routine that fails, or that the analysis cannot follow, must be in NAMED: read
+by hand, with the reason. Indirect calls must be in INDIRECT, with where they go. Anything else is a failure (exit 1).
+What it takes for granted:
+  - a called routine keeps BP and removes what its own returns say (it is checked itself, unless it is NAMED);
+  - an indirect call keeps BP; the handler tables hold only the routines that the installers store;
+  - no store through a computed address hits the slot that holds the caller's BP; stores at a fixed BP offset are followed;
+  - interrupts keep BP and SP."""
 import collections
 import json
 from pathlib import Path
@@ -22,37 +26,29 @@ sys.path.insert(0, str(ROOT / "tools/overlay"))
 from review_facts import DOS, Game            # noqa: E402
 from resident_loader_map import unpack        # noqa: E402
 
-HALT = "; its error exit jumps to 0AF8:00E2, the run-time error, which does not come back"
-RTL = "pushes BP after setting a register and pops it right before RETF"
-# Read by hand, with the reason why BP comes back. All are resident library code of the compiler or its CRT unit.
+# Who comes here never goes back to the caller: the library's end of the program, with or without a run-time error.
+HALT = {("RES", 0x0AF8): {0x00DF, 0x00E2, 0x00E6, 0x00E9}}
+BREAK = ("int", "0x23")        # Ctrl-Break: DOS ends the program
+# Read by hand, with the reason why BP comes back.
+# What a routine removes when its RET instructions do not say it.
+SIZES = {("RES", 0x0A32, 0x000B): (4, 6)}
 NAMED = {
-    ("RES", 0x0AF8, 0x023F): "GetMem: PUSH BP first, POP BP at +0248h before the JB, RETF 2" + HALT,
-    ("RES", 0x0AF8, 0x0254): "FreeMem: PUSH BP first, POP BP at +0262h before the JB, RETF 6" + HALT,
-    ("RES", 0x0AF8, 0x0567): RTL + " (+0574h, +05B9h)",
-    ("RES", 0x0AF8, 0x056C): RTL + " (+0574h, +05B9h)",
-    ("RES", 0x0AF8, 0x05C1): RTL + " (+05C3h, +05F9h)",
-    ("RES", 0x0AF8, 0x0A04): RTL + " (+0A06h, +0A3Bh); its other pushes ES and DI are popped at +0A35h",
-    ("RES", 0x0AF8, 0x0A76): "long division: PUSH BP first, then uses BP as a counter, POP BP at +0ADBh before RETF, every PUSHF has its POPF" + HALT,
-    ("RES", 0x0AF8, 0x1410): RTL + " (+141Fh, +1471h); PUSH AX, DX and DS are popped again on each path",
-    ("RES", 0x0AF8, 0x1419): RTL + " (+141Fh, +1471h); PUSH AX, DX and DS are popped again on each path",
-    ("RES", 0x0AF8, 0x14FB): RTL + " (+1507h, +155Fh); PUSH DS and CX are popped again at +152Bh",
-    ("RES", 0x0AF8, 0x1502): RTL + " (+1507h, +155Fh); PUSH DS and CX are popped again at +152Bh",
-    ("RES", 0x0A32, 0x000B): "Intr: PUSH BP, PUSH DS first; loads BP for the interrupt, which comes back to +0045h; POP DS, POP BP at +0067h, RETF 6",
-    ("RES", 0x0A40, 0x04F8): "jumps to +060Bh: PUSH SI, DI, BP, ES, INT 10h, POP ES, BP, DI, SI, RET",
-    ("RES", 0x0A40, 0x04FF): "jumps to +060Bh: PUSH SI, DI, BP, ES, INT 10h, POP ES, BP, DI, SI, RET",
-    ("RES", 0x0A40, 0x060B): "PUSH SI, DI, BP, ES, INT 10h, POP ES, BP, DI, SI, RET",
+    ("RES", 0x0AF8, 0x1038): "real division: PUSH BP, PUSH DX, then BP is a mantissa word; the loop pushes DX exactly twice, counted by AL = 2 "
+                             "(+1080h DEC AL, +1082h JS); POP BX, DX, CX, BP at +1094h, RET",
+    ("RES", 0x0A32, 0x000B): "Intr: PUSH BP, PUSH DS; builds the stack for the interrupt and enters it with RETF at +0044h; it comes back to "
+                             "+0045h, stores the registers, POP DS at +0067h, POP BP at +0068h, RETF 6",
 }
-# Indirect calls, and where they go.
+# Routines with indirect calls: bytes that the called routine removes, and where the call goes.
 INDIRECT = {
-    ("OVL", 0x86, 0x0C20): "spell handlers, table DS:6B84h: all stored routines are checked here",
-    ("OVL", 0x86, 0x30D9): "spell handler 0, table DS:6B84h: all stored routines are checked here",
-    ("OVL", 0x9E, 0x0000): "effect handlers, table DS:6828h: all stored routines are checked here",
-    ("RES", 0x0AF8, 0x02B8): "heap search inside GetMem and FreeMem, which take BP from the stack",
-    ("RES", 0x0AF8, 0x0308): "HeapError function inside GetMem, which takes BP from the stack",
-    ("RES", 0x0AF8, 0x05FD): "driver function of a text file; its callers take BP from the stack",
-    ("RES", 0x0AF8, 0x07DC): "driver function of a text file; its callers take BP from the stack",
-    ("RES", 0x0AF8, 0x07EB): "driver function of a text file; its callers take BP from the stack",
-    ("RES", 0x0AF8, 0x087B): "driver function of a text file; its callers take BP from the stack",
+    ("OVL", 0x86, 0x0C20): ({0x0D70: 8, 0x0EBD: 0}, "table DS:6B84h: spell handler 0 with 8 argument bytes, the others with none"),
+    ("OVL", 0x86, 0x30D9): ({0x313F: 8}, "spell handler 0, table DS:6B84h, with 8 argument bytes"),
+    ("OVL", 0x9E, 0x0000): (10, "effect handlers, table DS:6828h"),
+    ("RES", 0x0AF8, 0x02B8): (0, "near call of a comparison inside the heap code, address in BX"),
+    ("RES", 0x0AF8, 0x0308): (2, "HeapError function, DS:4414h"),
+    ("RES", 0x0AF8, 0x05FD): (4, "driver function of a text file"),
+    ("RES", 0x0AF8, 0x07DC): (4, "driver function of a text file"),
+    ("RES", 0x0AF8, 0x07EB): (4, "driver function of a text file"),
+    ("RES", 0x0AF8, 0x087B): (4, "driver function of a text file"),
 }
 
 
@@ -60,6 +56,7 @@ class Walk:
     def __init__(self):
         self.game = Game()
         self.resident = bytes(unpack((DOS / "START.EXE").read_bytes())[0])
+        self.sizes = {}
 
     def place(self, seg, off, unit=None):
         """seg:off as in the file -> ("OVL", unit, start) or ("RES", segment, start); seg 0 is a near call in the unit."""
@@ -79,7 +76,7 @@ class Walk:
         seen, todo = {}, [start]
         while todo:
             at = todo.pop()
-            while at not in seen:
+            while at not in seen and at not in HALT.get(k[:2], ()):
                 i = next(self.game.md.disasm(code[at:at + 16], at), None) if 0 <= at < len(code) else None
                 if i is None:
                     raise ValueError("cannot decode +%04Xh" % at)
@@ -88,10 +85,22 @@ class Walk:
                 if m in ("jmp", "loop", "loope", "loopne") or m[0] == "j":
                     if i.operands and i.operands[0].type == 2:
                         todo.append(i.operands[0].imm & 0xFFFF)
-                if m.startswith("ret") or m in ("jmp", "ljmp", "iret", "iretw"):
+                if m.startswith("ret") or m in ("jmp", "ljmp", "iret", "iretw") or (m, i.op_str) == BREAK:
                     break
                 at += i.size
         return seen
+
+    def target_of(self, k, i):
+        if i.mnemonic == "call" and i.operands[0].type == 2:
+            return k[0], k[1], i.operands[0].imm & 0xFFFF
+        if i.mnemonic == "lcall" and len(i.operands) == 2:
+            return self.place(*(o.imm & 0xFFFF for o in i.operands))
+        return "indirect"
+
+    def removes(self, k):
+        if k not in self.sizes:
+            self.sizes[k] = SIZES.get(k) or (removed(self.body(k)) if k else None)
+        return self.sizes[k]
 
     def calls(self, k, ins):
         for at, i in ins.items():
@@ -103,24 +112,104 @@ class Walk:
                 yield "indirect", at
 
 
-def writes_bp(i):
-    return any(i.reg_name(r) == "bp" for r in i.regs_access()[1])
+CALLER = "caller's BP"
+FREE = {"cmp", "test", "nop", "cld", "std", "cli", "sti", "cwde", "cdq", "cbw", "cwd", "clc", "stc", "cmc", "int", "out", "in", "sahf", "lahf"}
 
 
-def verdict(ins, start):
-    w = {at for at, i in ins.items() if writes_bp(i)}
-    if not w:
-        return "no write"
-    order = sorted(ins)
-    follow = {at: at + ins[at].size for at in order}
-    first = ins[start]
-    second = ins.get(follow[start])
-    rets = [at for at in order if ins[at].mnemonic.startswith("ret")]
-    pops = {at for at in w if ins[at].mnemonic == "pop" and ins[at].op_str == "bp"}
-    framed = first.mnemonic == "push" and first.op_str == "bp" and second is not None and (second.mnemonic, second.op_str) == ("mov", "bp, sp")
-    if framed and w == pops | {follow[start]} and rets and all(any(follow[p] == r for p in pops) for r in rets):
-        return "frame"
-    return None
+def removed(ins):
+    """(size of the return address, argument bytes) that the returns of a routine take, or None if they differ."""
+    found = {(4 if i.mnemonic == "retf" else 2, i.operands[0].imm if i.operands else 0) for i in ins.values() if i.mnemonic in ("ret", "retf")}
+    return found.pop() if len(found) == 1 else None
+
+
+def paths(ins, start, target_of, removes, halt=frozenset(), indirect=None, limit=4000):
+    """None if every path to a return gives back the caller's BP, else what goes wrong.
+    A state is (SP, BP, slots). SP counts from 0 at the entry; BP is CALLER, a number (a known address) or None;
+    slots maps a known address to CALLER or None for every pushed word that is still on the stack."""
+    todo, seen, returns, ends = [(start, 0, CALLER, ())], set(), 0, 0
+    while todo:
+        state = todo.pop()
+        if state in seen:
+            continue
+        seen.add(state)
+        if len(seen) > limit:
+            return "too many states"
+        at, sp, bp, slots = state
+        if at in halt:
+            ends += 1
+            continue
+        i = ins.get(at)
+        if i is None:
+            return "+%04Xh leaves the routine" % at
+        m, ops, slots = i.mnemonic, i.operands, dict(slots)
+        where = "+%04Xh %s %s" % (at, m, i.op_str)
+        name = [i.reg_name(o.reg) if o.type == 1 else None for o in ops]
+        if (m, i.op_str) == BREAK:
+            ends += 1
+            continue
+        after = [at + i.size]
+        if m in ("ret", "retf"):
+            if bp != CALLER:
+                return where + ": BP is not the caller's"
+            if sp != 0:
+                return where + ": SP is not at the return address"
+            returns += 1
+            continue
+        if m == "jmp" or m[0] == "j" or m.startswith("loop"):
+            if not ops or ops[0].type != 2:
+                return where + ": an indirect jump"
+            after = [ops[0].imm & 0xFFFF] + ([] if m == "jmp" else after)
+        elif m in ("call", "lcall"):
+            pushed, size = (2, None) if m == "call" else (4, None)
+            if target_of(i) == "indirect":
+                size = (pushed, indirect[at] if isinstance(indirect, dict) else indirect) if indirect is not None else None
+            else:
+                if target_of(i) and target_of(i)[2] in HALT.get(target_of(i)[:2], ()):
+                    ends += 1
+                    continue
+                size = removes(target_of(i))
+                if size is None:
+                    return where + ": the called routine's returns differ"
+            if size is None or sp is None:
+                sp = None
+            else:
+                sp += size[0] + size[1] - pushed
+                slots = {a: v for a, v in slots.items() if a >= sp}
+        elif m in ("push", "pushf"):
+            if sp is not None:
+                sp -= 2
+                slots[sp] = bp if m == "push" and name[0] == "bp" and bp == CALLER else None
+        elif m in ("pop", "popf"):
+            value = slots.pop(sp, None) if sp is not None else None
+            if sp is not None:
+                sp += 2
+            if m == "pop" and name[0] == "bp":
+                bp = value
+            elif m == "pop" and name[0] == "sp":
+                sp = None
+        elif m == "mov" and name[0] == "bp":
+            bp = sp if name[1] == "sp" else None
+        elif m == "mov" and name[0] == "sp":
+            sp = bp if name[1] == "bp" and isinstance(bp, int) else None
+            slots = {a: v for a, v in slots.items() if sp is None or a >= sp}
+        elif m in ("add", "sub") and name[0] == "sp":
+            sp = None if sp is None or ops[1].type != 2 else sp + (ops[1].imm if m == "add" else -ops[1].imm)
+            slots = {a: v for a, v in slots.items() if sp is None or a >= sp}
+        else:
+            written = {i.reg_name(r) for r in i.regs_access()[1]}
+            if "bp" in written:
+                bp = None
+            if "sp" in written:
+                return where + ": SP changes in a way that is not followed"
+        if m not in FREE and m not in ("push", "call", "lcall") and ops and ops[0].type == 3 and isinstance(bp, int):
+            mem = ops[0].mem
+            if mem.base and i.reg_name(mem.base) == "bp" and not mem.index and (not mem.segment or i.reg_name(mem.segment) == "ss"):
+                low = bp + (mem.disp if mem.disp < 0x8000 else mem.disp - 0x10000)
+                for a in list(slots):
+                    if low - 2 < a < low + ops[0].size:
+                        slots[a] = None
+        todo += [(a, sp, bp, tuple(sorted(slots.items()))) for a in after]
+    return None if returns or ends else "no return found"
 
 
 def main(arguments):
@@ -148,10 +237,12 @@ def main(arguments):
             kind[k] = "failed"
             bad.append("%s %04X:%04X (%s): %s" % (k + (why, e)))
             continue
-        kind[k] = "named" if k in NAMED else verdict(ins, k[2])
-        if kind[k] is None:
-            bad.append("%s %04X:%04X (%s): neither a frame nor free of writes to BP: %s" % (
-                k + (why, "; ".join("+%04Xh %s %s" % (a, ins[a].mnemonic, ins[a].op_str) for a in sorted(ins) if writes_bp(ins[a]))[:300])))
+        wrong = paths(ins, k[2], lambda i: walk.target_of(k, i), walk.removes, HALT.get(k[:2], frozenset()), INDIRECT.get(k, (None,))[0])
+        kind[k] = "followed" if wrong is None else "named" if k in NAMED else "failed"
+        if wrong and k not in NAMED:
+            bad.append("%s %04X:%04X (%s): %s" % (k + (why, wrong)))
+        if not wrong and k in NAMED:
+            bad.append("%s %04X:%04X is named, but the analysis can follow it" % k)
         for target, at in walk.calls(k, ins):
             if target == "indirect":
                 indirect[k] += 1
@@ -161,8 +252,6 @@ def main(arguments):
     for k in indirect:
         if k not in INDIRECT:
             bad.append("%s %04X:%04X: an indirect call that is not listed" % k)
-    for k in set(NAMED) - set(kind):
-        bad.append("%s %04X:%04X is named but not reached" % k)
     if "--list" in arguments:
         for k in sorted(kind):
             print("%s %04X:%04X %s" % (k + (kind[k],)), NAMED.get(k, ""))

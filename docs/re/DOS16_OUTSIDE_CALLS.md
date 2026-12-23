@@ -3,10 +3,11 @@
 An outside routine returns with the caller's BP; otherwise the C stops with `PR_DOS16_TRANSFER`. This holds for every routine written on `src/recovered/dos16.h`, the credited ones included.
 
 - **Why it matters:** the original uses BP live, while the C computes frame addresses such as BP-5 once and uses them after outside calls. If a called routine came back with another BP, the two would differ.
-- **Why it holds:** `tools/overlay/check_callee_bp.py` checks the original's routines. It starts with every outside routine in the committed case files and every routine in the handler tables, and follows their direct calls to the end: 691 routines. 611 have the compiler's frame (`PUSH BP`, `MOV BP,SP`, and `POP BP` right before every return), 65 never write BP, and 15 library routines are named in the script, each with the reason found by reading it. Any other routine, a stub that leads nowhere or an unlisted indirect call is a failure. It shows this for the code, not for a run of the game; interrupts are taken to keep BP.
-- **What enforces it:** `dos16_enter` compares BP after each outside call, as it compares CS:IP. The C test covers it for every outside call of every routine.
+- **What supports it:** `tools/overlay/check_callee_bp.py` checks the original's routines. It starts with the 127 outside routines in the committed case files and 172 more in the handler tables, and follows their direct calls to the end: 682 routines. For 681 of them it runs every path with a symbolic SP, BP and stack, and every path that returns gives back the caller's BP, with SP at the return address. By reading: one, that is `Intr`, which enters the interrupt with a `RETF`.
+- **What that takes for granted:** no store through a computed address hits the slot that holds the caller's BP; the 9 routines with indirect calls reach only the routines the script names for them, and those keep BP; interrupts keep BP. It is an analysis of the code, not of a run of the game.
+- **What enforces it:** `dos16_enter` compares BP after each outside call, as it compares CS:IP. The C test covers it at each outside call that a routine makes when RAM is 0 and every callee returns AL = 1; not every call site is reached that way.
 
-The VP accepted this on 2026-12-23, after a review showed that the C relied on it without saying so.
+The VP accepted this on 2026-12-23, after a review showed that the C relied on it without saying so. Two later reviews showed that the first version of the script only recognised patterns; their counterexamples are in `tests/recovered/test_check_callee_bp.py`.
 
 ## Stubs that hold a shifted start
 
