@@ -47,7 +47,7 @@ static bool body(machine *m, cpu *c)
     if (!call_00BA_2199(m, c, 0x026F))
         return false;
 
-    /* OR AL,AL; JNE - the retry block runs only when the result is zero */
+    /* OR AL,AL; JNE - this block runs only when the result is zero */
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) == 0) {
         /* 0AF8:0B0B on CS:022Ch; then the local routine 0013h (push cs included) */
