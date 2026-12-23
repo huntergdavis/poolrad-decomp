@@ -9,7 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools/update_c_callable_progress.py"
 
 
-def make_temp_repo(tmp_dir, *, strict_rows=None, backlog_rows=None, progress=None):
+EMPTY = [f"OVL_0F00_{n:04X}" for n in range(44)]
+
+
+def make_temp_repo(
+    tmp_dir, *, strict_rows=None, backlog_rows=None, progress=None, empty=EMPTY
+):
     tmp = Path(tmp_dir)
     tools_dir = tmp / "tools"
     docs_re = tmp / "docs/re"
@@ -32,10 +37,11 @@ def make_temp_repo(tmp_dir, *, strict_rows=None, backlog_rows=None, progress=Non
             ("OVL_001C_00F4", "0x1c:0x00f4", "callable"),
             ("RTL_0001_0000", "", "library_inferred"),
         ]
+    backlog_rows = list(backlog_rows) + [(i, "", "callable") for i in EMPTY]
     if progress is None:
         progress = {
             "merged_c_callables": len(strict_rows),
-            "locked_denominator": 813,
+            "locked_denominator": 769,
         }
 
     strict_lines = ["id,evidence_doc"] + [f"{i},{e}" for i, e in strict_rows]
@@ -48,6 +54,13 @@ def make_temp_repo(tmp_dir, *, strict_rows=None, backlog_rows=None, progress=Non
     ]
     (docs_re / "function_backlog_reconciliation.csv").write_text(
         "\n".join(backlog_lines) + "\n", encoding="utf-8"
+    )
+
+    empty_lines = ["id,class,evidence_doc"] + [
+        f"{i},empty_unit_init,docs/re/e.md" for i in empty
+    ]
+    (docs_re / "empty_unit_init.csv").write_text(
+        "\n".join(empty_lines) + "\n", encoding="utf-8"
     )
 
     (docs_re / "progress.json").write_text(
@@ -74,7 +87,7 @@ class UpdateCallableProgressTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             repo = make_temp_repo(
                 tmp_dir,
-                progress={"merged_c_callables": 1, "locked_denominator": 813},
+                progress={"merged_c_callables": 1, "locked_denominator": 769},
             )
             check = run_tool(repo, "--check")
             self.assertEqual(check.returncode, 1)
@@ -86,7 +99,7 @@ class UpdateCallableProgressTests(unittest.TestCase):
                 (repo / "docs/re/progress.json").read_text(encoding="utf-8")
             )
             self.assertEqual(repaired["merged_c_callables"], 2)
-            self.assertEqual(repaired["locked_denominator"], 813)
+            self.assertEqual(repaired["locked_denominator"], 769)
 
             recheck = run_tool(repo, "--check")
             self.assertEqual(recheck.returncode, 0, msg=recheck.stderr)
@@ -136,6 +149,41 @@ class UpdateCallableProgressTests(unittest.TestCase):
             proc = run_tool(repo, "--check")
             self.assertEqual(proc.returncode, 1)
             self.assertIn("library_inferred", proc.stderr)
+
+    def check_fails(self, words, **kwargs):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            proc = run_tool(make_temp_repo(tmp_dir, **kwargs), "--check")
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn(words, proc.stderr)
+
+    def test_an_empty_initialization_cannot_be_credited(self):
+        self.check_fails("cannot be credited", strict_rows=[(EMPTY[3], "docs/re/a.md")])
+
+    def test_the_list_of_empty_initializations(self):
+        self.check_fails("43 rows, expected 44", empty=EMPTY[:-1])
+        self.check_fails("duplicate ID in empty_unit_init.csv", empty=EMPTY + EMPTY[:1])
+        self.check_fails("not a callable backlog row", empty=EMPTY[:-1] + ["OVL_9999_9999"])
+        self.check_fails("not a callable backlog row", empty=EMPTY[:-1] + ["RTL_0001_0000"])
+
+    def test_the_former_denominator_fails(self):
+        self.check_fails(
+            "invalid callable progress manifest",
+            progress={"merged_c_callables": 2, "locked_denominator": 813},
+        )
+
+    def test_the_real_list_matches_the_stubs(self):
+        listed = {
+            line.split(",")[0]
+            for line in (ROOT / "docs/re/empty_unit_init.csv").read_text().splitlines()[1:]
+        }
+        source = (ROOT / "src/recovered/startup_units.c").read_text()
+        stubs = {
+            line.split()[2].split("(")[0].upper()
+            for line in source.splitlines()
+            if line.startswith("static void ")
+        }
+        self.assertEqual(listed, stubs)
+        self.assertNotIn("OVL_0086_3092", listed)
 
     def test_wrong_denominator_fails(self):
         with tempfile.TemporaryDirectory() as tmp_dir:

@@ -1,6 +1,6 @@
 # Which unit a routine belongs to: 78 routines of the game's own units
 
-[unit_ownership.csv](unit_ownership.csv) gives 78 routines the ownership value `game_unit`: their code belongs to a compiled unit of the game's own program. They stay in the 813. The VP ruled on it on 2026-12-23.
+[unit_ownership.csv](unit_ownership.csv) gives 78 routines the ownership value `game_unit`: their code belongs to a compiled unit of the game's own program. They stay in the total. The VP ruled on it on 2026-12-23.
 
 ## What the value does not say
 
