@@ -24,7 +24,7 @@ static void push_al(machine *m, cpu *c, uint8_t value)
     push16(m, c, c->ax);
 }
 
-/* les di, ptr [bp + 0xc] ; les di, ptr es:[di + 0x108] -- DI = rec^.rec^ */
+/* LES DI,[bp+0Ch] ; LES DI,ES:[DI+108h]: ES:DI = the pointer at +108h of the record */
 static void load_inner(machine *m, cpu *c)
 {
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + REC));
@@ -33,11 +33,11 @@ static void load_inner(machine *m, cpu *c)
 
 static bool body(machine *m, cpu *c)
 {
-    /* if rec^.rec^.used <> 0 then report the pointer to the runtime */
+    /* byte +2 behind the pointer at +108h: when it is not 0, load the text at 0A59h and call 00BA:16EC */
     load_inner(m, c);
-    uint8_t used = rd8(m, c->es, (uint16_t)(c->di + 2));
-    cmp8(c, used, 0);
-    if (used != 0) {
+    uint8_t byte2 = rd8(m, c->es, (uint16_t)(c->di + 2));
+    cmp8(c, byte2, 0);
+    if (byte2 != 0) {
         push_frame_pointer(m, c, REC);
         c->di = (uint16_t)(c->bp - 0x0C);
         push16(m, c, c->ss);
@@ -53,7 +53,7 @@ static bool body(machine *m, cpu *c)
             return false;
     }
 
-    /* clear both marks on rec^ */
+    /* clear bytes +2 and +1 behind the pointer at +108h */
     load_inner(m, c);
     wr8(m, c->es, (uint16_t)(c->di + 2), 0);
     load_inner(m, c);
@@ -63,11 +63,11 @@ static bool body(machine *m, cpu *c)
     if (!call_00BA_0BB8(m, c, 0x0ABF))
         return false;
 
-    /* at 0ABF: if rec^.key <= '$' then rec^.key := '2' else rec^.key := rec^.key - 2 */
+    /* 0ABF: record byte +112h: at most 34h (JBE) becomes 32h, else it goes down by 2 */
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + REC));
-    uint8_t key = rd8(m, c->es, (uint16_t)(c->di + 0x112));
-    cmp8(c, key, 0x34);
-    if (key <= 0x34) {
+    uint8_t value = rd8(m, c->es, (uint16_t)(c->di + 0x112));
+    cmp8(c, value, 0x34);
+    if (value <= 0x34) {
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + REC));
         wr8(m, c->es, (uint16_t)(c->di + 0x112), 0x32);
     } else {
@@ -76,13 +76,13 @@ static bool body(machine *m, cpu *c)
         wr8(m, c->es, here, sub8(c, rd8(m, c->es, here), 2));
     }
 
-    /* copy rec^.key into rec^.prev */
+    /* copy record byte +112h to +111h */
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + REC));
     set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x112)));
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + REC));
     wr8(m, c->es, (uint16_t)(c->di + 0x111), get_al(c));
 
-    /* if this is the current pointer (5d92/5d94) then hand it to 00BA:09E3 */
+    /* when the argument at bp+0Ch equals the pointer at DS:5D92, pass it to 00BA:09E3 */
     c->ax = rd16(m, c->ss, (uint16_t)(c->bp + REC));
     c->dx = rd16(m, c->ss, (uint16_t)(c->bp + REC + 2));
     uint16_t curseg = rd16(m, c->ds, 0x5D94);

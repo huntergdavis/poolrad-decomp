@@ -48,7 +48,7 @@ static void ovl_001c_2b33(machine *m, cpu *c)
     if (!call_0AF8_0B25(m, c, 0x2B67))
         return;
 
-    /* Call 4 (removes 10 bytes): SS,DI for the buffer again; a null word;
+    /* Call 4 (removes 10 bytes): SS,DI for the buffer again; a word with AL=0;
      * then DS,DI for ds:5D92. */
     c->di = (uint16_t)(c->bp - 0x100);
     push16(m, c, c->ss);

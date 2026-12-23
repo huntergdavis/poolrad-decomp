@@ -22,7 +22,8 @@ static void ovl_0038_16e6(machine *m, cpu *c)
     push16(m, c, c->bp);
     c->bp = c->sp;
 
-    /* First call (far, callee removes 4 bytes): record, size 1, descriptor 9. */
+    /* First call (far, callee removes 4 bytes): words with AL=1 and AL=9.
+     * The record far pointer pushed before them stays for the second call. */
     push_frame_pointer(m, c);
     set_al(c, 1);
     push16(m, c, c->ax);

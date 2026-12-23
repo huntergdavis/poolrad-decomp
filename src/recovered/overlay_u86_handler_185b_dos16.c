@@ -26,24 +26,24 @@ static bool body(machine *m, cpu *c)
 {
     uint16_t ptrslot = (uint16_t)(c->bp - 8);
 
-    /* Copy the two global words of the current far pointer into the frame. */
+    /* Copy the far pointer at DS:6C95 into the frame. */
     c->ax = rd16(m, c->ds, 0x6C95);
     c->dx = rd16(m, c->ds, 0x6C97);
     wr16(m, c->ss, ptrslot, c->ax);
     wr16(m, c->ss, (uint16_t)(ptrslot + 2), c->dx);
 
-    /* JNE 1883 when magic <> 1; only magic = 1 clears the globals, then jumps to the epilogue */
+    /* record byte +10Ch = 1: clear DS:6C95/6C97 and go to the epilogue; else JNE 1883 */
     c->di = les(m, c, c->ss, ptrslot);
-    uint8_t magic = rd8(m, c->es, (uint16_t)(c->di + 0x10C));
-    cmp8(c, magic, 1);
-    if (magic == 1) {
+    uint8_t state = rd8(m, c->es, (uint16_t)(c->di + 0x10C));
+    cmp8(c, state, 1);
+    if (state == 1) {
         c->ax = xor16(c, c->ax, c->ax);   /* XOR AX,AX */
         wr16(m, c->ds, 0x6C95, c->ax);
         wr16(m, c->ds, 0x6C97, c->ax);
         return true;
     }
 
-    /* 1883: call 00BA:2199 with the pointer, $37 and a buffer pointer at bp-4 */
+    /* 1883: call 00BA:2199 with the pointer, 37h and the address bp-4 */
     push_far(m, c, ptrslot);
     push_al(m, c, 0x37);
     c->di = (uint16_t)(c->bp - 4);
@@ -57,16 +57,17 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) == 0)
         return true;
 
-    /* if rec^.locked = 0 then rec^.locked := 1 */
+    /* record byte +11Bh = 0 becomes 1 */
     c->di = les(m, c, c->ss, ptrslot);
-    uint8_t locked = rd8(m, c->es, (uint16_t)(c->di + 0x11B));
-    cmp8(c, locked, 0);
-    if (locked == 0) {
+    uint8_t byte11b = rd8(m, c->es, (uint16_t)(c->di + 0x11B));
+    cmp8(c, byte11b, 0);
+    if (byte11b == 0) {
         c->di = les(m, c, c->ss, ptrslot);
         wr8(m, c->es, (uint16_t)(c->di + 0x11B), 1);
     }
 
-    /* 18AE: seven words for 08C3, plus the far pointer $184F for 0AF8:0B0B */
+    /* 18AE: the spell ID, words with AL = 0FFh, 1, 0, 0 and the address bp-14h stay for 08C3;
+     * the address CS:184Fh of the text is for 0AF8:0B0B */
     set_al(c, rd8(m, c->ds, 0x681B));
     push16(m, c, c->ax);
     push_al(m, c, 0xFF);
@@ -96,7 +97,7 @@ static bool body(machine *m, cpu *c)
     if (!call_00B0_0025(m, c, 0x18E8))
         return false;
 
-    /* 18E8: call 00B0:0052, which returns into the epilogue */
+    /* 18E8: call 00B0:0052 */
     push_far(m, c, ptrslot);
     push_al(m, c, 0x0F);
     c->ax = 0x000A;

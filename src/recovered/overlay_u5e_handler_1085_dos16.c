@@ -46,17 +46,18 @@ static bool body(machine *m, cpu *c)
         return true;                              /* jmp 1127 */
     }
 
-    /* 10B0: ask 00B0:002F whether the pointer is in use, clearing the global flag first */
+    /* 10B0: clear DS:681E, then call 00B0:002F with 1 and the pointer at bp+6 */
     wr8(m, c->ds, 0x681E, 0);
     push_al(m, c, 0x01);
     push_far(m, c, (uint16_t)(c->bp + 6));
     if (!call_00B0_002F(m, c, 0x10C3))
         return false;
 
-    uint8_t inuse = rd8(m, c->ds, 0x681E);
-    cmp8(c, inuse, 0);
-    if (inuse == 0) {
-        /* 10CA: stash the record's pointer, copy the frame pointer over it, hand it to 00B0:002F */
+    uint8_t byte681e = rd8(m, c->ds, 0x681E);
+    cmp8(c, byte681e, 0);
+    if (byte681e == 0) {
+        /* DS:681E still 0. 10CA: save the pointer at +0Ah behind +108h of the record at bp+0Ah, store the
+         * pointer from bp+6 there, and call 00B0:002F with 0 and the record */
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + 0x0A));
         c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
         c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x0A));
@@ -76,7 +77,7 @@ static bool body(machine *m, cpu *c)
         if (!call_00B0_002F(m, c, 0x1104))
             return false;
 
-        /* 1104: restore the stashed pointer */
+        /* 1104: put the saved pointer back */
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 5));
         c->dx = rd16(m, c->ss, (uint16_t)(c->bp - 3));
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + 0x0A));
@@ -85,7 +86,7 @@ static bool body(machine *m, cpu *c)
         wr16(m, c->es, (uint16_t)(c->di + 0x0C), c->dx);
     }
 
-    /* 111A: local := 1 if the global flag is still clear, else 0 */
+    /* 111A: local = 1 when DS:681E is 0, else 0 */
     uint8_t g = rd8(m, c->ds, 0x681E);
     cmp8(c, g, 0);
     set_al(c, 0);

@@ -36,16 +36,16 @@ static bool body(machine *m, cpu *c)
     uint16_t local = (uint16_t)(c->bp - 1);   /* byte reserved by "sub sp, 2" */
     wr8(m, c->ss, local, 0);
 
-    /* if rec^.magic = 5 and rec^^.rec^.size < 6 then local := 6 - size */
+    /* record byte +10Ch = 5 and byte +0Eh behind the pointer at +108h below 6: local = 6 - that byte */
     load_record(m, c);
-    uint8_t magic = rd8(m, c->es, (uint16_t)(c->di + 0x10C));
-    cmp8(c, magic, 5);
-    if (magic == 5) {
+    uint8_t state = rd8(m, c->es, (uint16_t)(c->di + 0x10C));
+    cmp8(c, state, 5);
+    if (state == 5) {
         load_record(m, c);
         c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
-        uint8_t size = rd8(m, c->es, (uint16_t)(c->di + 0x0E));
-        cmp8(c, size, 6);
-        if (size < 6) {
+        uint8_t byte0e = rd8(m, c->es, (uint16_t)(c->di + 0x0E));
+        cmp8(c, byte0e, 6);
+        if (byte0e < 6) {
             load_record(m, c);
             c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
             set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x0E)));
@@ -57,17 +57,17 @@ static bool body(machine *m, cpu *c)
         }
     }
 
-    /* at 276C: if rec^.magic = 4 then local := 6 */
+    /* 276C: record byte +10Ch = 4: local = 6 */
     load_record(m, c);
-    uint8_t magic2 = rd8(m, c->es, (uint16_t)(c->di + 0x10C));
-    cmp8(c, magic2, 4);
-    if (magic2 == 4)
+    uint8_t state_again = rd8(m, c->es, (uint16_t)(c->di + 0x10C));
+    cmp8(c, state_again, 4);
+    if (state_again == 4)
         wr8(m, c->ss, local, 6);
 
-    /* at 277B: if local <= 0 then jump to the epilogue */
+    /* 277B: CMP local,0 ; JBE to the epilogue */
     uint8_t count = rd8(m, c->ss, local);
     cmp8(c, count, 0);
-    if ((int8_t)count <= 0)
+    if (count == 0)
         return true;
 
     /* call 00B0:008E with the record pointer and local (as AL) */
@@ -82,7 +82,7 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) == 0)
         return true;
 
-    /* call 00B0:0048 with the record pointer, $5f, 1, 4 */
+    /* push the record pointer and 5Fh, which stay for 00B0:0052, then 1 and 4 for 00B0:0048 */
     push_frame_pointer(m, c, REC);
     push_al(m, c, 0x5F);
     push_al(m, c, 0x01);
@@ -90,7 +90,7 @@ static bool body(machine *m, cpu *c)
     if (!call_00B0_0048(m, c, 0x27A8))
         return false;
 
-    /* XOR AH,AH ; INC AX ; PUSH AX ; then $ff, 1 for call 00B0:0052 */
+    /* XOR AH,AH ; INC AX ; PUSH AX ; then 0FFh and 1 for 00B0:0052 */
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = inc16(c, c->ax);
     push16(m, c, c->ax);
@@ -99,11 +99,11 @@ static bool body(machine *m, cpu *c)
     if (!call_00B0_0052(m, c, 0x27B7))
         return false;
 
-    /* at 27B7: via [bp + 8], write byte 0 at offset + 4 */
+    /* 27B7: clear byte +4 behind the pointer at bp+8 */
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + OBJ));
     wr8(m, c->es, (uint16_t)(c->di + 4), 0);
 
-    /* call 00B0:002A with the record pointer, $63, the object pointer */
+    /* call 00B0:002A with the record pointer, 63h and the pointer at bp+8 */
     push_frame_pointer(m, c, REC);
     push_al(m, c, 0x63);
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + OBJSEG)));

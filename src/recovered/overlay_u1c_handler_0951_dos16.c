@@ -7,9 +7,8 @@ DOS16_CALL_FAR(002B, 004D)
 DOS16_CALL_FAR(0709, 0B66)
 DOS16_CALL_FAR(002B, 0052)
 
-/* ovl_001c_0951 takes no arguments and reserves three word locals at
- * bp-6 (result of call 3), bp-4 (result of call 3 / pushed later) and a
- * byte at bp-2. Locals live in the stack segment. */
+/* ovl_001c_0951 takes no arguments. Its locals are a word at bp-6
+ * (result of call 2), a word at bp-4 (result of call 3) and a byte at bp-2. Locals live in the stack segment. */
 static void ovl_001c_0951(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
