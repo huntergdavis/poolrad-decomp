@@ -115,6 +115,69 @@ Pascal strings in the code segment of the routine's unit. The body loads each of
 | `OVL_0086_2540` | 252Bh | `'s item is un-cursed` |
 | `OVL_03B0_10D1` | 10AAh | `Yes No` |
 
+## Checks
+
+`check_dos16_handlers.py ROW` passes for all thirty-two, with every instruction reached.
+
+### Single-change mutants
+
+Each of 2,469 changes to the C of the thirty-two routines was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.
+
+| Result | Mutants |
+|---|---|
+| The checker reports a difference | 2,302 |
+| The changed C never ends: its loop comes back to an identical state | 26 |
+| The changed C does not compile | 55 |
+| Not noticed | 86 |
+
+SHA-256 of the result file: `da1802aa8b0d9920d467b47a249f259b03d4e2096ea20f086b1d655b409b9eb8`. The first run left 82 unnoticed. Two of those were gaps in the cases of `OVL_0086_0F4F` and `OVL_0086_28BC`; one case with a note was added to each, and all unnoticed changes were run again. All changes to `OVL_0038_2730` and `OVL_0086_0F4F` were run on their present C, which is newer than the first run.
+
+The 26 are in the loops of `OVL_002F_0FFF`, `OVL_007D_0925`, `OVL_0086_0F4F`, `OVL_0086_2540`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. In every one of them a pass had exactly the state of an earlier one, with no outside call between. The C keeps no other state from one pass to the next.
+
+The 86, by line of the C file (70 lines; on 16 of them both the constant and the statement went unnoticed). The statements stay in the C because the original has them. "Use" in the reasons means that the value can be observed: it reaches memory, an outside call, a branch or the return.
+
+| Routine | Line of the C file | Why the checker cannot tell |
+|---|---|---|
+| `OVL_001C_25CB` | 47 | If the byte is 4, the `XOR AH,AH` before it left the same FLAGS; otherwise FLAGS are set again before use |
+| `OVL_001C_25CB` | 93 | The register already holds this value |
+| `OVL_001C_25CB` | 94 | AH is 0 already, and the `XOR AH,AH` before it left the same FLAGS |
+| `OVL_001C_2AC1` | 37 | The register already holds this value |
+| `OVL_002F_0FFF` | 27, 105 | The register already holds this value |
+| `OVL_002F_0FFF` | 36, 40, 44 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_002F_0FFF` | 42 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_002F_0FFF` | 51, 53 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0038_0A65` | 59, 80 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0038_0A65` | 69 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_0038_0A65` | 71, 74, 82 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_0038_12FB` | 40 | The register already holds this value |
+| `OVL_0038_1399` | 50, 62 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_0038_1399` | 51 | With 3 instead of 2, the value 3 becomes 0 instead of 1, and line 65 makes both 3 before anything reads them |
+| `OVL_0038_1399` | 52, 55, 64, 75 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_0038_1399` | 53 | The byte is 0, 1 or 2 here and line 65 makes it 3 in any case, before anything else reads it |
+| `OVL_0038_1399` | 60, 81 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0038_1399` | 63 | With 4 instead of 3, the value 3 is replaced by 3 |
+| `OVL_0038_2730` | 42, 47, 63 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_0038_2730` | 44 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_005E_0C6A` | 50, 59, 130 | The register already holds this value |
+| `OVL_005E_0C6A` | 52, 61, 70 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_005E_0C6A` | 60 | The variable already holds this byte; nothing was written since it was read |
+| `OVL_005E_39D2` | 30, 33, 36 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_006A_13F1` | 56, 67, 76 | The register already holds this value |
+| `OVL_007D_0925` | 128 | The register already holds this value |
+| `OVL_007D_0925` | 33 | AH is 0 already, and FLAGS are set again before use |
+| `OVL_007D_0925` | 85, 91 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_0086_0F4F` | 109, 111, 113 | The register already holds this value |
+| `OVL_0086_0F4F` | 42, 47, 50, 97 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_0086_0F4F` | 54 | `OR AL,AL` keeps AL, the test reads AL itself, and FLAGS are set again before use |
+| `OVL_0086_0F4F` | 96 | The variable already holds this byte. It would matter only if a write in the loop had changed the byte |
+| `OVL_0086_11DD` | 25 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_0086_11DD` | 51, 69 | The register already holds this value |
+| `OVL_0086_185B` | 65 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_0086_2540` | 43 | The register already holds this value |
+| `OVL_0086_2540` | 55, 59 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0086_28BC` | 34, 42 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_03B0_10D1` | 77 | The register already holds this value |
+
 ## Rows with C but without an argument
 
 Twelve more routines have C in the same change, at zero credit:
@@ -126,6 +189,7 @@ Twelve more routines have C in the same change, at zero credit:
 ## Shared C and tests in this packet
 
 - The C test's callee tables and expected numbers of outside calls gain the new rows.
+- `OVL_0086_0F4F` was rewritten by the coordinator after a reviewer found it hard to read: a helper for the list offset, tests of values instead of FLAGS, and comments. It passes the same cases.
 - `OVL_0038_2730` compares its count without sign, as the original's `JBE` does. An earlier version compared it with sign. The count is always 0 to 6, so the two never differ.
 
 ## Limits
