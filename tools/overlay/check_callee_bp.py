@@ -13,7 +13,8 @@ SP must point at the return address. A routine that fails, or that the analysis 
 by hand, with the reason. Indirect calls must be in INDIRECT, with where they go. Anything else is a failure (exit 1).
 Instructions that the analysis does not model are refused, not skipped: 32-bit operands or addresses, writes to SS,
 PUSHA, POPA, ENTER, LEAVE, and any other change of SP. A store at a fixed BP offset may not touch the return address
-or anything above the routine's own arguments, that is, the frame of its caller.
+or anything above the routine's own arguments, that is, the frame of its caller, and is refused altogether while BP is
+not the routine's own frame.
 What it takes for granted:
   - a called routine keeps BP and removes what its own returns say (it is checked itself, unless it is NAMED);
   - an indirect call keeps BP and removes the bytes that INDIRECT says; the handler tables hold only the routines that
@@ -157,6 +158,19 @@ def paths(ins, start, target_of, removes, halt=frozenset(), indirect=None, own=N
             ends += 1
             continue
         after = [at + i.size]
+        for o in ops:                    # stores at BP plus a constant, with the BP that the instruction starts with
+            if o.type != 3 or not o.access & 2 or not o.mem.base or i.reg_name(o.mem.base) != "bp" or o.mem.index:
+                continue
+            if o.mem.segment and i.reg_name(o.mem.segment) != "ss":
+                continue
+            if not isinstance(bp, int):
+                return where + ": a store through a BP that is not the routine's own frame"
+            low = bp + (o.mem.disp if o.mem.disp < 0x8000 else o.mem.disp - 0x10000)
+            if own is None or low + o.size > 0 and low < own[0] or low + o.size > sum(own):
+                return where + ": a store into the return address or the caller's frame"
+            for a in list(slots):
+                if low - 2 < a < low + o.size:
+                    slots[a] = None
         if m in ("ret", "retf"):
             if bp != CALLER:
                 return where + ": BP is not the caller's"
@@ -210,15 +224,8 @@ def paths(ins, start, target_of, removes, halt=frozenset(), indirect=None, own=N
                 bp = None
             if "sp" in written:
                 return where + ": SP changes in a way that is not followed"
-        if m not in FREE and m not in ("push", "call", "lcall", "mul", "div", "imul", "idiv") and ops and ops[0].type == 3 and isinstance(bp, int):
-            mem = ops[0].mem
-            if mem.base and i.reg_name(mem.base) == "bp" and not mem.index and (not mem.segment or i.reg_name(mem.segment) == "ss"):
-                low = bp + (mem.disp if mem.disp < 0x8000 else mem.disp - 0x10000)
-                if own is None or low + ops[0].size > 0 and low < own[0] or low + ops[0].size > sum(own):
-                    return where + ": a store into the return address or the caller's frame"
-                for a in list(slots):
-                    if low - 2 < a < low + ops[0].size:
-                        slots[a] = None
+        if sp is not None and sp > 0:
+            return where + ": takes its own return address off the stack"
         todo += [(a, sp, bp, tuple(sorted(slots.items()))) for a in after]
     return None if returns or ends else "no return found"
 
