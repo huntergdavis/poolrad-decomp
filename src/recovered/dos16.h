@@ -131,6 +131,12 @@ static inline uint8_t dec8(cpu *c, uint8_t a) /* CF kept */
     c->flags = (uint16_t)((c->flags & ~1u) | cf);
     return r;
 }
+static inline uint16_t dec16(cpu *c, uint16_t a) /* CF kept */
+{
+    uint16_t cf = c->flags & 1u, r = sub16(c, a, 1u);
+    c->flags = (uint16_t)((c->flags & ~1u) | cf);
+    return r;
+}
 static inline uint16_t dos16_shift(cpu *c, uint16_t a, unsigned n, bool left)
 {
     uint32_t before, r;
