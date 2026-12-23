@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [24D6,251E); docs/re/U86_PRAYER_24D6_CPU.md. */
+/* SUPERSEDED for OVL_0086_24D6 by overlay_u86_handler_24d6_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [24D6,251E); docs/re/U86_PRAYER_24D6_CPU.md. */
 #include "poolrad/recovered/overlay_u86_prayer_24d6_cpu.h"
 
 #include <string.h>

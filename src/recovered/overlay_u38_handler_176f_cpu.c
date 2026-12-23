@@ -1,4 +1,4 @@
-/* GAME.OVR U38 [176F,18B5), [1A19,1A4C), [1A4C,1A7F), [1AAA,1B91), [1BA8,1C8D).
+/* SUPERSEDED for OVL_0038_176F by overlay_u38_handler_176f_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U38 [176F,18B5), [1A19,1A4C), [1A4C,1A7F), [1AAA,1B91), [1BA8,1C8D).
  * Evidence: docs/re/U38_HANDLER_176F_CPU.md, docs/re/U38_HANDLER_1A19_CPU.md,
  * docs/re/U38_HANDLER_1A4C_CPU.md, docs/re/U38_HANDLER_1AAA_CPU.md,
  * and docs/re/U38_HANDLER_1BA8_CPU.md. */

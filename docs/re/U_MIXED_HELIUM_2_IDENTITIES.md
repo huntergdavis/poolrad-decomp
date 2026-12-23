@@ -1,6 +1,6 @@
 # Twenty-eight routines in six overlay units: identity arguments
 
-Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP has not ruled on them yet. Each row stands or falls on its own. No row here has credit.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP ruled on them on 2026-12-23, on the version with SHA-256 `76249f22800c9122df0d8f5369986240e09a4ac62b9b31ff3c89c55a67640fae`: twenty-seven accepted, and `OVL_0038_1545` accepted on the condition that the ownership of its callers is recorded here. Each row stands or falls on its own. No row here has credit.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`.
 
@@ -81,7 +81,16 @@ Every far call carries a relocation on its segment word, and every site is an in
 | `OVL_005E_0000` | far (stub `0068:0025`), `OVL_002F_007A` +00D3h | `game_evidenced` |
 | `OVL_005E_2998` | far (stub `0068:0070`), `OVL_002F_0D45` +0D8Bh; near, `OVL_005E_2C3D` +2C65h | `game_evidenced`; `game_evidenced` |
 
-Some callers in unit 0x38 are themselves `game_or_other_library_unresolved`. Credited `OVL_0038_31A2` stores each of them in its table: `OVL_0038_165D` at +34D8h in `DS:6928h`; `OVL_0038_1671` at +34E5h in `DS:692Ch`; `OVL_0038_1685` at +34F2h in `DS:6930h`; `OVL_0038_16BB` at +350Ch in `DS:6938h`; `OVL_0038_170B` at +3526h in `DS:6940h`.
+### The four callers of `OVL_0038_1545`
+
+The backlog table lists them as `game_or_other_library_unresolved`. By the table-entry rule they are game-owned: credited `OVL_0038_31A2` stores the stub of each in the unit 0x38 effect table at `DS:6828h`. Stub offset = 20h + 5 * entry, and slot = (cell - 6828h) / 4. This records ownership only. None of the four gets credit or an identity here.
+
+| Caller | Entry | Stub | Store | Cell | Slot | Its call of `OVL_0038_1545` |
+|---|---|---|---|---|---|---|
+| OVL_0038_165D | 52 | `0041:0124` | +34D8h | `DS:6928h` | 64 | +166Ah |
+| OVL_0038_1671 | 53 | `0041:0129` | +34E5h | `DS:692Ch` | 65 | +167Eh |
+| OVL_0038_1685 | 54 | `0041:012E` | +34F2h | `DS:6930h` | 66 | +1692h |
+| OVL_0038_170B | 58 | `0041:0142` | +3526h | `DS:6940h` | 70 | +1718h |
 
 ## Factor 2: operates on documented game state
 
@@ -149,7 +158,7 @@ Twelve more routines have C in the same change, at zero credit:
 
 - **No merged document defines the state they work on:** `OVL_001E_0401`, `OVL_001E_0751`, `OVL_001E_083A`, `OVL_0038_0FAC`, `OVL_006C_34DF`, `OVL_009E_1656`, `OVL_03C6_02D5`.
 - **They only pass a pointer on:** `OVL_0086_1040`, `OVL_0086_2217`, `OVL_0086_2C09`. Each pushes the active character or the target pointer for a call and never reads the record. They are installed spell handlers and load a text, but neither is a use of game state.
-- **Held by an earlier ruling:** `OVL_0038_1A19`, `OVL_0038_1A4C`.
+- **Next packet, with an argument of their own:** `OVL_0038_1A19`, `OVL_0038_1A4C`.
 
 ## Limits
 

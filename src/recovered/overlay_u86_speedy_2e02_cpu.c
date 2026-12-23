@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [2e02,2E43); docs/re/U86_SPEEDY_2E02_CPU.md. */
+/* SUPERSEDED for OVL_0086_2E02 by overlay_u86_handler_2e02_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [2e02,2E43); docs/re/U86_SPEEDY_2E02_CPU.md. */
 #include "poolrad/recovered/overlay_u86_speedy_2e02_cpu.h"
 
 #define MASK (PR_SYSTEM_LEAF_RAM_SIZE - 1u)

@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [1A8A,1AC0); docs/re/U86_MIRROR_IMAGE_1A8A_CPU.md. */
+/* SUPERSEDED for OVL_0086_1A8A by overlay_u86_handler_1a8a_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [1A8A,1AC0); docs/re/U86_MIRROR_IMAGE_1A8A_CPU.md. */
 #include "poolrad/recovered/overlay_u86_mirror_image_1a8a_cpu.h"
 
 #include <string.h>

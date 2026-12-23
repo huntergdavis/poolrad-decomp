@@ -1,4 +1,4 @@
-/* GAME.OVR U38: readable translation of [1A19,1A4C).
+/* SUPERSEDED for OVL_0038_1A19 by overlay_u38_handler_1a19_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U38: readable translation of [1A19,1A4C).
  *
  * Sets latch flags DS:6819 to 09h, rolls 2d10 through U9E entry 9 and hands
  * the roll to U9E entry 19 together with the far pointer stored at +0Ah of

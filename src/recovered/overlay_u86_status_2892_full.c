@@ -1,4 +1,4 @@
-/* GAME.OVR unit 0x86:+2892..+28BB, complete 42-byte body, full state. */
+/* SUPERSEDED for OVL_0086_2892 by overlay_u86_handler_2892_dos16.c; kept for its own tests and audits. */ /* GAME.OVR unit 0x86:+2892..+28BB, complete 42-byte body, full state. */
 #include "poolrad/recovered/overlay_u86_status_2892_full.h"
 
 #define RAM_MASK (PR_U86_2892_FULL_RAM_SIZE - 1u)

@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [106B,10A6); docs/re/U86_CURE_LIGHT_WOUNDS_106B_CPU.md. */
+/* SUPERSEDED for OVL_0086_106B by overlay_u86_handler_106b_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [106B,10A6); docs/re/U86_CURE_LIGHT_WOUNDS_106B_CPU.md. */
 #include "poolrad/recovered/overlay_u86_cure_light_wounds_106b_cpu.h"
 
 #include <string.h>

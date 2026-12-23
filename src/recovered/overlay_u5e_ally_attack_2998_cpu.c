@@ -1,4 +1,4 @@
-/* U005E [2998,2A69). See docs/re/U5E_ALLY_ATTACK_2998_CPU.md. */
+/* SUPERSEDED for OVL_005E_2998 by overlay_u5e_handler_2998_dos16.c; kept for its own tests and audits. */ /* U005E [2998,2A69). See docs/re/U5E_ALLY_ATTACK_2998_CPU.md. */
 #include "poolrad/recovered/overlay_u5e_ally_attack_2998_cpu.h"
 #include "poolrad/recovered/resident_00ba_zero_test_23b7_cpu.h"
 #include "poolrad/recovered/resident_00ba_party_count_23db_cpu.h"

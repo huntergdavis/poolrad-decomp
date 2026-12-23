@@ -1,4 +1,4 @@
-/* Bounded model of GAME.OVR unit 0x1c +0x0001 (ECL opcode 0x00 EXIT); see
+/* SUPERSEDED for OVL_001C_0001 by overlay_u1c_handler_0001_dos16.c; kept for its own tests and audits. */ /* Bounded model of GAME.OVR unit 0x1c +0x0001 (ECL opcode 0x00 EXIT); see
  * docs/re/U1C_EXIT_0001.md. */
 #include "poolrad/recovered/overlay_u1c_exit_0001.h"
 

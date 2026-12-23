@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [14C7,150E); docs/re/U86_SHOCKING_GRASP_14C7_CPU.md. */
+/* SUPERSEDED for OVL_0086_14C7 by overlay_u86_handler_14c7_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [14C7,150E); docs/re/U86_SHOCKING_GRASP_14C7_CPU.md. */
 #include "poolrad/recovered/overlay_u86_shocking_grasp_14c7_cpu.h"
 #include "poolrad/recovered/resident_00ba_class_value_26c2_cpu.h"
 #include "poolrad/recovered/system_string_leaves_cpu.h"

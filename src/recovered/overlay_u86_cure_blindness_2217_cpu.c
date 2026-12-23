@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [2217,2254); docs/re/U86_CURE_BLINDNESS_2217_CPU.md. */
+/* SUPERSEDED for OVL_0086_2217 by overlay_u86_handler_2217_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [2217,2254); docs/re/U86_CURE_BLINDNESS_2217_CPU.md. */
 #include "poolrad/recovered/overlay_u86_cure_blindness_2217_cpu.h"
 
 #define MASK (PR_SYSTEM_LEAF_RAM_SIZE - 1u)

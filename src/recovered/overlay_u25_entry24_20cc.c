@@ -1,4 +1,4 @@
-#include "poolrad/recovered/overlay_u25_entry24_20cc.h"
+/* SUPERSEDED for OVL_0025_20CC by overlay_u25_handler_20cc_dos16.c; kept for its own tests and audits. */ #include "poolrad/recovered/overlay_u25_entry24_20cc.h"
 
 enum {
     RECORD = 6, AMOUNT = 10,

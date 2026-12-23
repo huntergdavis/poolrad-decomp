@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [10a7,10dd); docs/re/U86_CAUSE_LIGHT_WOUNDS_10A7_CPU.md. */
+/* SUPERSEDED for OVL_0086_10A7 by overlay_u86_handler_10a7_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [10a7,10dd); docs/re/U86_CAUSE_LIGHT_WOUNDS_10A7_CPU.md. */
 #include "poolrad/recovered/overlay_u86_cause_light_wounds_10a7_cpu.h"
 
 #include <string.h>

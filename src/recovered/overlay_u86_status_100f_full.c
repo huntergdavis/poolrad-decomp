@@ -1,4 +1,4 @@
-/* GAME.OVR unit 0x86:+100F..+1035, complete 39-byte body, full state. */
+/* SUPERSEDED for OVL_0086_100F by overlay_u86_handler_100f_dos16.c; kept for its own tests and audits. */ /* GAME.OVR unit 0x86:+100F..+1035, complete 39-byte body, full state. */
 #include "poolrad/recovered/overlay_u86_status_100f_full.h"
 
 #define RAM_MASK (PR_U86_100F_FULL_RAM_SIZE - 1u)

@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [1190,11C4); docs/re/U86_BURNING_HANDS_1190_CPU.md. */
+/* SUPERSEDED for OVL_0086_1190 by overlay_u86_handler_1190_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [1190,11C4); docs/re/U86_BURNING_HANDS_1190_CPU.md. */
 #include "poolrad/recovered/overlay_u86_burning_hands_1190_cpu.h"
 
 #include "poolrad/recovered/resident_00ba_class_value_26c2_cpu.h"

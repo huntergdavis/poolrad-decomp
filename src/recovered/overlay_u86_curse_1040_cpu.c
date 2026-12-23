@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [1040,106B); docs/re/U86_CURSE_1040_CPU.md. */
+/* SUPERSEDED for OVL_0086_1040 by overlay_u86_handler_1040_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [1040,106B); docs/re/U86_CURSE_1040_CPU.md. */
 #include "poolrad/recovered/overlay_u86_curse_1040_cpu.h"
 
 #include "poolrad/recovered/resident_00ba_zero_test_23b7_cpu.h"

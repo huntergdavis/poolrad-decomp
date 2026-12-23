@@ -1,4 +1,4 @@
-/* GAME.OVR unit 0x1C:+2AA2..+2AC0, complete 31-byte body. */
+/* SUPERSEDED for OVL_001C_2AA2 by overlay_u1c_handler_2aa2_dos16.c; kept for its own tests and audits. */ /* GAME.OVR unit 0x1C:+2AA2..+2AC0, complete 31-byte body. */
 #include "poolrad/recovered/overlay_u1c_sprite_off_2aa2.h"
 
 #define RAM_MASK (PR_U1C_2AA2_RAM_SIZE - 1u)

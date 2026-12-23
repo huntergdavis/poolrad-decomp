@@ -1,4 +1,4 @@
-/* GAME.OVR U38: readable translation of [19D9,1A19). */
+/* SUPERSEDED for OVL_0038_19D9 by overlay_u38_handler_19d9_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U38: readable translation of [19D9,1A19). */
 #include "poolrad/recovered/overlay_u38_handler_19d9.h"
 #include "overlay_u38_batch1_internal.h"
 
