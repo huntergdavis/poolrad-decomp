@@ -387,7 +387,7 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x6c:0x2033,0x6c,0x2033,113074,B,0,game_verified,verified,0,active_char,1,2,2,0,1,1,0,0,1,107,108
 0x6c:0x209f,0x6c,0x209f,113182,B,0,game_evidenced,provisional,3,active_char,16,3,27,5,5,3,14,0,0,2317,2319
 0x6c:0x29ae,0x6c,0x29ae,115501,B,0,game_evidenced,provisional,10,active_char;win1,4,4,34,15,4,12,3,0,0,1727,1727
-0x6c:0x306d,0x6c,0x306d,117228,B,0,game_evidenced,provisional,3,party;win1,3,3,18,8,9,1,0,0,0,548,548
+0x6c:0x306d,0x6c,0x306d,117228,B,0,game_evidenced,provisional,3,party;win1,4,3,18,8,9,1,0,0,0,548,548
 0x6c:0x3291,0x6c,0x3291,117776,A,7,game_verified,verified,0,active_char;party;win1,2,6,4,0,2,0,2,0,1,339,342
 0x6c:0x33e7,0x6c,0x33e7,118118,B,0,game_evidenced,provisional,1,active_char,2,1,5,2,3,0,0,0,0,248,248
 0x6c:0x34df,0x6c,0x34df,118366,B,0,game_evidenced,provisional,0,,4,3,7,0,4,3,0,0,0,223,223
@@ -399,12 +399,12 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x6c:0x4235,0x6c,0x4235,121780,B,0,game_verified,verified,0,,1,0,1,0,1,0,0,0,1,184,184
 0x6c:0x42ed,0x6c,0x42ed,121964,B,0,helper_candidate,provisional,0,,0,0,6,6,0,0,0,0,0,359,359
 0x6c:0x4454,0x6c,0x4454,122323,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
-0x6f:0x0010,0x6f,0x0010,122870,A,1,game_evidenced,provisional,1,party,0,2,18,16,0,1,1,0,0,423,424
+0x6f:0x0010,0x6f,0x0010,122870,A,1,game_verified,verified,1,party,0,2,18,16,0,1,1,0,1,423,424
 0x6f:0x01b8,0x6f,0x01b8,123294,A,1,game_evidenced,provisional,3,,0,1,14,12,0,1,1,0,0,245,246
 0x6f:0x02ae,0x6f,0x02ae,123540,B,0,game_evidenced,provisional,2,,0,2,8,7,0,1,0,0,0,129,129
 0x6f:0x032f,0x6f,0x032f,123669,B,0,game_verified,verified,0,,0,2,0,0,0,0,0,0,1,339,339
 0x6f:0x0482,0x6f,0x0482,124008,A,9,game_evidenced,provisional,2,active_char,3,5,16,6,3,5,2,0,0,539,540
-0x6f:0x069e,0x6f,0x069e,124548,A,2,game_evidenced,provisional,7,,1,1,57,48,1,5,3,0,0,1101,1102
+0x6f:0x069e,0x6f,0x069e,124548,A,2,game_evidenced,provisional,7,,2,1,57,48,1,5,3,0,0,1101,1102
 0x6f:0x0aec,0x6f,0x0aec,125650,A,1,game_evidenced,provisional,6,,0,3,47,40,0,7,0,0,0,984,984
 0x6f:0x0ec4,0x6f,0x0ec4,126634,A,1,game_verified,verified,6,,2,2,32,24,2,6,0,0,1,926,926
 0x6f:0x1262,0x6f,0x1262,127560,A,1,game_evidenced,provisional,0,win1,8,1,11,2,6,0,3,0,0,484,484
