@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [13D8,1438); docs/re/U86_FRIENDS_13D8_CPU.md. */
+/* SUPERSEDED for OVL_0086_13D8 by overlay_u86_handler_13d8_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [13D8,1438); docs/re/U86_FRIENDS_13D8_CPU.md. */
 #include "poolrad/recovered/overlay_u86_friends_13d8_cpu.h"
 
 #include <string.h>

@@ -1,4 +1,4 @@
-/* GAME.OVR U38 [18B5,1928), [1935,19D9), [1CAD,1E63), [1E77,2002),
+/* SUPERSEDED for OVL_0038_18B5 by overlay_u38_handler_18b5_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U38 [18B5,1928), [1935,19D9), [1CAD,1E63), [1E77,2002),
  * [23EC,2490), [2556,25A2), [2610,264B), [2730,27D9), [2866,28A5),
  * [28BF,2901), [2901,2915), [2C1C,2D38), [2EDA,2F4B), [2F57,30A5),
  * [30A5,311B), and [317A,319B).

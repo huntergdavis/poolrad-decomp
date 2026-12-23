@@ -1,4 +1,4 @@
-/* GAME.OVR U1E [0249,02CF), [02ED,03C6), [0401,04F8), [0510,072E),
+/* SUPERSEDED for OVL_001E_0928 by overlay_u1e_handler_0928_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U1E [0249,02CF), [02ED,03C6), [0401,04F8), [0510,072E),
  * [0751,081E), [083A,090A), and [0928,09B5).
  * Evidence: docs/re/U1E_CURE_BLINDNESS_0249_CPU.md, docs/re/U1E_CURE_DISEASE_02ED_CPU.md,
  * docs/re/U1E_TREAT_WOUNDS_0401_CPU.md, docs/re/U1E_RAISE_DEAD_0510_CPU.md,

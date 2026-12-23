@@ -1,4 +1,4 @@
-/* GAME.OVR U38: readable translation of [1E77,2002).
+/* SUPERSEDED for OVL_0038_1E77 by overlay_u38_handler_1e77_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U38: readable translation of [1E77,2002).
  *
  * Publishes the target (the far pointer at +0Ah of the caller record's +108h
  * node) in DS:6826 and keeps the low bytes of its two U3C6 getters in

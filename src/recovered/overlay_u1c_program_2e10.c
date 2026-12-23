@@ -1,4 +1,4 @@
-/* Translation of unit 0x1c +0x2E10 (ECL opcode 0x38, PROGRAM). File 0x3B56, 109 bytes, 40 instructions, RETF. Each block names the
+/* SUPERSEDED for OVL_001C_2E10 by overlay_u1c_handler_2e10_dos16.c; kept for its own tests and audits. */ /* Translation of unit 0x1c +0x2E10 (ECL opcode 0x38, PROGRAM). File 0x3B56, 109 bytes, 40 instructions, RETF. Each block names the
  * unit-relative offsets it translates (16-bit disassembly of the owner bytes). Claim and checks: docs/re/U1C_PROGRAM_2E10.md. */
 #include "poolrad/recovered/overlay_u1c_program_2e10.h"
 

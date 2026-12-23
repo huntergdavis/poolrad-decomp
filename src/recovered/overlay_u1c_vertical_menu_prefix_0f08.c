@@ -1,4 +1,4 @@
-/* GAME.OVR unit 0x1C:+0F08..+0F72, bounded VERTICAL MENU prefix. */
+/* SUPERSEDED for OVL_001C_0F08 by overlay_u1c_handler_0f08_dos16.c; kept for its own tests and audits. */ /* GAME.OVR unit 0x1C:+0F08..+0F72, bounded VERTICAL MENU prefix. */
 #include "poolrad/recovered/overlay_u1c_vertical_menu_prefix_0f08.h"
 
 #define RAM_MASK (PR_U1C_0F08_RAM_SIZE - 1u)

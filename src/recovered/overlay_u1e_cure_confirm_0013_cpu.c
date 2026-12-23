@@ -1,4 +1,4 @@
-/* GAME.OVR U1E [0013,0076); docs/re/U1E_CURE_CONFIRM_0013_CPU.md. */
+/* SUPERSEDED for OVL_001E_0013 by overlay_u1e_handler_0013_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U1E [0013,0076); docs/re/U1E_CURE_CONFIRM_0013_CPU.md. */
 #include "poolrad/recovered/overlay_u1e_cure_confirm_0013_cpu.h"
 #include "poolrad/recovered/system_string_leaves_cpu.h"
 #include "poolrad/recovered/system_strstore_fullstate_0b25.h"

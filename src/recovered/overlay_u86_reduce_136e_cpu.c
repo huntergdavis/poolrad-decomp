@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [136E,13CC); docs/re/U86_REDUCE_136E_CPU.md. */
+/* SUPERSEDED for OVL_0086_136E by overlay_u86_handler_136e_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [136E,13CC); docs/re/U86_REDUCE_136E_CPU.md. */
 #include "poolrad/recovered/overlay_u86_reduce_136e_cpu.h"
 
 #define MASK (PR_SYSTEM_LEAF_RAM_SIZE - 1u)

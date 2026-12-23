@@ -1,4 +1,4 @@
-/* GAME.OVR U86 [228A,232F); docs/re/U86_DISEASE_REMOVAL_228A_CPU.md. */
+/* SUPERSEDED for OVL_0086_228A by overlay_u86_handler_228a_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U86 [228A,232F); docs/re/U86_DISEASE_REMOVAL_228A_CPU.md. */
 #include "poolrad/recovered/overlay_u86_disease_removal_228a_cpu.h"
 
 #define MASK (PR_SYSTEM_LEAF_RAM_SIZE - 1u)

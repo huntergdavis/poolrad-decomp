@@ -1,4 +1,4 @@
-/* Bounded model of GAME.OVR unit 0x1c +0x03B4 (ECL opcode 0x0C); see docs/re/U1C_SETUP_MONSTER_03B4.md. */
+/* SUPERSEDED for OVL_001C_03B4 by overlay_u1c_handler_03b4_dos16.c; kept for its own tests and audits. */ /* Bounded model of GAME.OVR unit 0x1c +0x03B4 (ECL opcode 0x0C); see docs/re/U1C_SETUP_MONSTER_03B4.md. */
 #include "poolrad/recovered/overlay_u1c_setup_monster_03b4.h"
 
 #include <string.h>

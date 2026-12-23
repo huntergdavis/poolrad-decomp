@@ -1,3 +1,4 @@
+/* SUPERSEDED for OVL_006F_0010 by overlay_u6f_handler_0010_dos16.c; kept for its own tests and audits. */
 #include "poolrad/recovered/overlay_u6f_0010_read_list.h"
 
 /* Pascal string helpers: buffers hold a length byte then up to 255 bytes. */

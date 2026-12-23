@@ -1,3 +1,4 @@
+/* SUPERSEDED for OVL_006F_22D5 by overlay_u6f_handler_22d5_dos16.c; kept for its own tests and audits. */
 #include "poolrad/recovered/overlay_u6f_22d5_transition_prompt.h"
 
 /* 0xAF8:0x0B25: copy at most `limit` characters of a Pascal string. */
