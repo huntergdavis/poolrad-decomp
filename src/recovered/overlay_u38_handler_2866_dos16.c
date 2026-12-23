@@ -7,7 +7,7 @@ DOS16_CALL_NEAR(001F)
 
 /* Stack frame: the record far pointer is stored at bp+0xC (offset) and
  * bp+0xE (segment); a field pointer sits at bp+8. One local byte at bp-1. */
-enum { ITEM = 0x08, REC_OFF = 0x0C, REC_SEG = 0x0E };
+enum { PTR8 = 0x08, REC_OFF = 0x0C, REC_SEG = 0x0E };
 
 /* Push the frame's record far pointer: segment word first, then offset. */
 static void push_frame_pointer(machine *m, cpu *c)
@@ -39,7 +39,7 @@ static void ovl_0038_2866(machine *m, cpu *c)
         push_frame_pointer(m, c);
         set_al(c, 0x66);
         push16(m, c, c->ax);
-        c->di = les(m, c, c->ss, (uint16_t)(c->bp + ITEM));
+        c->di = les(m, c, c->ss, (uint16_t)(c->bp + PTR8));
         set_al(c, rd8(m, c->es, (uint16_t)(c->di + 3)));
         push16(m, c, c->ax);
         c->ax = 1;

@@ -7,7 +7,7 @@ DOS16_CALL_NEAR(28BC)
 DOS16_CALL_NEAR(295B)
 
 /* ovl_0086_2f4d takes no arguments. It reserves a 1-byte local at bp-1,
- * then makes three far calls. The callees may modify AX and memory, so
+ * then makes one far call and two near calls with CS pushed. The callees may modify AX and memory, so
  * every byte read from memory is re-read at the point the original reads it. */
 static void ovl_0086_2f4d(machine *m, cpu *c)
 {
@@ -17,8 +17,8 @@ static void ovl_0086_2f4d(machine *m, cpu *c)
     /* Reserve the local byte (SUB SP,2 sets FLAGS which reach call 1). */
     c->sp = sub16(c, c->sp, 2);
 
-    /* Call 1 (removes 4 bytes): bytes at ds:6DB9 and ds:6DBBA pushed as words
-     * with AL=1 and AL=6 (high bytes come from the changing AX). */
+    /* The bytes at ds:6DB9 and ds:6DBA, pushed as words, stay for call 2.
+     * Call 1 (removes 4 bytes) takes the words with AL=1 and AL=6. */
     set_al(c, rd8(m, c->ds, 0x6DB9));
     push16(m, c, c->ax);
     set_al(c, rd8(m, c->ds, 0x6DBA));
@@ -30,7 +30,7 @@ static void ovl_0086_2f4d(machine *m, cpu *c)
     if (!call_00B0_0048(m, c, 0x2F66))
         return;
 
-    /* Call 2 (removes 12 bytes): AX after XOR AH,AH then ADD AX,0x14;
+    /* Call 2 (removes 12 bytes): the two words left before call 1; AX after XOR AH,AH then ADD AX,0x14;
      * AL=4; then the local's address pushed as SS then DI (LEA, no read). */
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = add16(c, c->ax, 0x0014);

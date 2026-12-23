@@ -1,5 +1,6 @@
 /* OVL_006F_1262, GAME.OVR unit 6Fh [1262h,1426h).
- * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
+ * Written by Gemini Helium from the disassembly, then made more readable;
+ * checked by check_dos16_handlers.py. */
 #include "dos16.h"
 
 DOS16_CALL_FAR(0AF8, 023F)
@@ -8,6 +9,23 @@ DOS16_CALL_FAR(0AF8, 11C0)
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_NEAR(1446)
 DOS16_CALL_NEAR(0482)
+
+enum {
+    DS_WIN1_PTR   = 0x49D6,
+    WIN1_GATE_67C = 0x067C,
+    REC_SIZE      = 0x011D,
+    REC_BYTE_96   = 0x0096,
+    REC_BYTE_9E   = 0x009E,
+    REC_BYTE_AB   = 0x00AB,
+    REC_BYTE_BB   = 0x00BB,
+    REC_BYTE_BC   = 0x00BC,
+
+    TBL_DEFAULT   = 0x08E1,
+    TBL_INDEX_0   = 0x08D7,
+    TBL_INDEX_5   = 0x08EB,
+    TBL_INDEX_6   = 0x08F5,
+    TBL_BYTE_BB   = 0x08C7,
+};
 
 static bool pick_from_table(machine *m, cpu *c, uint16_t ret_ip, uint16_t table_base)
 {
@@ -20,7 +38,7 @@ static bool pick_from_table(machine *m, cpu *c, uint16_t ret_ip, uint16_t table_
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->dx = c->ax;
     c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x12));
-    set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x9E)));
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + REC_BYTE_9E)));
     cbw(c);
     c->di = c->ax;
     c->si = c->di;
@@ -30,22 +48,103 @@ static bool pick_from_table(machine *m, cpu *c, uint16_t ret_ip, uint16_t table_
     c->di = add16(c, c->di, c->dx);
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + table_base)));
     c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x12));
-    wr8(m, c->es, (uint16_t)(c->di + 0xBC), get_al(c));
+    wr8(m, c->es, (uint16_t)(c->di + REC_BYTE_BC), get_al(c));
+    return true;
+}
+
+/* Collect indices 0..6 whose signed byte at +96h..+9Ch is positive. Fall back to index 2 if none. */
+static void collect_positive_indices(machine *m, cpu *c)
+{
+    wr8(m, c->ss, (uint16_t)(c->bp - 9), 0);
+    wr8(m, c->ss, (uint16_t)(c->bp - 0x0A), 0);
+
+    for (;;) {
+        uint8_t idx = rd8(m, c->ss, (uint16_t)(c->bp - 0x0A));
+        set_al(c, idx);
+        cbw(c);
+        c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x12));
+        c->di = add16(c, c->di, c->ax);
+        int8_t val = (int8_t)rd8(m, c->es, (uint16_t)(c->di + REC_BYTE_96));
+        cmp8(c, (uint8_t)val, 0);
+        if (val > 0) {
+            uint8_t count = inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 9)));
+            wr8(m, c->ss, (uint16_t)(c->bp - 9), count);
+            set_dl(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0A)));
+            set_al(c, count);
+            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+            c->di = c->ax;
+            wr8(m, c->ss, (uint16_t)(c->bp + c->di - 0x0F), get_dl(c));
+        }
+
+        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0A)), 6);
+        if (flag_z(c))
+            break;
+        wr8(m, c->ss, (uint16_t)(c->bp - 0x0A),
+            inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0A))));
+    }
+
+    uint8_t count = rd8(m, c->ss, (uint16_t)(c->bp - 9));
+    cmp8(c, count, 0);
+    if (count == 0) {
+        /* Fallback: single entry with index 2. */
+        wr8(m, c->ss, (uint16_t)(c->bp - 9), 1);
+        set_al(c, 1);
+        set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+        c->di = c->ax;
+        wr8(m, c->ss, (uint16_t)(c->bp + c->di - 0x0F), 2);
+    }
+}
+
+static bool dispatch_index(machine *m, cpu *c, uint8_t index)
+{
+    cmp8(c, index, 0);
+    if (index == 0)
+        return pick_from_table(m, c, 0x131F, TBL_INDEX_0);
+    cmp8(c, index, 5);
+    if (index == 5)
+        return pick_from_table(m, c, 0x1356, TBL_INDEX_5);
+    cmp8(c, index, 6);
+    if (index == 6)
+        return pick_from_table(m, c, 0x138C, TBL_INDEX_6);
+    return pick_from_table(m, c, 0x13BE, TBL_DEFAULT);
+}
+
+static bool pick_byte_bb(machine *m, cpu *c)
+{
+    set_al(c, 1);
+    push16(m, c, c->ax);
+    set_al(c, 8);
+    push16(m, c, c->ax);
+    if (!call_00B0_0048(m, c, 0x13EE))
+        return false;
+
+    set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+    c->dx = c->ax;
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x12));
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + REC_BYTE_9E)));
+    cbw(c);
+    c->di = c->ax;
+    set_cl(c, 3);
+    c->di = shl16(c, c->di, get_cl(c));
+    c->di = add16(c, c->di, c->dx);
+    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + TBL_BYTE_BB)));
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x12));
+    wr8(m, c->es, (uint16_t)(c->di + REC_BYTE_BB), get_al(c));
     return true;
 }
 
 static bool body(machine *m, cpu *c)
 {
-    c->di = les(m, c, c->ds, 0x49D6);
-    cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x67C)), 7);
-    if (rd16(m, c->es, (uint16_t)(c->di + 0x67C)) > 7)
+    c->di = les(m, c, c->ds, DS_WIN1_PTR);
+    uint16_t gate = rd16(m, c->es, (uint16_t)(c->di + WIN1_GATE_67C));
+    cmp16(c, gate, 7);
+    if (gate > 7)
         return true;
 
-    c->ax = 0x11D;
+    c->ax = REC_SIZE;
     push16(m, c, c->ax);
     if (!call_0AF8_023F(m, c, 0x1280))
         return false;
-
     wr16(m, c->ss, (uint16_t)(c->bp - 8), c->ax);
     wr16(m, c->ss, (uint16_t)(c->bp - 6), c->dx);
 
@@ -64,44 +163,10 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->ax);
     if (!call_0AF8_11C0(m, c, 0x12A6))
         return false;
-
     c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x12));
-    wr8(m, c->es, (uint16_t)(c->di + 0xAB), get_al(c));
+    wr8(m, c->es, (uint16_t)(c->di + REC_BYTE_AB), get_al(c));
 
-    wr8(m, c->ss, (uint16_t)(c->bp - 9), 0);
-    wr8(m, c->ss, (uint16_t)(c->bp - 0x0A), 0);
-
-    for (;;) {
-        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0A)));
-        cbw(c);
-        c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x12));
-        c->di = add16(c, c->di, c->ax);
-        cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x96)), 0);
-        if (!(flag_z(c) || (flag_s(c) != flag_o(c)))) {
-            wr8(m, c->ss, (uint16_t)(c->bp - 9),
-                inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 9))));
-            set_dl(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0A)));
-            set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 9)));
-            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-            c->di = c->ax;
-            wr8(m, c->ss, (uint16_t)(c->bp + c->di - 0x0F), get_dl(c));
-        }
-
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0A)), 6);
-        if (flag_z(c))
-            break;
-        wr8(m, c->ss, (uint16_t)(c->bp - 0x0A),
-            inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0A))));
-    }
-
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 9)), 0);
-    if (flag_z(c)) {
-        wr8(m, c->ss, (uint16_t)(c->bp - 9), 1);
-        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 9)));
-        set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-        c->di = c->ax;
-        wr8(m, c->ss, (uint16_t)(c->bp + c->di - 0x0F), 2);
-    }
+    collect_positive_indices(m, c);
 
     set_al(c, 1);
     push16(m, c, c->ax);
@@ -114,48 +179,13 @@ static bool body(machine *m, cpu *c)
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 9)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
-    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + c->di - 0x0F)));
+    uint8_t chosen = rd8(m, c->ss, (uint16_t)(c->bp + c->di - 0x0F));
+    set_al(c, chosen);
 
-    cmp8(c, get_al(c), 0);
-    if (flag_z(c)) {
-        if (!pick_from_table(m, c, 0x131F, 0x8D7))
-            return false;
-    } else {
-        cmp8(c, get_al(c), 5);
-        if (flag_z(c)) {
-            if (!pick_from_table(m, c, 0x1356, 0x8EB))
-                return false;
-        } else {
-            cmp8(c, get_al(c), 6);
-            if (flag_z(c)) {
-                if (!pick_from_table(m, c, 0x138C, 0x8F5))
-                    return false;
-            } else {
-                if (!pick_from_table(m, c, 0x13BE, 0x8E1))
-                    return false;
-            }
-        }
-    }
-
-    set_al(c, 1);
-    push16(m, c, c->ax);
-    set_al(c, 8);
-    push16(m, c, c->ax);
-    if (!call_00B0_0048(m, c, 0x13EE))
+    if (!dispatch_index(m, c, chosen))
         return false;
-
-    set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-    c->dx = c->ax;
-    c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x12));
-    set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x9E)));
-    cbw(c);
-    c->di = c->ax;
-    set_cl(c, 3);
-    c->di = shl16(c, c->di, get_cl(c));
-    c->di = add16(c, c->di, c->dx);
-    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x8C7)));
-    c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x12));
-    wr8(m, c->es, (uint16_t)(c->di + 0xBB), get_al(c));
+    if (!pick_byte_bb(m, c))
+        return false;
 
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 6)));
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 8)));

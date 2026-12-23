@@ -6,8 +6,8 @@ DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_NEAR(15EB)
 
 /* Stack frame of ovl_0038_1699 (bp points at the saved BP word pushed in the
- * prologue). The two argument words reused by both calls are the far pointer
- * stored at bp+0xE (segment, higher address) and bp+0xC (offset). */
+ * prologue). The far pointer at bp+0xE (segment, higher address) and bp+0xC
+ * (offset) is pushed before the first call and taken by the second. */
 enum { REC_OFF = 0x0C, REC_SEG = 0x0E };
 
 /* Push the far pointer stored in the frame in the original's order:
@@ -23,7 +23,8 @@ static void ovl_0038_1699(machine *m, cpu *c)
     push16(m, c, c->bp);
     c->bp = c->sp;
 
-    /* First call (far, callee removes 4 bytes): record, size 2, descriptor 8. */
+    /* First call (far, callee removes 4 bytes): words with AL=2 and AL=8.
+     * The record far pointer pushed before them stays for the second call. */
     push_frame_pointer(m, c);
     set_al(c, 2);
     push16(m, c, c->ax);
@@ -32,10 +33,9 @@ static void ovl_0038_1699(machine *m, cpu *c)
     if (!call_00B0_0048(m, c, 0x16AD))
         return;
 
-    /* Second call (far, pushed CS + near call, callee removes 8 bytes):
-     * the record far pointer pushed in call 1 is still on the stack below,
-     * so only the two null bytes are pushed here.
-     * XOR AH,AH zeroes AH and sets FLAGS (ZF); AX is then pushed whole. */
+    /* Second call (PUSH CS, near call, callee removes 8 bytes): the record
+     * far pointer, AX after XOR AH,AH (the byte the first call returned in AL),
+     * and a word with AL=0. */
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     push16(m, c, c->ax);
     set_al(c, 0);

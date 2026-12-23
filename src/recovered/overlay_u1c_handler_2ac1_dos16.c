@@ -7,8 +7,8 @@ DOS16_CALL_FAR(002B, 0025)
 DOS16_CALL_FAR(008C, 0025)
 
 /* ovl_001c_2ac1 takes no arguments. It reserves a 1-byte local at bp-1
- * (sub sp,2), then passes one word to each of three routines, re-reading
- * the local after the calls because the callees may modify it.
+ * (sub sp,2), then makes three far calls, with one, one and two words, and
+ * reads the local from memory each time, as the original does.
  * Frame slots live in the stack segment, so [bp-1] is read and written via SS. */
 static void ovl_001c_2ac1(machine *m, cpu *c)
 {
@@ -31,8 +31,7 @@ static void ovl_001c_2ac1(machine *m, cpu *c)
     if (!call_002B_0025(m, c, 0x2AD8))
         return;
 
-    /* MOV byte [bp-1], AL then read the local again (a callee may have
-     * written it, so read memory, not the register). */
+    /* MOV byte [bp-1], AL; then the local is read back into AL. */
     wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));
     local = rd8(m, c->ss, (uint16_t)(c->bp - 1));
     set_al(c, local);

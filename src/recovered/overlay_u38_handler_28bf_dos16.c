@@ -6,11 +6,10 @@ DOS16_CALL_FAR(03E0, 007F)
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00B0, 0057)
 
-/* ovl_0038_28bf has 5 argument words. It clears a flag byte inside the
- * item pointed to by the frame slot bp+8, then chains three far calls,
- * passing the record far pointer, a byte 3, and the address of the local
- * block at bp-0x1A (and, for the runtime helper, the address 28A5h of the
- * code that follows, pushed as CS then DI). */
+/* ovl_0038_28bf has 5 argument words. It clears byte +4 behind the
+ * pointer at bp+8, then makes three far calls. The words pushed for the
+ * third are the record far pointer, a word with AL=3 and the address of
+ * the local block at bp-0x1A. CS:28A5h is the address of a text. */
 static void ovl_0038_28bf(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
@@ -19,11 +18,11 @@ static void ovl_0038_28bf(machine *m, cpu *c)
     /* Reserve the locals (SUB SP,0x1A sets FLAGS which reach call 1). */
     c->sp = sub16(c, c->sp, 0x1A);
 
-    /* Clear the byte at es:[di+4] of the item at bp+8. */
+    /* Clear byte +4 behind the pointer at bp+8. */
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + 0x08));
     wr8(m, c->es, (uint16_t)(c->di + 4), 0);
 
-    /* Call 1 (removes 8 bytes): record, 3 and a null word. */
+    /* Call 1 (removes 8 bytes): record, then words with AL=3 and AL=0. */
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0E)));
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0C)));
     set_al(c, 3);
@@ -33,9 +32,9 @@ static void ovl_0038_28bf(machine *m, cpu *c)
     if (!call_03E0_007F(m, c, 0x28DE))
         return;
 
-    /* Call 2 (removes 4 bytes): the record again, 3, and the address of
-     * the local block (LEA, no read) pushed as SS then DI, plus the
-     * address 28A5h pushed as CS then DI. */
+    /* The record again, a word with AL=3 and the address of the local block
+     * (LEA, no read; SS then DI) stay on the stack for call 3. Call 2
+     * (removes 4 bytes) takes the text address, CS then DI=28A5h. */
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0E)));
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0C)));
     set_al(c, 3);
@@ -49,7 +48,7 @@ static void ovl_0038_28bf(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x28F6))
         return;
 
-    /* Call 3 (removes 10 bytes): the arguments left by call 2. */
+    /* Call 3 (removes 10 bytes): the record, AL=3 and the address of the local block. */
     if (!call_00B0_0057(m, c, 0x28FB))
         return;
 

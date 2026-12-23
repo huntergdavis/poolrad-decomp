@@ -6,8 +6,8 @@ DOS16_CALL_NEAR(001F)
 DOS16_CALL_FAR(00B0, 0089)
 DOS16_CALL_FAR(00BA, 234A)
 
-/* ovl_0038_12fb has 5 argument words. Three calls, each guarded so that
- * a zero AL after the previous call skips ahead to the epilogue. The
+/* ovl_0038_12fb has 5 argument words. Three calls; a zero AL
+ * after the first or the second skips ahead to the epilogue. The
  * record far pointer (bp+0xE segment, bp+0xC offset) is re-read from the
  * frame before every call. */
 static void ovl_0038_12fb(machine *m, cpu *c)

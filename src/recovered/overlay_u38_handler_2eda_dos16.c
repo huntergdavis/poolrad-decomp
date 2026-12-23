@@ -8,7 +8,7 @@ DOS16_CALL_FAR(00B0, 0025)
 
 /* Frame offsets relative to BP. */
 static const uint16_t ARG_FLAG  = 0x0006;
-static const uint16_t ARG_ITEM  = 0x0008;
+static const uint16_t ARG_PTR8  = 0x0008;
 static const uint16_t ARG_REC   = 0x000C;
 static const uint16_t LOCAL_PTR = (uint16_t)(-0x0004);
 
@@ -26,8 +26,8 @@ static void push_ptr(machine *m, cpu *c, uint16_t off)
 
 static bool body(machine *m, cpu *c)
 {
-    c->ax = rd16(m, c->ss, (uint16_t)(c->bp + ARG_ITEM));
-    c->dx = rd16(m, c->ss, (uint16_t)(c->bp + ARG_ITEM + 2));
+    c->ax = rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR8));
+    c->dx = rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR8 + 2));
     wr16(m, c->ss, (uint16_t)(c->bp + LOCAL_PTR), c->ax);
     wr16(m, c->ss, (uint16_t)(c->bp + LOCAL_PTR + 2), c->dx);
 

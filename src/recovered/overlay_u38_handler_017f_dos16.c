@@ -7,8 +7,7 @@ DOS16_CALL_FAR(00BA, 16EC)
 DOS16_CALL_FAR(00B0, 0052)
 
 /* ovl_0038_017f has 5 argument words and one 0x10h-byte local block at
- * bp-0x10. It calls the runtime helper with the block's address and the
- * code address 16Fh, then two more far calls. */
+ * bp-0x10. CS:016Fh is the address of a text. */
 static void ovl_0038_017f(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
@@ -17,9 +16,9 @@ static void ovl_0038_017f(machine *m, cpu *c)
     /* Reserve the local block (SUB SP,0x10 sets FLAGS which reach call 1). */
     c->sp = sub16(c, c->sp, 0x10);
 
-    /* Call 1 (removes 4 bytes): record far pointer, the address of the
-     * local block (LEA, pushed as SS then DI), and the code address 16Fh
-     * pushed as CS then DI. */
+    /* The record far pointer and the address of the local block (LEA, pushed
+     * as SS then DI) stay on the stack for call 2. Call 1 (removes 4 bytes)
+     * takes the text address, pushed as CS then DI. */
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0E)));
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0C)));
     c->di = (uint16_t)(c->bp - 0x10);
@@ -31,8 +30,8 @@ static void ovl_0038_017f(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x019A))
         return;
 
-    /* Call 2 (removes 12 bytes): the leftover address words plus words
-     * pushed with AL=0Ah and AL=1. */
+    /* Call 2 (removes 12 bytes): the record, the address of the local block,
+     * and words with AL=0Ah and AL=1. */
     set_al(c, 0x0A);
     push16(m, c, c->ax);
     set_al(c, 1);
