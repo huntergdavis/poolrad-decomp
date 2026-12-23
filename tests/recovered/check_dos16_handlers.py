@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Original-byte full-state parity for routines written on src/recovered/dos16.h.
 
-    check_dos16_handlers.py OVL_0038_0775 | all | --compile-only
+    check_dos16_handlers.py OVL_0038_0775 | RES_00BA_2B5E | all | --compile-only
+
+A case file names the original by "unit" (an overlay unit of GAME.OVR) or by
+"segment" (a resident segment of START.EXE, after its loader has expanded it).
 
 Each case fills 1 MiB of RAM and all registers from its seed, changes the bytes
 listed in dos16_cases/<ID>.json, and runs the original instructions in Unicorn
@@ -59,7 +62,7 @@ CHECKER_ROWS = ("OVL_001C_0001", "OVL_001C_02E0", "OVL_001C_03B4", "OVL_001C_081
                 "OVL_009E_0CB7", "OVL_009E_0D63", "OVL_009E_1081", "OVL_009E_1656",
                 "OVL_009E_175D", "OVL_009E_1869", "OVL_03B0_10D1", "OVL_03B4_016D",
                 "OVL_03BD_10C7", "OVL_03C6_00E3", "OVL_03C6_02D5", "OVL_03C6_0AF8",
-                "OVL_03C6_1298", "OVL_03CE_0022")
+                "OVL_03C6_1298", "OVL_03CE_0022", "RES_00BA_2B5E")
 
 ROOT = Path(__file__).resolve().parents[2]
 DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
@@ -111,15 +114,22 @@ def load(row):
 
 
 def original(row):
-    """The body from GAME.OVR with its call segments loaded, and the stub addresses."""
+    """The body from GAME.OVR or START.EXE with its call segments loaded, and the stub addresses."""
     from capstone import Cs, CS_ARCH_X86, CS_MODE_16
     sys.path.insert(0, str(ROOT / "tools/overlay"))
-    from overlay_inventory import find_units, parse_mz
     ovr, exe = (DOS / "GAME.OVR").read_bytes(), (DOS / "START.EXE").read_bytes()
     assert sha256(ovr).hexdigest() == OVR_SHA and sha256(exe).hexdigest() == EXE_SHA
-    unit = next(u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if u["stub_para"] == row["unit"])
     start, end = row["start"], row["end"]
-    body = ovr[unit["ovr_offset"] + start:unit["ovr_offset"] + end]
+    if "segment" in row:                 # a resident routine: START.EXE as its own loader expands it
+        from resident_loader_map import relocations, unpack
+        expanded, base = bytes(unpack(exe)[0]), row["segment"] * 16
+        assert row["id"] == "RES_%04X_%04X" % (row["segment"], start) and "unit" not in row
+        code, sites = expanded[base:base + 0x10000], [s - base for s in relocations(exe, expanded)[0]]
+    else:
+        from overlay_inventory import find_units, parse_mz
+        unit = next(u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if u["stub_para"] == row["unit"])
+        code, sites = ovr[unit["ovr_offset"]:unit["ovr_offset"] + unit["code_size"]], unit["fixups"]
+    body = code[start:end]
     assert sha256(body).hexdigest() == row["sha256"]
     ins = list(Cs(CS_ARCH_X86, CS_MODE_16).disasm(body, start))
     assert sum(i.size for i in ins) == len(body) and ins[-1].mnemonic == "retf"
@@ -131,7 +141,7 @@ def original(row):
             near.add((0, int(i.op_str, 16)))
     assert {(c["seg"], c["off"]) for c in row["calls"] if c["far"]} == far
     assert {(c["seg"], c["off"]) for c in row["calls"] if not c["far"]} == near
-    assert sorted(site for site, _ in row["fixups"]) == sorted(f for f in unit["fixups"] if start <= f < end)
+    assert sorted(site for site, _ in row["fixups"]) == sorted(f for f in sites if start <= f < end)
     image = bytearray(body)
     for site, value in row["fixups"]:
         image[site - start:site - start + 2] = value.to_bytes(2, "little")
