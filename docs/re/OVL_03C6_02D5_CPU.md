@@ -3,7 +3,8 @@
 Evidence only. Zero credit or accounting changes: no row is added to any credit, strict, identity or ledger table.
 This document records the static facts of the original body, the lifted C body, its registered checker (static
 facts, a per-instruction differential and a whole-function oracle), its callers and callees, and an identity argument
-that is offered for review and not yet accepted.
+that was offered for review. The accepted identity argument (2026-12-23) is in
+[MERGED_C_IDENTITIES_1.md](MERGED_C_IDENTITIES_1.md).
 
 ## Pinned original code
 
