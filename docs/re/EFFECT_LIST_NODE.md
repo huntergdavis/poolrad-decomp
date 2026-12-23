@@ -8,19 +8,19 @@ C+7Fh/C+81h of a character record is a far pointer, null or the first node of a 
 
 - `OVL_009E_0E52`, stub `00B0:0052`, allocates nine bytes and appends the node ([U9E_LIST_APPEND_0E52_CPU.md](U9E_LIST_APPEND_0E52_CPU.md), strict credit).
 - `RES_00BA_2199` searches the list of a record for the first node whose byte +0 equals a key byte. The pointer goes to the caller's cell: the first node at 21B2h, each next one at 21F0h, so the cell ends with the node found, or null. AL is 1 if a node was found, else 0 (21FFh) ([RESIDENT_SIDECAR_LOOKUP_2199_CPU.md](RESIDENT_SIDECAR_LOOKUP_2199_CPU.md), strict credit).
-- `OVL_009E_0026`, stub `00B0:002A`, takes a record, a key byte and a node pointer. If the pointer is null it searches the record's list for the key (+0040h..+0076h). If the pointer is not null it uses that pointer at once (+003Eh to +0078h): it compares neither the key nor the list. If there is a node, it calls the node's handler where byte +4 asks for it, and only then looks for the node's place in the list, unlinks it and frees its nine bytes ([U9E_LIST_RELEASE_0026_CPU.md](U9E_LIST_RELEASE_0026_CPU.md)).
+- `OVL_009E_0026`, stub `00B0:002A`, takes a record, a key byte and a node pointer. If the pointer is null it searches the record's list for the key (+0040h..+0076h). If the pointer is not null it uses that pointer at once (+003Eh to +0078h): it compares neither the key nor the list. With a pointer that is not null it then does three things. If byte +4 behind it is not 0, it calls the dispatcher with the key argument (+0086h..+00A1h). It compares the pointer with the record's list: if it is the head, C+7Fh/C+81h gets the pointer at +5 behind it (+00A4h..+00CCh); otherwise it walks to a node whose next pointer equals it and gives that node the same value (+00D3h..+0127h). It frees nine bytes at the pointer (+012Bh..+0135h). It does not check that the walk found such a node: at the end of the list it writes the two words through a null pointer. So it removes a node from the list only if the pointer is in that list when the walk runs. For a supplied pointer the caller must ensure that ([U9E_LIST_RELEASE_0026_CPU.md](U9E_LIST_RELEASE_0026_CPU.md)).
 
 ## The node
 
 | Offset | Bytes | What the code does with it |
 |---|---|---|
-| +0 | 1 | The effect number. `OVL_009E_0E52` stores it at +0EDFh, `RES_00BA_2199` compares it at 21D4h, `OVL_009E_0026` at +0060h. It is also the index of the effect's handler, see below |
+| +0 | 1 | The effect number. `OVL_009E_0E52` stores it at +0EDFh, `RES_00BA_2199` compares it at 21D4h, `OVL_009E_0026` at +0060h. For a node found by its number, it is also the index the dispatcher gets, see below |
 | +1 | 2 | A word that `OVL_009E_0E52` stores at +0EE8h. Its meaning is not shown here |
 | +3 | 1 | A byte that `OVL_009E_0E52` stores at +0EFCh. Its meaning is not shown here |
-| +4 | 1 | Tells `OVL_009E_0026` whether to call the handler when it removes the node: it compares the byte with 0 at +0086h and skips the call if it is 0. `OVL_009E_0E52` stores it at +0EF2h |
+| +4 | 1 | Tells `OVL_009E_0026` whether to call the dispatcher first: it compares the byte with 0 at +0086h and skips the call if it is 0. `OVL_009E_0E52` stores it at +0EF2h |
 | +5 | 4 | Far pointer to the next node, or null |
 
-## The effect number is the handler's index
+## The effect number and the handler's index
 
 `OVL_0038_31A2` stores the handlers in a table of far pointers; handler n is at `DS:6828h` + 4n ([OVL_009E_0000_HANDLERS.md](OVL_009E_0000_HANDLERS.md)). The dispatcher `OVL_009E_0000`, stub `00B0:0025`, calls handler n and passes four words and a byte on unchanged. In the handler, `[BP+0Ch]/[BP+0Eh]` is the record, `[BP+8]/[BP+0Ah]` a second far pointer and `[BP+6]` the byte.
 
