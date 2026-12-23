@@ -35,6 +35,8 @@ CASES = (                                     # code, bytes that a near CALL rem
     ("exchange of BP with the caller's frame", ENTER + "876e06 5d cb", 0, False),
     ("POP into the saved BP", ENTER + "50 8f4600 5d cb", 0, False),
     ("return address replaced", "58 53 c3", 0, False),
+    ("return address taken off through a copy of SP", "89e1 55 89e5 89cc 5a 52 89ec 5d cb", 0, False),
+    ("floating-point store into the return address", ENTER + "d95e02 5d cb", 0, False),
     ("store into its own argument", ENTER + "894606 5d ca0200", 0, True),
     ("indirect jump", ENTER + "ffe3", 0, False),
     ("indirect call of unknown size, no frame", "55 ffd3 5d cb", 0, False),

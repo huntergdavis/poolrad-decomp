@@ -12,10 +12,11 @@ caller's BP, and how many bytes each called routine removes. On every path to a 
 SP must point at the return address. A routine that fails, or that the analysis cannot follow, must be in NAMED: read
 by hand, with the reason. Indirect calls must be in INDIRECT, with where they go. Anything else is a failure (exit 1).
 Instructions that the analysis does not model are refused, not skipped: 32-bit operands or addresses, writes to SS,
-PUSHA, POPA, ENTER, LEAVE, and any other change of SP. A store at a fixed BP offset may not touch the return address
+floating point, PUSHA, POPA, ENTER, LEAVE, and any change of SP after which SP is not known. A store at a fixed BP offset may not touch the return address
 or anything above the routine's own arguments, that is, the frame of its caller, and is refused altogether while BP is
 not the routine's own frame.
 What it takes for granted:
+  - Capstone names every operand and register that an instruction writes;
   - a called routine keeps BP and removes what its own returns say (it is checked itself, unless it is NAMED);
   - an indirect call keeps BP and removes the bytes that INDIRECT says; the handler tables hold only the routines that
     the installers store;
@@ -152,7 +153,7 @@ def paths(ins, start, target_of, removes, halt=frozenset(), indirect=None, own=N
         m, ops, slots = i.mnemonic, i.operands, dict(slots)
         where = "+%04Xh %s %s" % (at, m, i.op_str)
         name = [i.reg_name(o.reg) if o.type == 1 else None for o in ops]
-        if 0x66 in i.prefix or 0x67 in i.prefix or m in REFUSED or "ss" in {i.reg_name(x) for x in i.regs_access()[1]}:
+        if 0x66 in i.prefix or 0x67 in i.prefix or m in REFUSED or m[0] == "f" or "ss" in {i.reg_name(x) for x in i.regs_access()[1]}:
             return where + ": not modelled"
         if (m, i.op_str) == BREAK:
             ends += 1
@@ -224,7 +225,9 @@ def paths(ins, start, target_of, removes, halt=frozenset(), indirect=None, own=N
                 bp = None
             if "sp" in written:
                 return where + ": SP changes in a way that is not followed"
-        if sp is not None and sp > 0:
+        if sp is None:
+            return where + ": SP is not known after it"
+        if sp > 0:
             return where + ": takes its own return address off the stack"
         todo += [(a, sp, bp, tuple(sorted(slots.items()))) for a in after]
     return None if returns or ends else "no return found"

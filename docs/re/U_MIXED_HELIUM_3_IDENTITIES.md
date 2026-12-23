@@ -148,6 +148,103 @@ Pascal strings in the code segment of the routine's unit. The body loads each of
 | `OVL_0038_1E77` | 1E63h | `Gazes...` |
 | `OVL_0038_1E77` | 1E6Ch | `is charmed` |
 
+## Checks
+
+`check_dos16_handlers.py ROW` passes for all twenty-seven, with every instruction reached.
+
+### Single-change mutants
+
+Each of 3,299 changes to the C of the twenty-seven routines was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.
+
+| Result | Mutants |
+|---|---|
+| The checker reports a difference | 3,038 |
+| The changed C never ends: its loop comes back to an identical state | 23 |
+| The changed C does not compile | 76 |
+| Not noticed | 162 |
+
+SHA-256 of the result file: `885e5513d6ad6dfe515028e713e681f38de546b310e286276706651ea515bae1`. The first run left 177 unnoticed. Fifteen of those were gaps in the cases of `OVL_001C_0F08`, `OVL_0038_2F57`, `OVL_0068_0818`, `OVL_006F_22D5`, `OVL_007D_0871` and `OVL_03B4_016D`; ten cases with a note were added, no C was changed, and all unnoticed changes were run again.
+
+The 23 are in the loops of `OVL_0038_2F57` and `OVL_0086_206F`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. The C variables in these loops are read again on each pass, so that is the whole state. In every one of them a pass had exactly the state of an earlier one, with no outside call between.
+
+The 162, by line of the C file (129 lines; on 33 of them both the constant and the statement went unnoticed). The statements stay in the C because the original has them.
+
+| Routine | Line of the C file | Why the checker cannot tell |
+|---|---|---|
+| `OVL_001C_03B4` | 59, 75 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_001C_03B4` | 62, 66, 68 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_001C_03B4` | 67 | The register already holds this value |
+| `OVL_001C_0856` | 34, 62, 111 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_001C_0856` | 94 | The register already holds this value |
+| `OVL_001C_0856` | 103 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_001C_0F08` | 97 | `SHL DI,8` drops the high byte, and AX and FLAGS are set again before use |
+| `OVL_001C_0F08` | 115 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_001C_0F08` | 135 | The register already holds this value |
+| `OVL_001C_0F08` | 144 | AH and CF are 0 already, and `INC` sets the other FLAGS |
+| `OVL_001C_2B7E` | 42, 53, 57, 60 | The register already holds this value |
+| `OVL_001C_2B7E` | 70, 73 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_001C_2E10` | 47 | The register already holds this value |
+| `OVL_001E_0928` | 76 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_001E_0928` | 78, 80 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0038_1AAA` | 71 | The register already holds this value |
+| `OVL_0038_1E77` | 143 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0038_2F57` | 36 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0038_2F57` | 38, 43, 76, 86, 89 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_0038_2F57` | 41 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_0038_2F57` | 49 | The register already holds this value |
+| `OVL_0038_2F57` | 61 | If the byte is 26h, the compare of 0 with 0 before it left the same FLAGS; otherwise FLAGS are set again before use |
+| `OVL_0038_2F57` | 92 | If the byte is 0, the compare of 64h with 64h before it left the same FLAGS; otherwise FLAGS are set again before use |
+| `OVL_0038_2F57` | 127 | `OR AL,AL` keeps AL, the branch tests AL itself, and FLAGS are set again before use |
+| `OVL_005E_0123` | 27 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_005E_0123` | 29, 41, 45 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_005E_0123` | 31, 67 | The register already holds this value |
+| `OVL_005E_0123` | 32 | Only the low byte of the sum is stored, and AH and FLAGS are set again before use |
+| `OVL_005E_0123` | 42 | With 2 instead of 1, the value 1 is replaced by 1 |
+| `OVL_0068_0818` | 19, 21, 23, 25, 29, 31, 39, 40, 78, 81, 85, 88 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_0068_0818` | 51, 98 | Only the low byte of the sum is stored, and the high byte and FLAGS are set again before use |
+| `OVL_0068_0818` | 52, 54, 57, 59, 72, 74 | DX, BX and FLAGS are set again before use; only the low byte of AX is stored |
+| `OVL_0068_0818` | 79, 86 | With 1 instead of 0, the value 0 is replaced by 0 |
+| `OVL_0068_0818` | 80 | The variable already holds this byte, unless the line before wrote 0. Then the old value was negative, and neither value is above 0Fh |
+| `OVL_0068_0818` | 87 | The variable already holds this byte, unless the line before wrote 0. Then the old value was negative, and neither value is above 23h |
+| `OVL_0068_0818` | 95 | AH is 0 already, and FLAGS are set again before use |
+| `OVL_0068_0818` | 102 | The register already holds this value |
+| `OVL_0068_0818` | 142 | AH is 0 already, and the byte in AL is 0 to 23h after the clamps. It would matter only if the write just before had changed that byte |
+| `OVL_0068_0818` | 143 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_006A_1E6F` | 135 | The register already holds this value |
+| `OVL_006A_1E6F` | 136 | If the byte is 53h, the compare of 0 with 0 before it left the same FLAGS; otherwise FLAGS are set again before use |
+| `OVL_006F_0010` | 113 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_006F_0010` | 117, 129 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_006F_0010` | 118, 119, 130, 131, 155 | The register already holds this value |
+| `OVL_006F_22D5` | 122, 126, 136 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_006F_22D5` | 125 | The variable already holds this byte, unless the line before wrote 0Fh. Then the old value was negative, and neither value is above 0Fh |
+| `OVL_006F_22D5` | 131 | AH is 0 already, and FLAGS are set again before use |
+| `OVL_006F_22D5` | 132 | The register already holds this value |
+| `OVL_0077_299C` | 36 | AL is set again before use |
+| `OVL_0077_299C` | 67 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0077_299C` | 135 | The register already holds this value |
+| `OVL_007D_0871` | 44 | With 2 instead of 1, the loop condition is still true |
+| `OVL_007D_0871` | 45 | The register already holds this value |
+| `OVL_007D_0871` | 56 | `OR AL,AL` keeps AL, the branch tests AL itself, and FLAGS are set again before use |
+| `OVL_0086_13D8` | 48 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0086_13D8` | 52 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_0086_206F` | 34 | The register already holds this value |
+| `OVL_0086_206F` | 46, 104, 112 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_0086_206F` | 48, 114, 117 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_0086_206F` | 50 | If the byte is 0, the compare of 6 with 6 before it left the same FLAGS; otherwise FLAGS are set again before use |
+| `OVL_0086_206F` | 76 | Only the low byte of the sum is stored, and AH and FLAGS are set again before use |
+| `OVL_0086_206F` | 86, 88, 90, 92, 121, 127 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0086_206F` | 125 | Of these FLAGS only CF survives the `DEC` that follows. A compare with 5 and one with 6 give the same CF for every byte but 5, and for 5 an `XOR` sets FLAGS again |
+| `OVL_0086_206F` | 142 | `OR AL,AL` keeps AL, the branch tests AL itself, and FLAGS are set again before use |
+| `OVL_03B4_016D` | 27, 42, 114, 118, 128 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_03B4_016D` | 32 | AL already holds this byte, unless line 29 wrote 1; then AL is set again before use |
+| `OVL_03B4_016D` | 96 | Only the byte 0 returns here, and 0 - 2 and 0 - 3 set the same FLAGS; for the others FLAGS are set again before use |
+| `OVL_03B4_016D` | 103 | The register already holds this value |
+| `OVL_03B4_016D` | 107 | AH is 0 already, and FLAGS are set again before use |
+| `OVL_03B4_016D` | 115, 129 | With 1 instead of 0, the value 0 is replaced by 0 |
+| `OVL_03B4_016D` | 117 | The variable already holds this byte, unless the line before wrote 0. Then the old value was negative, and neither value is above 27h |
+| `OVL_03B4_016D` | 122 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_03B4_016D` | 140 | AH is 0 already, and the byte in AL is 0 to 1Fh after the clamps |
+
 ## Rows with C but without an argument
 
 Eight more routines have C in the same change, at zero credit:
