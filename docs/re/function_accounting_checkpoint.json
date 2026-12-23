@@ -1,7 +1,7 @@
 {
   "artifacts_sha256": {
     "classification": "c6d7cf771ba95c7083c3ca59a01a3c92acaa7362d8b15cd8dd9ebccedfb31a4d",
-    "full_c_map": "ebc7340a9e2371ceef8bba8ab4f27e2150f2a8aa6233d5ddc7392cdcf2d323d8",
+    "full_c_map": "c1aa26445a0c60e25fb5c9319427775de056671ffd944da2749bc0310fc241ab",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -13,13 +13,13 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "c37c6e71ff142b1149a51c8bfa206763a3d01d02be79f210bc8df84424ff5bb4",
+  "queue_sha256": "213b1dd55b546020baeae59af3f5f964f0fa218429067bb9d4765e16e46aa46b",
   "reviewed_change": {
     "approval_reference": "Owner decision 2026-12-18, verbatim: \"named approver can be me, or vp, or you\". The VP's identity ruling ACCEPT for this row is posted on PR #2346; on 2026-12-23 the VP confirmed it for the merged text and ordered the accounting of the twenty-eight rows, after two PASSes.",
     "approved_by": "VP",
-    "body_bytes": 58,
-    "body_sha256": "43796e27c5f066c72c390f219381f3da43fae497dcc79f557a028a3a6610f002",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_001C_0817: 41 cases against the original instructions",
+    "body_bytes": 31,
+    "body_sha256": "4b1715dc38485f2880c28b16c1e3e0a7887086d488173d70f9e70dd863f2b25c",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_001C_2AA2: 41 cases against the original instructions",
     "code_added_in_commit": "fece03c0231b2b9d7135dbe93e7b57b0e5be0e52",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_2_IDENTITIES.md",
     "game_identity": true,
@@ -28,7 +28,7 @@
     "identity_pr": 2346,
     "identity_pr_head": "a81c881d0198d4e7239da758cc491df1b477d1ae",
     "identity_pr_merge": "930e8d1cf7295f9f00c596c3b30501acca999a83",
-    "original_id": "OVL_001C_0817",
+    "original_id": "OVL_001C_2AA2",
     "review_pr": 2346,
     "reviewed_commit": "a81c881d0198d4e7239da758cc491df1b477d1ae",
     "reviewed_commit_form": "Reviewed head of the identity PR",
@@ -38,10 +38,10 @@
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 348,
+    "overlay": 349,
     "resident": 70
   },
-  "strict_full_c_originals": 418,
+  "strict_full_c_originals": 419,
   "unknown_ownership": 368,
   "verified_game_by_domain": {
     "overlay": 370,
