@@ -49,7 +49,7 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->ss);
     push16(m, c, c->di);
 
-    /* MOV DI,220Fh: a code offset inside this routine, with its segment. */
+    /* MOV DI,220Fh: the offset of a string before this routine, with its segment. */
     c->di = 0x220F;
     push16(m, c, c->cs);
     push16(m, c, c->di);

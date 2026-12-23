@@ -19,7 +19,7 @@ DOS16_CALL_FAR(03CA, 0025)
  *   2ABF  pop bp
  *   2AC0  retf
  *
- * [0x49ED] is a word counter; [0x84E3] is a dirty flag and [0x84E0] a related
+ * [0x49ED] is a word counter; [0x84E3] is a byte tested against 0 and [0x84E0] a related
  * byte that is cleared once the counter has been bumped. The routine takes no
  * arguments, so the epilogue is a plain retf (0 bytes removed).
  */
