@@ -1763,7 +1763,7 @@ if(BUILD_TESTING)
     add_test(NAME poolrad_overlay_u38_handler_23a4_tests
              COMMAND poolrad_overlay_u38_handler_23a4_tests)
 
-    add_executable(poolrad_dos16_handlers_tests tests/recovered/test_dos16_handlers.c)
+    add_executable(poolrad_dos16_handlers_tests tests/recovered/test_dos16_handlers.c tests/recovered/test_dos16_adc16.c)
     target_link_libraries(poolrad_dos16_handlers_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_dos16_handlers_tests COMMAND poolrad_dos16_handlers_tests)
 

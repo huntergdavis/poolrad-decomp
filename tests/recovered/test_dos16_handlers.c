@@ -232,8 +232,11 @@ static pr_dos16_cpu start(const row *r)
     return cpu;
 }
 
+unsigned test_dos16_adc16(unsigned *checks); /* test_dos16_adc16.c */
+
 int main(void)
 {
+    failures += test_dos16_adc16(&checks);
     for (size_t i = 0; i < sizeof rows / sizeof *rows; ++i) {
         const row *r = &rows[i];
         const uint16_t unit = (uint16_t)strtoul(r->name + 4, NULL, 16);
