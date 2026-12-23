@@ -65,6 +65,7 @@ Each C file was also changed in one place at a time. For the three `dos16` routi
 
 ## Limits
 
+- An outside routine returns with the caller's BP; otherwise the C stops with `PR_DOS16_TRANSFER` ([DOS16_OUTSIDE_CALLS.md](DOS16_OUTSIDE_CALLS.md)).
 - The arguments are static. They do not show that the dispatcher ever reaches slot 15, 22, 32 or 39.
 - The dispatcher `OVL_009E_0000` is not credited. The argument rests on its table's installer.
 - The type of N varies by caller, as [OVERLAY_UNIT38_EFFECT_ENTRIES.md](OVERLAY_UNIT38_EFFECT_ENTRIES.md) records. N+3 is a node byte when the caller passes an effect node.

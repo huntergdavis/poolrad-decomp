@@ -1,6 +1,6 @@
 /* Contract of the routines written on dos16.h: argument checks, a normal return,
- * a refused outside call and an outside call that comes back elsewhere. Needs no
- * game files. What the routines compute is checked by check_dos16_handlers.py. */
+ * a refused outside call and an outside call that comes back elsewhere or without the
+ * caller's BP. Needs no game files. What the routines compute is checked by check_dos16_handlers.py. */
 #include "poolrad/recovered/dos16_handlers.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -90,7 +90,7 @@ static const row rows[] = {
 typedef struct { uint16_t place, off, bytes; } callee;
 static const callee far_callees[] = {
     {0x0022, 0x0025, 0}, {0x0025, 0x0025, 0}, {0x0028, 0x0025, 0}, {0x002B, 0x0025, 2}, {0x002B, 0x002A, 2},
-    {0x002B, 0x002F, 0}, {0x002B, 0x0034, 2}, {0x002B, 0x003E, 6}, {0x002B, 0x0048, 10}, {0x0035, 0x0025, 4},
+    {0x002B, 0x002F, 0}, {0x002B, 0x0034, 2}, {0x002B, 0x003E, 6}, {0x002B, 0x0048, 10}, {0x0035, 0x0025, 0},
     {0x0068, 0x004D, 4}, {0x0068, 0x0052, 8}, {0x0068, 0x007F, 0}, {0x0068, 0x0098, 0}, {0x0078, 0x002A, 4},
     {0x007C, 0x0057, 4}, {0x0085, 0x005C, 12}, {0x008C, 0x0025, 4}, {0x0096, 0x0039, 10}, {0x0096, 0x004D, 0},
     {0x00B0, 0x0025, 12}, {0x00B0, 0x002A, 10}, {0x00B0, 0x002F, 6}, {0x00B0, 0x0043, 8}, {0x00B0, 0x0048, 4},
@@ -121,7 +121,7 @@ static const callee near_callees[] = {
     {0x03C6, 0x0BE7, 4}, {0x03C6, 0x0C0F, 4}, {0x03C6, 0x0C5F, 4},
 };
 
-typedef struct { uint16_t unit; unsigned calls, refuse, misreturn; pr_dos16_cpu at_call; } host;
+typedef struct { uint16_t unit; unsigned calls, refuse, misreturn, wrong_bp; pr_dos16_cpu at_call; } host;
 static uint8_t ram[PR_DOS16_RAM_SIZE], snapshot[PR_DOS16_RAM_SIZE];
 static unsigned checks, failures;
 
@@ -159,6 +159,11 @@ static int outside(void *context, uint16_t seg, uint16_t off, uint8_t *memory, p
         cpu->ax = 1u;
         if (h->calls == h->misreturn) {
             cpu->ip ^= 1u;
+            h->at_call = *cpu;
+            memcpy(snapshot, memory, sizeof snapshot);
+        }
+        if (h->calls == h->wrong_bp) {
+            cpu->bp ^= 2u;
             h->at_call = *cpu;
             memcpy(snapshot, memory, sizeof snapshot);
         }
@@ -211,6 +216,11 @@ int main(void)
             cpu = start(r);
             expect(r->run(ram, sizeof ram, &cpu, outside, &h) == PR_DOS16_TRANSFER, r->name, "transfer status");
             expect(h.calls == k && !memcmp(&cpu, &h.at_call, sizeof cpu) && !memcmp(ram, snapshot, sizeof ram), r->name, "transfer state");
+            h = (host){.unit = unit};
+            h.wrong_bp = k;
+            cpu = start(r);
+            expect(r->run(ram, sizeof ram, &cpu, outside, &h) == PR_DOS16_TRANSFER, r->name, "changed BP status");
+            expect(h.calls == k && !memcmp(&cpu, &h.at_call, sizeof cpu) && !memcmp(ram, snapshot, sizeof ram), r->name, "changed BP state");
         }
     }
     printf("dos16 handlers: %u checks, %u failed\n", checks, failures);

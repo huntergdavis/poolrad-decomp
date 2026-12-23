@@ -207,5 +207,6 @@ Twelve more routines have C in the same change, at zero credit:
 
 ## Limits
 
+- An outside routine returns with the caller's BP; otherwise the C stops with `PR_DOS16_TRANSFER` ([DOS16_OUTSIDE_CALLS.md](DOS16_OUTSIDE_CALLS.md)).
 - The arguments are static. They do not show that any path is taken in play.
 - Nothing is claimed about the called routines beyond the documents cited.
