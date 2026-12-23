@@ -56,7 +56,7 @@ static bool body(machine *m, cpu *c)
 static void ovl_0038_2610(machine *m, cpu *c)
 {
     /* Prologue: save BP, new frame, reserve 0Ch bytes. SUB SP sets FLAGS
-     * and those FLAGS reach the first call. */
+     * but the CMP at 2621h replaces them before the first call. */
     push16(m, c, c->bp);
     c->bp = c->sp;
     c->sp = sub16(c, c->sp, 0x0C);

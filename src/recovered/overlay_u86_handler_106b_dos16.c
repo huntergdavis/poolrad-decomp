@@ -7,7 +7,7 @@ DOS16_CALL_FAR(00B0, 0089)
 DOS16_CALL_FAR(00BA, 234A)
 
 /* OVL_0086:106B -- a Turbo Pascal routine that takes no arguments (plain `retf`).
- * It reads the flag byte at DS:6C94h and the far pointer stored at DS:6C95h
+ * It reads the target count at DS:6C94h and the far pointer stored at DS:6C95h
  * (offset word at 6C95h, segment word at 6C97h). */
 
 enum { FLAG = 0x6C94, PTR_OFF = 0x6C95, PTR_SEG = 0x6C97 };
@@ -30,7 +30,7 @@ static void push_al_value(machine *m, cpu *c, uint8_t value)
  * when a callee never came back. */
 static bool body(machine *m, cpu *c)
 {
-    /* CMP BYTE [6C94],0 ; JNE 1077h -> fall through only when the flag byte is non-zero. */
+    /* CMP BYTE [6C94],0 ; JNE 1077h -> fall through only when the count is not 0. */
     uint8_t flag = rd8(m, c->ds, FLAG);
     cmp8(c, flag, 0);
     if (flag == 0)

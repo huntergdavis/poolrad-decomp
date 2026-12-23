@@ -6,7 +6,7 @@ DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(08C3)
 DOS16_CALL_FAR(00B0, 0025)
 
-/* The routine pushes a VAR-style pointer to its own local word (ss:bp-1)
+/* The routine pushes a VAR-style pointer to its own local buffer (ss:bp-1)
    and a far pointer to a constant string at cs:19C2, then calls the
    runtime library with that string. */
 
@@ -26,7 +26,7 @@ static bool body(machine *m, cpu *c)
     set_al(c, 0);
     push16(m, c, c->ax);
 
-    /* LEA DI,[BP-1]: the address of this routine's local word. */
+    /* LEA DI,[BP-1]: the address of this routine's local buffer. */
     c->di = (uint16_t)(c->bp - 1);
     push16(m, c, c->ss);
     push16(m, c, c->di);

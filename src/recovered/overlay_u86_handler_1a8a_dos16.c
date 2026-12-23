@@ -29,7 +29,7 @@ static void ovl_0086_1a8a(machine *m, cpu *c)
     if (!call_00B0_0048(m, c, 0x1A9F))
         return;
 
-    /* Push the AX the call left behind, then three zero words. */
+    /* Push the AX the call left behind, then AX three times with AL 0. */
     push16(m, c, c->ax);
     push_al(m, c, 0);
     push_al(m, c, 0);
@@ -40,7 +40,7 @@ static void ovl_0086_1a8a(machine *m, cpu *c)
     push16(m, c, c->ss);
     push16(m, c, c->di);
 
-    /* Argument: the far pointer cs:1A7Ch, this routine's own address. */
+    /* Argument: the far pointer cs:1A7Ch, a string. */
     c->di = 0x1A7C;
     push16(m, c, c->cs);
     push16(m, c, c->di);

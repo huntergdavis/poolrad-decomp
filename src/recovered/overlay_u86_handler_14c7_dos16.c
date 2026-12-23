@@ -41,14 +41,14 @@ static bool body(machine *m, cpu *c)
     if (!call_00B0_004D(m, c, 0x14EE))
         return false;
 
-    /* POP DX; ADD AX,DX; push the sum and the word 0Ch. */
+    /* POP DX; ADD AX,DX; push the sum, then AX with AL 0Ch. */
     clear_ah(c);
     c->dx = pop16(m, c);
     c->ax = add16(c, c->ax, c->dx);
     push16(m, c, c->ax);
     push_al(m, c, 0x0C);
 
-    /* LEA DI,[BP-1]: address of this routine's local word. */
+    /* LEA DI,[BP-1]: address of this routine's local byte buffer. */
     c->di = (uint16_t)(c->bp - 1);
     push16(m, c, c->ss);
     push16(m, c, c->di);

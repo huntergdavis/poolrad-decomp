@@ -9,7 +9,7 @@ DOS16_CALL_FAR(0709, 0DBE)
 DOS16_CALL_FAR(00B0, 0052)
 DOS16_CALL_NEAR(0058)
 
-/* Global slots holding the record far pointer every call in this routine passes. */
+/* Global slots holding the record far pointer this routine passes to its calls that take a record. */
 enum { REC_SEG = 0x6828, REC_OFF = 0x6826 };
 
 /* PUSH word ptr [6828h]; PUSH word ptr [6826h]: segment word first, then offset.

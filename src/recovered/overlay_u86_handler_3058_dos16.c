@@ -43,7 +43,7 @@ static void ovl_0086_3058(machine *m, cpu *c)
     push16(m, c, c->ss);
     push16(m, c, c->di);
 
-    /* Argument: the far pointer cs:3057h, this routine's own address. */
+    /* Argument: the far pointer cs:3057h, an empty string. */
     c->di = 0x3057;
     push16(m, c, c->cs);
     push16(m, c, c->di);
