@@ -37,8 +37,6 @@ BREAK = ("int", "0x23")        # Ctrl-Break: DOS ends the program
 # What a routine removes when its RET instructions do not say it.
 SIZES = {("RES", 0x0A32, 0x000B): (4, 6)}
 NAMED = {
-    ("RES", 0x0AF8, 0x1038): "real division: PUSH BP, PUSH DX, then BP is a mantissa word; the loop pushes DX exactly twice, counted by AL = 2 "
-                             "(+1080h DEC AL, +1082h JS); POP BX, DX, CX, BP at +1094h, RET",
     ("RES", 0x0A32, 0x000B): "Intr: PUSH BP, PUSH DS; builds the stack for the interrupt and enters it with RETF at +0044h; it comes back to "
                              "+0045h, stores the registers, POP DS at +0067h, POP BP at +0068h, RETF 6",
 }
