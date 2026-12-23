@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Small routines that lose BP must not get past tools/overlay/check_callee_bp.py; harmless ones must. Needs no game files."""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/overlay"))
+import check_callee_bp as C          # noqa: E402
+from capstone import Cs, CS_ARCH_X86, CS_MODE_16      # noqa: E402
+
+ENTER, LEAVE = "55 89e5", "89ec 5d cb"        # PUSH BP; MOV BP,SP ... MOV SP,BP; POP BP; RETF
+CASES = (                                     # code, bytes that a near CALL removes, whether BP comes back
+    ("frame", ENTER + "83ec10" + LEAVE, 0, True),
+    ("frame without MOV SP,BP", ENTER + "8b4606 5d cb", 0, True),
+    ("no write to BP", "31c0 cb", 0, True),
+    ("BP as a work register", "55 89d5 01ed 5d cb", 0, True),
+    ("arguments removed by the callee", "55 50 e80000 5d cb", 2, True),
+    ("another register popped into BP", ENTER + "50 5d cb", 0, False),
+    ("a jump past POP BP", ENTER + "7401 5d cb", 0, False),
+    ("saved BP overwritten at [BP]", ENTER + "895e00 5d cb", 0, False),
+    ("its high byte overwritten", ENTER + "c6460100" + LEAVE, 0, False),
+    ("BP changed after the frame", ENTER + "89ec 5d 45 cb", 0, False),
+    ("arguments left on the stack", "55 50 e80000 5d cb", 0, False),
+    ("SP not back", "50 cb", 0, False),
+    ("indirect jump", ENTER + "ffe3", 0, False),
+    ("indirect call of unknown size, no frame", "55 ffd3 5d cb", 0, False),
+)
+
+
+def main():
+    bad = 0
+    for what, code, size, want in CASES:
+        md = Cs(CS_ARCH_X86, CS_MODE_16)
+        md.detail = True
+        ins = {i.address: i for i in md.disasm(bytes.fromhex(code), 0)}
+        wrong = C.paths(ins, 0, lambda i: "indirect" if i.operands[0].type != 2 else ("OVL", 0, 0), lambda k: (2, size))
+        bad += (wrong is None) != want
+        print("%-4s %-42s %s" % ("ok" if (wrong is None) == want else "MISS", what, wrong or "BP comes back"))
+    print("%d wrong" % bad)
+    return int(bad != 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
