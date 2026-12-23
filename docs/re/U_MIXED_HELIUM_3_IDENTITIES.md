@@ -167,7 +167,7 @@ SHA-256 of the result file: `885e5513d6ad6dfe515028e713e681f38de546b310e28627670
 
 The 23 are in the loops of `OVL_0038_2F57` and `OVL_0086_206F`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. The C variables in these loops are read again on each pass, so that is the whole state. In every one of them a pass had exactly the state of an earlier one, with no outside call between.
 
-The 162, by line of the C file (129 lines; on 33 of them both the constant and the statement went unnoticed). The statements stay in the C because the original has them.
+The 162, by line of the C file (129 lines; on 33 of them both the constant and the statement went unnoticed). The statements stay in the C because the original has them. "Use" in the reasons means that the value can be observed: it reaches memory, an outside call, a branch or the return. A value that only feeds another value which is itself never observed is not used in this sense.
 
 | Routine | Line of the C file | Why the checker cannot tell |
 |---|---|---|
@@ -202,7 +202,7 @@ The 162, by line of the C file (129 lines; on 33 of them both the constant and t
 | `OVL_005E_0123` | 42 | With 2 instead of 1, the value 1 is replaced by 1 |
 | `OVL_0068_0818` | 19, 21, 23, 25, 29, 31, 39, 40, 78, 81, 85, 88 | The branch tests the value itself, and FLAGS are set again before use |
 | `OVL_0068_0818` | 51, 98 | Only the low byte of the sum is stored, and the high byte and FLAGS are set again before use |
-| `OVL_0068_0818` | 52, 54, 57, 59, 72, 74 | DX, BX and FLAGS are set again before use; only the low byte of AX is stored |
+| `OVL_0068_0818` | 52, 54, 57, 59, 72, 74 | These values only feed the high word of the sum, in DX. The low byte of AX is all that is stored, and DX, BX and FLAGS are set again before use |
 | `OVL_0068_0818` | 79, 86 | With 1 instead of 0, the value 0 is replaced by 0 |
 | `OVL_0068_0818` | 80 | The variable already holds this byte, unless the line before wrote 0. Then the old value was negative, and neither value is above 0Fh |
 | `OVL_0068_0818` | 87 | The variable already holds this byte, unless the line before wrote 0. Then the old value was negative, and neither value is above 23h |
@@ -214,14 +214,15 @@ The 162, by line of the C file (129 lines; on 33 of them both the constant and t
 | `OVL_006A_1E6F` | 136 | If the byte is 53h, the compare of 0 with 0 before it left the same FLAGS; otherwise FLAGS are set again before use |
 | `OVL_006F_0010` | 113 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
 | `OVL_006F_0010` | 117, 129 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
-| `OVL_006F_0010` | 118, 119, 130, 131, 155 | The register already holds this value |
+| `OVL_006F_0010` | 118, 119, 130, 131 | The register already holds this value, written there just before. It would matter only if that write had changed the stored pointer itself |
+| `OVL_006F_0010` | 155 | The register already holds this value |
 | `OVL_006F_22D5` | 122, 126, 136 | The branch tests the value itself, and FLAGS are set again before use |
 | `OVL_006F_22D5` | 125 | The variable already holds this byte, unless the line before wrote 0Fh. Then the old value was negative, and neither value is above 0Fh |
 | `OVL_006F_22D5` | 131 | AH is 0 already, and FLAGS are set again before use |
 | `OVL_006F_22D5` | 132 | The register already holds this value |
 | `OVL_0077_299C` | 36 | AL is set again before use |
 | `OVL_0077_299C` | 67 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
-| `OVL_0077_299C` | 135 | The register already holds this value |
+| `OVL_0077_299C` | 135 | AL already holds this value: the byte stored at line 132, or the 0 that line 68 read back. It would matter only if the write at line 65 had changed the stored pointer itself |
 | `OVL_007D_0871` | 44 | With 2 instead of 1, the loop condition is still true |
 | `OVL_007D_0871` | 45 | The register already holds this value |
 | `OVL_007D_0871` | 56 | `OR AL,AL` keeps AL, the branch tests AL itself, and FLAGS are set again before use |
