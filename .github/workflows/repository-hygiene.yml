@@ -51,6 +51,8 @@ jobs:
       # report, SEG:OFF mentions). Media-free; the two media cases skip. Without it the detector can regress silently.
       - name: Strict candidate queue detector tests
         run: python3 -m unittest discover -s tools/overlay -p 'test_strict_candidate_queue.py'
+      - name: Unit ownership table (no identity, no credit)
+        run: python3 -m unittest discover -s tools/overlay -p 'test_unit_ownership.py'
       - name: Test callable progress topline updater
         run: python3 -m unittest discover -s tools -p 'test_update_c_callable_progress.py'
       - name: Verify callable progress topline matches strict CSV
