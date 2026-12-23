@@ -8,7 +8,7 @@ DOS16_CALL_NEAR(00BF)
 
 /* OVL_001E_0928 - Turbo Pascal routine, 0 arguments, 114h bytes of locals.
  * Record at the far pointer 5D92h/5D94h has a byte field 10Ch tested against
- * 7; local bytes bp-104h/bp-105h carry a sentinel 59h through the retries. */
+ * 7; local bytes bp-104h/bp-105h hold 0 and an answer that starts as 59h. */
 
 /* LES the far pointer stored at DS:5D92h into DI (helper sets ES). */
 static void load_rec_pointer(machine *m, cpu *c)
@@ -51,7 +51,7 @@ static bool body(machine *m, cpu *c)
     uint8_t sentinel = rd8(m, c->ss, (uint16_t)(c->bp - 0x105));
     cmp8(c, sentinel, 0x59);
     if (sentinel == 0x59) {
-        /* 0AF8:0B0B(CS:0919h), then 00BA:00BFh with AX=7D0h */
+        /* 0AF8:0B0B(CS:0919h), then near 00BFh with AX=7D0h */
         push_buffer_pointer(m, c);
         c->di = 0x0919;
         push16(m, c, c->cs);

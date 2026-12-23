@@ -53,7 +53,7 @@ static bool body(machine *m, cpu *c)
         return true;                    /* JMP to 2ED5h */
     }
 
-    /* local routine 00BA:228Ah (push cs included, no arguments) */
+    /* near routine 228Ah (push cs included, no arguments) */
     if (!call_near_228A(m, c, 0x2E8D))
         return false;
     set_al(c, or8(c, get_al(c), get_al(c)));

@@ -58,7 +58,7 @@ static void ovl_0086_1439(machine *m, cpu *c)
     if (!call_00B0_004D(m, c, 0x1465))
         return;
 
-    /* 0B0:004D's answer scaled by the local byte, for the 0AF8:0B0B helper. */
+    /* the result of 00B0:004D, extended with 0, plus half of the local byte; an argument of 08C3. */
     clear_high_byte(c);
     c->dx = c->ax;                         /* MOV DX,AX keeps the callee's AX */
     set_al(c, local_byte(m, c));

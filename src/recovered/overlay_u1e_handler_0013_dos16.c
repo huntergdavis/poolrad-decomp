@@ -9,8 +9,8 @@ DOS16_CALL_FAR(03C5, 0039)
 DOS16_CALL_FAR(00BA, 17E3)
 
 /* OVL_001E_0013 - Turbo Pascal routine with a 114h-byte local buffer
- * directly below the frame. Arguments: 2 words, one of them a far pointer
- * (the string) at bp+6. */
+ * directly below the frame. One argument, a far pointer (the string)
+ * at bp+6. */
 
 /* PUSH the AL byte; PUSH AX pushes AX whole, so AL must really change. */
 static void push_al(machine *m, cpu *c, uint8_t v)

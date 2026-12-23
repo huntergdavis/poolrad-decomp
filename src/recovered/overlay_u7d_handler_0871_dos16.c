@@ -86,7 +86,7 @@ static bool body(machine *m, cpu *c)
 
     /* if the mark byte at bp-1 is zero, 00BA:0767 is skipped */
     cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 1)), 0);
-    if (rd8(m, c->ss, (uint16_t)(c->bp - 1)) != 0) {
+    if (!flag_z(c)) {
         push16(m, c, rd16(m, c->ds, 0x5D94));
         push16(m, c, rd16(m, c->ds, 0x5D92));
         if (!call_00BA_0767(m, c, 0x0904))

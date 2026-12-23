@@ -81,7 +81,7 @@ static bool body(machine *m, cpu *c)
     if (c->ax == 0)
         return true;
 
-    /* 1770h: copy the pair back into 471Ah/471Ch; 00BA:275Bh with pair+ptr+cs */
+    /* 1770h: copy the pair back into 471Ah/471Ch; then near 275Bh with the pair and the pointer */
     c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 4));
     c->dx = rd16(m, c->ss, (uint16_t)(c->bp - 2));
     wr16(m, c->ds, 0x471A, c->ax);

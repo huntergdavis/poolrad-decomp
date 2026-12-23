@@ -37,7 +37,7 @@ static void push_al(machine *m, cpu *c, uint8_t v)
 /* Everything between prologue and epilogue. False = callee never returned. */
 static bool body(machine *m, cpu *c)
 {
-    /* 00B0:007A: record pointer, 0x15, 0, local slot bp-1 (12 bytes, kept) */
+    /* 00B0:007A: record pointer, 0x15, 0, local slot bp-1 (it removes these 12 bytes) */
     push_global_pointer(m, c);
     push_al(m, c, 0x15);
     push_al(m, c, 0);
@@ -63,7 +63,7 @@ static bool body(machine *m, cpu *c)
             return false;
     }
 
-    /* common tail: near call 07D6 with record pointer, 26h, byte [681Bh] */
+    /* common tail: near call 07D6 takes byte [681Bh]; the record pointer and 26h stay for 00B0:0052 */
     push_global_pointer(m, c);
     push_al(m, c, 0x26);
     push_al(m, c, rd8(m, c->ds, 0x681B));

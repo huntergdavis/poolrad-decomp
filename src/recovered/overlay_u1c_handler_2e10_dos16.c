@@ -58,7 +58,7 @@ static bool body(machine *m, cpu *c)
         if (!call_0082_0025(m, c, 0x2E5F))
             return false;
     } else if (cmp8(c, result, 9), result == 9) {
-        /* stash the far word at 49EDh in the local at bp-3 around both calls */
+        /* keep the word at 49EDh in the local at bp-3 across the call of 2DD3; put it back before the call of 0001 */
         c->ax = rd16(m, c->ds, 0x49ED);
         wr16(m, c->ss, (uint16_t)(c->bp - 3), c->ax);
         if (!call_near_2DD3(m, c, 0x2E6F))

@@ -7,7 +7,7 @@ DOS16_CALL_FAR(00B0, 002A)
 
 /* OVL_0086_228A - Turbo Pascal routine, 0 arguments, 2 bytes of locals.
  * Runs a fixed sequence of 00B0 library calls with the record pointer at
- * DS:6C95h/6C97h; every failed OR AL,AL test flips the local byte at bp-1. */
+ * DS:6C95h/6C97h; a result other than 0 sets the local byte at bp-1. */
 
 /* PUSH the far pointer stored at DS:6C95h: segment word 6C97h first. */
 static void push_global_pointer(machine *m, cpu *c)

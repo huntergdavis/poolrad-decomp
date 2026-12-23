@@ -4,7 +4,7 @@
 
 DOS16_CALL_FAR(00B0, 002F)
 
-/* OVL_005E_0123 - Turbo Pascal routine, 4 arguments (one far pointer at bp+6),
+/* OVL_005E_0123 - Turbo Pascal routine, one argument, the far pointer at bp+6,
  * 2 bytes of locals. Clamps a byte (from record field 10Eh/11Ch) into
  * globals 681Ah/681Dh and asks 00B0:002F about it. */
 
@@ -35,7 +35,7 @@ static bool body(machine *m, cpu *c)
         wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
     }
 
-    /* global flag 681Dh = 1; clamp the local byte to 1 unless it is <= 60h */
+    /* global flag 681Dh = 1; the local byte becomes 1 unless it is 1 to 60h */
     wr8(m, c->ds, 0x681D, 1);
     uint8_t v = rd8(m, c->ss, (uint16_t)(c->bp - 2));
     cmp8(c, v, 1);

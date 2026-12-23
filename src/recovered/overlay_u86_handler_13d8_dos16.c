@@ -64,8 +64,8 @@ static bool body(machine *m, cpu *c)
     c->di = (uint16_t)(c->bp - 0xD);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    push16(m, c, c->cs);
     c->di = 0x13CC;
+    push16(m, c, c->cs);
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, 0x1430))
         return false;

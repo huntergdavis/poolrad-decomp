@@ -9,8 +9,8 @@ DOS16_CALL_NEAR(00BF)
 DOS16_CALL_FAR(00B0, 002A)
 
 /* OVL_001E_0249 - Turbo Pascal routine, 0 arguments, 114h bytes of locals.
- * Locals at bp-104h/105h work as a byte plus a sentinel 59h; the routine
- * retries through library calls while the sentinel byte keeps changing. */
+ * Locals at bp-104h/105h hold a byte and an answer that starts as 59h; each
+ * further step runs only while the answer is 59h. Nothing is repeated. */
 
 /* PUSH the word stored at global 5D92h/5D94h: segment word first. */
 static void push_global_pointer(machine *m, cpu *c)
@@ -66,7 +66,7 @@ static bool body(machine *m, cpu *c)
     uint8_t sentinel = rd8(m, c->ss, (uint16_t)(c->bp - 0x105));
     cmp8(c, sentinel, 0x59);
     if (sentinel == 0x59) {
-        /* 0AF8:0B0B on CS:023Ah, then 00BA:00BFh with AX=3E8h */
+        /* 0AF8:0B0B on CS:023Ah, then near 00BFh with AX=3E8h */
         push_local_pointer(m, c, -0x114);
         c->di = 0x023A;
         push16(m, c, c->cs);
@@ -79,7 +79,7 @@ static bool body(machine *m, cpu *c)
             return false;
         wr8(m, c->ss, (uint16_t)(c->bp - 0x105), get_al(c));
 
-        /* CMP again; JNE - 00B0:002A only when it changed once more */
+        /* CMP again; JNE - 00B0:002A only when the answer is still 59h */
         sentinel = rd8(m, c->ss, (uint16_t)(c->bp - 0x105));
         cmp8(c, sentinel, 0x59);
         if (sentinel == 0x59) {

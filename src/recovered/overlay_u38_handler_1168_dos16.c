@@ -76,7 +76,7 @@ static bool body(machine *m, cpu *c)
         return true;                    /* JMP to 11F3h */
     }
 
-    /* 11C5h: 00BA:2199 with the pointer, 1Fh and the local at bp-4 */
+    /* 11C5h, field 11Bh is 0 or 1: 00BA:2199 with the pointer, 1Fh and the local at bp-4 */
     push_caller_pointer(m, c);
     push_al(m, c, 0x1F);
     c->di = (uint16_t)(c->bp - 4);
