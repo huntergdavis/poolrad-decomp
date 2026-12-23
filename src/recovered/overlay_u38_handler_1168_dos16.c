@@ -104,7 +104,7 @@ static void ovl_0038_1168(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 4);          /* SUB SP,4: FLAGS survive to the CMP */
+    c->sp = sub16(c, c->sp, 4);          /* SUB SP,4: the first call sees these FLAGS */
     if (!body(m, c))
         return;                            /* a callee did not come back */
     c->sp = c->bp;

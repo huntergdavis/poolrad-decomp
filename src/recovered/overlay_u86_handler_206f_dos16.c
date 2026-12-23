@@ -94,16 +94,17 @@ static bool body(machine *m, cpu *c)
 
                     wr8(m, c->ss, (uint16_t)(c->bp - 1), 0);
                     for (;;) {
-                        uint8_t i = rd8(m, c->ss, (uint16_t)(c->bp - 1));
-                        set_al(c, i);
+                        /* the original reads the counter from the frame each time it uses it */
+                        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
                         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 7));
                         c->di = add16(c, c->di, c->ax);
                         wr8(m, c->es, (uint16_t)(c->di + 0x17), 0);
+                        uint8_t i = rd8(m, c->ss, (uint16_t)(c->bp - 1));
                         cmp8(c, i, 0x14);
                         if (i == 0x14)
                             break;
-                        wr8(m, c->ss, (uint16_t)(c->bp - 1), inc8(c, i));
+                        wr8(m, c->ss, (uint16_t)(c->bp - 1), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 1))));
                     }
 
                     c->di = les(m, c, c->ss, (uint16_t)(c->bp - 7));

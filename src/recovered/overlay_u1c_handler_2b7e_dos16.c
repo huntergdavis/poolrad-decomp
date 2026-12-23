@@ -9,8 +9,9 @@ DOS16_CALL_FAR(00BA, 0BB8)
 DOS16_CALL_FAR(00BA, 0767)
 
 /* OVL_001C_2B7E - Turbo Pascal routine, 0 arguments, 6 bytes of locals.
- * Builds a byte (bp-5 from one helper, transformed into bp-6) and stores
- * it into field 84h of the record at the far pointer kept at 5D92h. */
+ * Reads two operand bytes. The second, halved and with bit 7 set (bp-6), goes to
+ * field 84h of the record at the far pointer kept at 5D92h; the first (bp-5) goes
+ * to 007C:0043 and selects field 10Eh: 1 if it is 18h, otherwise 0. */
 
 /* MOV AL,value; PUSH AX (AX is pushed whole). */
 static void push_al(machine *m, cpu *c, uint8_t v)

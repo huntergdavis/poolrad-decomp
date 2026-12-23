@@ -8,8 +8,8 @@ DOS16_CALL_FAR(002B, 003E)
 DOS16_CALL_FAR(002B, 0048)
 
 /* OVL_001C_03B4 - Turbo Pascal routine, 0 arguments, 2 bytes of locals.
- * Builds words 580h/582h of the record at DS:49D6h (clamping 582h up to
- * 580h), then calls 002B:0048h with three bytes and the record slot. */
+ * Builds words 580h/582h of the record at DS:49D6h (lowering 582h to
+ * 580h when it is larger), then calls 002B:0048h with three bytes and the record slot. */
 
 /* MOV AL,value; PUSH AX (AX is pushed whole). */
 static void push_al(machine *m, cpu *c, uint8_t v)
@@ -43,7 +43,7 @@ static bool body(machine *m, cpu *c)
         return false;
     wr8(m, c->ds, 0x6F82, get_al(c));
 
-    /* 002B:003E with the three bytes at 6ADh/6AEh/6AFh (AH kept from AX) */
+    /* 002B:003E with the three bytes at 6AADh/6AAEh/6AAFh (AH kept from AX) */
     push_al(m, c, rd8(m, c->ds, 0x6AAD));
     push_al(m, c, rd8(m, c->ds, 0x6AAE));
     push_al(m, c, rd8(m, c->ds, 0x6AAF));

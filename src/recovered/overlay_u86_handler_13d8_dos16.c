@@ -9,7 +9,7 @@ DOS16_CALL_NEAR(08C3)
 /* OVL_0086_13D8 - Turbo Pascal routine.
  * Frame: one local byte at bp-1; 0Eh bytes of locals below bp.
  * The far pointer stored at 0x6C95 (offset word, segment word after it)
- * addresses a record whose byte field 0x15 is a running counter.
+ * addresses a character record; byte field 0x15 is raised by the result of 00B0:0048.
  */
 
 /* LES the pointer kept at DS:0x6C95 into DI (the helper sets ES itself). */
@@ -28,12 +28,12 @@ static void push_al(machine *m, cpu *c, uint8_t v)
 /* Everything between prologue and epilogue. False = callee never returned. */
 static bool body(machine *m, cpu *c)
 {
-    /* Bump the counter byte, then read the current value into the local. */
+    /* Keep the old value of field 15h in the local. */
     load_rec_pointer(m, c);
     wr8(m, c->ss, (uint16_t)(c->bp - 1), rd8(m, c->es, (uint16_t)(c->di + 0x15)));
 
-    /* call 00B0:0048 with arguments 4, 2 (removes 4 bytes); its return value
-     * is left in AL and is added to the counter where the original adds AL. */
+    /* call 00B0:0048 with arguments 2, 4 (removes 4 bytes); its return value
+     * is left in AL and is added to the field where the original adds AL. */
     push_al(m, c, 2);
     push_al(m, c, 4);
     if (!call_00B0_0048(m, c, 0x13F4))
@@ -44,7 +44,7 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->es, (uint16_t)(c->di + 0x15),
         add8(c, rd8(m, c->es, (uint16_t)(c->di + 0x15)), get_al(c)));
 
-    /* if the counter is above 25, clamp it back to 25 */
+    /* if the field is above 25, clamp it back to 25 */
     load_rec_pointer(m, c);
     uint8_t counter = rd8(m, c->es, (uint16_t)(c->di + 0x15));
     cmp8(c, counter, 0x19);

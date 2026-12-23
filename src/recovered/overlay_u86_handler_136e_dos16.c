@@ -73,7 +73,7 @@ static void ovl_0086_136e(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 0x12);     /* SUB SP,12H sets FLAGS seen by the first call */
+    c->sp = sub16(c, c->sp, 0x12);     /* SUB SP,12H sets FLAGS; the CMP that follows replaces them */
     if (!body(m, c))
         return;                        /* a callee did not come back: change nothing more */
 
