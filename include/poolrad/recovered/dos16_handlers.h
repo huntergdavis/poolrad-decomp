@@ -22,8 +22,8 @@ typedef enum {
 /* Runs one outside call. The return address is pushed and CS:IP is the target.
  * seg and off are the call's segment and offset in the original file; seg is 0
  * for a near call inside the unit. Return 0 to refuse the call.
- * An outside routine returns with the caller's BP, as every routine of the original does
- * (tools/overlay/check_callee_bp.py); otherwise the C stops with PR_DOS16_TRANSFER. */
+ * An outside routine returns with the caller's BP; otherwise the C stops with
+ * PR_DOS16_TRANSFER. docs/re/DOS16_OUTSIDE_CALLS.md says what is known of the original's. */
 typedef int (*pr_dos16_call)(void *context, uint16_t seg, uint16_t off,
                              uint8_t *ram, pr_dos16_cpu *cpu);
 
