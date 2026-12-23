@@ -227,7 +227,7 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x38:0x1355,0x38,0x1355,65456,A,0,game_verified,verified,0,,0,0,0,0,0,0,0,0,1,7,7
 0x38:0x135c,0x38,0x135c,65463,A,0,game_verified,verified,0,,0,0,0,0,0,0,0,0,1,7,7
 0x38:0x1363,0x38,0x1363,65470,A,0,game_verified,verified,0,,1,0,1,0,1,0,0,0,1,53,54
-0x38:0x1399,0x38,0x1399,65524,A,0,game_evidenced,provisional,2,,2,1,5,2,0,1,2,0,0,185,185
+0x38:0x1399,0x38,0x1399,65524,A,0,game_verified,verified,2,,2,1,5,2,0,1,2,0,1,185,185
 0x38:0x1452,0x38,0x1452,65709,A,0,game_verified,verified,0,,0,2,0,0,0,0,0,0,1,32,32
 0x38:0x1472,0x38,0x1472,65741,A,0,game_verified,verified,0,,1,0,1,0,1,0,0,0,1,30,30
 0x38:0x1490,0x38,0x1490,65771,A,0,game_verified,verified,0,,0,4,1,0,0,0,1,0,1,91,91
