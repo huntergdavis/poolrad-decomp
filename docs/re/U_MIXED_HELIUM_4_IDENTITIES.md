@@ -1,6 +1,6 @@
 # Eighteen routines in five overlay units: identity arguments
 
-Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). They carry no credit in this change. Each row stands or falls on its own. Five rows of unit 0x1C, all but `OVL_001C_2DD3`, already are verified identities.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md). The VP accepted all eighteen on 2026-12-23, on the version with SHA-256 `76e480250dc831162f21c28f7d38ece545adaaff4d24b792ce6c73bf6e1d4e56`, `OVL_001C_2AC1` because it already was a verified identity. They carry no credit in this change. Each row stands or falls on its own. Five rows of unit 0x1C, all but `OVL_001C_2DD3`, already are verified identities.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`.
 
