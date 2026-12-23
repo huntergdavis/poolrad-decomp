@@ -6,7 +6,8 @@
 It reads four kinds of tables, found by their header row:
   bodies       | Function | Span |          span, file offset, sizes, SHA-256
   stores       | Function | `MOV AX` |      the installer's store of a stub pointer
-  call sites   | Function | Call sites |    every `CALLER` +site, and far stubs
+  call sites   | Function | Call sites |    every `CALLER` +site, far stubs, "N near sites",
+                                         and that no caller has less than the status claimed
   behaviour    | Function | What it is |    every +offset is an instruction of the body,
                                          every "quote" is in the text table
   texts        | Function | Text offset |   the Pascal string, and that the body loads its offset
@@ -111,6 +112,31 @@ class Game:
                         self.stores[self.target(seg, off)].add((name, at - 3, int(cell[1], 16), "%04X:%04X" % (seg, off)))
 
 
+RANK = ("game_evidenced", "game_verified", "strict credit")
+
+
+def claimed(cell):
+    """One status per caller from "`game_verified`; strict credit, both". None: unreadable. "all" gives one for every caller."""
+    out = []
+    for part in cell.split(";"):
+        m = re.fullmatch(r"\s*`?([\w ]+?)`?(?:, (both|all))?\s*", part)
+        if not m:
+            return None, False
+        if m[2] == "all":
+            return ([m[1]], True) if ";" not in cell else (None, False)
+        out += [m[1]] * (2 if m[2] else 1)
+    return out, False
+
+
+def holds(claim, status):
+    """True if the tables give a caller at least the status claimed. Any other word must be its exact class."""
+    kind, _, credit = status.partition(", ")
+    if claim not in RANK:
+        return claim == kind and not credit
+    have = max([RANK.index(x) for x in (kind, credit) if x in RANK], default=-1)
+    return have >= RANK.index(claim)
+
+
 def tables(text):
     """(heading of the second column, cells) of every table row that starts with a function name."""
     kind = None
@@ -175,6 +201,17 @@ def check(text, game):
                 else:
                     seg, off = (int(x, 16) for x in m[3].split(":"))
                     expect(game.target(seg, off) == key(name) and any(s == m[3] for _, _, s in known), name, "stub " + m[3])
+            for n, how in re.findall(r"(\d+) (near|far) sites", c[0]):
+                expect(int(n) == sum((s is None) == (how == "near") for _, _, s in known), name, "number of %s sites" % how)
+            callers = list(dict.fromkeys(re.findall("`(%s)`" % NAME, c[0])))
+            statuses, every = claimed(c[1]) if len(c) == 2 else (None, False)
+            if every:
+                statuses *= len(callers)
+            expect(statuses is not None and len(statuses) == len(callers) > 0, name, "caller status is missing or unreadable")
+            for who, claim in zip(callers, statuses or []):
+                expect(holds(claim, game.status.get(who, "")), name, "caller status: %s is not %s" % (who, claim))
+            for who in re.findall("credited `(%s)`" % NAME, c[0]):
+                expect(holds("strict credit", game.status.get(who, "")), name, "%s is not credited" % who)
         elif kind == "What it is":
             w = game.walk(unit, start)
             for m in re.finditer(r"\+(\w{4})h", c[2]):
