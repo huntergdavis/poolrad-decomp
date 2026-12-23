@@ -79,7 +79,7 @@ The other fourteen are called directly. Every far call carries a relocation on i
 | `OVL_0086_266B` | Fireball, and spell ID 40h | Compares the current spell ID `DS:681B` with 40h ([DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md)). When window-0 word +1CCh is 0, fills the target list `DS:6C95`, with its count `DS:6C94`, from the scan of the combat grid `DS:6716/6718`. Passes the spell ID to `00B0:004D`, then calls `OVL_0086_08C3`, which applies the effect | +2676h; +269Eh..+271Dh; +2733h, +275Dh |
 | `OVL_0086_331A` | Announces a spell | Compares the mode byte `DS:49F3` with 5. In combat shows "Casts a Spell" and "Spell:" with the name from `DS:28E9h` + 29h * ID; otherwise shows the same name in a window | +3334h; +3345h, +337Ah, +3385h..+3397h; +33E3h..+33FEh |
 | `OVL_009E_175D` | Heals a character | Only for C+10Ch in 0, 1, 4 and 5. Adds its argument to C+11Bh, an input of PARTYSTRENGTH ([U1C_PARTY_STRENGTH_12C6.md](U1C_PARTY_STRENGTH_12C6.md)), and caps it at C+32h. When C+10Dh is 0, changes C+10Ch from 5 to 4. Compares the mode byte `DS:49F3` with 5 | +176Ah..+177Ah; +17B9h..+17EFh; +17F4h..+180Dh; +181Eh |
-| `OVL_009E_1869` | Returns a fallen character to the fight | If `03E0:007A` accepts the character's position, sets C+10Ch to 0, C+10Dh to 1 and C+11Bh to its argument. Shows "stands up and grins" when C+10Eh is 1 and "gets back up" otherwise, and calls `RES_00BA_23DB`, which counts the party | +1895h..+18B4h; +18D4h..+18FFh; +191Ah |
+| `OVL_009E_1869` | Returns a fallen character to the fight | If `03E0:007A` returns AL other than 0, sets C+10Ch to 0, C+10Dh to 1 and C+11Bh to its argument. Shows "stands up and grins" when C+10Eh is 1 and "gets back up" otherwise, and calls `RES_00BA_23DB`, which counts the party | +1895h..+18B4h; +18D4h..+18FFh; +191Ah |
 | `OVL_03BD_10C7` | Loads a 3D map | Loads block ID from "GEO" + digit of the saved ECL file byte `DS:5376` + ".dax"; its error text is "Unable to load geo in Load3DMap.". Copies 400h bytes to the map at `DS:6A5C`, and stores the ID in window 0 at +18Ah, which SAVGAM holds. See [U3BD_WALLSET_ENTRY7.md](U3BD_WALLSET_ENTRY7.md) | +10CEh; +10E8h..+1120h; +113Ch; +1160h..+11DFh; +11F7h |
 | `OVL_03CE_0022` | Loads 24x24 combat tiles | Its error text is "Start range error in Load24x24Set". Copies a loaded picture block into the tile set at `DS:5E52`, at a start index given by the caller, up to 7Fh. Credited `OVL_03CE_00F1` draws tiles from this set ([OVL_03CE_00F1_CPU.md](OVL_03CE_00F1_CPU.md)) | +003Dh..+0055h; +0088h..+00D6h |
 
@@ -140,6 +140,63 @@ The VP's reason: factor 2 needs a merged document that defines the structure the
 `OVL_0038_0058`, `OVL_0068_073B`, `OVL_009E_1869` and `OVL_03CE_0022` are by Qwen3.8-Flash-Next Coder, run locally. The other twelve are by Gemini Helium. The coordinator wrote the helpers, the C test and this document, and corrected comments and names in `OVL_0068_073B` and comments in `OVL_0038_0058`.
 
 `check_dos16_handlers.py ROW` passes for all sixteen, with every instruction reached. No generated case was dropped. One was changed: a case of `OVL_0038_0058` told the second and third outside call to change the bytes at 106898h and 106899h, past the 1 MiB of memory. Those two changes were removed from it, and its other inputs were kept.
+
+### Single-change mutants
+
+Each of 2,020 changes to the sixteen C files was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.
+
+| Result | Mutants |
+|---|---|
+| The checker reports a difference | 1,860 |
+| The changed C never ends: its loop comes back to an identical state | 54 |
+| The changed C was still running after 240 CPU seconds | 1 |
+| The changed C does not compile | 44 |
+| Not noticed | 61 |
+
+SHA-256 of the result file: `026889c67fbb4105e23d0bf6560210e215cedb628f4431b686957114fc8ac41a`. The first run left 68 unnoticed. Seven of those were gaps in the cases of `OVL_001C_179B`, `OVL_0031_0FC1`, `OVL_0086_0A91` and `OVL_03CE_0022`; seven cases with a note were added, no C was changed, and the 554 mutants of those four routines were run again. The reviewers rerun all unnoticed mutants and a sample of the others.
+
+The result file lists those 55 as `timeout`, measured with a clock on a busy PC, which does not prove that a loop is endless. So they were run again without a clock. They are in `OVL_0031_0FC1`, `OVL_0086_0A91` and `OVL_0086_266B`. Each has one loop, with no outside call and no C local variable in it, so the registers and the 1 MiB of RAM are its whole state. A probe at the head of the loop compares both with an earlier pass of the same call. In 54 mutants a pass had exactly the state of an earlier one, so the loop never ends. The last one, `OVL_0086_0A91` line 120 with `c->ax = inc16(c, c->ax);` removed, showed no repeat and had not ended after 240 CPU seconds; that is a limit, not a proof. Without the increment each pass advances a different one of the stored pointers, so the whole state repeats only after a very long time. With the same probe, the three unchanged routines pass and all 363 other mutants of the three routines get their recorded result.
+
+The 61, by line of the C file. The statements stay in the C because the original has them.
+
+| Routine | Line of the C file | Why the checker cannot tell |
+|---|---|---|
+| `OVL_001C_179B` | 61, 67, 70, 95, 145 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_001C_179B` | 90, 94 | The register already holds this value |
+| `OVL_0031_0FC1` | 46, 91 | The register already holds this value |
+| `OVL_0031_0FC1` | 99, 102, 117 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_0031_0FC1` | 107 | Reload of a pointer that is still in ES:DI. It would matter only if the write just before it had changed the stored pointer itself |
+| `OVL_0033_1E31` | 85 | The register already holds this value (0), and FLAGS are set again before use |
+| `OVL_0033_1E31` | 99 | Reload of a pointer that is still in ES:DI. It would matter only if the write just before it had changed the stored pointer itself |
+| `OVL_0033_1E31` | 102 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_0033_1E31` | 159 | The register already holds this value |
+| `OVL_0038_0058` | 35 | The constant `RECORD` is not used |
+| `OVL_0038_0058` | 95 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_0038_0058` | 97, 99 | Reload of a pointer that is still in ES:DI. It would matter only if the write just before it had changed the stored pointer itself |
+| `OVL_005E_2414` | 125 | The register already holds this value (AH is 0), and FLAGS are set again before use |
+| `OVL_005E_3B93` | 78 | The register already holds this value |
+| `OVL_005E_3B93` | 86 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_005E_3B93` | 89, 121 | Reload of a pointer that is still in ES:DI. It would matter only if the write just before it had changed the stored pointer itself |
+| `OVL_0068_073B` | 119 | `OR AX,AX` after `AND`: FLAGS and AX are the same already |
+| `OVL_0068_073B` | 125, 130 | The register already holds this value |
+| `OVL_007D_0BB2` | 38, 66 | Reload of a pointer that is still in ES:DI. It would matter only if the write just before it had changed the stored pointer itself |
+| `OVL_007D_0BB2` | 43, 62 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_007D_0BB2` | 54, 81 | The register already holds this value |
+| `OVL_007D_0BB2` | 67 | `DEC` just before it set ZF the same way, and only ZF is used |
+| `OVL_0086_0A91` | 81 | The register already holds this value (0), and FLAGS are set again before use |
+| `OVL_0086_0A91` | 106 | DI already holds this offset. It would matter only when the count `DS:6C94` wraps from FFh to 0; FLAGS are set again before use |
+| `OVL_0086_0A91` | 118 | The register already holds this value |
+| `OVL_0086_0A91` | 119 | The register already holds this value (AH is 0), and FLAGS are set again before use |
+| `OVL_0086_266B` | 78, 86 | The register already holds this value (AH is 0), and FLAGS are set again before use |
+| `OVL_0086_266B` | 93 | The register already holds this value |
+| `OVL_009E_175D` | 43, 79, 85, 88, 90, 98, 101 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_009E_175D` | 77 | The register already holds this value (AH is 0), and FLAGS are set again before use |
+| `OVL_009E_175D` | 83, 95, 105 | Reload of a pointer that is still in ES:DI. It would matter only if the write just before it had changed the stored pointer itself |
+| `OVL_009E_175D` | 84 | The register already holds this value |
+| `OVL_009E_1869` | 82 | The register already holds this value |
+| `OVL_009E_1869` | 89, 92 | Reload of a pointer that is still in ES:DI. It would matter only if the write just before it had changed the stored pointer itself |
+| `OVL_03CE_0022` | 100, 107 | Reload of a pointer that is still in ES:DI; nothing was written since it was loaded |
+| `OVL_03CE_0022` | 117 | The register already holds this value |
 
 `tools/overlay/review_facts.py` checks the tables of this document against the game files. `tests/recovered/test_review_facts.py` shows that it notices wrong claims.
 
