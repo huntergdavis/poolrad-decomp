@@ -83,39 +83,39 @@ static const row rows[] = {
     {"OVL_0086_3058", pr_ovl_0086_3058, 0x3058, 0, 3},
     {"OVL_009E_1656", pr_ovl_009e_1656, 0x1656, 20, 4},
     {"OVL_03C6_02D5", pr_ovl_03c6_02d5, 0x02D5, 4, 2},
-    {"OVL_001C_03B4", pr_ovl_001c_03b4, 0x03B4, 0, 0},
-    {"OVL_001C_0856", pr_ovl_001c_0856, 0x0856, 0, 0},
-    {"OVL_001C_0F08", pr_ovl_001c_0f08, 0x0F08, 0, 0},
-    {"OVL_001C_2B7E", pr_ovl_001c_2b7e, 0x2B7E, 0, 0},
-    {"OVL_001C_2E10", pr_ovl_001c_2e10, 0x2E10, 0, 0},
-    {"OVL_001E_0013", pr_ovl_001e_0013, 0x0013, 4, 0},
-    {"OVL_001E_0249", pr_ovl_001e_0249, 0x0249, 0, 0},
-    {"OVL_001E_0928", pr_ovl_001e_0928, 0x0928, 0, 0},
-    {"OVL_0025_1684", pr_ovl_0025_1684, 0x1684, 18, 0},
-    {"OVL_0038_1168", pr_ovl_0038_1168, 0x1168, 10, 0},
-    {"OVL_0038_18B5", pr_ovl_0038_18b5, 0x18B5, 10, 0},
+    {"OVL_001C_03B4", pr_ovl_001c_03b4, 0x03B4, 0, 6},
+    {"OVL_001C_0856", pr_ovl_001c_0856, 0x0856, 0, 5},
+    {"OVL_001C_0F08", pr_ovl_001c_0f08, 0x0F08, 0, 11},
+    {"OVL_001C_2B7E", pr_ovl_001c_2b7e, 0x2B7E, 0, 6},
+    {"OVL_001C_2E10", pr_ovl_001c_2e10, 0x2E10, 0, 2},
+    {"OVL_001E_0013", pr_ovl_001e_0013, 0x0013, 4, 5},
+    {"OVL_001E_0249", pr_ovl_001e_0249, 0x0249, 0, 3},
+    {"OVL_001E_0928", pr_ovl_001e_0928, 0x0928, 0, 2},
+    {"OVL_0025_1684", pr_ovl_0025_1684, 0x1684, 18, 33},
+    {"OVL_0038_1168", pr_ovl_0038_1168, 0x1168, 10, 2},
+    {"OVL_0038_18B5", pr_ovl_0038_18b5, 0x18B5, 10, 4},
     {"OVL_0038_1AAA", pr_ovl_0038_1aaa, 0x1AAA, 10, 0},
-    {"OVL_0038_2F57", pr_ovl_0038_2f57, 0x2F57, 10, 0},
-    {"OVL_005E_0123", pr_ovl_005e_0123, 0x0123, 4, 0},
-    {"OVL_0068_0818", pr_ovl_0068_0818, 0x0818, 0, 0},
-    {"OVL_006A_1E6F", pr_ovl_006a_1e6f, 0x1E6F, 4, 0},
-    {"OVL_006F_0010", pr_ovl_006f_0010, 0x0010, 4, 0},
-    {"OVL_006F_22D5", pr_ovl_006f_22d5, 0x22D5, 4, 0},
-    {"OVL_0077_1734", pr_ovl_0077_1734, 0x1734, 4, 0},
-    {"OVL_0077_299C", pr_ovl_0077_299c, 0x299C, 12, 0},
+    {"OVL_0038_2F57", pr_ovl_0038_2f57, 0x2F57, 10, 4},
+    {"OVL_005E_0123", pr_ovl_005e_0123, 0x0123, 4, 1},
+    {"OVL_0068_0818", pr_ovl_0068_0818, 0x0818, 0, 1},
+    {"OVL_006A_1E6F", pr_ovl_006a_1e6f, 0x1E6F, 4, 38},
+    {"OVL_006F_0010", pr_ovl_006f_0010, 0x0010, 4, 10},
+    {"OVL_006F_22D5", pr_ovl_006f_22d5, 0x22D5, 4, 2},
+    {"OVL_0077_1734", pr_ovl_0077_1734, 0x1734, 4, 3},
+    {"OVL_0077_299C", pr_ovl_0077_299c, 0x299C, 12, 3},
     {"OVL_007D_0871", pr_ovl_007d_0871, 0x0871, 0, 0},
     {"OVL_0086_136E", pr_ovl_0086_136e, 0x136E, 0, 0},
-    {"OVL_0086_13D8", pr_ovl_0086_13d8, 0x13D8, 0, 0},
-    {"OVL_0086_1439", pr_ovl_0086_1439, 0x1439, 0, 0},
-    {"OVL_0086_206F", pr_ovl_0086_206f, 0x206F, 0, 0},
-    {"OVL_0086_228A", pr_ovl_0086_228a, 0x228A, 0, 0},
-    {"OVL_0086_2BB7", pr_ovl_0086_2bb7, 0x2BB7, 0, 0},
-    {"OVL_0086_2E4D", pr_ovl_0086_2e4d, 0x2E4D, 0, 0},
-    {"OVL_0086_2EE5", pr_ovl_0086_2ee5, 0x2EE5, 0, 0},
-    {"OVL_0086_2FD0", pr_ovl_0086_2fd0, 0x2FD0, 0, 0},
+    {"OVL_0086_13D8", pr_ovl_0086_13d8, 0x13D8, 0, 3},
+    {"OVL_0086_1439", pr_ovl_0086_1439, 0x1439, 0, 4},
+    {"OVL_0086_206F", pr_ovl_0086_206f, 0x206F, 0, 1},
+    {"OVL_0086_228A", pr_ovl_0086_228a, 0x228A, 0, 6},
+    {"OVL_0086_2BB7", pr_ovl_0086_2bb7, 0x2BB7, 0, 4},
+    {"OVL_0086_2E4D", pr_ovl_0086_2e4d, 0x2E4D, 0, 2},
+    {"OVL_0086_2EE5", pr_ovl_0086_2ee5, 0x2EE5, 0, 5},
+    {"OVL_0086_2FD0", pr_ovl_0086_2fd0, 0x2FD0, 0, 4},
     {"OVL_03B4_016D", pr_ovl_03b4_016d, 0x016D, 0, 0},
-    {"OVL_03C6_1298", pr_ovl_03c6_1298, 0x1298, 8, 0},
-    {"OVL_0038_1E77", pr_ovl_0038_1e77, 0x1E77, 10, 0},
+    {"OVL_03C6_1298", pr_ovl_03c6_1298, 0x1298, 8, 4},
+    {"OVL_0038_1E77", pr_ovl_0038_1e77, 0x1E77, 10, 19},
 };
 
 /* Argument bytes that each outside routine removes. The callback gets segment 0 for a
@@ -187,6 +187,10 @@ static int outside(void *context, uint16_t seg, uint16_t off, uint8_t *memory, p
 {
     host *h = context;
     ++h->calls;
+    if (h->calls > 1000u) { /* never hang */
+        expect(0, "stub", "more than 1000 outside calls");
+        return 0;
+    }
     if (h->calls == h->refuse) {
         h->at_call = *cpu;
         memcpy(snapshot, memory, sizeof snapshot);
@@ -202,6 +206,10 @@ static int outside(void *context, uint16_t seg, uint16_t off, uint8_t *memory, p
         cpu->cs = word(cpu->ss, (uint16_t)(cpu->sp + 2u));
         cpu->sp = (uint16_t)(cpu->sp + 4u + list[i].bytes);
         cpu->ax = 1u;
+        if (h->calls > 32u) { /* let a loop that waits for a certain answer end */
+            cpu->ax = (uint16_t)h->calls;
+            cpu->flags ^= 0x40u;
+        }
         if (h->calls == h->misreturn) {
             cpu->ip ^= 1u;
             h->at_call = *cpu;
