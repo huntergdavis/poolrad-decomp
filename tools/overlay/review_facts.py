@@ -175,6 +175,10 @@ def uncited(text, folder):
     """Returns (number of citations checked, those whose document does not name the cell or field)."""
     count, bad = 0, []
     for what, links in citations(text):
+        for x in links:
+            count += 1
+            if not (folder / x).is_file():
+                bad.append("there is no document " + x)
         known = "\n".join((folder / x).read_text(errors="replace") for x in links if (folder / x).is_file())
         chunks = re.findall(r"`([^`]+)`", what) or [what]
         if what.rstrip().endswith("`"):   # `an expression` ([DOC](path)): the document is for its last cell
@@ -187,7 +191,10 @@ def uncited(text, folder):
                 numbers.pop()             # the segment word of a pointer that is named by its offset word
             for number in numbers:
                 count += 1
-                if not re.search(r"(?<![0-9A-F])0*%s(?![0-9A-F])" % number.lstrip("0"), known.replace("0x", " "), re.I):
+                name = number.lstrip("0")
+                found = (re.search(r"(?<![0-9A-F])0*%s(?![0-9A-F])" % name, known.replace("0x", " "), re.I) if name
+                         else re.search(r"(?:0x0{2,3}|\+0{1,3}h)(?![0-9A-F])", known, re.I))   # offset 0 must be written as an offset
+                if not found:
                     bad.append("%s is not in %s" % (cell, ", ".join(links)))
     return count, bad
 
