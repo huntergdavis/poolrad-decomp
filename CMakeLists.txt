@@ -1816,11 +1816,10 @@ if(BUILD_TESTING)
     add_test(NAME poolrad_overlay_u38_handler_23a4_tests
              COMMAND poolrad_overlay_u38_handler_23a4_tests)
 
-    add_executable(poolrad_dos16_handlers_tests tests/recovered/test_dos16_handlers.c tests/recovered/test_dos16_adc16.c tests/recovered/test_dos16_helpers.c)
     add_executable(poolrad_startup_units_tests tests/recovered/test_startup_units.c)
     target_link_libraries(poolrad_startup_units_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_startup_units_tests COMMAND poolrad_startup_units_tests)
-    add_executable(poolrad_dos16_handlers_tests tests/recovered/test_dos16_handlers.c tests/recovered/test_dos16_adc16.c)
+    add_executable(poolrad_dos16_handlers_tests tests/recovered/test_dos16_handlers.c tests/recovered/test_dos16_adc16.c tests/recovered/test_dos16_helpers.c)
     target_link_libraries(poolrad_dos16_handlers_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_dos16_handlers_tests COMMAND poolrad_dos16_handlers_tests)
 
