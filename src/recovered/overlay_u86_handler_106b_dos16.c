@@ -30,7 +30,7 @@ static void push_al_value(machine *m, cpu *c, uint8_t value)
  * when a callee never came back. */
 static bool body(machine *m, cpu *c)
 {
-    /* CMP BYTE [6C94],0 ; JNE 1077h -> fall through only when the count is not 0. */
+    /* CMP BYTE [6C94],0 ; JNE 1077h: on to 1077h only when the count is not 0. */
     uint8_t flag = rd8(m, c->ds, FLAG);
     cmp8(c, flag, 0);
     if (flag == 0)

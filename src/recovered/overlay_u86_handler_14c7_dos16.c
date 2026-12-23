@@ -25,7 +25,7 @@ static void clear_ah(cpu *c)
 
 static bool body(machine *m, cpu *c)
 {
-    /* The four arguments built from the global flag byte at 681Bh. */
+    /* The spell ID at 681Bh, AL 0 twice, the spell ID again; 26C2 takes only the last. */
     push_al(m, c, rd8(m, c->ds, 0x681B));
     push_al(m, c, 0);
     push_al(m, c, 0);

@@ -120,7 +120,7 @@ static bool body(machine *m, cpu *c)
     if (!call_00BA_16EC(m, c, 0x182F))
         return false;
 
-    /* 182F-183A: roll 1..4 into [bp-2] */
+    /* 182F-183A: 00B0:004D with 1 and 4, AL into [bp-2] */
     push_al(m, c, 1);
     push_al(m, c, 4);
     if (!call_00B0_004D(m, c, 0x183A))
