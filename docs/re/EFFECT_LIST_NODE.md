@@ -7,8 +7,8 @@ GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee79286
 C+7Fh/C+81h of a character record is a far pointer, null or the first node of a singly linked list. [DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv) verifies the pointer. Three routines define the list:
 
 - `OVL_009E_0E52`, stub `00B0:0052`, allocates nine bytes and appends the node ([U9E_LIST_APPEND_0E52_CPU.md](U9E_LIST_APPEND_0E52_CPU.md), strict credit).
-- `RES_00BA_2199` searches the list of a record for the first node whose byte +0 equals a key byte and returns its address ([RESIDENT_SIDECAR_LOOKUP_2199_CPU.md](RESIDENT_SIDECAR_LOOKUP_2199_CPU.md), strict credit).
-- `OVL_009E_0026`, stub `00B0:002A`, takes a record, a key byte and a node pointer. If the pointer is null it searches the list for the key (+0040h..+0076h). It then unlinks the node and frees its nine bytes ([U9E_LIST_RELEASE_0026_CPU.md](U9E_LIST_RELEASE_0026_CPU.md)).
+- `RES_00BA_2199` searches the list of a record for the first node whose byte +0 equals a key byte. The pointer goes to the caller's cell: the first node at 21B2h, each next one at 21F0h, so the cell ends with the node found, or null. AL is 1 if a node was found, else 0 (21FFh) ([RESIDENT_SIDECAR_LOOKUP_2199_CPU.md](RESIDENT_SIDECAR_LOOKUP_2199_CPU.md), strict credit).
+- `OVL_009E_0026`, stub `00B0:002A`, takes a record, a key byte and a node pointer. If the pointer is null it searches the record's list for the key (+0040h..+0076h). If the pointer is not null it uses that pointer at once (+003Eh to +0078h): it compares neither the key nor the list. If there is a node, it calls the node's handler where byte +4 asks for it, and only then looks for the node's place in the list, unlinks it and frees its nine bytes ([U9E_LIST_RELEASE_0026_CPU.md](U9E_LIST_RELEASE_0026_CPU.md)).
 
 ## The node
 
@@ -24,10 +24,13 @@ C+7Fh/C+81h of a character record is a far pointer, null or the first node of a 
 
 `OVL_0038_31A2` stores the handlers in a table of far pointers; handler n is at `DS:6828h` + 4n ([OVL_009E_0000_HANDLERS.md](OVL_009E_0000_HANDLERS.md)). The dispatcher `OVL_009E_0000`, stub `00B0:0025`, calls handler n and passes four words and a byte on unchanged. In the handler, `[BP+0Ch]/[BP+0Eh]` is the record, `[BP+8]/[BP+0Ah]` a second far pointer and `[BP+6]` the byte.
 
-- **Removal.** `OVL_009E_0026` found the node by its key byte, or was given it. With byte +4 not 0 it calls the dispatcher at +00A1h with that same key byte as the index (+008Dh), the record, the node (+0097h, +009Ah) and 1.
-- **Use.** `OVL_0086_11DD` asks `RES_00BA_2199` for the target's node with key 0Bh (+1265h..+1273h). If there is one, it calls the dispatcher with index 0Bh, the target, that node and 0 (+127Ch..+1290h).
+- **Removal.** With byte +4 of the node not 0, `OVL_009E_0026` calls the dispatcher at +00A1h. The index is its own key argument `[BP+0Ah]` (+008Dh), not byte +0 of the node. It passes the record, the node (+0097h, +009Ah) and 1.
+- **Use.** `OVL_0086_11DD` asks `RES_00BA_2199` for the target's node with key 0Bh (+1265h..+1273h). If there is one, it calls the dispatcher with index 0Bh, the target, that node and 0 (+127Ch..+1290h). The search takes the target pointer that the routine saved in its frame; the dispatcher gets the target read again from `DS:6C95/6C97` (+127Fh, +1283h). That both are the same record is not shown here.
 
-So for these calls handler n gets, at `[BP+8]`, a node of the record's own effect list, and when the node was found by its key, its byte +0 is n.
+What follows for handler n:
+
+- **The node was found by a search** (`OVL_009E_0026` called with a null pointer, or `RES_00BA_2199`): `[BP+8]` is a node whose byte +0 is n, and it is in the list of the record that was searched.
+- **`OVL_009E_0026` was given the pointer:** the code shows neither. A row that rests on such a call must show, at the caller, that the key equals byte +0 of the node and that the node is in that record's list.
 
 ## The second pointer is not always a node
 
