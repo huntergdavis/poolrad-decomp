@@ -28,6 +28,8 @@ TOPLINE_RE = re.compile(r"^\*\*Topline: .*\*\*$", re.M)
 EMPTY_UNIT_INITS = 44
 LOCKED_DENOMINATOR = 771
 RES_SEG_OFF_RE = re.compile(r"^RES_([0-9A-Fa-f]{4})_([0-9A-Fa-f]{4})$")
+OVL_RE = re.compile(r"^OVL_([0-9A-F]{4})_([0-9A-F]{4})$")
+RES_IMAGE_RE = re.compile(r"^RES_IMAGE_([0-9A-F]{5})$")
 
 
 def unique_object(pairs):
@@ -122,17 +124,34 @@ def load_empty_inits(by_id, path=EMPTY_CSV):
     return ids
 
 
+def address(item_id):
+    """Where the routine is: one address however the ID is spelled. An ID without an address names nothing."""
+    if match := OVL_RE.match(item_id):
+        return "overlay", int(match[1], 16), int(match[2], 16)
+    if match := RES_IMAGE_RE.match(item_id):
+        return "resident", int(match[1], 16)
+    if match := RES_SEG_OFF_RE.match(item_id):
+        return "resident", int(match[1], 16) * 16 + int(match[2], 16)
+    raise ValueError(f"{item_id!r} is not the name of a routine")
+
+
 def named_routines(backlog_csv=BACKLOG_CSV, empty_csv=EMPTY_CSV, census_csv=CENSUS_CSV):
     """The ID of every routine in the total, each routine once."""
     by_id, by_alias = load_backlog_index(backlog_csv)
     names = {i for i, row in by_id.items() if row["kind"].strip() == "callable"} - load_empty_inits(by_id, empty_csv)
+    seen = {}
+    for item_id in sorted(names):
+        if address(item_id) in seen:
+            raise ValueError(f"{item_id} and {seen[address(item_id)]} in {backlog_csv.name}: one routine is named twice")
+        seen[address(item_id)] = item_id
     with census_csv.open(encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle):
             item_id = row["id"].strip()
             if row["kind"].strip() != "callable":
                 raise ValueError(f"{item_id} in {census_csv.name} is not callable")
-            if item_id in names or resolve_id(item_id, by_id, by_alias) is not None:
+            if address(item_id) in seen or resolve_id(item_id, by_id, by_alias) is not None:
                 raise ValueError(f"{item_id} in {census_csv.name} is named twice")
+            seen[address(item_id)] = item_id
             names.add(item_id)
     if len(names) != LOCKED_DENOMINATOR:
         raise ValueError(f"the tables name {len(names)} routines, the locked total is {LOCKED_DENOMINATOR}")

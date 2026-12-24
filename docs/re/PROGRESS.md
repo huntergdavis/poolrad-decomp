@@ -14,7 +14,7 @@ The denominator is a number of names, `808 + 7 - 44 = 771`:
 | 7 more | [function_backlog_census_only.csv](function_backlog_census_only.csv): 2 in overlay unit 16h, 5 in the timer driver at segment `08AE` |
 | 44 fewer | the empty unit initializations in [empty_unit_init.csv](empty_unit_init.csv) |
 
-The tool below counts these names, and refuses a total that differs from them.
+The tool below counts these names by address, each routine once, and refuses a total that differs from them.
 
 ## Command
 
@@ -58,7 +58,7 @@ a figure whose origin was never found; the names give `815` with the 44 and
 ## What the check does not prove
 
 That every callable routine of the game is among the names. The seven census-only
-routines have no row in the backlog table, so crediting one requires adding a row
-first. The way the starts were found, and its limits, are in
+routines have no row in the backlog table. Crediting one requires moving it there
+first: a new row in the backlog and its line out of the census-only file, in one change. The way the starts were found, and its limits, are in
 [FUNCTION_CEILING_CENSUS.md](FUNCTION_CEILING_CENSUS.md) and
 [FUNCTION_BACKLOG_RECONCILIATION.md](FUNCTION_BACKLOG_RECONCILIATION.md).

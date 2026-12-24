@@ -245,6 +245,14 @@ class UpdateCallableProgressTests(unittest.TestCase):
         self.check_fails("is named twice", census=CENSUS[:-1] + ["OVL_001C_00F4"])
         self.check_fails("is named twice", census=CENSUS[:-1] + ["RES_0709_00A0"])
         self.check_fails("is named twice", census=CENSUS[:-1] + EMPTY[:1])
+        # One routine under two spellings: RES_0F01_0000 is RES_IMAGE_0F010.
+        rows = [("RES_IMAGE_07130", "", "callable"), ("OVL_001C_00F4", "0x1c:0x00f4", "callable")]
+        self.check_fails("is named twice", census=CENSUS[:-1] + ["RES_IMAGE_0F010"])
+        self.check_fails("is named twice", backlog_rows=rows + [("RES_IMAGE_0F010", "", "callable")])
+        self.check_fails("is named twice", backlog_rows=rows + [("RES_0F01_0010", "", "callable")], census=CENSUS[:-1] + ["RES_IMAGE_0F020"])
+        self.check_fails("is named twice", backlog_rows=rows + [("RES_0713_0000", "", "callable")])
+        self.check_fails("'' is not the name of a routine", census=CENSUS[:-1] + [""])
+        self.check_fails("is not the name of a routine", census=CENSUS[:-1] + ["seven"])
         with tempfile.TemporaryDirectory() as tmp_dir:
             proc = run_tool(make_temp_repo(tmp_dir, spare=1))
             self.assertEqual(proc.returncode, 1, "the updater must refuse it too")
