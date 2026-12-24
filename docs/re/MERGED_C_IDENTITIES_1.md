@@ -1,6 +1,6 @@
 # Seven routines with C on main: identity arguments
 
-Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md), for routines whose C was merged earlier without one. That C has since been rewritten to be easier to read; the arguments did not change. They carry no credit in this change. Each row stands or falls on its own.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md), for routines whose C was merged earlier without one. That C has since been rewritten to be easier to read; the arguments did not change. Their strict credit rests on the checker, `tests/recovered/check_dos16_handlers.py`, which runs the original instructions. Each row stands or falls on its own.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`.
 
