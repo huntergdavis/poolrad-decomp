@@ -22,7 +22,7 @@ full-C routine credit. Candidate Pascal prologues are not a verified function
 inventory.
 
 <!-- FUNCTION_ACCOUNTING:BEGIN -->
-The independently reviewed checkpoint after PR #2364 is **520 strict full-C game routines** of the 769 counted (445 overlay, 75 resident), 2 of them without a game identity, and **530 verified game identities** (456 overlay, 74 resident). Both whole-game denominators remain unknown. Counts and queue provenance are in [the generated accounting checkpoint](re/function_accounting_checkpoint.json).
+The independently reviewed checkpoint after PR #2364 is **521 strict full-C game routines** of the 769 counted (445 overlay, 76 resident), 2 of them without a game identity, and **531 verified game identities** (456 overlay, 75 resident). Both whole-game denominators remain unknown. Counts and queue provenance are in [the generated accounting checkpoint](re/function_accounting_checkpoint.json).
 <!-- FUNCTION_ACCOUNTING:END -->
 
 The saved slot-A **first-view** C page matches the same-state native page in
