@@ -11,7 +11,7 @@ DOS16_CALL_FAR(008F, 0057)
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 1693)
 
-static bool ask_239(machine *m, cpu *c, uint16_t ret_ip);
+static bool ask_239(machine *m, cpu *c, uint16_t ret_ip, bool *ends_round);
 static bool round_tail(machine *m, cpu *c);
 static bool after_5c(machine *m, cpu *c);
 static bool subtract_and_call(machine *m, cpu *c);
@@ -40,9 +40,12 @@ static void push_saved_pointer(machine *m, cpu *c)
 
 /*
  * The 239h helper is given the two words at bp-2h and bp-4h plus the address
- * bp-0Fh, and it fills the byte there.
+ * bp-0Fh, and it fills the byte there. Two different things are reported apart:
+ * the return value says only whether the call came back, and the byte that was
+ * filled comes out through `ends_round`, true when it is not zero. A call that
+ * never came back must stop the whole routine, not just this round.
  */
-static bool ask_239(machine *m, cpu *c, uint16_t ret_ip)
+static bool ask_239(machine *m, cpu *c, uint16_t ret_ip, bool *ends_round)
 {
     push_frame_word(m, c, (uint16_t)(c->bp - 2));
     push_frame_word(m, c, (uint16_t)(c->bp - 4));
@@ -50,11 +53,12 @@ static bool ask_239(machine *m, cpu *c, uint16_t ret_ip)
     push16(m, c, c->ss);
     push16(m, c, c->di);
     if (!call_near_0239(m, c, ret_ip))
-        return false;
+        return false;                       /* the callee did not come back */
 
     uint8_t filled = rd8(m, c->ss, (uint16_t)(c->bp - 0xf));
     cmp8(c, filled, 0);
-    return filled == 0;                     /* JNE ends the round */
+    *ends_round = filled != 0;              /* JNE ends the round */
+    return true;
 }
 
 /* The tail every round ends with: the two calls at 453h. */
@@ -97,7 +101,11 @@ static bool after_5c(machine *m, cpu *c)
 /* bp-8h is taken off bp-0Eh and bp-0Ch, and the difference is kept there again. */
 static bool subtract_and_call(machine *m, cpu *c)
 {
-    if (!ask_239(m, c, 0x042a))
+    bool ends_round = false;
+
+    if (!ask_239(m, c, 0x042a, &ends_round))
+        return false;                       /* the callee did not come back: stop at once */
+    if (ends_round)
         return true;                        /* the byte is not empty: the round ends */
 
     c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 8));
@@ -118,7 +126,11 @@ static bool subtract_and_call(machine *m, cpu *c)
 /* The 52h helper is asked for the word kept at bp-0Ah. */
 static bool small_difference(machine *m, cpu *c)
 {
-    if (!ask_239(m, c, 0x03e1))
+    bool ends_round = false;
+
+    if (!ask_239(m, c, 0x03e1, &ends_round))
+        return false;                       /* the callee did not come back: stop at once */
+    if (ends_round)
         return true;                        /* the byte is not empty: the round ends */
 
     c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 0xa));

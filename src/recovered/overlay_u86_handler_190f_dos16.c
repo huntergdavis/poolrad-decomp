@@ -84,8 +84,9 @@ static void consider_record(machine *m, cpu *c)
     set_al(c, rd8(m, c->ds, D_LEAF));
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + S_PTR1));
     cmp8(c, get_al(c), rd8(m, c->es, (uint16_t)(c->di + 0x11B)));
-    /* JB: the count in [04844h] is below the one in the record. */
-    if ((int8_t)get_al(c) < (int8_t)rd8(m, c->es, (uint16_t)(c->di + 0x11B)))
+    /* JB: the count in [04844h] is below the one in the record. JB is an
+     * UNSIGNED test, so compare the bytes without widening them to int8_t. */
+    if (get_al(c) < rd8(m, c->es, (uint16_t)(c->di + 0x11B)))
         return;
 
     add_match(m, c);
