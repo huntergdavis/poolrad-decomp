@@ -5251,6 +5251,31 @@ if(BUILD_TESTING)
              COMMAND poolrad_res0464_flush_1b52_cpu_tests)
 endif()
 
+# Trial dispatcher (docs/integration/CALLS.md): recovered routines calling each other on one machine.
+# Its own small library, so the trial builds without poolrad_recovered. It gives no credit.
+add_library(poolrad_integration_trial STATIC
+            src/integration/dispatcher.c
+            src/integration/overlay_stubs.c
+            src/vm/pr_vm.c
+            src/vm/pr_borland_rtl.c
+            src/recovered/memory_bus.c
+            src/recovered/ega_hw.c
+            src/recovered/overlay_u86_handler_2217_dos16.c
+            src/recovered/overlay_u9e_handler_1081_dos16.c
+            src/recovered/batch16d/vm_ovl_0086_2217_cpu.c
+            src/recovered/batch16d/vm_ovl_009e_1081_cpu.c
+            src/recovered/batch15a/vm_res_00ba_2199_cpu.c
+            src/recovered/resident_00ba_sidecar_lookup_2199_cpu.c)
+target_include_directories(poolrad_integration_trial PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
+                           PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/recovered)
+if(BUILD_TESTING)
+    add_executable(poolrad_integration_dispatcher_trial_tests
+                   tests/integration/test_dispatcher_trial.c)
+    target_link_libraries(poolrad_integration_dispatcher_trial_tests PRIVATE poolrad_integration_trial)
+    add_test(NAME poolrad_integration_dispatcher_trial_tests
+             COMMAND poolrad_integration_dispatcher_trial_tests)
+endif()
+
 # ---------------------------------------------------------------------------
 # C tests always run with assert() live (par-d2, 2026-10-23). A Release build
 # defines NDEBUG, which compiled away the assert() of 211 test files and let the
