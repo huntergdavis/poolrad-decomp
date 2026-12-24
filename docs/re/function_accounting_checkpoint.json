@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "7a3145cef41f48130757ccbdb706ffc1c0e7a95651bc96305f429f153333d759",
-    "credited_without_identity": "a811e7d76d7e35d416441ae331c4832ad0928885e58b880cfd74c1e7946bb67b",
-    "full_c_map": "4bc81a9f682f5cb08bc02ea21a9b2891323f34ae0b5ea9160df9f72cfa62e22c",
+    "credited_without_identity": "09a67bb4327129e1dfd901101059e6298af5a77c71b2a9d9acce88fce9634d12",
+    "full_c_map": "9d0786a5cf3cc8f65124e2c294abe94de70bda327c50306dae75671747454bdd",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,25 +10,25 @@
     "reviewed_identities": "0e2f1369a0d5e0551cd358617601dd8943130e7023e8dc3209140d4d74f668a6",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
-  "credited_without_identity": 11,
+  "credited_without_identity": 12,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "aba9395ba1f2d152b8bc0d10175011b3d13c0b13eb132ae349af7877d23c1d04",
+  "queue_sha256": "0c7ac97f94785464fd11d04fba7ede2449a4c0a43ebd8ba3006111a2853a5a51",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, 2026-12-24, excerpts: \"NINE ROWS (538 of 771, 16 without identity): yes, carry on. Two passes each on unchanged C.\" (received 15:38Z); on the final table: \"OVL_009E_1081 as IDENTITY: YES\", \"OVL_0038_12FB stays a NAME: YES\" (received 15:43Z). Seven of the nine rows are recorded here; OVL_005E_26B0 and OVL_005E_2C3D wait, because the first reader had only screened their C.",
     "approved_by": "VP",
     "argument": "docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md:1-98",
-    "body_bytes": 34,
-    "body_sha256": "26dcadfce0b6eea4f5c1f898eb4eae5ddba59c48914064cf0c9a946f1dcf14ff",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0038_1699: 42 cases against the original instructions",
+    "body_bytes": 37,
+    "body_sha256": "26319a64c3724af34e74edb22250387fe28a05e17d3be802e26ef2db1f2bbcee",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0038_16E6: 42 cases against the original instructions",
     "code_added_in_commit": "89f071c86c13522258a0677723ac4f2cf85a24b0",
     "evidence_doc": "docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "OVL_0038_1699",
+    "original_id": "OVL_0038_16E6",
     "packet_pr_merge": "62153e60e008b8ce2e12e68109d4457cb43f1c62",
     "review_pr": 2350,
     "reviewed_commit": "225ccd4faf551be932f2c540d15b375cd2f445a6",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "Passes the record and what 00B0:0048 returns for 2 and 8 to unit 0x38 +15EB. Reads no field and no DS address.",
+      "reason": "Passes the record and what 00B0:0048 returns for 1 and 9, plus 0Ah, to unit 0x38 +15EB. Reads no field and no DS address.",
       "ruling": "VP 2026-12-24, by name (ruling on the nine rows, received 15:38Z; in principle on 2026-12-23)"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 448,
+    "overlay": 449,
     "resident": 84
   },
-  "strict_full_c_originals": 532,
+  "strict_full_c_originals": 533,
   "unknown_ownership": 276,
   "verified_game_by_domain": {
     "overlay": 456,
