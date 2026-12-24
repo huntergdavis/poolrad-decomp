@@ -25,8 +25,10 @@ import function_candidate_queue as cq
 import function_credit_delta_audit as da
 import function_queue as fq
 import function_queue_audit as qa
+import identity_sweep_class_a as sweep
 import resident_callable_coverage as rc
 import resident_inventory as ri
+import review_facts
 import strict_candidate_queue as scq
 import test_function_backlog_reconciliation as backlog_tests
 import test_function_candidate_queue as cq_tests
@@ -413,6 +415,37 @@ class MediaTest(unittest.TestCase):
             rows[index]["body_sha256"] = "0" * 64
             with self.subTest(index=index), self.assertRaisesRegex(ValueError, "body hash differs"):
                 qa.check_listed_bodies(rows, self.exe, self.ovr)
+
+
+
+class CallerStatusTest(unittest.TestCase):
+    def test_a_listed_caller_is_named_as_such_and_proves_no_ownership(self):
+        A, B = "OVL_0019_0010", "OVL_0019_0020"
+        status = review_facts.caller_status({A: "helper_candidate", B: "game_verified"}, [A, B], {A})
+        for claim in ("game_evidenced", "game_verified", "strict credit"):
+            self.assertFalse(review_facts.holds(claim, status[A]), claim)
+            self.assertTrue(review_facts.holds(claim, status[B]), claim)
+        self.assertTrue(review_facts.holds(review_facts.WITHOUT_IDENTITY, status[A]))
+        self.assertFalse(review_facts.holds(review_facts.WITHOUT_IDENTITY, status[B]))
+        self.assertEqual(review_facts.claimed(review_facts.WITHOUT_IDENTITY), ([review_facts.WITHOUT_IDENTITY], False))
+
+    def test_the_identity_sweep_takes_no_listed_caller_as_identity_evidence(self):
+        A, B, C = "OVL_0019_0010", "OVL_0019_0020", "OVL_0019_0030"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "docs/re").mkdir(parents=True)
+            def table(name, fields, *rows):
+                with open(root / "docs/re" / name, "w", newline="") as f:
+                    w = csv.writer(f)
+                    w.writerows([fields, *rows])
+            table("strict_full_c_addresses.csv", ("id",), (A,), (B,))
+            table("credited_without_identity.csv", cwi.FIELDS, (A, REASON, RULING, "1", "a" * 40, "b" * 64, "10"))
+            table("overlay_classification.csv", ("unit", "offset", "classification"), ("0x19", "0x10", "helper_candidate"),
+                  ("0x19", "0x20", "game_verified"), ("0x19", "0x30", "game_evidenced"))
+            table("overlay_function_ledger.csv", ("id", "unit", "offset"))
+            strict, classes, _ = sweep.load(root)
+        self.assertEqual([sweep.tests_met(x, strict, classes) for x in (A, B, C, "unknown")],
+                         [(False, False), (True, True), (False, True), (False, False)])
 
 
 if __name__ == "__main__":

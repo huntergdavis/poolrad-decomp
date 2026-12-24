@@ -10,8 +10,11 @@ enclosing ledger function, and ask whether that caller is game code.
 
 | test | requirement on the caller | rows |
 | --- | --- | ---: |
-| **A1** (strict) | enclosing caller is **credited** (in the strict table) | **0** |
+| **A1** (strict) | enclosing caller is **credited** (in the strict table, and not in [credited_without_identity.csv](credited_without_identity.csv)) | **0** |
 | **A1'** (the bar actually used) | enclosing caller is **game code** (`game_verified` or `game_evidenced`) | **23** |
+
+The counts and the table below are of 2026-10-20. The tool did not check the class of an A1' caller until 2026-12-24,
+so they stand for "has a caller in an overlay" until the sweep is run again.
 
 A1 returns **zero**, which is itself a finding: no identity-blocked body in this
 corpus has a *credited* caller. Every accepted credit this lane argued tonight -
