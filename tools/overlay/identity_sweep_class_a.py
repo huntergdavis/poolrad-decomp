@@ -32,7 +32,7 @@ accepted credit in this repo has actually met; A1' is that bar.
 * `resources/DOS/POOLRAD/{START.EXE,GAME.OVR}` — owner media, read only.
 
 ## Expected output
-On the 250/296 main of 2026-10-26 the sweep printed:
+On the 250/296 main of 2026-10-20 the sweep printed:
 
     identity-blocked modelled rows: 52 | with indirect_unresolved: 2
     CLASS (a) by A1  (credited caller): 0
