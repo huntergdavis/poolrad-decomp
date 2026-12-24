@@ -133,9 +133,13 @@ def function_progress(repo: Path) -> dict:
     identities = checkpoint["verified_game_identities"]
     if not all(type(value) is int and value >= 0 for value in (strict, identities)):
         raise ValueError("reviewed function counts must be nonnegative integers")
+    without = checkpoint.get("credited_without_identity", 0)
+    if type(without) is not int or not 0 <= without <= strict:
+        raise ValueError("reviewed count without a game identity is invalid")
     unknown = checkpoint.get("unknown_ownership")
     progress = {
         "status": "pending", "strict_full_c": strict, "unknown_ownership": unknown,
+        "without_identity": without,
         "verified_identities": identities, "ceiling": None,
         "bound_kind": None, "strict_percent": None,
         "identity_percent": None, "evidence_doc": None,
@@ -301,7 +305,7 @@ const bar=x=>`<div class="track"><div class="fill" style="width:${ready?Math.max
 const tile=(kicker,big,body)=>`<div class="card"><div class="kicker">${kicker}</div><div class="big">${big}</div>${body}</div>`;
 const drop=h.verified?Math.round(100*(h.entries_before-h.entries_after)/h.entries_before):null;
 document.getElementById('tiles').innerHTML=
- tile('CODE REPLACED',esc(p.strict_full_c),`<div class="pct">${pct(p.strict_percent)}</div>${bar(p.strict_percent)}<small>original game bodies rewritten in strict full C</small>`)+
+ tile('CODE REPLACED',esc(p.strict_full_c),`<div class="pct">${pct(p.strict_percent)}</div>${bar(p.strict_percent)}<small>original game bodies rewritten in strict full C, ${esc(p.without_identity)} of them without a game identity</small>`)+
  tile('IDENTITIES PROVEN',esc(p.verified_identities),`<div class="pct">${pct(p.identity_percent)}</div>${bar(p.identity_percent)}<small>bodies proven to be the game's own code</small>`)+
  (h.verified?tile('RUNNING AS OUR C',esc(h.running_as_c)+' <span class="pct">of '+esc(h.credited_on_route)+'</span>',
    `<div>credited bodies the cold start reaches run as our C inside the real game (${esc(h.c_only)} with the original bytes never executed, ${esc(h.shadow)} in shadow form, where the original still runs first)</div>`+

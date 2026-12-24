@@ -102,6 +102,8 @@ def validate_queue(blob, checkpoint, tree_hashes):
             "strict-credit count differs")
     require(sum(r["game_or_library"] == "game_verified" for r in rows) ==
             checkpoint["verified_game_identities"], "verified-identity count differs")
+    require(sum(bool(r.get("credited_without_identity")) for r in rows) ==
+            checkpoint.get("credited_without_identity", 0), "count without identity differs")
     seen_ids, seen_aliases, seen_addresses = set(), set(), set()
     for row in rows:
         require(row["id"] not in seen_ids, "duplicate queue ID")

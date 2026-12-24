@@ -825,6 +825,8 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
             require(alias not in aliases, "alias maps to more than one original")
             aliases[alias] = row
     for entry in without_identity:
+        require(entry["id"] in aliases or entry["id"].startswith("RES_"),
+                f"{entry['id']}: in the list without identity, absent from the overlay queue")
         if entry["id"] in aliases:
             aliases[entry["id"]]["credited_without_identity"] = dict(reason=entry["reason"], ruling=entry["ruling"])
     strict_overlay, strict_resident_ids = set(), set()

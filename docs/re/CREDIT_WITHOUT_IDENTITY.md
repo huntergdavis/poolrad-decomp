@@ -29,11 +29,13 @@ A listed routine is not a game identity. It keeps the ownership `unknown` and do
 | Strict credit needs a verified identity or a row in the list | `function_queue.py`, `function_alias_audit.py`, `function_backlog_reconciliation.py`, `function_candidate_queue.py`, `function_credit_delta_audit.py`, `strict_candidate_queue.py` |
 | A listed row with an identity, without strict credit, of library code, or twice is refused | `function_queue.py` |
 | Each row has a reason, a dated ruling, the reviewed commit and the hash of the original body | `credited_without_identity.py` |
-| The body hash is compared with the original | `function_accounting_refresh.py`; for START.EXE rows also `resident_callable_coverage.py` |
+| The body hash of every listed row is compared with the original, also after an edit by hand | `function_queue_audit.py`, `function_accounting_refresh.py` |
 | Exactly the one approved row changes | `function_accounting_refresh.py` |
 | Both numbers agree with the tables, in CI and without media | `tools/update_c_callable_progress.py --check` |
+| Both numbers are shown | `PROGRESS.md`, `BATTLE_CARD.md`, `function_accounting_checkpoint.json`, `tools/dashboard/dashboard.py` |
 
 People check points 2, 3 and 4. The tools check only that a reason and a ruling are written down.
+The comparison with the original needs the owner's files, so it runs on the project host and not in CI.
 
 ## START.EXE rows
 

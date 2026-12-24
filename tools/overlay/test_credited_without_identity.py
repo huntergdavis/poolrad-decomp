@@ -18,6 +18,7 @@ import credited_without_identity as cwi
 import function_accounting_refresh as ar
 import function_alias_audit as aa
 import function_queue as fq
+import function_queue_audit as qa
 import resident_callable_coverage as rc
 import resident_inventory as ri
 from test_function_queue import fixture, resident_row
@@ -211,6 +212,10 @@ class AccountingTest(unittest.TestCase):
         next(r for r in after["rows"] if r["id"] == "OVL_0019_0030")["credited_without_identity"] = dict(reason="x", ruling="y")
         with self.assertRaisesRegex(ValueError, "unapproved change of the list"):
             ar.verify_transition(self.before, after, plan)
+        after = self.export(plan["credits"], plan["without_identity"])
+        next(r for r in after["rows"] if r["id"] == "OVL_0019_0010")["strict_full_c_evidence"] = "docs/re/other.md"
+        with self.assertRaisesRegex(ValueError, "unapproved change of an evidence document"):
+            ar.verify_transition(self.before, after, plan)
 
     def test_an_identity_found_later_takes_the_row_out_of_the_list(self):
         first = self.plan(self.approval("RES_0001_0020"))
@@ -232,7 +237,7 @@ class AccountingTest(unittest.TestCase):
         before = [row("00012"), row("00040")]
         ar.check_resident_ledger(before, [row("00012"), row("00040", id="RES_0002_0020")], target)
         for after in ([row("00012", id="RES_0001_0002"), row("00040")], [row("00012"), row("00040", overlay_far_sites="1")],
-                      [row("00012")]):
+                      [row("00012")], [row("00012", extra="1"), row("00040")]):
             with self.subTest(after=after), self.assertRaises(ValueError):
                 ar.check_resident_ledger(before, after, target)
         with self.assertRaises(ValueError):
@@ -306,6 +311,18 @@ class MediaTest(unittest.TestCase):
         unit, offset = (int(x, 16) for x in known["id"].split("_")[1:])
         target = dict(domain="overlay", original_address=f"{unit:#x}:{offset:#06x}")
         self.assertEqual(ar.digest(ar.original_body(target, int(known["body_bytes"]), self.exe, self.ovr)), known["body_sha256"])
+
+
+    def test_the_queue_audit_checks_every_listed_body(self):
+        with (ROOT / "docs/re/reviewed_function_identities.csv").open() as handle:
+            known = next(csv.DictReader(handle))
+        good = [self.body("RES_0802_0212", 75), {k: known[k] for k in ("id", "body_sha256", "body_bytes")}]
+        qa.check_listed_bodies(good, self.exe, self.ovr)
+        for index in (0, 1):
+            rows = [dict(row) for row in good]
+            rows[index]["body_sha256"] = "0" * 64
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, "body hash differs"):
+                qa.check_listed_bodies(rows, self.exe, self.ovr)
 
 
 if __name__ == "__main__":

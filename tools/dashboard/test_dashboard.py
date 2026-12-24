@@ -33,7 +33,7 @@ class DashboardTest(unittest.TestCase):
             source = dashboard.read_json(dashboard.DEFAULT_REPO /
                                          "docs/re/function_accounting_checkpoint.json")
             # Fixed numerators: the live checkpoint moves every time credit lands.
-            source.update(strict_full_c_originals=82, verified_game_identities=143)
+            source.update(strict_full_c_originals=82, verified_game_identities=143, credited_without_identity=7)
             (repo / "docs/re/function_accounting_checkpoint.json").write_text(
                 json.dumps(source), encoding="utf-8")
             census = {
@@ -48,6 +48,7 @@ class DashboardTest(unittest.TestCase):
             self.assertEqual((progress["strict_percent"], progress["identity_percent"]),
                              (8.2, 14.3))
             self.assertEqual(progress["bound_kind"], "upper_bound")
+            self.assertEqual(progress["without_identity"], 7)
             census["bound_kind"] = "exact"
             path.write_text(json.dumps(census), encoding="utf-8")
             self.assertEqual(dashboard.function_progress(repo)["bound_kind"], "exact")

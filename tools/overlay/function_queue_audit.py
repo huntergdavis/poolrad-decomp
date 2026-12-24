@@ -15,7 +15,8 @@ import sys
 
 from function_queue import DIGESTS, DEFAULT_CREDIT
 from classify_overlay import DEFAULT_REVIEWED_IDENTITIES
-from credited_without_identity import PATH as DEFAULT_WITHOUT_IDENTITY
+from credited_without_identity import PATH as DEFAULT_WITHOUT_IDENTITY, ROW_ID, load as load_without_identity
+from function_accounting_refresh import original_body
 from resident_inventory import REVIEWED_IDENTITIES as DEFAULT_RESIDENT_IDENTITIES
 
 DEFAULT_CHECKPOINT = Path(__file__).resolve().parents[2] / "docs/re/function_accounting_checkpoint.json"
@@ -44,6 +45,18 @@ def pin_mismatch(checkpoint, queue_sha256, full_c_map, reviewed_identities, refr
             f"pinned {pinned}, regenerated {queue_sha256}\n")
 
 
+def check_listed_bodies(rows, exe, ovr):
+    """Compare the body hash of every credit without an identity with the original, also after an edit by hand."""
+    for row in rows:
+        kind, first, offset = ROW_ID.fullmatch(row["id"]).groups()
+        first, offset = int(first, 16), int(offset, 16)
+        target = (dict(domain="overlay", original_address=f"{first:#x}:{offset:#06x}") if kind == "OVL" else
+                  dict(domain="resident", original_address=f"image:0x{16 * first + offset:05X}"))
+        body = original_body(target, int(row["body_bytes"]), exe, ovr)
+        if hashlib.sha256(body).hexdigest() != row["body_sha256"]:
+            raise ValueError(f"{row['id']} body hash differs from its row in the list without identity")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--exe", required=True)
@@ -69,6 +82,10 @@ def main():
     import capstone
     if capstone.__version__ != "5.0.7":
         parser.exit(2, "reproducible audit requires Capstone 5.0.7\n")
+    try:
+        check_listed_bodies(load_without_identity(args.credited_without_identity), exe.read_bytes(), ovr.read_bytes())
+    except (ValueError, StopIteration) as error:
+        parser.exit(2, f"queue audit refused: {error}\n")
     out.mkdir(parents=True, exist_ok=True)
     def p(name):
         return str(out / name)

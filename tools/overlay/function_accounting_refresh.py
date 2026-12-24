@@ -28,6 +28,8 @@ from function_queue import DIGESTS
 BEGIN = "<!-- FUNCTION_ACCOUNTING:BEGIN -->"
 END = "<!-- FUNCTION_ACCOUNTING:END -->"
 IDENTITY_FIELDS = ("id", "evidence_doc", "review_pr", "reviewed_commit", "body_sha256", "body_bytes")
+# The locked total of tools/update_c_callable_progress.py (owner decision 2026-12-23); a test keeps the two equal.
+LOCKED_TOTAL = 769
 APPROVERS = ("PM", "Owner", "VP", "Poolrad Coordinator")
 
 
@@ -157,6 +159,8 @@ def verify_transition(before, after, plan):
     changed_owners = {key for key in old if old[key]["game_or_library"] != new[key]["game_or_library"]}
     require(changed_credits == ({target} if plan["strict_delta"] else set()), "unapproved strict-credit change")
     require(changed_owners == ({target} if plan["identity_delta"] else set()), "unapproved ownership change")
+    changed_docs = {key for key in old if old[key].get("strict_full_c_evidence") != new[key].get("strict_full_c_evidence")}
+    require(changed_docs == changed_credits, "unapproved change of an evidence document")
     changed_list = {key for key in old if old[key].get("credited_without_identity") != new[key].get("credited_without_identity")}
     require(changed_list == ({target} if plan["without_delta"] else set()), "unapproved change of the list without identity")
     require(new[target]["game_or_library"] == ("unknown" if plan["without_delta"] == 1 else "game_verified"),
@@ -191,7 +195,7 @@ def render_battle_card(text, checkpoint):
     strict, verified = checkpoint["strict_full_c_by_domain"], checkpoint["verified_game_by_domain"]
     pr = checkpoint["reviewed_change"]["review_pr"]
     paragraph = (f"The independently reviewed checkpoint after PR #{pr} is "
-                 f"**{checkpoint['strict_full_c_originals']} strict full-C game routines** "
+                 f"**{checkpoint['strict_full_c_originals']} strict full-C game routines** of the {LOCKED_TOTAL} counted "
                  f"({strict.get('overlay', 0)} overlay, {strict.get('resident', 0)} resident), "
                  f"{checkpoint['credited_without_identity']} of them without a game identity, and "
                  f"**{checkpoint['verified_game_identities']} verified game identities** "
@@ -253,7 +257,7 @@ def check_resident_ledger(before, after, target):
     require(len(old) == len(before) and len(new) == len(after) and set(old) == set(new), "resident ledger rows changed")
     allowed = {f"0x{int(target['original_address'].split(':')[1], 16):05X}"} if target["domain"] == "resident" else set()
     for start in old:
-        fields = {name for name in old[start] if old[start][name] != new[start][name]}
+        fields = {name for name in set(old[start]) | set(new[start]) if old[start].get(name) != new[start].get(name)}
         require(not fields or (start in allowed and fields <= {"id", "classification", "confidence"}),
                 "unapproved change in the resident ledger")
 
@@ -373,9 +377,9 @@ def main():
                   (root / "docs/re/overlay_classification_summary.md", (regenerated / "classification.md").read_bytes()),
                   (checkpoint_path, (out / "checkpoint.json").read_bytes()), (card_path, card.encode())] + dashboard_writes
         for path, content in writes:
-            temporary = path.with_name(path.name + ".accounting-tmp")
-            temporary.write_bytes(content)
-            temporary.replace(path)
+            path.with_name(path.name + ".accounting-tmp").write_bytes(content)
+        for path, _ in writes:                  # only when every file is written out in full
+            path.with_name(path.name + ".accounting-tmp").replace(path)
     print(json.dumps(dict(applied=args.apply, strict_full_c_originals=strict, verified_game_identities=verified,
                           credited_without_identity=checkpoint["credited_without_identity"],
                           queue_sha256=checkpoint["queue_sha256"], whole_game_denominator="unknown"), sort_keys=True))
