@@ -93,6 +93,10 @@ A resident unit reaches from its paragraph to the next one in the list. `0AF8` i
 
 The verified routines are those of 2026-12-23, after the credit change that brought the strict count to 470.
 
+## Not listed, because their owner is not open
+
+Six routines of these units are missing from the table although the backlog calls their owner unresolved: `OVL_0025_0511`, `OVL_0038_165D`, `OVL_0038_1671`, `OVL_0038_1685`, `OVL_0038_170B` and `OVL_006C_34DF`. The backlog is an older snapshot. [overlay_classification.csv](overlay_classification.csv) has all six as `game_evidenced`, because each calls a verified routine ([OVERLAY_CLASSIFICATION.md](OVERLAY_CLASSIFICATION.md)); the table takes only routines whose owner was still open there. `OVL_006C_34DF` calls `OVL_03CE_04FC`, which has strict credit. The evidence for its unit is the same as for `OVL_006C_42ED`: the main program starts unit 006C at 00A1h, and the unit holds eight verified routines.
+
 ## Still open
 
 Thirty-four routines stay open, because their unit has fewer than three verified routines: 18 in resident 0464, 10 in resident 08AE, 2 in resident 03F1, 1 in resident 042B (`RES_IMAGE_04354`, the initialization of that unit, which has real code), and `OVL_0017_0000`, `OVL_03B6_0207` and `OVL_03D2_0004`. The 44 empty unit initializations are not in the table.
