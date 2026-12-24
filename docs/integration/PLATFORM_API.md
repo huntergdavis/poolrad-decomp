@@ -4,7 +4,9 @@ Written 2026-12-24. The owner wants the recovered game on PC, web and Nintendo S
 and later wants to port it to the Nintendo DS himself. This note proposes the one interface the
 game core calls and each platform implements, compares the backends, checks the DS, and asks
 three questions. The draft header is [`include/poolrad/platform.h`](../../include/poolrad/platform.h);
-what the original asks of its machine is in [PLATFORM_NEEDS.md](PLATFORM_NEEDS.md).
+what the original asks of its machine is in [PLATFORM_NEEDS.md](PLATFORM_NEEDS.md); enhanced
+art and sound (the owner's 2026-12-24 input that the game "won't stay EGA") are in
+[ASSET_SETS.md](ASSET_SETS.md).
 
 No backend and no core exist yet. Nothing here changes `src/recovered`, the accounting or any
 count, and nothing here is strict credit.
@@ -16,24 +18,30 @@ count, and nothing here is strict credit.
    |  INT 10h/16h/21h, OUT 3C4h/3CEh/40h/43h/61h/C0h, A000 stores, IRQ0
  DOS shim, part of the core: pr_ega planes -> indexed frame, BIOS key words,
    DOS handles -> named files, PIT/speaker/PSG writes -> tones, clock polls -> wait
+ asset layer, part of the core: art set images composed at the game's draw calls,
+   music cues resolved to a sound set's file (ASSET_SETS.md)
    |  pr_plat (include/poolrad/platform.h): the only thing that crosses
  backend: headless test | SDL3 | SDL2 | libretro | BlocksDS/libnds | ...
 ```
 
 The DOS shim belongs to the core because it is the same on every platform: planes, latches,
 BIOS key words and DOS file handles are things the game needs, not things a platform has. A
-backend only ever sees a 320x200 indexed picture, key events, tones, named files, milliseconds
-and one `wait`.
+backend only ever sees one finished picture (indexed, or truecolour if it offers that), key
+events, tones, music files to play, named files, milliseconds and one `wait`.
 
 Principles, all kept by the header:
 
 - the core includes no platform header and no SDL; the header itself needs only `<stddef.h>`
   and `<stdint.h>`;
 - no hidden allocation: the core runs inside one block whose size it reports
-  (`pr_core_memory_size`, about 1.4 MiB: the 1 MiB image, 256 KiB of EGA planes and the frame);
+  (`pr_core_memory_size(config)`, about 1.4 MiB for the original look: the 1 MiB image,
+  256 KiB of EGA planes and the frame; more for a larger frame or an art set);
 - no threads: every `pr_plat` call happens on the thread inside `pr_core_run`;
 - no floating point;
-- the picture is always the logical 320x200 frame; scaling and placement are the backend's.
+- the picture is one logical frame, 320x200 times a scale of 1 to 4 chosen for the run;
+  scaling to the screen and placement are the backend's;
+- art and sound sets are presentation only: game state, random numbers and saves never
+  depend on them.
 
 The services are a struct of function pointers with one `user` pointer, not link-time symbols.
 That costs one indirect call per service call (few per frame) and lets a test run several
@@ -43,12 +51,13 @@ backends in one process without link tricks.
 
 | Need (see PLATFORM_NEEDS.md) | `pr_plat` | Why this form |
 | --- | --- | --- |
-| Mode 0Dh/09h/04h, planar writes, pages, palette registers 0 and 8 | `present(frame)` with `pr_frame`: 320x200, `INDEX8` (or `INDEX4` on request), up to 16 palette entries with a serial number, and changed areas (8-pixel aligned) | All three modes are 320x200 with 16 or 4 colours, so one indexed frame covers them. Planes never leave the core. A DS can put 8-bit pixels straight into a hardware 8-bit bitmap with its hardware palette; SDL uploads a texture; a test hashes it. |
+| Mode 0Dh/09h/04h, planar writes, pages, palette registers 0 and 8; later Amiga portraits and other enhanced art | `present(frame)` with `pr_frame`: size fixed per run (320x200 x scale), `INDEX8` with up to 256 palette entries (EGA in 0..15, each enhanced image in its own range) and the changed palette range, or `XRGB8888` where the backend declared it; changed areas | The core composes; planes never leave it. Three models were compared (one indexed frame, layers with own palettes, truecolour) in [ASSET_SETS.md §2](ASSET_SETS.md#2-video-what-the-interface-must-allow): one 256-entry indexed frame is the DS hardware's own 8-bit bitmap format and keeps backends trivial; truecolour is optional. |
 | BIOS `INT 16h`, Ctrl+S/D/C, extended keys | `poll_event`: `PR_EVENT_KEY` with printable ASCII or a named key plus Shift/Ctrl/Alt; optional `PR_EVENT_POINTER`; `PR_EVENT_QUIT` | The core builds the BIOS scan/character word; the backend reports what the user meant. Pointer is optional (DS touch screen, a mouse); the game itself has no pointer, so a backend may turn touches into keys (an on-screen keyboard). |
 | DOS `2Ch` time, `Randomize`, delays, BIOS tick | `ticks_ms` (monotonic) and `local_time` (hour, minute, second, hundredths) | Hundredths are what the game reads. A test backend fixes both to make runs repeat. |
 | Busy loops on `INT 16h` AH=01h, on the clock and in Crt `Delay` | `wait(deadline_ms, PR_WAIT_INPUT \| PR_WAIT_UNTIL)` | The one place the core gives up the processor. The shim calls it when the game polls without progress. Section 3 explains why it is a blocking call. |
 | Speaker (`61h`, PIT), Tandy PSG (`C0h`), 236.7 Hz timer handler | `tones(changes)`: voice (speaker, PSG 1..3, noise), frequency in Hz x 256, volume 0..15, time stamp; optional `pcm_write` | Tone changes are tiny and map to hardware square-wave channels (the DS has them). Because the timer handler is not decoded, 1-bit sample output cannot be excluded, so a sample path exists but is optional. |
-| `3Dh/3Fh/42h/3Eh` reads of `.DAX`, `GAME.OVR`, `START.EXE`, `POOL.CFG`; saves | `file_open(area, name, mode)`, `file_read`, `file_write`, `file_seek`, `file_size`, `file_close`; areas `PR_AREA_GAME` (read only) and `PR_AREA_SAVE` | The owner's files are never shipped; each backend gets them its own way (a folder, NitroFS or the SD card, a browser upload). Saves stay apart so a web host can keep them in IndexedDB and a console on its save storage. `file_close` makes a save durable or queues that, without blocking. The shim tracks the position for `4201h`, strips `C:\POOLRAD\` paths and turns `MkDir` into success. |
+| Music and enhanced effects from other versions (Amiga, C64, NES, PC-98) | `music(command)`: play or stop a file from `PR_AREA_ASSETS` in a format the backend declared in `music_formats` (WAV/ADPCM, Ogg, module, SID, NSF, VGM); `< 0` makes the core try the set's next alternative | The core only names a cue and resolves it through the sound set; each platform plays what it can (maxmod on a DS). [ASSET_SETS.md §4](ASSET_SETS.md#4-sound-the-original-as-events-music-as-named-cues). |
+| `3Dh/3Fh/42h/3Eh` reads of `.DAX`, `GAME.OVR`, `START.EXE`, `POOL.CFG`; saves | `file_open(area, name, mode)`, `file_read`, `file_write`, `file_seek`, `file_size`, `file_close`; areas `PR_AREA_GAME` (read only), `PR_AREA_SAVE` and `PR_AREA_ASSETS` (read only, the owner's extracted sets) | The owner's files are never shipped; each backend gets them its own way (a folder, NitroFS or the SD card, a browser upload). Saves stay apart so a web host can keep them in IndexedDB and a console on its save storage. `file_close` makes a save durable or queues that, without blocking. The shim tracks the position for `4201h`, strips `C:\POOLRAD\` paths and turns `MkDir` into success. |
 | Errors, unmodelled paths | `log(level, message)`, optional | |
 
 What is left out on purpose: a file listing (no `4Eh/4Fh` use is known), delete and rename
@@ -58,8 +67,9 @@ changes and it is about to wait.
 
 ### Core entry points
 
-`pr_core_memory_size`, `pr_core_memory_align`, `pr_core_init(memory, size, plat)`,
-`pr_core_run(core)` (blocks until the game ends) and `pr_core_step(core, &wake_ms)` (section 3;
+`pr_core_memory_size(config)`, `pr_core_memory_align`, `pr_core_init(memory, size, plat,
+config)`, where `pr_core_config` holds the art and sound set lists, the pixel format and the
+scale, `pr_core_run(core)` (blocks until the game ends) and `pr_core_step(core, &wake_ms)` (section 3;
 the first core answers `PR_CORE_UNSUPPORTED`).
 
 ## 3. The main loop: step function or blocking plus Asyncify
@@ -200,6 +210,38 @@ SDL2 on desktop, but not on the DS). With `pr_plat`, the core sees none of this:
 a few hundred lines against whatever library its platform has, and the DS backend could even use
 this SDL 1.2 later without any change to the core or to the other backends.
 
+### 5b. klange/SDL `README.NDS` (the owner's second pointer)
+
+Checked 2026-12-24 through the GitHub API and by reading the DS sources; nothing built.
+
+- **What it is.** [klange/SDL](https://github.com/klange/SDL) describes itself as a "MIRROR of
+  SDL (1.2) with additional とあるOS bits" (LGPL-2.1, last push 2023-04-28). Its `README.NDS` is
+  word for word the one in NDS-Custom-SDL: devkitPro tools from 2007 (`devkitPro-20070503`), and
+  "mouse/keyboard support" and "dual screen support" still to do. The same DS port is in upstream
+  [libsdl-org/SDL-1.2](https://github.com/libsdl-org/SDL-1.2) under `src/video/nds`, whose last
+  change there is dated 2011-12-31. In current upstream SDL the video backends of branches `SDL2`
+  and `main` include `n3ds`, `ngage`, `psp` and `vita`, and no DS backend, as the VP found.
+  NDS-Custom-SDL descends from this port.
+- **What its DS code does.** Unlike NDS-Custom-SDL it keeps an **8-bit path**: for 8 bpp it uses an
+  8-bit 1024x512 bitmap background (`BG_BMP8_1024x512`) and scales **both** axes with the affine
+  registers to 256x192 (`BG2_XDX` from width/256, `BG2_YDY` from height/192); 16 bpp uses a
+  16-bit 512x512 bitmap. Buttons become SDL keyboard events from a fixed key map (in the code a
+  newly held button is reported as `SDL_RELEASED` and a let-go one as `SDL_PRESSED`, which reads
+  inverted; not tried); touch is commented out; the sub screen is a text console. Audio programs
+  the inter-processor FIFO registers directly and needs the included ARM7 template.
+- **Usable with today's tools?** **No, only as a reference.** It uses the old register names
+  (`BG2_CR`, `BG2_XDX`, `BG2_YDY`): devkitPro libnds v2.0.2 no longer has them (GitHub code
+  search, 0 hits), and BlocksDS keeps them only in `registers_alt.h`, which is marked deprecated and emits
+  `#warning "header provided for assistance in porting to new register names, do not use for
+  release code"` (BlocksDS libnds `0a32e33`, read in scratch). Its raw FIFO audio and custom ARM7
+  code bypass the FIFO system that current libnds and BlocksDS's default ARM7 use. It was not
+  built (no toolchain here); porting it means rewriting the video, audio and input parts, which
+  is most of a DS backend anyway.
+- **Does it change the recommendation?** No; it supports it. The original SDL DS port already
+  chose an 8-bit bitmap with the hardware palette and affine scaling, which is exactly what a
+  direct libnds/BlocksDS backend does with `PR_PIXELS_INDEX8`. Taking it would bring the same
+  LGPL duties and a 2007-era code base for no gain.
+
 ## 6. Nintendo DS check
 
 Hardware facts from GBATEK ([DS technical data](https://problemkaputt.de/gbatek-ds-technical-data.htm),
@@ -235,16 +277,21 @@ the interface itself adds; changed areas keep it small.
 
 1. One caller-supplied memory block, size known up front; no allocation, no threads, no float,
    no stdio inside the core.
-2. 8-bit indexed frames with at most 16 palette entries, so the DS needs no colour conversion.
-3. A logical 320x200 frame with changed areas; the core never assumes a screen size.
+2. 8-bit indexed frames with up to 256 palette entries (EGA plus enhanced art in their own
+   ranges), so the DS shows them as an 8-bit bitmap with its 15-bit hardware palette and needs
+   no colour conversion; truecolour only as an option a backend may decline.
+3. A logical frame whose size is fixed per run (320x200 at scale 1, which the DS uses) with
+   changed areas; the core never assumes a screen size.
 4. One `wait` as the only yield, so the DS can sleep (battery) and a coroutine can switch there.
-5. Sound as tone changes, which fit the DS PSG channels without mixing on the CPU.
+5. Sound as tone changes, which fit the DS PSG channels without mixing on the CPU, and
+   music as files the backend plays in formats it declares, so a DS can take IMA-ADPCM
+   recordings and modules (hardware decoding, maxmod) and skip chip emulation.
 6. Abstract keys: the backend maps buttons and a touch keyboard (the game uses many letter keys
    and types names).
 7. Planes stay inside the core, so the EGA model can later shrink from 4 x 64 KiB to the two
    8,000-byte pages per plane the game addresses, saving about 190 KiB.
-8. Files by name in two areas, which map to NitroFS or the SD card (BlocksDS supports DLDI, the
-   DSi SD slot and NitroFS).
+8. Files by name in three areas (game, saves, asset sets), which map to NitroFS or the SD card
+   (BlocksDS supports DLDI, the DSi SD slot and NitroFS).
 
 ## 7. Open questions for the owner
 
@@ -258,11 +305,13 @@ the interface itself adds; changed areas keep it small.
    *Recommendation:* aim at DSi mode first; keep the interface DS-Lite-safe (it is), and decide
    about a reduced core once a first DS build exists.
 3. **Licences for distributed builds.** The repository has no licence. Permissive libraries
-   (SDL2/SDL3, libnds, maxmod, sokol, raylib) only need notices; an LGPL library such as
-   NDS-Custom-SDL also requires terms that allow modification and reverse engineering and a
-   relinkable package.
-   *Recommendation:* use no LGPL code in the DS build (direct BlocksDS), and choose a licence for
-   the port code before the first public binary.
+   (SDL2/SDL3, libnds, maxmod, sokol, raylib, libxmp, ymfm) only need notices; an LGPL library
+   (NDS-Custom-SDL, klange's SDL 1.2, game-music-emu) also requires terms that allow modification
+   and reverse engineering and a relinkable package; a GPL one (libsidplayfp, for C64 music) would
+   put the whole program under the GPL.
+   *Recommendation:* use no LGPL or GPL code in the shipped builds (direct BlocksDS on the DS;
+   C64 music as recordings or with a permissive SID player if one is good enough), and choose a
+   licence for the port code before the first public binary.
 
 ## 8. What was checked, assumed and not run
 
@@ -274,11 +323,19 @@ Checked:
   -Wsign-conversion -Wshadow -Werror`), as C++11 (`g++`), and for wasm32 (`emcc 3.1.69`), with a
   stub backend in private scratch;
 - the backend versions and dates listed (GitHub REST API and the linked pages, 2026-12-24);
-- NDS-Custom-SDL's video, events, joystick, timer, thread and audio sources and its makefile.
+- NDS-Custom-SDL's video, events, joystick, timer, thread and audio sources and its makefile;
+  klange/SDL's `README.NDS` and DS video, events and audio sources; the upstream SDL-1.2,
+  SDL2 and main video directories; legacy names in current BlocksDS and devkitPro libnds;
+- the DS palette facts (`BgType_Bmp8`, `BgType_Bmp16`, extended palettes) in BlocksDS libnds;
+- which versions had music (VGMPF wiki API, Zophar's Domain) and playback-library licences
+  (GitHub API), see ASSET_SETS.md;
+- the revised header (256-entry palette, truecolour option, frame scale, music, asset area,
+  core configuration) compiles under the same flags.
 
 Assumed or estimated: backend costs; the CPU cost of SDL 1.2's 8-to-16-bit conversion; the
 13-interrupt BIOS chaining; that saves need a DOS create call; that the C port still reads
 `START.EXE` and `GAME.OVR` for data; ARM code size.
 
-Not run: no game, no backend, no DS, Switch or web build, no NDS-Custom-SDL build, no JSPI or
-Asyncify build, no ARM compiler. The code-size figure is a host x86-64 proxy from a 5% sample.
+Not run: no game, no backend, no DS, Switch or web build, no NDS-Custom-SDL or klange/SDL
+build, no JSPI or Asyncify build, no ARM compiler, no music playback or chip emulation, no
+Amiga or other media decoded. The code-size figure is a host x86-64 proxy from a 5% sample.

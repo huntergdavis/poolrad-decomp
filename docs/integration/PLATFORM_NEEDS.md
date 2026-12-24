@@ -116,7 +116,8 @@ native first-view stops).
 **What this decides for the interface.** The core has to keep an EGA model (four planes and
 latches, `pr_ega`: 4 x 64 KiB) because the game's own code does planar, latched writes. The
 backend should never see planes: the core converts the shown page to an indexed 320x200 frame
-with a 16-entry palette. Writes are byte-wide, so changed areas are multiples of 8 pixels
+with the 16 EGA colours (entries 0..15 of a palette that enhanced art may extend to 256,
+see [ASSET_SETS.md](ASSET_SETS.md)). Writes are byte-wide, so changed areas are multiples of 8 pixels
 wide; `pr_bus.on_vram_write` already reports every `A000` write and can build the changed
 areas. 320x200 on a 4:3 screen has pixels 1.2 times taller than wide (**A**: standard for
 these modes).
