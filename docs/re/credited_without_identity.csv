@@ -1,2 +1,3 @@
 id,reason,ruling,review_pr,reviewed_commit,body_sha256,body_bytes
 RES_00BA_10AD,Looked at DS operands and arguments: it works only on its arguments and a text on the stack. No DS address and no record.,"VP 2026-12-24, by name (RULING on packet 6, received 03:15Z)",2364,a0e96b412259a0f665cb87f5db01ef003b3e7827,54151f35bb97161a1e6c039d2cd5ca1afc5b13d4946362ac6d48d3f8a29f214d,57
+RES_00BA_19DE,Looked at DS operands and arguments: it passes constants and its byte argument to RES_00BA_1892 four times and has no state of its own.,"VP 2026-12-24, by name (RULING on packet 6, received 03:15Z)",2364,a0e96b412259a0f665cb87f5db01ef003b3e7827,1697db35ab7d0832bf7389aa12508349129ff87a2d593b81a174a858f8bd4979,75
