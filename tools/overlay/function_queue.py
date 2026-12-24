@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 from classify_overlay import KNOWN_GAME_OVR_SHA256, KNOWN_START_EXE_SHA256
+from credited_without_identity import credit_allowed, parse as parse_without_identity
 
 
 DIGESTS = {"start_exe_sha256": KNOWN_START_EXE_SHA256,
@@ -175,7 +176,7 @@ def add_residents(rows, stub_images, audit):
             row["resident_alias_image_offsets"] = sorted(set(row["resident_alias_image_offsets"]))
 
 
-def export_queue(inventory, ledger, classifications, credits, resident=None, near=None):
+def export_queue(inventory, ledger, classifications, credits, resident=None, near=None, without_identity=()):
     check_inputs(inventory)
     if near is not None:
         check_inputs(near)
@@ -193,6 +194,18 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
         for alias in [row["id"]] + row["aliases"]:
             require(alias not in aliases, "alias maps to more than one original")
             aliases[alias] = row
+    # The list without a game identity (docs/re/CREDIT_WITHOUT_IDENTITY.md): by name, credited, and of unknown ownership.
+    listed = set()
+    for entry in without_identity:
+        if resident is None and entry["id"].startswith("RES_"):
+            continue
+        require(entry["id"] in aliases, f"{entry['id']}: in the list without identity, absent from queue")
+        target = aliases[entry["id"]]
+        require(target["id"] not in listed, f"{entry['id']}: two names for one original in the list without identity")
+        require(target["game_or_library"] != "game_verified", f"{entry['id']}: has a game identity and is in the list without identity")
+        require(target["game_or_library"] == "unknown", f"{entry['id']}: library code cannot be credited without identity")
+        target["credited_without_identity"] = dict(reason=entry["reason"], ruling=entry["ruling"])
+        listed.add(target["id"])
     credited = set()
     for credit in index_unique(credits).values():
         # The curated manifest covers both lanes; overlay-only exports apply
@@ -202,17 +215,20 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
         require(credit["id"] in aliases, "strict full-C address is absent from queue")
         target = aliases[credit["id"]]
         require(target["id"] not in credited, "strict full-C aliases double-credit an original")
-        require(target["game_or_library"] == "game_verified", "strict full-C credit lacks verified game identity")
+        require(credit_allowed(target), "strict full-C credit lacks verified game identity and is not in the list without identity")
         require(credit.get("evidence_doc", "").startswith("docs/re/")
                 and ".." not in credit["evidence_doc"].split("/"), "missing strict full-C provenance")
         target["strict_full_c"] = 1
         target["strict_full_c_evidence"] = credit["evidence_doc"]
         credited.add(target["id"])
+    require(listed <= credited, "in the list without identity but not credited: " + ", ".join(sorted(listed - credited)))
     # Original-address order is stable when input order or evidence changes.
     rows.sort(key=lambda row: row["id"])
     counts = lambda values: dict(sorted(Counter(values).items()))
+    # Named only when there is one, so that an empty list leaves the queue byte for byte as it was.
+    extra = dict(strict_without_identity=len(listed)) if listed else {}
     return dict(schema_version=1, inputs=DIGESTS.copy(),
-                summary=dict(queue_originals=len(rows),
+                summary=dict(extra, queue_originals=len(rows),
                              overlay_candidates=sum(r["domain"] == "overlay" for r in rows),
                              overlay_public_entry_slots=sum(len(u["entries"]) for u in inventory["units"]),
                              resident_input_rows=0 if resident is None else len(resident["rows"]),
@@ -238,6 +254,8 @@ def main():
     parser.add_argument("--near-calls")
     parser.add_argument("--resident-audit")
     parser.add_argument("--reviewed-identities", help="bind approved identity manifest into queue provenance")
+    parser.add_argument("--reviewed-resident-identities", help="bind the START.EXE identity manifest into queue provenance")
+    parser.add_argument("--credited-without-identity", help="list of strict credits without a game identity")
     parser.add_argument("--json", required=True)
     args = parser.parse_args()
     paths = {name: Path(value) for name, value in vars(args).items()
@@ -252,9 +270,15 @@ def main():
         result = export_queue(json.loads(blobs["inventory"]), csv_rows("ledger"),
                               csv_rows("classification"), csv_rows("full_c_map"),
                               json.loads(blobs["resident_audit"]) if "resident_audit" in blobs else None,
-                              json.loads(blobs["near_calls"]) if "near_calls" in blobs else None)
+                              json.loads(blobs["near_calls"]) if "near_calls" in blobs else None,
+                              parse_without_identity(blobs["credited_without_identity"].decode())
+                              if "credited_without_identity" in blobs else ())
     except (ValueError, KeyError, TypeError) as error:
         parser.exit(2, f"function queue refused: {error}\n")
+    # A manifest without rows changes nothing, and is not bound; its first row binds it.
+    for name in ("reviewed_resident_identities", "credited_without_identity"):
+        if name in blobs and not csv_rows(name):
+            del blobs[name]
     result["artifacts_sha256"] = {name: hashlib.sha256(blob).hexdigest()
                                   for name, blob in sorted(blobs.items())}
     Path(args.json).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")

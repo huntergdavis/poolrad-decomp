@@ -13,7 +13,9 @@ import json
 from pathlib import Path
 import re
 
-from resident_inventory import GAME_SPECIFIC_TARGETS, collect, require
+import credited_without_identity
+from resident_inventory import (BASE_GAME_SPECIFIC_TARGETS, GAME_SPECIFIC_TARGETS, REVIEWED_IDENTITIES, collect,
+                                load_reviewed_identities, require)
 from resident_loader_map import audit, relocations, unpack, word
 
 
@@ -33,6 +35,8 @@ ROOT = Path(__file__).resolve().parents[2]
 # only with a reviewed identity argument and a body hash, never by a pattern over RPRO ids. A third kind, if one is ever
 # found, is a new entry condition on these lists, not a third hand-made mechanism. The name is never an identity:
 # ownership still comes only from GAME_SPECIFIC_TARGETS.
+# Two manifests also name a body, one full address per row, with the hash checked here: reviewed_resident_identities.csv
+# (accepted identities, part of GAME_SPECIFIC_TARGETS) and credited_without_identity.csv (a name only, never ownership).
 REVIEWED_NEAR_ONLY = {0x8060: (0x802, 0x0040), 0x8125: (0x802, 0x0105), 0x81B3: (0x802, 0x0193),
                       0x852F: (0x802, 0x050F), 0x85ED: (0x802, 0x05CD), 0x8707: (0x802, 0x06E7),
                       # The eight nested bodies of credited RES_00BA_0BB8 (par-a, NEAR_ONLY_GAME_SEGMENT_IDENTITY.md).
@@ -92,6 +96,21 @@ def reviewed_residents(image, root=ROOT, listing=None):
             require(verdict_of(verdicts, name) == "PASS", f"{name} has no PASS verdict in {VERDICTS} (last verdict: "
                     f"{verdict_of(verdicts, name)})")
         names[start] = name
+    return names
+
+
+def manifest_names(image, rows):
+    """{image offset: RES_ id} for the START.EXE rows of the two manifests, each checked against its body hash."""
+    names = {}
+    for row in rows:
+        if not row["id"].startswith("RES_"):
+            continue
+        start, size = credited_without_identity.resident_start(row["id"]), int(row["body_bytes"])
+        require(start + size <= len(image) and
+                hashlib.sha256(bytes(image[start:start + size])).hexdigest() == row["body_sha256"],
+                f"{row['id']} body hash differs from its manifest row")
+        require(start not in names, f"{row['id']}: a second manifest row for one body")
+        names[start] = row["id"]
     return names
 
 
@@ -174,8 +193,11 @@ def near_closure(image, initial):
     raise ValueError("near-call closure exceeded iteration bound")
 
 
-def audit_coverage(exe, ovr):
-    prior = audit(exe, ovr)
+def audit_coverage(exe, ovr, identities=None, without_identity=None):
+    game_targets = GAME_SPECIFIC_TARGETS if identities is None else BASE_GAME_SPECIFIC_TARGETS | set(identities)
+    identities = load_reviewed_identities() if identities is None else identities
+    without_identity = credited_without_identity.load() if without_identity is None else without_identity
+    prior = audit(exe, ovr, game_targets=game_targets)
     image, origin, fill, loader = unpack(exe)
     sites, _ = relocations(exe, image)
     initial = {x["image_offset"] for x in
@@ -210,7 +232,7 @@ def audit_coverage(exe, ovr):
             not walk["invalid"] and not walk["truncated"],
             "candidate-seeded path audit changed")
     require(CRT_NEAR_STARTS <= set(near_only), "CRT helper targets changed")
-    runtime_inventory = collect(exe, ovr)
+    runtime_inventory = collect(exe, ovr, game_targets)
     runtime_called = {16 * x["segment"] + x["offset"]
                       for x in runtime_inventory["runtime_targets"]}
     runtime_initial = runtime_called | {0xAF80, 0xB069}
@@ -271,19 +293,27 @@ def audit_coverage(exe, ovr):
                          classification=classification,
                          confidence=item["classification_confidence"]))
     reviewed = reviewed_residents(image)
+    listed = manifest_names(image, list(identities.values()) + list(without_identity))
+    known = {row["image_offset"]: row["id"] for row in rows}
+    known.update(reviewed)
+    for start, name in listed.items():
+        require(known.get(start, name) == name, f"{name}: this body already has the name {known.get(start)}")
+    names = {**reviewed, **{start: name for start, name in listed.items() if start not in known}}
     renamed = set()
     for item in prior["unmatched_prologues"]:
         start = item["image_offset"]
-        name = reviewed.get(start)
+        name = names.get(start)
         if name is not None:
             # The alias is a name, never an identity: ownership still comes from GAME_SPECIFIC_TARGETS, like every
             # other resident path, and an unreviewed RPRO body is untouched.
-            if start in REVIEWED_LOADER_CALLED:   # second door: far callers relocated inside the image, none from an overlay
+            if start not in reviewed:              # a manifest row: factor 1 at least, some decoded caller
+                require(item["relocated_far_callers"] or walk["near"].get(start), f"{name} has no caller")
+            elif start in REVIEWED_LOADER_CALLED:   # second door: far callers relocated inside the image, none from an overlay
                 require(item["relocated_far_callers"], f"{name} is not loader-called")
             else:                                  # first door: near calls only
                 require(not item["relocated_far_callers"] and walk["near"].get(start), f"{name} is not near-only")
             renamed.add(start)
-        decided = name is not None and (REVIEWED_RESIDENTS[start] in GAME_SPECIFIC_TARGETS)
+        decided = name is not None and (int(name[4:8], 16), int(name[9:13], 16)) in game_targets
         classification = ("game_verified" if start == PROGRAM_START or decided else
                           "linked_crt_inferred" if start == CRT_INIT_START else
                           "unresolved")
@@ -317,11 +347,12 @@ def audit_coverage(exe, ovr):
                                          else "unresolved"),
                          confidence=("high_inference" if start in CRT_NEAR_STARTS
                                      else "candidate")))
-    require(renamed == set(reviewed), "a reviewed near-only body is not among the raw prologues")
-    granted = sum(REVIEWED_RESIDENTS[start] in GAME_SPECIFIC_TARGETS for start in reviewed)
+    require(renamed == set(names), "a reviewed near-only body is not among the raw prologues")
+    # Each identity grants exactly one row; the program entry is the one game row without an entry in the set.
+    verified = 1 + len(game_targets)
     classes = Counter(row["classification"] for row in rows)
     require(len(rows) == 145 and classes == Counter(
-        game_verified=53 + granted, linked_crt_inferred=9, unresolved=83 - granted),
+        game_verified=verified, linked_crt_inferred=9, unresolved=len(rows) - 9 - verified),
         "candidate classification partition changed")
     return dict(inputs=prior["inputs"],
                 summary=dict(merged_overlay_called=86, merged_exact_prologues=84,
@@ -418,8 +449,12 @@ def main():
     parser.add_argument("--ovr", required=True, help="ignored owner GAME.OVR")
     parser.add_argument("--json", help="write address-only audit JSON")
     parser.add_argument("--csv", help="write address-only candidate ledger")
+    parser.add_argument("--reviewed-resident-identities", default=str(REVIEWED_IDENTITIES))
+    parser.add_argument("--credited-without-identity", default=str(credited_without_identity.PATH))
     args = parser.parse_args()
-    result = audit_coverage(Path(args.exe).read_bytes(), Path(args.ovr).read_bytes())
+    result = audit_coverage(Path(args.exe).read_bytes(), Path(args.ovr).read_bytes(),
+                            load_reviewed_identities(args.reviewed_resident_identities),
+                            credited_without_identity.load(args.credited_without_identity))
     if args.json:
         Path(args.json).write_text(json.dumps(result, indent=2) + "\n")
     if args.csv:

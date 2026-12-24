@@ -61,7 +61,8 @@ EXEMPTION = re.compile(r"^# NOT_A_ROW_CHECKER: (?P<reason>\S.{9,})$", re.MULTILI
 NOTE = re.compile(r"^Evidence-note: (?P<id>[^\s:]+): (?P<why>\S.{9,})$", re.MULTILINE)
 ROWS = re.compile(r"^CHECKER_ROWS\s*=\s*(?P<value>.+)$", re.MULTILINE)
 CREDIT_TABLES = ("docs/re/credit_evidence_kind.csv", "docs/re/strict_full_c_addresses.csv",
-                 "docs/re/reviewed_function_identities.csv")
+                 "docs/re/reviewed_function_identities.csv", "docs/re/reviewed_resident_identities.csv",
+                 "docs/re/credited_without_identity.csv")
 
 
 def exemption(text):

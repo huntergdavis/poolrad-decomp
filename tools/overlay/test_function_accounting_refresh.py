@@ -120,12 +120,9 @@ class AccountingRefreshTest(unittest.TestCase):
             with self.subTest(mutate=mutate), self.assertRaises(ValueError):
                 ar.verify_transition(before, after, plan)
 
-    def test_resident_and_library_promotions_fail_explicitly(self):
+    def test_library_promotions_fail_explicitly(self):
         before, credits, approval = fixture()
-        before["rows"][1]["domain"] = "resident"
-        with self.assertRaisesRegex(ValueError, "resident changes"):
-            ar.plan_change(before, credits, [], approval)
-        before["rows"][1].update(domain="overlay", game_or_library="library_inferred")
+        before["rows"][1].update(game_or_library="library_inferred")
         with self.assertRaisesRegex(ValueError, "ownership conflict"):
             ar.plan_change(before, credits, [], approval)
 
@@ -147,6 +144,7 @@ class AccountingRefreshTest(unittest.TestCase):
         original = f"prefix\n{ar.BEGIN}\nold accounting\n{ar.END}\n128 of 64,000 pixels\n"
         rendered = ar.render_battle_card(original, checkpoint)
         self.assertIn("**2 strict full-C game routines**", rendered)
+        self.assertIn("0 of them without a game identity", rendered)
         self.assertIn("128 of 64,000 pixels", rendered)
         self.assertNotIn("old accounting", rendered)
 

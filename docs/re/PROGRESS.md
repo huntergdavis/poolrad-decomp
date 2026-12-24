@@ -1,5 +1,7 @@
 # Callable Progress Topline
 
+**Topline: 515 of 769, 0 of them without a game identity.**
+
 `docs/re/progress.json` records the Desk topline count:
 `merged_c_callables` is the number of rows in
 `docs/re/strict_full_c_addresses.csv`, over the locked denominator `769`.
@@ -20,7 +22,9 @@ python3 tools/update_c_callable_progress.py --check
 
 Every accounting PR changes `docs/re/strict_full_c_addresses.csv` and
 `docs/re/progress.json` together, and CI runs `--check` to enforce that they
-match.
+match. The same command writes the topline above and checks the list
+[credited_without_identity.csv](credited_without_identity.csv)
+([CREDIT_WITHOUT_IDENTITY.md](CREDIT_WITHOUT_IDENTITY.md)).
 
 ## History
 

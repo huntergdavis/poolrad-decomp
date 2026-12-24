@@ -15,11 +15,14 @@ import sys
 
 from function_queue import DIGESTS, DEFAULT_CREDIT
 from classify_overlay import DEFAULT_REVIEWED_IDENTITIES
+from credited_without_identity import PATH as DEFAULT_WITHOUT_IDENTITY
+from resident_inventory import REVIEWED_IDENTITIES as DEFAULT_RESIDENT_IDENTITIES
 
 DEFAULT_CHECKPOINT = Path(__file__).resolve().parents[2] / "docs/re/function_accounting_checkpoint.json"
 
 
-def pin_mismatch(checkpoint, queue_sha256, full_c_map, reviewed_identities, refresh_classification):
+def pin_mismatch(checkpoint, queue_sha256, full_c_map, reviewed_identities, refresh_classification,
+                 resident_identities=DEFAULT_RESIDENT_IDENTITIES, without_identity=DEFAULT_WITHOUT_IDENTITY):
     """Return a refusal message when a canonical regeneration differs from the published pin.
 
     The pin binds only the checked-in inputs: a staged credit map, staged identities or a
@@ -28,6 +31,8 @@ def pin_mismatch(checkpoint, queue_sha256, full_c_map, reviewed_identities, refr
     """
     canonical = (Path(full_c_map).resolve() == DEFAULT_CREDIT.resolve()
                  and Path(reviewed_identities).resolve() == DEFAULT_REVIEWED_IDENTITIES.resolve()
+                 and Path(resident_identities).resolve() == DEFAULT_RESIDENT_IDENTITIES.resolve()
+                 and Path(without_identity).resolve() == DEFAULT_WITHOUT_IDENTITY.resolve()
                  and not refresh_classification)
     checkpoint = Path(checkpoint)
     if not canonical or not checkpoint.exists():
@@ -46,8 +51,12 @@ def main():
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--full-c-map", default=str(DEFAULT_CREDIT))
     parser.add_argument("--reviewed-identities", default=str(DEFAULT_REVIEWED_IDENTITIES))
+    parser.add_argument("--reviewed-resident-identities", default=str(DEFAULT_RESIDENT_IDENTITIES))
+    parser.add_argument("--credited-without-identity", default=str(DEFAULT_WITHOUT_IDENTITY))
     parser.add_argument("--refresh-classification", action="store_true",
                         help="stage a newly reviewed classifier; keep other ledger comparisons strict")
+    parser.add_argument("--refresh-residents", action="store_true",
+                        help="stage a newly reviewed START.EXE row; keep other ledger comparisons strict")
     parser.add_argument("--checkpoint", default=str(DEFAULT_CHECKPOINT),
                         help="published checkpoint whose queue_sha256 a canonical run must reproduce")
     args = parser.parse_args()
@@ -82,12 +91,16 @@ def main():
         "--ledger-csv", p("overlay.csv"), "--ovr", ovr,
         "--reviewed-identities", Path(args.reviewed_identities).resolve(),
         "--csv", p("classification.csv"), "--md", p("classification.md"))
-    run("resident_callable_coverage.py", "--exe", exe, "--ovr", ovr,
+    manifests = ("--reviewed-resident-identities", Path(args.reviewed_resident_identities).resolve(),
+                 "--credited-without-identity", Path(args.credited_without_identity).resolve())
+    run("resident_callable_coverage.py", "--exe", exe, "--ovr", ovr, *manifests,
         "--json", p("resident.json"), "--csv", p("resident.csv"))
     for generated, checked_in in (("overlay.csv", "overlay_function_ledger.csv"),
                                    ("classification.csv", "overlay_classification.csv"),
                                    ("resident.csv", "resident_callable_ledger.csv")):
         if generated == "classification.csv" and args.refresh_classification:
+            continue
+        if generated == "resident.csv" and args.refresh_residents:
             continue
         if (out / generated).read_bytes() != (root / "docs/re" / checked_in).read_bytes():
             parser.exit(2, f"regenerated ledger differs: {checked_in}\n")
@@ -96,7 +109,7 @@ def main():
             "--classification", p("classification.csv"), "--near-calls", p("near.json"),
             "--full-c-map", Path(args.full_c_map).resolve(),
             "--reviewed-identities", Path(args.reviewed_identities).resolve(),
-            "--resident-audit", p("resident.json"), "--json", p(filename))
+            "--resident-audit", p("resident.json"), *manifests, "--json", p(filename))
     content = (out / "queue.json").read_bytes()
     if content != (out / "queue-repeat.json").read_bytes():
         parser.exit(2, "queue exports differ between identical runs\n")
@@ -105,7 +118,8 @@ def main():
     print(json.dumps(dict(inputs=DIGESTS, summary=result["summary"],
                           queue_sha256=digest), sort_keys=True, indent=2))
     refusal = pin_mismatch(args.checkpoint, digest, args.full_c_map, args.reviewed_identities,
-                           args.refresh_classification)
+                           args.refresh_classification or args.refresh_residents,
+                           args.reviewed_resident_identities, args.credited_without_identity)
     if refusal:
         parser.exit(2, refusal)
 

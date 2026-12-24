@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CREDIT_TABLES = (
     "docs/re/strict_full_c_addresses.csv",
     "docs/re/reviewed_function_identities.csv",
+    "docs/re/reviewed_resident_identities.csv",
 )
 
 

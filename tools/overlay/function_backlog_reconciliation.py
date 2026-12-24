@@ -17,6 +17,7 @@ import re
 
 import check_checker_builds as checker_contracts
 import checker_execution
+from credited_without_identity import credit_allowed
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -112,7 +113,7 @@ def validate_queue(blob, checkpoint, tree_hashes):
             require(alias not in seen_aliases, "alias belongs to multiple originals")
             seen_aliases.add(alias)
         if row["strict_full_c"]:
-            require(row["game_or_library"] == "game_verified", "credit lacks game identity")
+            require(credit_allowed(row), "credit lacks game identity")
             require(census_kind(row)[0] == "callable", "credit on excluded library row")
     return queue
 

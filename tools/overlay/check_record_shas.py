@@ -29,6 +29,8 @@ from pathlib import Path
 TARGETS = (
     "docs/re/strict_full_c_addresses.csv",
     "docs/re/reviewed_function_identities.csv",
+    "docs/re/reviewed_resident_identities.csv",
+    "docs/re/credited_without_identity.csv",
     "docs/re/partial_callee_models.csv",
     "docs/re/resident_callable_ledger.csv",
     "docs/re/function_accounting_checkpoint.json",
