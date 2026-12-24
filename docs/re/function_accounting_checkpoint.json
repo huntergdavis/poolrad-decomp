@@ -1,13 +1,13 @@
 {
   "artifacts_sha256": {
-    "classification": "adc1437acc24efe6068990b57c670a65935c57b351848f88fc20e0891b2d6c98",
+    "classification": "e8fbad54918afb1ab0b2e6697c80265bacf08e04c9b5ba34af6f8e1184962ab8",
     "credited_without_identity": "6a401e34c9a379e473174d2f41922114a1524667c90cd9d22ee5c955fea6f29e",
-    "full_c_map": "0cbe28626d842df4ef5f0703d615499c3bf6a5e36322402ae4033b033072b077",
+    "full_c_map": "3d296a833ee517b8110ce747ff72db99aa247eaf7244f5cf8d3a2b4e1df153a1",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "c58a068a67153cad3c8a2b81fd510c7b4184e8ff7a296a9ba7301849ef957176",
-    "reviewed_identities": "21757e9fea8dc2356646a5b7c12207bc57bd57fc619b9342b3efe33bc39beebf",
+    "reviewed_identities": "fe190800a8a5370e876e9aa223d2fd620817ef7ae5ea3dfe2ae4f905f314fe0d",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
   "credited_without_identity": 15,
@@ -16,42 +16,38 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "7cacd391998890d661280e2d2d5698196c94c4a30196a7dad32dbb26fd584048",
+  "queue_sha256": "9834ad6f5ea25c44ef741e478a7c630fd90ecdab49321742994a1972e0379c9a",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, excerpts: on 2026-12-24, received 16:19Z, on the table of the next nine rows: \"OVL_001E_0249 as an IDENTITY: YES\", \"OVL_0086_2E4D as an IDENTITY: YES\", on OVL_0086_2217 \"If you agree and #2370 is on main, take it as an identity: 545 of 771, then 18 without\" (agreed 16:20Z; #2370 merged 16:25Z), \"The other names (0013, 1040, 2C09, 2FD0) and the two earlier identities as in the table.\" The identities of OVL_03C6_00E3 and OVL_03CE_0022 were accepted earlier. Then on PR 2371, received 17:22Z, which replaces the ruling on 2FD0: \"YOUR PROPOSAL IS APPROVED: 2FD0 as an identity (106B pattern), 1040 and 2C09 by name with 23B7 / C+10Eh / forwarding named, 0013 by name with the screen clear named. Result 545 of 771, 17 without, 540 identities, 7 under re-reading.\"",
     "approved_by": "VP",
     "argument": "docs/re/NINE_MORE_ROUTINES_IDENTITIES.md:1-104",
-    "body_bytes": 99,
-    "body_sha256": "e8bcdf2d84bbe3bb2972cb9170ba20320fb645e51f99812dc3cf30303ee4c48d",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_001E_0013: 45 cases against the original instructions",
+    "body_bytes": 134,
+    "body_sha256": "890addb4c132979eee837e1865454067ae9e3ac6786fae83c51cb71deb1da8c4",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_001E_0249: 48 cases against the original instructions",
     "code_added_in_commit": "caae3d13fc6711e99f6e330db48ea96f13012719",
     "evidence_doc": "docs/re/NINE_MORE_ROUTINES_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "OVL_001E_0013",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "OVL_001E_0249",
     "packet_pr_merge": "7c8ee465eb9117c80c15633ec3baf4e81b5b85c5",
     "review_pr": 2347,
     "reviewed_commit": "90520c26623cbb2ac77e3e14b7278d6dd1d51602",
     "reviewed_commit_form": "Commit of main whose C both readers read on 2026-12-24; review_pr is the PR that brought the C",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "Passes the active character DS:5D92/5D94 and the caller's text to 00BA:16EC, which shows them (RES_00BA_16EC_CLOSURE_IDENTITY.md), and passes \"cast cure anyway: \" with 0Dh, 0Ah and 0Fh to 03C5:0039, which is OVL_03B0_10D1: it asks a Yes/No question. Keeps the answer, calls 00BA:17E3, which clears one of two fixed rectangles of the screen (RES_00BA_CLEAR_17E3_CPU.md), and returns the answer. The clear chooses the rectangle by DS:49F3 and the drawing by DS:4A1E itself; the body passes it nothing. The body only forwards the pointer; it reads no field and no other game state itself.",
-      "ruling": "VP 2026-12-24, by name (ruling on PR 2371, received 17:22Z, after the reasons named what the called routines do)"
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 453,
+    "overlay": 454,
     "resident": 84
   },
-  "strict_full_c_originals": 537,
-  "unknown_ownership": 275,
+  "strict_full_c_originals": 538,
+  "unknown_ownership": 274,
   "verified_game_by_domain": {
-    "overlay": 457,
+    "overlay": 458,
     "resident": 77
   },
-  "verified_game_identities": 534,
+  "verified_game_identities": 535,
   "whole_game_denominator": "unknown"
 }
