@@ -1,6 +1,6 @@
 # Strict credit without a game identity
 
-Ruling: VP, 2026-12-23 (reversible). The identity standard in
+Rulings: VP, 2026-12-23 (reversible), and 2026-12-24 for the two reviews in point 4. The identity standard in
 [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md) is unchanged.
 
 ## Rule
@@ -22,7 +22,7 @@ A listed routine is not a game identity. It keeps the ownership `unknown` and do
 
 ## What the tools enforce
 
-`credited_without_identity.py` reads the list for all of them.
+`credited_without_identity.py` reads and checks the list. `function_queue.py` joins it to the queue; the later tools read it there.
 
 | Check | Where |
 |---|---|
@@ -31,7 +31,7 @@ A listed routine is not a game identity. It keeps the ownership `unknown` and do
 | Each row has a reason, a dated ruling, the reviewed commit and the hash of the original body | `credited_without_identity.py` |
 | The body hash of every listed row is compared with the original, also after an edit by hand | `function_queue_audit.py`, `function_accounting_refresh.py` |
 | Exactly the one approved row changes | `function_accounting_refresh.py` |
-| Both numbers agree with the tables, in CI and without media | `tools/update_c_callable_progress.py --check` |
+| Both numbers in `PROGRESS.md`, `BATTLE_CARD.md` and the checkpoint agree with the tables, in CI and without media | `tools/update_c_callable_progress.py --check` |
 | Both numbers are shown | `PROGRESS.md`, `BATTLE_CARD.md`, `function_accounting_checkpoint.json`, `tools/dashboard/dashboard.py` |
 
 People check points 2, 3 and 4. The tools check only that a reason and a ruling are written down.

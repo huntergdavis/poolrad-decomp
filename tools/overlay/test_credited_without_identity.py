@@ -4,24 +4,35 @@
 Synthetic tests need no media; the last class runs on the owner media and skips without it.
 """
 
+import contextlib
 import copy
 import csv
 import hashlib
 import io
+import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import credited_without_identity as cwi
 import function_accounting_refresh as ar
 import function_alias_audit as aa
+import function_backlog_reconciliation as backlog
+import function_candidate_queue as cq
+import function_credit_delta_audit as da
 import function_queue as fq
 import function_queue_audit as qa
 import resident_callable_coverage as rc
 import resident_inventory as ri
+import strict_candidate_queue as scq
+import test_function_backlog_reconciliation as backlog_tests
+import test_function_candidate_queue as cq_tests
+import test_function_credit_delta_audit as da_tests
 from test_function_queue import fixture, resident_row
+import test_strict_candidate_queue as scq_tests
 
 ROOT = Path(__file__).resolve().parents[2]
 EXE, OVR = ROOT / "resources/DOS/POOLRAD/START.EXE", ROOT / "resources/DOS/POOLRAD/GAME.OVR"
@@ -124,6 +135,84 @@ class QueueTest(unittest.TestCase):
         del row["credited_without_identity"]
         with self.assertRaisesRegex(ValueError, "strict credit on unknown"):
             aa.audit_aliases(queue, inventory, resident)
+
+
+class ReaderTest(unittest.TestCase):
+    """Each other tool that joins credit to ownership takes a listed row and refuses the same row unlisted."""
+    LISTED = dict(reason=REASON, ruling=RULING)
+
+    def both(self, call, message):
+        call(True)
+        with self.assertRaisesRegex(ValueError, message):
+            call(False)
+
+    def test_candidate_queue(self):
+        def call(listed):
+            queue, credits, features = cq_tests.fixture()
+            row = next(r for r in queue["rows"] if r["id"] == "OVL_0001_0020")
+            row["strict_full_c"] = 1
+            queue["summary"]["strict_full_c_originals"] = 2
+            if listed:
+                row["credited_without_identity"] = self.LISTED
+            result = cq.rank_candidates(queue, credits + [credit("OVL_0001_0020")], features)
+            self.assertNotIn("OVL_0001_0020", [r["id"] for r in result["rows"]])
+        self.both(call, "lacks verified identity")
+
+    def test_credit_delta_audit(self):
+        def call(listed):
+            before = da_tests.fixture()
+            after = da_tests.promote(before, 2)
+            if listed:
+                after["rows"][2]["credited_without_identity"] = self.LISTED
+            self.assertTrue(da_tests.audit(before, after, da_tests.expectation(da_tests.change("OVL_0001_0020")))["passed"])
+        self.both(call, "lacks verified game identity")
+
+    def test_backlog_reconciliation(self):
+        def queue(listed):
+            result = backlog_tests.fixture()
+            result["rows"][0]["strict_full_c"] = 1
+            if listed:
+                result["rows"][0]["credited_without_identity"] = self.LISTED
+            return result
+
+        def call(listed):
+            blob, checkpoint = backlog_tests.pin(queue(listed))
+            backlog.validate_queue(blob, dict(checkpoint, credited_without_identity=int(listed)), {})
+        self.both(call, "lacks game identity")
+        blob, checkpoint = backlog_tests.pin(queue(True))
+        with self.assertRaisesRegex(ValueError, "count without identity differs"):
+            backlog.validate_queue(blob, checkpoint, {})
+
+    def test_strict_candidate_queue(self):
+        def call(listed, name="OVL_0019_0020"):
+            state = scq.load_queue(*scq_tests.fixture(), [credit("OVL_0019_0010"), credit("OVL_0019_0020")], None,
+                                   without_identity=[entry(name)] if listed else [])
+            self.assertEqual(state["strict_overlay"], {"OVL_0019_0010", "OVL_0019_0020"})
+        self.both(call, "lacks verified game identity")
+        with self.assertRaisesRegex(ValueError, "absent from the overlay queue"):
+            call(True, "OVL_0019_9999")
+
+    def test_an_empty_manifest_is_not_bound_and_its_first_row_is(self):
+        inventory, ledger, classes = fixture()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "inventory.json").write_text(json.dumps(inventory))
+            for name, rows in (("ledger", ledger), ("classes", classes)):
+                (root / f"{name}.csv").write_text(text(*rows, fields=list(rows[0])))
+
+            def run(credits, listed):
+                (root / "credits.csv").write_text(text(*[dict(id=c, evidence_doc="docs/re/PROGRESS.md") for c in credits],
+                                                       fields=("id", "evidence_doc")))
+                (root / "listed.csv").write_text(text(*listed))
+                arguments = ["function_queue.py", "--inventory", root / "inventory.json", "--ledger", root / "ledger.csv",
+                             "--classification", root / "classes.csv", "--full-c-map", root / "credits.csv",
+                             "--credited-without-identity", root / "listed.csv", "--json", root / "queue.json"]
+                with mock.patch.object(sys, "argv", list(map(str, arguments))), contextlib.redirect_stdout(io.StringIO()):
+                    fq.main()
+                return json.loads((root / "queue.json").read_text())["artifacts_sha256"]
+            self.assertNotIn("credited_without_identity", run([], []))
+            bound = run(["OVL_0019_0020"], [entry()])
+            self.assertEqual(bound["credited_without_identity"], ar.digest((root / "listed.csv").read_bytes()))
 
 
 class AccountingTest(unittest.TestCase):
@@ -291,7 +380,8 @@ class MediaTest(unittest.TestCase):
     def test_wrong_body_wrong_name_and_no_routine_are_refused(self):
         for row, message in ((dict(self.body("RES_0802_0212"), body_sha256="0" * 64), "body hash differs"),
                              (self.body("RES_00BB_08DF"), "already has the name"),
-                             (self.body("RES_0802_0213"), "not among the raw prologues")):
+                             (self.body("RES_0802_0213"), "not among the raw prologues"),
+                             (self.body("RES_0A40_0620"), "has no caller")):
             with self.subTest(message=message), self.assertRaises(SystemExit) as caught:
                 rc.audit_coverage(self.exe, self.ovr, {}, [row])
             self.assertIn(message, str(caught.exception))

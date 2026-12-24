@@ -175,6 +175,8 @@ class QueueTest(unittest.TestCase):
             self.assertIsNone(audit.pin_mismatch(checkpoint, "b" * 64, audit.DEFAULT_CREDIT,
                                                  staged, False))
             self.assertIsNone(audit.pin_mismatch(checkpoint, "b" * 64, *canonical, True))
+            self.assertIsNone(audit.pin_mismatch(checkpoint, "b" * 64, *canonical, False, resident_identities=staged))
+            self.assertIsNone(audit.pin_mismatch(checkpoint, "b" * 64, *canonical, False, without_identity=staged))
             self.assertIsNone(audit.pin_mismatch(Path(folder) / "absent.json", "b" * 64,
                                                  *canonical, False))
 

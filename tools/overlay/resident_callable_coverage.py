@@ -306,7 +306,7 @@ def audit_coverage(exe, ovr, identities=None, without_identity=None):
         if name is not None:
             # The alias is a name, never an identity: ownership still comes from GAME_SPECIFIC_TARGETS, like every
             # other resident path, and an unreviewed RPRO body is untouched.
-            if start not in reviewed:              # a manifest row: factor 1 at least, some decoded caller
+            if start not in reviewed:              # a manifest row: some decoded caller; factor 1 itself is for the review
                 require(item["relocated_far_callers"] or walk["near"].get(start), f"{name} has no caller")
             elif start in REVIEWED_LOADER_CALLED:   # second door: far callers relocated inside the image, none from an overlay
                 require(item["relocated_far_callers"], f"{name} is not loader-called")

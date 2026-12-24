@@ -16,6 +16,9 @@ EMPTY_CSV = ROOT / "docs/re/empty_unit_init.csv"
 # Strict credits without a game identity, by name (docs/re/CREDIT_WITHOUT_IDENTITY.md).
 WITHOUT_CSV = ROOT / "docs/re/credited_without_identity.csv"
 PAGE = ROOT / "docs/re/PROGRESS.md"
+CHECKPOINT = ROOT / "docs/re/function_accounting_checkpoint.json"
+CARD = ROOT / "docs/BATTLE_CARD.md"
+CARD_RE = re.compile(r"\*\*(\d+) strict full-C game routines\*\* of the (\d+) counted \([^)]*\), (\d+) of them without a game identity")
 TOPLINE_RE = re.compile(r"^\*\*Topline: .*\*\*$", re.M)
 # The owner decided on 2026-12-23 that the 44 empty unit initializations leave the total of 813
 # (docs/re/STARTUP_UNITS.md). They are listed by name, and none of them can be credited.
@@ -189,6 +192,17 @@ def with_topline(text, count, without):
     return TOPLINE_RE.sub(f"**Topline: {count} of {LOCKED_DENOMINATOR}, {without} of them without a game identity.**", text)
 
 
+def check_other_pages(count, without, checkpoint=CHECKPOINT, card=CARD):
+    """The checkpoint and the battle card are written by the accounting tool; both must carry the same two numbers."""
+    record = json.loads(checkpoint.read_text(encoding="utf-8"))
+    found = (record.get("strict_full_c_originals"), record.get("credited_without_identity"))
+    if found != (count, without):
+        raise ValueError(f"{checkpoint.name} has {found}, the tables give {(count, without)}")
+    found = [tuple(map(int, match)) for match in CARD_RE.findall(card.read_text(encoding="utf-8"))]
+    if found != [(count, LOCKED_DENOMINATOR, without)]:
+        raise ValueError(f"{card.name} has {found}, the tables give {(count, LOCKED_DENOMINATOR, without)}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -202,7 +216,10 @@ def main(argv=None):
         progress = load_manifest(MANIFEST)
         expected = compute_strict_count(STRICT_CSV, BACKLOG_CSV)
         page = PAGE.read_text(encoding="utf-8")
-        new_page = with_topline(page, expected, count_without_identity())
+        without = count_without_identity()
+        new_page = with_topline(page, expected, without)
+        if args.check:
+            check_other_pages(expected, without)
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

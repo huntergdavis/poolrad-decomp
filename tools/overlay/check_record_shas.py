@@ -41,6 +41,10 @@ MARKERS = re.compile(r"\b(external|unknown|not[-_ ]in[-_ ]repo|upstream|unresolv
                      re.IGNORECASE)
 
 
+# These two always name a commit of this repository, and one has a free-text reason: a word there is no marker.
+NO_MARKERS = {"docs/re/reviewed_resident_identities.csv", "docs/re/credited_without_identity.csv"}
+
+
 def commits(root):
     out = subprocess.run(["git", "-C", str(root), "rev-list", "--all"],
                          capture_output=True, text=True, check=True)
@@ -91,7 +95,7 @@ def scan(root, known, shallow=None, exists=None):
                 checked += 1
                 if token in known:
                     continue
-                if MARKERS.search(line):
+                if rel not in NO_MARKERS and MARKERS.search(line):
                     marked += 1
                     continue
                 if shallow and not check_object(token):

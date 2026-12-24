@@ -73,7 +73,16 @@ def make_temp_repo(
         f"# Page\n\n**Topline: {len(strict_rows)} of 769, {len(without)} of them without a game identity.**\n\nText.\n",
         encoding="utf-8",
     )
+    (docs_re / "function_accounting_checkpoint.json").write_text(
+        json.dumps({"strict_full_c_originals": len(strict_rows), "credited_without_identity": len(without)}), encoding="utf-8"
+    )
+    (tmp / "docs/BATTLE_CARD.md").write_text(card(len(strict_rows), len(without)), encoding="utf-8")
     return tmp
+
+
+def card(count, without):
+    return (f"The checkpoint is **{count} strict full-C game routines** of the 769 counted (1 overlay, 1 resident), "
+            f"{without} of them without a game identity, and more.\n")
 
 
 def run_tool(repo_root, *args):
@@ -124,6 +133,22 @@ class UpdateCallableProgressTests(unittest.TestCase):
             self.assertIn("**Topline: 2 of 769, 1 of them without a game identity.**\n\nText.", page.read_text())
             page.write_text("no line\n")
             self.assertIn("exactly one topline", run_tool(repo, "--check").stderr)
+
+    def test_checkpoint_and_card_must_carry_both_numbers(self):
+        for name, content in (
+            ("docs/re/function_accounting_checkpoint.json", '{"strict_full_c_originals": 2, "credited_without_identity": 3}'),
+            ("docs/re/function_accounting_checkpoint.json", '{"strict_full_c_originals": 2}'),
+            ("docs/BATTLE_CARD.md", card(2, 3)),
+            ("docs/BATTLE_CARD.md", card(3, 0)),
+            ("docs/BATTLE_CARD.md", "no numbers\n"),
+        ):
+            with self.subTest(name=name, content=content), tempfile.TemporaryDirectory() as tmp_dir:
+                repo = make_temp_repo(tmp_dir)
+                self.assertEqual(run_tool(repo, "--check").returncode, 0)
+                (repo / name).write_text(content, encoding="utf-8")
+                check = run_tool(repo, "--check")
+                self.assertEqual(check.returncode, 1)
+                self.assertIn(Path(name).name, check.stderr)
 
     def test_a_bad_list_without_identity_fails(self):
         for rows, message in (
