@@ -202,13 +202,17 @@ def cs_reads(text, kind):
         len(re.findall(r'pr_vm_push16\(\s*vm\s*,\s*vm->cpu\.cs\s*\)', text))
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--tsv', type=Path, help='write one row per credited ID (addresses and counts only)')
-    ap.add_argument('--json', action='store_true', help='print the summary as JSON')
-    ap.add_argument('--details', action='store_true', help='also list closed call trees and uncovered library targets')
-    args = ap.parse_args()
+def canonical(tid, alias):
+    """The 771 row a target address names: through an alias, or a resident's image offset."""
+    canon = alias.get(tid, tid)
+    if canon == tid and tid.startswith('RES_') and not tid.startswith('RES_IMAGE'):
+        _, rs, ro = parse_id(tid)
+        canon = alias.get(f'RES_IMAGE_{rs * 16 + ro:05X}', canon)
+    return canon
 
+
+def analyse(details=False):
+    """Everything the inventory measures. Returns a dict (summary, rows, graph, entries, ...) for the other tools."""
     credited = [r['id'] for r in read_csv('strict_full_c_addresses.csv')]
     cred_set = set(credited)
     checkers = {r['id']: r['detail'].split(';') for r in read_csv('credit_evidence_kind.csv')}
@@ -219,6 +223,7 @@ def main():
             _, s, o = a.split('_')
             stubs.setdefault((int(s, 16), int(o, 16)), target)
     stub_segs = {s for s, _ in stubs}
+    cred_by_canon = {canonical(i, alias): i for i in credited}   # e.g. RES_IMAGE_02D39 -> RES_00BA_2199
     hdrs, srcs = headers(), sources()
     protos, structs_ = prototypes(hdrs), structs(hdrs)
     chk_syms = checker_symbols()
@@ -228,9 +233,11 @@ def main():
 
     vm_reg = collections.defaultdict(list)       # id -> [(reg file, body symbol)]
     for p, t in srcs.items():
-        for ident, fn in re.findall(r'\{\s*"([A-Z]+_[0-9A-F]{4}_[0-9A-F]{4})"\s*,\s*0x[0-9A-Fa-f]+u?\s*,\s*0x[0-9A-Fa-f]+u?\s*,'
-                                    r'\s*\d+u?\s*,\s*\d+u?\s*,\s*(pr_vm_body_\w+)\s*\}', t):
-            vm_reg[ident].append((p.relative_to(ROOT).as_posix(), fn))
+        for ident, pop, fn in re.findall(r'\{\s*"([A-Z]+_[0-9A-F]{4}_[0-9A-F]{4})"\s*,\s*0x[0-9A-Fa-f]+u?\s*,\s*0x[0-9A-Fa-f]+u?\s*,'
+                                         r'\s*\d+u?\s*,\s*(\d+)u?\s*,\s*(pr_vm_body_\w+)\s*\}', t):
+            vm_reg[ident].append((p.relative_to(ROOT).as_posix(), fn, int(pop)))
+    for ident in vm_reg:
+        vm_reg[ident].sort()
 
     S = collections.Counter()
     raw_structs = collections.Counter()
@@ -239,6 +246,7 @@ def main():
     tgt_funcs = collections.defaultdict(set)
     uncovered_targets = collections.Counter()
     rows = []
+    entries = {}                              # id -> shared-machine entry facts (for gen_entry_table.py)
     graph = collections.defaultdict(set)      # id -> {(status, target)} from the shared-machine source
     has_source = set()
     lib_targets = collections.Counter()
@@ -312,6 +320,16 @@ def main():
             S['only_RAW_or_SEM_with_callback_param' if cb else 'only_RAW_or_SEM_without_callback_param'] += 1
             only_other[ident] = others
 
+        if has_dos16 or has_vm:
+            vbody = vm_reg[ident][0][1] if vm_reg.get(ident) else (vm_body if vm_body in protos else None)
+            entries[ident] = {
+                'credited_if': credited_if,
+                'dos16': dos16 if has_dos16 else None,
+                'dos16_src': defs.get(dos16) if has_dos16 else None,
+                'vm': vbody,
+                'vm_src': defs.get(vbody) if vbody else None,
+                'vm_retf_pop': vm_reg[ident][0][2] if vm_reg.get(ident) else None,
+            }
         # calls, from the source of the credited interface (DOS16 and VM only: the others hide calls in callbacks)
         src_kind, src_path = None, None
         if credited_if == 'DOS16' or (credited_if != 'VM' and has_dos16):
@@ -353,10 +371,7 @@ def main():
                 tid = tid or f'STUB_{cseg:04X}_{coff:04X}'
             else:
                 tid, cls = f'RES_{cseg:04X}_{coff:04X}', 'far_resident'
-            canon = alias.get(tid, tid)
-            if canon == tid and tid.startswith('RES_') and not tid.startswith('RES_IMAGE'):
-                _, rs, ro = parse_id(tid)                       # resident rows known only by image offset
-                canon = alias.get(f'RES_IMAGE_{rs * 16 + ro:05X}', canon)
+            canon = canonical(tid, alias)
             if cls.startswith('library_'):
                 status = 'library'
             elif tid in cred_set or canon in cred_set:
@@ -369,7 +384,8 @@ def main():
             tgt[cls + ':' + status] += n
             tgt_funcs[cls + ':' + status].add(ident)
             classes[status] += n
-            graph[ident].add((status, canon if status != 'library' else tid))
+            node = tid if status == 'library' else (tid if tid in cred_set else cred_by_canon.get(canon, canon))
+            graph[ident].add((status, node))
             if status == 'library':
                 lib_targets[tid] += n
         all_credited = bool(callees) and set(classes) == {'credited'}
@@ -467,12 +483,25 @@ def main():
         'targets_outside_771_top': [(t, n) for t, n in uncovered_targets.most_common(12)],
         'targets_outside_771_distinct': len(uncovered_targets),
     }
-    if args.details:
+    if details:
         summary['details'] = {
             'closed_with_calls': {i: sorted(tg for _, tg in graph[i]) for i in credited if is_closed(i) and graph[i]},
             'closed_with_runtime_bodies_only': sorted(i for i in credited if is_closed_rtl(i) and not is_closed(i)),
             'library_targets_without_runtime_body': sorted((tg, n) for tg, n in lib_targets.items() if tg not in rtl),
         }
+    return {'summary': summary, 'rows': rows, 'graph': graph, 'has_source': has_source, 'entries': entries,
+            'credited': credited, 'cred_set': cred_set, 'names771': names771, 'alias': alias, 'ledger': ledger,
+            'rtl': rtl, 'is_closed': is_closed, 'is_closed_rtl': is_closed_rtl, 'srcs': srcs, 'defs': defs}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--tsv', type=Path, help='write one row per credited ID (addresses and counts only)')
+    ap.add_argument('--json', action='store_true', help='print the summary as JSON')
+    ap.add_argument('--details', action='store_true', help='also list closed call trees and uncovered library targets')
+    args = ap.parse_args()
+    res = analyse(args.details)
+    summary, rows = res['summary'], res['rows']
     if args.tsv:
         args.tsv.parent.mkdir(parents=True, exist_ok=True)
         with args.tsv.open('w') as f:

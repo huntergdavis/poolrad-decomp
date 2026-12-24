@@ -16,9 +16,14 @@ python3 tools/integration/calls_inventory.py --json --details --tsv docs/integra
   have, and every combination ends with the same registers and the same 1 MiB.
 - **One common interface connects 234 of the 545 (43%).** These are the routines with a DOS16 handler (157) or a pr_vm
   body (214); 137 have both. DOS16 and pr_vm share one register layout, so the bridge between them is about 40 lines.
-- **Only 23 of the 545 have a complete recovered call tree today, and 18 of those are leaves.** The runtime is the
+- **Only 29 of the 545 have a complete recovered call tree today, and 18 of those are leaves.** The runtime is the
   biggest gap: 153 of the 234 call the Turbo Pascal runtime at `0AF8`. A runtime body in pr_vm form already exists for
-  338 of the 345 library call sites, so registering those bodies would raise the 23 to 36.
+  338 of the 345 library call sites, so registering those bodies would raise the 29 to 47.
+  (The first draft said 23 and 36. Credited resident callees had been looked up under their image ID, which undercounted
+  them; this is corrected.)
+- **Done since the first draft:** the entry table for all 234, generated, plus the 50 runtime bodies registered as
+  unverified infrastructure (section 2a). Also the ranked list of uncredited callees,
+  [NEXT_CALLEES.md](NEXT_CALLEES.md).
 - **The other 311 cannot be connected by one adapter.** They use 334 private register structs and 296 call shapes. 198
   of them call other credited models directly in C, which a dispatcher cannot see or route.
 
@@ -122,8 +127,8 @@ in 199 routines, 497 overlay sites, 365 resident sites and 392 near sites.
 | Shared-machine routines whose calls the census can see | 234 |
 | Leaves: no call, no port | 18 |
 | Every direct callee credited | 28 |
-| Whole tree credited and on the shared machine | **23** (5 with calls: `OVL_03C2_01A0`, `OVL_03C2_0422`, `OVL_03C6_0BE7/0C0F/0C37`) |
-| Same, if the 50 pr_vm runtime bodies are registered | **36** |
+| Whole tree credited and on the shared machine | **29** (11 with calls: `OVL_03C2_01A0`, `OVL_03C2_0422`, `OVL_03C6_0BE7/0C0F/0C37`, `RES_00BA_0000`, `RES_00BA_03A0`, `RES_00BA_0BB8`, `RES_00BA_1282`, `RES_00BA_1325`, `RES_00BA_13AB`) |
+| Same, if the 50 pr_vm runtime bodies are registered | **47** |
 | Every direct callee credited or library | 41 |
 
 ## 2. Dispatcher (`src/integration/`)
@@ -176,6 +181,26 @@ in 199 routines, 497 overlay sites, 365 resident sites and 392 near sites.
    diagnostics and callbacks, so each RAW model needs its own adapter. The trial's adapter for
    `pr_res_00ba_2199_cpu` is 15 lines.
 
+## 2a. Generated entry tables (VP decision 2026-12-24)
+
+`tools/integration/gen_entry_table.py` (with `--check`) writes three files:
+
+- `src/integration/entries_generated.c`: all **234** credited routines with shared-machine C. 157 run as DOS16 and 77
+  as pr_vm. Both symbols are listed when both exist.
+  - The interface run is the one the credit rests on when that is DOS16 or VM. Otherwise it is the pr_vm body.
+  - Return bytes come from the pr_vm registration and the DOS16 RETF. For the 137 routines that have both, all agree.
+    No routine is left without return bytes (`PR_IX_RET_UNKNOWN` would skip the SP check).
+- `src/integration/runtime_entries.c`: the **50** pr_vm runtime bodies, with return bytes from
+  `docs/re/vm_borland_rtl_manifest.json`.
+  - Each carries `PR_IX_FLAG_INFRA_UNVERIFIED`: infrastructure, **not verified**, no credit, never part of the 771.
+  - The dispatcher counts every call to one (`unverified_calls`) and marks such an entry in a report's call chain.
+- `cmake/integration_entries.cmake`: the 371 sources those tables link. The CMake library `poolrad_integration_all`
+  links them all into one program, with no duplicate symbol.
+- `tests/integration/test_dispatcher_tables.c` checks:
+  - 284 entries, one routine per address, every address equal to its ID, every symbol present;
+  - the trial tree through the generated tables. The not-found path returns OK. The found path runs `0AF8:0B0B` as
+    unverified infrastructure and stops at `00BA:16EC`.
+
 ## 3. Trial (`tests/integration/test_dispatcher_trial.c`)
 
 The test runs on synthetic memory (a list of two nodes), with no game data. `OVL_0086_2217` reads the far pointer at
@@ -209,7 +234,7 @@ Build: the target `poolrad_integration_dispatcher_trial_tests` uses its own smal
 ## 4. Obstacles, largest first
 
 1. **Uncredited callees.** 188 of the 234 shared-machine routines call at least one library or uncredited routine, and
-   only 23 have a complete recovered tree. In the original, the credited overlay rows make 1,792 calls; 538 of them go
+   only 29 have a complete recovered tree. In the original, the credited overlay rows make 1,792 calls; 538 of them go
    to the runtime.
 2. **The library.** 153 of the 234 call `0AF8`. pr_vm bodies exist for 338 of the 345 sites, but they carry no credit
    and their verification was not checked here. Someone has to decide whether they count as infrastructure.
@@ -225,22 +250,27 @@ Build: the target `poolrad_integration_dispatcher_trial_tests` uses its own smal
 second tier, one generated adapter each for the 203 RAW-only models with the canonical layout, would reach up to 437,
 but those connect only as leaves or opaque subtrees.
 
-## 5. Recommended next step
+## 5. Next step (approved 2026-12-24)
 
-Generate the dispatcher's entry table by script for all 234 shared-machine routines, taking RETF bytes from the pr_vm
-registry and the ledger's `ret` column. Register the 50 pr_vm runtime bodies as non-credited infrastructure. Then
-publish a ranked list of the **uncredited callees that would close the most call trees**. That list costs the
-decompilation nothing and tells it which routines to do next. Only after that, drive one recorded route through the
-dispatcher. pr_vm's `on_unmapped_call` was designed for a Unicorn or DOSBox-X fallback, which could stand in for the
-unknown targets.
+- **(a) and (b) are done** (section 2a).
+- **(c) is done:** [NEXT_CALLEES.md](NEXT_CALLEES.md), generated by `tools/integration/next_callees.py`.
+  - 76 uncredited routines are called directly by the 234.
+  - `OVL_0086_08C3` alone would complete 18 trees.
+  - In greedy order, 20 routines take the complete trees from 47 to 106.
+  - The list also names 77 credited routines that block trees only because they have no shared-machine C.
+- **Still open:**
+  - The proposal for the 311 routines without a shared machine (VP item 4).
+  - After that, drive one recorded route through the dispatcher. pr_vm's `on_unmapped_call` was designed for a
+    Unicorn or DOSBox-X fallback, which could stand in for the unknown targets.
 
 ## Checked, assumed, not run
 
 - **Checked:**
   - The inventory script, one run at a time, about 12 s each.
   - The trial built with `cc -Wall -Wextra -Wpedantic`, with no warnings in the new files.
-  - The CMake target, configured and built with `-j1` in a scratch build, and its `ctest` (1/1 passed, Release build,
-    so the checks do not depend on `assert`).
+  - Both CMake targets, built with `-j1` in a scratch build, and their `ctest` (2/2 passed, Release build, so the
+    checks do not depend on `assert`). `poolrad_integration_all` (371 sources) took about 18 minutes at `-j1` on the
+    busy machine and linked with no warnings or duplicate symbols.
   - The generated stub table: 404 routes, the 399 slotted ones equal to the ledger, and 399 equal to
     `pr_borland_rtl.c`.
 - **Assumed:**

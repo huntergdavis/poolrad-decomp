@@ -85,7 +85,8 @@ static void chain(pr_ix_machine *mx)
     size_t i;
     pr_ix_note(mx, " Call chain: root");
     for (i = 0; i < mx->depth; ++i)
-        pr_ix_note(mx, " > %s", mx->frames[i].entry->id);
+        pr_ix_note(mx, " > %s%s", mx->frames[i].entry->id,
+                   (mx->frames[i].entry->flags & PR_IX_FLAG_INFRA_UNVERIFIED) ? " (infrastructure, not verified)" : "");
     pr_ix_note(mx, ".");
 }
 
@@ -218,6 +219,8 @@ static pr_ix_status dispatch(pr_ix_machine *mx, pr_dos16_cpu *cpu, uint16_t seg,
         mx->edges[mx->edge_count].callee = e->id;
         mx->edge_count++;
     }
+    if (e->flags & PR_IX_FLAG_INFRA_UNVERIFIED)
+        mx->unverified_calls++;
     f = &mx->frames[mx->depth++];
     f->entry = e;
     f->ret_cs = ret_cs;
@@ -229,7 +232,12 @@ static pr_ix_status dispatch(pr_ix_machine *mx, pr_dos16_cpu *cpu, uint16_t seg,
     cpu->ip = e->off;
     st = run_entry(mx, e, cpu);
     if (st == PR_IX_OK) {
-        uint16_t want_sp = (uint16_t)(f->entry_sp + (far_frame ? 4u : 2u) + e->ret_pop);
+        int sp_known = e->ret_pop != PR_IX_RET_UNKNOWN;
+        uint16_t want_sp = (uint16_t)(f->entry_sp + (far_frame ? 4u : 2u) + (sp_known ? e->ret_pop : 0u));
+        if (!sp_known) {
+            mx->unchecked_sp++;
+            want_sp = cpu->sp;
+        }
         if (cpu->ip != f->ret_ip || (far_frame && cpu->cs != f->ret_cs) || cpu->bp != f->entry_bp ||
             cpu->sp != want_sp) {
             pr_ix_note(mx, "STOP: bad return. %s came back to %04X:%04X BP=%04X SP=%04X; the original returns to "
@@ -281,5 +289,7 @@ pr_ix_status pr_ix_call_far(pr_ix_machine *mx, pr_dos16_cpu *cpu, uint16_t seg, 
     mx->report[0] = '\0';
     mx->depth = 0;
     mx->edge_count = 0;
+    mx->unverified_calls = 0;
+    mx->unchecked_sp = 0;
     return dispatch(mx, cpu, seg, off, 1);
 }
