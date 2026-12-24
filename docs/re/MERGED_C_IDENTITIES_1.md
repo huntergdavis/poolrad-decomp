@@ -1,6 +1,6 @@
 # Seven routines with C on main: identity arguments
 
-Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md), for routines whose readable C was merged earlier without one. No C changes. They carry no credit in this change. Each row stands or falls on its own.
+Identity arguments under the two-factor standard, with its table-entry rule, in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md), for routines whose C was merged earlier without one. That C has since been rewritten to be easier to read; the arguments did not change. They carry no credit in this change. Each row stands or falls on its own.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`.
 
@@ -66,6 +66,36 @@ Pascal strings in the code segment of the routine's unit. The body loads each of
 | `OVL_0038_0FAC` | 0FA2h | `Avoids it` |
 | `OVL_0038_28BF` | 28A5h | `Turns gaseous and escapes` |
 | `OVL_009E_1656` | 1648h | `is Unaffected` |
+
+## Checks
+
+`check_dos16_handlers.py ROW` passes for all seven, with every instruction reached by cases that run to the end.
+
+Each of 567 changes to the C was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.
+
+| Result | Changes |
+|---|---|
+| The checker reports a difference | 529 |
+| The changed C never ends: its loop comes back to an identical state | 1 |
+| The changed C does not compile | 23 |
+| Not noticed | 14 |
+
+SHA-256 of the result file: `017dca7341407785a7fdd269a0f561aab57eb4c2693879f902224f966ed4b3ca`. The endless one is in the loop of `OVL_001E_083A`: a pass had exactly the registers and the 1 MiB of RAM of an earlier one, with no outside call between.
+
+The 14, by line of the C file (11 lines; on 3 of them both the constant and the statement went unnoticed). The statements stay in the C because the original has them.
+
+| Routine | Line of the C file | Why the checker cannot tell |
+|---|---|---|
+| `OVL_001E_0751` | 70 | AL keeps its value; the comparison on line 75 sets FLAGS again before use |
+| `OVL_001E_0751` | 75 | If the byte is 0, AL was 0 too, and the `OR` on line 70 left the same FLAGS; if not, FLAGS are set again before use |
+| `OVL_001E_083A` | 51 | AX already holds this value. It would matter only if the write of the segment word on line 48 or 71 had changed the offset word |
+| `OVL_001E_083A` | 57, 63 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_001E_083A` | 67 | Reload of a pointer that is still in ES:DI. It would matter only if the write on line 65 had changed the stored pointer |
+| `OVL_001E_083A` | 75 | If the byte is 0, the loop ended at the null pointer, and the `OR` on line 52 left the same FLAGS; if not, FLAGS are set again before use |
+| `OVL_009E_1656` | 96 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_009E_1656` | 100 | Reload of a pointer that is still in ES:DI; nothing is written in between |
+| `OVL_03C6_02D5` | 106 | The index at `[BP-3]` is still in DI and in the variable. It would matter only if the push on line 104 had changed that byte |
+| `OVL_03C6_02D5` | 116 | Doing it again gives the same offset and FLAGS, and the next line loads DI anew. It would matter only if a push since line 109 had changed the byte at `[BP-3]` |
 
 ## Limits
 
