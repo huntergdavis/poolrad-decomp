@@ -68,6 +68,15 @@ RTL_OFFSETS = (
 )
 
 
+def routine_start(code, entry):
+    """The routine that a stub word leads to. Five stub words hold the start plus 800h
+    (OVERLAY_FUNCTION_LEDGER.md); every start has PUSH BP / MOV BP,SP."""
+    for start in (entry, entry - 0x800):
+        if start >= 0 and code[start:start + 3] == b"\x55\x89\xe5":
+            return start
+    raise ValueError(f"stub word 0x{entry:04X} leads to no routine")
+
+
 def generate_borland_rtl(root=ROOT):
     start_bytes = (root / "resources" / "DOS" / "POOLRAD" / "START.EXE").read_bytes()
     ovr_bytes = (root / "resources" / "DOS" / "POOLRAD" / "GAME.OVR").read_bytes()
@@ -85,12 +94,13 @@ def generate_borland_rtl(root=ROOT):
     for u in units:
         sseg = u["memory_segment"]
         tseg = u["stub_para"]
+        code = ovr_bytes[u["ovr_offset"]:u["ovr_offset"] + u["code_size"]]
         for idx, raw_entry in enumerate(u["entries"]):
             soff = 0x20 + 5 * idx
             pos = 16 * sseg + soff
             if im[pos] != 0xCD or im[pos + 1] != 0x3F:
                 raise ValueError(f"Expected INT 3Fh stub at 0x{sseg:04X}:0x{soff:04X}")
-            stubs.append((sseg, soff, tseg, raw_entry))
+            stubs.append((sseg, soff, tseg, routine_start(code, raw_entry)))
 
     h_path = root / "include" / "poolrad" / "borland_rtl.h"
     c_path = root / "src" / "vm" / "pr_borland_rtl.c"
