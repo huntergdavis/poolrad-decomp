@@ -46,6 +46,8 @@ Every far call carries a relocation on its segment word, and every site is an in
 | `OVL_005E_0C6A` | far (stub `0068:0039`), `OVL_002F_09DF` +0C39h; far (stub `0068:0039`), `OVL_0031_07F2` +096Dh | `game_evidenced`; `game_evidenced` |
 | `OVL_009E_1081` | far (stub `00B0:006B`), `OVL_0086_136E` +139Dh; far (stub `00B0:006B`), `OVL_0086_2217` +2228h; far (stub `00B0:006B`), `OVL_0086_228A` +22A4h, +22BCh, +2300h; far (stub `00B0:006B`), `OVL_0086_2540` +2551h; far (stub `00B0:006B`), `OVL_0086_2764` +27DFh; far (stub `00B0:006B`), `OVL_0086_2E02` +2E13h; far (stub `00B0:006B`), `OVL_0086_2E4D` +2E5Eh | strict credit; `game_evidenced`; `game_or_other_library_unresolved`; strict credit; `game_or_other_library_unresolved`; strict credit; `game_evidenced` |
 
+The status is that of [function_backlog_reconciliation.csv](function_backlog_reconciliation.csv), before this credit. The identity of `OVL_009E_1081` lifts two of its callers, `OVL_0086_228A` and `OVL_0086_2764`, in [overlay_classification.csv](overlay_classification.csv) from `game_or_other_library_unresolved` to `game_evidenced`, because they call a routine that is now verified.
+
 ## Factor 2: operates on documented game state
 
 | Function | What it is | What the body itself does | Where |
@@ -63,7 +65,7 @@ In the handlers of unit 0x38 the record is the pointer at `[BP+0Ch]`, in `OVL_00
 | `OVL_0038_1699` | Passes the record and what `00B0:0048` returns for 2 and 8 to unit 0x38 `+15EB`. Reads no field and no DS address |
 | `OVL_0038_16E6` | Passes the record and what `00B0:0048` returns for 1 and 9, plus 0Ah, to unit 0x38 `+15EB`. Reads no field and no DS address |
 | `OVL_0038_2EDA` | Passes the record on. It reads one byte, +3Dh behind `[BP+8]`. Such a pointer is not a node ([EFFECT_LIST_NODE.md](EFFECT_LIST_NODE.md)), and no merged document defines the record |
-| `OVL_005E_0C6A` | Compares two bytes that near routines return for the record, shows one of two texts and passes the record on. Reads no field and no DS address |
+| `OVL_005E_0C6A` | Halves the byte that unit 0x5E `+0123` returns for the record, compares it with the one that `+2908` returns, shows one of two texts and passes the record on. Reads no field and no DS address |
 
 ### Texts
 
@@ -81,7 +83,7 @@ Pascal strings in the code segment of the routine's unit. The body loads each of
 [EFFECT_LIST_NODE.md](EFFECT_LIST_NODE.md) asks a caller that hands `OVL_009E_0026` a pointer to show that the key is byte +0 of the node and that the node is in that record's list.
 
 - The search and the removal get the same record, `[BP+8]/[BP+0Ah]` (+108Bh, +108Eh and +10C3h, +10C6h), and the same key, `[BP+6]` (+1091h and +10C9h). The body does not write to either.
-- The pointer for the removal, `[BP-5]/[BP-3]` (+10CDh, +10D0h), is the one the search wrote through the address given at +1095h. The removal runs only if the search returned a nonzero AL (+109Fh).
+- The pointer for the removal, `[BP-3]` and `[BP-5]` (+10CDh, +10D0h), is the one the search wrote through the address given at +1095h. The removal runs only if the search returned a nonzero AL (+109Fh).
 - Two calls run in between: `0AF8:0B0B` at +10B3h, which copies the text to the buffer at `[BP-0Eh]`, and `00BA:16EC` at +10BEh, which gets the record and the text. From `[BP-0Eh]` to the pointer at `[BP-5]` there are 9 bytes. The byte at 1078h is 08h and the eight characters of "is Cured" follow, so the text takes 9 bytes and ends just before the pointer. `00BA:16EC` uses the address of the text once, as the source of a copy into its own frame (16F3h..1702h). The routines it calls are not traced here.
 
 ## Checks
