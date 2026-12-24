@@ -196,18 +196,20 @@ The 159, by line of the C file (131 lines; on 28 of them both the constant and t
 
 ### Single-change mutants of the five rewritten routines
 
-`OVL_001C_31B4`, `OVL_002F_0880`, `OVL_0038_1CAD`, `OVL_0077_1A8A` and `OVL_007D_0C9A` were rewritten last. The same check on that C: 1,054 changes.
+`OVL_001C_31B4`, `OVL_002F_0880`, `OVL_0038_1CAD`, `OVL_0077_1A8A` and `OVL_007D_0C9A` were rewritten last. The same check on that C: 1,055 changes.
 
 | Result | Mutants |
 |---|---|
 | The checker reports a difference | 876 |
-| The changed C never ends: its loop comes back to an identical state | 18 |
+| The changed C never ends: its loop comes back to an identical state | 19 |
 | The changed C does not compile | 106 |
 | Not noticed | 54 |
 
-SHA-256 of the result file: `841109eb82e242ab0f6c5f6e26299dc9319af9cbd023c80dc2449c258454ad1e`. The run found a gap in the cases of `OVL_0038_1CAD`: no list node had a byte of exactly 1 at +34h. A case with a note closes it; the changes to that routine that had gone unnoticed were then run again on that case, and three of them are now noticed.
+SHA-256 of the result file: `9ca46dfcd09b48b7cd8a30a5661dd0986a9b68405bf3d66cb504d3f71b8bad3b`. The run found a gap in the cases of `OVL_0038_1CAD`: no list node had a byte of exactly 1 at +34h. A case with a note closes it; the changes to that routine that had gone unnoticed were then run again on that case, and three of them are now noticed.
 
-Review found three repeated reads that a write in between can change, when a pointer of the caller leads to the routine's own data. Each has a case with a note now, and leaving the read out is noticed: `OVL_002F_0880` line 164 (the pointer argument is `DS:6814`), `OVL_0077_1A8A` line 156 (the item pointer leads 3Ch below its own argument slot) and `OVL_007D_0C9A` line 212 (the limit word is at `DS:49FC`). The changes were run again on these cases only. The cases show what the instructions do; they do not claim that the game ever has such pointers.
+Review found three repeated reads that a write in between can change, when a pointer of the caller leads to the routine's own data. Each has a case with a note now, and leaving the read out is noticed: `OVL_002F_0880` line 164 (the pointer argument is `DS:6814`), `OVL_0077_1A8A` line 156 (the item pointer leads 3Ch below its own argument slot) and `OVL_007D_0C9A` line 215 (the limit word is at `DS:49FC`). The changes were run again on these cases only. The cases show what the instructions do; they do not claim that the game ever has such pointers.
+
+`OVL_007D_0C9A` tests its four counters twice in a row: in the loop and again at the start of `run_tick` (line 145). The original does it once. Nothing is written between the two, so the second test cannot change the result.
 
 The 54, by line of the C file (42 lines; on 12 of them both the constant and the statement went unnoticed):
 
@@ -233,8 +235,8 @@ The 54, by line of the C file (42 lines; on 12 of them both the constant and the
 | `OVL_0077_1A8A` | 218 | If the byte is 0, the comparison on line 214 found equal values and left the same FLAGS; if not, FLAGS are set again before use |
 | `OVL_007D_0C9A` | 83 | AX already holds this value |
 | `OVL_007D_0C9A` | 133 | The number is the size of the array; a fifth element is never read |
-| `OVL_007D_0C9A` | 205, 213 | The branch tests the value itself, and FLAGS are set again before use |
-| `OVL_007D_0C9A` | 211 | Reload of a pointer that is still in ES:DI. The only write since then goes to `DS:49FB`, not to the pointer at `DS:49D6` |
+| `OVL_007D_0C9A` | 208, 216 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_007D_0C9A` | 214 | Reload of a pointer that is still in ES:DI. The only write since then goes to `DS:49FB`, not to the pointer at `DS:49D6` |
 
 ## Rows with C but without an argument
 
