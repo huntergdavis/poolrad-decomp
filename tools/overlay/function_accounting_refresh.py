@@ -28,8 +28,8 @@ from function_queue import DIGESTS
 BEGIN = "<!-- FUNCTION_ACCOUNTING:BEGIN -->"
 END = "<!-- FUNCTION_ACCOUNTING:END -->"
 IDENTITY_FIELDS = ("id", "evidence_doc", "review_pr", "reviewed_commit", "body_sha256", "body_bytes")
-# The locked total of tools/update_c_callable_progress.py (owner decision 2026-12-23); a test keeps the two equal.
-LOCKED_TOTAL = 769
+# The locked total of tools/update_c_callable_progress.py (owner decision 2026-12-24); a test keeps the two equal.
+LOCKED_TOTAL = 771
 APPROVERS = ("PM", "Owner", "VP", "Poolrad Coordinator")
 
 

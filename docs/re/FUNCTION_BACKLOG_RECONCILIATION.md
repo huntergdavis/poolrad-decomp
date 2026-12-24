@@ -87,7 +87,7 @@ seven addresses read from the census corrections:
 | `RES_08AE_157A` | Timer-handler near helper |
 | `RES_08AE_160B` | Timer-handler near helper; its table targets are interior labels |
 
-**44 of the 808 are empty unit initializations.** The owner took them out of the total on 2026-12-23, so it is 813 - 44 = 769 ([PROGRESS.md](PROGRESS.md)). They keep their rows here. [empty_unit_init.csv](empty_unit_init.csv) lists them, [STARTUP_UNITS.md](STARTUP_UNITS.md) has the evidence. `OVL_0086_3092` has the same bytes but is a handler and stays in the total.
+**44 of the 808 are empty unit initializations.** The owner took them out of the total on 2026-12-23. With the seven census-only routines above the total is 808 + 7 - 44 = 771 named routines ([PROGRESS.md](PROGRESS.md)). The 44 keep their rows here. [empty_unit_init.csv](empty_unit_init.csv) lists them, [STARTUP_UNITS.md](STARTUP_UNITS.md) has the evidence. `OVL_0086_3092` has the same bytes but is a handler and stays in the total.
 
 These seven rows are separate from the 898-row queue. Their addresses and
 ingress are read from the prior census, not re-decoded here; their evidence

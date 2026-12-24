@@ -15,7 +15,7 @@ A routine whose C is proven may get strict credit without a game identity, by na
 4. **The same C bar.** Readable C, every feasible branch reached, the sweep of single changes explained, and two
    independent PASS verdicts on the final head, at least one of them from a strong reviewer.
 5. **Never library code.** A row that the queue classes as library code cannot be listed.
-6. **Both numbers.** Every report says "N of 769, M of them without a game identity".
+6. **Both numbers.** Every report says "N of 771, M of them without a game identity".
 7. **An identity found later** moves the routine out of the list. The credit stays and M goes down by one.
 
 A listed routine is not a game identity. It keeps the ownership `unknown` and does not count as a verified identity.
