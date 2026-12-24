@@ -76,8 +76,9 @@ def load_binary_catalog(root=ROOT):
         sseg = u["memory_segment"]
         tseg = u["stub_para"]
         unit_fixups[tseg] = tuple(u["fixups"])
+        code = ovr_bytes[u["ovr_offset"]:u["ovr_offset"] + u["code_size"]]
         for idx, raw_entry in enumerate(u["entries"]):
-            stub_map[(sseg, 0x20 + 5 * idx)] = (tseg, raw_entry)
+            stub_map[(sseg, 0x20 + 5 * idx)] = (tseg, oi.routine_start(code, raw_entry))
 
     ovl_rows = {}
     with (root / "docs" / "re" / "overlay_function_ledger.csv").open() as f:

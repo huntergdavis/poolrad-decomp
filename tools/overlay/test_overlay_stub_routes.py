@@ -24,8 +24,11 @@ def routes(text):
     """(stub segment, stub offset) -> [(unit, routine offset), ...] of g_overlay_stubs."""
     table = re.search(r"g_overlay_stubs\[\] = \{(.*?)\n\};", text, re.S)[1]
     out = {}
-    for row in re.findall(r"\{ 0x(\w{4})u, 0x(\w{4})u, 0x(\w{4})u, 0x(\w{4})u \}", table):
-        a, b, c, d = (int(x, 16) for x in row)
+    for line in table.strip().splitlines():
+        row = re.fullmatch(r"\s*\{ 0x(\w{4})u, 0x(\w{4})u, 0x(\w{4})u, 0x(\w{4})u \},?", line)
+        if not row:
+            raise ValueError(f"route line in another form: {line!r}")
+        a, b, c, d = (int(x, 16) for x in row.groups())
         out.setdefault((a, b), []).append((c, d))
     return out
 
@@ -59,6 +62,12 @@ class OverlayStubRoutes(unittest.TestCase):
         text = SOURCE.read_text()
         self.assertEqual(text.count(good), 1)
         self.assertNotEqual(routes(text.replace(good, "{ 0x0035u, 0x0025u, 0x002Fu, 0x087Au }")), backlog())
+
+    def test_a_line_in_another_form_is_refused(self):
+        good = "{ 0x0035u, 0x0025u, 0x002Fu, 0x007Au }"
+        text = SOURCE.read_text().replace(good, "{0x35, 0x25, 0x2F, 0x87A},\n    " + good)
+        with self.assertRaises(ValueError):
+            routes(text)
 
 
 if __name__ == "__main__":

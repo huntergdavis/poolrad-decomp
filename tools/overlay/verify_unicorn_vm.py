@@ -301,9 +301,10 @@ class MediaImageLoader:
                     soff = 0x20 + 5 * idx
                     pos = 16 * sseg + soff
                     if im[pos] == 0xCD and im[pos + 1] == 0x3F:
-                        # Patch 5-byte INT 3Fh stub in relocated RAM to JMP FAR arena_cs:raw_entry
-                        im[pos:pos + 5] = b"\xEA" + struct.pack("<HH", raw_entry, arena_para)
-                        self.stub_targets[(sseg, soff)] = (u["stub_para"], raw_entry)
+                        # Patch 5-byte INT 3Fh stub in relocated RAM to JMP FAR arena_cs:start
+                        start = oi.routine_start(entry["raw_code"], raw_entry)
+                        im[pos:pos + 5] = b"\xEA" + struct.pack("<HH", start, arena_para)
+                        self.stub_targets[(sseg, soff)] = (u["stub_para"], start)
             paras = (len(code) + 255) >> 4
             arena_para += max(paras, 0x0100)
 

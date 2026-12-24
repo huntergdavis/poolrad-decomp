@@ -49,6 +49,15 @@ def parse_fbov(ovr):
     return dict(magic="FBOV", payload_size=struct.unpack_from("<I", ovr, 4)[0], file_size=len(ovr))
 
 
+def routine_start(code, entry):
+    """The routine that a stub word leads to. Five stub words hold the start plus 800h
+    (OVERLAY_FUNCTION_LEDGER.md); every start has PUSH BP / MOV BP,SP."""
+    for start in (entry, entry - 0x800):
+        if start >= 0 and code[start:start + 3] == b"\x55\x89\xe5":
+            return start
+    raise ValueError(f"stub word 0x{entry:04X} leads to no routine")
+
+
 def find_units(img, ovr):
     units = []
     for m in re.finditer(rb"\xcd\x3f\x00\x00", img):
