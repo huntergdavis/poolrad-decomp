@@ -32,6 +32,7 @@ Exit 0: exact expected transition. Exit 1: unexpected/missing changes or
 candidate/alias-set drift (report is written). Exit 2: invalid inputs (output
 is not overwritten). Queue counts never become a whole-game denominator.
 """
+# NOT_A_ROW_CHECKER: compares two credit snapshots with each other; it compares no body with the original
 
 import argparse
 from collections import Counter
