@@ -1,25 +1,25 @@
 {
   "artifacts_sha256": {
-    "classification": "5ecf9d0475e00c4141e256d42a82a32351779712ea9348eaa79d221b06cc51ee",
-    "full_c_map": "c4d9e971c72aec158045cd1a270c411ba51ba13cb39f473bd0f51d61ece3abdd",
+    "classification": "7a3145cef41f48130757ccbdb706ffc1c0e7a95651bc96305f429f153333d759",
+    "full_c_map": "6c61b650728dbda9fbb56361ffcf7e8649dbacfc0c4a550863ca16db6b17279a",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "ea0ce11d0bb39711744da3e1638495e36a83395b23f11d09c73a79d06a706bc2",
-    "reviewed_identities": "618d73ba6f0df81c261df3aa00553dcf295e10217619208bd55a6906d061611c"
+    "reviewed_identities": "0e2f1369a0d5e0551cd358617601dd8943130e7023e8dc3209140d4d74f668a6"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "305fdf435a42a1f468b47f60c9383c957ce5b00eb027c3a91abbb88e1dc5ae85",
+  "queue_sha256": "884eb7b7d63195c50d2e5fb10feda4e954a3b42da9ebc0726b8bee36ffbf02b0",
   "reviewed_change": {
     "approval_reference": "VP ruling to the Poolrad coordinator, received 2026-12-24T09:05Z (01:05 PST), excerpt: \"If both verdicts hold: merge and open the credit PRs without asking me: first the 11, then 7, then 0233, 1F41 and the five\". Both hold on the reviewed commit named here: gpt-6.2-sol and claude-opus-5-5, each PASS for this row. Identity accepted by the VP on 2026-12-23. On readability the VP ruled at about 2026-12-24T09:35Z: \"ALL FOUR COUNT AS THEY ARE\", among them OVL_001C_31B4 and OVL_002F_0880.",
     "approved_by": "VP",
-    "body_bytes": 513,
-    "body_sha256": "01c32d1e4912c6e14013d28493abd4fcd53fd758be7d26da3c254be2dd52dc50",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0077_1A8A: 74 cases against the original instructions",
+    "body_bytes": 454,
+    "body_sha256": "9964836108967641b80c7c0983446af0b66055ff0bb2ad2302c626846ed8d631",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_007D_0C9A: 55 cases against the original instructions",
     "code_added_in_commit": "7025ae8205e751ae7feaf27bc18dceba6da77021",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_5_IDENTITIES.md",
     "game_identity": true,
@@ -28,7 +28,7 @@
     "identity_pr": 2361,
     "identity_pr_head": "de9715c29f29a16f65e2c524cd5717ef9190dddf",
     "identity_pr_merge": "d52aeafeec8dba55232896f890444565acdac966",
-    "original_id": "OVL_0077_1A8A",
+    "original_id": "OVL_007D_0C9A",
     "review_pr": 2361,
     "reviewed_commit": "de9715c29f29a16f65e2c524cd5717ef9190dddf",
     "reviewed_commit_form": "Reviewed head of the identity PR",
@@ -38,15 +38,15 @@
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 444,
+    "overlay": 445,
     "resident": 70
   },
-  "strict_full_c_originals": 514,
-  "unknown_ownership": 283,
+  "strict_full_c_originals": 515,
+  "unknown_ownership": 282,
   "verified_game_by_domain": {
-    "overlay": 455,
+    "overlay": 456,
     "resident": 71
   },
-  "verified_game_identities": 526,
+  "verified_game_identities": 527,
   "whole_game_denominator": "unknown"
 }
