@@ -1,6 +1,22 @@
 # Callable Progress Topline
 
-**Topline: 529 of 771, 8 of them without a game identity.**
+**Topline: 536 of 771, 14 of them without a game identity.**
+
+## Under re-reading: 7 credited rows
+
+A credit needs two independent readings of the whole C against every original instruction. For these seven the second full reading is outstanding. One reader read the whole C of each; the report of the other names only parts of it. The checker passes for all seven and no wrong C was found. The VP ruled on 2026-12-24 that they stay in the count and are named here, and that a row without a full second reading by 2026-12-26 20:00 UTC leaves the count until it has one.
+
+- `OVL_006F_0482`
+- `OVL_006F_1262`
+- `OVL_0077_0D70`
+- `OVL_009E_0F06`
+- `OVL_03C6_0996`
+- `OVL_0038_0233`
+- `OVL_0086_1F41`
+
+Until then every report gives both numbers: the topline, "7 of them under re-reading".
+
+## The count
 
 `docs/re/progress.json` records the Desk topline count:
 `merged_c_callables` is the number of rows in
