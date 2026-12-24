@@ -1,36 +1,36 @@
 {
   "artifacts_sha256": {
-    "classification": "e206f06dc7162c0df446d436797e020c31ea8abf3dc31538dfd3b217533dcf2d",
-    "full_c_map": "a512b72c4faf031bb013c24bcfe8450909b90d5ae071cba9ae9bf418893b8bc1",
+    "classification": "88941a5bf412b1b7f115a2d5b93d891dbd883d312f24f00d43b89f2e616abf0e",
+    "full_c_map": "481e77e4546503e41a30ffe0627f650b7ca74f61248f46f9e5aca198d9c52fea",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "ea0ce11d0bb39711744da3e1638495e36a83395b23f11d09c73a79d06a706bc2",
-    "reviewed_identities": "5b3163e2b614ad60bd0143e4eb44183f039b7b25bc0b171524fdc46513a62f2f"
+    "reviewed_identities": "b09b5466f89b68c6a32e4610defae41d409bb7eb571f2ff8a5dcd0860bf71f84"
   },
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "38b9c835a062c70664040f643e9b44c18d55b1434c13971cc5ed89f6e597d7f5",
+  "queue_sha256": "92aeb3e28d3be9244add17d115754d9b96d7d95c1469468e1bfcfe33214ffcd7",
   "reviewed_change": {
-    "approval_reference": "VP ruling to the Poolrad coordinator, received 2026-12-24T09:05Z (01:05 PST): \"If both verdicts hold: merge and open the credit PRs without asking me: first the 11, then 7\". Both hold on 1012fc842420612d42844dcdf9559888c2ff2fb0: gpt-6.2-sol and claude-opus-5-5, each PASS for this row. Identity accepted by the VP on 2026-12-23.",
+    "approval_reference": "VP ruling to the Poolrad coordinator, received 2026-12-24T09:05Z (01:05 PST), excerpt: \"If both verdicts hold: merge and open the credit PRs without asking me: first the 11, then 7, then 0233, 1F41 and the five\". Both hold on the reviewed commit named here: gpt-6.2-sol and claude-opus-5-5, each PASS for this row. Identity accepted by the VP on 2026-12-23. On readability the VP ruled at about 2026-12-24T09:35Z: \"ALL FOUR COUNT AS THEY ARE\", among them OVL_001C_31B4 and OVL_002F_0880.",
     "approved_by": "VP",
-    "body_bytes": 203,
-    "body_sha256": "8d55da12dd956adfe6c2e2eee7859597616bc35cd4959614dd456162e489ff40",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_03C6_02D5: 44 cases against the original instructions",
-    "code_added_in_commit": "fece03c0231b2b9d7135dbe93e7b57b0e5be0e52",
-    "evidence_doc": "docs/re/MERGED_C_IDENTITIES_1.md",
+    "body_bytes": 324,
+    "body_sha256": "18b0cf6db70feb85e97737e9a9cccec0d5b66fec55423fc06a2638288990aa2c",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0038_0233: 50 cases against the original instructions",
+    "code_added_in_commit": "7025ae8205e751ae7feaf27bc18dceba6da77021",
+    "evidence_doc": "docs/re/U_MIXED_HELIUM_5_IDENTITIES.md",
     "game_identity": true,
-    "identity_argument": "docs/re/MERGED_C_IDENTITIES_1.md:1-107",
+    "identity_argument": "docs/re/U_MIXED_HELIUM_5_IDENTITIES.md:1-251",
     "identity_delta": 1,
-    "identity_pr": 2360,
-    "identity_pr_head": "1012fc842420612d42844dcdf9559888c2ff2fb0",
-    "identity_pr_merge": "a012dba7f58f7fb3a800804dc711f6089e6fec16",
-    "original_id": "OVL_03C6_02D5",
-    "review_pr": 2360,
-    "reviewed_commit": "1012fc842420612d42844dcdf9559888c2ff2fb0",
+    "identity_pr": 2359,
+    "identity_pr_head": "be375875d20f3cd9a4080f5fa7537cdb04764e90",
+    "identity_pr_merge": "00393f3423addc9cfec143267e9850fa59b0535c",
+    "original_id": "OVL_0038_0233",
+    "review_pr": 2359,
+    "reviewed_commit": "be375875d20f3cd9a4080f5fa7537cdb04764e90",
     "reviewed_commit_form": "Reviewed head of the identity PR",
     "status": "approved",
     "strict_credit_delta": 1,
@@ -38,15 +38,15 @@
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 438,
+    "overlay": 439,
     "resident": 70
   },
-  "strict_full_c_originals": 508,
-  "unknown_ownership": 289,
+  "strict_full_c_originals": 509,
+  "unknown_ownership": 288,
   "verified_game_by_domain": {
-    "overlay": 449,
+    "overlay": 450,
     "resident": 71
   },
-  "verified_game_identities": 520,
+  "verified_game_identities": 521,
   "whole_game_denominator": "unknown"
 }
