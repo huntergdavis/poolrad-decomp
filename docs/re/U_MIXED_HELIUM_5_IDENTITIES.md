@@ -224,7 +224,7 @@ The 57, by line of the C file (45 lines; on 12 of them both the constant and the
 | `OVL_0038_1CAD` | 132 | The branch tests the value itself, and FLAGS are set again before use |
 | `OVL_0038_1CAD` | 135 | The number is the size of the array; a fourth element is never read |
 | `OVL_0038_1CAD` | 137 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
-| `OVL_0077_1A8A` | 141 | If the byte is 0, AL was 0 and the `OR` on line 131 left the same FLAGS; if not, FLAGS are set again before use |
+| `OVL_0077_1A8A` | 141 | If the byte is 0, AL was 0 and the `OR` on line 131 left the same FLAGS; if not, FLAGS are set again before use. The FLAGS are those of the checker's model: a processor may leave AF undefined after `OR`. |
 | `OVL_0077_1A8A` | 145, 149, 154, 156, 195, 200 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
 | `OVL_0077_1A8A` | 147, 193, 197, 208, 214, 245 | The branch tests the value itself, and FLAGS are set again before use |
 | `OVL_0077_1A8A` | 218 | If the byte is 0, the comparison on line 214 found equal values and left the same FLAGS; if not, FLAGS are set again before use |
@@ -241,6 +241,7 @@ The 57, by line of the C file (45 lines; on 12 of them both the constant and the
 
 ## Limits
 
+- `OVL_0038_0233` and `OVL_0086_1F41` enter `+0E52` of unit 0x9E, through `00B0:0052`, with SP 20h and 26h below their own entry SP. The limit of `+0E52` for the entry SPs 000Eh, 000Fh, FFFEh and FFFFh is therefore one of `OVL_0038_0233` for 002Eh, 002Fh, 001Eh and 001Fh, and of `OVL_0086_1F41` for 0034h, 0035h, 0024h and 0025h. [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md) asks for this window; it was not run. The game's own stack does not reach it ([U9E_LIST_APPEND_0E52_CPU.md](U9E_LIST_APPEND_0E52_CPU.md), "Reachability").
 - An outside routine returns with the caller's BP; otherwise the C stops with `PR_DOS16_TRANSFER` ([DOS16_OUTSIDE_CALLS.md](DOS16_OUTSIDE_CALLS.md)).
 - The arguments are static. They do not show that any path is taken in play.
 - Nothing is claimed about the called routines beyond the documents cited.
