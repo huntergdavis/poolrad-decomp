@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "d6a19a73a52f5acafd05a0cfebfd2a1a9a20b8dae80de0dcea84b64f3ad0270e",
-    "credited_without_identity": "5122f330157e9351d7b93cfd439e5463eda029711ac029375493d4c53bdea78d",
-    "full_c_map": "6c78b35d0710f4abf79d90c3d6dba50ae50a04d8cef7908404d04858b24abc34",
+    "credited_without_identity": "080ee08f4ff6d8f93945de1b74f3920c3e4311a99fdbb6b959d39d08e13131bf",
+    "full_c_map": "8ce8c5571d65f4e5c5c248f3cbb84a0bff88eac0b0630ef6919eab766f244b4f",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,39 +10,43 @@
     "reviewed_identities": "57402a194ce802998fa8858665bf28f2bf82967d8d171fcb94a6c92bfacaadea",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
-  "credited_without_identity": 16,
+  "credited_without_identity": 17,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "c51419ee36a2bf03ca663c3644567552fa4bd5f295d5968e174a467fdb3921fd",
+  "queue_sha256": "3e6b4df692fb9ae55e04c0c09c4fd1b883000d175ad7d087aeb980bb20582250",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, excerpts: on 2026-12-24, received 16:19Z, on the table of the next nine rows: \"OVL_001E_0249 as an IDENTITY: YES\", \"OVL_0086_2E4D as an IDENTITY: YES\", on OVL_0086_2217 \"If you agree and #2370 is on main, take it as an identity: 545 of 771, then 18 without\" (agreed 16:20Z; #2370 merged 16:25Z), \"The other names (0013, 1040, 2C09, 2FD0) and the two earlier identities as in the table.\" The identities of OVL_03C6_00E3 and OVL_03CE_0022 were accepted earlier.",
     "approved_by": "VP",
     "argument": "docs/re/NINE_MORE_ROUTINES_IDENTITIES.md:1-99",
-    "body_bytes": 61,
-    "body_sha256": "280fea8e1713235d2d1b01273ad3ba4516d45e3005684b7ef6815d724ed9694f",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0086_2217: 43 cases against the original instructions",
+    "body_bytes": 46,
+    "body_sha256": "763c3a1a078dc7e2262f1929a33afa98205a9133ba64104dd4d368327cc5f1f7",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0086_2C09: 43 cases against the original instructions",
     "code_added_in_commit": "fece03c0231b2b9d7135dbe93e7b57b0e5be0e52",
     "evidence_doc": "docs/re/NINE_MORE_ROUTINES_IDENTITIES.md",
-    "game_identity": true,
-    "identity_delta": 1,
-    "original_id": "OVL_0086_2217",
+    "game_identity": false,
+    "identity_delta": 0,
+    "original_id": "OVL_0086_2C09",
     "packet_pr_merge": "930e8d1cf7295f9f00c596c3b30501acca999a83",
     "review_pr": 2346,
     "reviewed_commit": "90520c26623cbb2ac77e3e14b7278d6dd1d51602",
     "reviewed_commit_form": "Commit of main whose C both readers read on 2026-12-24; review_pr is the PR that brought the C",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true
+    "strict_full_c": true,
+    "without_identity": {
+      "reason": "Passes the active character DS:5D92/5D94 to 00BA:23B7, and 27h and what that returns with \"is Slowed\" to unit 0x86 +2764. Reads the pointer only to pass it on. No field.",
+      "ruling": "VP 2026-12-24, by name (ruling on the next nine rows, received 16:19Z; in principle on 2026-12-23)"
+    }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 456,
+    "overlay": 457,
     "resident": 84
   },
-  "strict_full_c_originals": 540,
+  "strict_full_c_originals": 541,
   "unknown_ownership": 273,
   "verified_game_by_domain": {
     "overlay": 459,
