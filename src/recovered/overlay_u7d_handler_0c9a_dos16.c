@@ -142,6 +142,9 @@ static bool any_counter_nonzero(machine *m, cpu *c)
 
 static bool run_tick(machine *m, cpu *c)
 {
+    if (!any_counter_nonzero(m, c))
+        return true;
+
     if (!call_0A40_02FD(m, c, 0x0D56))
         return false;
 
