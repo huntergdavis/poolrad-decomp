@@ -1,13 +1,13 @@
 {
   "artifacts_sha256": {
-    "classification": "7a3145cef41f48130757ccbdb706ffc1c0e7a95651bc96305f429f153333d759",
+    "classification": "adc1437acc24efe6068990b57c670a65935c57b351848f88fc20e0891b2d6c98",
     "credited_without_identity": "1e60cd29f1e087bcddf72c49dcb354e7ad694bbdd87d00203cc51d9fd76ab722",
-    "full_c_map": "153a3cf5c77a9fad0fe7f46f566e6d49949d979b71b52115028cf80f58d2eb22",
+    "full_c_map": "cb0fae7b8ac02b6c1228cf0fae6f8f82871ec45ea921816abd73109f73d8a19a",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "c58a068a67153cad3c8a2b81fd510c7b4184e8ff7a296a9ba7301849ef957176",
-    "reviewed_identities": "0e2f1369a0d5e0551cd358617601dd8943130e7023e8dc3209140d4d74f668a6",
+    "reviewed_identities": "21757e9fea8dc2356646a5b7c12207bc57bd57fc619b9342b3efe33bc39beebf",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
   "credited_without_identity": 14,
@@ -16,42 +16,38 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "c05eece5eeb49691d59f94b6fa0860060a1f0e467377e97522d3268a05a9c5cb",
+  "queue_sha256": "0afe3361ca1051b088813e61334267965765c517ba57ba75c181aa8aa1111298",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, 2026-12-24, excerpts: \"NINE ROWS (538 of 771, 16 without identity): yes, carry on. Two passes each on unchanged C.\" (received 15:38Z); on the final table: \"OVL_009E_1081 as IDENTITY: YES\", \"OVL_0038_12FB stays a NAME: YES\" (received 15:43Z). Seven of the nine rows are recorded here; OVL_005E_26B0 and OVL_005E_2C3D wait, because the first reader had only screened their C.",
     "approved_by": "VP",
     "argument": "docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md:1-98",
-    "body_bytes": 185,
-    "body_sha256": "73556f6acaf5e6c51888d04d8b0a1fe24f59528cd287f824231450fcc1e6f869",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_005E_0C6A: 51 cases against the original instructions",
+    "body_bytes": 99,
+    "body_sha256": "a75691411c86d02b21a163db942f0564c574b6ab4f97f4cecb4b90c6c5b4c0fc",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_009E_1081: 44 cases against the original instructions",
     "code_added_in_commit": "89f071c86c13522258a0677723ac4f2cf85a24b0",
     "evidence_doc": "docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "OVL_005E_0C6A",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "OVL_009E_1081",
     "packet_pr_merge": "62153e60e008b8ce2e12e68109d4457cb43f1c62",
     "review_pr": 2350,
     "reviewed_commit": "225ccd4faf551be932f2c540d15b375cd2f445a6",
     "reviewed_commit_form": "Reviewed head of the packet PR with the C and the cases",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "Compares two bytes that near routines return for the record, shows one of two texts and passes the record on. Reads no field and no DS address.",
-      "ruling": "VP 2026-12-24, by name (ruling on the nine rows, received 15:38Z; in principle on 2026-12-23)"
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 451,
+    "overlay": 452,
     "resident": 84
   },
-  "strict_full_c_originals": 535,
-  "unknown_ownership": 276,
+  "strict_full_c_originals": 536,
+  "unknown_ownership": 275,
   "verified_game_by_domain": {
-    "overlay": 456,
+    "overlay": 457,
     "resident": 77
   },
-  "verified_game_identities": 533,
+  "verified_game_identities": 534,
   "whole_game_denominator": "unknown"
 }
