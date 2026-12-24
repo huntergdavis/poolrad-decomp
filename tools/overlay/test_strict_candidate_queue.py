@@ -204,6 +204,32 @@ class ReadyHelperTest(unittest.TestCase):
                     scq.load_ready_helpers([], [], [], root, members={self.ID}, candidates={self.ID: candidate},
                                            resident_identities=[dict(review, **changes)])
 
+    def test_strict_credit_without_identity_is_no_game_evidence_of_a_caller(self):
+        """docs/re/CREDIT_WITHOUT_IDENTITY.md: a listed routine is not a game identity."""
+        caller, _, classes = "RES_03F1_02E8", *fixture()[1:]
+        candidate = dict(scq.READY_HELPER_CANDIDATES[self.ID], callers=((caller, 0x32A, "resident_near_push_cs"),))
+        def assess(listed, **kwargs):
+            return scq.load_ready_helpers(classes, [dict(id=caller)], [], candidates={self.ID: candidate},
+                                          without_identity=listed, **kwargs)[1][0]
+        self.assertTrue(assess([])["eligible"])
+        self.assertEqual(assess([dict(id=caller)])["reasons"], [f"caller {caller} is unresolved"])
+        with self.assertRaisesRegex(ValueError, f"{caller} is unresolved"):
+            assess([dict(id=caller)], members={self.ID})
+        # The credit takes nothing away either: another class of the caller stays.
+        owner = "OVL_0019_0020"
+        candidate["callers"] = ((owner, 0x15, "overlay_far_fixup"),)
+        result = scq.load_ready_helpers(classes, [dict(id=owner)], [], candidates={self.ID: candidate},
+                                        without_identity=[dict(id=owner)])[1][0]
+        self.assertTrue(result["eligible"])
+        self.assertEqual(result["callers"][0]["classification"], "game_evidenced")
+
+    def test_the_committed_list_is_read_by_default(self):
+        caller = "RES_03F1_02E8"
+        candidate = dict(scq.READY_HELPER_CANDIDATES[self.ID], callers=((caller, 0x32A, "resident_near_push_cs"),))
+        with mock.patch.object(scq.credited_without_identity, "load", return_value=[dict(id=caller)]):
+            result = scq.load_ready_helpers([], [dict(id=caller)], [], candidates={self.ID: candidate})[1][0]
+        self.assertFalse(result["eligible"])
+
     def test_ready_helper_reaches_direct_and_transitive_callers_without_credit(self):
         inventory, ledger, classes = fixture()
         graph = callgraph()

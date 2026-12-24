@@ -30,6 +30,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/overlay"))
+import credited_without_identity                     # noqa: E402
 from overlay_inventory import find_units, parse_mz   # noqa: E402
 
 DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
@@ -61,10 +62,10 @@ class Game:
         self.md = Cs(CS_ARCH_X86, CS_MODE_16)
         self.md.detail = True
         with open(ROOT / "docs/re/function_backlog_reconciliation.csv") as f:
-            self.status = {r["id"]: r["queue_classification"] for r in csv.DictReader(f)}
+            classes = {r["id"]: r["queue_classification"] for r in csv.DictReader(f)}
         with open(ROOT / "docs/re/strict_full_c_addresses.csv") as f:
-            for r in csv.DictReader(f):
-                self.status[r["id"]] = self.status.get(r["id"], "") + ", strict credit"
+            strict = [r["id"] for r in csv.DictReader(f)]
+        self.status = caller_status(classes, strict, {r["id"] for r in credited_without_identity.load()})
         self.scan()
 
     def walk(self, unit, entry):
@@ -121,6 +122,15 @@ class Game:
 
 
 RANK = ("game_evidenced", "game_verified", "strict credit")
+WITHOUT_IDENTITY = "strict credit without a game identity"   # outside RANK: it says nothing about game ownership
+
+
+def caller_status(classes, strict, listed):
+    """"class" or "class, credit" of every routine; `listed` are the credits without a game identity."""
+    status = dict(classes)
+    for name in strict:
+        status[name] = status.get(name, "") + ", " + (WITHOUT_IDENTITY if name in listed else "strict credit")
+    return status
 
 
 def claimed(cell):
@@ -139,6 +149,8 @@ def claimed(cell):
 def holds(claim, status):
     """True if the tables give a caller at least the status claimed. Any other word must be its exact class."""
     kind, _, credit = status.partition(", ")
+    if claim == WITHOUT_IDENTITY:
+        return credit == WITHOUT_IDENTITY
     if claim not in RANK:
         return claim == kind and not credit
     have = max([RANK.index(x) for x in (kind, credit) if x in RANK], default=-1)
@@ -265,7 +277,8 @@ def check(text, game):
             for who, claim in zip(callers, statuses or []):
                 expect(holds(claim, game.status.get(who, "")), name, "caller status: %s is not %s" % (who, claim))
             for who in re.findall("credited `(%s)`" % NAME, c[0]):
-                expect(holds("strict credit", game.status.get(who, "")), name, "%s is not credited" % who)
+                expect(any(holds(x, game.status.get(who, "")) for x in ("strict credit", WITHOUT_IDENTITY)), name,
+                       "%s is not credited" % who)
         elif kind == "What it is":
             w = game.walk(unit, start)
             for m in re.finditer(r"\+(\w{4})h", c[2]):

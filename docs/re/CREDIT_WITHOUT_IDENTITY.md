@@ -31,6 +31,7 @@ A listed routine is not a game identity. It keeps the ownership `unknown` and do
 | Each row has a reason, a dated ruling, the reviewed commit and the hash of the original body | `credited_without_identity.py` |
 | The body hash of every listed row is compared with the original, also after an edit by hand | `function_queue_audit.py`, `function_accounting_refresh.py` |
 | Exactly the one approved row changes | `function_accounting_refresh.py` |
+| As a caller, a listed row is no game evidence for the routine it calls | `strict_candidate_queue.py` (ready helpers), `review_facts.py` (status of a caller) |
 | Both numbers in `PROGRESS.md`, `BATTLE_CARD.md` and the checkpoint agree with the tables, in CI and without media | `tools/update_c_callable_progress.py --check` |
 | Both numbers are shown | `PROGRESS.md`, `BATTLE_CARD.md`, `function_accounting_checkpoint.json`, `tools/dashboard/dashboard.py` |
 

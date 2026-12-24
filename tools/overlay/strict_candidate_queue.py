@@ -526,8 +526,14 @@ def assess_ready_helper(identifier, candidate, caller_classes, root=ROOT, image=
 
 
 def load_ready_helpers(classification_rows, strict_rows, identity_rows, root=ROOT,
-                       image=None, members=None, candidates=None, resident_identities=None):
-    """Validate the explicit never-credit set and report deferred candidates."""
+                       image=None, members=None, candidates=None, resident_identities=None, without_identity=None):
+    """Validate the explicit never-credit set and report deferred candidates.
+
+    A strict credit without a game identity is no game evidence: such a caller keeps the class it has without the credit.
+    `without_identity` is that list; None reads the committed one.
+    """
+    without_identity = {row["id"] for row in
+                        (credited_without_identity.load() if without_identity is None else without_identity)}
     members = READY_HELPER_MEMBERS if members is None else frozenset(members)
     candidates = READY_HELPER_CANDIDATES if candidates is None else candidates
     require(members <= candidates.keys(), "ready_helper member has no candidate evidence")
@@ -556,7 +562,8 @@ def load_ready_helpers(classification_rows, strict_rows, identity_rows, root=ROO
         classes[row["id"]] = "reviewed_identity"
     for row in strict_rows:
         require_not_driver_internal(row["id"], members, "strict_full_c_addresses.csv", "ready_helper")
-        classes[row["id"]] = "strict"
+        if row["id"] not in without_identity:
+            classes[row["id"]] = "strict"
     for row in identity_rows:
         require_not_driver_internal(row["id"], members, "reviewed_function_identities.csv", "ready_helper")
     for row in resident_identities:
@@ -1395,7 +1402,8 @@ def main():
                                         csv_rows(blobs["resident_ledger"]))
         ready_helpers, helper_assessments = load_ready_helpers(
             csv_rows(blobs["classification"]), csv_rows(blobs["strict_map"]),
-            csv_rows(blobs["identities"]), repo, image)
+            csv_rows(blobs["identities"]), repo, image,
+            without_identity=credited_without_identity.parse(blobs["without_identity"].decode()))
         state = load_queue(inventory, csv_rows(blobs["ledger"]),
                            csv_rows(blobs["classification"]),
                            csv_rows(blobs["strict_map"]), near,
