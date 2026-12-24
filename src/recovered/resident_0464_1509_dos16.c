@@ -25,7 +25,7 @@ static void res_0464_1509(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 4);       /* SUB SP,4 sets FLAGS that live to the return */
+    c->sp = sub16(c, c->sp, 4);       /* SUB SP,4 */
 
     for (unsigned i = 0; i < BLOCKS; ++i) {
         c->ax = rd16(m, c->ss, frame(c, ARG));

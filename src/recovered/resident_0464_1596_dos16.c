@@ -38,7 +38,7 @@ static void res_0464_1596(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 2);       /* SUB SP,2 sets FLAGS that live to the return */
+    c->sp = sub16(c, c->sp, 2);       /* SUB SP,2 */
 
     shift_left_four(m, c);
     wr8(m, c->ss, frame(c, SUM), get_al(c));
