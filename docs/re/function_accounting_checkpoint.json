@@ -2,13 +2,13 @@
   "artifacts_sha256": {
     "classification": "7a3145cef41f48130757ccbdb706ffc1c0e7a95651bc96305f429f153333d759",
     "credited_without_identity": "438dd4328aebaad0bbaefac5af308f3c18bd4874343d2a4b2b4230c28dc16814",
-    "full_c_map": "d48400d7618170d7fcdcdfffc90d442de3764413fd86e2072e6a509666ffeea0",
+    "full_c_map": "3fbd7c1169e54a70435423af32b7954ef936a269add88d1eb871043fd33cbc52",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "51011ce496256fa78f9788ef5c2d2f9090648c93a19e34d011d86819422bf2c7",
+    "resident_audit": "2e4309b6a4116d623dac62b2bc75039aeaf43e8059f019c82cee2f88bf619271",
     "reviewed_identities": "0e2f1369a0d5e0551cd358617601dd8943130e7023e8dc3209140d4d74f668a6",
-    "reviewed_resident_identities": "045fba79eb703a0cd3c0fad2552bed33548220277c9eca3fcf22711ce9e6aff0"
+    "reviewed_resident_identities": "03a68cf4362b7eff5c3eceb71db34b6e848f34e9ac2cef54d5b6fcc4218ee70e"
   },
   "credited_without_identity": 2,
   "inputs": {
@@ -16,19 +16,19 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "5ffb4fbc63f834e4a0958b350bb1b4b4af53696e7659e3acf9af745963de4d59",
+  "queue_sha256": "377867cf083cccc333f1c642e7f0cfab16ce735700499fbad3f61e84836fb313",
   "reviewed_change": {
     "approval_reference": "VP ruling to the Poolrad coordinator, received 2026-12-24T11:48Z (03:48 PST), excerpt: \"You may merge and start the credit PR for the 14 without asking: 6 with identity, 8 without. Expected: 529 of 769, 8 of them without a game identity.\" The VP accepted the six identities and approved the eight names on 2026-12-24T03:15Z. The reviewed commit named here has PASS from gpt-6.2-sol and claude-opus-5-5.",
     "approved_by": "VP",
     "argument": "docs/re/START_EXE_PACKET_6_IDENTITIES.md:1-144",
-    "body_bytes": 281,
-    "body_sha256": "49a9f1f5878be7a80a6840d98a589e500580cdde6e1a7f2795f96fe465d6d241",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_00BA_27D9: 62 cases against the original instructions",
+    "body_bytes": 145,
+    "body_sha256": "c0e97e3e2c9114ecf99c0211306cfbc77e48932d937ac12960d410fef556d7d5",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_00BA_2B88: 47 cases against the original instructions",
     "code_added_in_commit": "5f3526b02877c465c14d3dcdd19ff9bf4b385d05",
     "evidence_doc": "docs/re/START_EXE_PACKET_6_IDENTITIES.md",
     "game_identity": true,
     "identity_delta": 1,
-    "original_id": "RES_IMAGE_03379",
+    "original_id": "RES_IMAGE_03728",
     "packet_pr_merge": "3952bd48222c21b8583b28f939cf0508201a09ab",
     "review_pr": 2364,
     "reviewed_commit": "a0e96b412259a0f665cb87f5db01ef003b3e7827",
@@ -40,14 +40,14 @@
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 445,
-    "resident": 76
+    "resident": 77
   },
-  "strict_full_c_originals": 521,
-  "unknown_ownership": 278,
+  "strict_full_c_originals": 522,
+  "unknown_ownership": 277,
   "verified_game_by_domain": {
     "overlay": 456,
-    "resident": 75
+    "resident": 76
   },
-  "verified_game_identities": 531,
+  "verified_game_identities": 532,
   "whole_game_denominator": "unknown"
 }
