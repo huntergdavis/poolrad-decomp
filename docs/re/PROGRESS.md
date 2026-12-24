@@ -1,6 +1,6 @@
 # Callable Progress Topline
 
-**Topline: 515 of 769, 0 of them without a game identity.**
+**Topline: 529 of 769, 8 of them without a game identity.**
 
 `docs/re/progress.json` records the Desk topline count:
 `merged_c_callables` is the number of rows in

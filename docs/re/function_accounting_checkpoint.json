@@ -1,53 +1,57 @@
 {
   "artifacts_sha256": {
     "classification": "7a3145cef41f48130757ccbdb706ffc1c0e7a95651bc96305f429f153333d759",
-    "full_c_map": "6c61b650728dbda9fbb56361ffcf7e8649dbacfc0c4a550863ca16db6b17279a",
+    "credited_without_identity": "2ecc18559d2f6e088aab3513433c5f72583ec9c72facfb8a0590610886283c79",
+    "full_c_map": "f05a56e67e6c2d31c37c1d2876892d539a38132fefbca3935dddf6a9009f1da2",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "ea0ce11d0bb39711744da3e1638495e36a83395b23f11d09c73a79d06a706bc2",
-    "reviewed_identities": "0e2f1369a0d5e0551cd358617601dd8943130e7023e8dc3209140d4d74f668a6"
+    "resident_audit": "c58a068a67153cad3c8a2b81fd510c7b4184e8ff7a296a9ba7301849ef957176",
+    "reviewed_identities": "0e2f1369a0d5e0551cd358617601dd8943130e7023e8dc3209140d4d74f668a6",
+    "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
-  "credited_without_identity": 0,
+  "credited_without_identity": 8,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "884eb7b7d63195c50d2e5fb10feda4e954a3b42da9ebc0726b8bee36ffbf02b0",
+  "queue_sha256": "585a4c62eea1b53139b389dbb8decc838680eb5405365dab1dc54c2d6b3335ba",
   "reviewed_change": {
-    "approval_reference": "VP ruling to the Poolrad coordinator, received 2026-12-24T09:05Z (01:05 PST), excerpt: \"If both verdicts hold: merge and open the credit PRs without asking me: first the 11, then 7, then 0233, 1F41 and the five\". Both hold on the reviewed commit named here: gpt-6.2-sol and claude-opus-5-5, each PASS for this row. Identity accepted by the VP on 2026-12-23. On readability the VP ruled at about 2026-12-24T09:35Z: \"ALL FOUR COUNT AS THEY ARE\", among them OVL_001C_31B4 and OVL_002F_0880.",
+    "approval_reference": "VP ruling to the Poolrad coordinator, received 2026-12-24T11:48Z (03:48 PST), excerpt: \"You may merge and start the credit PR for the 14 without asking: 6 with identity, 8 without. Expected: 529 of 769, 8 of them without a game identity.\" The VP accepted the six identities and approved the eight names on 2026-12-24T03:15Z. The reviewed commit named here has PASS from gpt-6.2-sol and claude-opus-5-5.",
     "approved_by": "VP",
-    "body_bytes": 454,
-    "body_sha256": "9964836108967641b80c7c0983446af0b66055ff0bb2ad2302c626846ed8d631",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_007D_0C9A: 55 cases against the original instructions",
-    "code_added_in_commit": "7025ae8205e751ae7feaf27bc18dceba6da77021",
-    "evidence_doc": "docs/re/U_MIXED_HELIUM_5_IDENTITIES.md",
-    "game_identity": true,
-    "identity_argument": "docs/re/U_MIXED_HELIUM_5_IDENTITIES.md:1-251",
-    "identity_delta": 1,
-    "identity_pr": 2361,
-    "identity_pr_head": "de9715c29f29a16f65e2c524cd5717ef9190dddf",
-    "identity_pr_merge": "d52aeafeec8dba55232896f890444565acdac966",
-    "original_id": "OVL_007D_0C9A",
-    "review_pr": 2361,
-    "reviewed_commit": "de9715c29f29a16f65e2c524cd5717ef9190dddf",
-    "reviewed_commit_form": "Reviewed head of the identity PR",
+    "argument": "docs/re/START_EXE_PACKET_6_IDENTITIES.md:1-144",
+    "body_bytes": 26,
+    "body_sha256": "8bfb18849645ba7730d87c9e98e689c8ea91cec91e36ea0182829f1f65324cc6",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_0899_0122: 42 cases against the original instructions",
+    "code_added_in_commit": "5f3526b02877c465c14d3dcdd19ff9bf4b385d05",
+    "evidence_doc": "docs/re/START_EXE_PACKET_6_IDENTITIES.md",
+    "game_identity": false,
+    "identity_delta": 0,
+    "original_id": "RES_IMAGE_08AB2",
+    "packet_pr_merge": "3952bd48222c21b8583b28f939cf0508201a09ab",
+    "review_pr": 2364,
+    "reviewed_commit": "a0e96b412259a0f665cb87f5db01ef003b3e7827",
+    "reviewed_commit_form": "Reviewed head of the packet PR",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true
+    "strict_full_c": true,
+    "without_identity": {
+      "reason": "Looked at DS operands and arguments: two calls and one byte on the stack, no DS operand and no argument.",
+      "ruling": "VP 2026-12-24, by name (RULING on packet 6, received 03:15Z)"
+    }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 445,
-    "resident": 70
+    "resident": 84
   },
-  "strict_full_c_originals": 515,
-  "unknown_ownership": 282,
+  "strict_full_c_originals": 529,
+  "unknown_ownership": 276,
   "verified_game_by_domain": {
     "overlay": 456,
-    "resident": 71
+    "resident": 77
   },
-  "verified_game_identities": 527,
+  "verified_game_identities": 533,
   "whole_game_denominator": "unknown"
 }
