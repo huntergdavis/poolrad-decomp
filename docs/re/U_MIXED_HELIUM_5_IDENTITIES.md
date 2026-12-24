@@ -69,7 +69,7 @@ Every far call carries a relocation on its segment word, and every site is an in
 |---|---|---|---|
 | `OVL_001C_31B4` | Runs the script entries again | Repeats the following while `DS:442F` is not 0 at its end. Passes the party position bytes, two from `DS:6AAD` on ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)), to `03D5:0034` and stores the byte it returns in `DS:6AB1`. Clears window 1 +5AAh ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)). Copies the post-load selector `DS:49FA` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) to `DS:49F9` and sets it to 1. Runs the script entry word `DS:49EB` with unit 0x1C `+3171`, the ECL run function; [GAMEPLAY_PATH.md](GAMEPLAY_PATH.md) defines both. Sets the mode byte `DS:49F3` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) to 4. If the window-0 word +1CCh is 0 and `DS:84DC` is 19h, 1Ah or 1Bh, sets `DS:49FA` to 2, 3 or 4 and the mode byte to 3; for 1Ah also passes 1 to `0082:002A` if window 0 +366h is FEh and +344h is 0. Calls `03F1:02E8` and `03CA:0025` depending on `DS:49F9`, `DS:49FA` and `DS:4431`. Clears `DS:442F` and runs the entry word `DS:49E3` ([GAMEPLAY_PATH.md](GAMEPLAY_PATH.md)). If `DS:442F` is still 0, runs `DS:49E5` ([GAMEPLAY_PATH.md](GAMEPLAY_PATH.md)), puts back the pointer to the active character `DS:5D92/5D94` that it had kept and passes it to `00BA:0767` | +31BAh..+31D0h; +31D5h..+31F2h; +31F5h..+3253h; +3258h..+32AFh; +32B4h..+32CDh; +32D0h..+32E5h; +32EAh..+32F1h |
 | `OVL_0020_0B14` | Shows the item list, "Loot" | Loads "Loot" and calls `03F1:02E8`. Walks the list whose head is `DS:6810/6812` ([U1C_CLEARMONSTERS_125D.md](U1C_CLEARMONSTERS_125D.md)) by the pointer at +2Ah of each node; [OVL_0023_0239_CPU.md](OVL_0023_0239_CPU.md) defines the nodes, 63-byte records. It passes each node, with a null pointer and four zeros, to `00BA:0442`. Loads "Items: " and "Take". Passes both, the list head and three pointers to `03C5:0034`. Stores the byte it returns behind the pointer at `[BP+12h]` and copies the pointer that lies behind `[BP+0Ah]` to the place behind `[BP+0Eh]` | +0B1Eh..+0B3Fh; +0B44h..+0B87h; +0B89h..+0BE1h; +0BE6h..+0BFCh |
-| `OVL_0020_12E8` | Subtracts shares from seven totals | Walks the party list from `DS:5D96/5D98` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)) by `C+104h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)). For a record with C+84h above 7Fh and C+10Ch equal to 0, adds the low three bits of C+85h to two frame bytes; for any other record adds 1 to the second. If the first sum is not 0, takes each of the seven dwords from `DS:67F4` on ([OVL_007F_0A88_CPU.md](OVL_007F_0A88_CPU.md)) that is above 0 as a signed number, passes it and the second sum to `0AF8:0A76`, multiplies the low byte of the result by the first sum and subtracts the low word of the product, sign-extended to a dword. If at least one of the seven was above 0, even when what it subtracted was 0, calls `03F1:02E8` and walks the list again: for each record with C+84h above 7Fh, C+10Ch equal to 0 and C+85h not 0, passes the string at C+00h, joined with " takes and hides his share.", to `0709:0768`. Then loads "press <enter>/<return> to continue" and calls `03C5:002A` | +12F3h..+1358h; +135Ah..+13D5h; +13D7h..+1401h; +1406h..+148Eh; +1490h..+14C7h |
+| `OVL_0020_12E8` | Subtracts shares from seven totals | Walks the party list from `DS:5D96/5D98` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)) by `C+104h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)). For a record with C+84h above 7Fh and C+10Ch equal to 0, adds the low three bits of C+85h to two frame bytes; for any other record adds 1 to the second. If the first sum is not 0, takes each of the seven dwords from `DS:67F4` on ([OVL_007F_0A88_CPU.md](OVL_007F_0A88_CPU.md)) that is above 0 as a signed number, passes it and the second sum to `0AF8:0A76`, multiplies the low byte of the result by the first sum and subtracts the low word of the product, sign-extended to a dword. If the first sum was not 0 and at least one of the seven was above 0, even when what it subtracted was 0, calls `03F1:02E8` and walks the list again: for each record with C+84h above 7Fh, C+10Ch equal to 0 and C+85h not 0, passes the string at C+00h, joined with " takes and hides his share.", to `0709:0768`. Then loads "press <enter>/<return> to continue" and calls `03C5:002A` | +12F3h..+1358h; +135Ah..+13D5h; +13D7h..+1401h; +1406h..+148Eh; +1490h..+14C7h |
 | `OVL_0020_1527` | Frees the item list or loads the end texts | Clears window 1 +58Eh ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)), sets the mode byte `DS:49F3` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) to 6 and calls unit 0x20 `+04C9` and `+11AC`. If `DS:49FF` ([GAMEPLAY_PATH.md](GAMEPLAY_PATH.md)) is 0 or `DS:84D4` is not 0: calls `+12E8`, passes the pointer at `DS:84D6` to `+0916`, calls `+0ECD`, then passes every node of the list at `DS:6810/6812` ([U1C_CLEARMONSTERS_125D.md](U1C_CLEARMONSTERS_125D.md)) with 3Fh to `0AF8:0254` and clears the head. Otherwise sets window 1 +58Eh to 80h, loads "The END!" and calls `03F1:02E8`, sets the text cursor `DS:5E24` to 2 and `DS:5E25` to 6 ([RES_0709_TEXT_06A7_CPU.md](RES_0709_TEXT_06A7_CPU.md)), loads "The monsters rejoice for the party has been destroyed" and calls `0709:0768`, loads "Press any key to continue" and calls `0709:0BF5`. In both cases sets `DS:4A00` to 1 and clears the window-1 words +6E0h, +6E2h, +6E4h, +5C6h and +5CCh | +152Dh..+1547h; +154Ah..+1556h; +1558h..+1569h; +156Ch..+15B4h; +15B9h..+162Ch; +1631h..+1668h |
 | `OVL_002F_0880` | Party walk, then "Continue Battle:" | Passes 1 and 1 to `008C:0025`, adds 1 to `DS:6DE3` and calls `0068:007F`. Walks the party list from `DS:5D96/5D98` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)) by `C+104h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)): passes each record with 13h to `00B0:002F` and alone to `00B0:0034`. If C+10Ch is 5, adds 1 to byte +0Eh behind the runtime pointer `C+108h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) and, if that byte is then above 9, sets C+10Ch to 6. Passes 0 to unit 0x2F `+0FFF` and, if that returns nonzero, loads "Your Teammate is Dying" and calls `00BA:1693`. Calls `00BA:23DB`, which counts into `DS:6814` and `DS:6815` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). Passes the bytes +2 and +3 behind the pointer `DS:6716` ([OVL_03C6_02D5_CPU.md](OVL_03C6_02D5_CPU.md)), each plus 3, with FFh and 8 to `03E0:0052`. Stores 1 behind the pointer at `[BP+6]` if one of the two counts is 0. If `DS:6814` is not 0 and `DS:6815` and `DS:49F4` are 0, loads "Continue Battle:", calls `03C5:0039` and on 59h stores 0 there instead | +0886h..+0895h; +089Ah..+0911h; +0913h..+092Dh; +0932h; +0937h..+0957h; +095Ch..+096Dh; +0971h..+09AAh |
 | `OVL_0038_0233` | Unit 0x38 effect handler | Loads "is hardier" and calls `00BA:16EC`. Adds 1 to the constitution display input `C+14h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)). If it is then 14h or more, passes the record, 3Eh, 3Ch, FFh and 1 to `00B0:0052`, the append routine ([U9E_LIST_APPEND_0E52_CPU.md](U9E_LIST_APPEND_0E52_CPU.md)), and ends. If it is below 0Fh, ends. Otherwise goes through the eight level display slots `C+96h` to `C+9Dh` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) and adds up, for each value above 0 as a signed byte: in slot 2 the value times (C+14h - 0Fh); in the others twice the value, or the value itself if C+14h is 0Fh. Divides the low byte of C+32h minus C+B1h, taken before, by the low byte of that sum, or by 1 if it is 0. If C+14h is below 11h or C+98h is above 0, adds the quotient to `C+32h` and `C+11Bh` ([CHARACTER_FIELD_032.md](CHARACTER_FIELD_032.md)) | +0239h..+025Ch; +0260h..+0282h; +0285h..+02ADh; +02B0h..+0329h; +032Bh..+0344h; +0347h..+036Ch |
@@ -130,8 +130,6 @@ Pascal strings in the code segment of the routine's unit. The body loads each of
 
 ### Single-change mutants of thirteen routines
 
-Not yet done for the present C of `OVL_001C_31B4`, `OVL_002F_0880`, `OVL_0038_1CAD`, `OVL_0077_1A8A`, `OVL_007D_0C9A`: it was rewritten last, to make it more readable. They need this check before any credit.
-
 Each of 2,233 changes to the C of the other thirteen routines with an identity argument was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.
 
 | Result | Mutants |
@@ -141,7 +139,7 @@ Each of 2,233 changes to the C of the other thirteen routines with an identity a
 | The changed C does not compile | 51 |
 | Not noticed | 159 |
 
-SHA-256 of the result file: `199611d670da94294963119ed9f18820e9db849880c755015f7f05e6d3d85c7a`. Review then found that a change in `OVL_0038_0233`, line 164, had a wrong reason here: DI no longer points to the record there. A new case makes the checker notice it. The runs found gaps in the cases of `OVL_0020_0B14`, `OVL_0020_12E8`, `OVL_006F_1262`, `OVL_0077_0D70` and `OVL_03C6_0996`: values just beside a limit, and a list node at offset 0. A case with a note closes each; the changes that had gone unnoticed were then run again on the final cases.
+SHA-256 of the result file: `199611d670da94294963119ed9f18820e9db849880c755015f7f05e6d3d85c7a`. Review then found that a change in `OVL_0038_0233`, line 164, had a wrong reason here: DI no longer points to the record there. A new case makes the checker notice it. The runs found gaps in the cases of `OVL_0020_0B14`, `OVL_0020_12E8`, `OVL_006F_1262`, `OVL_0077_0D70` and `OVL_03C6_0996`: values just beside a limit, and a list node at offset 0. A case with a note closes each; the changes that had gone unnoticed were then run again on the cases of that time. The full sweep was not run again after the case for `OVL_0038_0233`.
 
 The 30 are in the loops of `OVL_0020_12E8`, `OVL_006F_0482`, `OVL_006F_1262`, `OVL_03C6_0996`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. In every one of them a pass had exactly the state of an earlier one, with no outside call between. The C keeps no other state from one pass to the next.
 
@@ -195,6 +193,46 @@ The 159, by line of the C file (131 lines; on 28 of them both the constant and t
 | `OVL_03C6_0996` | 152 | If the byte was replaced since the first read, it is now 31h; neither value is negative |
 | `OVL_03C6_0996` | 154, 164 | With 1 instead of 0, the value 0 is replaced by 0 |
 | `OVL_03C6_0996` | 198 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+
+### Single-change mutants of the five rewritten routines
+
+`OVL_001C_31B4`, `OVL_002F_0880`, `OVL_0038_1CAD`, `OVL_0077_1A8A` and `OVL_007D_0C9A` were rewritten last. The same check on that C: 1,054 changes.
+
+| Result | Mutants |
+|---|---|
+| The checker reports a difference | 873 |
+| The changed C never ends: its loop comes back to an identical state | 18 |
+| The changed C does not compile | 106 |
+| Not noticed | 57 |
+
+SHA-256 of the result file: `515012b0f221477d8924991d2f2865bd93bd416936da0528a2805b76a932a1b5`. The run found a gap in the cases of `OVL_0038_1CAD`: no list node had a byte of exactly 1 at +34h. A case with a note closes it; the changes to that routine that had gone unnoticed were then run again on that case, and three of them are now noticed.
+
+The 57, by line of the C file (45 lines; on 12 of them both the constant and the statement went unnoticed):
+
+| Routine | Line of the C file | Why the checker cannot tell |
+|---|---|---|
+| `OVL_001C_31B4` | 35, 41, 48, 54, 67, 105, 131, 139 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_001C_31B4` | 52, 56 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_001C_31B4` | 58 | On the way to the call both this and the comparison on line 54 found equal values, which leaves the same FLAGS; otherwise FLAGS are set again before use |
+| `OVL_001C_31B4` | 148 | The variable already holds this value. It would matter only if a write since the first read had changed it |
+| `OVL_002F_0880` | 60 | AX already holds this value |
+| `OVL_002F_0880` | 78, 88, 151, 155 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_002F_0880` | 80, 140 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_002F_0880` | 164 | The variable already holds this value. It would matter only if a write since the first read had changed it |
+| `OVL_002F_0880` | 165 | If the byte is 0, the comparison on line 151 left the same FLAGS; if not, FLAGS are set again on line 168. It would matter only if the write on line 161 had changed the byte |
+| `OVL_0038_1CAD` | 121 | AX already holds this value |
+| `OVL_0038_1CAD` | 132 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_0038_1CAD` | 135 | The number is the size of the array; a fourth element is never read |
+| `OVL_0038_1CAD` | 137 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0077_1A8A` | 141 | If the byte is 0, AL was 0 and the `OR` on line 131 left the same FLAGS; if not, FLAGS are set again before use |
+| `OVL_0077_1A8A` | 145, 149, 154, 156, 195, 200 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0077_1A8A` | 147, 193, 197, 208, 214, 245 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_0077_1A8A` | 218 | If the byte is 0, the comparison on line 214 found equal values and left the same FLAGS; if not, FLAGS are set again before use |
+| `OVL_007D_0C9A` | 83 | AX already holds this value |
+| `OVL_007D_0C9A` | 133 | The number is the size of the array; a fifth element is never read |
+| `OVL_007D_0C9A` | 205, 213 | The branch tests the value itself, and FLAGS are set again before use |
+| `OVL_007D_0C9A` | 211 | Reload of a pointer that is still in ES:DI. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_007D_0C9A` | 212 | The variable already holds this value. It would matter only if a write since the first read had changed it |
 
 ## Rows with C but without an argument
 
