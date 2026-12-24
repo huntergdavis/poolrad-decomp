@@ -13,6 +13,7 @@ MANIFEST = ROOT / "docs/re/progress.json"
 STRICT_CSV = ROOT / "docs/re/strict_full_c_addresses.csv"
 BACKLOG_CSV = ROOT / "docs/re/function_backlog_reconciliation.csv"
 EMPTY_CSV = ROOT / "docs/re/empty_unit_init.csv"
+CENSUS_CSV = ROOT / "docs/re/function_backlog_census_only.csv"
 # Strict credits without a game identity, by name (docs/re/CREDIT_WITHOUT_IDENTITY.md).
 WITHOUT_CSV = ROOT / "docs/re/credited_without_identity.csv"
 PAGE = ROOT / "docs/re/PROGRESS.md"
@@ -20,12 +21,15 @@ CHECKPOINT = ROOT / "docs/re/function_accounting_checkpoint.json"
 CARD = ROOT / "docs/BATTLE_CARD.md"
 CARD_RE = re.compile(r"\*\*(\d+) strict full-C game routines\*\* of the (\d+) counted \([^)]*\), (\d+) of them without a game identity")
 TOPLINE_RE = re.compile(r"^\*\*Topline: .*\*\*$", re.M)
-# The owner decided on 2026-12-23 that the 44 empty unit initializations leave the total of 813
-# (docs/re/STARTUP_UNITS.md). They are listed by name, and none of them can be credited.
-FORMER_DENOMINATOR = 813
+# The owner decided on 2026-12-23 that the 44 empty unit initializations leave the total
+# (docs/re/STARTUP_UNITS.md), and on 2026-12-24 that the total is the number of named routines: the callable rows
+# of the backlog and the routines that only the census has, without those 44. `named_routines` counts the names;
+# a total that differs from them is refused. No empty initialization can be credited.
 EMPTY_UNIT_INITS = 44
-LOCKED_DENOMINATOR = FORMER_DENOMINATOR - EMPTY_UNIT_INITS
+LOCKED_DENOMINATOR = 771
 RES_SEG_OFF_RE = re.compile(r"^RES_([0-9A-Fa-f]{4})_([0-9A-Fa-f]{4})$")
+OVL_RE = re.compile(r"^OVL_([0-9A-F]{4})_([0-9A-F]{4})$")
+RES_IMAGE_RE = re.compile(r"^RES_IMAGE_([0-9A-F]{5})$")
 
 
 def unique_object(pairs):
@@ -118,6 +122,40 @@ def load_empty_inits(by_id, path=EMPTY_CSV):
     if len(ids) != EMPTY_UNIT_INITS:
         raise ValueError(f"{path.name} has {len(ids)} rows, expected {EMPTY_UNIT_INITS}")
     return ids
+
+
+def address(item_id):
+    """Where the routine is: one address however the ID is spelled. An ID without an address names nothing."""
+    if match := OVL_RE.match(item_id):
+        return "overlay", int(match[1], 16), int(match[2], 16)
+    if match := RES_IMAGE_RE.match(item_id):
+        return "resident", int(match[1], 16)
+    if match := RES_SEG_OFF_RE.match(item_id):
+        return "resident", int(match[1], 16) * 16 + int(match[2], 16)
+    raise ValueError(f"{item_id!r} is not the name of a routine")
+
+
+def named_routines(backlog_csv=BACKLOG_CSV, empty_csv=EMPTY_CSV, census_csv=CENSUS_CSV):
+    """The ID of every routine in the total, each routine once."""
+    by_id, by_alias = load_backlog_index(backlog_csv)
+    names = {i for i, row in by_id.items() if row["kind"].strip() == "callable"} - load_empty_inits(by_id, empty_csv)
+    seen = {}
+    for item_id in sorted(names):
+        if address(item_id) in seen:
+            raise ValueError(f"{item_id} and {seen[address(item_id)]} in {backlog_csv.name}: one routine is named twice")
+        seen[address(item_id)] = item_id
+    with census_csv.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            item_id = row["id"].strip()
+            if row["kind"].strip() != "callable":
+                raise ValueError(f"{item_id} in {census_csv.name} is not callable")
+            if address(item_id) in seen or resolve_id(item_id, by_id, by_alias) is not None:
+                raise ValueError(f"{item_id} in {census_csv.name} is named twice")
+            seen[address(item_id)] = item_id
+            names.add(item_id)
+    if len(names) != LOCKED_DENOMINATOR:
+        raise ValueError(f"the tables name {len(names)} routines, the locked total is {LOCKED_DENOMINATOR}")
+    return names
 
 
 def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_csv=EMPTY_CSV):
@@ -214,6 +252,7 @@ def main(argv=None):
 
     try:
         progress = load_manifest(MANIFEST)
+        named_routines()
         expected = compute_strict_count(STRICT_CSV, BACKLOG_CSV)
         page = PAGE.read_text(encoding="utf-8")
         without = count_without_identity()

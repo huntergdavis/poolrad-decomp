@@ -1,10 +1,20 @@
 # Callable Progress Topline
 
-**Topline: 529 of 769, 8 of them without a game identity.**
+**Topline: 529 of 771, 8 of them without a game identity.**
 
 `docs/re/progress.json` records the Desk topline count:
 `merged_c_callables` is the number of rows in
-`docs/re/strict_full_c_addresses.csv`, over the locked denominator `769`.
+`docs/re/strict_full_c_addresses.csv`, over the locked denominator `771`.
+
+The denominator is a number of names, `808 + 7 - 44 = 771`:
+
+| Routines | Where they are named |
+|---|---|
+| 808 | rows with `kind == "callable"` in [function_backlog_reconciliation.csv](function_backlog_reconciliation.csv) |
+| 7 more | [function_backlog_census_only.csv](function_backlog_census_only.csv): 2 in overlay unit 16h, 5 in the timer driver at segment `08AE` |
+| 44 fewer | the empty unit initializations in [empty_unit_init.csv](empty_unit_init.csv) |
+
+The tool below counts these names by address, each routine once, and refuses a total that differs from them.
 
 ## Command
 
@@ -41,14 +51,14 @@ in `empty_unit_init.csv` with the class `empty_unit_init`, the evidence is in
 credit for any of them. `OVL_0086_3092` has the same bytes but is a handler, so
 it stays in the total, and so do the initializations with real code.
 
+On 2026-12-24 the owner set the total to `771`. The former `813` had come from
+a figure whose origin was never found; the names give `815` with the 44 and
+`771` without them.
+
 ## What the check does not prove
 
-`docs/re/function_backlog_reconciliation.csv` has 808 rows with
-`kind == "callable"`, the 44 empty initializations included, against the former
-total of 813. The census (`FUNCTION_CEILING_CENSUS.md`) found
-seven more routines that have no row in the table: 2 in an overlay unit and 5
-in the timer driver at segment `08AE`. No credited ID is one of them;
-crediting one requires adding a row first.
-
-`808 + 7 = 815`, and the file that explains `815` against `813` was not found,
-so that discrepancy remains open. It carries over into `769`.
+That every callable routine of the game is among the names. The seven census-only
+routines have no row in the backlog table. Crediting one requires moving it there
+first: a new row in the backlog and its line out of the census-only file, in one change. The way the starts were found, and its limits, are in
+[FUNCTION_CEILING_CENSUS.md](FUNCTION_CEILING_CENSUS.md) and
+[FUNCTION_BACKLOG_RECONCILIATION.md](FUNCTION_BACKLOG_RECONCILIATION.md).

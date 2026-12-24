@@ -4,7 +4,7 @@ START.EXE's main program begins with 48 far calls, one after another, at image o
 
 In 44 units the initialization is `PUSH BP; MOV BP,SP; POP BP; RETF` and nothing else, five bytes. That is what the compiler emits for a unit without initialization code. In the 34 overlay units among them it is the last five bytes of the unit. Four units have real code there.
 
-The owner decided on 2026-12-23: "for poolrad, yes remove empty functions unless they serve some purpose later, or we could just make them empty stubs". So they stay in the C as empty stubs. **Zero credit.** They are not in the total of 769 either: [empty_unit_init.csv](empty_unit_init.csv) lists them with the class `empty_unit_init`.
+The owner decided on 2026-12-23: "for poolrad, yes remove empty functions unless they serve some purpose later, or we could just make them empty stubs". So they stay in the C as empty stubs. **Zero credit.** They are not in the total of 771 either: [empty_unit_init.csv](empty_unit_init.csv) lists them with the class `empty_unit_init`.
 
 `OVL_0086_3092` has the same five bytes but is not an initialization: unit 0086 stores its stub in a handler table at +3788h, and the unit's own initialization is `OVL_0086_37B0`. It is not in this list.
 

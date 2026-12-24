@@ -10,10 +10,12 @@ SCRIPT = ROOT / "tools/update_c_callable_progress.py"
 
 
 EMPTY = [f"OVL_0F00_{n:04X}" for n in range(44)]
+CENSUS = [f"RES_0F01_{n:04X}" for n in range(7)]
+TOTAL = 771
 
 
 def make_temp_repo(
-    tmp_dir, *, strict_rows=None, backlog_rows=None, progress=None, empty=EMPTY, without=()
+    tmp_dir, *, strict_rows=None, backlog_rows=None, progress=None, empty=EMPTY, without=(), census=CENSUS, spare=0
 ):
     tmp = Path(tmp_dir)
     tools_dir = tmp / "tools"
@@ -38,10 +40,12 @@ def make_temp_repo(
             ("RTL_0001_0000", "", "library_inferred"),
         ]
     backlog_rows = list(backlog_rows) + [(i, "", "callable") for i in EMPTY]
+    fill = TOTAL + len(EMPTY) - len(CENSUS) - sum(k == "callable" for _, _, k in backlog_rows) + spare
+    backlog_rows += [(f"OVL_0F02_{n:04X}", f"0xf02:{n:#06x}", "callable") for n in range(fill)]
     if progress is None:
         progress = {
             "merged_c_callables": len(strict_rows),
-            "locked_denominator": 769,
+            "locked_denominator": TOTAL,
         }
 
     strict_lines = ["id,evidence_doc"] + [f"{i},{e}" for i, e in strict_rows]
@@ -63,6 +67,10 @@ def make_temp_repo(
         "\n".join(empty_lines) + "\n", encoding="utf-8"
     )
 
+    (docs_re / "function_backlog_census_only.csv").write_text(
+        "\n".join(["id,kind", *(f"{i},callable" for i in census)]) + "\n", encoding="utf-8"
+    )
+
     (docs_re / "progress.json").write_text(
         json.dumps(progress, indent=2) + "\n", encoding="utf-8"
     )
@@ -70,7 +78,7 @@ def make_temp_repo(
         "\n".join(["id,reason,ruling", *without]) + "\n", encoding="utf-8"
     )
     (docs_re / "PROGRESS.md").write_text(
-        f"# Page\n\n**Topline: {len(strict_rows)} of 769, {len(without)} of them without a game identity.**\n\nText.\n",
+        f"# Page\n\n**Topline: {len(strict_rows)} of {TOTAL}, {len(without)} of them without a game identity.**\n\nText.\n",
         encoding="utf-8",
     )
     (docs_re / "function_accounting_checkpoint.json").write_text(
@@ -81,7 +89,7 @@ def make_temp_repo(
 
 
 def card(count, without):
-    return (f"The checkpoint is **{count} strict full-C game routines** of the 769 counted (1 overlay, 1 resident), "
+    return (f"The checkpoint is **{count} strict full-C game routines** of the {TOTAL} counted (1 overlay, 1 resident), "
             f"{without} of them without a game identity, and more.\n")
 
 
@@ -103,7 +111,7 @@ class UpdateCallableProgressTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             repo = make_temp_repo(
                 tmp_dir,
-                progress={"merged_c_callables": 1, "locked_denominator": 769},
+                progress={"merged_c_callables": 1, "locked_denominator": TOTAL},
             )
             check = run_tool(repo, "--check")
             self.assertEqual(check.returncode, 1)
@@ -115,7 +123,7 @@ class UpdateCallableProgressTests(unittest.TestCase):
                 (repo / "docs/re/progress.json").read_text(encoding="utf-8")
             )
             self.assertEqual(repaired["merged_c_callables"], 2)
-            self.assertEqual(repaired["locked_denominator"], 769)
+            self.assertEqual(repaired["locked_denominator"], TOTAL)
 
             recheck = run_tool(repo, "--check")
             self.assertEqual(recheck.returncode, 0, msg=recheck.stderr)
@@ -130,7 +138,7 @@ class UpdateCallableProgressTests(unittest.TestCase):
             self.assertEqual(check.returncode, 1)
             self.assertIn("topline", check.stderr)
             self.assertEqual(run_tool(repo).returncode, 0)
-            self.assertIn("**Topline: 2 of 769, 1 of them without a game identity.**\n\nText.", page.read_text())
+            self.assertIn("**Topline: 2 of 771, 1 of them without a game identity.**\n\nText.", page.read_text())
             page.write_text("no line\n")
             self.assertIn("exactly one topline", run_tool(repo, "--check").stderr)
 
@@ -222,11 +230,32 @@ class UpdateCallableProgressTests(unittest.TestCase):
         self.check_fails("not a callable backlog row", empty=EMPTY[:-1] + ["OVL_9999_9999"])
         self.check_fails("not a callable backlog row", empty=EMPTY[:-1] + ["RTL_0001_0000"])
 
-    def test_the_former_denominator_fails(self):
-        self.check_fails(
-            "invalid callable progress manifest",
-            progress={"merged_c_callables": 2, "locked_denominator": 813},
-        )
+    def test_the_former_denominators_fail(self):
+        for former in (813, 769):
+            self.check_fails(
+                "invalid callable progress manifest",
+                progress={"merged_c_callables": 2, "locked_denominator": former},
+            )
+
+    def test_the_total_is_the_number_of_named_routines(self):
+        self.check_fails("name 772 routines, the locked total is 771", spare=1)
+        self.check_fails("name 770 routines, the locked total is 771", spare=-1)
+        self.check_fails("name 770 routines, the locked total is 771", census=CENSUS[:-1])
+        self.check_fails("is named twice", census=CENSUS[:-1] + CENSUS[:1])
+        self.check_fails("is named twice", census=CENSUS[:-1] + ["OVL_001C_00F4"])
+        self.check_fails("is named twice", census=CENSUS[:-1] + ["RES_0709_00A0"])
+        self.check_fails("is named twice", census=CENSUS[:-1] + EMPTY[:1])
+        # One routine under two spellings: RES_0F01_0000 is RES_IMAGE_0F010.
+        rows = [("RES_IMAGE_07130", "", "callable"), ("OVL_001C_00F4", "0x1c:0x00f4", "callable")]
+        self.check_fails("is named twice", census=CENSUS[:-1] + ["RES_IMAGE_0F010"])
+        self.check_fails("is named twice", backlog_rows=rows + [("RES_IMAGE_0F010", "", "callable")])
+        self.check_fails("is named twice", backlog_rows=rows + [("RES_0F01_0010", "", "callable")], census=CENSUS[:-1] + ["RES_IMAGE_0F020"])
+        self.check_fails("is named twice", backlog_rows=rows + [("RES_0713_0000", "", "callable")])
+        self.check_fails("'' is not the name of a routine", census=CENSUS[:-1] + [""])
+        self.check_fails("is not the name of a routine", census=CENSUS[:-1] + ["seven"])
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            proc = run_tool(make_temp_repo(tmp_dir, spare=1))
+            self.assertEqual(proc.returncode, 1, "the updater must refuse it too")
 
     def test_the_real_list_matches_the_stubs(self):
         listed = {

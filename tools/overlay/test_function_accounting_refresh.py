@@ -98,8 +98,7 @@ class AccountingRefreshTest(unittest.TestCase):
 
     def test_the_locked_total_is_the_one_of_the_topline(self):
         source = (Path(ar.__file__).resolve().parents[1] / "update_c_callable_progress.py").read_text()
-        values = {name: int(value) for name, value in re.findall(r"^(FORMER_DENOMINATOR|EMPTY_UNIT_INITS) = (\d+)$", source, re.M)}
-        self.assertEqual(ar.LOCKED_TOTAL, values["FORMER_DENOMINATOR"] - values["EMPTY_UNIT_INITS"])
+        self.assertEqual([str(ar.LOCKED_TOTAL)], re.findall(r"^LOCKED_DENOMINATOR = (\d+)$", source, re.M))
 
     def test_identity_only_does_not_gain_strict_credit(self):
         before, credits, approval = fixture()
@@ -151,7 +150,7 @@ class AccountingRefreshTest(unittest.TestCase):
         checkpoint = ar.make_checkpoint(after, json.dumps(after).encode(), approval)
         original = f"prefix\n{ar.BEGIN}\nold accounting\n{ar.END}\n128 of 64,000 pixels\n"
         rendered = ar.render_battle_card(original, checkpoint)
-        self.assertIn("**2 strict full-C game routines** of the 769 counted", rendered)
+        self.assertIn("**2 strict full-C game routines** of the 771 counted", rendered)
         self.assertIn("0 of them without a game identity", rendered)
         self.assertIn("128 of 64,000 pixels", rendered)
         self.assertNotIn("old accounting", rendered)
