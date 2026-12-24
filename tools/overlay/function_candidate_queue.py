@@ -27,6 +27,7 @@ import json
 from pathlib import Path
 import re
 
+from credited_without_identity import credit_allowed
 from function_accounting_refresh import aliases_for
 from function_queue import (DEFAULT_CREDIT, OVERLAY_CLASSES, RESIDENT_CLASSES,
                             check_inputs, grade, index_unique, ownership, require)
@@ -91,7 +92,7 @@ def validate_queue(queue, credits):
         require(credit["id"] in aliases, "strict manifest original absent from queue")
         target = aliases[credit["id"]]
         require(target["id"] not in credited, "duplicate strict credit through aliases")
-        require(target["game_or_library"] == "game_verified", "strict original lacks verified identity")
+        require(credit_allowed(target), "strict original lacks verified identity")
         doc = credit.get("evidence_doc", "")
         require(doc.startswith("docs/re/") and ".." not in doc.split("/"), "invalid strict evidence path")
         credited.add(target["id"])

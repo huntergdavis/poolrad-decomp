@@ -46,6 +46,13 @@ class RecordShaGuardTest(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual((checked, marked), (1, 1))
 
+    def test_a_word_in_a_reason_is_no_marker(self):
+        root = self.tree("")
+        path = root / "docs/re/credited_without_identity.csv"
+        for sha, count in ((FAKE, 1), (KNOWN, 0)):
+            path.write_text(f"OVL_0099_9999,its data is unknown and unresolved,VP,1,{sha},{BODY},73\n")
+            self.assertEqual(len(guard.scan(root, {KNOWN})[0]), count)
+
     def test_body_digest_is_not_treated_as_commit(self):
         root = self.tree(f"OVL_0038_25BC,x.md,1102,{KNOWN},{BODY},73\n")
         _, checked, _, _ = guard.scan(root, {KNOWN})

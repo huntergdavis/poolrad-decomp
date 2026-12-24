@@ -206,9 +206,9 @@ def overlay_stub_words(exe, ovr, image):
                 raw_plus_0x800_words=deltas[0x800], differences=differences)
 
 
-def audit(exe, ovr, near=False):
+def audit(exe, ovr, near=False, game_targets=None):
     require(digest(ovr) == OVR_SHA256, "unsupported GAME.OVR hash")
-    previous = collect(exe, ovr)
+    previous = collect(exe, ovr, game_targets)
     image, origin, fill, loader = unpack(exe)
     reloc_sites, reloc = relocations(exe, image)
     stubs = overlay_stub_words(exe, ovr, image)

@@ -154,9 +154,12 @@ class AuditTest(unittest.TestCase):
         rows = self.other()
         self.assertEqual(len(self.base["rows"]), 145)
         named = {start for start, r in rows.items() if r["id"].startswith("RES_")}
-        self.assertEqual(named, set(rc.REVIEWED_RESIDENTS))
+        image = bytes(rc.unpack(self.exe)[0])
+        manifest = rc.manifest_names(image, list(ri.load_reviewed_identities().values()) + rc.credited_without_identity.load())
+        allowed = set(rc.REVIEWED_RESIDENTS) | (set(manifest) & set(rows))
+        self.assertEqual(named, allowed)
         for start, row in rows.items():
-            if start not in rc.REVIEWED_RESIDENTS:
+            if start not in allowed:
                 self.assertTrue(row["id"].startswith("RPRO_"), row["id"])    # condition 1: never a pattern over RPRO ids
                 self.assertNotIn("discovery_id", row)
         for start in rc.REVIEWED_RESIDENTS:
@@ -169,8 +172,9 @@ class AuditTest(unittest.TestCase):
         for start, target in rc.REVIEWED_RESIDENTS.items():
             want = "game_verified" if target in GRANTED_NEAR_ONLY else "unresolved"
             self.assertEqual(self.other()[start]["classification"], want)
-        # 53 verified overlay-called entries (including RES_00BA_2433, RES_0464_02A5, RES_00BA_2686, RES_0464_248E and RES_0464_0111), plus the granted near-only bodies.
-        self.assertEqual(self.base["summary"]["game_verified"], 53 + len(GRANTED_NEAR_ONLY))
+        # The program entry and one row for each entry of the set: no more and no less. The closed part of the set is 70.
+        self.assertEqual(len(ri.BASE_GAME_SPECIFIC_TARGETS), 52 + len(GRANTED_NEAR_ONLY))
+        self.assertEqual(self.base["summary"]["game_verified"], 1 + len(ri.GAME_SPECIFIC_TARGETS))
 
     def test_ownership_comes_only_from_game_specific_targets(self):
         # Remove the loader-called body's ownership while leaving its reviewed name intact.

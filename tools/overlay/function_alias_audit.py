@@ -96,7 +96,10 @@ def audit_aliases(queue, inventory, resident):
         identity = registry[row["id"]]
         require(registry.get(row["original_address"]) == identity, "original address disagrees with registry")
         require(row["strict_full_c"] in (0, 1), "invalid strict credit")
-        require(not row["strict_full_c"] or row["game_or_library"] == "game_verified",
+        listed = row.get("credited_without_identity")
+        require(not listed or (row["strict_full_c"] and row["game_or_library"] == "unknown"
+                               and listed["reason"] and listed["ruling"]), "invalid row in the list without identity")
+        require(not row["strict_full_c"] or row["game_or_library"] == "game_verified" or listed,
                 "strict credit on unknown or inferred-library ownership")
         if row["id"].startswith("RES_IMAGE_") and identity.startswith("RES_IMAGE_"):
             owners = resident_owners[identity] - {"unknown"}

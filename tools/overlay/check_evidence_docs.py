@@ -33,6 +33,7 @@ from pathlib import Path
 RECORDS = (
     "docs/re/strict_full_c_addresses.csv",
     "docs/re/reviewed_function_identities.csv",
+    "docs/re/reviewed_resident_identities.csv",
     "docs/re/partial_callee_models.csv",
 )
 ROW_ID = re.compile(r"(OVL|RES)_([0-9A-F]{4})_([0-9A-F]{4})")

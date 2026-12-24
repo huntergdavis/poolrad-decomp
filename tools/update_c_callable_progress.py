@@ -13,6 +13,13 @@ MANIFEST = ROOT / "docs/re/progress.json"
 STRICT_CSV = ROOT / "docs/re/strict_full_c_addresses.csv"
 BACKLOG_CSV = ROOT / "docs/re/function_backlog_reconciliation.csv"
 EMPTY_CSV = ROOT / "docs/re/empty_unit_init.csv"
+# Strict credits without a game identity, by name (docs/re/CREDIT_WITHOUT_IDENTITY.md).
+WITHOUT_CSV = ROOT / "docs/re/credited_without_identity.csv"
+PAGE = ROOT / "docs/re/PROGRESS.md"
+CHECKPOINT = ROOT / "docs/re/function_accounting_checkpoint.json"
+CARD = ROOT / "docs/BATTLE_CARD.md"
+CARD_RE = re.compile(r"\*\*(\d+) strict full-C game routines\*\* of the (\d+) counted \([^)]*\), (\d+) of them without a game identity")
+TOPLINE_RE = re.compile(r"^\*\*Topline: .*\*\*$", re.M)
 # The owner decided on 2026-12-23 that the 44 empty unit initializations leave the total of 813
 # (docs/re/STARTUP_UNITS.md). They are listed by name, and none of them can be credited.
 FORMER_DENOMINATOR = 813
@@ -161,6 +168,41 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
     return count
 
 
+def count_without_identity(path=WITHOUT_CSV, strict_csv=STRICT_CSV):
+    """Rows of the list: each complete, named once, and strictly credited."""
+    with strict_csv.open(encoding="utf-8", newline="") as handle:
+        strict = {row["id"].strip() for row in csv.DictReader(handle)}
+    ids = set()
+    with path.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            item_id = row["id"].strip()
+            if item_id in ids:
+                raise ValueError(f"duplicate ID in {path.name}: {item_id}")
+            if item_id not in strict:
+                raise ValueError(f"{item_id} in {path.name} has no strict credit")
+            if not (row["reason"] or "").strip() or not (row["ruling"] or "").strip():
+                raise ValueError(f"{item_id} in {path.name} lacks its reason or ruling")
+            ids.add(item_id)
+    return len(ids)
+
+
+def with_topline(text, count, without):
+    if len(TOPLINE_RE.findall(text)) != 1:
+        raise ValueError(f"{PAGE.name} needs exactly one topline")
+    return TOPLINE_RE.sub(f"**Topline: {count} of {LOCKED_DENOMINATOR}, {without} of them without a game identity.**", text)
+
+
+def check_other_pages(count, without, checkpoint=CHECKPOINT, card=CARD):
+    """The checkpoint and the battle card are written by the accounting tool; both must carry the same two numbers."""
+    record = json.loads(checkpoint.read_text(encoding="utf-8"))
+    found = (record.get("strict_full_c_originals"), record.get("credited_without_identity"))
+    if found != (count, without):
+        raise ValueError(f"{checkpoint.name} has {found}, the tables give {(count, without)}")
+    found = [tuple(map(int, match)) for match in CARD_RE.findall(card.read_text(encoding="utf-8"))]
+    if found != [(count, LOCKED_DENOMINATOR, without)]:
+        raise ValueError(f"{card.name} has {found}, the tables give {(count, LOCKED_DENOMINATOR, without)}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -173,6 +215,11 @@ def main(argv=None):
     try:
         progress = load_manifest(MANIFEST)
         expected = compute_strict_count(STRICT_CSV, BACKLOG_CSV)
+        page = PAGE.read_text(encoding="utf-8")
+        without = count_without_identity()
+        new_page = with_topline(page, expected, without)
+        if args.check:
+            check_other_pages(expected, without)
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -186,10 +233,14 @@ def main(argv=None):
                 file=sys.stderr,
             )
             return 1
+        if page != new_page:
+            print(f"error: the topline of {PAGE.name} differs from the tables", file=sys.stderr)
+            return 1
         return 0
 
     progress["merged_c_callables"] = expected
     MANIFEST.write_text(json.dumps(progress, indent=2) + "\n", encoding="utf-8")
+    PAGE.write_text(new_page, encoding="utf-8")
     return 0
 
 

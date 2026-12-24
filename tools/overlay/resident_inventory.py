@@ -8,6 +8,7 @@ Mappings below apply only to the observed call targets, not whole segments.
 
 import argparse
 from collections import Counter, defaultdict
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -34,8 +35,9 @@ MAPPED_RANGES = {
 }
 
 # These targets operate on character sidecar lists, the loader-backed party
-# list, or character-linked game state; see the RESIDENT_* evidence notes.
-GAME_SPECIFIC_TARGETS = {(0x3F1, 0x0137), (0xBA, 0x17E3), (0x709, 0x0DD3), (0x709, 0x05EB), (0x709, 0x0CAB), (0x0BA, 0x1816),
+# list, or character-linked game state; see the RESIDENT_* evidence notes. This set is closed: a later identity is a
+# row of docs/re/reviewed_resident_identities.csv, like the overlay identities.
+BASE_GAME_SPECIFIC_TARGETS = {(0x3F1, 0x0137), (0xBA, 0x17E3), (0x709, 0x0DD3), (0x709, 0x05EB), (0x709, 0x0CAB), (0x0BA, 0x1816),
                          (0x709, 0x01DF), (0x709, 0x0626),
                          (0x899, 0x0104),
                          (0x709, 0x0DBE),
@@ -46,6 +48,33 @@ GAME_SPECIFIC_TARGETS = {(0x3F1, 0x0137), (0xBA, 0x17E3), (0x709, 0x0DD3), (0x70
                          (0x0BA, 0x0B73), (0x709, 0x0D68), (0x802, 0x094A), (0x709, 0x00A0), (0x709, 0x00B7), (0x0BA, 0x0973), (0x709, 0x0BF5), (0x464, 0x1951), (0x464, 0x08D4), (0x0BA, 0x2228), (0x464, 0x0D71), (0x464, 0x15C7), (0x709, 0x0768), (0x709, 0x09E3), (0x464, 0x1B52), (0x0BA, 0x2433), (0x464, 0x02A5), (0x0BA, 0x2686), (0x464, 0x248E), (0x464, 0x0111)}
 
 
+ROOT = Path(__file__).resolve().parents[2]
+REVIEWED_IDENTITIES = ROOT / "docs/re/reviewed_resident_identities.csv"
+IDENTITY_FIELDS = ("id", "evidence_doc", "review_pr", "reviewed_commit", "body_sha256", "body_bytes")
+
+
+def load_reviewed_identities(path=REVIEWED_IDENTITIES, root=ROOT):
+    """Accepted START.EXE identities after the closed set above: {(segment, offset): row}."""
+    result = {}
+    with Path(path).open(newline="") as source:
+        reader = csv.DictReader(source)
+        require(tuple(reader.fieldnames or ()) == IDENTITY_FIELDS, "resident identity manifest columns differ")
+        for row in reader:
+            match = re.fullmatch(r"RES_([0-9A-F]{4})_([0-9A-F]{4})", row["id"] or "")
+            require(match and all(row.get(key) for key in IDENTITY_FIELDS)
+                    and re.fullmatch(r"[0-9a-f]{40}", row["reviewed_commit"]) and re.fullmatch(r"[1-9]\d*", row["review_pr"])
+                    and re.fullmatch(r"[0-9a-f]{64}", row["body_sha256"]) and re.fullmatch(r"[1-9]\d*", row["body_bytes"]),
+                    f"resident identity lacks canonical address/approval provenance: {row['id']}")
+            address = tuple(int(x, 16) for x in match.groups())
+            require(address not in result and address not in BASE_GAME_SPECIFIC_TARGETS,
+                    f"duplicate reviewed resident identity: {row['id']}")
+            doc = row["evidence_doc"]
+            require(doc.startswith("docs/re/") and ".." not in doc.split("/") and (Path(root) / doc).is_file(),
+                    f"resident identity evidence document is absent: {row['id']}")
+            result[address] = row
+    return result
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -53,6 +82,9 @@ def digest(data):
 def require(condition, message):
     if not condition:
         raise SystemExit(message)
+
+
+GAME_SPECIFIC_TARGETS = BASE_GAME_SPECIFIC_TARGETS | set(load_reviewed_identities())
 
 
 def image_offset(segment, offset):
@@ -99,7 +131,8 @@ def runtime_anchors(image, header_bytes):
     return result
 
 
-def collect(exe, ovr):
+def collect(exe, ovr, game_targets=None):
+    game_targets = GAME_SPECIFIC_TARGETS if game_targets is None else game_targets
     require(digest(exe) == START_SHA256 and digest(ovr) == OVR_SHA256,
             "unsupported DOS build: executable hashes differ from the audited version")
     mz = parse_mz(exe)
@@ -164,7 +197,7 @@ def collect(exe, ovr):
             require(0 <= pos <= len(image) - 3 and
                     image[pos:pos + 3] == b"\x55\x89\xe5",
                     f"mapped target {segment:04x}:{offset:04x} is not a Pascal prologue")
-        classification = ("game_verified" if (segment, offset) in GAME_SPECIFIC_TARGETS
+        classification = ("game_verified" if (segment, offset) in game_targets
                           else "game_or_other_library_unresolved")
         resident.append(dict(id=f"RES_{segment:04X}_{offset:04X}",
                              segment=segment, offset=offset,
@@ -183,7 +216,7 @@ def collect(exe, ovr):
             "mapped target count changed")
     require(len(set(mapped_offsets)) == len(mapped_offsets),
             "mapped resident targets alias the same file offset")
-    require(sum(x["classification"] == "game_verified" for x in resident) == 52,
+    require(sum((x["segment"], x["offset"]) in BASE_GAME_SPECIFIC_TARGETS for x in resident) == 52,
             "verified game subset changed")
     raw_prologues = len(list(re.finditer(b"\x55\x89\xe5", image)))
     require(raw_prologues == 132, "resident raw prologue count changed")

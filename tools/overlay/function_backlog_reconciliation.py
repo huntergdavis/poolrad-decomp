@@ -17,6 +17,7 @@ import re
 
 import check_checker_builds as checker_contracts
 import checker_execution
+from credited_without_identity import credit_allowed
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -101,6 +102,8 @@ def validate_queue(blob, checkpoint, tree_hashes):
             "strict-credit count differs")
     require(sum(r["game_or_library"] == "game_verified" for r in rows) ==
             checkpoint["verified_game_identities"], "verified-identity count differs")
+    require(sum(bool(r.get("credited_without_identity")) for r in rows) ==
+            checkpoint.get("credited_without_identity", 0), "count without identity differs")
     seen_ids, seen_aliases, seen_addresses = set(), set(), set()
     for row in rows:
         require(row["id"] not in seen_ids, "duplicate queue ID")
@@ -112,7 +115,7 @@ def validate_queue(blob, checkpoint, tree_hashes):
             require(alias not in seen_aliases, "alias belongs to multiple originals")
             seen_aliases.add(alias)
         if row["strict_full_c"]:
-            require(row["game_or_library"] == "game_verified", "credit lacks game identity")
+            require(credit_allowed(row), "credit lacks game identity")
             require(census_kind(row)[0] == "callable", "credit on excluded library row")
     return queue
 

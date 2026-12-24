@@ -29,6 +29,8 @@ from pathlib import Path
 TARGETS = (
     "docs/re/strict_full_c_addresses.csv",
     "docs/re/reviewed_function_identities.csv",
+    "docs/re/reviewed_resident_identities.csv",
+    "docs/re/credited_without_identity.csv",
     "docs/re/partial_callee_models.csv",
     "docs/re/resident_callable_ledger.csv",
     "docs/re/function_accounting_checkpoint.json",
@@ -37,6 +39,10 @@ SHA40 = re.compile(r"(?<![0-9a-fA-F])[0-9a-f]{40}(?![0-9a-fA-F])")
 # An explicit marker lets a genuinely external id stay in the record.
 MARKERS = re.compile(r"\b(external|unknown|not[-_ ]in[-_ ]repo|upstream|unresolved)\b",
                      re.IGNORECASE)
+
+
+# These two always name a commit of this repository, and one has a free-text reason: a word there is no marker.
+NO_MARKERS = {"docs/re/reviewed_resident_identities.csv", "docs/re/credited_without_identity.csv"}
 
 
 def commits(root):
@@ -89,7 +95,7 @@ def scan(root, known, shallow=None, exists=None):
                 checked += 1
                 if token in known:
                     continue
-                if MARKERS.search(line):
+                if rel not in NO_MARKERS and MARKERS.search(line):
                     marked += 1
                     continue
                 if shallow and not check_object(token):

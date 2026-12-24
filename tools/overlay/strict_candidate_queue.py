@@ -30,6 +30,8 @@ import re
 import subprocess
 import sys
 
+import credited_without_identity
+from credited_without_identity import credit_allowed
 from function_queue import DIGESTS, check_inputs, number, overlay_rows
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +52,7 @@ FRESHNESS_INPUTS = {
     "driver_internal": "docs/re/driver_internal_models.csv",
     "resident_runtime": "docs/re/resident_runtime_models.csv",
     "identities": "docs/re/reviewed_function_identities.csv",
+    "without_identity": "docs/re/credited_without_identity.csv",
     "ready_helper_rules": "tools/overlay/strict_candidate_queue.py",
     "resident_ledger": "docs/re/resident_callable_ledger.csv",
 }
@@ -784,7 +787,7 @@ def require_not_declared_boundary(row_id):
 
 def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
                partial_rows=None, driver_internal=frozenset(), identity_rows=(), resident_runtime=frozenset(),
-               ready_helpers=frozenset()):
+               ready_helpers=frozenset(), without_identity=()):
     """Validated join: reuse function_queue's overlay row construction."""
     for endpoint, terminal in RUNTIME_COVERED_TERMINALS.items():
         require(endpoint not in RUNTIME_COVERED_ENDPOINTS or terminal in DECLARED_BOUNDARY_ENDPOINTS,
@@ -821,6 +824,11 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
         for alias in [row["id"], *row["aliases"]]:
             require(alias not in aliases, "alias maps to more than one original")
             aliases[alias] = row
+    for entry in without_identity:
+        require(entry["id"] in aliases or entry["id"].startswith("RES_"),
+                f"{entry['id']}: in the list without identity, absent from the overlay queue")
+        if entry["id"] in aliases:
+            aliases[entry["id"]]["credited_without_identity"] = dict(reason=entry["reason"], ruling=entry["ruling"])
     strict_overlay, strict_resident_ids = set(), set()
     for credit in strict_rows:
         target = aliases.get(credit["id"])
@@ -830,8 +838,7 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
                     "strict full-C address is absent from the overlay queue")
             strict_resident_ids.add(credit["id"])
             continue
-        require(target["game_or_library"] == "game_verified",
-                "strict full-C credit lacks verified game identity")
+        require(credit_allowed(target), "strict full-C credit lacks verified game identity")
         require(credit["evidence_doc"].startswith("docs/re/")
                 and ".." not in credit["evidence_doc"].split("/"),
                 "missing strict full-C provenance")
@@ -1318,6 +1325,8 @@ def main():
                         help="declared near-called resident runtime bodies (ready, never credits)")
     parser.add_argument("--identities", default=str(DEFAULT_IDENTITIES),
                         help="reviewed identity table, checked disjoint from driver_internal")
+    parser.add_argument("--without-identity", default=str(credited_without_identity.PATH),
+                        help="strict credits without a game identity, by name")
     parser.add_argument("--ovr", help="hash-pinned GAME.OVR for PUSH CS call-site checks")
     parser.add_argument("--exe", default=str(ROOT / "resources/DOS/POOLRAD/START.EXE"),
                         help="hash-pinned START.EXE; required whenever driver_internal or resident_runtime has members "
@@ -1333,7 +1342,7 @@ def main():
              "ledger": Path(args.ledger), "classification": Path(args.classification),
              "strict_map": Path(args.strict_map), "partial_models": Path(args.partial_models),
              "driver_internal": Path(args.driver_internal), "resident_runtime": Path(args.resident_runtime),
-             "identities": Path(args.identities),
+             "identities": Path(args.identities), "without_identity": Path(args.without_identity),
              "ready_helper_rules": Path(__file__),
              "resident_ledger": Path(args.repo) / RESIDENT_LEDGER}
     for name, relative in FRESHNESS_INPUTS.items():
@@ -1392,7 +1401,8 @@ def main():
                            csv_rows(blobs["strict_map"]), near,
                            csv_rows(blobs["partial_models"]), driver_internal,
                            csv_rows(blobs["identities"]), resident_runtime,
-                           frozenset() if args.without_ready_helpers else ready_helpers)
+                           frozenset() if args.without_ready_helpers else ready_helpers,
+                           credited_without_identity.parse(blobs["without_identity"].decode()))
         main_files = scan_main_files(repo, state["all_ids"])
         state["pinned_spans"] = pinned_spans(repo)
         for identifier, evidence in sorted(state["full_models"].items()):

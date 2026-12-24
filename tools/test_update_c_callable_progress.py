@@ -13,7 +13,7 @@ EMPTY = [f"OVL_0F00_{n:04X}" for n in range(44)]
 
 
 def make_temp_repo(
-    tmp_dir, *, strict_rows=None, backlog_rows=None, progress=None, empty=EMPTY
+    tmp_dir, *, strict_rows=None, backlog_rows=None, progress=None, empty=EMPTY, without=()
 ):
     tmp = Path(tmp_dir)
     tools_dir = tmp / "tools"
@@ -66,7 +66,23 @@ def make_temp_repo(
     (docs_re / "progress.json").write_text(
         json.dumps(progress, indent=2) + "\n", encoding="utf-8"
     )
+    (docs_re / "credited_without_identity.csv").write_text(
+        "\n".join(["id,reason,ruling", *without]) + "\n", encoding="utf-8"
+    )
+    (docs_re / "PROGRESS.md").write_text(
+        f"# Page\n\n**Topline: {len(strict_rows)} of 769, {len(without)} of them without a game identity.**\n\nText.\n",
+        encoding="utf-8",
+    )
+    (docs_re / "function_accounting_checkpoint.json").write_text(
+        json.dumps({"strict_full_c_originals": len(strict_rows), "credited_without_identity": len(without)}), encoding="utf-8"
+    )
+    (tmp / "docs/BATTLE_CARD.md").write_text(card(len(strict_rows), len(without)), encoding="utf-8")
     return tmp
+
+
+def card(count, without):
+    return (f"The checkpoint is **{count} strict full-C game routines** of the 769 counted (1 overlay, 1 resident), "
+            f"{without} of them without a game identity, and more.\n")
 
 
 def run_tool(repo_root, *args):
@@ -103,6 +119,47 @@ class UpdateCallableProgressTests(unittest.TestCase):
 
             recheck = run_tool(repo, "--check")
             self.assertEqual(recheck.returncode, 0, msg=recheck.stderr)
+
+    def test_topline_carries_the_count_without_identity(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            repo = make_temp_repo(tmp_dir, without=["OVL_001C_00F4,why,VP"])
+            self.assertEqual(run_tool(repo, "--check").returncode, 0)
+            page = repo / "docs/re/PROGRESS.md"
+            page.write_text(page.read_text().replace("1 of them", "0 of them"))
+            check = run_tool(repo, "--check")
+            self.assertEqual(check.returncode, 1)
+            self.assertIn("topline", check.stderr)
+            self.assertEqual(run_tool(repo).returncode, 0)
+            self.assertIn("**Topline: 2 of 769, 1 of them without a game identity.**\n\nText.", page.read_text())
+            page.write_text("no line\n")
+            self.assertIn("exactly one topline", run_tool(repo, "--check").stderr)
+
+    def test_checkpoint_and_card_must_carry_both_numbers(self):
+        for name, content in (
+            ("docs/re/function_accounting_checkpoint.json", '{"strict_full_c_originals": 2, "credited_without_identity": 3}'),
+            ("docs/re/function_accounting_checkpoint.json", '{"strict_full_c_originals": 2}'),
+            ("docs/BATTLE_CARD.md", card(2, 3)),
+            ("docs/BATTLE_CARD.md", card(3, 0)),
+            ("docs/BATTLE_CARD.md", "no numbers\n"),
+        ):
+            with self.subTest(name=name, content=content), tempfile.TemporaryDirectory() as tmp_dir:
+                repo = make_temp_repo(tmp_dir)
+                self.assertEqual(run_tool(repo, "--check").returncode, 0)
+                (repo / name).write_text(content, encoding="utf-8")
+                check = run_tool(repo, "--check")
+                self.assertEqual(check.returncode, 1)
+                self.assertIn(Path(name).name, check.stderr)
+
+    def test_a_bad_list_without_identity_fails(self):
+        for rows, message in (
+            (["OVL_001C_9999,why,VP"], "no strict credit"),
+            (["OVL_001C_00F4,,VP"], "reason or ruling"),
+            (["OVL_001C_00F4,why,VP"] * 2, "duplicate ID"),
+        ):
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as tmp_dir:
+                check = run_tool(make_temp_repo(tmp_dir, without=rows), "--check")
+                self.assertEqual(check.returncode, 1)
+                self.assertIn(message, check.stderr)
 
     def test_duplicate_id_fails(self):
         with tempfile.TemporaryDirectory() as tmp_dir:

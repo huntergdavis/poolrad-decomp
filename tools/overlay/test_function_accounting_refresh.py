@@ -4,6 +4,7 @@
 import copy
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -40,6 +41,8 @@ def promoted(before, plan):
     for row in rows:
         if row["id"] == plan["approval"]["original_id"]:
             row["strict_full_c"] += plan["strict_delta"]
+            if plan["strict_delta"]:
+                row["strict_full_c_evidence"] = plan["approval"]["evidence_doc"]
             row["game_or_library"] = "game_verified"
             row["classification"] = "game_verified"
     return summarized(rows)
@@ -93,6 +96,11 @@ class AccountingRefreshTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             ar.plan_change(before, credits, [], approval)
 
+    def test_the_locked_total_is_the_one_of_the_topline(self):
+        source = (Path(ar.__file__).resolve().parents[1] / "update_c_callable_progress.py").read_text()
+        values = {name: int(value) for name, value in re.findall(r"^(FORMER_DENOMINATOR|EMPTY_UNIT_INITS) = (\d+)$", source, re.M)}
+        self.assertEqual(ar.LOCKED_TOTAL, values["FORMER_DENOMINATOR"] - values["EMPTY_UNIT_INITS"])
+
     def test_identity_only_does_not_gain_strict_credit(self):
         before, credits, approval = fixture()
         approval["strict_full_c"] = False
@@ -120,12 +128,9 @@ class AccountingRefreshTest(unittest.TestCase):
             with self.subTest(mutate=mutate), self.assertRaises(ValueError):
                 ar.verify_transition(before, after, plan)
 
-    def test_resident_and_library_promotions_fail_explicitly(self):
+    def test_library_promotions_fail_explicitly(self):
         before, credits, approval = fixture()
-        before["rows"][1]["domain"] = "resident"
-        with self.assertRaisesRegex(ValueError, "resident changes"):
-            ar.plan_change(before, credits, [], approval)
-        before["rows"][1].update(domain="overlay", game_or_library="library_inferred")
+        before["rows"][1].update(game_or_library="library_inferred")
         with self.assertRaisesRegex(ValueError, "ownership conflict"):
             ar.plan_change(before, credits, [], approval)
 
@@ -146,7 +151,8 @@ class AccountingRefreshTest(unittest.TestCase):
         checkpoint = ar.make_checkpoint(after, json.dumps(after).encode(), approval)
         original = f"prefix\n{ar.BEGIN}\nold accounting\n{ar.END}\n128 of 64,000 pixels\n"
         rendered = ar.render_battle_card(original, checkpoint)
-        self.assertIn("**2 strict full-C game routines**", rendered)
+        self.assertIn("**2 strict full-C game routines** of the 769 counted", rendered)
+        self.assertIn("0 of them without a game identity", rendered)
         self.assertIn("128 of 64,000 pixels", rendered)
         self.assertNotIn("old accounting", rendered)
 
