@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "adc1437acc24efe6068990b57c670a65935c57b351848f88fc20e0891b2d6c98",
-    "credited_without_identity": "8f0ceda20b9ba07b999513ed954561c880d79a287429accba53736f97dae73ac",
-    "full_c_map": "cb0fae7b8ac02b6c1228cf0fae6f8f82871ec45ea921816abd73109f73d8a19a",
+    "credited_without_identity": "12d28d980cf3f03a9e490842fc5b31f4a476750d514261f2be21232d011e73cf",
+    "full_c_map": "0cbe28626d842df4ef5f0703d615499c3bf6a5e36322402ae4033b033072b077",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,39 +10,43 @@
     "reviewed_identities": "21757e9fea8dc2356646a5b7c12207bc57bd57fc619b9342b3efe33bc39beebf",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
-  "credited_without_identity": 14,
+  "credited_without_identity": 15,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "8614bad3401893a72cf654293520c70140bcb139e2a840097e1af43059fc3872",
+  "queue_sha256": "1a9563e1f60b7a6c7ed554070f3bfac71a86dd2fb2a85917a8d21af8dd0a7ecd",
   "reviewed_change": {
-    "approval_reference": "VP rulings to the Poolrad coordinator, 2026-12-24, excerpts: \"NINE ROWS (538 of 771, 16 without identity): yes, carry on. Two passes each on unchanged C.\" (received 15:38Z); on the final table: \"OVL_009E_1081 as IDENTITY: YES\", \"OVL_0038_12FB stays a NAME: YES\" (received 15:43Z); after the coordinator took out OVL_005E_26B0 and OVL_005E_2C3D, whose first reader had only screened the C: \"correction accepted, SEVEN rows, 536 of 771, 14 without an identity.\" (received 15:49Z).",
+    "approval_reference": "VP rulings to the Poolrad coordinator, excerpts: on 2026-12-24, received 16:19Z, on the table of the next nine rows: \"OVL_001E_0249 as an IDENTITY: YES\", \"OVL_0086_2E4D as an IDENTITY: YES\", on OVL_0086_2217 \"If you agree and #2370 is on main, take it as an identity: 545 of 771, then 18 without\" (agreed 16:20Z; #2370 merged 16:25Z), \"The other names (0013, 1040, 2C09, 2FD0) and the two earlier identities as in the table.\" The identities of OVL_03C6_00E3 and OVL_03CE_0022 were accepted earlier.",
     "approved_by": "VP",
-    "argument": "docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md:1-100",
+    "argument": "docs/re/NINE_MORE_ROUTINES_IDENTITIES.md:1-99",
     "body_bytes": 99,
-    "body_sha256": "a75691411c86d02b21a163db942f0564c574b6ab4f97f4cecb4b90c6c5b4c0fc",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_009E_1081: 44 cases against the original instructions",
-    "code_added_in_commit": "89f071c86c13522258a0677723ac4f2cf85a24b0",
-    "evidence_doc": "docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md",
-    "game_identity": true,
-    "identity_delta": 1,
-    "original_id": "OVL_009E_1081",
-    "packet_pr_merge": "62153e60e008b8ce2e12e68109d4457cb43f1c62",
-    "review_pr": 2350,
-    "reviewed_commit": "225ccd4faf551be932f2c540d15b375cd2f445a6",
-    "reviewed_commit_form": "Reviewed head of the packet PR with the C and the cases",
+    "body_sha256": "e8bcdf2d84bbe3bb2972cb9170ba20320fb645e51f99812dc3cf30303ee4c48d",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_001E_0013: 45 cases against the original instructions",
+    "code_added_in_commit": "caae3d13fc6711e99f6e330db48ea96f13012719",
+    "evidence_doc": "docs/re/NINE_MORE_ROUTINES_IDENTITIES.md",
+    "game_identity": false,
+    "identity_delta": 0,
+    "original_id": "OVL_001E_0013",
+    "packet_pr_merge": "7c8ee465eb9117c80c15633ec3baf4e81b5b85c5",
+    "review_pr": 2347,
+    "reviewed_commit": "90520c26623cbb2ac77e3e14b7278d6dd1d51602",
+    "reviewed_commit_form": "Commit of main whose C both readers read on 2026-12-24; review_pr is the PR that brought the C",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true
+    "strict_full_c": true,
+    "without_identity": {
+      "reason": "Passes the active character and the caller's text to 00BA:16EC, passes \"cast cure anyway: \" with 0Dh, 0Ah and 0Fh to 03C5:0039 and returns what that returns. It reads the pointer DS:5D92/5D94 only to pass it on. No field.",
+      "ruling": "VP 2026-12-24, by name (ruling on the next nine rows, received 16:19Z; in principle on 2026-12-23)"
+    }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 452,
+    "overlay": 453,
     "resident": 84
   },
-  "strict_full_c_originals": 536,
+  "strict_full_c_originals": 537,
   "unknown_ownership": 275,
   "verified_game_by_domain": {
     "overlay": 457,
