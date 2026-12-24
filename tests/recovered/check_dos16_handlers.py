@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Original-byte full-state parity for routines written on src/recovered/dos16.h.
 
-    check_dos16_handlers.py OVL_0038_0775 | all | --compile-only
+    check_dos16_handlers.py OVL_0038_0775 | RES_00BA_2B5E | all | --compile-only
+
+A case file names the original by "unit" (an overlay unit of GAME.OVR) or by
+"segment" (a resident segment of START.EXE, after its loader has expanded it).
 
 Each case fills 1 MiB of RAM and all registers from its seed, changes the bytes
 listed in dos16_cases/<ID>.json, and runs the original instructions in Unicorn
@@ -10,7 +13,8 @@ they set AX, BX, CX, DX, SI, DI, ES and FLAGS from the seed, may change listed
 memory, and return as the callee's own RETF does. Compared are the state at
 every outside call (14 registers and all RAM) and the state at the end. In a
 case with "stop" the C's callback refuses that call; the C must return
-CALL_ABORT with the state at the callee's entry.
+CALL_ABORT with the state at the callee's entry. A row passes only if its cases
+that run to the end reach every instruction; cases with "stop" do not count.
 
 AF after a shift is undefined. The library sets it to 1. This checker builds the
 C with 0, as Unicorn leaves it, so it says nothing about AF after a shift.
@@ -64,7 +68,7 @@ CHECKER_ROWS = ("OVL_001C_0001", "OVL_001C_02E0", "OVL_001C_03B4", "OVL_001C_081
                 "OVL_009E_1081", "OVL_009E_1656", "OVL_009E_175D", "OVL_009E_1869",
                 "OVL_03B0_10D1", "OVL_03B4_0000", "OVL_03B4_016D", "OVL_03BD_10C7",
                 "OVL_03C6_00E3", "OVL_03C6_02D5", "OVL_03C6_0996", "OVL_03C6_0AF8",
-                "OVL_03C6_1298", "OVL_03CE_0022")
+                "OVL_03C6_1298", "OVL_03CE_0022", "RES_00BA_2B5E")
 
 ROOT = Path(__file__).resolve().parents[2]
 DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
@@ -116,15 +120,22 @@ def load(row):
 
 
 def original(row):
-    """The body from GAME.OVR with its call segments loaded, and the stub addresses."""
+    """The body from GAME.OVR or START.EXE with its call segments loaded, and the stub addresses."""
     from capstone import Cs, CS_ARCH_X86, CS_MODE_16
     sys.path.insert(0, str(ROOT / "tools/overlay"))
-    from overlay_inventory import find_units, parse_mz
     ovr, exe = (DOS / "GAME.OVR").read_bytes(), (DOS / "START.EXE").read_bytes()
     assert sha256(ovr).hexdigest() == OVR_SHA and sha256(exe).hexdigest() == EXE_SHA
-    unit = next(u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if u["stub_para"] == row["unit"])
     start, end = row["start"], row["end"]
-    body = ovr[unit["ovr_offset"] + start:unit["ovr_offset"] + end]
+    if "segment" in row:                 # a resident routine: START.EXE as its own loader expands it
+        from resident_loader_map import relocations, unpack
+        expanded, base = bytes(unpack(exe)[0]), row["segment"] * 16
+        assert row["id"] == "RES_%04X_%04X" % (row["segment"], start) and "unit" not in row
+        code, sites = expanded[base:base + 0x10000], [s - base for s in relocations(exe, expanded)[0]]
+    else:
+        from overlay_inventory import find_units, parse_mz
+        unit = next(u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if u["stub_para"] == row["unit"])
+        code, sites = ovr[unit["ovr_offset"]:unit["ovr_offset"] + unit["code_size"]], unit["fixups"]
+    body = code[start:end]
     assert sha256(body).hexdigest() == row["sha256"]
     ins = list(Cs(CS_ARCH_X86, CS_MODE_16).disasm(body, start))
     assert sum(i.size for i in ins) == len(body) and ins[-1].mnemonic == "retf"
@@ -136,13 +147,31 @@ def original(row):
             near.add((0, int(i.op_str, 16)))
     assert {(c["seg"], c["off"]) for c in row["calls"] if c["far"]} == far
     assert {(c["seg"], c["off"]) for c in row["calls"] if not c["far"]} == near
-    assert sorted(site for site, _ in row["fixups"]) == sorted(f for f in unit["fixups"] if start <= f < end)
+    assert sorted(site for site, _ in row["fixups"]) == sorted(f for f in sites if start <= f < end)
+    loaded = dict(row["fixups"])          # each far call goes where its loaded segment word says
+    assert all(c["args"] >= 0 and c["args"] % 2 == 0 for c in row["calls"])
+    load_of = {(c["seg"], c["off"]): c["load"] for c in row["calls"] if c["far"]}
+    for i in ins:
+        if i.mnemonic == "lcall":
+            assert loaded[i.address + 3] == load_of[tuple(int(x, 16) for x in i.op_str.split(", "))]
     image = bytearray(body)
     for site, value in row["fixups"]:
         image[site - start:site - start + 2] = value.to_bytes(2, "little")
     stubs = {linear(c["load"] if c["far"] else CODE_SEG, c["off"]): (c["seg"], c["off"], c["args"]) for c in row["calls"]}
     assert len(stubs) == len(row["calls"])
     return bytes(image), stubs
+
+
+def instruction_starts(row, image):
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+    return {i.address for i in Cs(CS_ARCH_X86, CS_MODE_16).disasm(image, row["start"])}
+
+
+def require_coverage(name, instructions, returned, reached):
+    """Refuse a row whose cases never run to the end, or miss instructions when they do."""
+    assert returned, (name, "no case runs to the end")
+    missing = sorted(instructions - reached)
+    assert not missing, (name, "not reached by a case that runs to the end", [hex(a) for a in missing])
 
 
 def entry(row, image, case):
@@ -287,9 +316,11 @@ def main():
             return
         for row in rows:
             image, stubs = original(row)
-            reached = set()
+            reached, returned = set(), 0
             for number, case in enumerate(row["cases"], 1):
-                compare(row, image, stubs, models[row["id"]], number, case, reached)
+                compare(row, image, stubs, models[row["id"]], number, case, set() if case["stop"] else reached)
+                returned += not case["stop"]
+            require_coverage(row["id"], instruction_starts(row, image), returned, reached)
             print("%s original-byte full-state parity: %d cases, %d instructions reached" % (
                 row["id"], len(row["cases"]), len(reached)))
 

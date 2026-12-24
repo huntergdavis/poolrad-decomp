@@ -68,6 +68,7 @@ overlay_u1c_handler_2b33_dos16.c,flat,no,no
 overlay_u1c_handler_2b7e_dos16.c,flat,no,no
 overlay_u1c_handler_2dd3_dos16.c,flat,no,no
 overlay_u1c_handler_2e10_dos16.c,flat,no,no
+overlay_u1c_handler_31b4_dos16.c,flat,no,no
 overlay_u1c_horizontal_menu_10d1.c,flat,no,no
 overlay_u1c_if_0b52.c,flat,no,no
 overlay_u1c_input_number_0951.c,flat,no,no
@@ -128,6 +129,9 @@ overlay_u1e_handler_0751_dos16.c,flat,no,no
 overlay_u1e_handler_083a_dos16.c,flat,no,no
 overlay_u1e_handler_0928_dos16.c,flat,no,no
 overlay_u1e_stone_to_flesh_0928_cpu.c,flat,no,no
+overlay_u20_handler_0b14_dos16.c,flat,no,no
+overlay_u20_handler_12e8_dos16.c,flat,no,no
+overlay_u20_handler_1527_dos16.c,flat,no,no
 overlay_u20_list_walk_11ac_cpu.c,flat,no,no
 overlay_u20_party_award_0355_cpu.c,flat,no,no
 overlay_u23_append_0239_cpu.c,bus,yes-with-ega-oracle,yes
@@ -168,6 +172,7 @@ overlay_u25_string_cores.c,flat,no,no
 overlay_u25_tilde_caps_156d.c,flat,no,no
 overlay_u2f_bandage_0fff_cpu.c,flat,no,no
 overlay_u2f_handler_0000.c,flat,no,no
+overlay_u2f_handler_0880_dos16.c,flat,no,no
 overlay_u2f_handler_0d45_dos16.c,flat,no,no
 overlay_u2f_handler_0fff_dos16.c,flat,no,no
 overlay_u2f_party_pick_0131.c,flat,no,no
@@ -220,6 +225,7 @@ overlay_u38_effects_install_31a2.c,flat,no,no
 overlay_u38_gated_append_001f_cpu.c,flat,no,no
 overlay_u38_handler_0058_dos16.c,flat,no,no
 overlay_u38_handler_017f_dos16.c,flat,no,no
+overlay_u38_handler_0233_dos16.c,flat,no,no
 overlay_u38_handler_0400_cpu.c,flat,no,no
 overlay_u38_handler_05eb.c,flat,no,no
 overlay_u38_handler_070f_dos16.c,flat,no,no
@@ -264,6 +270,7 @@ overlay_u38_handler_1aaa.c,flat,no,no
 overlay_u38_handler_1aaa_dos16.c,flat,no,no
 overlay_u38_handler_1ba8.c,flat,no,no
 overlay_u38_handler_1cad.c,flat,no,no
+overlay_u38_handler_1cad_dos16.c,flat,no,no
 overlay_u38_handler_1e77.c,flat,no,no
 overlay_u38_handler_1e77_dos16.c,flat,no,no
 overlay_u38_handler_23a4.c,flat,no,no
@@ -346,6 +353,7 @@ overlay_u3b0_step_scan_0b03_cpu.c,flat,no,no
 overlay_u3b4_case_maps.c,flat,no,no
 overlay_u3b4_entry2_0000.c,bus,yes-with-ega-oracle,yes
 overlay_u3b4_entry2_0000_effects.c,flat,no,no
+overlay_u3b4_handler_0000_dos16.c,flat,no,no
 overlay_u3b4_handler_016d_dos16.c,flat,no,no
 overlay_u3b4_view_refresh_016d.c,flat,no,no
 overlay_u3b6_window_0000_cpu.c,bus,yes-with-ega-oracle,no
@@ -424,6 +432,7 @@ overlay_u3c6_1298_cpu.c,flat,no,no
 overlay_u3c6_caller_10a7_cpu.c,flat,no,no
 overlay_u3c6_handler_00e3_dos16.c,flat,no,no
 overlay_u3c6_handler_02d5_dos16.c,flat,no,no
+overlay_u3c6_handler_0996_dos16.c,flat,no,no
 overlay_u3c6_handler_0af8_dos16.c,flat,no,no
 overlay_u3c6_handler_1298_dos16.c,flat,no,no
 overlay_u3c6_in_range_06e9.c,flat,no,no
@@ -458,7 +467,9 @@ overlay_u5e_handler_0123_dos16.c,flat,no,no
 overlay_u5e_handler_0c6a_dos16.c,flat,no,no
 overlay_u5e_handler_1085_dos16.c,flat,no,no
 overlay_u5e_handler_2414_dos16.c,flat,no,no
+overlay_u5e_handler_26b0_dos16.c,flat,no,no
 overlay_u5e_handler_2998_dos16.c,flat,no,no
+overlay_u5e_handler_2c3d_dos16.c,flat,no,no
 overlay_u5e_handler_39d2_dos16.c,flat,no,no
 overlay_u5e_handler_3b93_dos16.c,flat,no,no
 overlay_u5e_member_setup_0000_cpu.c,flat,no,no
@@ -485,6 +496,7 @@ overlay_u68_tile_step_0818.c,flat,no,no
 overlay_u68_up_preflight.c,flat,no,no
 overlay_u68_up_preflight_068d_cpu.c,bus,yes-with-ega-oracle,no
 overlay_u6a_0824_raw_cpu.c,bus,yes-with-ega-oracle,no
+overlay_u6a_handler_036c_dos16.c,flat,no,no
 overlay_u6a_handler_13f1_dos16.c,flat,no,no
 overlay_u6a_handler_1e6f_dos16.c,flat,no,no
 overlay_u6a_link_high_clear_019c.c,flat,no,no
@@ -514,6 +526,8 @@ overlay_u6f_22d5_transition_prompt.c,flat,no,no
 overlay_u6f_entry6_0ec4.c,flat,no,no
 overlay_u6f_entry6_0ec4_cpu.c,bus,yes-with-ega-oracle,yes
 overlay_u6f_handler_0010_dos16.c,flat,no,no
+overlay_u6f_handler_0482_dos16.c,flat,no,no
+overlay_u6f_handler_1262_dos16.c,flat,no,no
 overlay_u6f_handler_22d5_dos16.c,flat,no,no
 overlay_u6f_insert_ss_probe.c,flat,no,no
 overlay_u6f_party_filename.c,flat,no,no
@@ -527,7 +541,9 @@ overlay_u6f_postinsert_02ae.c,flat,no,no
 overlay_u6f_reader_adapter.c,flat,no,no
 overlay_u6f_vector_merge_032f.c,flat,no,no
 overlay_u77_active_select_27df.c,flat,no,no
+overlay_u77_handler_0d70_dos16.c,flat,no,no
 overlay_u77_handler_1734_dos16.c,flat,no,no
+overlay_u77_handler_1a8a_dos16.c,flat,no,no
 overlay_u77_handler_299c_dos16.c,flat,no,no
 overlay_u77_party_0901_cpu.c,bus,yes-with-ega-oracle,yes
 overlay_u77_spell_299c.c,flat,no,no
@@ -546,6 +562,7 @@ overlay_u7d_handler_0871_dos16.c,flat,no,no
 overlay_u7d_handler_0925_dos16.c,flat,no,no
 overlay_u7d_handler_0b0a_dos16.c,flat,no,no
 overlay_u7d_handler_0bb2_dos16.c,flat,no,no
+overlay_u7d_handler_0c9a_dos16.c,flat,no,no
 overlay_u7d_heal_0871_cpu.c,flat,no,no
 overlay_u7d_list_timer_0000_cpu.c,flat,no,no
 overlay_u7d_memorize_0925_cpu.c,flat,no,no
@@ -611,6 +628,7 @@ overlay_u86_handler_14c7_dos16.c,flat,no,no
 overlay_u86_handler_185b_dos16.c,flat,no,no
 overlay_u86_handler_19c3_dos16.c,flat,no,no
 overlay_u86_handler_1a8a_dos16.c,flat,no,no
+overlay_u86_handler_1f41_dos16.c,flat,no,no
 overlay_u86_handler_206f_dos16.c,flat,no,no
 overlay_u86_handler_2217_dos16.c,flat,no,no
 overlay_u86_handler_228a_dos16.c,flat,no,no
@@ -689,9 +707,11 @@ overlay_u9e_entry8_roll.c,flat,no,no
 overlay_u9e_entry8_system_call_0e0e.c,flat,no,no
 overlay_u9e_entry9_roll_latch_0e2e.c,flat,no,no
 overlay_u9e_entry_1081.c,flat,no,no
+overlay_u9e_handler_0ae7_dos16.c,flat,no,no
 overlay_u9e_handler_0c4f_dos16.c,flat,no,no
 overlay_u9e_handler_0cb7_dos16.c,flat,no,no
 overlay_u9e_handler_0d63_dos16.c,flat,no,no
+overlay_u9e_handler_0f06_dos16.c,flat,no,no
 overlay_u9e_handler_1081_dos16.c,flat,no,no
 overlay_u9e_handler_1656_dos16.c,flat,no,no
 overlay_u9e_handler_175d_dos16.c,flat,no,no
@@ -705,6 +725,7 @@ overlay_unit38_effects_next.c,flat,no,no
 overlay_unit38_helper.c,flat,no,no
 overlay_unit38_walk.c,flat,no,no
 resident_00ba_0973_cpu.c,bus,yes-with-ega-oracle,yes
+resident_00ba_2b5e_dos16.c,flat,no,no
 resident_00ba_byte_string_1037_cpu.c,flat,no,no
 resident_00ba_character_0bb8_cpu.c,flat,no,no
 resident_00ba_character_helpers_cpu.c,flat,no,no
