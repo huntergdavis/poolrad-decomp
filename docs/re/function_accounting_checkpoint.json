@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "7a3145cef41f48130757ccbdb706ffc1c0e7a95651bc96305f429f153333d759",
-    "credited_without_identity": "5e04ab0c62550b9b4f7d5e48e954513240a1be3b162902fb91104b05aaca5b97",
-    "full_c_map": "3b4ef6792d4a9ef73f451147ff99d619549bfbf07b1f0c0786ed7da31d8418a5",
+    "credited_without_identity": "2ecc18559d2f6e088aab3513433c5f72583ec9c72facfb8a0590610886283c79",
+    "full_c_map": "f05a56e67e6c2d31c37c1d2876892d539a38132fefbca3935dddf6a9009f1da2",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,25 +10,25 @@
     "reviewed_identities": "0e2f1369a0d5e0551cd358617601dd8943130e7023e8dc3209140d4d74f668a6",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
-  "credited_without_identity": 7,
+  "credited_without_identity": 8,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "58192a8fdf2eaf326a4278d24e034dba9d1f261938ab06abbbda82497fac9708",
+  "queue_sha256": "585a4c62eea1b53139b389dbb8decc838680eb5405365dab1dc54c2d6b3335ba",
   "reviewed_change": {
     "approval_reference": "VP ruling to the Poolrad coordinator, received 2026-12-24T11:48Z (03:48 PST), excerpt: \"You may merge and start the credit PR for the 14 without asking: 6 with identity, 8 without. Expected: 529 of 769, 8 of them without a game identity.\" The VP accepted the six identities and approved the eight names on 2026-12-24T03:15Z. The reviewed commit named here has PASS from gpt-6.2-sol and claude-opus-5-5.",
     "approved_by": "VP",
     "argument": "docs/re/START_EXE_PACKET_6_IDENTITIES.md:1-144",
-    "body_bytes": 234,
-    "body_sha256": "28c69009d8bd4218b1eb50754c3f32a6f36ef40d3927d630fc8481d10b99e5a3",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_0802_0425: 18 cases against the original instructions",
+    "body_bytes": 26,
+    "body_sha256": "8bfb18849645ba7730d87c9e98e689c8ea91cec91e36ea0182829f1f65324cc6",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_0899_0122: 42 cases against the original instructions",
     "code_added_in_commit": "5f3526b02877c465c14d3dcdd19ff9bf4b385d05",
     "evidence_doc": "docs/re/START_EXE_PACKET_6_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "RES_IMAGE_08445",
+    "original_id": "RES_IMAGE_08AB2",
     "packet_pr_merge": "3952bd48222c21b8583b28f939cf0508201a09ab",
     "review_pr": 2364,
     "reviewed_commit": "a0e96b412259a0f665cb87f5db01ef003b3e7827",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "Looked at its only DS read, ten bytes from DS:0D1A: a constant table in the initialized data of START.EXE (SLOT_A_NATIVE_0425_TABLE_INPUT.md), not game state.",
+      "reason": "Looked at DS operands and arguments: two calls and one byte on the stack, no DS operand and no argument.",
       "ruling": "VP 2026-12-24, by name (RULING on packet 6, received 03:15Z)"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 445,
-    "resident": 83
+    "resident": 84
   },
-  "strict_full_c_originals": 528,
+  "strict_full_c_originals": 529,
   "unknown_ownership": 276,
   "verified_game_by_domain": {
     "overlay": 456,
