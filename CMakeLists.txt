@@ -489,6 +489,26 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_handler_331a_dos16.c
                                     src/recovered/overlay_u31_handler_0fc1_dos16.c
                                     src/recovered/overlay_u6c_handler_1f37_dos16.c
+                                    src/recovered/overlay_u1c_handler_31b4_dos16.c
+                                    src/recovered/overlay_u20_handler_0b14_dos16.c
+                                    src/recovered/overlay_u20_handler_12e8_dos16.c
+                                    src/recovered/overlay_u20_handler_1527_dos16.c
+                                    src/recovered/overlay_u2f_handler_0880_dos16.c
+                                    src/recovered/overlay_u38_handler_0233_dos16.c
+                                    src/recovered/overlay_u38_handler_1cad_dos16.c
+                                    src/recovered/overlay_u5e_handler_26b0_dos16.c
+                                    src/recovered/overlay_u5e_handler_2c3d_dos16.c
+                                    src/recovered/overlay_u6a_handler_036c_dos16.c
+                                    src/recovered/overlay_u6f_handler_0482_dos16.c
+                                    src/recovered/overlay_u6f_handler_1262_dos16.c
+                                    src/recovered/overlay_u77_handler_0d70_dos16.c
+                                    src/recovered/overlay_u77_handler_1a8a_dos16.c
+                                    src/recovered/overlay_u7d_handler_0c9a_dos16.c
+                                    src/recovered/overlay_u86_handler_1f41_dos16.c
+                                    src/recovered/overlay_u9e_handler_0ae7_dos16.c
+                                    src/recovered/overlay_u9e_handler_0f06_dos16.c
+                                    src/recovered/overlay_u3b4_handler_0000_dos16.c
+                                    src/recovered/overlay_u3c6_handler_0996_dos16.c
                                     src/recovered/resident_00ba_2b5e_dos16.c
                                     src/recovered/overlay_u1c_handler_0951_dos16.c
                                     src/recovered/overlay_u1c_handler_0994_dos16.c
@@ -1800,8 +1820,7 @@ if(BUILD_TESTING)
     add_executable(poolrad_startup_units_tests tests/recovered/test_startup_units.c)
     target_link_libraries(poolrad_startup_units_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_startup_units_tests COMMAND poolrad_startup_units_tests)
-
-    add_executable(poolrad_dos16_handlers_tests tests/recovered/test_dos16_handlers.c tests/recovered/test_dos16_adc16.c)
+    add_executable(poolrad_dos16_handlers_tests tests/recovered/test_dos16_handlers.c tests/recovered/test_dos16_adc16.c tests/recovered/test_dos16_helpers.c)
     target_link_libraries(poolrad_dos16_handlers_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_dos16_handlers_tests COMMAND poolrad_dos16_handlers_tests)
 

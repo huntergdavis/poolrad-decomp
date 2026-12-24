@@ -108,6 +108,12 @@ static inline uint16_t adc16(cpu *c, uint16_t a, uint16_t b) /* a + b + CF */
 }
 static inline uint8_t sub8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_sub(c, a, b, 0xFFu); }
 static inline uint16_t sub16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_sub(c, a, b, 0xFFFFu); }
+static inline uint16_t sbb16(cpu *c, uint16_t a, uint16_t b) /* a - b - CF */
+{
+    uint32_t take = (uint32_t)b + (c->flags & 1u), r = (a - take) & 0xFFFFu;
+    dos16_flags(c, r, 0x8000u, a < take, ((a ^ b ^ r) & 0x10u) != 0u, ((a ^ b) & (a ^ r) & 0x8000u) != 0u);
+    return (uint16_t)r;
+}
 static inline uint8_t and8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a & b, 0xFFu); }
 static inline uint16_t and16(cpu *c, uint16_t a, uint16_t b) { return (uint16_t)dos16_logic(c, a & b, 0xFFFFu); }
 static inline uint8_t or8(cpu *c, uint8_t a, uint8_t b) { return (uint8_t)dos16_logic(c, a | b, 0xFFu); }
@@ -164,6 +170,17 @@ static inline uint16_t dos16_shift(cpu *c, uint16_t a, unsigned n, bool left)
 }
 static inline uint16_t shl16(cpu *c, uint16_t a, unsigned n) { return dos16_shift(c, a, n, true); }
 static inline uint16_t shr16(cpu *c, uint16_t a, unsigned n) { return dos16_shift(c, a, n, false); }
+static inline uint8_t shr8(cpu *c, uint8_t a, unsigned n)
+{
+    uint32_t before, r;
+    n &= 31u;
+    if (n == 0u)
+        return a;
+    before = (uint32_t)a >> (n - 1u); /* before the last one-bit step */
+    r = before >> 1;
+    dos16_flags(c, r, 0x80u, (before & 1u) != 0u, DOS16_SHIFT_AF, ((before ^ r) & 0x80u) != 0u);
+    return (uint8_t)r;
+}
 /* MUL word: DX:AX = AX * v. CF and OF say that DX is not 0. The 8086 leaves SF, ZF, AF
  * and PF undefined; here SF, ZF and PF follow AX and AF is 0, as in pr_vm_mul16. */
 static inline void mul16(cpu *c, uint16_t v)
@@ -182,6 +199,18 @@ static inline void div16(cpu *c, uint16_t v)
         return;
     c->ax = (uint16_t)(a / v);
     c->dx = (uint16_t)(a % v);
+}
+/* IDIV word: signed DX:AX / v, rounded towards 0; DX = the rest, with the sign of DX:AX.
+ * The 8086 leaves FLAGS undefined; here they are kept. The divide error (v is 0, or the
+ * quotient does not fit in a signed word) is not modelled: nothing changes. The 8086 also
+ * raises it for the quotient -8000h, which later processors and this function accept. */
+static inline void idiv16(cpu *c, uint16_t v)
+{
+    const int64_t a = (int32_t)((uint32_t)c->dx << 16 | c->ax), d = (int16_t)v;
+    if (d == 0 || a / d < -0x8000 || a / d > 0x7FFF)
+        return;
+    c->ax = (uint16_t)(a / d);
+    c->dx = (uint16_t)(a % d);
 }
 static inline bool flag_z(const cpu *c) { return (c->flags & 0x40u) != 0u; }
 static inline bool flag_c(const cpu *c) { return (c->flags & 1u) != 0u; }
