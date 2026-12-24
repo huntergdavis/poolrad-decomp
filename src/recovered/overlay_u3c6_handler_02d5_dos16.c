@@ -7,36 +7,46 @@ DOS16_CALL_NEAR(04BE)
 DOS16_CALL_NEAR(071A)
 DOS16_CALL_FAR(03E9, 0039)
 
-/* Stack frame offsets relative to BP. */
+/* Positive offsets in this routine's stack frame. */
 enum {
     ARG_Y = 0x06,
     ARG_X = 0x08
 };
 
+/* Data-segment globals and local frame size. */
+enum {
+    DS_TBL_604A = 0x604A,
+    DS_TBL_6092 = 0x6092,
+    DS_PTR_65B9 = 0x65B9,
+    DS_PTR_6716 = 0x6716,
+    FRAME_SZ    = 4
+};
+
+/* Set AL to value and push AX (keeping whatever AH holds). */
 static void push_al(machine *m, cpu *c, uint8_t value)
 {
     set_al(c, value);
     push16(m, c, c->ax);
 }
 
-static void load_index_to_di(machine *m, cpu *c, uint16_t slot_off)
+/* DI = the byte at [bp - 3], times 4 for an index into the far pointers at DS:65B9. */
+static uint16_t load_index(machine *m, cpu *c, bool times_4)
 {
-    set_al(c, rd8(m, c->ss, slot_off));
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
+    if (times_4) {
+        c->di = shl16(c, c->di, 1);
+        c->di = shl16(c, c->di, 1);
+    }
+    return c->di;
 }
 
-static void load_index_x4_to_di(machine *m, cpu *c, uint16_t slot_off)
+/* Subtract byte at ES:[DI + ptr_off] from byte argument [bp + arg_off] (both sign-extended). */
+static uint8_t compute_offset(machine *m, cpu *c, uint16_t ptr_off, uint16_t arg_off)
 {
-    load_index_to_di(m, c, slot_off);
-    c->di = shl16(c, c->di, 1);
-    c->di = shl16(c, c->di, 1);
-}
-
-static uint8_t read_delta(machine *m, cpu *c, uint16_t base_off, uint16_t arg_off)
-{
-    c->di = les(m, c, c->ds, 0x6716);
-    set_al(c, rd8(m, c->es, (uint16_t)(c->di + base_off)));
+    c->di = les(m, c, c->ds, DS_PTR_6716);
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + ptr_off)));
     cbw(c);
     c->dx = c->ax;
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + arg_off)));
@@ -45,74 +55,83 @@ static uint8_t read_delta(machine *m, cpu *c, uint16_t base_off, uint16_t arg_of
     return get_al(c);
 }
 
-static bool body(machine *m, cpu *c)
+/* Call 052B with the two differences, then 04BE with the two argument bytes and the addresses of two local bytes. */
+static bool lookup_slot(machine *m, cpu *c)
 {
-    uint16_t loc_dx = (uint16_t)(c->bp - 1);
-    uint16_t loc_dy = (uint16_t)(c->bp - 2);
-    uint16_t loc_idx = (uint16_t)(c->bp - 3);
-    uint16_t loc_out = (uint16_t)(c->bp - 4);
+    uint8_t rel_x = compute_offset(m, c, 2, ARG_X);
+    wr8(m, c->ss, (uint16_t)(c->bp - 1), rel_x);
 
-    /* Compute relative offsets from [0x6716]+2 and [0x6716]+3. */
-    wr8(m, c->ss, loc_dx, read_delta(m, c, 2, ARG_X));
-    wr8(m, c->ss, loc_dy, read_delta(m, c, 3, ARG_Y));
+    uint8_t rel_y = compute_offset(m, c, 3, ARG_Y);
+    wr8(m, c->ss, (uint16_t)(c->bp - 2), rel_y);
 
-    push_al(m, c, rd8(m, c->ss, loc_dx));
-    push_al(m, c, rd8(m, c->ss, loc_dy));
+    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
+    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
     push_al(m, c, 0);
-    if (!call_near_052B(m, c, 0x0312)) /* 030F */
+    if (!call_near_052B(m, c, 0x0312))
         return false;
 
     push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
     push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
-    c->di = loc_idx;
+    c->di = (uint16_t)(c->bp - 3);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    c->di = loc_out;
+    c->di = (uint16_t)(c->bp - 4);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    if (!call_near_04BE(m, c, 0x0328)) /* 0325 */
-        return false;
+    return call_near_04BE(m, c, 0x0328);
+}
 
-    cmp8(c, rd8(m, c->ss, loc_idx), 0);
-    if (flag_c(c) || flag_z(c)) /* 032C: jbe 039A */
+/* If the index at [bp - 3] is not 0 and 071A returns nonzero for its far pointer, call 03E9:0039. */
+static bool invoke_for_slot(machine *m, cpu *c)
+{
+    uint8_t idx = rd8(m, c->ss, (uint16_t)(c->bp - 3));
+    cmp8(c, idx, 0);
+    if (idx == 0)
         return true;
 
-    load_index_x4_to_di(m, c, loc_idx);
-    push16(m, c, rd16(m, c->ds, (uint16_t)(c->di + 0x65BB)));
-    push16(m, c, rd16(m, c->ds, (uint16_t)(c->di + 0x65B9)));
+    uint16_t ptr_off = load_index(m, c, true);
+    push16(m, c, rd16(m, c->ds, (uint16_t)(ptr_off + DS_PTR_65B9 + 2)));
+    push16(m, c, rd16(m, c->ds, (uint16_t)(ptr_off + DS_PTR_65B9)));
     push_al(m, c, 0);
-    if (!call_near_071A(m, c, 0x0348)) /* 0345 */
+    if (!call_near_071A(m, c, 0x0348))
         return false;
 
     set_al(c, or8(c, get_al(c), get_al(c)));
-    if (flag_z(c)) /* 034A: je 039A */
+    if (get_al(c) == 0)
         return true;
 
-    load_index_to_di(m, c, loc_idx);
-    push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x604A)));
+    uint16_t tbl_off = load_index(m, c, false);
+    push_al(m, c, rd8(m, c->ds, (uint16_t)(tbl_off + DS_TBL_604A)));
 
-    load_index_to_di(m, c, loc_idx);
-    push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x6092)));
+    tbl_off = load_index(m, c, false);
+    push_al(m, c, rd8(m, c->ds, (uint16_t)(tbl_off + DS_TBL_6092)));
 
-    load_index_x4_to_di(m, c, loc_idx);
-    c->di = les(m, c, c->ds, (uint16_t)(c->di + 0x65B9));
+    ptr_off = load_index(m, c, true);
+    c->di = les(m, c, c->ds, (uint16_t)(ptr_off + DS_PTR_65B9));
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
     push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 9)));
 
     push_al(m, c, 0);
 
-    load_index_x4_to_di(m, c, loc_idx);
-    c->di = les(m, c, c->ds, (uint16_t)(c->di + 0x65B9));
+    ptr_off = load_index(m, c, true);
+    c->di = les(m, c, c->ds, (uint16_t)(ptr_off + DS_PTR_65B9));
     push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0xBF)));
 
-    return call_03E9_0039(m, c, 0x039A); /* 0395 */
+    return call_03E9_0039(m, c, 0x039A);
+}
+
+static bool body(machine *m, cpu *c)
+{
+    c->sp = sub16(c, c->sp, FRAME_SZ);
+    if (!lookup_slot(m, c))
+        return false;
+    return invoke_for_slot(m, c);
 }
 
 static void ovl_03c6_02d5(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
-    c->sp = sub16(c, c->sp, 4);
     if (!body(m, c))
         return;
     c->sp = c->bp;
