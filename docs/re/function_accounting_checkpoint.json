@@ -1,13 +1,13 @@
 {
   "artifacts_sha256": {
-    "classification": "608d2a454f18103fb34061d8fa1e92a816da28e9b8e28c1ba25d14b81aa1c77d",
+    "classification": "a76a050178d17d55cf3cda06380ea27594e2c88f003e20608078aa5754005acf",
     "credited_without_identity": "bcd5350897f674212033e3d3c3a04e2d9f322d8517dc8f77f1b278aa1efb9602",
-    "full_c_map": "4585a4be008f17c9c9cb1667e2fd6ceeebe7baec3d672920d6706305696eba38",
+    "full_c_map": "64966ef494cfeef004240959694111b27542b4d0b358fc647dda1fb3633d0549",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "c58a068a67153cad3c8a2b81fd510c7b4184e8ff7a296a9ba7301849ef957176",
-    "reviewed_identities": "86e027ea62d86babd8d6c7eca57a9e073fa635e4888fbd17113e9b6419cbb568",
+    "reviewed_identities": "782ce1c19130c87d761ea5e8689b02d686aab04c698d6038ebda5cffa0b8165a",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
   "credited_without_identity": 17,
@@ -16,21 +16,21 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "e71f82fa5a3a4fa4c3032ac33117dc998de77bbf107d76108e3368c03b565c2c",
+  "queue_sha256": "4dbd31a39d2a4fa96dd3135ec49207cfe318359c019c997f252bb82f3af39a3e",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, excerpts: on 2026-12-24, received 16:19Z, on the table of the next nine rows: \"OVL_001E_0249 as an IDENTITY: YES\", \"OVL_0086_2E4D as an IDENTITY: YES\", on OVL_0086_2217 \"If you agree and #2370 is on main, take it as an identity: 545 of 771, then 18 without\" (agreed 16:20Z; #2370 merged 16:25Z), \"The other names (0013, 1040, 2C09, 2FD0) and the two earlier identities as in the table.\" The identities of OVL_03C6_00E3 and OVL_03CE_0022 were accepted earlier. Then on PR 2371, received 17:22Z, which replaces the ruling on 2FD0: \"YOUR PROPOSAL IS APPROVED: 2FD0 as an identity (106B pattern), 1040 and 2C09 by name with 23B7 / C+10Eh / forwarding named, 0013 by name with the screen clear named. Result 545 of 771, 17 without, 540 identities, 7 under re-reading.\"",
     "approved_by": "VP",
     "argument": "docs/re/NINE_MORE_ROUTINES_IDENTITIES.md:1-104",
-    "body_bytes": 34,
-    "body_sha256": "ef7cbd4711c8a9a217975236f84b5647a8c5cf95050040bd56e9ce5acdef61b0",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_03C6_00E3: 42 cases against the original instructions",
-    "code_added_in_commit": "327969e67afd035e4551cd63329d483d9827e99c",
+    "body_bytes": 207,
+    "body_sha256": "a5b556a0e92d93a9734a8f26f8775c34ad0a7bb6e5fb9cd3099b8d3266df482a",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_03CE_0022: 50 cases against the original instructions",
+    "code_added_in_commit": "2ffd1e8b8a439725c4242c608b0d0d3e92313602",
     "evidence_doc": "docs/re/NINE_MORE_ROUTINES_IDENTITIES.md",
     "game_identity": true,
     "identity_delta": 1,
-    "original_id": "OVL_03C6_00E3",
-    "packet_pr_merge": "9dc23143d8f90caacafe18eb8d9834cbc75f1a76",
-    "review_pr": 2341,
+    "original_id": "OVL_03CE_0022",
+    "packet_pr_merge": "e5ecbc7b24c4d5eb666bba44f366e14209e667e3",
+    "review_pr": 2343,
     "reviewed_commit": "90520c26623cbb2ac77e3e14b7278d6dd1d51602",
     "reviewed_commit_form": "Commit of main whose C both readers read on 2026-12-24; review_pr is the PR that brought the C",
     "status": "approved",
@@ -39,15 +39,15 @@
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 460,
+    "overlay": 461,
     "resident": 84
   },
-  "strict_full_c_originals": 544,
-  "unknown_ownership": 270,
+  "strict_full_c_originals": 545,
+  "unknown_ownership": 269,
   "verified_game_by_domain": {
-    "overlay": 462,
+    "overlay": 463,
     "resident": 77
   },
-  "verified_game_identities": 539,
+  "verified_game_identities": 540,
   "whole_game_denominator": "unknown"
 }
