@@ -1,13 +1,13 @@
 {
   "artifacts_sha256": {
-    "classification": "e8fbad54918afb1ab0b2e6697c80265bacf08e04c9b5ba34af6f8e1184962ab8",
+    "classification": "d6a19a73a52f5acafd05a0cfebfd2a1a9a20b8dae80de0dcea84b64f3ad0270e",
     "credited_without_identity": "6beb81345502b65eeb4508814043b41e9b7039236c8771284c125c3e23a571ff",
-    "full_c_map": "bafa7fd2185023c20604951679008a32e020a6d9bd376cc76bebd7982e6f11a3",
+    "full_c_map": "6c78b35d0710f4abf79d90c3d6dba50ae50a04d8cef7908404d04858b24abc34",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "c58a068a67153cad3c8a2b81fd510c7b4184e8ff7a296a9ba7301849ef957176",
-    "reviewed_identities": "fe190800a8a5370e876e9aa223d2fd620817ef7ae5ea3dfe2ae4f905f314fe0d",
+    "reviewed_identities": "57402a194ce802998fa8858665bf28f2bf82967d8d171fcb94a6c92bfacaadea",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
   "credited_without_identity": 16,
@@ -16,42 +16,38 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "f8882fc726714017449f46ab1e8b2a0f0afc2662af64380247e83ae097ab903d",
+  "queue_sha256": "4fd4671c60a2788634ad5b337dc29d1ab7fe89d4d38a213e0708117dd9afddef",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, excerpts: on 2026-12-24, received 16:19Z, on the table of the next nine rows: \"OVL_001E_0249 as an IDENTITY: YES\", \"OVL_0086_2E4D as an IDENTITY: YES\", on OVL_0086_2217 \"If you agree and #2370 is on main, take it as an identity: 545 of 771, then 18 without\" (agreed 16:20Z; #2370 merged 16:25Z), \"The other names (0013, 1040, 2C09, 2FD0) and the two earlier identities as in the table.\" The identities of OVL_03C6_00E3 and OVL_03CE_0022 were accepted earlier. Then on PR 2371, received 17:22Z, which replaces the ruling on 2FD0: \"YOUR PROPOSAL IS APPROVED: 2FD0 as an identity (106B pattern), 1040 and 2C09 by name with 23B7 / C+10Eh / forwarding named, 0013 by name with the screen clear named. Result 545 of 771, 17 without, 540 identities, 7 under re-reading.\"",
     "approved_by": "VP",
     "argument": "docs/re/NINE_MORE_ROUTINES_IDENTITIES.md:1-104",
-    "body_bytes": 43,
-    "body_sha256": "4291c6c49f3f9ec72464c21c31939a3e6031b91d5fb539ac2c8d89e9722c447d",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0086_1040: 43 cases against the original instructions",
+    "body_bytes": 61,
+    "body_sha256": "280fea8e1713235d2d1b01273ad3ba4516d45e3005684b7ef6815d724ed9694f",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0086_2217: 43 cases against the original instructions",
     "code_added_in_commit": "fece03c0231b2b9d7135dbe93e7b57b0e5be0e52",
     "evidence_doc": "docs/re/NINE_MORE_ROUTINES_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "OVL_0086_1040",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "OVL_0086_2217",
     "packet_pr_merge": "930e8d1cf7295f9f00c596c3b30501acca999a83",
     "review_pr": 2346,
     "reviewed_commit": "90520c26623cbb2ac77e3e14b7278d6dd1d51602",
     "reviewed_commit_form": "Commit of main whose C both readers read on 2026-12-24; review_pr is the PR that brought the C",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "Passes the active character DS:5D92/5D94 to 00BA:23B7, which is RES_00BA_23B7: it returns whether C+10Eh of that character is 0 (RESIDENT_CHARACTER_FIELD_ZERO.md). Passes that result and \"is Cursed\" to unit 0x86 +0F4F, which clears the entries of the target list whose C+10Eh differs from it (U_MIXED_HELIUM_4_IDENTITIES.md). The body only forwards the pointer and passes the result on without deciding by it; it reads no field itself.",
-      "ruling": "VP 2026-12-24, by name (ruling on PR 2371, received 17:22Z, after the reasons named what the called routines do)"
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 455,
+    "overlay": 456,
     "resident": 84
   },
-  "strict_full_c_originals": 539,
-  "unknown_ownership": 274,
+  "strict_full_c_originals": 540,
+  "unknown_ownership": 273,
   "verified_game_by_domain": {
-    "overlay": 458,
+    "overlay": 459,
     "resident": 77
   },
-  "verified_game_identities": 535,
+  "verified_game_identities": 536,
   "whole_game_denominator": "unknown"
 }
