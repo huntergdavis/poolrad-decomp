@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "38af4e3d966385d7f5b87995e54ea6c39cf8256eff161e7a4c899b360a8af098",
-    "credited_without_identity": "ff341ee5fbd8d4ec7096c4e70b6a5a32faa26b68f063969829ec6df9066e4ad9",
-    "full_c_map": "67232e0c4bf5b6685b3c82ad14d6394800a5889a2e0bc28ad91384cf6c7c0917",
+    "credited_without_identity": "8ddb5a9b52f3a9350f7cf77f4fa774ddd78fa6bc95f8220cdbee185e33c28955",
+    "full_c_map": "be14744b09432a1936127cc8f7753c1bbd1c218e018013a2c88c2763c57938a0",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,25 +10,25 @@
     "reviewed_identities": "a8a56920b256d7582901bde556a6f3dc3501ea70d12806987ab5cbeda87e3c71",
     "reviewed_resident_identities": "9abb3dbdfd6417b93d001dbea0bfbaed4adc99060b6a0d73fdba281fb0ce323c"
   },
-  "credited_without_identity": 44,
+  "credited_without_identity": 45,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "77171197dbce61f5a92ec65b98dbf10d273223143909be20655b79023acf5928",
+  "queue_sha256": "fbdd78d67836dd34449a7a80c68922105dd5fee364ad6490a35d2a1e265749a4",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, all on 2026-12-25: on batch 1 of packet 7b, about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 12:00Z: \"merge #2385 on two PASS, then the credit PR to 623\"; on OVL_002F_0E45, about 12:40Z: \"goes BY NAME ... Result: 18 identities + 12 by name, 623 unchanged.\" On OVL_009E_0160, about 14:10Z: \"goes BY NAME ... Not relaxing the identity standard for one row.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:1-255",
-    "body_bytes": 410,
-    "body_sha256": "89a45482f4f42e1f4805cc4aa2448ebb685b777dbc7b91be985da4473bb208ba",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_009E_0160: 60 cases against the original instructions",
+    "body_bytes": 179,
+    "body_sha256": "fdced3a4a7f0c069d55a9a4fef8a048eca70e649ec66559b84240259d2280c5c",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_03B0_1140: 25 cases against the original instructions",
     "code_added_in_commit": "5e46b641709db4485d575cd1d124ed2d3499c592",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "OVL_009E_0160",
+    "original_id": "OVL_03B0_1140",
     "packet_pr_merge": "9d8e991bec8f0ffb60ae377bca4b2cf01cba30ce",
     "review_pr": 2385,
     "reviewed_commit": "d4d1f8f0e12a65b5d951de0f76915fd7c09db23b",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "Runs an effect of a character, its own or that of a party member (U9E_SIDECAR_0160_CPU.md). The body works on documented state: it looks for a node in the effect list of C (EFFECT_LIST_NODE.md) and walks the party list from DS:5D96/5D98 (RESIDENT_PARTY_COUNT.md). But its only caller, OVL_009E_02FA, is neither credited nor shown to be game code without it, so factor 1 of the identity standard is not met. It is reached from game code in two steps: OVL_002F_0666 +0676h and OVL_0038_0058 +00CEh, both with strict credit, call OVL_009E_02FA (stub 00B0:002F), which calls this routine.",
+      "reason": "Allocates a list of as many 2Eh-byte nodes as its argument says, linked at +2Ah, and clears the bytes +0 and +29h of each. Works only behind its argument; no document names the list.",
       "ruling": "VP 2026-12-25 (packet 7b), by name"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 521,
+    "overlay": 522,
     "resident": 95
   },
-  "strict_full_c_originals": 616,
+  "strict_full_c_originals": 617,
   "unknown_ownership": 228,
   "verified_game_by_domain": {
     "overlay": 499,
