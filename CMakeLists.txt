@@ -489,6 +489,36 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_handler_331a_dos16.c
                                     src/recovered/overlay_u31_handler_0fc1_dos16.c
                                     src/recovered/overlay_u6c_handler_1f37_dos16.c
+                                    src/recovered/overlay_u2f_handler_10f6_dos16.c
+                                    src/recovered/overlay_u1e_handler_00bf_dos16.c
+                                    src/recovered/overlay_u2f_handler_01f6_dos16.c
+                                    src/recovered/resident_03f1_0000_dos16.c
+                                    src/recovered/overlay_u3b0_handler_1140_dos16.c
+                                    src/recovered/overlay_u75_handler_06b3_dos16.c
+                                    src/recovered/overlay_u17_handler_0206_dos16.c
+                                    src/recovered/overlay_u2f_handler_0e45_dos16.c
+                                    src/recovered/overlay_u5e_handler_2aa0_dos16.c
+                                    src/recovered/overlay_u3b9_handler_0050_dos16.c
+                                    src/recovered/overlay_u3b9_handler_0070_dos16.c
+                                    src/recovered/overlay_u3b9_handler_0697_dos16.c
+                                    src/recovered/resident_0802_0356_dos16.c
+                                    src/recovered/overlay_u6a_handler_1780_dos16.c
+                                    src/recovered/overlay_u9e_handler_0160_dos16.c
+                                    src/recovered/overlay_u6a_handler_1c59_dos16.c
+                                    src/recovered/overlay_u5e_handler_0627_dos16.c
+                                    src/recovered/overlay_u1e_handler_0d09_dos16.c
+                                    src/recovered/overlay_u20_handler_0916_dos16.c
+                                    src/recovered/overlay_u20_handler_0d38_dos16.c
+                                    src/recovered/overlay_u5e_handler_3389_dos16.c
+                                    src/recovered/overlay_u6f_handler_0aec_dos16.c
+                                    src/recovered/overlay_u6a_handler_1a97_dos16.c
+                                    src/recovered/overlay_u5e_handler_3a86_dos16.c
+                                    src/recovered/overlay_u3c6_handler_052b_dos16.c
+                                    src/recovered/overlay_u75_handler_02a4_dos16.c
+                                    src/recovered/overlay_u86_handler_151b_dos16.c
+                                    src/recovered/overlay_u77_handler_0608_dos16.c
+                                    src/recovered/overlay_u5e_handler_02f9_dos16.c
+                                    src/recovered/overlay_u86_handler_328a_dos16.c
                                     src/recovered/overlay_u9e_handler_0fd2_dos16.c
                                     src/recovered/resident_0464_00ff_dos16.c
                                     src/recovered/overlay_u86_handler_232f_dos16.c
