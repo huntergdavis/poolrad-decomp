@@ -118,12 +118,12 @@ class ReadyHelperTest(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[2]
     ID = "RES_03F1_0000"
 
-    def committed(self, **kwargs):
+    def committed(self, credited=True, **kwargs):
         def rows(name):
             with (self.ROOT / f"docs/re/{name}.csv").open() as handle:
                 return list(csv.DictReader(handle))
         return scq.load_ready_helpers(rows("overlay_classification"),
-                                     rows("strict_full_c_addresses"),
+                                     [row for row in rows("strict_full_c_addresses") if credited or row["id"] != self.ID],
                                      rows("reviewed_function_identities"), self.ROOT, **kwargs)
 
     def classes(self):
@@ -144,6 +144,9 @@ class ReadyHelperTest(unittest.TestCase):
             ("RES_00BA_16EC", "177B", "unresolved"),
             ("RES_03F1_02E8", "032A", "unresolved")])
         with self.assertRaisesRegex(ValueError, "RES_03F1_02E8 is unresolved"):
+            self.committed(credited=False, members={self.ID})
+        # The candidate has strict credit, without a game identity; so it can never become a member.
+        with self.assertRaisesRegex(ValueError, "ready_helper members can never appear in strict_full_c_addresses.csv"):
             self.committed(members={self.ID})
 
     def test_each_gate_is_required(self):
