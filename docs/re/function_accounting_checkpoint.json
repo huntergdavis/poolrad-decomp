@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "5b6f687ea4f7b511e4503b73f6b671b286d8b39da81274222be9dfb7e07e7c5a",
-    "credited_without_identity": "d95e5aa204afa43df2502385b7f1beefa56e2fc65dcc41b485fa370a94889220",
-    "full_c_map": "c002c6639e9c5a4d8910b16ed1d7b25b0c2fb5063dccb6c803d43cebbbf2af3a",
+    "credited_without_identity": "3823d403d487d313bf14ba87415be3692e030cf02f4095c5b144a59dc1f124fc",
+    "full_c_map": "f1d44159f7facdb7048d8a262afb0016759e1f89b5095ba3c30a881da3c11143",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,43 +10,43 @@
     "reviewed_identities": "c9b9e41bc994a48b1a3df69700d2bd3027d02caf7bc03e95fb684b55b9302995",
     "reviewed_resident_identities": "9abb3dbdfd6417b93d001dbea0bfbaed4adc99060b6a0d73fdba281fb0ce323c"
   },
-  "credited_without_identity": 37,
+  "credited_without_identity": 38,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "9f7cef2be01d8b7735011d8bf26d6e5a74067279a78736cebb821b9c93f79602",
+  "queue_sha256": "475c6d16f4cb77fa48ba18d0ecfe3663bfce6a797d1e7c25724c56c3c5d6d62a",
   "reviewed_change": {
-    "approval_reference": "VP rulings to the Poolrad coordinator: on packet 7a (all 27 rows), received 2026-12-24T21:1xZ: \"18 WITH identity (the 19 proposed without 03D2_0004), 9 BY NAME.\"; on batch 1 of packet 7b, received 2026-12-25 about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 03:18Z: \"32 rows to 588: yes, go.\" The five rows beyond the 32 are the last four of packet 7a and OVL_03B6_0207, whose caller was found afterwards. On 2026-12-25 about 06:07Z: \"YES to both. 1. OVL_03CE_01C8: IDENTITY (a). ... 2. OVL_03B6_0207: stays in #2383, by name, caller RES_00BA_2B5E +2B66h.\"",
+    "approval_reference": "VP rulings to the Poolrad coordinator, all on 2026-12-25: on batch 1 of packet 7b, about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 12:00Z: \"merge #2385 on two PASS, then the credit PR to 623\"; on OVL_002F_0E45, about 12:40Z: \"goes BY NAME ... Result: 18 identities + 12 by name, 623 unchanged.\"",
     "approved_by": "VP",
-    "argument": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md:1-300",
-    "body_bytes": 143,
-    "body_sha256": "07cb6386ab7eca71adcedf7cf67431f269669beee026073a80c754198261f897",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_0709_0B66: 51 cases against the original instructions",
-    "code_added_in_commit": "b93989f2a0f4e868424c9dbf803396da6757eb4b",
-    "evidence_doc": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md",
+    "argument": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:1-255",
+    "body_bytes": 1051,
+    "body_sha256": "de98811361eae3a03facc8107f2ebee7fd48d4f181425351b5e5644d453a22da",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0017_0206: 111 cases against the original instructions",
+    "code_added_in_commit": "5e46b641709db4485d575cd1d124ed2d3499c592",
+    "evidence_doc": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "RES_IMAGE_07BF6",
-    "packet_pr_merge": "2ea154e1a0c8322042e69b393c0034f0ffb6f3ca",
-    "review_pr": 2381,
-    "reviewed_commit": "9d0bd107463ea066455c0828f3d63700456d4e37",
+    "original_id": "OVL_0017_0206",
+    "packet_pr_merge": "9d8e991bec8f0ffb60ae377bca4b2cf01cba30ce",
+    "review_pr": 2385,
+    "reviewed_commit": "d4d1f8f0e12a65b5d951de0f76915fd7c09db23b",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since both readers read the C on 2026-12-24",
     "status": "approved",
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "Reads a number from the keyboard with the line editor +09E3 and accepts it up to a limit. No DS operand.",
-      "ruling": "VP 2026-12-24 (packet 7a) and 2026-12-25 (packet 7b), by name"
+      "reason": "Shows the title credits: two frames and a table of constant texts at constant places. Reads no DS address and no record.",
+      "ruling": "VP 2026-12-25 (packet 7b), by name"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 498,
+    "overlay": 499,
     "resident": 95
   },
-  "strict_full_c_originals": 593,
+  "strict_full_c_originals": 594,
   "unknown_ownership": 244,
   "verified_game_by_domain": {
     "overlay": 483,
