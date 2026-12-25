@@ -1,6 +1,6 @@
 # Packet 7a: identity arguments for eighteen routines, names for nine
 
-Eighteen of twenty-seven routines have an identity argument under the two-factor standard in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md); the VP accepted them on 2026-12-24. For the other nine he approved by name that they get credit without a game identity ([CREDIT_WITHOUT_IDENTITY.md](CREDIT_WITHOUT_IDENTITY.md)). This change gives no credit. Each row stands or falls on its own.
+Eighteen of twenty-seven routines have an identity argument under the two-factor standard in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md); the VP accepted them on 2026-12-24. For the other nine he approved by name that they get credit without a game identity ([CREDIT_WITHOUT_IDENTITY.md](CREDIT_WITHOUT_IDENTITY.md)). PR #2379 brought the C without credit. Each row stands or falls on its own.
 
 The C is by Qwen3.8-Flash-Next Coder. In `RES_00BA_290B` names and comments are by the coordinator (Claude): apart from comments and a one-to-one renaming, all 2,401 tokens are Qwen's.
 
@@ -119,10 +119,10 @@ Every far call carries a relocation on its segment word, and every site is an in
 
 | Name | What the body does, and why that is no identity |
 |---|---|
-| `OVL_0017_0000` | Waits: calls the clock `0709:0C3F` and `0A40:02FD`, compares the time that has passed with its argument, then calls `0899:0104`. Reads no DS address and no record |
+| `OVL_0017_0000` | Waits: calls `0709:0C3F`, then repeats `0A40:02FD` and `0709:0C3F` until the first returns a nonzero AL or the difference reaches the low word of 64h times its argument, then calls `0899:0104`. Reads no DS address and no record |
 | `OVL_03BD_05F3` | One call of `0464:1B52` without an argument. Reads no DS address and no record |
 | `OVL_03CE_01C8` | Builds the picture names "CHEAD", "CBODY", "COMSPR" and "ICON", loads with `0464:0111` and stores what it returns behind its pointer arguments. No DS operand |
-| `OVL_03D2_0004` | Shows a line of numbers and waits, only if `DS:49F7` is not 0. `DS:49F7` is only shown as toggled by key 04h ([IDENTITY_CLEARED_PRICING.md](IDENTITY_CLEARED_PRICING.md)); [RES_0899_READKEY_0059_CPU.md](RES_0899_READKEY_0059_CPU.md) says itself that the cell is named without a cited definition |
+| `OVL_03D2_0004` | Passes its string argument and number texts to other routines, only if `DS:49F7` is not 0. `DS:49F7` is only shown as toggled by key 04h ([IDENTITY_CLEARED_PRICING.md](IDENTITY_CLEARED_PRICING.md)); [RES_0899_READKEY_0059_CPU.md](RES_0899_READKEY_0059_CPU.md) says itself that the cell is named without a cited definition |
 | `RES_0464_0000` | Refused earlier: [NEAR_ONLY_GAME_SEGMENT_IDENTITY.md](NEAR_ONLY_GAME_SEGMENT_IDENTITY.md), nibble arithmetic on stack values, no DS state |
 | `RES_0464_1509` | Refused earlier: [NEAR_ONLY_GAME_SEGMENT_IDENTITY.md](NEAR_ONLY_GAME_SEGMENT_IDENTITY.md), reverses 2-bit groups with the constant masks `DS:25E5..25F3`, a static table |
 | `RES_0464_1596` | Refused earlier: [NEAR_ONLY_GAME_SEGMENT_IDENTITY.md](NEAR_ONLY_GAME_SEGMENT_IDENTITY.md), swaps the nibbles of a byte, no DS state |
@@ -171,7 +171,7 @@ Pascal strings in the code segment of the routine's unit. The body loads each of
 
 ## Checks
 
-`check_dos16_handlers.py ROW` passes for all twenty-seven, with every instruction reached by cases that run to the end.
+`check_dos16_handlers.py ROW` passes for all twenty-seven on commit `506b6d41ada025438139af8222a3b449c6c132a4`, with every instruction reached by cases that run to the end.
 
 ### Single changes to the C of eleven routines
 
@@ -190,28 +190,28 @@ Each of 707 changes to the C of the eleven was made alone and run through the ro
 
 The 2 are in the loops of `RES_0464_0000`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. In every one of them a pass had exactly the state of an earlier one, with no outside call between.
 
-The 25 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. Where the reason for a comparison is that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either.
+The 25 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. The branches of the C test the values, not FLAGS. Where the reason for a comparison is only that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either. The changes were made to the C before a few comments were corrected; the statements and line numbers are those of the C here.
 
 | Routine | Line of the C file | Why the checker cannot tell |
 |---|---|---|
-| `RES_0709_0071` | 38 | The shift by 9 that follows drops all of AH; FLAGS are set again before a branch, an outside call or the return could use them |
-| `RES_0464_1596` | 31 | The shift by 4 that follows drops the four low bits, the only ones that differ; FLAGS are set again before a branch, an outside call or the return could use them |
-| `RES_0464_1596` | 41 | SP is not used before the end, where it is set from BP; FLAGS are set again before a branch, an outside call or the return could use them |
-| `RES_0464_1596` | 22 | The shift changes AL only by its own bits, only AL is used, and line 32 clears AH; FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0709_0071` | 38 | The shift by 9 that follows drops all of AH; FLAGS are set again before an outside call or the return |
+| `RES_0464_1596` | 31 | The shift by 4 that follows drops the four low bits, the only ones that differ; FLAGS are set again before an outside call or the return |
+| `RES_0464_1596` | 41 | SP is not used before the end, where it is set from BP; FLAGS are set again before an outside call or the return |
+| `RES_0464_1596` | 22 | The shift changes AL only by its own bits, only AL is used, and line 32 clears AH; FLAGS are set again before an outside call or the return |
 | `RES_0464_1596` | 33 | CX is 4 already, since line 23 |
 | `RES_0464_1596` | 54 | AL holds this byte already: it was written there from AL in the line before |
-| `RES_0464_0000` | 90 | SP is not used before the end, where it is set from BP; FLAGS are set again before a branch, an outside call or the return could use them |
-| `RES_0464_0000` | 59 | AH is 0 already, and FLAGS are set again before a branch, an outside call or the return could use them |
-| `RES_0464_0000` | 72, 80 | FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0464_0000` | 90 | SP is not used before the end, where it is set from BP; FLAGS are set again before an outside call or the return |
+| `RES_0464_0000` | 59 | AH is 0 already, and FLAGS are set again before an outside call or the return |
+| `RES_0464_0000` | 72, 80 | FLAGS are set again before an outside call or the return |
 | `RES_0464_0000` | 77 | DI and AH still hold the values of line 69: the counter has not changed. Line 78 sets AL and FLAGS again |
 | `RES_0464_0000` | 96 | Only AL is stored after the shift, and it does not depend on AH; line 69 sets AX and FLAGS again |
 | `RES_0464_0000` | 117 | AL holds this byte already: it was written there from AL in the line before |
-| `RES_0464_1509` | 28 | SP is not used before the end, where it is set from BP; FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0464_1509` | 28 | SP is not used before the end, where it is set from BP; FLAGS are set again before an outside call or the return |
 | `RES_0464_1509` | 51 | AX holds this word already: it was written there from AX in the line before |
-| `OVL_001E_02ED` | 77 | FLAGS are set again before a branch, an outside call or the return could use them |
-| `OVL_001E_02ED` | 72 | `OR AL,AL` keeps AL; FLAGS are set again before a branch, an outside call or the return could use them |
+| `OVL_001E_02ED` | 77 | FLAGS are set again before an outside call or the return |
+| `OVL_001E_02ED` | 72 | `OR AL,AL` keeps AL; FLAGS are set again before an outside call or the return |
 | `OVL_001E_02ED` | 122 | If the byte is 0, FLAGS are already those of an equal comparison, from line 77; if it is not 0, they are set again before use |
-| `OVL_0023_0361` | 59 | FLAGS are set again before a branch, an outside call or the return could use them |
+| `OVL_0023_0361` | 59 | FLAGS are set again before an outside call or the return |
 
 ## Limits
 
