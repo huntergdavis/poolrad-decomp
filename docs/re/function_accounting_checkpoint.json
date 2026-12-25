@@ -1,13 +1,13 @@
 {
   "artifacts_sha256": {
-    "classification": "a76a050178d17d55cf3cda06380ea27594e2c88f003e20608078aa5754005acf",
+    "classification": "29fdf0c120332d0ec0f29817b08a6d28f9f46f28b687395c39b4671182742e3e",
     "credited_without_identity": "8377215cfb328c04d7774efca804e328a0240ec184c4c81e3085790a5b66d3e4",
-    "full_c_map": "bfbe3a2e28df311c675a5bb0e6b308e44569109112fa75a2a896efcea2e48e4e",
+    "full_c_map": "8849def19fddd2d41e0fbdb8f90a8e433d5ae08aab8c8e5a966d813b39cda57a",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "c58a068a67153cad3c8a2b81fd510c7b4184e8ff7a296a9ba7301849ef957176",
-    "reviewed_identities": "782ce1c19130c87d761ea5e8689b02d686aab04c698d6038ebda5cffa0b8165a",
+    "reviewed_identities": "b155a75ee453a35b2006bb89cc3e623e146965bd856df644c2ae63b45cf8c298",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
   "credited_without_identity": 18,
@@ -16,42 +16,38 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "8299d9595c2490593aeb7c01de39d3f59fb10d5b82538843c444d6f676d9c448",
+  "queue_sha256": "ff77d64ff48a334d93c9212ead44e1fc4ec88b842d76a09e87ffcac99b7cc12a",
   "reviewed_change": {
     "approval_reference": "VP ruling to the Poolrad coordinator on the table of packet 7a (all 27 rows), received 2026-12-24T21:1xZ: \"18 WITH identity (the 19 proposed without 03D2_0004), 9 BY NAME.\" and on OVL_03D2_0004 \"BY NAME\". On 2026-12-25, about 01:00Z: \"7a-1 today with every row whose reasons stand.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md:1-220",
-    "body_bytes": 74,
-    "body_sha256": "735daab8b6753b1abd4c3ae4759d94083f3076a7ac694c07df2465dead83236b",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0017_0000: 48 cases against the original instructions",
+    "body_bytes": 217,
+    "body_sha256": "8977b49c4e52d517a8e195dbd60d6a662fb75fbb1bb01d91ad3ba93a9657bad8",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_001E_02ED: 34 cases against the original instructions",
     "code_added_in_commit": "b93989f2a0f4e868424c9dbf803396da6757eb4b",
     "evidence_doc": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "OVL_0017_0000",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "OVL_001E_02ED",
     "packet_pr_merge": "f1e3574ced7a8198eb617456f1b176dd5dace7a7",
     "review_pr": 2379,
     "reviewed_commit": "506b6d41ada025438139af8222a3b449c6c132a4",
     "reviewed_commit_form": "Reviewed head of the packet PR; its C is unchanged since both readers read it on 2026-12-24",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "Waits: calls 0709:0C3F, then repeats 0A40:02FD and 0709:0C3F until the first returns a nonzero AL or the difference reaches the low word of 64h times its argument, then calls 0899:0104. Reads no DS address and no record.",
-      "ruling": "VP 2026-12-24, by name (ruling on packet 7a, received 21:1xZ)"
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 462,
+    "overlay": 463,
     "resident": 84
   },
-  "strict_full_c_originals": 546,
-  "unknown_ownership": 269,
+  "strict_full_c_originals": 547,
+  "unknown_ownership": 268,
   "verified_game_by_domain": {
-    "overlay": 463,
+    "overlay": 464,
     "resident": 77
   },
-  "verified_game_identities": 540,
+  "verified_game_identities": 541,
   "whole_game_denominator": "unknown"
 }
