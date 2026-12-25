@@ -25,17 +25,17 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp + LOCAL_RESULT), 0);
 
     /* Search the record's effect list for the effect number. */
-    push_far_pointer(m, c, c->ss, (uint16_t)(c->bp + ARG_RECORD));
+    PUSH_FAR_POINTER_AT(m, c, c->ss, (uint16_t)(c->bp + ARG_RECORD));
     push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_EFFECT)));
-    push_frame_pointer(m, c, (int16_t)LOCAL_NODE);
+    push_frame_address16(m, c, (int16_t)LOCAL_NODE);
     if (!call_effect_list_find(m, c, 0x109F))
         return false;
 
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (!flag_z(c)) {
         /* Found: copy "is Cured" into the local text. */
-        push_far_pointer(m, c, c->ss, (uint16_t)(c->bp + ARG_RECORD));
-        push_frame_pointer(m, c, (int16_t)LOCAL_TEXT);
+        PUSH_FAR_POINTER_AT(m, c, c->ss, (uint16_t)(c->bp + ARG_RECORD));
+        push_frame_address16(m, c, (int16_t)LOCAL_TEXT);
         push_cs_pointer(m, c, PR_LITERAL_IS_CURED);
         if (!call_str_load(m, c, 0x10B8))
             return false;
@@ -47,9 +47,9 @@ static bool body(machine *m, cpu *c)
             return false;
 
         /* Remove the node that the search found. */
-        push_far_pointer(m, c, c->ss, (uint16_t)(c->bp + ARG_RECORD));
+        PUSH_FAR_POINTER_AT(m, c, c->ss, (uint16_t)(c->bp + ARG_RECORD));
         push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_EFFECT)));
-        push_far_pointer(m, c, c->ss, (uint16_t)(c->bp + LOCAL_NODE));
+        PUSH_FAR_POINTER_AT(m, c, c->ss, (uint16_t)(c->bp + LOCAL_NODE));
         if (!call_near_effect_list_remove(m, c, 0x10D7))
             return false;
 
@@ -62,10 +62,10 @@ static bool body(machine *m, cpu *c)
 
 static void remove_effect_with_message(machine *m, cpu *c)
 {
-    enter_frame(m, c, 0x000E);
+    ENTER_FRAME(m, c, 0x000E);
     if (!body(m, c))
         return;
-    leave_frame(m, c, 6);
+    LEAVE_FRAME(m, c, 6);
 }
 
 DOS16_HANDLER(pr_ovl_009e_1081, 0x1081u, remove_effect_with_message)

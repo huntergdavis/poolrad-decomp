@@ -44,3 +44,4 @@ LITERAL_CAN_SEE,code_literal,CS:220Fh (unit 86h),0x220F,proven,docs/re/NINE_MORE
 LITERAL_IS_HEALED,code_literal,CS:2E43h (unit 86h),0x2E43,proven,docs/re/NINE_MORE_ROUTINES_IDENTITIES.md,`OVL_0086_2E4D` | 2E43h | `is Healed`,,,,,
 LITERAL_022Ch,code_literal,CS:022Ch (unit 1Eh),0x022C,unknown,docs/re/U1E_CURE_BLINDNESS_0249_CPU.md,Two Pascal literals used by,,,,,the text is not quoted here
 LITERAL_023Ah,code_literal,CS:023Ah (unit 1Eh),0x023A,unknown,docs/re/U1E_CURE_BLINDNESS_0249_CPU.md,Two Pascal literals used by,,,,,the text is not quoted here
+EFFECT_POISON,effect_number,37h,0x37,derived,docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,# U1E +0751 Neutralize Poison,docs/re/U86_SLOW_POISON_185B_CPU.md,# U86 Slow Poison caller at +185B,,,derived from callers: OVL_001E_0751 (Neutralize Poison) and OVL_0086_185B (Slow Poison caller) both use effect 37h; no document states the meaning

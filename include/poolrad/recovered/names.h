@@ -38,6 +38,7 @@ enum {
     PR_EFFECT_37H = 0x37, /* proven */
     PR_EFFECT_16H = 0x16, /* proven */
     PR_EFFECT_BLINDNESS = 0x21, /* derived; derived from callers: OVL_0086_2217 (Cure Blindness, text 'can see') and OVL_001E_0249 (Cure Blindness) both remove effect 21h; no document states the meaning */
+    PR_EFFECT_POISON = 0x37, /* derived; derived from callers: OVL_001E_0751 (Neutralize Poison) and OVL_0086_185B (Slow Poison caller) both use effect 37h; no document states the meaning */
 };
 
 /* Constants */

@@ -1,0 +1,66 @@
+/* OVL_0038_2866, GAME.OVR unit 38h [2866h,28A5h).
+ * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
+#include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
+
+DOS16_CALL_FAR(00B0, 008E)
+DOS16_CALL_NEAR(001F)
+
+/* Positive offsets in this routine's stack frame: two far pointers. */
+enum {
+    ARG_PTR_A = 0x08,
+    ARG_PTR_B = 0x0C,
+    FRAME_SZ  = 2
+};
+
+/* Call 00B0:008E with far pointer [bp+0xC] and byte at offset 0x32 of it; returns true if AL is 0. */
+static bool returns_0_008e(machine *m, cpu *c, bool *ok)
+{
+    push_frame_far_pointer(m, c, ARG_PTR_B);
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR_B));
+    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x32)));
+    if (!call_00B0_008E(m, c, 0x287F)) {
+        *ok = false;
+        return false;
+    }
+    *ok = true;
+    set_al(c, or8(c, get_al(c), get_al(c)));
+    return get_al(c) == 0;
+}
+
+/* Call near 001F with [bp+0xC], byte 0x66, byte at offset 3 of [bp+8], and word 1. */
+static bool call_001f(machine *m, cpu *c)
+{
+    push_frame_far_pointer(m, c, ARG_PTR_B);
+    push_al(m, c, 0x66);
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR_A));
+    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 3)));
+    c->ax = 1;
+    push16(m, c, c->ax);
+    if (!call_near_001F(m, c, 0x289C))
+        return false;
+    wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));
+    return true;
+}
+
+static bool body(machine *m, cpu *c)
+{
+    c->sp = sub16(c, c->sp, FRAME_SZ);
+    bool ok = true;
+    if (!returns_0_008e(m, c, &ok))
+        return ok;
+    return call_001f(m, c);
+}
+
+static void ovl_0038_2866(machine *m, cpu *c)
+{
+    push16(m, c, c->bp);
+    c->bp = c->sp;
+    if (!body(m, c))
+        return;
+    c->sp = c->bp;
+    c->bp = pop16(m, c);
+    retf(m, c, 10);
+}
+
+DOS16_HANDLER(pr_ovl_0038_2866, 0x2866u, ovl_0038_2866)

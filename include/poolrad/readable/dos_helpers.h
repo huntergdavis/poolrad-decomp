@@ -1,63 +1,161 @@
-/* The small helpers that the readable routines share. Each was written again and again in
- * the recovered files (docs/readable/HELPERS.md has the census); here there is ONE version
- * of each. They are static inline, so the machine code of a routine stays the same as with
- * its own copy: that is proven per routine with tools/readable/same_code.py.
+/* The small helpers that the readable routines share. The recovered routines wrote them
+ * again and again (docs/readable/HELPERS.md has the census: 642 local helpers, 373 different
+ * bodies, 138 copies of push_al alone); here there is ONE version of each repeated one.
  *
- * Include "dos16.h" first or let this header do it (the include path needs src/recovered).
- * Every helper that pushes does exactly the pushes of the instruction group it is named
- * after, in that order, and touches exactly the registers that group touches. */
+ * Two kinds, and the difference matters for the machine code (found with same_code.py):
+ *   - FUNCTIONS, lower case, plain `static` (not `inline`): for routines whose original has
+ *     a local helper function. The body is the original's text, so GCC makes the same
+ *     choice about outlining or inlining it. A static function that is not used costs nothing.
+ *   - MACROS, UPPER CASE: for routines whose original repeats the push group inline. A macro
+ *     expands to exactly the original's text; an inline function would let GCC schedule the
+ *     routine differently (OVL_001E_0249, OVL_005E_0123).
+ * Rule of thumb: if the original has a helper, use the function; if it repeats the group, use
+ * the macro. same_code.py has the last word.
+ *
+ * Needs "dos16.h" (the include path needs src/recovered) and names.h. Every helper that
+ * pushes does exactly the pushes of the instruction group it is named after, in that order. */
 #ifndef POOLRAD_READABLE_DOS_HELPERS_H
 #define POOLRAD_READABLE_DOS_HELPERS_H
 
 #include "dos16.h"
+#include "poolrad/recovered/names.h"
+
+#if defined(__GNUC__)
+#define PR_HELPER static __attribute__((unused))
+#else
+#define PR_HELPER static
+#endif
+
+/* ------------------------------------------------------------------ functions */
 
 /* MOV AL,value ; PUSH AX. AX is pushed whole, so AH keeps what it held. */
-static inline void push_al(machine *m, cpu *c, uint8_t value)
+PR_HELPER void push_al(machine *m, cpu *c, uint8_t value)
 {
     set_al(c, value);
     push16(m, c, c->ax);
 }
 
-/* PUSH the far pointer stored at seg:off: the segment word (off+2) first, then the offset
- * word. The Pascal convention for a far pointer argument. A macro: as an inline function
- * the compiler orders the two loads differently (found with same_code.py). */
-#define push_far_pointer(m, c, seg, off)                                  \
-    do {                                                                  \
-        push16((m), (c), rd16((m), (seg), (uint16_t)((off) + 2u)));       \
-        push16((m), (c), rd16((m), (seg), (off)));                        \
-    } while (0)
-
-/* LEA DI,[BP+frame_offset] ; PUSH SS ; PUSH DI: the far address of a local or argument
- * slot in this routine's stack frame. DI keeps the offset. */
-static inline void push_frame_pointer(machine *m, cpu *c, int16_t frame_offset)
+/* MOV AX,value ; PUSH AX. */
+PR_HELPER void push_ax(machine *m, cpu *c, uint16_t value)
 {
-    c->di = (uint16_t)(c->bp + frame_offset);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
+    c->ax = value;
+    push16(m, c, c->ax);
 }
 
-/* MOV DI,code_offset ; PUSH CS ; PUSH DI: the far address of a literal that sits in the
- * routine's own code segment (a Pascal string). DI keeps the offset. */
-static inline void push_cs_pointer(machine *m, cpu *c, uint16_t code_offset)
+/* MOV DI,code_offset ; PUSH CS ; PUSH DI: the far address of a literal in the routine's own
+ * code segment (a Pascal string). DI keeps the offset. */
+PR_HELPER void push_cs_pointer(machine *m, cpu *c, uint16_t code_offset)
 {
     c->di = code_offset;
     push16(m, c, c->cs);
     push16(m, c, c->di);
 }
 
-/* PUSH 0:0 as two words, built the way the compiler does it: XOR AX,AX ; XOR DX,DX ;
- * PUSH DX ; PUSH AX. AX and DX end as 0 and FLAGS come from the XOR.
- * A macro on purpose: as an inline function GCC schedules the routine differently (found
- * with same_code.py on OVL_001E_0249), as a macro the text is exactly the original's. */
-#define push_nil_pointer(m, c)                      \
-    do {                                            \
-        (c)->ax = xor16((c), (c)->ax, (c)->ax);     \
-        (c)->dx = xor16((c), (c)->dx, (c)->dx);     \
-        push16((m), (c), (c)->dx);                  \
-        push16((m), (c), (c)->ax);                  \
-    } while (0)
+/* PUSH segment ; PUSH offset: a far pointer whose two words are already in hand. */
+PR_HELPER void push_far_pointer(machine *m, cpu *c, uint16_t segment, uint16_t offset)
+{
+    push16(m, c, segment);
+    push16(m, c, offset);
+}
 
-/* OR AL,AL: AL stays, FLAGS describe it. Returns AL. */
+/* PUSH the far pointer stored at seg:off (segment word at off+2 first, then offset word). */
+PR_HELPER void push_far_pointer_at(machine *m, cpu *c, uint16_t seg, uint16_t off)
+{
+    push16(m, c, rd16(m, seg, (uint16_t)(off + 2)));
+    push16(m, c, rd16(m, seg, off));
+}
+
+/* The same for a far pointer stored in the stack segment at ss:off. */
+PR_HELPER void push_far_pointer_at_ss(machine *m, cpu *c, uint16_t off)
+{
+    push16(m, c, rd16(m, c->ss, (uint16_t)(off + 2)));
+    push16(m, c, rd16(m, c->ss, off));
+}
+
+/* PUSH the far pointer kept in a slot of this routine's frame (segment word at slot+2). */
+PR_HELPER void push_frame_far_pointer(machine *m, cpu *c, uint16_t slot)
+{
+    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
+    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
+}
+
+/* PUSH the word kept in a slot of this routine's frame. */
+PR_HELPER void push_frame_word(machine *m, cpu *c, uint16_t slot)
+{
+    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
+}
+
+/* LEA DI,[BP+offset] ; PUSH SS ; PUSH DI: the far address of a frame slot. DI keeps the
+ * offset. Two spellings of the parameter type exist in the originals. */
+PR_HELPER void push_frame_address(machine *m, cpu *c, int offset)
+{
+    c->di = (uint16_t)(c->bp + offset);
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+}
+PR_HELPER void push_frame_address16(machine *m, cpu *c, int16_t offset)
+{
+    c->di = (uint16_t)(c->bp + offset);
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+}
+
+/* LEA DI,[BP-distance] ; PUSH SS ; PUSH DI: the far address of a local below BP. */
+PR_HELPER void push_local_address(machine *m, cpu *c, uint16_t distance)
+{
+    c->di = (uint16_t)(c->bp - distance);
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+}
+
+/* The address BP+offset (BP-distance) as a 16-bit offset in the stack segment. */
+PR_HELPER uint16_t frame_address(cpu *c, int offset) { return (uint16_t)(c->bp + offset); }
+PR_HELPER uint16_t frame_below(cpu *c, uint16_t distance) { return (uint16_t)(c->bp - distance); }
+
+/* Same as push_local_address, spelled through frame_below. */
+PR_HELPER void push_local_address_below(machine *m, cpu *c, uint16_t distance)
+{
+    c->di = frame_below(c, distance);
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+}
+
+/* A byte or word of the frame, and stores into it. */
+PR_HELPER uint8_t frame_byte(machine *m, cpu *c, int offset) { return rd8(m, c->ss, frame_address(c, offset)); }
+PR_HELPER uint16_t frame_word(machine *m, cpu *c, int offset) { return rd16(m, c->ss, (uint16_t)(c->bp + offset)); }
+PR_HELPER void frame_store8(machine *m, cpu *c, int offset, uint8_t value) { wr8(m, c->ss, frame_address(c, offset), value); }
+PR_HELPER void frame_store16(machine *m, cpu *c, int offset, uint16_t value) { wr16(m, c->ss, (uint16_t)(c->bp + offset), value); }
+
+/* XOR AH,AH. The usual way to clear AH; FLAGS come from the XOR. */
+PR_HELPER void clear_ah(cpu *c) { set_ah(c, xor8(c, get_ah(c), get_ah(c))); }
+/* The XOR's FLAGS first, then AH written as 0 (the other spelling in the originals). */
+PR_HELPER void clear_ah_after_xor(cpu *c)
+{
+    xor8(c, get_ah(c), get_ah(c));
+    set_ah(c, 0);
+}
+
+/* The two far pointers that nearly every routine pushes (docs/readable/NAMES.md). */
+PR_HELPER void push_live_member(machine *m, cpu *c)
+{
+    push16(m, c, rd16(m, c->ds, PR_LIVE_MEMBER_PTR + 2));
+    push16(m, c, rd16(m, c->ds, PR_LIVE_MEMBER_PTR));
+}
+PR_HELPER void push_target(machine *m, cpu *c)
+{
+    push16(m, c, rd16(m, c->ds, PR_TARGET_PTR + 2));
+    push16(m, c, rd16(m, c->ds, PR_TARGET_PTR));
+}
+PR_HELPER void load_live_member(machine *m, cpu *c) { c->di = les(m, c, c->ds, PR_LIVE_MEMBER_PTR); }
+/* The far pointer at DS:6826 (no meaning is documented). */
+PR_HELPER void push_ds_pointer_6826(machine *m, cpu *c)
+{
+    push16(m, c, rd16(m, c->ds, 0x6828));
+    push16(m, c, rd16(m, c->ds, 0x6826));
+}
+
+/* OR AL,AL: AL stays, FLAGS describe it. Returns AL. (Inline in the originals, so the
+ * function is `static inline`: proven SAME on the pilot.) */
 static inline uint8_t test_al(machine *m, cpu *c)
 {
     (void)m;
@@ -65,16 +163,33 @@ static inline uint8_t test_al(machine *m, cpu *c)
     return get_al(c);
 }
 
+/* ------------------------------------------------------------------ macros */
+
+/* PUSH the far pointer stored at seg:off, written inline. */
+#define PUSH_FAR_POINTER_AT(m, c, seg, off)                               \
+    do {                                                                  \
+        push16((m), (c), rd16((m), (seg), (uint16_t)((off) + 2u)));       \
+        push16((m), (c), rd16((m), (seg), (off)));                        \
+    } while (0)
+
+/* XOR AX,AX ; XOR DX,DX ; PUSH DX ; PUSH AX: a nil far pointer. AX and DX end as 0. */
+#define PUSH_NIL_POINTER(m, c)                      \
+    do {                                            \
+        (c)->ax = xor16((c), (c)->ax, (c)->ax);     \
+        (c)->dx = xor16((c), (c)->dx, (c)->dx);     \
+        push16((m), (c), (c)->dx);                  \
+        push16((m), (c), (c)->ax);                  \
+    } while (0)
+
 /* The prologue and epilogue of a Turbo Pascal far routine with `locals` bytes of locals.
- * Macros, like push_nil_pointer: as inline functions the compiler schedules some routines
- * differently (OVL_005E_0123), as macros the text is exactly the original's. */
-#define enter_frame(m, c, locals)                    \
+ * SUB SP,locals: its FLAGS reach the first call. */
+#define ENTER_FRAME(m, c, locals)                    \
     do {                                             \
         push16((m), (c), (c)->bp);                   \
         (c)->bp = (c)->sp;                           \
         (c)->sp = sub16((c), (c)->sp, (locals));     \
-    } while (0) /* SUB SP,locals: FLAGS reach the first call */
-#define leave_frame(m, c, argument_bytes)            \
+    } while (0)
+#define LEAVE_FRAME(m, c, argument_bytes)            \
     do {                                             \
         (c)->sp = (c)->bp;                           \
         (c)->bp = pop16((m), (c));                   \

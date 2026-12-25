@@ -9,7 +9,7 @@ A name that is only an address has no known meaning. Nothing here is guessed.
 - **unknown**: the address is the name.
 - **conflict**: two merged documents disagree; the address is the name and both sources are shown.
 
-Rows: 41 (30 proven, 1 derived, 9 unknown, 1 conflict).
+Rows: 42 (30 proven, 2 derived, 9 unknown, 1 conflict).
 
 ## Data segment cells (DS offsets)
 
@@ -49,6 +49,7 @@ Rows: 41 (30 proven, 1 derived, 9 unknown, 1 conflict).
 | `EFFECT_37H` | 37h | proven | `U86_HEALING_2E4D_CPU.md` | "calls the lookup with key 37h and the live target" |  |
 | `EFFECT_16H` | 16h | proven | `U86_HEALING_2E4D_CPU.md` | "requests effect 16h removal with a null node" |  |
 | `EFFECT_BLINDNESS` | 21h | derived | `NINE_MORE_ROUTINES_IDENTITIES.md`; `U1E_CURE_BLINDNESS_0249_CPU.md` | "`OVL_0086_2217` \| "can see" \| Passes the target `DS:6C95/6C97`" / "# U1E +0249 Cure Blindness" | derived from callers: OVL_0086_2217 (Cure Blindness, text 'can see') and OVL_001E_0249 (Cure Blindness) both remove effect 21h; no document states the meaning |
+| `EFFECT_POISON` | 37h | derived | `U1E_NEUTRALIZE_POISON_0751_CPU.md`; `U86_SLOW_POISON_185B_CPU.md` | "# U1E +0751 Neutralize Poison" / "# U86 Slow Poison caller at +185B" | derived from callers: OVL_001E_0751 (Neutralize Poison) and OVL_0086_185B (Slow Poison caller) both use effect 37h; no document states the meaning |
 
 ## Constants
 

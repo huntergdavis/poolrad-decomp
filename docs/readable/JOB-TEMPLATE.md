@@ -20,7 +20,7 @@ ONLY `work/new.c` (it starts as a copy of `original.c`). Write no other file. Do
 1. Run `./check.sh`. It must print `... SAME ...` for the untouched copy. If it does not, stop and print its output.
 2. **Names and constants.** In `work/new.c` replace numbers by names from `names.h` and local `enum`s (frame offsets), rename local variables and the routine's function, using only names you can justify. Run `./check.sh`.
 3. **Comments.** At the top: routine id, one sentence on what it does for the game, taken only from `CONTEXT.md` or the original comments. Explain odd instructions. Do not guess game meanings. Run `./check.sh`.
-4. **Structure (optional).** One change at a time, `./check.sh` after each: shared helpers from `dos_helpers.h`, nested `if` to early `return`. A DIFFERENT here is normal.
+4. **Structure (optional).** One change at a time, `./check.sh` after each. Shared helpers from `dos_helpers.h`: if the original has its own small helper function, delete it and call the lower-case shared one of the same body (`push_al`, `push_target`, `push_cs_pointer`, ...; see `STYLE.md`); if the original writes the group inline, use the UPPER CASE macro (`PUSH_FAR_POINTER_AT`, `PUSH_NIL_POINTER`, `ENTER_FRAME`, `LEAVE_FRAME`). Nested `if` to early `return`. A DIFFERENT here is normal.
 5. Stop when the code reads well or you have no more safe ideas.
 
 ## When the answer is DIFFERENT or ERROR

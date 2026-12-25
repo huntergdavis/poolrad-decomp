@@ -13,12 +13,6 @@ DOS16_CALL_FAR(00BA, 1FEB)
 /* A Turbo Pascal routine with no arguments and 8 bytes of locals: the text buffer. */
 enum { LOCALS = 8 };
 
-/* PUSH the target, the far pointer kept at DS:6C95 (segment word first). */
-static void push_target(machine *m, cpu *c)
-{
-    push_far_pointer(m, c, c->ds, PR_TARGET_PTR);
-}
-
 /* Everything between the prologue and the shared epilogue. False = a callee never came
  * back. */
 static bool body(machine *m, cpu *c)
@@ -37,7 +31,7 @@ static bool body(machine *m, cpu *c)
      * buffer first (LEA DI,[bp-8] gives that address and its segment). */
     push_target(m, c);
     push_al(m, c, 1);
-    push_frame_pointer(m, c, -LOCALS);
+    push_frame_address16(m, c, -LOCALS);
     push_cs_pointer(m, c, PR_LITERAL_CAN_SEE);
     if (!call_str_load(m, c, 0x224B))
         return false;
@@ -47,10 +41,10 @@ static bool body(machine *m, cpu *c)
 
 static void spell_cure_blindness(machine *m, cpu *c)
 {
-    enter_frame(m, c, LOCALS);
+    ENTER_FRAME(m, c, LOCALS);
     if (!body(m, c))
         return; /* a callee did not come back: change nothing more */
-    leave_frame(m, c, 0);
+    LEAVE_FRAME(m, c, 0);
 }
 
 DOS16_HANDLER(pr_ovl_0086_2217, 0x2217u, spell_cure_blindness)

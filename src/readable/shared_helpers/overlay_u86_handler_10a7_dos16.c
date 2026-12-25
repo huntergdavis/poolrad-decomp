@@ -1,0 +1,52 @@
+/* OVL_0086_10A7, GAME.OVR unit 86h [10A7h,10DDh).
+ * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
+#include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
+
+DOS16_CALL_FAR(00B0, 004D)
+DOS16_CALL_FAR(0AF8, 0B0B)
+DOS16_CALL_NEAR(08C3)
+
+enum {
+    FLAG_BYTE = 0x681B,   /* the current spell ID, DS:681Bh */
+    OWN_BYTE = 0x10A6     /* offset of an empty string in the code segment */
+};
+
+static void ovl_0086_10a7(machine *m, cpu *c)
+{
+    push16(m, c, c->bp);
+    c->bp = c->sp;
+    c->sp = sub16(c, c->sp, 2);   /* SUB SP,2 sets FLAGS that reach the first call */
+
+    /* 00B0:004D takes 1 and 8; spell ID and two words with AL 0 stay for 08C3. */
+    push_al(m, c, rd8(m, c->ds, FLAG_BYTE));
+    push_al(m, c, 0);
+    push_al(m, c, 0);
+    push_al(m, c, 1);
+    push_al(m, c, 8);
+    if (!call_00B0_004D(m, c, 0x10C2))
+        return;                   /* the callee never came back */
+
+    /* Far call 0AF8:0B0Bh: far pointer to the byte at bp-1, then the far
+     * pointer to this routine's own byte. Segment word first each time. */
+    push16(m, c, c->ax);                  /* 10C2: push ax -- the callee's AX */
+    push_al(m, c, 8);
+    c->di = (uint16_t)(c->bp - 1);        /* lea di,[bp-1]: address only, no read */
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+    c->di = OWN_BYTE;
+    push16(m, c, c->cs);
+    push16(m, c, c->di);
+    if (!call_0AF8_0B0B(m, c, 0x10D5))
+        return;
+
+    /* push cs + call 8C3h is one far call inside this unit. */
+    if (!call_near_08C3(m, c, 0x10D9))
+        return;
+
+    c->sp = c->bp;                /* mov sp, bp (plain mov: FLAGS untouched) */
+    c->bp = pop16(m, c);
+    retf(m, c, 0);
+}
+
+DOS16_HANDLER(pr_ovl_0086_10a7, 0x10A7u, ovl_0086_10a7)

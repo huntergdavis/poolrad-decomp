@@ -71,10 +71,10 @@ static bool body(machine *m, cpu *c)
 
 static void routine_005E_0123(machine *m, cpu *c)
 {
-    enter_frame(m, c, LOCALS);
+    ENTER_FRAME(m, c, LOCALS);
     if (!body(m, c))
         return;
-    leave_frame(m, c, 4);
+    LEAVE_FRAME(m, c, 4);
 }
 
 DOS16_HANDLER(pr_ovl_005e_0123, 0x0123u, routine_005E_0123)

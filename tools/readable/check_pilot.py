@@ -18,17 +18,19 @@ ROOT = same_code.ROOT
 
 def run():
     rows, comp = [], None
-    for new in sorted(glob.glob(os.path.join(ROOT, "src", "readable", "*.c"))):
+    new_files = sorted(glob.glob(os.path.join(ROOT, "src", "readable", "*.c"))) + sorted(
+        glob.glob(os.path.join(ROOT, "src", "readable", "families", "*.c")))
+    for new in new_files:
         old = os.path.join(ROOT, "src", "recovered", os.path.basename(new))
         r = same_code.compare("gcc", old, new, also_o0=True)
         comp = r["compiler"]
-        rows.append((os.path.basename(new), r))
+        rows.append((os.path.relpath(new, os.path.join(ROOT, "src", "readable")), r))
     return rows, comp
 
 
 def render(rows, comp):
-    out = ["# Pilot: readable versions that compile to the same machine code", "",
-           "**Generated** by `tools/readable/check_pilot.py --write`; do not edit by hand. Each `src/readable/X.c` is compared with `src/recovered/X.c` by `tools/readable/same_code.py`.", "",
+    out = ["# Pilot and family members: readable versions that compile to the same machine code", "",
+           "**Generated** by `tools/readable/check_pilot.py --write`; do not edit by hand. Each `src/readable/X.c` and `src/readable/families/X.c` is compared with `src/recovered/X.c` by `tools/readable/same_code.py`.", "",
            "- Compiler: `%s` (%s)" % (comp["version"], comp["target"]),
            "- Flags: `gcc %s`" % rows[0][1]["flags"],
            "- SAME means: `.text`, `.rodata`, `.data`, `.bss` size, relocations and exported symbols are equal; debug info, names of local symbols and file names are ignored.", "",

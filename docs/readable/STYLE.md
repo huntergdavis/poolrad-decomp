@@ -9,7 +9,7 @@ Goal: make a recovered routine easy to read **without changing its machine code*
 - **Names**: local variables, enum constants, helper functions, the routine's own function name. Take shared names from `docs/readable/NAMES.md` (`include/poolrad/recovered/names.h`, prefix `PR_`). A name that is only an address (`PR_DS_681A`, `PR_CHAR_FIELD_11Ch`) means nobody knows what it is: keep it. Never invent a meaning.
 - **Constants**: replace a number by a name from `names.h` or by a local `enum` of frame offsets (`ARG_...`, `LOCAL_...`). The value must stay the same, and so must its width and sign.
 - **Comments**: say what the routine does for the game and why an odd instruction is there (for example "CMP sets the FLAGS the next call sees"). Do not repeat the code in words.
-- **Repeated push groups** may use `include/poolrad/readable/dos_helpers.h` (`push_al`, `push_far_pointer`, `push_frame_pointer`, `push_cs_pointer`, `push_nil_pointer`, `test_al`, `enter_frame`, `leave_frame`). Only when the tool says SAME.
+- **Repeated push groups** may use `include/poolrad/readable/dos_helpers.h` (list and proof: `HELPERS.md`). Lower case are functions for a routine that has its own local helper (`push_al`, `push_target`, `push_cs_pointer`, `push_frame_address16`, ...): delete the local helper and call the shared one. UPPER CASE are macros for a group the routine writes inline (`PUSH_FAR_POINTER_AT`, `PUSH_NIL_POINTER`, `ENTER_FRAME`, `LEAVE_FRAME`). Only when the tool says SAME.
 - **Control flow**: nested `if` to early `return`, `if (x) {} else {}` to `if (!x) return`. Try one at a time: sometimes the tool says DIFFERENT (register allocation changes) and you undo it.
 
 ## You may NOT change (the tool will say DIFFERENT)
@@ -22,7 +22,8 @@ Goal: make a recovered routine easy to read **without changing its machine code*
 
 ## Rules of thumb that came out of the pilot
 
-- Helpers that differ in the object code if written as `static inline` functions are macros in `dos_helpers.h` (`push_far_pointer`, `push_nil_pointer`, `enter_frame`, `leave_frame`). Use them as they are.
+- A group written inline in the original must stay inline: use the UPPER CASE macro, never a function (GCC schedules the routine differently). A helper function in the original must stay a function: use the lower case shared one (same body, so the same outlining).
+- Routines that look alike are a FAMILY (`FAMILIES.md`); `FAMILY_TEMPLATE.md` shows one template that replaces five members. Do the template once, then each member is a one-line invocation.
 - A name does not change machine code; a restructure may. Do names and constants first, check, then comments, then structure.
 - Check after every group of changes (not after every line, not once at the end).
 

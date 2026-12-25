@@ -21,12 +21,6 @@ enum {
     LOCAL_TEXT_B = -0x114  /* string buffer for PR_LITERAL_023Ah */
 };
 
-/* PUSH the live member, the far pointer kept at DS:5D92 (segment word first). */
-static void push_live_member(machine *m, cpu *c)
-{
-    push_far_pointer(m, c, c->ds, PR_LIVE_MEMBER_PTR);
-}
-
 /* LEA DI,[bp+offset]; PUSH SS; PUSH DI: the far address of a local slot. */
 static void push_local_pointer(machine *m, cpu *c, int16_t frame_offset)
 {
@@ -80,7 +74,7 @@ static bool body(machine *m, cpu *c)
             /* Paid: remove the effect from the live member (null node: the list is searched). */
             push_live_member(m, c);
             push_al(m, c, PR_EFFECT_21H);
-            push_nil_pointer(m, c);
+            PUSH_NIL_POINTER(m, c);
             if (!call_effect_list_remove(m, c, 0x02CB))
                 return false;
         }
@@ -90,10 +84,10 @@ static bool body(machine *m, cpu *c)
 
 static void temple_cure_blindness(machine *m, cpu *c)
 {
-    enter_frame(m, c, LOCALS);
+    ENTER_FRAME(m, c, LOCALS);
     if (!body(m, c))
         return; /* a callee did not come back */
-    leave_frame(m, c, 0);
+    LEAVE_FRAME(m, c, 0);
 }
 
 DOS16_HANDLER(pr_ovl_001e_0249, 0x0249u, temple_cure_blindness)

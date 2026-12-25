@@ -16,12 +16,6 @@ DOS16_CALL_FAR(00BA, 1FEB)
 /* Turbo Pascal routine, no arguments, 0Ch bytes of locals (the text buffer is at bp-0Bh). */
 enum { LOCALS = 0x0C, LOCAL_TEXT = -0x0B, HEALING_BONUS = 8 };
 
-/* PUSH the target, the far pointer kept at DS:6C95 (segment word first). */
-static void push_target(machine *m, cpu *c)
-{
-    push_far_pointer(m, c, c->ds, PR_TARGET_PTR);
-}
-
 /* Everything between prologue and epilogue. False = a callee never returned. */
 static bool body(machine *m, cpu *c)
 {
@@ -37,7 +31,7 @@ static bool body(machine *m, cpu *c)
         wr8(m, c->ds, PR_REMOVAL_FLAG, 1);
         push_target(m, c);
         push_al(m, c, PR_EFFECT_16H);
-        push_nil_pointer(m, c);
+        PUSH_NIL_POINTER(m, c);
         if (!call_effect_list_remove(m, c, 0x2E82))
             return false;
         wr8(m, c->ds, PR_REMOVAL_FLAG, 0);
@@ -68,7 +62,7 @@ static bool body(machine *m, cpu *c)
     if (test_al(m, c) != 0) {
         push_target(m, c);
         push_al(m, c, 1);
-        push_frame_pointer(m, c, LOCAL_TEXT);
+        push_frame_address16(m, c, LOCAL_TEXT);
         push_cs_pointer(m, c, PR_LITERAL_IS_HEALED);
         if (!call_str_load(m, c, 0x2ED0))
             return false;
@@ -80,10 +74,10 @@ static bool body(machine *m, cpu *c)
 
 static void spell_healing(machine *m, cpu *c)
 {
-    enter_frame(m, c, LOCALS);
+    ENTER_FRAME(m, c, LOCALS);
     if (!body(m, c))
         return; /* a callee did not come back */
-    leave_frame(m, c, 0);
+    LEAVE_FRAME(m, c, 0);
 }
 
 DOS16_HANDLER(pr_ovl_0086_2e4d, 0x2E4Du, spell_healing)
