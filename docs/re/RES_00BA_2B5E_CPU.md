@@ -22,6 +22,12 @@ For every row, resident or overlay, the cases that run to the end must together 
 
 It refuses a case file with a wrong segment, start, hash or name, a missing or moved relocation, a missing call, or both `unit` and `segment`.
 
+### Instructions that can never run
+
+One exception: an instruction that `tests/recovered/dos16_unreachable.json` names and that `dos16_unreachable.py` proves, on the original bytes and in the same run, can never run. An entry holds the routine, the address, the instruction's bytes, the routine's SHA-256, the kind of proof and one sentence. The proof walks every path from the routine's start and from the return of every call, and checks that nothing else in the overlay unit leads there. It refuses what it does not follow, resident routines included. The row fails if a case, a stopped one too, runs a listed address. The checker prints the number of listed addresses and every compare the answer rests on. An entry is added in the change that adds its routine. `test_dos16_unreachable.py` tests this without game files.
+
+The proof takes for granted what the decoder says each instruction is, that every call returns to the next instruction, that no store or interrupt changes the routine's code, its saved BP or its return address, and that the unit is entered only through its overlay stubs.
+
 ## Limits
 
 - The body runs at segment F000h, and the case file chooses the loaded segment words and the bytes each callee removes. Neither comes from a loaded START.EXE. A routine that compares segments or reads data in its own segment needs another check.
