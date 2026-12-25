@@ -27,7 +27,8 @@ typedef enum {
 /* A routine with IN, OUT, INT or a far jump through memory reports each one to the
  * same callback, with one of these as seg. off is the port, the interrupt number or
  * the offset of the jump. CS:IP is the instruction; for the jump it is the target,
- * and the routine does not go on. For IN the callback sets AL. */
+ * and the routine does not go on. For IN the callback sets AL. After INT 20h or INT 21h
+ * with AH=00h or 4Ch the routine does not go on either. */
 #define PR_DOS16_EVENT_OUT 0xFFF0u
 #define PR_DOS16_EVENT_IN 0xFFF1u
 #define PR_DOS16_EVENT_INT 0xFFF2u

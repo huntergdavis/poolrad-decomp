@@ -26,7 +26,7 @@ def assemble(*lines, start=START):
     labels, at = {}, start
     for line in lines:
         if isinstance(line, tuple):
-            at += 1 + (2 if line[0] == "e9" else 1)
+            at += 1 + (2 if line[0] in ("e8", "e9") else 1)
         elif line.endswith(":"):
             labels[line[:-1]] = at
         else:
@@ -34,7 +34,7 @@ def assemble(*lines, start=START):
     code = bytearray()
     for line in lines:
         if isinstance(line, tuple):
-            size = 2 if line[0] == "e9" else 1
+            size = 2 if line[0] in ("e8", "e9") else 1
             rel = labels[line[1]] - (start + len(code) + 1 + size)
             code += bytes.fromhex(line[0]) + rel.to_bytes(size, "little", signed=True)
         elif not line.endswith(":"):
@@ -162,6 +162,64 @@ class WhatTheWalkRefuses(unittest.TestCase):
 
     def test_jump_into_an_instruction(self):
         self.refused(("eb01", "b800e9"), "enters an instruction")
+
+
+def dead_block(reached=()):
+    """A block behind a jump, with calls in it, and a jump back to a second one behind another jump.
+
+    reached is put in front of the first jump, where it runs.
+    """
+    return assemble(PUSH, FRAME, SUB, *reached, ("eb", "on"),
+                    "back:", "fe46ff",
+                    "on:", CALL, "ran:", ("eb", "out"),
+                    "gone:", CALL, "after:", "b00e", "inner:", CALL, "807eff03", ("74", "last"), ("eb", "back"),
+                    "last:", CALL,
+                    "out:", POP, RETF)
+
+
+def addresses(body, low, high):
+    """The instruction addresses in [low, high)."""
+    return [i.address for i in U.decoder().disasm(body, START) if low <= i.address < high]
+
+
+class DeadBlocks(unittest.TestCase):
+    def test_the_whole_block_is_proved_calls_and_all(self):
+        body, labels = dead_block()
+        wanted = addresses(body, labels["back"], labels["on"]) + addresses(body, labels["gone"], labels["out"])
+        self.assertEqual(prove(body, [entry(body, a) for a in wanted])[0], set(wanted))
+
+    def refused(self, body, at):
+        with self.assertRaisesRegex(AssertionError, "a path reaches it"):
+            prove(body, [entry(body, at)])
+
+    def test_behind_a_call_that_runs(self):
+        body, labels = dead_block()
+        self.refused(body, labels["ran"])
+
+    def test_a_jump_into_the_block(self):
+        for label in ("back", "gone", "after", "last"):
+            with self.subTest(label):
+                body, labels = dead_block(reached=(("74", label),))
+                self.refused(body, labels[label])
+                if label != "back":                                   # what follows the jump target runs too
+                    self.refused(body, labels["inner"] if label != "last" else labels["out"] - 5)
+
+    def test_a_near_call_into_the_block_that_runs(self):
+        body, labels = dead_block(reached=(("e8", "inner"),))
+        self.refused(body, labels["inner"])
+
+    def test_a_near_call_inside_the_block_reaches_nothing(self):
+        body, labels = assemble(PUSH, FRAME, ("e9", "out"), "gone:", ("e8", "more"), "more:", "90",
+                                "out:", POP, RETF)
+        self.assertEqual(prove(body, [entry(body, labels["more"])])[0], {labels["more"]})
+
+    def test_a_neighbour_that_jumps_into_the_block(self):
+        body, labels = dead_block()
+        behind = START + len(body) + 3                                # the neighbour's first instruction
+        jump = b"\xeb" + (labels["after"] - behind - 2).to_bytes(1, "little", signed=True)
+        code, words = unit(body, after=jump)
+        with self.assertRaisesRegex(AssertionError, "leads into it"):
+            prove(body, [entry(body, labels["after"])], code=code, stubs=words + [START + len(body)])
 
 
 class WrongEntries(unittest.TestCase):

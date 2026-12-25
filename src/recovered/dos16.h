@@ -315,9 +315,17 @@ static inline bool dos16_in8(machine *m, cpu *c, uint16_t port, uint16_t site, u
 {
     return dos16_event(m, c, PR_DOS16_EVENT_IN, port, site, next);
 }
+/* INT number. False when the routine must return: the callee refused, or the call ended the
+ * program (INT 20h, INT 21h with AH=00h or 4Ch), after which nothing runs. */
 static inline bool dos16_int(machine *m, cpu *c, uint16_t number, uint16_t site, uint16_t next)
 {
-    return dos16_event(m, c, PR_DOS16_EVENT_INT, number, site, next);
+    bool ends = number == 0x20u || (number == 0x21u && (get_ah(c) == 0x00u || get_ah(c) == 0x4Cu));
+    if (!ends)
+        return dos16_event(m, c, PR_DOS16_EVENT_INT, number, site, next);
+    c->ip = site;
+    if (!m->call(m->context, PR_DOS16_EVENT_INT, number, m->ram, c))
+        m->status = PR_DOS16_CALL_ABORT;
+    return false;
 }
 /* JMP FAR [seg:at], the routine's last act: CS:IP is the target and the routine returns at once. */
 static inline void dos16_jmp_far(machine *m, cpu *c, uint16_t seg, uint16_t at, uint16_t site)
