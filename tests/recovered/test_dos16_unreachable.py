@@ -190,6 +190,89 @@ class WrongEntries(unittest.TestCase):
                 self.refused("not needed", address="%#x" % address)
 
 
+def calls_a_helper(helper_to, mnemonic="e9"):
+    """A guard routine that first calls a helper at unit offset 5; the helper has no prologue.
+
+    helper_to names where the helper jumps: "cmp", "jbe", or None for a plain RET.
+    """
+    body, at = assemble(PUSH, FRAME, SUB, "call:", "e80000", "b000", "cmp:", "3a46ff", "jbe:", ("76", "on"),
+                        "dead:", ("e9", "out"), "on:", "c646fe01", "out:", POP, RETF)
+    body = bytearray(body)
+    body[at["call"] - START + 1:at["call"] - START + 3] = (5 - (at["call"] + 3)).to_bytes(2, "little", signed=True)
+    helper = b"\xc3" if helper_to is None else b"\xe9" + (at[helper_to] - 8).to_bytes(2, "little", signed=True)
+    return bytes(body), at, unit(bytes(body), before=helper)[0]
+
+
+class ReviewFindings(unittest.TestCase):
+    """What two reviews of the first version got accepted although the address can run, or could not be followed."""
+
+    def setUp(self):
+        self.body, self.at = byte_guard()
+        self.cmp = self.at["dead"] - 5                                   # cmp al,[bp-1], before the jbe
+
+    def refused(self, message, code=None, stubs=None, body=None, dead=None):
+        body = body or self.body
+        with self.assertRaisesRegex(AssertionError, message):
+            prove(body, [entry(body, dead or self.at["dead"])], code=code, stubs=stubs)
+
+    def after(self, hexed):
+        return unit(self.body, after=bytes.fromhex(hexed))[0]
+
+    def behind(self):
+        """The address of the first byte of "after" in unit()."""
+        return START + len(self.body) + 3
+
+    def test_helper_without_prologue_jumps_back_to_the_compare(self):
+        body, at, code = calls_a_helper("cmp")
+        self.refused("leads into it", code=code, body=body, dead=at["dead"])
+
+    def test_helper_without_prologue_jumps_back_to_the_jump(self):
+        body, at, code = calls_a_helper("jbe")
+        self.refused("leads into it", code=code, body=body, dead=at["dead"])
+
+    def test_helper_without_prologue_that_only_returns_is_accepted(self):
+        body, at, code = calls_a_helper(None)
+        self.assertEqual(prove(body, [entry(body, at["dead"])], code=code)[0], {at["dead"]})
+
+    def test_neighbour_pushes_an_interior_address_and_returns(self):
+        push = "68" + self.cmp.to_bytes(2, "little").hex() + "c3"
+        self.refused("interior instruction address", code=self.after(push))
+
+    def test_word_table_holds_an_interior_address(self):
+        self.refused("interior instruction address", code=unit(self.body)[0] + self.cmp.to_bytes(2, "little"))
+
+    def test_far_transfer_through_memory_elsewhere(self):
+        for hexed in ("ff1e0001", "ff2e0001", "26ff1f"):                  # lcall [100h], ljmp [100h], lcall es:[bx]
+            with self.subTest(hexed):
+                self.refused("far transfer through memory", code=self.after(hexed))
+
+    def test_direct_far_transfer_with_an_offset_inside_the_routine(self):
+        inside = (self.cmp + 1).to_bytes(2, "little").hex()             # not an instruction start
+        for hexed in ("ea" + inside + "0010", "9a" + inside + "0010"):
+            with self.subTest(hexed):
+                self.refused("offset inside the routine", code=self.after(hexed))
+
+    def test_direct_far_transfer_elsewhere_is_accepted(self):
+        prove(self.body, [entry(self.body, self.at["dead"])], code=self.after("9a0002f80a"))
+
+    def test_stub_word_is_an_interior_address_plus_800h(self):
+        self.refused("800h", stubs=[0, START, self.cmp + 0x800])
+
+    def test_instructions_of_later_processors(self):
+        for hexed in ("66cf", "0f05", "0f34", "0f35", "0f07", "c7f80000"):
+            with self.subTest(hexed):
+                body = assemble(PUSH, FRAME, hexed, POP, RETF)[0]
+                with self.assertRaisesRegex(AssertionError, "later processor"):
+                    U.walk(body, START)
+
+    def test_32_bit_jump_or_call_in_bytes_the_decode_skips(self):
+        for opcode, size in (("66e9", 6), ("66e8", 6), ("660f84", 7)):
+            with self.subTest(opcode):
+                start = self.behind() + 1                                 # behind a ret
+                rel = (self.at["dead"] - (start + size)).to_bytes(4, "little", signed=True)
+                self.refused("may jump", code=self.after("c3" + opcode + rel.hex()))
+
+
 class OtherWaysIn(unittest.TestCase):
     def setUp(self):
         self.body, self.at = byte_guard()

@@ -7,7 +7,9 @@ when prove() below succeeds on the original bytes in the same run:
   * the entry names the routine's SHA-256 and the instruction's bytes;
   * walking every path from the routine's start and from the return of every call,
     no path gets to the address (walk());
-  * nothing outside the routine leads into it (outside_references()).
+  * nothing found in the rest of the unit leads into it (outside_references()).
+    Where that cannot follow a path it refuses; it does not model more.
+    docs/re/RES_00BA_2B5E_CPU.md lists what is checked and what is assumed.
 
 The walk knows very little, on purpose. It follows the values of 8- and 16-bit
 registers and of [bp+d] words and bytes, and only through cmp, a conditional
@@ -30,6 +32,7 @@ JCC = ("jo", "jno", "jb", "jae", "je", "jne", "jbe", "ja", "js", "jns", "jp", "j
 LOOPS = ("loop", "loope", "loopne", "jcxz")
 RETURNS = ("ret", "retf", "iret")
 CALLS = ("call", "lcall", "int", "int1", "int3", "into")
+LATER = ("iretd", "syscall", "sysenter", "sysret", "sysexit", "xbegin")     # they leave; the walk knows no way how
 MOST_PAIRS = 1 << 16          # more combinations than this and a jump may go either way
 
 
@@ -156,6 +159,7 @@ def walk(body, start):
     for a, i in insns.items():
         m = i.mnemonic
         word = m.split()[-1]
+        need(word not in LATER, "instruction of a later processor that moves control", hex(a), m)
         need(word == m or not (word.startswith("j") or word in LOOPS + RETURNS + CALLS + ("ljmp",)),
              "jump, call or return with a prefix", hex(a), m)
         need(m != "ljmp", "far jump", hex(a))
@@ -273,21 +277,27 @@ def routine_start(code, word):
     return word
 
 
-def outside_references(code, start, end, address, stub_entries):
+def outside_references(code, start, end, address, stub_entries, insns):
     """Fail if the rest of the overlay unit leads into the routine past its first instruction.
 
     code is the whole unit, stub_entries its overlay stub words (tools/overlay
-    overlay_inventory.find_units): the only way into a unit from outside it.
+    overlay_inventory.find_units), insns the routine's decode (walk()). Where the
+    code cannot be followed this refuses.
     """
     entries = [routine_start(code, w) for w in stub_entries]
     for e in entries + list(stub_entries):
         need(not start < e < end, "an overlay stub enters the routine", hex(e))
+    for w in stub_entries:                       # a stub word may hold the start plus 800h
+        need(code[w:w + 3] == PROLOGUE or not start < w - 0x800 < end,
+             "a stub word is an address inside the routine plus 800h", hex(w))
 
     def inside(t, where):
         need(not start < t < end, "code outside the routine leads into it", "from %#x to %#x" % (where, t))
 
     cs = decoder()
     work = entries + [m.start() for m in re.finditer(re.escape(PROLOGUE), code)]
+    # the routine's own near helpers, which need no prologue
+    work += [int(i.op_str, 0) & 0xFFFF for i in insns.values() if i.mnemonic == "call"]
     work = [a for a in work if not start <= a < end]
     seen = set()
     while work:                                  # follow the code from every start outside
@@ -299,6 +309,10 @@ def outside_references(code, start, end, address, stub_entries):
             m, after = i.mnemonic.split()[-1], a + i.size      # without a prefix
             if m in RETURNS:
                 break
+            if m in ("lcall", "ljmp"):
+                need("[" not in i.op_str, "far transfer through memory in the unit", hex(a))
+                offset = int(re.split("[:,]", i.op_str)[1], 0) & 0xFFFF       # "seg, off" or "seg:off"
+                need(not start < offset < end, "a far transfer names an offset inside the routine", hex(a))
             if m.startswith("j") or m in LOOPS or m == "call":
                 need(i.op_str.startswith("0x") or i.op_str.isdigit(), "indirect jump or call in the unit", hex(a))
                 t = int(i.op_str, 0) & 0xFFFF
@@ -315,7 +329,12 @@ def outside_references(code, start, end, address, stub_entries):
         if start <= p < end:
             continue
         op, size = code[p], None
-        if op in (0xE8, 0xE9):
+        following = code[p + 1:p + 3]
+        if op == 0x66 and following[:1] in (b"\xe8", b"\xe9"):       # 32-bit displacement
+            size, width = 6, 4
+        elif op == 0x66 and len(following) == 2 and following[0] == 0x0F and 0x80 <= following[1] <= 0x8F:
+            size, width = 7, 4
+        elif op in (0xE8, 0xE9):
             size, width = 3, 2
         elif op == 0x0F and p + 1 < len(code) and 0x80 <= code[p + 1] <= 0x8F:
             size, width = 4, 2
@@ -327,6 +346,13 @@ def outside_references(code, start, end, address, stub_entries):
         need((p + size + rel) & 0xFFFF != address, "bytes outside the routine may jump to the address", hex(p))
     at = code.find(address.to_bytes(2, "little"))
     need(at < 0, "a word in the unit holds the address", hex(at))
+    # A computed return (push X / ret) or a table can go to any instruction.
+    held = []
+    for p in range(len(code) - 1):
+        word = int.from_bytes(code[p:p + 2], "little")
+        if not (start <= p and p + 1 < end) and start < word < end and word in insns:
+            held.append("%#x at %#x" % (word, p))
+    need(not held, "a word outside the routine holds an interior instruction address", ", ".join(held))
 
 
 def prove(entries, start, end, routine_sha256, code, stub_entries):
@@ -343,7 +369,7 @@ def prove(entries, start, end, routine_sha256, code, stub_entries):
         i = insns[address]
         need(bytes(i.bytes).hex() == e["bytes"], "instruction bytes differ", where)
         need(address not in states, "a path reaches it", where)
-        outside_references(code, start, end, address, stub_entries)
+        outside_references(code, start, end, address, stub_entries, insns)
         out.add(address)
         reasons = why_not(states, insns, address)
         lines += ["%s %#x can never run: %s" % (e["routine"], address, reasons[0])] + reasons[1:]
