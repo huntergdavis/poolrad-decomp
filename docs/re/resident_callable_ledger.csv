@@ -100,7 +100,7 @@ RPRO_03DA0,other_prologue,0x03DA0,0x03E1C,raw_pascal_prologue,0,1,0,0,unresolved
 RPRO_03ED0,other_prologue,0x03ED0,0x03F20,raw_pascal_prologue,0,1,0,0,unresolved,candidate
 RPRO_04277,other_prologue,0x04277,0x042B9,raw_pascal_prologue,0,1,0,0,unresolved,candidate
 RPRO_04354,other_prologue,0x04354,0x0438D,raw_pascal_prologue,0,1,0,0,unresolved,candidate
-RPRO_04640,other_prologue,0x04640,0x04679,raw_pascal_prologue,0,0,2,0,unresolved,candidate
+RES_0464_0000,other_prologue,0x04640,0x04679,raw_pascal_prologue,0,0,2,0,unresolved,candidate
 RES_0464_007B,other_prologue,0x046BB,0x046F4,raw_pascal_prologue,0,0,7,0,unresolved,candidate
 RPRO_0470F,other_prologue,0x0470F,0x04748,raw_pascal_prologue,0,3,1,0,unresolved,candidate
 RPRO_05AC4,other_prologue,0x05AC4,0x05AFD,raw_pascal_prologue,0,0,2,0,unresolved,candidate
