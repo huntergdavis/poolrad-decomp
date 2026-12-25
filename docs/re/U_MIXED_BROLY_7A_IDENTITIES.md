@@ -70,7 +70,7 @@ Every far call carries a relocation on its segment word, and every site is an in
 | `OVL_006C_35BE` | near, `OVL_006C_382D` +38E5h, +3E38h, +3EA0h, +3EB4h | `game_evidenced` |
 | `OVL_0075_0006` | near, `OVL_0075_02A4` +03B6h, +05FBh, +0692h | `game_evidenced` |
 | `OVL_0077_1F52` | near, `OVL_0077_0EF8` +146Ch | `game_evidenced` |
-| `OVL_009E_0026` | far (stub `00B0:002A`), `OVL_001E_0249` +02C6h; far (stub `00B0:002A`), `OVL_001E_02ED` +03B1h; far (stub `00B0:002A`), `OVL_001E_0510` +05C1h, +05D7h; far (stub `00B0:002A`), `OVL_001E_0751` +07E4h, +07FAh, +0810h; far (stub `00B0:002A`), `OVL_0031_10D7` +1234h, +1248h; far (stub `00B0:002A`), `OVL_0038_0775` +07C2h; far (stub `00B0:002A`), `OVL_0038_09C0` +0A32h; far (stub `00B0:002A`), `OVL_0038_176F` +17C1h, +17E3h, +18AAh; far (stub `00B0:002A`), `OVL_0038_1BA8` +1BD5h; far (stub `00B0:002A`), `OVL_0038_2730` +27CEh; far (stub `00B0:002A`), `OVL_0038_2C1C` +2D19h, +2D2Dh; far (stub `00B0:002A`), `OVL_0038_2EDA` +2F06h; far (stub `00B0:002A`), `OVL_0038_2F57` +2FF6h; far (stub `00B0:002A`), `OVL_0038_317A` +3192h; far (stub `00B0:002A`), `OVL_005E_3A86` +3AD8h, +3AFAh, +3B6Eh; far (stub `00B0:002A`), `OVL_007D_0000` +01FEh; far (stub `00B0:002A`), `OVL_0086_228A` +22DAh, +22F0h, +231Eh; far (stub `00B0:002A`), `OVL_0086_2385` +2481h; far (stub `00B0:002A`), `OVL_0086_2E4D` +2E7Dh; far (stub `00B0:002A`), `OVL_0086_30D9` +3224h; near, `OVL_009E_0FD2` +0FFFh; near, `OVL_009E_100A` +1032h; near, `OVL_009E_1041` +1069h; near, `OVL_009E_1081` +10D4h; near, `OVL_009E_1656` +16FDh | `game_evidenced`; `game_evidenced`; `game_evidenced`; strict credit; `game_evidenced`; strict credit; strict credit; strict credit; strict credit; strict credit; strict credit; strict credit without a game identity; strict credit; `game_or_other_library_unresolved`; `game_or_other_library_unresolved`; `game_evidenced`; `game_or_other_library_unresolved`; `game_evidenced`; `game_evidenced`; `game_evidenced`; `game_or_other_library_unresolved`; `game_or_other_library_unresolved`; `game_or_other_library_unresolved`; strict credit; strict credit |
+| `OVL_009E_0026` | far (stub `00B0:002A`), `OVL_001E_0249` +02C6h; far (stub `00B0:002A`), `OVL_001E_02ED` +03B1h; far (stub `00B0:002A`), `OVL_001E_0510` +05C1h, +05D7h; far (stub `00B0:002A`), `OVL_001E_0751` +07E4h, +07FAh, +0810h; far (stub `00B0:002A`), `OVL_0031_10D7` +1234h, +1248h; far (stub `00B0:002A`), `OVL_0038_0775` +07C2h; far (stub `00B0:002A`), `OVL_0038_09C0` +0A32h; far (stub `00B0:002A`), `OVL_0038_176F` +17C1h, +17E3h, +18AAh; far (stub `00B0:002A`), `OVL_0038_1BA8` +1BD5h; far (stub `00B0:002A`), `OVL_0038_2730` +27CEh; far (stub `00B0:002A`), `OVL_0038_2C1C` +2D19h, +2D2Dh; far (stub `00B0:002A`), `OVL_0038_2EDA` +2F06h; far (stub `00B0:002A`), `OVL_0038_2F57` +2FF6h; far (stub `00B0:002A`), `OVL_0038_317A` +3192h; far (stub `00B0:002A`), `OVL_005E_3A86` +3AD8h, +3AFAh, +3B6Eh; far (stub `00B0:002A`), `OVL_007D_0000` +01FEh; far (stub `00B0:002A`), `OVL_0086_228A` +22DAh, +22F0h, +231Eh; far (stub `00B0:002A`), `OVL_0086_2385` +2481h; far (stub `00B0:002A`), `OVL_0086_2E4D` +2E7Dh; far (stub `00B0:002A`), `OVL_0086_30D9` +3224h; near, `OVL_009E_0FD2` +0FFFh; near, `OVL_009E_100A` +1032h; near, `OVL_009E_1041` +1069h; near, `OVL_009E_1081` +10D4h; near, `OVL_009E_1656` +16FDh | strict credit; `game_evidenced`; `game_evidenced`; strict credit; `game_evidenced`; strict credit; strict credit; strict credit; strict credit; strict credit; strict credit; strict credit without a game identity; strict credit; `game_or_other_library_unresolved`; `game_or_other_library_unresolved`; `game_evidenced`; `game_or_other_library_unresolved`; `game_evidenced`; strict credit; `game_evidenced`; `game_or_other_library_unresolved`; `game_or_other_library_unresolved`; `game_or_other_library_unresolved`; strict credit; strict credit |
 | `OVL_03BD_05F3` | near, `OVL_03BD_0000` +014Ch; near, `OVL_03BD_05FD` +0DABh | `game_evidenced`; `game_evidenced` |
 | `OVL_03C6_0127` | near, `OVL_03C6_0996` +0AEAh | strict credit |
 | `OVL_03CE_01C8` | far (stub `03E9:0034`), `OVL_001C_0450` +0532h; far (stub `03E9:0034`), `OVL_001C_179B` +186Ch, +1886h, +18A0h; far (stub `03E9:0034`), `OVL_0025_1A6F` +1AF7h; far (stub `03E9:0034`), `OVL_0036_002D` +0529h, +054Ah; far (stub `03E9:0034`), `OVL_0068_0989` +0BD6h, +0BF0h, +0C0Ah; far (stub `03E9:0034`), `OVL_006C_382D` +3EE0h, +3EFAh; far (stub `03E9:0034`), `OVL_006F_0482` +04D8h, +0520h; far (stub `03E9:0034`), `OVL_006F_1602` +1C00h | `game_verified`; strict credit; `game_evidenced`; `game_verified`; `game_evidenced`; `game_evidenced`; strict credit; `game_evidenced` |
@@ -82,7 +82,7 @@ Every far call carries a relocation on its segment word, and every site is an in
 | `RES_0464_0000` | near, `RES_0464_02A5` +0358h (strict credit); near, `RES_0464_02A5` +067Bh (strict credit) |
 | `RES_0464_1509` | near, `RES_0464_15C7` +168Ch (strict credit); near, `RES_0464_15C7` +16E1h (strict credit) |
 | `RES_0464_1596` | near, `RES_0464_15C7` +18E6h (strict credit); near, `RES_0464_15C7` +191Bh (strict credit) |
-| `RES_0464_2A0D` | 10 far: `OVL_0017_0627` +076Bh, +077Fh, +0793h, +07A7h, +07BBh, +07CFh; `OVL_03C6_00E3` +00F3h, +00FEh; `OVL_03C6_0105` +0115h, +0120h |
+| `RES_0464_2A0D` | 10 far: `OVL_0017_0627` +076Bh, +077Fh, +0793h, +07A7h, +07BBh, +07CFh; `OVL_03C6_00E3` +00F3h, +00FEh (strict credit); `OVL_03C6_0105` +0115h, +0120h |
 | `RES_0709_0071` | far, image 04466h in START.EXE |
 | `RES_0709_017C` | 1 far: `OVL_0036_002D` +0481h |
 | `RES_0709_0B66` | 1 far: `OVL_001C_0951` +097Bh (strict credit) |
@@ -168,6 +168,50 @@ Pascal strings in the code segment of the routine's unit. The body loads each of
 | `RES_00BA_290B` | 2903h | ` search` |
 | `RES_0709_017C` | 0171h | `8X8d1` |
 | `RES_0709_017C` | 0177h | `.dax` |
+
+## Checks
+
+`check_dos16_handlers.py ROW` passes for all twenty-seven, with every instruction reached by cases that run to the end.
+
+### Single changes to the C of eleven routines
+
+Finished for `OVL_03BD_05F3`, `RES_0709_0071`, `RES_0464_1596`, `RES_0464_2A0D`, `OVL_0017_0000`, `RES_0709_017C`, `RES_0464_0000`, `RES_0464_1509`, `OVL_001E_02ED`, `OVL_03D2_0004`, `OVL_0023_0361`.
+
+**Not finished** for the other sixteen: `RES_0709_0B66`, `OVL_006A_077A`, `OVL_0086_190F`, `OVL_001C_2CCF`, `OVL_0075_0006`, `OVL_0020_0C06`, `OVL_009E_0026`, `OVL_0031_0545`, `OVL_0031_03E4`, `OVL_001C_0C74`, `OVL_03C6_0127`, `OVL_0077_1F52`, `OVL_002F_0666`, `OVL_006C_35BE`, `RES_00BA_290B`, `OVL_03CE_01C8`. Their changes were run, but not every change that no case notices has a reason yet, and `RES_0709_0B66` still needs a case for the test in line 52 of its C file. They need this before any credit.
+
+Each of 707 changes to the C of the eleven was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.
+
+| Result | Changes |
+|---|---|
+| The checker reports a difference | 651 |
+| The changed C never ends: its loop comes back to an identical state | 2 |
+| The changed C does not compile | 29 |
+| Not noticed | 25 |
+
+The 2 are in the loops of `RES_0464_0000`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. In every one of them a pass had exactly the state of an earlier one, with no outside call between.
+
+The 25 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. Where the reason for a comparison is that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either.
+
+| Routine | Line of the C file | Why the checker cannot tell |
+|---|---|---|
+| `RES_0709_0071` | 38 | The shift by 9 that follows drops all of AH; FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0464_1596` | 31 | The shift by 4 that follows drops the four low bits, the only ones that differ; FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0464_1596` | 41 | SP is not used before the end, where it is set from BP; FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0464_1596` | 22 | The shift changes AL only by its own bits, only AL is used, and line 32 clears AH; FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0464_1596` | 33 | CX is 4 already, since line 23 |
+| `RES_0464_1596` | 54 | AL holds this byte already: it was written there from AL in the line before |
+| `RES_0464_0000` | 90 | SP is not used before the end, where it is set from BP; FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0464_0000` | 59 | AH is 0 already, and FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0464_0000` | 72, 80 | FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0464_0000` | 77 | DI and AH still hold the values of line 69: the counter has not changed. Line 78 sets AL and FLAGS again |
+| `RES_0464_0000` | 96 | Only AL is stored after the shift, and it does not depend on AH; line 69 sets AX and FLAGS again |
+| `RES_0464_0000` | 117 | AL holds this byte already: it was written there from AL in the line before |
+| `RES_0464_1509` | 28 | SP is not used before the end, where it is set from BP; FLAGS are set again before a branch, an outside call or the return could use them |
+| `RES_0464_1509` | 51 | AX holds this word already: it was written there from AX in the line before |
+| `OVL_001E_02ED` | 77 | FLAGS are set again before a branch, an outside call or the return could use them |
+| `OVL_001E_02ED` | 72 | `OR AL,AL` keeps AL; FLAGS are set again before a branch, an outside call or the return could use them |
+| `OVL_001E_02ED` | 122 | If the byte is 0, FLAGS are already those of an equal comparison, from line 77; if it is not 0, they are set again before use |
+| `OVL_0023_0361` | 59 | FLAGS are set again before a branch, an outside call or the return could use them |
 
 ## Limits
 
