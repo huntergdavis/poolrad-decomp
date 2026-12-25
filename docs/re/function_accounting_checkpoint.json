@@ -1,7 +1,7 @@
 {
   "artifacts_sha256": {
     "classification": "2750842055c9ed0454c8eee954b5780f2129aee6338a465f06d7ced6cf88bae0",
-    "credited_without_identity": "3c11ec40dcc764994c99f56b230a072e21737a01ab4e9c67c3203728461cd968",
+    "credited_without_identity": "c59d26a33f61084cc5d93ded91823186a87637c68b12753fc216c48bbdb45e4e",
     "full_c_map": "6e0092ea8dbbbf6a044a4691c7b37590e15a9f08430cc22512e9a2958f18f8c5",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
@@ -16,7 +16,7 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "cc557bd572ebc55cd577f2ea5adadfbcf9c168ade73a7e0c5b31c7f052ebd475",
+  "queue_sha256": "628c2bb5fd4714308dfd7a8dca4bec63a89aad46fc09f548775bb9617941a31d",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, all on 2026-12-25: on packet 7b, batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on this packet, about 19:00Z: \"open the packet PR ... Any of the other 14 that is settled at the moment you assemble it goes along\"; on these credits, 19:55Z: \"merge as soon as both second reviews pass and CI is green ..., then the credit PR for its rows the same hour\", and 20:17Z: \"Prepare the credit PR for the 17 now\".",
     "approved_by": "VP",
