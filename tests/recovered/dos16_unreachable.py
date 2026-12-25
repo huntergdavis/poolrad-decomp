@@ -7,6 +7,11 @@ when prove() below succeeds on the original bytes in the same run:
   * the entry names the routine's SHA-256 and the instruction's bytes;
   * walking every path from the routine's start and from the return of every call,
     no path gets to the address (walk());
+  * the same holds when the walk also starts, with every value and flag unknown,
+    at each instruction of the routine whose address stands as a word anywhere in
+    the unit (words_inside()): a push / ret or a table could go there. Not
+    followed: a computed jump into the middle of an instruction, or to a target
+    that is calculated and stands nowhere as a word;
   * nothing found in the rest of the unit leads into it (outside_references()).
     Where that cannot follow a path it refuses; it does not model more.
     docs/re/RES_00BA_2B5E_CPU.md lists what is checked and what is assumed.
@@ -136,7 +141,7 @@ def loads_al(insn):
             and insn.op_str.startswith("al, "))
 
 
-def walk(body, start):
+def walk(body, start, elsewhere=()):
     """{address: state before it} for every instruction that some path may reach, and the decode.
 
     A state is (values of followed places, the two operands of the cmp that set the flags).
@@ -155,7 +160,7 @@ def walk(body, start):
         return int(i.op_str, 0) & 0xFFFF
 
     unknown = ({}, None)
-    roots = [start]
+    roots = [start, *elsewhere]
     for a, i in insns.items():
         m = i.mnemonic
         word = m.split()[-1]
@@ -346,21 +351,29 @@ def outside_references(code, start, end, address, stub_entries, insns):
         need((p + size + rel) & 0xFFFF != address, "bytes outside the routine may jump to the address", hex(p))
     at = code.find(address.to_bytes(2, "little"))
     need(at < 0, "a word in the unit holds the address", hex(at))
-    # A computed return (push X / ret) or a table can go to any instruction.
-    held = []
-    for p in range(len(code) - 1):
-        word = int.from_bytes(code[p:p + 2], "little")
-        if not (start <= p and p + 1 < end) and start < word < end and word in insns:
-            held.append("%#x at %#x" % (word, p))
-    need(not held, "a word outside the routine holds an interior instruction address", ", ".join(held))
+
+
+def words_inside(code, start, end, insns):
+    """Every instruction address of the routine, past its first, that stands as a word anywhere in the unit.
+
+    The routine's own bytes count: code outside can read a word there.
+    """
+    words = {int.from_bytes(code[p:p + 2], "little") for p in range(len(code) - 1)}
+    return sorted(w for w in words if start < w < end and w in insns)
 
 
 def prove(entries, start, end, routine_sha256, code, stub_entries):
     """({addresses}, report lines) for one overlay routine; raises when an entry does not hold."""
     body = code[start:end]
     need(sha256(body).hexdigest() == routine_sha256, "the routine is not the one in its case file")
-    states, insns = walk(body, start)
+    _, insns = walk(body, start)
+    # A computed return (push X / ret) or a table can go to any of these, with anything in the registers.
+    held = words_inside(code, start, end, insns)
+    states, insns = walk(body, start, held)
     out, lines = set(), []
+    if held:
+        lines.append("also walked, with every value unknown, from the addresses that stand as words in the unit: %s"
+                     % " ".join("%#x" % w for w in held))
     for e in entries:
         address = int(e["address"], 16)
         where = e["routine"], hex(address)

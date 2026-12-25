@@ -234,13 +234,6 @@ class ReviewFindings(unittest.TestCase):
         body, at, code = calls_a_helper(None)
         self.assertEqual(prove(body, [entry(body, at["dead"])], code=code)[0], {at["dead"]})
 
-    def test_neighbour_pushes_an_interior_address_and_returns(self):
-        push = "68" + self.cmp.to_bytes(2, "little").hex() + "c3"
-        self.refused("interior instruction address", code=self.after(push))
-
-    def test_word_table_holds_an_interior_address(self):
-        self.refused("interior instruction address", code=unit(self.body)[0] + self.cmp.to_bytes(2, "little"))
-
     def test_far_transfer_through_memory_elsewhere(self):
         for hexed in ("ff1e0001", "ff2e0001", "26ff1f"):                  # lcall [100h], ljmp [100h], lcall es:[bx]
             with self.subTest(hexed):
@@ -271,6 +264,54 @@ class ReviewFindings(unittest.TestCase):
                 start = self.behind() + 1                                 # behind a ret
                 rel = (self.at["dead"] - (start + size)).to_bytes(4, "little", signed=True)
                 self.refused("may jump", code=self.after("c3" + opcode + rel.hex()))
+
+
+class WordsThatNameTheRoutine(unittest.TestCase):
+    """A push / ret or a table can go to an address that stands as a word: it is walked from, with all unknown."""
+
+    def setUp(self):
+        self.body, self.at = byte_guard()
+        dead = self.at["dead"]
+        self.where = {"mov al,0": dead - 7, "the compare": dead - 5, "the jump": dead - 2, "past the guard": self.at["on"]}
+
+    def pushed(self, at):
+        """A unit whose neighbour does push <at> / ret."""
+        return unit(self.body, after=b"\x68" + at.to_bytes(2, "little") + b"\xc3")[0]
+
+    def tabled(self, at):
+        return unit(self.body)[0] + at.to_bytes(2, "little")
+
+    def test_accepted_where_the_guard_still_holds_from_there(self):
+        for name in ("mov al,0", "past the guard"):
+            for made in (self.pushed, self.tabled):
+                with self.subTest(name, how=made.__name__):
+                    addresses, lines = prove(self.body, [entry(self.body, self.at["dead"])],
+                                             code=made(self.where[name]))
+                    self.assertEqual(addresses, {self.at["dead"]})
+                    self.assertIn("%#x" % self.where[name], lines[0])
+
+    def test_refused_for_the_guards_own_compare_or_jump(self):
+        for name in ("the compare", "the jump"):
+            for made in (self.pushed, self.tabled):
+                with self.subTest(name, how=made.__name__):
+                    with self.assertRaisesRegex(AssertionError, "a path reaches it"):
+                        prove(self.body, [entry(self.body, self.at["dead"])], code=made(self.where[name]))
+
+    def test_a_word_in_the_routines_own_bytes_counts(self):
+        """mov cx,<address> in front of the guard: a neighbour can read that word through CS."""
+        plain, at = byte_guard(load="b90000b000")
+        for name, target, holds in (("the jump", at["dead"] - 2, False), ("mov al,0", at["dead"] - 7, True)):
+            with self.subTest(name):
+                body = byte_guard(load="b9" + target.to_bytes(2, "little").hex() + "b000")[0]
+                if holds:
+                    prove(body, [entry(body, at["dead"])])
+                else:
+                    with self.assertRaisesRegex(AssertionError, "a path reaches it"):
+                        prove(body, [entry(body, at["dead"])])
+
+    def test_a_word_for_the_middle_of_an_instruction_is_no_start(self):
+        """What stays open: such a jump is not followed."""
+        prove(self.body, [entry(self.body, self.at["dead"])], code=self.pushed(self.where["the compare"] + 1))
 
 
 class OtherWaysIn(unittest.TestCase):
@@ -307,7 +348,7 @@ class OtherWaysIn(unittest.TestCase):
 
     def test_table_holds_the_address(self):
         table = bytes.fromhex("c3") + self.at["dead"].to_bytes(2, "little")
-        self.refused("a word in the unit holds the address", code=unit(self.body, after=table)[0])
+        self.refused("a path reaches it", code=unit(self.body, after=table)[0])
 
     def test_indirect_jump_elsewhere_in_the_unit(self):
         self.refused("indirect jump or call in the unit", code=unit(self.body, after=bytes.fromhex("ffe0"))[0])
