@@ -2,8 +2,6 @@
 
 Nine of twenty-one routines have an identity argument under the two-factor standard in [REVIEW_LANE_HANDOFF.md](REVIEW_LANE_HANDOFF.md); the VP accepted them on 2026-12-25. For the other twelve he approved by name that they get credit without a game identity ([CREDIT_WITHOUT_IDENTITY.md](CREDIT_WITHOUT_IDENTITY.md)). This change gives no credit. Each row stands or falls on its own.
 
-`OVL_03B6_0207` has no known caller. Point 3 of CREDIT_WITHOUT_IDENTITY.md asks for one, so it cannot be credited under that rule as it stands.
-
 The C is by Gemini Helium.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`. START.EXE SHA-256 `d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd`; it is packed, "Image" is the linear offset in the unpacked image.
@@ -66,7 +64,7 @@ Every far call carries a relocation on its segment word, and every site is an in
 | `OVL_009E_0FD2` | far (stub `00B0:005C`), `OVL_005E_1406` +14CCh; far (stub `00B0:005C`), `OVL_0086_0C20` +0E97h; far (stub `00B0:005C`), `OVL_0086_30D9` +31A9h; near, `OVL_009E_0CB7` +0CC8h | `game_evidenced`; `game_evidenced`; `game_evidenced`; strict credit |
 | `OVL_009E_100A` | far (stub `00B0:0061`), `OVL_0038_0058` +00C0h; far (stub `00B0:0061`), `OVL_005E_02F9` +05ECh; near, `OVL_009E_0F06` +0FC9h; near, `OVL_009E_1344` +1610h | strict credit; `game_evidenced`; strict credit; `game_evidenced` |
 | `OVL_009E_1041` | far (stub `00B0:0066`), `OVL_0031_10D7` +10F4h | `game_evidenced` |
-| `OVL_03B6_0207` | none found | |
+| `OVL_03B6_0207` | far (stub `03CD:002A`), `RES_00BA_2B5E` +2B66h of START.EXE, itself called by `OVL_0068_0989` +0C0Fh | C on main, not credited; its caller `game_evidenced` |
 | `OVL_03B9_0000` | far (stub `03D0:0025`), `OVL_001C_0856` +08F7h; far (stub `03D0:0025`), `OVL_0025_054E` +0683h; far (stub `03D0:0025`), `OVL_0075_0006` +008Eh; far (stub `03D0:0025`), `OVL_03B0_03BD` +04CCh; near, `OVL_03B9_0050` +0069h; near, `OVL_03B9_0070` +008Ch; near, `OVL_03B9_0697` +06E2h | strict credit; `game_evidenced`; `game_evidenced`; `game_evidenced`; `game_or_other_library_unresolved`; `game_or_other_library_unresolved`; `game_or_other_library_unresolved` |
 | `OVL_03BD_0174` | near, `OVL_03BD_05FD` +061Eh | `game_evidenced` |
 | `OVL_03C6_0105` | far (stub `03E0:002F`), `OVL_002F_0000` +0064h; far (stub `03E0:002F`), `OVL_006C_382D` +3F28h; far (stub `03E0:002F`), `OVL_0077_0AB3` +0AC1h | strict credit; `game_evidenced`; `game_evidenced` |
@@ -105,7 +103,7 @@ Every far call carries a relocation on its segment word, and every site is an in
 | `OVL_0038_170B` | Passes the record at `[BP+0Ch]` and FEh to unit 0x38 `+1545`. Reads no field and no DS address |
 | `OVL_0038_2901` | Passes the record at `[BP+0Ch]` and 3Ch to unit 0x38 `+0FAC`. Reads no field and no DS address |
 | `OVL_0086_232F` | Calls unit 0x86 `+228A` and stores the byte it returns in a frame byte that it does not read again. Reads no DS address and no record |
-| `OVL_03B6_0207` | No caller found, possibly dead code: entry 2 of overlay unit 3B6h (stub `03CD:002A`), with no far or near call and no stored pointer to it. Calls `03F1:02E8` three times with constants. Reads no DS address |
+| `OVL_03B6_0207` | Calls `03F1:02E8` three times with constants. Reads no DS address and no record |
 | `OVL_03B9_0000` | Ends if its pointer argument is null. If the byte `[BP+0Ah]` is 0, passes position and pointer to `0464:1951`; otherwise passes the position less 1, 0, 1, the pointer and the global pointer `DS:4A20/4A22` to `0464:0D71` and calls `0464:1B52`. It only hands the global pointer on and reads nothing behind it |
 | `OVL_03BD_0174` | Calls `0464:2632` four times with constants, the global pointer `DS:4A20/4A22` and one of the bytes `DS:6A60` to `DS:6A63`. [OVL_03BD_0155_CPU.md](OVL_03BD_0155_CPU.md) describes the routine that stores these bytes; what they mean is not documented |
 | `RES_00BA_272A` | Calls `03F1:02E8` three times with constants, and a fourth time if its byte argument is not 0. Reads no DS address and no record |

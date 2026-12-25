@@ -85,6 +85,7 @@
   {"seed": 1870, "layout": 0, "pokes": [], "al": {"6": 89, "7": 200}, "stop": null},
   {"seed": 2564, "layout": 0, "pokes": [], "al": {"6": 89, "7": 0, "8": 0}, "stop": null},
   {"seed": 184482, "layout": 0, "pokes": [], "al": {"6": 89, "7": 0, "8": 200}, "stop": null},
-  {"seed": 184482, "layout": 0, "pokes": [], "al": {"6": 89, "7": 0, "8": 1}, "stop": null}
+  {"seed": 184482, "layout": 0, "pokes": [], "al": {"6": 89, "7": 0, "8": 1}, "stop": null},
+  {"seed": 1870, "layout": 0, "pokes": [], "al": {"6": 89, "7": 199}, "stop": null, "note": "gap5: call 7 returns AX=C7h, DX=0 (line 244 cmp16 dx,0xc8 vs 0xc9; flags 0x93 vs 0x97 at call 8; note AX=C8h overwrites flags via sub16/sbb16 in first_flag)"}
  ]
 }

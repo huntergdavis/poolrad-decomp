@@ -173,24 +173,20 @@ Pascal strings in the code segment of the routine's unit. The body loads each of
 
 `check_dos16_handlers.py ROW` passes for all twenty-seven on commit `506b6d41ada025438139af8222a3b449c6c132a4`, with every instruction reached by cases that run to the end.
 
-### Single changes to the C of 23 routines
+### Single changes to the C of all twenty-seven routines
 
-Finished for `OVL_03BD_05F3`, `RES_0709_0071`, `RES_0464_1596`, `RES_0464_2A0D`, `OVL_0017_0000`, `RES_0709_017C`, `RES_0464_0000`, `RES_0464_1509`, `OVL_006A_077A`, `OVL_0086_190F`, `OVL_001E_02ED`, `OVL_03D2_0004`, `OVL_001C_2CCF`, `OVL_0075_0006`, `OVL_0023_0361`, `OVL_009E_0026`, `OVL_0031_0545`, `OVL_0031_03E4`, `OVL_001C_0C74`, `OVL_03C6_0127`, `OVL_006C_35BE`, `RES_00BA_290B`, `OVL_03CE_01C8`.
-
-**Not finished** for the other four: `RES_0709_0B66`, `OVL_0020_0C06`, `OVL_0077_1F52`, `OVL_002F_0666`. Five changes to their C are noticed by no case although an input could show them; each needs a case before any credit.
-
-Each of 3,007 changes to the C of the 23 was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.
+Each of 3,717 changes was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.
 
 | Result | Changes |
 |---|---|
-| The checker reports a difference | 2,679 |
-| The changed C never ends: its loop comes back to an identical state | 63 |
-| The changed C does not compile | 107 |
-| Not noticed | 158 |
+| The checker reports a difference | 3,311 |
+| The changed C never ends: its loop comes back to an identical state | 93 |
+| The changed C does not compile | 122 |
+| Not noticed | 191 |
 
-The 63 are in the loops of `OVL_0031_03E4`, `OVL_0031_0545`, `OVL_006C_35BE`, `OVL_0086_190F`, `OVL_009E_0026`, `RES_0464_0000`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. In every one of them a pass had exactly the state of an earlier one, with no outside call between.
+The 93 are in the loops of `OVL_0020_0C06`, `OVL_002F_0666`, `OVL_0031_03E4`, `OVL_0031_0545`, `OVL_006C_35BE`, `OVL_0086_190F`, `OVL_009E_0026`, `RES_0464_0000`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. In every one of them a pass had exactly the state of an earlier one, with no outside call between.
 
-The 158 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. In the routines of the table below, the branches of the C test the values, not FLAGS, except where they test what a called routine left. Where the reason for a comparison or an `OR AL,AL` is only that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either. The changes were made to the C before a few comments were corrected; the statements and line numbers are those of the C here.
+The 191 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. In the routines of the table below, the branches of the C test the values, not FLAGS, except where they test what a called routine left. Where the reason for a comparison or an `OR AL,AL` is only that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either. The changes were made to the C before a few comments were corrected; the statements and line numbers are those of the C here.
 
 | Routine | Line of the C file | Why the checker cannot tell |
 |---|---|---|
@@ -208,6 +204,7 @@ The 158 that go unnoticed, by line of the C file. The statements stay in the C b
 | `RES_0464_0000` | 117 | AL holds this byte already: it was written there from AL in the line before |
 | `RES_0464_1509` | 28 | SP is not used before the end, where it is set from BP; FLAGS are set again before an outside call or the return |
 | `RES_0464_1509` | 51 | AX holds this word already: it was written there from AX in the line before |
+| `RES_0709_0B66` | 51, 58, 90 | FLAGS are set again before an outside call or the return |
 | `OVL_006A_077A` | 39 | FLAGS are set again before an outside call or the return |
 | `OVL_006A_077A` | 27 | AX holds this word already: the caller (first pass) or line 48 stored it there from AX |
 | `OVL_006A_077A` | 41 | AX holds this word already, since line 38 |
@@ -219,6 +216,8 @@ The 158 that go unnoticed, by line of the C file. The statements stay in the C b
 | `OVL_0086_190F` | 59, 68 | AH is 0 already, and FLAGS are set again before an outside call or the return |
 | `OVL_0086_190F` | 85 | ES:DI still holds this pointer, from line 79; no call lies between. It would matter only if a write since then had changed the stored pointer itself |
 | `OVL_0086_190F` | 110 | AX already holds [bp + S_PTR1] from line 43 on the first pass and line 99 on subsequent passes, with no call or write to AX in between |
+| `RES_0709_0B66` | 120 | AX already holds the value stored into [bp-0x2f] on line 86, and nothing changes it in between |
+| `RES_0709_0B66` | 122 | AX already holds the value stored into [bp-2] on line 121, and nothing changes it in between |
 | `OVL_001E_02ED` | 77 | FLAGS are set again before an outside call or the return |
 | `OVL_001E_02ED` | 72 | `OR AL,AL` keeps AL; FLAGS are set again before an outside call or the return |
 | `OVL_001E_02ED` | 122 | If the byte is 0, FLAGS are already those of an equal comparison, from line 77; if it is not 0, they are set again before use |
@@ -231,6 +230,9 @@ The 158 that go unnoticed, by line of the C file. The statements stay in the C b
 | `OVL_0075_0006` | 55, 117, 127 | FLAGS are set again before an outside call or the return |
 | `OVL_0075_0006` | 187 | AL is 0 already, since line 185 |
 | `OVL_0023_0361` | 59 | FLAGS are set again before an outside call or the return |
+| `OVL_0020_0C06` | 42, 45, 103, 110, 146 | FLAGS are set again before an outside call or the return |
+| `OVL_0020_0C06` | 99 | AX already holds [bp-8] from line 96 (stored by keep_pair on line 98), and nothing changes it in between |
+| `OVL_0020_0C06` | 100 | DX already holds [bp-6] from line 97 (stored by keep_pair on line 98), and nothing changes it in between |
 | `OVL_009E_0026` | 66, 106, 125 | FLAGS are set again before an outside call or the return |
 | `OVL_009E_0026` | 109 | If the words are equal, FLAGS are already those of an equal comparison, from line 106; if not, they are set again before an outside call or the return |
 | `OVL_009E_0026` | 127 | If the words are equal, FLAGS are already those of an equal comparison, from line 125; if not, they are set again before an outside call or the return |
@@ -263,6 +265,15 @@ The 158 that go unnoticed, by line of the C file. The statements stay in the C b
 | `OVL_03C6_0127` | 238 | It changes only AH, which goes to DH; line 243 stores the low byte of the difference, which does not depend on DH, line 241 sets AH and line 248 DX again, and line 251 sets FLAGS again |
 | `OVL_03C6_0127` | 241 | It changes only AH; line 243 stores the low byte of the difference, which does not depend on AH, line 247 sets AH again, and line 251 sets FLAGS again |
 | `OVL_03C6_0127` | 245 | ES:DI still holds this pointer, from line 236; no call lies between. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0077_1F52` | 205 | FLAGS are set again before an outside call or the return |
+| `OVL_0077_1F52` | 34 | AL already holds 0 from line 32, and nothing changes it in between |
+| `OVL_0077_1F52` | 36 | AL already holds 0 from line 34, and nothing changes it in between |
+| `OVL_0077_1F52` | 38 | AL already holds 0 from line 36, and nothing changes it in between |
+| `OVL_0077_1F52` | 157 | ES:DI still holds this pointer, from line 209; no call lies between. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_002F_0666` | 78 | first_pass is only tested as a boolean (!first_pass on line 79) and then set to 0 on line 81, so 2 behaves identically to 1 |
+| `OVL_002F_0666` | 89, 94, 204, 208 | FLAGS are set again before an outside call or the return |
+| `OVL_002F_0666` | 138 | ES:DI still holds this pointer, from line 131; no call lies between. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_002F_0666` | 139 | AL already holds the byte stored into es:[di] on line 132, and nothing changes it in between |
 | `OVL_006C_35BE` | 77 | Changing 0xF0 to 0xF1 only keeps bit 0 of AL, which is shifted out by shr16 by 4 on line 80; line 78 overwrites FLAGS before use |
 | `OVL_006C_35BE` | 171, 208, 221 | FLAGS are set again before an outside call or the return |
 | `OVL_006C_35BE` | 44 | DL already holds [bp-L1] from line 38, and nothing changes it in between |
