@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "aedfd1280b7b9c1265f1fc89675c5681700adb479f8e3fe220ba1c7c90fb8869",
-    "credited_without_identity": "e3e398f7557a8a75552eeab336a099177133ab28b9653627cf3927e880b33284",
-    "full_c_map": "53090ae75a0a5c31add9bda0690b288cc513edd5aaba65b5f26f5f968b2ad3dd",
+    "credited_without_identity": "7d6e402d563ed56237f471e845a03cbfe906b1dc2aace113690f72e247f4c74f",
+    "full_c_map": "c0335fc85c6a0dbe54489343e437a3ceb7976cd12edcedd4bb45086c1406f2fd",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,25 +10,25 @@
     "reviewed_identities": "6de0390cfac9ff75fd0f0e1aae86f6e8b61e1901116cb3448b7fe8d5b861dc33",
     "reviewed_resident_identities": "a5384a69a66bfcd38bbadb00832eeca9c9c28b060e2666ff61fa5e011cc7d78e"
   },
-  "credited_without_identity": 33,
+  "credited_without_identity": 34,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "36ebea04f84f59415d4703251ebac3a675130b61b9e12cda3dcb71a91d4b66cc",
+  "queue_sha256": "8c888ec64bc61894e2a7bc8a671fe7754e6e12ba932e5193e920e6c4172fa165",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on packet 7a (all 27 rows), received 2026-12-24T21:1xZ: \"18 WITH identity (the 19 proposed without 03D2_0004), 9 BY NAME.\"; on batch 1 of packet 7b, received 2026-12-25 about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 03:18Z: \"32 rows to 588: yes, go.\" The five rows beyond the 32 are the last four of packet 7a and OVL_03B6_0207, whose caller was found afterwards; the VP was told at 03:26Z.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_HELIUM_7B1_IDENTITIES.md:1-122",
-    "body_bytes": 124,
-    "body_sha256": "b282b24c8012e7d5853fac11c56dbe450dfa8eb63bb5b56a68db472092cc6d70",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_03B6_0207: 46 cases against the original instructions",
+    "body_bytes": 80,
+    "body_sha256": "b3c3a31703c273b06faa10f2b0aeaa78ccfe0825f16d3c79c3b2d2cca2d3698d",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_03B9_0000: 43 cases against the original instructions",
     "code_added_in_commit": "14c0824485bb7ab812009fe9209f228be7642704",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_7B1_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "OVL_03B6_0207",
+    "original_id": "OVL_03B9_0000",
     "packet_pr_merge": "2ea154e1a0c8322042e69b393c0034f0ffb6f3ca",
     "review_pr": 2381,
     "reviewed_commit": "9d0bd107463ea066455c0828f3d63700456d4e37",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "Calls 03F1:02E8 three times with constants. Reads no DS address and no record.",
+      "reason": "Ends if its pointer argument is null. If the byte [BP+0Ah] is 0, passes position and pointer to 0464:1951; otherwise passes the position less 1, 0, 1, the pointer and the global pointer DS:4A20/4A22 to 0464:0D71 and calls 0464:1B52. It only hands the global pointer on and reads nothing behind it.",
       "ruling": "VP 2026-12-24 (packet 7a) and 2026-12-25 (packet 7b), by name"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 493,
+    "overlay": 494,
     "resident": 90
   },
-  "strict_full_c_originals": 583,
+  "strict_full_c_originals": 584,
   "unknown_ownership": 250,
   "verified_game_by_domain": {
     "overlay": 480,
