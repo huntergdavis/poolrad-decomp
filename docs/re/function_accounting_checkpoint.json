@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "d0aa481ca90a657f8d1ad069f964f1e49b9505553a6e032f3aa1c040f68878f5",
-    "credited_without_identity": "3713ff0242c1cf7f20a0c73fbd6ace15811560164d56444c9efa019cb830bae1",
-    "full_c_map": "52e01e084654957a2e7b6efe9735d4917473e7f76d2380feb202bb6e8805e7c2",
+    "credited_without_identity": "4d4d8725524d86b37ed5ba3365bd8e3bc055d24f961aadbff670b38bae1caa90",
+    "full_c_map": "3cfa5fa782227222ff451ab987440693757d6542ada0b0e62cb9e295c26ab3ba",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,39 +10,43 @@
     "reviewed_identities": "487f283179dbb1f74d1b48ad77d3ffffcde52b9fc8e76696ff34ce20d154a8c4",
     "reviewed_resident_identities": "a5384a69a66bfcd38bbadb00832eeca9c9c28b060e2666ff61fa5e011cc7d78e"
   },
-  "credited_without_identity": 25,
+  "credited_without_identity": 26,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "1dafdf3fab14f529e009e649357f57c335ceb89d88207ea7a465463876bdd527",
+  "queue_sha256": "6665ba4c73ca7c9488462e4265bc9d1fd3b57f0586130248c7e8d71482d33e2f",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on packet 7a (all 27 rows), received 2026-12-24T21:1xZ: \"18 WITH identity (the 19 proposed without 03D2_0004), 9 BY NAME.\"; on batch 1 of packet 7b, received 2026-12-25 about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 03:18Z: \"32 rows to 588: yes, go.\" The five rows beyond the 32 are the last four of packet 7a and OVL_03B6_0207, whose caller was found afterwards; the VP was told at 03:26Z.",
     "approved_by": "VP",
-    "argument": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md:1-300",
-    "body_bytes": 304,
-    "body_sha256": "2b0a4ab185ede9bc165d9ed66b6b6a2d7354bd552e39a657d8a24d44c40a269b",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0031_0545: 55 cases against the original instructions",
-    "code_added_in_commit": "b93989f2a0f4e868424c9dbf803396da6757eb4b",
-    "evidence_doc": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md",
-    "game_identity": true,
-    "identity_delta": 1,
-    "original_id": "OVL_0031_0545",
+    "argument": "docs/re/U_MIXED_HELIUM_7B1_IDENTITIES.md:1-122",
+    "body_bytes": 55,
+    "body_sha256": "9f1ec667c9bd2c225500980e91f7ea7112afcd9858ac407b2433fbd8c23dec4a",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0038_0BCF: 42 cases against the original instructions",
+    "code_added_in_commit": "14c0824485bb7ab812009fe9209f228be7642704",
+    "evidence_doc": "docs/re/U_MIXED_HELIUM_7B1_IDENTITIES.md",
+    "game_identity": false,
+    "identity_delta": 0,
+    "original_id": "OVL_0038_0BCF",
     "packet_pr_merge": "2ea154e1a0c8322042e69b393c0034f0ffb6f3ca",
     "review_pr": 2381,
     "reviewed_commit": "9d0bd107463ea066455c0828f3d63700456d4e37",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since both readers read the C on 2026-12-24",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true
+    "strict_full_c": true,
+    "without_identity": {
+      "reason": "Calls the effect dispatcher 00B0:0025 with 2Bh and again with 2Ch, each time with its own five arguments. Reads no field and no DS address.",
+      "ruling": "VP 2026-12-24 (packet 7a) and 2026-12-25 (packet 7b), by name"
+    }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 475,
+    "overlay": 476,
     "resident": 90
   },
-  "strict_full_c_originals": 565,
+  "strict_full_c_originals": 566,
   "unknown_ownership": 260,
   "verified_game_by_domain": {
     "overlay": 470,
