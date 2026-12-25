@@ -25,7 +25,7 @@ inventory.
 The independently reviewed checkpoint after PR #2379 is **556 strict full-C game routines** of the 771 counted (466 overlay, 90 resident), 24 of them without a game identity, and **544 verified game identities** (465 overlay, 79 resident). Both whole-game denominators remain unknown. Counts and queue provenance are in [the generated accounting checkpoint](re/function_accounting_checkpoint.json).
 <!-- FUNCTION_ACCOUNTING:END -->
 
-7 of the credited routines are under re-reading: their second full reading of the C is outstanding ([PROGRESS.md](re/PROGRESS.md)). The PR number above is the one in which the C of the last recorded routine was reviewed, not the accounting PR.
+All credited routines counted as under re-reading have their second full reading ([PROGRESS.md](re/PROGRESS.md)). The PR number above is the one in which the C of the last recorded routine was reviewed, not the accounting PR.
 
 The saved slot-A **first-view** C page matches the same-state native page in
 32,000/32,000 plane bytes; after measured AC/DAC palette conversion, the full
