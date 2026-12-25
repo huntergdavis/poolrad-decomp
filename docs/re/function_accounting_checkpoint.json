@@ -1,13 +1,13 @@
 {
   "artifacts_sha256": {
-    "classification": "38af4e3d966385d7f5b87995e54ea6c39cf8256eff161e7a4c899b360a8af098",
+    "classification": "e5c29743cc17432b1c949ce7e2bf4ea508117837ca50304b89f2d5f8dc9c4551",
     "credited_without_identity": "e6e99b2473c2365708a7773766627a4501addc5eba89f18176f4eb0b09194e18",
-    "full_c_map": "2bfe288c8e2319315d9a09fc9b94499a9f1a29e56ae49a11d0f068e38f0101fb",
+    "full_c_map": "f2c77e434a93d455f6bb179ed5abea276a7544659a1055fd5877d68704d269b5",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "da239aca23c118a46398adbce0e58578baab7110fce722e56cc515b4a9f7327f",
-    "reviewed_identities": "a8a56920b256d7582901bde556a6f3dc3501ea70d12806987ab5cbeda87e3c71",
+    "reviewed_identities": "7a64f66a7b29630369fdf2c8fae3578996407b4a5e1faaed3ca7de6974072f40",
     "reviewed_resident_identities": "9abb3dbdfd6417b93d001dbea0bfbaed4adc99060b6a0d73fdba281fb0ce323c"
   },
   "credited_without_identity": 48,
@@ -16,42 +16,38 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "66ff53a979badc0497b36d26e4793fd7fd802c883f706c4ef8b6871512291322",
+  "queue_sha256": "bde2bbb2ead24549ac92a38158c59686ee92920e8bd700f7bcefce1c50b7e2c7",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, all on 2026-12-25: on batch 1 of packet 7b, about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 12:00Z: \"merge #2385 on two PASS, then the credit PR to 623\"; on OVL_002F_0E45, about 12:40Z: \"goes BY NAME ... Result: 18 identities + 12 by name, 623 unchanged.\" On OVL_009E_0160, about 14:10Z: \"goes BY NAME ... Not relaxing the identity standard for one row.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:1-255",
-    "body_bytes": 82,
-    "body_sha256": "03f75018ca1c288e474cb35fb7b7d7566871c80cdf2425529d09b45360ef8f0f",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_03B9_0697: 43 cases against the original instructions",
+    "body_bytes": 446,
+    "body_sha256": "f3c419e8a8630c4fd23eaa3789a9c660a72fcf08186aa4c116645ad78000a761",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_03C6_052B: 47 cases against the original instructions",
     "code_added_in_commit": "5e46b641709db4485d575cd1d124ed2d3499c592",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "OVL_03B9_0697",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "OVL_03C6_052B",
     "packet_pr_merge": "9d8e991bec8f0ffb60ae377bca4b2cf01cba30ce",
     "review_pr": 2385,
     "reviewed_commit": "d4d1f8f0e12a65b5d951de0f76915fd7c09db23b",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since both readers read the C on 2026-12-24",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "Draws the bitmaps behind DS:6B01 and DS:6B06 through +0050 and +0070, or only the first through +0000 if its byte argument is 0. Only hands the pointers on.",
-      "ruling": "VP 2026-12-25 (packet 7b), by name"
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 525,
+    "overlay": 526,
     "resident": 95
   },
-  "strict_full_c_originals": 620,
-  "unknown_ownership": 228,
+  "strict_full_c_originals": 621,
+  "unknown_ownership": 227,
   "verified_game_by_domain": {
-    "overlay": 499,
+    "overlay": 500,
     "resident": 82
   },
-  "verified_game_identities": 581,
+  "verified_game_identities": 582,
   "whole_game_denominator": "unknown"
 }
