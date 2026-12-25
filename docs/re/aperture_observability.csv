@@ -199,10 +199,12 @@ overlay_u2f_speed_10f6_cpu.c,flat,no,no
 overlay_u31_candidate_any_02eb_cpu.c,flat,no,yes
 overlay_u31_candidate_check_0255_cpu.c,flat,no,no
 overlay_u31_decision_0f4f_cpu.c,bus,yes-with-ega-oracle,yes
+overlay_u31_handler_000f_dos16.c,flat,no,no
 overlay_u31_handler_0203_dos16.c,flat,no,no
 overlay_u31_handler_03e4_dos16.c,flat,no,no
 overlay_u31_handler_0545_dos16.c,flat,no,no
 overlay_u31_handler_0fc1_dos16.c,flat,no,no
+overlay_u31_handler_10d7_dos16.c,flat,no,no
 overlay_u31_step_gate_0675.c,flat,no,no
 overlay_u31_table_value_128d_cpu.c,flat,no,no
 overlay_u33_0b97_cpu.c,bus,yes-with-ega-oracle,yes
@@ -403,6 +405,7 @@ overlay_u3bd_entry1_0155_cpu.c,flat,no,no
 overlay_u3bd_field.c,flat,no,no
 overlay_u3bd_first_call_07e9.c,flat,no,no
 overlay_u3bd_first_wall.c,flat,no,no
+overlay_u3bd_handler_0000_dos16.c,flat,no,no
 overlay_u3bd_handler_0174_dos16.c,flat,no,no
 overlay_u3bd_handler_05f3_dos16.c,flat,no,no
 overlay_u3bd_handler_10c7_dos16.c,flat,no,no
@@ -507,7 +510,10 @@ overlay_u5e_handler_0123_dos16.c,flat,no,no
 overlay_u5e_handler_02f9_dos16.c,flat,no,no
 overlay_u5e_handler_0627_dos16.c,flat,no,no
 overlay_u5e_handler_0c6a_dos16.c,flat,no,no
+overlay_u5e_handler_0d23_dos16.c,flat,no,no
 overlay_u5e_handler_1085_dos16.c,flat,no,no
+overlay_u5e_handler_1884_dos16.c,flat,no,no
+overlay_u5e_handler_1b1e_dos16.c,flat,no,no
 overlay_u5e_handler_2414_dos16.c,flat,no,no
 overlay_u5e_handler_26b0_dos16.c,flat,no,no
 overlay_u5e_handler_2998_dos16.c,flat,no,no
@@ -543,8 +549,10 @@ overlay_u68_up_preflight_068d_cpu.c,bus,yes-with-ega-oracle,no
 overlay_u6a_0824_raw_cpu.c,bus,yes-with-ega-oracle,no
 overlay_u6a_handler_036c_dos16.c,flat,no,no
 overlay_u6a_handler_077a_dos16.c,flat,no,no
+overlay_u6a_handler_090a_dos16.c,flat,no,no
 overlay_u6a_handler_13f1_dos16.c,flat,no,no
 overlay_u6a_handler_1780_dos16.c,flat,no,no
+overlay_u6a_handler_18e5_dos16.c,flat,no,no
 overlay_u6a_handler_1a97_dos16.c,flat,no,no
 overlay_u6a_handler_1c59_dos16.c,flat,no,no
 overlay_u6a_handler_1e6f_dos16.c,flat,no,no
@@ -614,8 +622,10 @@ overlay_u77_weighted_28be_cpu.c,flat,no,no
 overlay_u7d_carry_02f2.c,flat,no,no
 overlay_u7d_entry1.c,flat,no,no
 overlay_u7d_entry_05f0_cpu.c,bus,yes-with-ega-oracle,yes
+overlay_u7d_handler_0721_dos16.c,flat,no,no
 overlay_u7d_handler_0871_dos16.c,flat,no,no
 overlay_u7d_handler_0925_dos16.c,flat,no,no
+overlay_u7d_handler_09e7_dos16.c,flat,no,no
 overlay_u7d_handler_0b0a_dos16.c,flat,no,no
 overlay_u7d_handler_0bb2_dos16.c,flat,no,no
 overlay_u7d_handler_0c9a_dos16.c,flat,no,no
@@ -668,6 +678,7 @@ overlay_u86_effect_3058_cpu.c,flat,no,no
 overlay_u86_enlarge_12a5_cpu.c,flat,no,no
 overlay_u86_entry3_0729.c,flat,no,no
 overlay_u86_friends_13d8_cpu.c,flat,no,no
+overlay_u86_handler_08c3_dos16.c,flat,no,no
 overlay_u86_handler_0a91_dos16.c,flat,no,no
 overlay_u86_handler_0f4f_dos16.c,flat,no,no
 overlay_u86_handler_100f_dos16.c,flat,no,no
@@ -682,6 +693,7 @@ overlay_u86_handler_13d8_dos16.c,flat,no,no
 overlay_u86_handler_1439_dos16.c,flat,no,no
 overlay_u86_handler_14c7_dos16.c,flat,no,no
 overlay_u86_handler_151b_dos16.c,flat,no,no
+overlay_u86_handler_1658_dos16.c,flat,no,no
 overlay_u86_handler_185b_dos16.c,flat,no,no
 overlay_u86_handler_190f_dos16.c,flat,no,no
 overlay_u86_handler_19c3_dos16.c,flat,no,no
@@ -778,6 +790,7 @@ overlay_u9e_handler_0fd2_dos16.c,flat,no,no
 overlay_u9e_handler_100a_dos16.c,flat,no,no
 overlay_u9e_handler_1041_dos16.c,flat,no,no
 overlay_u9e_handler_1081_dos16.c,flat,no,no
+overlay_u9e_handler_1344_dos16.c,flat,no,no
 overlay_u9e_handler_1656_dos16.c,flat,no,no
 overlay_u9e_handler_175d_dos16.c,flat,no,no
 overlay_u9e_handler_1869_dos16.c,flat,no,no
@@ -789,12 +802,16 @@ overlay_unit38_effects.c,flat,no,no
 overlay_unit38_effects_next.c,flat,no,no
 overlay_unit38_helper.c,flat,no,no
 overlay_unit38_walk.c,flat,no,no
+resident_00ba_0767_dos16.c,flat,no,no
 resident_00ba_08ef_dos16.c,flat,no,no
 resident_00ba_0973_cpu.c,bus,yes-with-ega-oracle,yes
+resident_00ba_09e3_dos16.c,flat,no,no
 resident_00ba_10ad_dos16.c,flat,no,no
 resident_00ba_1892_dos16.c,flat,no,no
 resident_00ba_19de_dos16.c,flat,no,no
+resident_00ba_1feb_dos16.c,flat,no,no
 resident_00ba_234a_dos16.c,flat,no,no
+resident_00ba_255b_dos16.c,flat,no,no
 resident_00ba_272a_dos16.c,flat,no,no
 resident_00ba_27d9_dos16.c,flat,no,no
 resident_00ba_290b_dos16.c,flat,no,no
