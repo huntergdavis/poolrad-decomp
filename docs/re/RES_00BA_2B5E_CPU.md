@@ -35,9 +35,13 @@ It refuses resident routines. The row fails if a case, a stopped one too, runs a
 
 The proof is made for the pinned file (`GAME.OVR` SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`; the checker refuses any other). It takes for granted what the decoder says each instruction is, that every call returns to the next instruction, that no store or interrupt changes the routine's code, its saved BP or its return address, and that the unit is entered only through its overlay stubs. Three things stay open: jumps into the middle of an instruction; targets that are calculated, or loaded, and stand as a word nowhere in the unit (words in the data segment or in other units are not looked at); and jumps in bytes that the walk does not reach, to the middle of an instruction.
 
+### Forms that a case file declares
+
+A routine that is not plain far code with far calls says so in its case file, key by key, and each key is refused when the bytes do not call for it: `ret` (near `RET`, `IRET`, or a call that never returns), `events` (8-bit `IN` and `OUT`, `INT`, a far jump through memory), `jtabs`, `dead` (bytes no path reaches), `unit_header`, `instruction_limit` with its reason, and on a call `indirect` or `near_true`. The docstring of `check_dos16_handlers.py` gives the shapes; `test_dos16_forms.py` tests each without game files.
+
 ## Limits
 
 - The body runs at segment F000h, and the case file chooses the loaded segment words and the bytes each callee removes. Neither comes from a loaded START.EXE. A routine that compares segments or reads data in its own segment needs another check.
-- A near call must have the frame of a far one (`PUSH CS` first). A callee that returns near is not supported.
+- A near call has the frame of a far one (`PUSH CS` first) unless it is marked `near_true`, which the checker allows only for a callee that returns near.
 - The checker uses Unicorn, not DOS hardware, and stubs the outside calls.
-- A routine that uses interrupts, port output or an indirect call still cannot be checked this way.
+- An `INT` is a stub that returns, also one that ends the program; it pushes nothing. Ports and interrupt handlers are stubs, so nothing about hardware or timing is checked. What an indirect callee removes comes from the case file.

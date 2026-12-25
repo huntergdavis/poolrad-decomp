@@ -24,6 +24,15 @@ typedef enum {
  * for a near call inside the unit. Return 0 to refuse the call.
  * An outside routine returns with the caller's BP; otherwise the C stops with
  * PR_DOS16_TRANSFER. docs/re/DOS16_OUTSIDE_CALLS.md says what is known of the original's. */
+/* A routine with IN, OUT, INT or a far jump through memory reports each one to the
+ * same callback, with one of these as seg. off is the port, the interrupt number or
+ * the offset of the jump. CS:IP is the instruction; for the jump it is the target,
+ * and the routine does not go on. For IN the callback sets AL. */
+#define PR_DOS16_EVENT_OUT 0xFFF0u
+#define PR_DOS16_EVENT_IN 0xFFF1u
+#define PR_DOS16_EVENT_INT 0xFFF2u
+#define PR_DOS16_EVENT_JUMP 0xFFF3u
+
 typedef int (*pr_dos16_call)(void *context, uint16_t seg, uint16_t off,
                              uint8_t *ram, pr_dos16_cpu *cpu);
 

@@ -18,6 +18,21 @@ that run to the end reach every instruction; cases with "stop" do not count. The
 exception is an instruction that dos16_unreachable.json names and
 dos16_unreachable.py proves, in the same run, can never run.
 
+A case file may declare forms that most routines do not have. Each form is on
+only when its key is there, and is refused when the bytes do not call for it:
+
+    "ret": "ret" | "iret" | "noreturn"   how the routine ends; without it, RETF
+    "events": ["in", "int", "ljmp", "out"]   which of these it runs (8-bit IN and OUT)
+    "jtabs": [[site, table, count, [targets]]]   a resident routine's JMP [reg+table]
+    "dead": [[start, end]]               bytes that no path reaches
+    "unit_header": "resident"            the unit's header is in START.EXE, not found by find_units
+    "instruction_limit": n, "instruction_limit_reason": text   a case runs more than 20000
+    a call with "indirect": 1            "off" is an LCALL [mem], "args" what its callee removes
+    a call with "near_true": 1           CALL without PUSH CS to a routine that ends in RET
+
+IN, OUT, INT and a far JMP through memory are outside events like a call: the
+state is compared there and the stub answers for the hardware or the handler.
+
 AF after a shift is undefined. The library sets it to 1. This checker builds the
 C with 0, as Unicorn leaves it, so it says nothing about AF after a shift.
 """
@@ -28,6 +43,7 @@ import json
 import os
 from pathlib import Path
 import random
+import struct
 import subprocess
 import sys
 import tempfile
@@ -116,6 +132,11 @@ LAYOUTS = ((0x3000, 0xE000, 0x8000), (0x3000, 0x3000, 0x7000),       # DS, SS, S
            (0xD123, 0xE000, 0x0006), (0xD123, 0xE000, 0x2106))
 FLAG_BITS = 0x0ED5           # CF PF AF ZF SF IF DF OF; TF would single-step
 OK, CALL_ABORT = 0, 2
+INSTRUCTION_LIMIT = 20000    # instructions one case may run, unless the case file says why it needs more
+HALT = (0x0AF8, 0x00E9)      # the Turbo Pascal Halt, which never comes back (check_callee_bp.HALT)
+# the callback's "segment" for the events that are not calls, as in dos16_handlers.h
+EVENT = {"out": 0xFFF0, "in": 0xFFF1, "int": 0xFFF2, "ljmp": 0xFFF3}
+RETURNS = ("ret", "retf", "iret")
 
 
 class Cpu(ctypes.Structure):
@@ -153,6 +174,19 @@ def load(row):
     return data
 
 
+def resident_unit(image, ovr, unit):
+    """A unit whose 32-byte header is in the expanded START.EXE; its stub paragraph is the unit number."""
+    d = unit * 16
+    assert image[d:d + 4] == b"\xcd\x3f\x00\x00", ("no unit header in START.EXE", hex(unit))
+    offset, size, fixup_size, count = struct.unpack_from("<IHHH", image, d + 4)
+    assert offset and size and offset + size + fixup_size <= len(ovr) and count <= 512, ("bad unit header", hex(unit))
+    stubs = [d + 32 + 5 * k for k in range(count)]
+    assert all(image[s:s + 2] == b"\xcd\x3f" for s in stubs), ("bad unit stubs", hex(unit))
+    table = ovr[offset + size:offset + size + fixup_size]
+    return dict(ovr_offset=offset, code_size=size, entries=[struct.unpack_from("<H", image, s + 2)[0] for s in stubs],
+                fixups=[f for f, in struct.iter_unpack("<H", table)])
+
+
 def program(row):
     """The unit or segment that holds the row, its loader's call segment sites, and a unit's stub words."""
     sys.path.insert(0, str(ROOT / "tools/overlay"))
@@ -164,7 +198,13 @@ def program(row):
         assert row["id"] == "RES_%04X_%04X" % (row["segment"], row["start"]) and "unit" not in row
         return expanded[base:base + 0x10000], [s - base for s in relocations(exe, expanded)[0]], None
     from overlay_inventory import find_units, parse_mz
-    unit = next(u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if u["stub_para"] == row["unit"])
+    units = find_units(exe[parse_mz(exe)["header_bytes"]:], ovr)
+    unit = next((u for u in units if u["stub_para"] == row["unit"]), None)
+    if "unit_header" in row:
+        assert row["unit_header"] == "resident" and unit is None, (row["id"], "unit_header is not called for")
+        from resident_loader_map import unpack
+        unit = resident_unit(bytes(unpack(exe)[0]), ovr, row["unit"])
+    assert unit is not None, (row["id"], "find_units does not list the unit")
     return ovr[unit["ovr_offset"]:unit["ovr_offset"] + unit["code_size"]], unit["fixups"], unit["entries"]
 
 
@@ -179,41 +219,228 @@ def never_run(row, entries):
     return addresses
 
 
+def decoder():
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+    cs = Cs(CS_ARCH_X86, CS_MODE_16)
+    cs.detail = True
+    return cs
+
+
+def pointer(insn):
+    """Whether a call or jump takes its target from a register or memory."""
+    return "[" in insn.op_str or not insn.op_str[:1].isdigit()
+
+
+def far_target(insn):
+    return tuple(int(x, 16) for x in insn.op_str.split(", "))
+
+
+def halts(row):
+    """The call targets after which nothing runs, as written and as loaded."""
+    if row.get("ret") != "noreturn":
+        return frozenset()
+    return frozenset((seg, c["off"]) for c in row["calls"] if c["far"] and (c["seg"], c["off"]) == HALT
+                     for seg in (c["seg"], c["load"]))
+
+
+def paths(row, body):
+    """{address: instruction} along every path from the start, for a row with "ret", "jtabs" or "dead"."""
+    start, end = row["start"], row["start"] + len(body)
+    kind = row.get("ret")
+    assert "ret" not in row or kind in ("ret", "iret", "noreturn"), (row["id"], "unknown ret", kind)
+    wanted = {None: "retf", "noreturn": None}.get(kind, kind)
+    tables = {site: targets for site, _, _, targets in row.get("jtabs", ())}
+    stop_at, cs, out, todo = halts(row), decoder(), {}, [start]
+    while todo:
+        a = todo.pop()
+        if a in out:
+            continue
+        assert start <= a < end, (row["id"], "a path leaves the body", hex(a))
+        i = next(cs.disasm(body[a - start:a - start + 16], a, 1), None)
+        assert i is not None and a + i.size <= end, (row["id"], "a path does not decode", hex(a))
+        out[a] = i
+        m = i.mnemonic
+        if m in RETURNS:
+            assert m == wanted, (row["id"], "a return the case file does not declare", hex(a), m)
+        elif m == "ljmp" or m == "lcall" and not pointer(i) and far_target(i) in stop_at:
+            pass
+        elif m == "jmp" and a in tables:
+            todo += tables[a]
+        else:
+            if m.startswith("j") or m.startswith("loop"):
+                assert not pointer(i), (row["id"], "a jump through a pointer without a table", hex(a))
+                todo.append(int(i.op_str, 0) & 0xFFFF)
+            if m != "jmp":
+                todo.append(a + i.size)
+    return out
+
+
+def demanded(row, body):
+    """The instructions the row is made of: what the calls, events and coverage are checked against."""
+    start = row["start"]
+    if not any(key in row for key in ("ret", "jtabs", "dead")):     # the whole body, ending in RETF
+        ins = list(decoder().disasm(body, start))
+        assert sum(i.size for i in ins) == len(body) and ins[-1].mnemonic == "retf"
+        return ins
+    out = paths(row, body)
+    ins = [out[a] for a in sorted(out)]
+    unreached, at = [], start
+    for i in ins:
+        assert i.address >= at, (row["id"], "two paths decode the same bytes differently", hex(i.address))
+        if i.address > at:
+            unreached.append([at, i.address])
+        at = i.address + i.size
+    if at < start + len(body):
+        unreached.append([at, start + len(body)])
+    assert unreached == row.get("dead", []) and ("dead" not in row or unreached), (
+        row["id"], "bytes that no path reaches must be exactly the declared ones", unreached)
+    if row.get("ret") == "noreturn":
+        assert any(i.mnemonic == "lcall" and not pointer(i) and far_target(i) in halts(row) for i in ins), (
+            row["id"], "ret is not called for: no call of the Halt")
+    elif "ret" in row:
+        assert any(i.mnemonic == row["ret"] for i in ins), (row["id"], "ret is not called for", row["ret"])
+    return ins
+
+
+def check_dead(row, code, stub_entries, ins):
+    """Nothing leads into "dead" bytes: the paths have shown it from the start, this from everywhere else."""
+    if "dead" not in row:
+        return
+    start, end = row["start"], row["end"]
+    assert stub_entries is not None, (row["id"], "no dead bytes in a resident routine")
+    returns = [i for i in ins if i.mnemonic in RETURNS]
+    before = [i for i in ins if i.address + i.size == returns[0].address] if len(returns) == 1 else []
+    assert before and (before[0].mnemonic, before[0].op_str) == ("pop", "bp"), (
+        row["id"], "dead bytes only where the one return follows pop bp: no computed jump")
+    for i in ins:                        # a near call into the routine would enter it past the start
+        assert i.mnemonic != "call" or not start < int(i.op_str, 16) < end, (
+            row["id"], "a call enters the routine", hex(i.address))
+    for low, high in row["dead"]:
+        for i in decoder().disasm(code[low:high], low):
+            dos16_unreachable.outside_references(code, start, end, i.address, stub_entries)
+
+
+def check_events(row, ins):
+    """"events" names exactly the port, interrupt and far jump instructions; IN and OUT move AL only."""
+    found = set()
+    for i in ins:
+        word = i.mnemonic.split()[-1]
+        assert word not in ("int3", "into") and not word.startswith(("ins", "outs")), (
+            row["id"], "not supported", hex(i.address), i.mnemonic)
+        if word in EVENT:
+            assert word == i.mnemonic, (row["id"], "not supported", hex(i.address), i.mnemonic)
+            if word == "ljmp":
+                assert "[" in i.op_str, (row["id"], "far jump not through memory", hex(i.address))
+            if word in ("in", "out"):
+                assert "al" in i.op_str.split(", "), (row["id"], "only 8-bit IN and OUT", hex(i.address))
+            found.add(word)
+    assert row.get("events", []) == sorted(found) and ("events" not in row or found), (
+        row["id"], "events must list exactly these", sorted(found))
+
+
+def check_tables(row, code, ins):
+    """Each jump table is a JMP [reg+table] of a resident routine, and its targets are the words there."""
+    from capstone import x86
+    at = {i.address: i for i in ins}
+    assert "jtabs" not in row or row["jtabs"] and "segment" in row, (row["id"], "jtabs is not called for")
+    for site, table, count, targets in row.get("jtabs", ()):
+        i = at.get(site)
+        assert i is not None and i.mnemonic == "jmp" and pointer(i) and i.operands[0].type == x86.X86_OP_MEM, (
+            row["id"], "no jump through memory", hex(site))
+        m = i.operands[0].mem
+        assert (m.base in (x86.X86_REG_BX, x86.X86_REG_SI, x86.X86_REG_DI) and not m.index and not m.segment
+                and m.disp == table), (row["id"], "the jump does not index this table", hex(site))
+        assert count == len(targets) > 0 and targets == [word(code, 0, table + 2 * k) for k in range(count)], (
+            row["id"], "the table in the bytes differs", hex(site))
+
+
+def check_near_returns(row, code, ins):
+    """A "near_true" call is a CALL without PUSH CS to a routine whose returns are RET "args"."""
+    ends = {i.address + i.size: i for i in ins}
+    for c in row["calls"]:
+        if "near_true" not in c:
+            continue
+        assert c["near_true"] == 1 and not c["far"], (row["id"], "near_true is for a near call", c["off"])
+        for i in ins:
+            if i.mnemonic == "call" and int(i.op_str, 16) == c["off"]:
+                before = ends.get(i.address)
+                assert before is None or (before.mnemonic, before.op_str) != ("push", "cs"), (
+                    row["id"], "near_true after PUSH CS", hex(i.address))
+        cs, seen, todo, found = decoder(), set(), [c["off"]], set()
+        while todo:                          # the callee's returns, along its direct paths
+            a = todo.pop()
+            i = next(cs.disasm(code[a:a + 16], a, 1), None) if a not in seen and 0 <= a < len(code) else None
+            seen.add(a)
+            if i is None:
+                continue
+            m = i.mnemonic
+            if m in RETURNS:
+                found.add((m, int(i.op_str or "0", 0)))
+                continue
+            if m.startswith("j") or m.startswith("loop"):
+                if not pointer(i):
+                    todo.append(int(i.op_str, 0) & 0xFFFF)
+            if m not in ("jmp", "ljmp"):
+                todo.append(a + i.size)
+        assert found == {("ret", c["args"])}, (row["id"], "the callee does not end in RET %d" % c["args"],
+                                                hex(c["off"]), sorted(found))
+
+
 def original(row):
     """The body from GAME.OVR or START.EXE with its call segments loaded, and the stub addresses."""
-    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
     start, end = row["start"], row["end"]
-    code, sites, _ = program(row)
+    code, sites, stub_entries = program(row)
     body = code[start:end]
     assert sha256(body).hexdigest() == row["sha256"]
-    ins = list(Cs(CS_ARCH_X86, CS_MODE_16).disasm(body, start))
-    assert sum(i.size for i in ins) == len(body) and ins[-1].mnemonic == "retf"
-    far, near = set(), set()
+    instruction_limit(row)
+    ins = demanded(row, body)
+    check_events(row, ins)
+    check_tables(row, code, ins)
+    check_near_returns(row, code, ins)
+    check_dead(row, code, stub_entries, ins)
+    far, near, pointers = set(), set(), set()
     for i in ins:                        # the case file must list exactly the calls in the bytes
         if i.mnemonic == "lcall":
-            far.add(tuple(int(x, 16) for x in i.op_str.split(", ")))
+            if pointer(i):
+                pointers.add(i.address)
+            else:
+                far.add(far_target(i))
         elif i.mnemonic == "call":
+            assert not pointer(i), (row["id"], "near call through a pointer is not supported", hex(i.address))
             near.add((0, int(i.op_str, 16)))
-    assert {(c["seg"], c["off"]) for c in row["calls"] if c["far"]} == far
-    assert {(c["seg"], c["off"]) for c in row["calls"] if not c["far"]} == near
+    indirect = [c for c in row["calls"] if "indirect" in c]
+    assert all(c["indirect"] == 1 and c["far"] and c["seg"] == 0 and c["load"] == 0 for c in indirect)
+    assert sorted(c["off"] for c in indirect) == sorted(pointers), (row["id"], "indirect calls", sorted(pointers))
+    direct = [c for c in row["calls"] if "indirect" not in c]
+    assert {(c["seg"], c["off"]) for c in direct if c["far"]} == far
+    assert {(c["seg"], c["off"]) for c in direct if not c["far"]} == near
     assert sorted(site for site, _ in row["fixups"]) == sorted(f for f in sites if start <= f < end)
     loaded = dict(row["fixups"])          # each far call goes where its loaded segment word says
     assert all(c["args"] >= 0 and c["args"] % 2 == 0 for c in row["calls"])
-    load_of = {(c["seg"], c["off"]): c["load"] for c in row["calls"] if c["far"]}
+    load_of = {(c["seg"], c["off"]): c["load"] for c in direct if c["far"]}
     for i in ins:
-        if i.mnemonic == "lcall":
-            assert loaded[i.address + 3] == load_of[tuple(int(x, 16) for x in i.op_str.split(", "))]
+        if i.mnemonic == "lcall" and not pointer(i):
+            assert loaded[i.address + 3] == load_of[far_target(i)]
     image = bytearray(body)
     for site, value in row["fixups"]:
         image[site - start:site - start + 2] = value.to_bytes(2, "little")
-    stubs = {linear(c["load"] if c["far"] else CODE_SEG, c["off"]): (c["seg"], c["off"], c["args"]) for c in row["calls"]}
-    assert len(stubs) == len(row["calls"])
+    stubs = {linear(c["load"] if c["far"] else CODE_SEG, c["off"]): (c["seg"], c["off"], c["args"]) for c in direct}
+    assert len(stubs) == len(direct)
     return bytes(image), stubs
 
 
 def instruction_starts(row, image):
-    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
-    return {i.address for i in Cs(CS_ARCH_X86, CS_MODE_16).disasm(image, row["start"])}
+    return {i.address for i in demanded(row, image)}
+
+
+def instruction_limit(row):
+    if "instruction_limit" not in row and "instruction_limit_reason" not in row:
+        return INSTRUCTION_LIMIT
+    limit, reason = row.get("instruction_limit"), row.get("instruction_limit_reason")
+    assert type(limit) is int and limit > INSTRUCTION_LIMIT, (
+        row["id"], "instruction_limit is a number above %d" % INSTRUCTION_LIMIT, limit)
+    assert isinstance(reason, str) and reason.strip(), (row["id"], "instruction_limit needs its reason")
+    return limit
 
 
 def require_coverage(name, instructions, returned, reached, never=frozenset(), stopped=frozenset()):
@@ -238,27 +465,64 @@ def entry(row, image, case):
     at = linear(CODE_SEG, row["start"])
     ram[at:at + len(image)] = image
     ret_cs, ret_ip = rng.randrange(0x1000, 0xC000), rng.randrange(0x10000)
-    for off, value in ((sp, ret_ip), (sp + 2, ret_cs)):
+    kind, back = row.get("ret"), linear(ret_cs, ret_ip)
+    frame = [ret_ip, ret_cs]
+    if kind == "ret":                    # a near return stays in the code segment
+        frame, back = [ret_ip], linear(CODE_SEG, ret_ip)
+    elif kind == "iret":
+        frame.append(rng.randrange(0x10000) & FLAG_BITS | 2)
+    for k, value in enumerate(frame):
+        off = sp + 2 * k
         ram[linear(ss, off)], ram[linear(ss, off + 1)] = value & 0xFF, value >> 8
     regs = {name: rng.randrange(0x10000) for name in REGS}
     regs.update(cs=CODE_SEG, ip=row["start"], ds=ds, ss=ss, sp=sp, flags=rng.randrange(0x10000) & FLAG_BITS | 2)
     poke(ram, case, 0)
-    return ram, regs, linear(ret_cs, ret_ip)
+    return ram, regs, back
 
 
-def stub(case, number, ram, regs, args):
-    """What outside call number (from 1) does to the state."""
+def stub(case, number, ram, regs, args, kind="far"):
+    """What outside event number (from 1) does to the state."""
+    if kind in ("halt", "ljmp"):         # nobody comes back
+        return
     rng = random.Random("c%d.%d" % (case["seed"], number))
-    for name in SCRATCH:
-        regs[name] = rng.randrange(0x10000)
-    regs["ax"] = case["al"].get(str(number), regs["ax"])
-    regs["flags"] = rng.randrange(0x10000) & FLAG_BITS | 2
-    regs["ip"], regs["cs"] = word(ram, regs["ss"], regs["sp"]), word(ram, regs["ss"], regs["sp"] + 2)
-    regs["sp"] = (regs["sp"] + 4 + args) & 0xFFFF
+    if kind == "in":
+        regs["ax"] = regs["ax"] & 0xFF00 | case["al"].get(str(number), rng.randrange(256)) & 0xFF
+    elif kind != "out":
+        for name in SCRATCH:
+            regs[name] = rng.randrange(0x10000)
+        regs["ax"] = case["al"].get(str(number), regs["ax"])
+        regs["flags"] = rng.randrange(0x10000) & FLAG_BITS | 2
+        if kind != "int":                # the callee's return
+            regs["ip"] = word(ram, regs["ss"], regs["sp"])
+            if kind == "far":
+                regs["cs"] = word(ram, regs["ss"], regs["sp"] + 2)
+            regs["sp"] = (regs["sp"] + (2 if kind == "near" else 4) + args) & 0xFFFF
     poke(ram, case, number)
 
 
-def run_original(row, image, stubs, case, reached):
+def event_sites(row, image):
+    """Of the row's instructions: port and interrupt, transfer through a pointer, table jump."""
+    if not any(key in row for key in ("events", "jtabs")) and not any("indirect" in c for c in row["calls"]):
+        return {}, {}, {}
+    ins = {i.address: i for i in demanded(row, image)}
+    devices = {a: i for a, i in ins.items() if i.mnemonic in ("in", "out", "int")}
+    transfers = {c["off"]: ("far", c["off"], c["args"]) for c in row["calls"] if "indirect" in c}
+    transfers.update({a: ("ljmp", a, 0) for a, i in ins.items() if i.mnemonic == "ljmp"})
+    tables = {site: (ins[site], table, targets) for site, table, _, targets in row.get("jtabs", ())}
+    return devices, transfers, tables
+
+
+def device_number(insn, regs):
+    """The port of an IN or OUT, or the number of an INT."""
+    from capstone import x86
+    for op in insn.operands:
+        if op.type == x86.X86_OP_IMM:
+            return op.imm & 0xFF
+    return regs["dx"]
+
+
+def run_original(row, image, stubs, case, reached, lengths=None):
+    """The events, the final registers and the final RAM; lengths gets the instructions the case ran."""
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
     from unicorn import x86_const as x86
     ids = [getattr(x86, "UC_X86_REG_" + ("EFLAGS" if n == "flags" else n.upper())) for n in REGS]
@@ -266,10 +530,14 @@ def run_original(row, image, stubs, case, reached):
     low = linear(CODE_SEG, row["start"])
     high = low + len(image)
     assert not low <= exit_at < high and exit_at not in stubs
+    devices, transfers, tables = event_sites(row, image)
+    bare = {linear(CODE_SEG, c["off"]) for c in row["calls"] if "near_true" in c}
+    stop_at = halts(row)
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
     emu.mem_map(0, RAM_SIZE)
     emu.mem_write(0, bytes(ram))
-    events, done = [], []
+    events, done, landing = [], [], []
+    ran = [0]
 
     def read():
         return {name: emu.reg_read(i) & 0xFFFF for name, i in zip(REGS, ids)}
@@ -278,30 +546,61 @@ def run_original(row, image, stubs, case, reached):
         for name, i in zip(REGS, ids):
             emu.reg_write(i, values[name])
 
-    def on_code(_emu, address, _size, _user):
-        if address in stubs:
-            seg, off, args = stubs[address]
-            state, memory = read(), bytearray(emu.mem_read(0, RAM_SIZE))
-            events.append((seg, off, state, bytes(memory)))
-            if case["stop"] == len(events):
-                done.append("stop")
-                emu.emu_stop()
-                return
+    def outside_event(kind, seg, off, args, skip=0):
+        """Record the event, then end the run there or let the stub answer it."""
+        state, memory = read(), bytearray(emu.mem_read(0, RAM_SIZE))
+        events.append((seg, off, state, bytes(memory), kind, args))
+        if case["stop"] == len(events):
+            done.append("stop")
+            emu.emu_stop()
+        elif kind in ("halt", "ljmp"):   # the routine does not go on
+            done.append("return")
+            emu.emu_stop()
+        else:
             after = dict(state)
-            stub(case, len(events), memory, after, args)
+            stub(case, len(events), memory, after, args, kind)
+            after["ip"] = (after["ip"] + skip) & 0xFFFF     # over an IN, OUT or INT
             emu.mem_write(0, bytes(memory))
             write(after)
+
+    def on_code(_emu, address, _size, _user):
+        if landing:                      # where an LCALL [mem] or JMP FAR [mem] went
+            kind, site, args = landing.pop()
+            if kind == "ljmp":
+                outside_event(kind, EVENT[kind], site, args)
+            else:
+                outside_event(kind, read()["cs"], read()["ip"], args)
+        elif address in stubs:
+            seg, off, args = stubs[address]
+            outside_event("halt" if (seg, off) in stop_at else "near" if address in bare else "far", seg, off, args)
         elif address == exit_at:
             done.append("return")
             emu.emu_stop()
         else:
             assert low <= address < high, hex(address)
-            reached.add(address - (CODE_SEG << 4))
+            at = address - (CODE_SEG << 4)
+            reached.add(at)
+            ran[0] += 1
+            if at in devices:
+                insn = devices[at]
+                outside_event(insn.mnemonic, EVENT[insn.mnemonic], device_number(insn, read()), 0, insn.size)
+            elif at in transfers:
+                landing.append(transfers[at])
+            elif at in tables:           # the word this jump reads is the table's own word
+                insn, table, targets = tables[at]
+                state = read()
+                slot = (state[insn.reg_name(insn.operands[0].mem.base)] + table) & 0xFFFF
+                k, odd = divmod(slot - table, 2)
+                assert not odd and 0 <= k < len(targets), (row["id"], "jump outside its table", hex(at))
+                assert word(emu.mem_read(0, RAM_SIZE), state["ds"], slot) == targets[k], (
+                    row["id"], "the case's table differs from the original's", hex(at))
 
     write(regs)
     emu.hook_add(UC_HOOK_CODE, on_code)
-    emu.emu_start(low, RAM_SIZE, count=20000)
+    emu.emu_start(low, RAM_SIZE, count=instruction_limit(row))
     assert done == ["stop" if case["stop"] else "return"], done
+    if lengths is not None:
+        lengths.append(ran[0])
     if case["stop"]:
         return events, events[-1][2], events[-1][3]
     memory = bytes(emu.mem_read(0, RAM_SIZE))
@@ -317,11 +616,11 @@ def difference(got_regs, got_ram, want_regs, want_ram):
 
 
 def compare(row, image, stubs, model, number, case, reached):
-    events, want_regs, want_ram = run_original(row, image, stubs, case, reached)
+    lengths = []
+    events, want_regs, want_ram = run_original(row, image, stubs, case, reached, lengths)
     ram, regs, _ = entry(row, image, case)
     memory = (ctypes.c_uint8 * RAM_SIZE).from_buffer(ram)
     state, got = Cpu(**regs), []
-    args_of = {(seg, off): args for seg, off, args in stubs.values()}
 
     @CALLBACK
     def outside(_context, seg, off, _ram, cpu):
@@ -331,7 +630,8 @@ def compare(row, image, stubs, model, number, case, reached):
         if case["stop"] == k or k > len(events) or (seg, off) != events[k - 1][:2]:
             return 0
         after = dict(now)
-        stub(case, k, ram, after, args_of[(seg, off)])
+        kind, args = events[k - 1][4:]
+        stub(case, k, ram, after, args, kind)
         for n in REGS:
             setattr(cpu[0], n, after[n])
         return 1
@@ -346,6 +646,7 @@ def compare(row, image, stubs, model, number, case, reached):
     delta = difference({n: getattr(state, n) for n in REGS}, bytes(memory), want_regs, want_ram)
     assert not delta, where + ("final state", delta)
     assert status == (CALL_ABORT if case["stop"] else OK), where + ("status", status)
+    return lengths[0]
 
 
 def build(rows, folder):
@@ -375,10 +676,13 @@ def main():
         for row in rows:
             image, stubs = original(row)
             never = never_run(row, listed.get(row["id"]))
-            reached, stopped, returned = set(), set(), 0
+            reached, stopped, returned, lengths = set(), set(), 0, []
             for number, case in enumerate(row["cases"], 1):
-                compare(row, image, stubs, models[row["id"]], number, case, stopped if case["stop"] else reached)
+                lengths.append(compare(row, image, stubs, models[row["id"]], number, case,
+                                       stopped if case["stop"] else reached))
                 returned += not case["stop"]
+            assert "instruction_limit" not in row or max(lengths) > INSTRUCTION_LIMIT, (
+                row["id"], "instruction_limit is not called for: the longest case runs", max(lengths))
             require_coverage(row["id"], instruction_starts(row, image), returned, reached, never, stopped)
             print("%s original-byte full-state parity: %d cases, %d instructions reached%s" % (
                 row["id"], len(row["cases"]), len(reached),

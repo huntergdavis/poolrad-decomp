@@ -61,10 +61,12 @@ static inline uint8_t get_al(const cpu *c) { return (uint8_t)c->ax; }
 static inline uint8_t get_ah(const cpu *c) { return (uint8_t)(c->ax >> 8); }
 static inline uint8_t get_cl(const cpu *c) { return (uint8_t)c->cx; }
 static inline uint8_t get_dl(const cpu *c) { return (uint8_t)c->dx; }
+static inline uint8_t get_bl(const cpu *c) { return (uint8_t)c->bx; }
 static inline void set_al(cpu *c, uint8_t v) { c->ax = (uint16_t)((c->ax & 0xFF00u) | v); }
 static inline void set_ah(cpu *c, uint8_t v) { c->ax = (uint16_t)((c->ax & 0x00FFu) | v << 8); }
 static inline void set_cl(cpu *c, uint8_t v) { c->cx = (uint16_t)((c->cx & 0xFF00u) | v); }
 static inline void set_dl(cpu *c, uint8_t v) { c->dx = (uint16_t)((c->dx & 0xFF00u) | v); }
+static inline void set_bl(cpu *c, uint8_t v) { c->bx = (uint16_t)((c->bx & 0xFF00u) | v); }
 /* CBW: AX = AL sign-extended; FLAGS kept */
 static inline void cbw(cpu *c) { c->ax = (uint16_t)((c->ax & 0xFFu) | ((c->ax & 0x80u) ? 0xFF00u : 0u)); }
 /* CWD: DX = 0 or FFFFh from the sign of AX; FLAGS kept */
@@ -253,6 +255,91 @@ static inline bool dos16_enter(machine *m, cpu *c, uint16_t seg, uint16_t off, u
     {                                                                                         \
         return dos16_enter(m, c, 0u, 0x##off, ret_ip, c->cs);                                 \
     }
+/* A relocated segment word that is not part of a far call: read from the loaded code. */
+static inline uint16_t dos16_seg(machine *m, cpu *c, uint16_t site) { return rd16(m, c->cs, site); }
+/* LCALL [seg:at]: the far pointer is read at run time; the callback sees its segment and offset. */
+static inline bool dos16_call_pointer(machine *m, cpu *c, uint16_t seg, uint16_t at, uint16_t ret_ip)
+{
+    uint16_t off = rd16(m, seg, at), target = rd16(m, seg, (uint16_t)(at + 2u));
+    return dos16_enter(m, c, target, off, ret_ip, target);
+}
+/* CALL without PUSH CS: the callee ends in RET, so only the return offset is pushed. */
+static inline bool dos16_enter_near(machine *m, cpu *c, uint16_t off, uint16_t ret_ip)
+{
+    uint16_t caller_cs = c->cs, caller_bp = c->bp;
+    push16(m, c, ret_ip);
+    c->ip = off;
+    if (!m->call(m->context, 0u, off, m->ram, c))
+        m->status = PR_DOS16_CALL_ABORT;
+    else if (c->cs != caller_cs || c->ip != ret_ip || c->bp != caller_bp)
+        m->status = PR_DOS16_TRANSFER;
+    return m->status == PR_DOS16_OK;
+}
+#define DOS16_CALL_NEAR_RET(off)                                                              \
+    static bool call_near_##off(machine *m, cpu *c, uint16_t ret_ip)                          \
+    {                                                                                         \
+        return dos16_enter_near(m, c, 0x##off, ret_ip);                                       \
+    }
+/* A far call that never comes back (the Turbo Pascal Halt). The routine returns right after it. */
+static inline void dos16_call_noreturn(machine *m, cpu *c, uint16_t seg, uint16_t off, uint16_t ret_ip)
+{
+    uint16_t target = rd16(m, c->cs, (uint16_t)(ret_ip - 2u));
+    push16(m, c, c->cs);
+    push16(m, c, ret_ip);
+    c->cs = target;
+    c->ip = off;
+    if (!m->call(m->context, seg, off, m->ram, c))
+        m->status = PR_DOS16_CALL_ABORT;
+}
+/* IN, OUT and INT. site is the instruction's offset, next the one after it. The callee
+ * sees CS:IP at the instruction; it keeps CS:IP and BP. */
+static inline bool dos16_event(machine *m, cpu *c, uint16_t kind, uint16_t number, uint16_t site, uint16_t next)
+{
+    uint16_t caller_cs = c->cs, caller_bp = c->bp;
+    c->ip = site;
+    if (!m->call(m->context, kind, number, m->ram, c))
+        m->status = PR_DOS16_CALL_ABORT;
+    else if (c->cs != caller_cs || c->ip != site || c->bp != caller_bp)
+        m->status = PR_DOS16_TRANSFER;
+    else
+        c->ip = next;
+    return m->status == PR_DOS16_OK;
+}
+/* OUT port, AL */
+static inline bool dos16_out8(machine *m, cpu *c, uint16_t port, uint16_t site, uint16_t next)
+{
+    return dos16_event(m, c, PR_DOS16_EVENT_OUT, port, site, next);
+}
+/* IN AL, port: the callee sets AL */
+static inline bool dos16_in8(machine *m, cpu *c, uint16_t port, uint16_t site, uint16_t next)
+{
+    return dos16_event(m, c, PR_DOS16_EVENT_IN, port, site, next);
+}
+static inline bool dos16_int(machine *m, cpu *c, uint16_t number, uint16_t site, uint16_t next)
+{
+    return dos16_event(m, c, PR_DOS16_EVENT_INT, number, site, next);
+}
+/* JMP FAR [seg:at], the routine's last act: CS:IP is the target and the routine returns at once. */
+static inline void dos16_jmp_far(machine *m, cpu *c, uint16_t seg, uint16_t at, uint16_t site)
+{
+    uint16_t off = rd16(m, seg, at), target = rd16(m, seg, (uint16_t)(at + 2u));
+    c->ip = off;
+    c->cs = target;
+    if (!m->call(m->context, PR_DOS16_EVENT_JUMP, site, m->ram, c))
+        m->status = PR_DOS16_CALL_ABORT;
+}
+/* RET n */
+static inline void retn(machine *m, cpu *c, uint16_t n)
+{
+    c->ip = pop16(m, c);
+    c->sp = (uint16_t)(c->sp + n);
+}
+static inline void iret(machine *m, cpu *c)
+{
+    c->ip = pop16(m, c);
+    c->cs = pop16(m, c);
+    c->flags = pop16(m, c);
+}
 /* The public function around a routine. */
 #define DOS16_HANDLER(name, entry, routine)                                                   \
     pr_dos16_status name(uint8_t *ram, size_t ram_size, pr_dos16_cpu *state,                  \
