@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "fe015489c8301004670b300db6af5fbde9cf356f24cb8cf3c679eea2b3f9b53e",
-    "credited_without_identity": "450e6229fa108d7d504a42e7db8dd8b0e607e1cc802274a9279f1a527f7b04e8",
-    "full_c_map": "868224db856e593cb315f11fc21c71ad9c5e4302339b461ac3ca8b2571d28778",
+    "credited_without_identity": "ee3fa3f20de539d8099d3a5035e2de72424d4645fd37874000924b20d083e87f",
+    "full_c_map": "8c6c42e90c51a74cbc9cb3b0b0d5957db379f88485e540aa020e5e98f9e7b7ae",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,25 +10,25 @@
     "reviewed_identities": "92afe41492a039d535dfe32e263a7f04acf5fe1216ec5173e5543dff8067f77d",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
-  "credited_without_identity": 19,
+  "credited_without_identity": 20,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "1a4c628b2615875a062b26984125960fcf83f156789479c7d97f94b13b1fd36a",
+  "queue_sha256": "c98a88436de6803a7abb7550005944dae7a49fa25690314b075c310a8f76bbe0",
   "reviewed_change": {
     "approval_reference": "VP ruling to the Poolrad coordinator on the table of packet 7a (all 27 rows), received 2026-12-24T21:1xZ: \"18 WITH identity (the 19 proposed without 03D2_0004), 9 BY NAME.\" and on OVL_03D2_0004 \"BY NAME\". On 2026-12-25, about 01:00Z: \"7a-1 today with every row whose reasons stand.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md:1-220",
-    "body_bytes": 10,
-    "body_sha256": "1caa4f4b724b9f109077bbaa3afce253092779ecc08504cc3062c82d2da20675",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_03BD_05F3: 41 cases against the original instructions",
+    "body_bytes": 243,
+    "body_sha256": "44d1ec3bf8ca76fbeef7173c65b537bc3d8361303a7ca429bfc14fd1598d4642",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_03D2_0004: 53 cases against the original instructions",
     "code_added_in_commit": "b93989f2a0f4e868424c9dbf803396da6757eb4b",
     "evidence_doc": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "OVL_03BD_05F3",
+    "original_id": "OVL_03D2_0004",
     "packet_pr_merge": "f1e3574ced7a8198eb617456f1b176dd5dace7a7",
     "review_pr": 2379,
     "reviewed_commit": "506b6d41ada025438139af8222a3b449c6c132a4",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "One call of 0464:1B52 without an argument. Reads no DS address and no record.",
+      "reason": "Passes its string argument and number texts to other routines, only if DS:49F7 is not 0. DS:49F7 is only shown as toggled by key 04h (IDENTITY_CLEARED_PRICING.md); RES_0899_READKEY_0059_CPU.md says itself that the cell is named without a cited definition.",
       "ruling": "VP 2026-12-24, by name (ruling on packet 7a, received 21:1xZ)"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 465,
+    "overlay": 466,
     "resident": 84
   },
-  "strict_full_c_originals": 549,
+  "strict_full_c_originals": 550,
   "unknown_ownership": 267,
   "verified_game_by_domain": {
     "overlay": 465,
