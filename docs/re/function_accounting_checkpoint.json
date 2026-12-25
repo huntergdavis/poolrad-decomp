@@ -2,13 +2,13 @@
   "artifacts_sha256": {
     "classification": "fe015489c8301004670b300db6af5fbde9cf356f24cb8cf3c679eea2b3f9b53e",
     "credited_without_identity": "6d5a85f986f6d55e89f38203475e7465bd932f6a943dc9c5eef3f1a59e912b00",
-    "full_c_map": "ad71260a9fc708e76a8f0afc4dae87d9be5b1d402d899d9719f567acdde01720",
+    "full_c_map": "fbb0f4d4b3d7303138c2d1f2d12b6170e2ecf14585e57c8fe14bd352c4d7535c",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "414de5ebd515ba02f52fd3d6b28d14a49185e2d9e7596cb583ee84b8fac547fa",
+    "resident_audit": "60ad7187b9e4f637780bc6560e760aa44aea72b1b9731385f8077dcf8a959e17",
     "reviewed_identities": "92afe41492a039d535dfe32e263a7f04acf5fe1216ec5173e5543dff8067f77d",
-    "reviewed_resident_identities": "022e3e94ffa4d51697516b6ae7eb82d7d290314d35d84984a8ac85c944a1c128"
+    "reviewed_resident_identities": "a5384a69a66bfcd38bbadb00832eeca9c9c28b060e2666ff61fa5e011cc7d78e"
   },
   "credited_without_identity": 24,
   "inputs": {
@@ -16,19 +16,19 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "d67266cf0e81ae3ad82a6a00d8efe7797dc0cc5eb554fe50dfd52be393b65d8c",
+  "queue_sha256": "d7f006aadc79c7ad69b7576b7ddb7afe9c947409e4a2a78efb37ffa649029f44",
   "reviewed_change": {
     "approval_reference": "VP ruling to the Poolrad coordinator on the table of packet 7a (all 27 rows), received 2026-12-24T21:1xZ: \"18 WITH identity (the 19 proposed without 03D2_0004), 9 BY NAME.\" and on OVL_03D2_0004 \"BY NAME\". On 2026-12-25, about 01:00Z: \"7a-1 today with every row whose reasons stand.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md:1-220",
-    "body_bytes": 47,
-    "body_sha256": "26854c57a4d438a0e37a6c00ab8a7a6b9bff9567da09f681ee4247aeccd42b77",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_0709_0071: 41 cases against the original instructions",
+    "body_bytes": 99,
+    "body_sha256": "2da845b46455670c4382adeb8c5038613e458534d915d312d6103f6b01c01300",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_0709_017C: 45 cases against the original instructions",
     "code_added_in_commit": "b93989f2a0f4e868424c9dbf803396da6757eb4b",
     "evidence_doc": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md",
     "game_identity": true,
     "identity_delta": 1,
-    "original_id": "RES_IMAGE_07101",
+    "original_id": "RES_IMAGE_0720C",
     "packet_pr_merge": "f1e3574ced7a8198eb617456f1b176dd5dace7a7",
     "review_pr": 2379,
     "reviewed_commit": "506b6d41ada025438139af8222a3b449c6c132a4",
@@ -40,14 +40,14 @@
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 466,
-    "resident": 89
+    "resident": 90
   },
-  "strict_full_c_originals": 555,
-  "unknown_ownership": 266,
+  "strict_full_c_originals": 556,
+  "unknown_ownership": 265,
   "verified_game_by_domain": {
     "overlay": 465,
-    "resident": 78
+    "resident": 79
   },
-  "verified_game_identities": 543,
+  "verified_game_identities": 544,
   "whole_game_denominator": "unknown"
 }
