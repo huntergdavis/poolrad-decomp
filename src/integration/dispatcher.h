@@ -41,6 +41,10 @@ typedef enum { PR_IX_DOS16 = 0, PR_IX_VM, PR_IX_ADAPTER } pr_ix_kind;
 /* Entry flags. INFRA_UNVERIFIED: infrastructure, not verified, no credit, never part of the 771 (the pr_vm Turbo
  * Pascal runtime bodies; VP decision 2026-12-24). */
 #define PR_IX_FLAG_INFRA_UNVERIFIED 0x1u
+/* NEAR_RET: the routine returns with RETN (a near routine of the runtime). Every other routine returns with RETF, so a
+ * call to it must have pushed CS: pr_vm bodies write that as "push cs; pr_vm_call_near", which looks like a near call
+ * (is_far = 0) but builds a far frame. The dispatcher therefore takes the frame kind from the callee, not the call. */
+#define PR_IX_FLAG_NEAR_RET 0x2u
 
 struct pr_ix_machine;
 struct pr_ix_entry;
@@ -97,8 +101,12 @@ typedef struct pr_ix_machine {
     uint64_t vm_step_budget; /* per pr_vm body run; 0 = no budget */
     pr_ix_frame frames[PR_IX_MAX_DEPTH];
     size_t depth;
-    pr_ix_edge edges[64]; /* calls made, in order (trial trace) */
-    size_t edge_count;
+    pr_ix_edge edges[256]; /* calls made, in order (trace; the first 256) */
+    size_t edge_count;       /* edges stored */
+    size_t call_count;       /* all calls made, stored or not */
+    size_t max_depth;        /* deepest nesting reached (the root routine is depth 1) */
+    size_t tail_jumps;       /* jumps out of a pr_vm body to another routine, handed over as tail calls */
+    int in_tail;             /* internal: the dispatch in progress is a tail jump */
     size_t unverified_calls; /* calls that ran a PR_IX_FLAG_INFRA_UNVERIFIED entry */
     size_t unchecked_sp;     /* returns whose SP could not be checked (PR_IX_RET_UNKNOWN) */
     pr_ix_status status;  /* first stop */

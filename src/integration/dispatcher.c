@@ -159,7 +159,19 @@ static pr_ix_status run_entry(pr_ix_machine *mx, const pr_ix_entry *e, pr_dos16_
             return PR_IX_OK;
         if (mx->status != PR_IX_OK)
             return mx->status;
-        pr_ix_note(mx, "STOP: %s (pr_vm) returned status %d at %04X:%04X.", e->id, (int)st, vm.fault_cs, vm.fault_ip);
+        if (st == PR_VM_ERR_UNMAPPED_CALL && mx->status == PR_IX_OK && vm.callee_seg != 0u) {
+            /* A JMP out of the body (RunError exits, shared tails). pr_vm reports it like an unmapped call. The stack
+             * is as the routine left it, so the target returns to the routine's own caller: hand over as a tail call. */
+            pr_ix_status tst;
+            mx->tail_jumps++;
+            mx->in_tail = 1;
+            tst = dispatch(mx, cpu, vm.callee_seg, vm.callee_off, 1);
+            return tst;
+        }
+        if (st == PR_VM_ERR_UNMAPPED_CALL)
+            pr_ix_note(mx, "STOP: %s (pr_vm) ended in an unmapped call.", e->id);
+        else
+            pr_ix_note(mx, "STOP: %s (pr_vm) returned status %d at %04X:%04X.", e->id, (int)st, vm.fault_cs, vm.fault_ip);
         chain(mx);
         return stop(mx, PR_IX_CALLEE_FAILED);
     }
@@ -182,18 +194,27 @@ static pr_ix_status dispatch(pr_ix_machine *mx, pr_dos16_cpu *cpu, uint16_t seg,
     pr_ix_frame *f;
     pr_ix_status st;
     uint16_t ret_ip = rd16(mx, cpu->ss, cpu->sp);
-    uint16_t ret_cs = far_frame ? rd16(mx, cpu->ss, (uint16_t)(cpu->sp + 2u)) : cpu->cs;
+    uint16_t ret_cs;
+    int was_tail = mx->in_tail;
 
+    mx->in_tail = 0;
     if (mx->status != PR_IX_OK)
         return mx->status;
     e = pr_ix_resolve(mx, seg, off, &unit, &entry_off);
+    if (e)
+        far_frame = !(e->flags & PR_IX_FLAG_NEAR_RET);
+    ret_cs = far_frame ? rd16(mx, cpu->ss, (uint16_t)(cpu->sp + 2u)) : cpu->cs;
     if (!e) {
         const char *lib = pr_ix_library_name(seg);
         const pr_ix_stub *stub = find_stub(mx, seg, off);
         mx->stop_seg = seg;
         mx->stop_off = off;
-        pr_ix_note(mx, "STOP: unknown target. %s (returns to %04X:%04X) called %04X:%04X", caller_id(mx), ret_cs,
-                   ret_ip, seg, off);
+        if (was_tail)
+            pr_ix_note(mx, "STOP: unknown target. %s jumped (tail jump, no return to it; the original returns to "
+                           "%04X:%04X) to %04X:%04X", caller_id(mx), ret_cs, ret_ip, seg, off);
+        else
+            pr_ix_note(mx, "STOP: unknown target. %s (returns to %04X:%04X) called %04X:%04X", caller_id(mx), ret_cs,
+                       ret_ip, seg, off);
         if (lib)
             pr_ix_note(mx, ", %s", lib);
         else if (stub)
@@ -221,7 +242,10 @@ static pr_ix_status dispatch(pr_ix_machine *mx, pr_dos16_cpu *cpu, uint16_t seg,
     }
     if (e->flags & PR_IX_FLAG_INFRA_UNVERIFIED)
         mx->unverified_calls++;
+    mx->call_count++;
     f = &mx->frames[mx->depth++];
+    if (mx->depth > mx->max_depth)
+        mx->max_depth = mx->depth;
     f->entry = e;
     f->ret_cs = ret_cs;
     f->ret_ip = ret_ip;
@@ -289,6 +313,10 @@ pr_ix_status pr_ix_call_far(pr_ix_machine *mx, pr_dos16_cpu *cpu, uint16_t seg, 
     mx->report[0] = '\0';
     mx->depth = 0;
     mx->edge_count = 0;
+    mx->call_count = 0;
+    mx->tail_jumps = 0;
+    mx->in_tail = 0;
+    mx->max_depth = 0;
     mx->unverified_calls = 0;
     mx->unchecked_sp = 0;
     return dispatch(mx, cpu, seg, off, 1);

@@ -5297,6 +5297,11 @@ if(BUILD_TESTING)
     target_link_libraries(poolrad_integration_dispatcher_tables_tests PRIVATE poolrad_integration_all)
     add_test(NAME poolrad_integration_dispatcher_tables_tests
              COMMAND poolrad_integration_dispatcher_tables_tests)
+    # One routine and its callees per run; driven by tools/integration/trees.py (docs/integration/TREES.md).
+    add_executable(poolrad_integration_run_trees tests/integration/run_trees.c)
+    target_link_libraries(poolrad_integration_run_trees PRIVATE poolrad_integration_all)
+    add_test(NAME poolrad_integration_run_trees_smoke
+             COMMAND poolrad_integration_run_trees RES_00BA_2199 1)
 endif()
 
 # ---------------------------------------------------------------------------

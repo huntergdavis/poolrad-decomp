@@ -24,6 +24,11 @@ python3 tools/integration/calls_inventory.py --json --details --tsv docs/integra
 - **Done since the first draft:** the entry table for all 234, generated, plus the 50 runtime bodies registered as
   unverified infrastructure (section 2a). Also the ranked list of uncredited callees,
   [NEXT_CALLEES.md](NEXT_CALLEES.md).
+- **Run, not counted (third step):** **46 of 46 complete trees run end to end** through the dispatcher on synthetic
+  memory, and 33 of them call every routine of their tree in at least one scenario ([TREES.md](TREES.md)). The 47 of the
+  step before was one too many: a runtime body that jumps out of the 50 bodies makes `OVL_006C_0000` incomplete.
+  The call graph as data, with the largest group of routines that can already call each other (258 with the runtime, 158
+  credited routines without it), is [graph.json](graph.json), written by `tools/integration/graph.py`.
 - **The other 311 cannot be connected by one adapter.** They use 334 private register structs and 296 call shapes. 198
   of them call other credited models directly in C, which a dispatcher cannot see or route.
 
@@ -231,6 +236,25 @@ a cursor cell in its frame, to `RES_00BA_2199`, the list search.
 Build: the target `poolrad_integration_dispatcher_trial_tests` uses its own small library, `poolrad_integration_trial`
 (12 sources), so it builds without `poolrad_recovered`.
 
+## 3a. Running the complete trees (third step)
+
+`tools/integration/trees.py` runs every complete tree through `tests/integration/run_trees.c`, one child process per root
+and scenario, on 1 MiB of synthetic memory, and writes [TREES.md](TREES.md) and `trees_results.json`. The scenarios are
+zeroed memory and three seeded fillings. Recorded cases were not reused: only 3 roots have case files and those need the
+original code bytes (see TREES.md). The run found three things in the dispatcher or around it; the first two are fixed
+in `src/integration/` only.
+
+- **Frame kind comes from the callee.** A pr_vm body writes a far call to a routine in its own unit as `push cs` and then
+  `pr_vm_call_near`; the hook sees "near" but the frame is far. The dispatcher now takes the frame kind from the callee's
+  return (`PR_IX_FLAG_NEAR_RET` for the 16 near-returning runtime bodies, set by the generator). Before this, 3 of the first 5 trees tried
+  failed with SP 2 bytes off.
+- **Tail jumps.** Runtime bodies and shared tails end in a JMP out of the body. pr_vm reports it as an unmapped call and
+  sets `callee_seg/off`. The dispatcher now hands it over as a tail call (the stack is the routine's own, so the target
+  returns to the routine's caller) and counts it (`tail_jumps`). When the target has no routine the report says "jumped".
+- **Runtime bodies are not closed.** Eight of the 50 call a routine that has no body (`0AF8:05FD`, `07DC`, `07EB`) or go
+  through a DS cell; two (`023F`, `0254`) jump to the RunError exit `0AF8:00E2`. `OVL_006C_0000` reaches `0254`, so it
+  is not complete. The next runtime step is these three routines and the exit, not more trees.
+
 ## 4. Obstacles, largest first
 
 1. **Uncredited callees.** 188 of the 234 shared-machine routines call at least one library or uncredited routine, and
@@ -262,6 +286,17 @@ but those connect only as leaves or opaque subtrees.
   - The proposal for the 311 routines without a shared machine (VP item 4).
   - After that, drive one recorded route through the dispatcher. pr_vm's `on_unmapped_call` was designed for a
     Unicorn or DOSBox-X fallback, which could stand in for the unknown targets.
+
+## 6. The graph as data
+
+`python3 tools/integration/graph.py --write` writes [graph.json](graph.json): 771 routine nodes, 50 runtime nodes and 8
+library targets with no body; 965 edges (517 with C on both ends). Each node has `credited`, `form` (DOS16, VM, BOTH,
+none), `tree_complete`, `tree_run`, `uncredited_c` and `group`. `summary` holds the sizes. Edges exist only for the 234
+routines whose C is known plus the runtime, so the graph shows what the tools can see, not the original's full graph.
+
+- Largest connected group of routines that can already call each other: **258** (208 routines and the 50 runtime
+  bodies); **158** among credited routines alone; the biggest group that actually ran together in TREES.md is 14. A group
+  is linked by calls, it is not closed: most of its routines also call routines with no C.
 
 ## Checked, assumed, not run
 

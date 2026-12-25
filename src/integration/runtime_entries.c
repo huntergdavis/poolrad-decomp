@@ -8,21 +8,21 @@
 const pr_ix_entry pr_ix_runtime_entries[] = {
     {"RES_0AF8_023F", 0x0AF8u, 0x023Fu, 2u, PR_IX_VM, NULL, pr_vm_body_res_0af8_023f, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_0254", 0x0AF8u, 0x0254u, 6u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0254, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
-    {"RES_0AF8_0308", 0x0AF8u, 0x0308u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0308, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
-    {"RES_0AF8_03D3", 0x0AF8u, 0x03D3u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_03d3, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
-    {"RES_0AF8_0432", 0x0AF8u, 0x0432u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0432, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
-    {"RES_0AF8_0491", 0x0AF8u, 0x0491u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0491, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
+    {"RES_0AF8_0308", 0x0AF8u, 0x0308u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0308, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
+    {"RES_0AF8_03D3", 0x0AF8u, 0x03D3u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_03d3, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
+    {"RES_0AF8_0432", 0x0AF8u, 0x0432u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0432, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
+    {"RES_0AF8_0491", 0x0AF8u, 0x0491u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0491, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
     {"RES_0AF8_04A2", 0x0AF8u, 0x04A2u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_04a2, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_04F7", 0x0AF8u, 0x04F7u, 8u, PR_IX_VM, NULL, pr_vm_body_res_0af8_04f7, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_0567", 0x0AF8u, 0x0567u, 4u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0567, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_056C", 0x0AF8u, 0x056Cu, 4u, PR_IX_VM, NULL, pr_vm_body_res_0af8_056c, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_05C1", 0x0AF8u, 0x05C1u, 4u, PR_IX_VM, NULL, pr_vm_body_res_0af8_05c1, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
-    {"RES_0AF8_0778", 0x0AF8u, 0x0778u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0778, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
-    {"RES_0AF8_079C", 0x0AF8u, 0x079Cu, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_079c, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
-    {"RES_0AF8_07B8", 0x0AF8u, 0x07B8u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_07b8, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
+    {"RES_0AF8_0778", 0x0AF8u, 0x0778u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0778, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
+    {"RES_0AF8_079C", 0x0AF8u, 0x079Cu, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_079c, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
+    {"RES_0AF8_07B8", 0x0AF8u, 0x07B8u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_07b8, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
     {"RES_0AF8_081C", 0x0AF8u, 0x081Cu, 4u, PR_IX_VM, NULL, pr_vm_body_res_0af8_081c, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_084A", 0x0AF8u, 0x084Au, 4u, PR_IX_VM, NULL, pr_vm_body_res_0af8_084a, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
-    {"RES_0AF8_087B", 0x0AF8u, 0x087Bu, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_087b, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
+    {"RES_0AF8_087B", 0x0AF8u, 0x087Bu, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_087b, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
     {"RES_0AF8_08E1", 0x0AF8u, 0x08E1u, 6u, PR_IX_VM, NULL, pr_vm_body_res_0af8_08e1, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_0919", 0x0AF8u, 0x0919u, 6u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0919, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_0A04", 0x0AF8u, 0x0A04u, 4u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0a04, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
@@ -39,22 +39,22 @@ const pr_ix_entry pr_ix_runtime_entries[] = {
     {"RES_0AF8_0CBC", 0x0AF8u, 0x0CBCu, 8u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0cbc, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_0D12", 0x0AF8u, 0x0D12u, 6u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0d12, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_0DC0", 0x0AF8u, 0x0DC0u, 6u, PR_IX_VM, NULL, pr_vm_body_res_0af8_0dc0, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
-    {"RES_0AF8_10D9", 0x0AF8u, 0x10D9u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_10d9, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
-    {"RES_0AF8_1118", 0x0AF8u, 0x1118u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_1118, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
+    {"RES_0AF8_10D9", 0x0AF8u, 0x10D9u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_10d9, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
+    {"RES_0AF8_1118", 0x0AF8u, 0x1118u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_1118, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
     {"RES_0AF8_119A", 0x0AF8u, 0x119Au, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_119a, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_11C0", 0x0AF8u, 0x11C0u, 2u, PR_IX_VM, NULL, pr_vm_body_res_0af8_11c0, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_11D6", 0x0AF8u, 0x11D6u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_11d6, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
-    {"RES_0AF8_120F", 0x0AF8u, 0x120Fu, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_120f, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
-    {"RES_0AF8_1254", 0x0AF8u, 0x1254u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_1254, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
-    {"RES_0AF8_12CE", 0x0AF8u, 0x12CEu, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_12ce, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
+    {"RES_0AF8_120F", 0x0AF8u, 0x120Fu, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_120f, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
+    {"RES_0AF8_1254", 0x0AF8u, 0x1254u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_1254, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
+    {"RES_0AF8_12CE", 0x0AF8u, 0x12CEu, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_12ce, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
     {"RES_0AF8_1366", 0x0AF8u, 0x1366u, 12u, PR_IX_VM, NULL, pr_vm_body_res_0af8_1366, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_13B1", 0x0AF8u, 0x13B1u, 8u, PR_IX_VM, NULL, pr_vm_body_res_0af8_13b1, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_13E2", 0x0AF8u, 0x13E2u, 8u, PR_IX_VM, NULL, pr_vm_body_res_0af8_13e2, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
-    {"RES_0AF8_14B6", 0x0AF8u, 0x14B6u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_14b6, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
+    {"RES_0AF8_14B6", 0x0AF8u, 0x14B6u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_14b6, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
     {"RES_0AF8_1685", 0x0AF8u, 0x1685u, 10u, PR_IX_VM, NULL, pr_vm_body_res_0af8_1685, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
     {"RES_0AF8_16A8", 0x0AF8u, 0x16A8u, 8u, PR_IX_VM, NULL, pr_vm_body_res_0af8_16a8, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
-    {"RES_0AF8_1712", 0x0AF8u, 0x1712u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_1712, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
-    {"RES_0AF8_1800", 0x0AF8u, 0x1800u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_1800, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret near */
+    {"RES_0AF8_1712", 0x0AF8u, 0x1712u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_1712, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
+    {"RES_0AF8_1800", 0x0AF8u, 0x1800u, 0u, PR_IX_VM, NULL, pr_vm_body_res_0af8_1800, NULL, PR_IX_FLAG_INFRA_UNVERIFIED | PR_IX_FLAG_NEAR_RET}, /* ret near */
     {"RES_0AF8_182A", 0x0AF8u, 0x182Au, 2u, PR_IX_VM, NULL, pr_vm_body_res_0af8_182a, NULL, PR_IX_FLAG_INFRA_UNVERIFIED}, /* ret far */
 };
 
