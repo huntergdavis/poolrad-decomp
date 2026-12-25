@@ -376,8 +376,8 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x6a:0x1601,0x6a,0x1601,101938,B,0,game_verified,verified,0,active_char;party,0,4,0,0,0,0,0,0,1,382,383
 0x6a:0x1780,0x6a,0x1780,102321,B,0,game_verified,verified,2,active_char,3,2,12,4,2,4,2,0,1,354,357
 0x6a:0x18e5,0x6a,0x18e5,102678,B,0,game_evidenced,provisional,6,active_char;party,4,5,17,6,4,7,0,0,0,433,434
-0x6a:0x1a97,0x6a,0x1a97,103112,B,0,game_evidenced,provisional,6,,0,1,18,14,1,3,0,0,0,429,450
-0x6a:0x1c59,0x6a,0x1c59,103562,B,0,game_evidenced,provisional,6,active_char,2,4,24,15,4,2,3,0,0,533,534
+0x6a:0x1a97,0x6a,0x1a97,103112,B,0,game_verified,verified,6,,0,1,18,14,1,3,0,0,1,429,450
+0x6a:0x1c59,0x6a,0x1c59,103562,B,0,game_evidenced,provisional,6,active_char,3,4,24,15,4,2,3,0,0,533,534
 0x6a:0x1e6f,0x6a,0x1e6f,104096,A,1,game_verified,verified,3,active_char,6,6,23,5,6,7,5,0,1,362,362
 0x6a:0x1fd9,0x6a,0x1fd9,104458,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
 0x6c:0x0000,0x6c,0x0000,104831,B,0,game_verified,verified,0,,0,0,4,4,0,0,0,0,1,351,353
