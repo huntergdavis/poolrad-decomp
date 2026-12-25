@@ -186,7 +186,7 @@ Each of 3,717 changes was made alone and run through the row's checker: every co
 
 The 93 are in the loops of `OVL_0020_0C06`, `OVL_002F_0666`, `OVL_0031_03E4`, `OVL_0031_0545`, `OVL_006C_35BE`, `OVL_0086_190F`, `OVL_009E_0026`, `RES_0464_0000`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. In every one of them a pass had exactly the state of an earlier one, with no outside call between.
 
-The 191 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. No comparison in the table below is one whose FLAGS the C branches on: there the C branches on the values. Where the reason is that a pointer or byte is still held, the memory layouts of the cases keep the stack frame apart from the cell in question. Where the reason for a comparison or an `OR AL,AL` is only that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either. The changes were made to the C before a few comments were corrected; the statements and line numbers are those of the C here.
+The 191 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. No comparison in the table below is one whose FLAGS the C branches on: there the C branches on the values. Where the reason for a comparison or an `OR AL,AL` is only that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either. The changes were made to the C before a few comments were corrected; the statements and line numbers are those of the C here.
 
 | Routine | Line of the C file | Why the checker cannot tell |
 |---|---|---|
