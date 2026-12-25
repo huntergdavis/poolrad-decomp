@@ -24,8 +24,7 @@ enum {
 /* PUSH the live member, the far pointer kept at DS:5D92 (segment word first). */
 static void push_live_member(machine *m, cpu *c)
 {
-    push16(m, c, rd16(m, c->ds, PR_LIVE_MEMBER_PTR + 2));
-    push16(m, c, rd16(m, c->ds, PR_LIVE_MEMBER_PTR));
+    push_far_pointer(m, c, c->ds, PR_LIVE_MEMBER_PTR);
 }
 
 /* LEA DI,[bp+offset]; PUSH SS; PUSH DI: the far address of a local slot. */

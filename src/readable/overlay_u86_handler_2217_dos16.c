@@ -16,8 +16,7 @@ enum { LOCALS = 8 };
 /* PUSH the target, the far pointer kept at DS:6C95 (segment word first). */
 static void push_target(machine *m, cpu *c)
 {
-    push16(m, c, rd16(m, c->ds, PR_TARGET_PTR + 2));
-    push16(m, c, rd16(m, c->ds, PR_TARGET_PTR));
+    push_far_pointer(m, c, c->ds, PR_TARGET_PTR);
 }
 
 /* Everything between the prologue and the shared epilogue. False = a callee never came

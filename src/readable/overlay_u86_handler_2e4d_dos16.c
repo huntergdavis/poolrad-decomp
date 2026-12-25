@@ -19,8 +19,7 @@ enum { LOCALS = 0x0C, LOCAL_TEXT = -0x0B, HEALING_BONUS = 8 };
 /* PUSH the target, the far pointer kept at DS:6C95 (segment word first). */
 static void push_target(machine *m, cpu *c)
 {
-    push16(m, c, rd16(m, c->ds, PR_TARGET_PTR + 2));
-    push16(m, c, rd16(m, c->ds, PR_TARGET_PTR));
+    push_far_pointer(m, c, c->ds, PR_TARGET_PTR);
 }
 
 /* Everything between prologue and epilogue. False = a callee never returned. */

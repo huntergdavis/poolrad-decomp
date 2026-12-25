@@ -39,7 +39,8 @@ DEFAULT_INCLUDES = [os.path.join(ROOT, "include"), os.path.join(ROOT, "src", "re
                     os.path.join(ROOT, "src", "readable")]
 # One fixed set of flags. Only the optimisation level is chosen by the caller.
 BASE_FLAGS = ["-std=c11", "-g0", "-fno-ident", "-fno-pic", "-fno-pie", "-fno-lto", "-w",
-              "-fno-asynchronous-unwind-tables", "-c"]
+              "-fno-asynchronous-unwind-tables", "-fno-stack-protector", "-fcf-protection=none",
+              "-fno-stack-clash-protection", "-U_FORTIFY_SOURCE", "-c"]
 SHF_ALLOC = 2
 SHT_NOBITS, SHT_RELA, SHT_SYMTAB = 8, 4, 2
 IGNORED_SECTIONS = {".comment"}

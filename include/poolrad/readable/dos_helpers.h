@@ -19,12 +19,13 @@ static inline void push_al(machine *m, cpu *c, uint8_t value)
 }
 
 /* PUSH the far pointer stored at seg:off: the segment word (off+2) first, then the offset
- * word. The Pascal convention for a far pointer argument. */
-static inline void push_far_pointer(machine *m, cpu *c, uint16_t seg, uint16_t off)
-{
-    push16(m, c, rd16(m, seg, (uint16_t)(off + 2u)));
-    push16(m, c, rd16(m, seg, off));
-}
+ * word. The Pascal convention for a far pointer argument. A macro: as an inline function
+ * the compiler orders the two loads differently (found with same_code.py). */
+#define push_far_pointer(m, c, seg, off)                                  \
+    do {                                                                  \
+        push16((m), (c), rd16((m), (seg), (uint16_t)((off) + 2u)));       \
+        push16((m), (c), rd16((m), (seg), (off)));                        \
+    } while (0)
 
 /* LEA DI,[BP+frame_offset] ; PUSH SS ; PUSH DI: the far address of a local or argument
  * slot in this routine's stack frame. DI keeps the offset. */
