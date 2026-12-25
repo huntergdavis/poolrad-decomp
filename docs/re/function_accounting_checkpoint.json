@@ -1,13 +1,13 @@
 {
   "artifacts_sha256": {
-    "classification": "174d18971a702ccb8c3e8d0003a55d3fda9abffaba86314729942ef512a73d8f",
+    "classification": "1f848849e9f28e007b30963c4bcd278b69b7e30f229a894e037ece5f9c70254c",
     "credited_without_identity": "bb0aae06da50441882177c8e4b578274f9da8c06073d83e3f7171bb84ce1dd7f",
-    "full_c_map": "8a17c38d17a74cac944eff8906e49c76c32df621a4b3eb02a5f678b09f1458e7",
+    "full_c_map": "90978b6b3ad4bcfb4d0329bf95fd97810c380936f643a3b03186f0770c45860b",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "da239aca23c118a46398adbce0e58578baab7110fce722e56cc515b4a9f7327f",
-    "reviewed_identities": "77038c192169941ced6692189e858cda67e78392ee91ca0176eef4385d5ddcf7",
+    "reviewed_identities": "0c2e53eca5bd6af3f360a606ec6b8383030e28a75b0934c1d07c0d830e2fb3a7",
     "reviewed_resident_identities": "9abb3dbdfd6417b93d001dbea0bfbaed4adc99060b6a0d73fdba281fb0ce323c"
   },
   "credited_without_identity": 41,
@@ -16,42 +16,38 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "16d09f5fdf75b6b5ecf60081b155d235debdbeea4cca2846ae59a53740f31ae1",
+  "queue_sha256": "e77587f60f036bfb4f3ac589ef415563d5ea6b83299f14e3527d7237bd91f620",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, all on 2026-12-25: on batch 1 of packet 7b, about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 12:00Z: \"merge #2385 on two PASS, then the credit PR to 623\"; on OVL_002F_0E45, about 12:40Z: \"goes BY NAME ... Result: 18 identities + 12 by name, 623 unchanged.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:1-255",
-    "body_bytes": 430,
-    "body_sha256": "9955365f05b9a741dd066950ff70bccf33f17d284af3551a19c5d1a46f7da9b6",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_002F_0E45: 73 cases against the original instructions",
+    "body_bytes": 309,
+    "body_sha256": "c94e452e3322e29cb8414982c3706ed6e3686687515912abc9e5b6828041362f",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_002F_10F6: 57 cases against the original instructions",
     "code_added_in_commit": "5e46b641709db4485d575cd1d124ed2d3499c592",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "OVL_002F_0E45",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "OVL_002F_10F6",
     "packet_pr_merge": "9d8e991bec8f0ffb60ae377bca4b2cf01cba30ce",
     "review_pr": 2385,
     "reviewed_commit": "d4d1f8f0e12a65b5d951de0f76915fd7c09db23b",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since both readers read the C on 2026-12-24",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "Second part of the combat menu: \"Guard\", \"Delay Quit\", \"Bandage\", \"Speed Exit\". Puts the menu together by what 00BA:2E03, 00BA:2E46 and unit 0x2F +0FFF return, gets keys from 03C5:002A and calls other routines by the key. Its only access to a record is D: it writes 1 to byte +3 behind the runtime pointer C+108h. DOS_CHARACTER_EDITOR_LAYOUT.csv names that pointer but marks what it points to as UNVERIFIED.",
-      "ruling": "VP 2026-12-25 (packet 7b), by name"
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 505,
+    "overlay": 506,
     "resident": 95
   },
-  "strict_full_c_originals": 600,
-  "unknown_ownership": 241,
+  "strict_full_c_originals": 601,
+  "unknown_ownership": 240,
   "verified_game_by_domain": {
-    "overlay": 486,
+    "overlay": 487,
     "resident": 82
   },
-  "verified_game_identities": 568,
+  "verified_game_identities": 569,
   "whole_game_denominator": "unknown"
 }
