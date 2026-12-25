@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "38af4e3d966385d7f5b87995e54ea6c39cf8256eff161e7a4c899b360a8af098",
-    "credited_without_identity": "8ddb5a9b52f3a9350f7cf77f4fa774ddd78fa6bc95f8220cdbee185e33c28955",
-    "full_c_map": "be14744b09432a1936127cc8f7753c1bbd1c218e018013a2c88c2763c57938a0",
+    "credited_without_identity": "4ff1251d4eb29d9f987394d143ca1229349d72d8788441195fb54b96b289a404",
+    "full_c_map": "aef5edece297e313198df428f9979c65c5cad46110b15b1aa49870051691d6c7",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,25 +10,25 @@
     "reviewed_identities": "a8a56920b256d7582901bde556a6f3dc3501ea70d12806987ab5cbeda87e3c71",
     "reviewed_resident_identities": "9abb3dbdfd6417b93d001dbea0bfbaed4adc99060b6a0d73fdba281fb0ce323c"
   },
-  "credited_without_identity": 45,
+  "credited_without_identity": 46,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "fbdd78d67836dd34449a7a80c68922105dd5fee364ad6490a35d2a1e265749a4",
+  "queue_sha256": "e6da37ff475e0cbfffd81b0c1cea3edefd7a491e6f678b94f14f2524f53b77f9",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, all on 2026-12-25: on batch 1 of packet 7b, about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 12:00Z: \"merge #2385 on two PASS, then the credit PR to 623\"; on OVL_002F_0E45, about 12:40Z: \"goes BY NAME ... Result: 18 identities + 12 by name, 623 unchanged.\" On OVL_009E_0160, about 14:10Z: \"goes BY NAME ... Not relaxing the identity standard for one row.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:1-255",
-    "body_bytes": 179,
-    "body_sha256": "fdced3a4a7f0c069d55a9a4fef8a048eca70e649ec66559b84240259d2280c5c",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_03B0_1140: 25 cases against the original instructions",
+    "body_bytes": 32,
+    "body_sha256": "d4f717c5c52aa11e752b8203d34b7e039db499b910c62c5126c2aaa61a6869d1",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_03B9_0050: 41 cases against the original instructions",
     "code_added_in_commit": "5e46b641709db4485d575cd1d124ed2d3499c592",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "OVL_03B0_1140",
+    "original_id": "OVL_03B9_0050",
     "packet_pr_merge": "9d8e991bec8f0ffb60ae377bca4b2cf01cba30ce",
     "review_pr": 2385,
     "reviewed_commit": "d4d1f8f0e12a65b5d951de0f76915fd7c09db23b",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "Allocates a list of as many 2Eh-byte nodes as its argument says, linked at +2Ah, and clears the bytes +0 and +29h of each. Works only behind its argument; no document names the list.",
+      "reason": "Passes its arguments and 0 to unit 0x3B9 +0000. Reads no DS address.",
       "ruling": "VP 2026-12-25 (packet 7b), by name"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 522,
+    "overlay": 523,
     "resident": 95
   },
-  "strict_full_c_originals": 617,
+  "strict_full_c_originals": 618,
   "unknown_ownership": 228,
   "verified_game_by_domain": {
     "overlay": 499,
