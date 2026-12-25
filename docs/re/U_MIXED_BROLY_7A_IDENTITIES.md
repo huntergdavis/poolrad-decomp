@@ -186,7 +186,7 @@ Each of 3,717 changes was made alone and run through the row's checker: every co
 
 The 93 are in the loops of `OVL_0020_0C06`, `OVL_002F_0666`, `OVL_0031_03E4`, `OVL_0031_0545`, `OVL_006C_35BE`, `OVL_0086_190F`, `OVL_009E_0026`, `RES_0464_0000`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. In every one of them a pass had exactly the state of an earlier one, with no outside call between.
 
-The 191 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. In the routines of the table below, the branches of the C test the values, not FLAGS, except where they test what a called routine left. Where the reason for a comparison or an `OR AL,AL` is only that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either. The changes were made to the C before a few comments were corrected; the statements and line numbers are those of the C here.
+The 191 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. No comparison in the table below is one whose FLAGS the C branches on: there the C branches on the values. Where the reason is that a pointer or byte is still held, the memory layouts of the cases keep the stack frame apart from the cell in question. Where the reason for a comparison or an `OR AL,AL` is only that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either. The changes were made to the C before a few comments were corrected; the statements and line numbers are those of the C here.
 
 | Routine | Line of the C file | Why the checker cannot tell |
 |---|---|---|
@@ -241,7 +241,7 @@ The 191 that go unnoticed, by line of the C file. The statements stay in the C b
 | `OVL_0031_0545` | 60, 110, 115, 122, 191, 214 | FLAGS are set again before an outside call or the return |
 | `OVL_0031_0545` | 62 | ES and DI already hold the result of cell8(m, c) from line 58 with no call or write to them in between; line 65 overwrites AH and FLAGS |
 | `OVL_0031_0545` | 65 | AH is 0 already, and FLAGS are set again before an outside call or the return |
-| `OVL_0031_0545` | 97 | AL already holds the byte stored into [bp-0x01] on line 95, and nothing changes it in between |
+| `OVL_0031_0545` | 97 | AL already holds the byte stored into [bp-0x01] on line 96, and nothing changes it in between |
 | `OVL_0031_0545` | 135 | Only the low byte of AX is used, in line 137, and it does not depend on AH; line 139 clears AH, and FLAGS are set again before an outside call or the return |
 | `OVL_0031_0545` | 138 | AL already holds the byte stored into [bp-0x21] on line 137, and nothing changes it in between |
 | `OVL_0031_0545` | 153 | `OR AL,AL` keeps AL, the C branches on AL itself, and FLAGS are set again before an outside call or the return |
@@ -269,12 +269,12 @@ The 191 that go unnoticed, by line of the C file. The statements stay in the C b
 | `OVL_0077_1F52` | 34 | AL already holds 0 from line 32, and nothing changes it in between |
 | `OVL_0077_1F52` | 36 | AL already holds 0 from line 34, and nothing changes it in between |
 | `OVL_0077_1F52` | 38 | AL already holds 0 from line 36, and nothing changes it in between |
-| `OVL_0077_1F52` | 157 | ES:DI still holds this pointer, from line 209; no call lies between. It would matter only if a write since then had changed the stored pointer itself |
+| `OVL_0077_1F52` | 157 | ES:DI still holds this pointer, from line 207; no call lies between. It would matter only if a write since then had changed the stored pointer itself |
 | `OVL_002F_0666` | 78 | first_pass is only tested as a boolean (!first_pass on line 79) and then set to 0 on line 81, so 2 behaves identically to 1 |
 | `OVL_002F_0666` | 89, 94, 204, 208 | FLAGS are set again before an outside call or the return |
 | `OVL_002F_0666` | 138 | ES:DI still holds this pointer, from line 131; no call lies between. It would matter only if a write since then had changed the stored pointer itself |
 | `OVL_002F_0666` | 139 | AL already holds the byte stored into es:[di] on line 132, and nothing changes it in between |
-| `OVL_006C_35BE` | 77 | Changing 0xF0 to 0xF1 only keeps bit 0 of AL, which is shifted out by shr16 by 4 on line 80; line 78 overwrites FLAGS before use |
+| `OVL_006C_35BE` | 77 | The shift by 4 in line 80 drops the four low bits, the only ones that differ; CF after the shift can differ, and line 84 sets FLAGS again before the next call |
 | `OVL_006C_35BE` | 171, 208, 221 | FLAGS are set again before an outside call or the return |
 | `OVL_006C_35BE` | 44 | DL already holds [bp-L1] from line 38, and nothing changes it in between |
 | `OVL_006C_35BE` | 45 | AL already holds [bp-L1] from line 39, and nothing changes it in between |
@@ -289,8 +289,8 @@ The 191 that go unnoticed, by line of the C file. The statements stay in the C b
 | `RES_00BA_290B` | 106 | The C still has the byte from line 100; no call lies between. It would matter only if a write since then had changed the byte itself |
 | `RES_00BA_290B` | 169 | ES:DI still holds this pointer, from line 166; no call lies between. It would matter only if a write since then had changed the stored pointer itself |
 | `RES_00BA_290B` | 275 | or16 of AX with itself leaves AX unchanged and sets the same FLAGS as and16 on line 274; line 276 tests c->ax != 0 directly |
-| `OVL_03CE_01C8` | 17 | TO_0409 is only compared for inequality against STOP (0) and TO_0322 (1) on lines 336-341, so 3 behaves identically to 2 |
-| `OVL_03CE_01C8` | 233 | c->ip is overwritten by call_0899_0104(m, c, 0x04F6) on line 350 without ever being read in between |
+| `OVL_03CE_01C8` | 17 | TO_0409 itself is never compared: lines 334 and 336 compare only with STOP (0) and TO_0322 (1), so 3 behaves like 2 |
+| `OVL_03CE_01C8` | 233 | c->ip is overwritten by call_0899_0104(m, c, 0x04F6) on line 349 without ever being read in between |
 | `OVL_03CE_01C8` | 71 | AH is 0 already, and FLAGS are set again before an outside call or the return |
 
 ## Limits

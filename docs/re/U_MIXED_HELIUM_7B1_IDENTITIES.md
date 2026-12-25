@@ -73,7 +73,7 @@ Every far call carries a relocation on its segment word, and every site is an in
 |---|---|
 | `RES_00BA_272A` | near, `RES_00BA_27D9` +2817h (strict credit); near, `RES_00BA_27D9` +2840h (strict credit); near, `RES_00BA_27D9` +287Ch (strict credit); near, `RES_00BA_27D9` +289Eh (strict credit); near, `RES_00BA_27D9` +28C0h (strict credit) |
 | `RES_0464_00CF` | far, image 04453h in START.EXE; far, image 044A2h in START.EXE; far, image 044B1h in START.EXE; near, `RES_0464_00FF` +0107h |
-| `RES_0464_00FF` | 9 far: `OVL_03B9_0708` +072Dh (strict credit); `OVL_03BD_0E08` +0E93h, +0EB7h (strict credit); `OVL_03BD_10C7` +1132h, +1156h (strict credit); `OVL_03CE_0022` +0043h (strict credit); `OVL_040C_003B` +00D8h, +0125h (strict credit); `OVL_040C_015D` +01C5h (strict credit); far, image 044EBh in START.EXE; far, image 0453Fh in START.EXE |
+| `RES_0464_00FF` | 9 far in GAME.OVR: `OVL_03B9_0708` +072Dh (strict credit); `OVL_03BD_0E08` +0E93h, +0EB7h (strict credit); `OVL_03BD_10C7` +1132h, +1156h (strict credit); `OVL_03CE_0022` +0043h (strict credit); `OVL_040C_003B` +00D8h, +0125h (strict credit); `OVL_040C_015D` +01C5h (strict credit); far, image 044EBh in START.EXE; far, image 0453Fh in START.EXE |
 
 ## Factor 2: operates on documented game state
 
@@ -89,7 +89,7 @@ Every far call carries a relocation on its segment word, and every site is an in
 | `OVL_009E_1041` | Removes two kinds of effect | The same for the two keys at `DS:0C24h` and `DS:0C25h` ([U9E_EFFECT_PAIR_RELEASE_1041_CPU.md](U9E_EFFECT_PAIR_RELEASE_1041_CPU.md)) | +1047h..+1069h; +106Ch..+1070h |
 | `OVL_03C6_0105` | Two palette settings on EGA | Goes on only if the EGA flag `DS:4A1E` ([RESIDENT_VIDEO_INIT_4426.md](RESIDENT_VIDEO_INIT_4426.md)) is 1. Then calls `0464:2A0D`, which sets a palette register through INT 10h, with 0, 0 and with 8, 8 | +0108h..+010Fh; +0111h..+0120h |
 | `RES_0464_00CF` | Sets the video mode | Copies `DS:4A1D` to `DS:4A1C`, calls INT 10h through `0A32:000B` with AH = 0 and its byte argument as AL, in the register record at `DS:4A02`, then stores the argument in `DS:4A1D` ([RES_0464_VIDEO_MODE_00CF_CPU.md](RES_0464_VIDEO_MODE_00CF_CPU.md)) | +00D5h..+00EEh; +00F3h..+00F6h |
-| `RES_0464_00FF` | Restores the video mode | Passes the byte `DS:4A1C`, the startup video mode that the game saved ([RES_0899_QUIT_0000_CPU.md](RES_0899_QUIT_0000_CPU.md)), to `+00CF`, which sets the mode | +0102h..+0107h |
+| `RES_0464_00FF` | Restores the video mode | Passes the byte `DS:4A1C`, the saved previous video mode ([RES_0899_QUIT_0000_CPU.md](RES_0899_QUIT_0000_CPU.md); `+00CF` stores it there), to `+00CF`, which sets that mode | +0102h..+0107h |
 
 ## Without a game identity, by name
 
