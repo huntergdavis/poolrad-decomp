@@ -137,7 +137,7 @@ def render(rows, scen, no_rt_total):
          f'- **{xc} of {len(withc)}** of the roots that call something at all ran end to end; the other {y - len(withc)} are leaves.',
          f'- **{full} of {y}** ran with every routine of the static tree actually called in at least one scenario (the union of '
          'the scenarios that returned). This is the stronger number: the rest took a short path and left part of their tree unused.',
-         f'- **Correction to the 47 of earlier reports** ({len(rows)} with the runtime bodies registered): {len(leaky)} of them touch a runtime '
+         f'- **Correction to the 47 of earlier reports** ({len(rows)} with the runtime bodies registered): {len(leaky)} of them ' + ('touches' if len(leaky) == 1 else 'touch') + ' a runtime '
          'body that jumps or calls out of the 50 bodies, so their tree is not complete. They were run too and are listed last. '
          + ' '.join(f"`{r['id']}` reaches " + '; '.join(f"`{k}`: {', '.join(v)}" for k, v in r['runtime_leaks'].items()) + '.' for r in leaky),
          '- "Ran end to end" means: in at least one of the scenarios the root returned through the dispatcher, and every nested call '

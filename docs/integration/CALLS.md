@@ -29,6 +29,11 @@ python3 tools/integration/calls_inventory.py --json --details --tsv docs/integra
   step before was one too many: a runtime body that jumps out of the 50 bodies makes `OVL_006C_0000` incomplete.
   The call graph as data, with the largest group of routines that can already call each other (258 with the runtime, 158
   credited routines without it), is [graph.json](graph.json), written by `tools/integration/graph.py`.
+- **Conversion help for the 77 that block trees** ([CONVERT.md](CONVERT.md)): ranked list, a recipe, one routine converted
+  as the sample (`OVL_03BD_0155`, `src/integration/convert/`), and a tool that runs an old model and its DOS16 form on the same
+  inputs (`tests/integration/compare/`, with planted errors as the control). Converting all 77 alone moves the complete
+  trees from 47 to 52; they also wait on the 76 uncredited callees. `tools/integration/refresh.py` recomputes TREES.md and
+  graph.json after a merge, with no model turn.
 - **The other 311 cannot be connected by one adapter.** They use 334 private register structs and 296 call shapes. 198
   of them call other credited models directly in C, which a dispatcher cannot see or route.
 

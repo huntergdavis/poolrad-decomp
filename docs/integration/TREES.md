@@ -9,7 +9,7 @@
 - **46 of 46** (the headline): a tree is complete when every routine it can reach is a credited routine with shared-machine C, or a Turbo Pascal runtime routine with a pr_vm body (infrastructure, not verified, no credit) whose own calls stay inside those bodies. Of the 29 trees that need no runtime body at all, 29 are in the set and 29 ran.
 - **28 of 28** of the roots that call something at all ran end to end; the other 18 are leaves.
 - **33 of 46** ran with every routine of the static tree actually called in at least one scenario (the union of the scenarios that returned). This is the stronger number: the rest took a short path and left part of their tree unused.
-- **Correction to the 47 of earlier reports** (47 with the runtime bodies registered): 1 of them reach a runtime body that jumps or calls out of the 50 bodies, so their tree is not complete. They were run too and are listed last. `OVL_006C_0000` reaches `RES_0AF8_0254`: jump out of the body to 0AF8:00E2.
+- **Correction to the 47 of earlier reports** (47 with the runtime bodies registered): 1 of them touches a runtime body that jumps or calls out of the 50 bodies, so their tree is not complete. They were run too and are listed last. `OVL_006C_0000` reaches `RES_0AF8_0254`: jump out of the body to 0AF8:00E2.
 - "Ran end to end" means: in at least one of the scenarios the root returned through the dispatcher, and every nested call came back to its pushed CS:IP with the caller's BP and SP past the return address and the RETF argument bytes. It shows that the entry table, the load map, the stub resolution and the call and return conventions hold together. **It does not show that the values are right.**
 
 ## Inputs (what was NOT reused)

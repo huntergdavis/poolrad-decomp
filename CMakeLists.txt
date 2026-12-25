@@ -5304,6 +5304,34 @@ if(BUILD_TESTING)
              COMMAND poolrad_integration_run_trees RES_00BA_2199 1)
 endif()
 
+# Old model against its new DOS16 form on the same inputs (docs/integration/CONVERT.md). Small on purpose: the old model and the
+# converted sample only. compare_models_planted is built from the sample with an error planted in its source: it must fail.
+add_library(poolrad_integration_convert_sample OBJECT
+            src/integration/convert/overlay_u3bd_handler_0155_dos16.c)
+target_include_directories(poolrad_integration_convert_sample PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
+                           PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/recovered ${CMAKE_CURRENT_SOURCE_DIR}/src/integration/convert)
+add_library(poolrad_integration_convert_sample_planted OBJECT
+            src/integration/convert/overlay_u3bd_handler_0155_dos16.c)
+target_compile_definitions(poolrad_integration_convert_sample_planted PRIVATE POOLRAD_CONVERT_PLANT_ERROR=1)
+target_include_directories(poolrad_integration_convert_sample_planted PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
+                           PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/recovered ${CMAKE_CURRENT_SOURCE_DIR}/src/integration/convert)
+if(BUILD_TESTING)
+    set(POOLRAD_COMPARE_COMMON tests/integration/compare/compare.c tests/integration/compare/pairs.c
+                               src/recovered/overlay_u3bd_entry1_0155_cpu.c
+                               src/recovered/overlay_u1c_search_2dd3_cpu.c
+                               src/recovered/overlay_u1c_handler_2dd3_dos16.c)
+    add_executable(poolrad_integration_compare_models ${POOLRAD_COMPARE_COMMON}
+                   $<TARGET_OBJECTS:poolrad_integration_convert_sample>)
+    add_executable(poolrad_integration_compare_models_planted ${POOLRAD_COMPARE_COMMON}
+                   $<TARGET_OBJECTS:poolrad_integration_convert_sample_planted>)
+    foreach(t poolrad_integration_compare_models poolrad_integration_compare_models_planted)
+        target_include_directories(${t} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/recovered)
+    endforeach()
+    add_test(NAME poolrad_integration_compare_models_selftest COMMAND poolrad_integration_compare_models --selftest)
+    add_test(NAME poolrad_integration_compare_models_planted_in_source COMMAND poolrad_integration_compare_models_planted --cases 5)
+    set_tests_properties(poolrad_integration_compare_models_planted_in_source PROPERTIES WILL_FAIL TRUE)
+endif()
+
 # ---------------------------------------------------------------------------
 # C tests always run with assert() live (par-d2, 2026-10-23). A Release build
 # defines NDEBUG, which compiled away the assert() of 211 test files and let the
