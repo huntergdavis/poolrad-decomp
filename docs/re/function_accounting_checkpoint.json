@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "d2ae701d4d4548f6acc4c9b9bfac7b2d6e2056ed809075af54d268236558772f",
-    "credited_without_identity": "3823d403d487d313bf14ba87415be3692e030cf02f4095c5b144a59dc1f124fc",
-    "full_c_map": "cc9f030e6ca3712f401bd8c2711692de0948e43c83c129be394c110be7fa7159",
+    "credited_without_identity": "c932ac729e46d6fd21d0a1c8d5721f411449d16fde57996f7d4b52c9a3648d31",
+    "full_c_map": "dc570e71419d0a2551df45a094a35cdd7c32b20ca95532fac35fca547f0ef7c8",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,39 +10,43 @@
     "reviewed_identities": "8f2fb52422f50404d24b4a9d314af1086f6471992a86f907044a7a5d9affeeea",
     "reviewed_resident_identities": "9abb3dbdfd6417b93d001dbea0bfbaed4adc99060b6a0d73fdba281fb0ce323c"
   },
-  "credited_without_identity": 38,
+  "credited_without_identity": 39,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "c7f8312a430bfe1195b579e579ebcbb542a319e323fe7b7f8d9bf0fd3dc37527",
+  "queue_sha256": "cb7463d439aeceeaad606336d594e89b9ac96baea260ed205f83c3e199bf704e",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, all on 2026-12-25: on batch 1 of packet 7b, about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 12:00Z: \"merge #2385 on two PASS, then the credit PR to 623\"; on OVL_002F_0E45, about 12:40Z: \"goes BY NAME ... Result: 18 identities + 12 by name, 623 unchanged.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:1-255",
-    "body_bytes": 553,
-    "body_sha256": "d95cfb7a075dddc5187f20aa215a124708e66e31ba785f1605d9a766f244bdbc",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_001E_0D09: 81 cases against the original instructions",
+    "body_bytes": 492,
+    "body_sha256": "99be4ca431623b402205cb9b23f1b9e07f67c82fd6f030555f83df085bd3a106",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0020_0916: 68 cases against the original instructions",
     "code_added_in_commit": "5e46b641709db4485d575cd1d124ed2d3499c592",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md",
-    "game_identity": true,
-    "identity_delta": 1,
-    "original_id": "OVL_001E_0D09",
+    "game_identity": false,
+    "identity_delta": 0,
+    "original_id": "OVL_0020_0916",
     "packet_pr_merge": "9d8e991bec8f0ffb60ae377bca4b2cf01cba30ce",
     "review_pr": 2385,
     "reviewed_commit": "d4d1f8f0e12a65b5d951de0f76915fd7c09db23b",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since both readers read the C on 2026-12-24",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true
+    "strict_full_c": true,
+    "without_identity": {
+      "reason": "Shows the end of a fight: \"You have lost the duel.\", \"You have won the duel.\", \"The party has won.\", \"The party has fled.\" or \"The party has found Treasure!\", and the experience points of its argument. It chooses by the bytes DS:443A, DS:443B, DS:84D4 and DS:84DA. U25_ENTRY18_1A6F.md describes a routine that sets DS:84D4; no document says what any of the four means.",
+      "ruling": "VP 2026-12-25 (packet 7b), by name"
+    }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 501,
+    "overlay": 502,
     "resident": 95
   },
-  "strict_full_c_originals": 596,
+  "strict_full_c_originals": 597,
   "unknown_ownership": 242,
   "verified_game_by_domain": {
     "overlay": 485,
