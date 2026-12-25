@@ -183,6 +183,9 @@ A helper needs its own full evidence and original-byte audit, a refusal on facto
 must have strict credit or reviewed two-factor identity on main. A ready-helper
 caller does not satisfy that condition. Missing identity/evidence cannot be waived.
 
+(Added 2026-12-25: `RES_03F1_0000` has had strict credit by name since #2386, without a game
+identity. So it can no longer become a member. The text below is kept as measured.)
+
 The exact ready-helper member set on `6d369fe3` is **empty**. The sole assessed
 candidate, `RES_03F1_0000`, is refused because `RES_00BA_16EC` and
 `RES_03F1_02E8` are unresolved callers. The latter's call is `03F1:+032A`

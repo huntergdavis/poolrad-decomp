@@ -2,6 +2,9 @@
 
 ## Ready helpers: t81, measured on `6d369fe3`
 
+(Added 2026-12-25: the candidate `RES_03F1_0000` has had strict credit by name since #2386, without a
+game identity. So it can no longer become a member. The text below is kept as measured.)
+
 PM decision i23493(2)/(A), clarified in i23747 and VP i23751: a fully
 modelled helper may compose without credit only when **all** of these hold:
 
