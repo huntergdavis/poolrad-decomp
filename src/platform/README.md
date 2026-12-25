@@ -35,3 +35,13 @@ cmake -S . -B build
 cmake --build build --target poolrad_platform_headless_tests poolrad_headless_demo
 ctest --test-dir build -R '^poolrad_platform_headless_tests$' --output-on-failure
 ```
+
+## SDL2 adapter (`src/platform/sdl/`)
+
+`sdl_main.c` runs the demo core in an SDL2 window: integer-scaled letterboxed view, keys
+(printable text via text input, Ctrl/Alt as modifier bits), optional mouse, palette and
+truecolour frames, square-wave/noise tones, saves in `--save DIR`. Optional and OFF by
+default: `cmake -DPOOLRAD_PLATFORM_SDL=ON` (needs `pkg-config sdl2`; SDL3 is not ported).
+`--script FILE` uses the headless virtual clock and input, draws through SDL, reads the
+window back and checks every pixel; `tests/platform/sdl_parity.cmake` (run under
+`xvfb-run`, dummy audio) requires the frame hashes to equal the headless runner's.

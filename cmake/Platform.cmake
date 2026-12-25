@@ -26,3 +26,27 @@ if(BUILD_TESTING)
     target_compile_options(poolrad_platform_headless_tests PRIVATE ${_poolrad_platform_warnings})
     add_test(NAME poolrad_platform_headless_tests COMMAND poolrad_platform_headless_tests)
 endif()
+
+# Optional SDL2 adapter for PC (OFF by default; CI and the decompilation build need no SDL).
+option(POOLRAD_PLATFORM_SDL "Build the SDL2 platform adapter demo (src/platform/sdl)" OFF)
+if(POOLRAD_PLATFORM_SDL)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(POOLRAD_SDL2 REQUIRED IMPORTED_TARGET sdl2)
+    add_executable(poolrad_sdl_demo src/platform/sdl/sdl_main.c)
+    target_link_libraries(poolrad_sdl_demo PRIVATE poolrad_platform_headless
+        poolrad_platform_demo_core PkgConfig::POOLRAD_SDL2)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(poolrad_sdl_demo PRIVATE -Wall -Wextra -Wshadow -Werror)
+    endif()
+    if(BUILD_TESTING AND UNIX AND NOT APPLE)
+        find_program(POOLRAD_XVFB_RUN xvfb-run)
+        if(POOLRAD_XVFB_RUN)
+            add_test(NAME poolrad_sdl_headless_parity
+                COMMAND ${CMAKE_COMMAND} -DXVFB_RUN=${POOLRAD_XVFB_RUN}
+                    -DSDL_DEMO=$<TARGET_FILE:poolrad_sdl_demo>
+                    -DHEADLESS_DEMO=$<TARGET_FILE:poolrad_headless_demo>
+                    -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/sdl_parity
+                    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/platform/sdl_parity.cmake)
+        endif()
+    endif()
+endif()
