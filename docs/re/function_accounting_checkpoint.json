@@ -1,13 +1,13 @@
 {
   "artifacts_sha256": {
-    "classification": "5b6f687ea4f7b511e4503b73f6b671b286d8b39da81274222be9dfb7e07e7c5a",
+    "classification": "169316a66903de0f2958255693966af8413edfec4c1004da843a746bc370f6be",
     "credited_without_identity": "3823d403d487d313bf14ba87415be3692e030cf02f4095c5b144a59dc1f124fc",
-    "full_c_map": "f1d44159f7facdb7048d8a262afb0016759e1f89b5095ba3c30a881da3c11143",
+    "full_c_map": "57a86284eeea66a1d2189625350fd17ff98daf679fa3b83daf5243420d2b6c0a",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "da239aca23c118a46398adbce0e58578baab7110fce722e56cc515b4a9f7327f",
-    "reviewed_identities": "c9b9e41bc994a48b1a3df69700d2bd3027d02caf7bc03e95fb684b55b9302995",
+    "reviewed_identities": "ce056afaf64214077b5534871fa51ffdff0cd4fd7edfcc93490c6a0ed5214ab3",
     "reviewed_resident_identities": "9abb3dbdfd6417b93d001dbea0bfbaed4adc99060b6a0d73fdba281fb0ce323c"
   },
   "credited_without_identity": 38,
@@ -16,42 +16,38 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "475c6d16f4cb77fa48ba18d0ecfe3663bfce6a797d1e7c25724c56c3c5d6d62a",
+  "queue_sha256": "8f43d36d17e704cb130e97bf67e635b13cc07ce4254dad539039a02023e7d35a",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, all on 2026-12-25: on batch 1 of packet 7b, about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 12:00Z: \"merge #2385 on two PASS, then the credit PR to 623\"; on OVL_002F_0E45, about 12:40Z: \"goes BY NAME ... Result: 18 identities + 12 by name, 623 unchanged.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:1-255",
-    "body_bytes": 1051,
-    "body_sha256": "de98811361eae3a03facc8107f2ebee7fd48d4f181425351b5e5644d453a22da",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0017_0206: 111 cases against the original instructions",
+    "body_bytes": 365,
+    "body_sha256": "04fe35f96c6c1bfc27dbc4c393a39a686c533f5fe4b2c3469ea9b46f33dd2667",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_001E_00BF: 62 cases against the original instructions",
     "code_added_in_commit": "5e46b641709db4485d575cd1d124ed2d3499c592",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "OVL_0017_0206",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "OVL_001E_00BF",
     "packet_pr_merge": "9d8e991bec8f0ffb60ae377bca4b2cf01cba30ce",
     "review_pr": 2385,
     "reviewed_commit": "d4d1f8f0e12a65b5d951de0f76915fd7c09db23b",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since both readers read the C on 2026-12-24",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "Shows the title credits: two frames and a table of constant texts at constant places. Reads no DS address and no record.",
-      "ruling": "VP 2026-12-25 (packet 7b), by name"
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 499,
+    "overlay": 500,
     "resident": 95
   },
-  "strict_full_c_originals": 594,
-  "unknown_ownership": 244,
+  "strict_full_c_originals": 595,
+  "unknown_ownership": 243,
   "verified_game_by_domain": {
-    "overlay": 483,
+    "overlay": 484,
     "resident": 82
   },
-  "verified_game_identities": 565,
+  "verified_game_identities": 566,
   "whole_game_denominator": "unknown"
 }
