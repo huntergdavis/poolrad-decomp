@@ -1,34 +1,34 @@
 {
   "artifacts_sha256": {
     "classification": "fe015489c8301004670b300db6af5fbde9cf356f24cb8cf3c679eea2b3f9b53e",
-    "credited_without_identity": "04358deb3938ff371f3fce87c125d9a9319c6c3ee6633c69f9244006e0780e53",
-    "full_c_map": "e5c6095ae0dc189520cebd03cc148d09f39cb6af316ca5c389bde44ee02f9d69",
+    "credited_without_identity": "29728c8008be534b47c253320ee3230092ba7a45dbfd425eebde132143191f34",
+    "full_c_map": "807de56a6e58bedb5d3d0c9a9ca7923dc62d91450b1eb1a06978a72f9b53f764",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "6189882aa1daff7368bb2ef139ba6b5c025edf48754f8dbdf42b99b158e30ac8",
+    "resident_audit": "c45965a6509e5652e592bd22a9ff4f454f9e99519c00be40adc4a49f6210c496",
     "reviewed_identities": "92afe41492a039d535dfe32e263a7f04acf5fe1216ec5173e5543dff8067f77d",
     "reviewed_resident_identities": "e0e0e2195ff5c02c46c9f82e55bc6493c1db34cfc01205822a03aef1abb7ad41"
   },
-  "credited_without_identity": 22,
+  "credited_without_identity": 23,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "35c69411b8acc58e2b15cd71c1c2ecbb41097432f812ab2fc8e305d81027a0fe",
+  "queue_sha256": "cc7e76e4d9737fbd5c5e920f4fcc588295423802de97d79bac6350ef92eb839f",
   "reviewed_change": {
     "approval_reference": "VP ruling to the Poolrad coordinator on the table of packet 7a (all 27 rows), received 2026-12-24T21:1xZ: \"18 WITH identity (the 19 proposed without 03D2_0004), 9 BY NAME.\" and on OVL_03D2_0004 \"BY NAME\". On 2026-12-25, about 01:00Z: \"7a-1 today with every row whose reasons stand.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md:1-220",
-    "body_bytes": 141,
-    "body_sha256": "a830442b4d8b7475225e8a3ad467dc51d319701eabe10a4866f612132d787724",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_0464_1509: 40 cases against the original instructions",
+    "body_bytes": 49,
+    "body_sha256": "8d8fd563607da67c2fc7a50eeedc14e6e43aa11c6b35b49c9a18ac19ff3ce850",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_0464_1596: 40 cases against the original instructions",
     "code_added_in_commit": "b93989f2a0f4e868424c9dbf803396da6757eb4b",
     "evidence_doc": "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "RES_IMAGE_05B49",
+    "original_id": "RES_IMAGE_05BD6",
     "packet_pr_merge": "f1e3574ced7a8198eb617456f1b176dd5dace7a7",
     "review_pr": 2379,
     "reviewed_commit": "506b6d41ada025438139af8222a3b449c6c132a4",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "Refused earlier: NEAR_ONLY_GAME_SEGMENT_IDENTITY.md, reverses 2-bit groups with the constant masks DS:25E5..25F3, a static table.",
+      "reason": "Refused earlier: NEAR_ONLY_GAME_SEGMENT_IDENTITY.md, swaps the nibbles of a byte, no DS state.",
       "ruling": "VP 2026-12-24, by name (ruling on packet 7a, received 21:1xZ)"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 466,
-    "resident": 86
+    "resident": 87
   },
-  "strict_full_c_originals": 552,
+  "strict_full_c_originals": 553,
   "unknown_ownership": 267,
   "verified_game_by_domain": {
     "overlay": 465,
