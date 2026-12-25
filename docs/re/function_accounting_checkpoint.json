@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "e5c29743cc17432b1c949ce7e2bf4ea508117837ca50304b89f2d5f8dc9c4551",
-    "credited_without_identity": "37a3db2ef9dd5dc0c12a0f2ab4412f0fcf1ac9188a03687475d132904dd39bd7",
-    "full_c_map": "847f4052860b90ad6636700e61de6d6274f7bb6b4794e1514e17324b0b1bd8e2",
+    "credited_without_identity": "5034f209ce36f3e6bc34501e3ee7994b9951db398d878842dd66ad413c132d95",
+    "full_c_map": "d14e6948bc0b513fb5a69321db6b1c27a784b49eab019553c7bf2c10caf20c85",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,25 +10,25 @@
     "reviewed_identities": "7a64f66a7b29630369fdf2c8fae3578996407b4a5e1faaed3ca7de6974072f40",
     "reviewed_resident_identities": "9abb3dbdfd6417b93d001dbea0bfbaed4adc99060b6a0d73fdba281fb0ce323c"
   },
-  "credited_without_identity": 49,
+  "credited_without_identity": 50,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "c7c4a94ffcd4b4371c1a1c70193aa7066997a0be8437eed14e1d69860e8f4736",
+  "queue_sha256": "666c506085f259a7806ee1aa85a31bd94c2b46afbd92c42928062b9f993ace1b",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator, all on 2026-12-25: on batch 1 of packet 7b, about 02:25Z: \"11 WITH an identity, 14 by NAME\"; on batches 2 to 5, about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on these credits, about 12:00Z: \"merge #2385 on two PASS, then the credit PR to 623\"; on OVL_002F_0E45, about 12:40Z: \"goes BY NAME ... Result: 18 identities + 12 by name, 623 unchanged.\" On OVL_009E_0160, about 14:10Z: \"goes BY NAME ... Not relaxing the identity standard for one row.\"",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:1-255",
-    "body_bytes": 311,
-    "body_sha256": "fae6cb41423bcd48237e75a08f5eda70642254eac8449373291d57f34120a8a4",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_03F1_0000: 50 cases against the original instructions",
+    "body_bytes": 207,
+    "body_sha256": "ab5aee9717d1a2e5f472234bc2198528c02792bec1098de0dbb7be0fef4ea889",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_0802_0356: 46 cases against the original instructions",
     "code_added_in_commit": "5e46b641709db4485d575cd1d124ed2d3499c592",
     "evidence_doc": "docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "RES_IMAGE_03F10",
+    "original_id": "RES_IMAGE_08376",
     "packet_pr_merge": "9d8e991bec8f0ffb60ae377bca4b2cf01cba30ce",
     "review_pr": 2385,
     "reviewed_commit": "d4d1f8f0e12a65b5d951de0f76915fd7c09db23b",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "Draws a frame: the four corners and the four sides between the coordinates of its byte arguments, each cell through 0428:002A with a number that its last argument chooses. Reads no DS address and no record.",
+      "reason": "Copies one text argument and goes through the copy one place at a time: where 0AF8:0C10 finds the other text argument equal, passes that place and the length to 0AF8:0CBC, to cut the part out. The next place tested is always one further on; what a cut moves to its own place is not tested. Reads no DS address and no record.",
       "ruling": "VP 2026-12-25 (packet 7b), by name"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 526,
-    "resident": 96
+    "resident": 97
   },
-  "strict_full_c_originals": 622,
+  "strict_full_c_originals": 623,
   "unknown_ownership": 227,
   "verified_game_by_domain": {
     "overlay": 500,
