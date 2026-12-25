@@ -1,0 +1,21 @@
+{
+ "id": "OVL_001C_3171",
+ "source": "src/recovered/overlay_u1c_handler_3171_dos16.c",
+ "symbol": "pr_ovl_001c_3171",
+ "unit": 28,
+ "start": 12657,
+ "end": 12723,
+ "sha256": "4055cdf54a816923efbebe1bed325b67193264be3f6c20491f4f383d692aa489",
+ "calls": [{"seg": 0, "off": 12077, "far": 0, "load": 0, "args": 0}],
+ "fixups": [],
+ "cases": [
+  {"seed": 293126467, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 293126467, "layout": 1, "pokes": [[0, 215551, "ff"]], "al": {}, "stop": null},
+  {"seed": 293126467, "layout": 1, "pokes": [[0, 215551, "ff"], [0, 225284, "0080"], [0, 225284, "7f00"]], "al": {}, "stop": null},
+  {"seed": 293126467, "layout": 1, "pokes": [[0, 225284, "0080"]], "al": {}, "stop": null},
+  {"seed": 701468988, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 293126467, "layout": 1, "pokes": [[0, 215551, "01"], [0, 215551, "00"]], "al": {}, "stop": 60, "note": "cut at this outside call; the routine would go on waiting"},
+  {"seed": 293126467, "layout": 1, "pokes": [[0, 215551, "01"], [0, 215551, "00"], [3, 214062, "ff"]], "al": {"3": 38401}, "stop": null},
+  {"seed": 293126467, "layout": 1, "pokes": [[0, 215551, "01"], [0, 215551, "00"]], "al": {}, "stop": 1}
+ ]
+}
