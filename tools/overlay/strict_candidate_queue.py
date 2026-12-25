@@ -32,6 +32,7 @@ import sys
 
 import credited_without_identity
 from credited_without_identity import credit_allowed
+import owner_countable
 from function_queue import DIGESTS, check_inputs, number, overlay_rows
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -394,10 +395,11 @@ def scan_commits(repo, candidates):
 # DRIVER-INTERNAL bodies (VP i19914/i19925, design par-a i19920): fully translated
 # and evidenced bodies of the documented 08AE timer/audio driver, whose authorship is
 # the driver's, not the game's. A member composes like a ready dependency and is NEVER
-# a credit. It is a sibling of DECLARED_BOUNDARY_ENDPOINTS (an environment contract),
-# not a reuse of it: RES_08AE_IDENTITY_POLICY.md rules that out. Membership is narrow
-# and enforced here: only ids in docs/re/driver_internal_models.csv, only in the 08AE
-# segment, disjoint from every credit table, declared boundaries and
+# a credit, except the members on the owner's closed list of 2026-12-25 (owner_countable.py:
+# by name, marked "driver", never with a game identity). It is a sibling of
+# DECLARED_BOUNDARY_ENDPOINTS (an environment contract), not a reuse of it:
+# RES_08AE_IDENTITY_POLICY.md rules that out. Membership is narrow and enforced here: only ids in
+# docs/re/driver_internal_models.csv, only in the 08AE segment, disjoint from every credit table, declared boundaries and
 # GAME_SPECIFIC_TARGETS, each with an evidence document that carries its body hash.
 DRIVER_INTERNAL_FIELDS = ("id", "evidence_doc", "review_pr", "reviewed_commit", "body_sha256", "body_bytes")
 DRIVER_INTERNAL_ID = re.compile(r"RES_08AE_[0-9A-F]{4}")
@@ -406,6 +408,7 @@ DRIVER_INTERNAL_ID = re.compile(r"RES_08AE_[0-9A-F]{4}")
 # subject is a runtime structure (the heap) or a service called only with constant arguments, so no game state enters
 # them and they can never carry a game identity (the 06FB / RES_0464_2A0D line). A member composes like a ready
 # dependency and is NEVER a credit: the same contract as driver_internal, for residents outside the 08AE driver.
+# The exception is the same too: a member on the owner's closed list (owner_countable.py, mark "runtime helper").
 # Membership is narrow: only ids in docs/re/resident_runtime_models.csv, never in 08AE (that is driver_internal),
 # never an overlay-called entry (an id with a row in resident_callable_ledger.csv must earn identity instead),
 # disjoint from every credit table, declared boundaries and GAME_SPECIFIC_TARGETS, each closure-complete, each with
@@ -806,13 +809,25 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
                 f"{callee[0]:04X}:{callee[1]:04X}, which is not runtime-covered")
     # Refuse any credit or manifest row naming a driver-internal member BEFORE anything
     # else, so an attempt to credit one fails on the class, not on some later check.
+    # The one exception (owner, 2026-12-25): a strict credit by name of a routine on the closed list. Its mark and
+    # the rest are checked below. It stays a class member: callers still read driver_internal or resident_runtime, it
+    # is no overlay candidate, and it counts among the strict resident ids.
+    countable = owner_countable.load()
+    reasons = {entry["id"]: entry["reason"] for entry in without_identity}
+    members = {owner_countable.image_start(name): class_name
+               for class_name, names in (("driver_internal", driver_internal), ("resident_runtime", resident_runtime))
+               for name in names}
     for table, rows_ in (("reviewed_function_identities.csv", identity_rows),
                          ("strict_full_c_addresses.csv", strict_rows),
                          ("partial_callee_models.csv", partial_rows or [])):
         for row_ in rows_:
-            require_not_driver_internal(row_["id"], driver_internal, table)
-            require_not_driver_internal(row_["id"], resident_runtime, table, "resident_runtime")
-            require_not_driver_internal(row_["id"], ready_helpers, table, "ready_helper")
+            name = row_["id"]
+            if not (table == "strict_full_c_addresses.csv" and name in countable and name in reasons):
+                require_not_driver_internal(name, driver_internal, table)
+                require_not_driver_internal(name, resident_runtime, table, "resident_runtime")
+            if table == "reviewed_function_identities.csv" and name in countable:
+                owner_countable.check([name], identity=True, listed=countable, members=members)
+            require_not_driver_internal(name, ready_helpers, table, "ready_helper")
     near_validated = False
     if near is not None:
         check_inputs(near)
@@ -840,6 +855,7 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
     for credit in strict_rows:
         target = aliases.get(credit["id"])
         require_not_declared_boundary(credit["id"])
+        owner_countable.check([credit["id"]], reasons.get(credit["id"]), listed=countable, members=members)
         if target is None:
             require(credit["id"].startswith("RES_"),
                     "strict full-C address is absent from the overlay queue")

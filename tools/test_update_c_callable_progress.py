@@ -107,6 +107,20 @@ class UpdateCallableProgressTests(unittest.TestCase):
         proc = run_tool(ROOT, "--check")
         self.assertEqual(proc.returncode, 0, msg=proc.stderr)
 
+    def test_a_census_only_credit_needs_the_owners_list(self):
+        name = CENSUS[0]
+        rows = [(name, "docs/re/a.md")]
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            repo = make_temp_repo(tmp_dir, strict_rows=rows, without=[f'{name},"driver: synthetic",Owner 2026-12-25'])
+            refused = run_tool(repo, "--check")
+            self.assertEqual(refused.returncode, 1)
+            self.assertIn("does not resolve in backlog", refused.stderr)
+            (repo / "docs/re/owner_countable_driver_helpers.csv").write_text(f"id,mark,decision\n{name},driver,x\n")
+            accepted = run_tool(repo, "--check")
+            self.assertEqual(accepted.returncode, 0, msg=accepted.stderr)
+            (repo / "docs/re/owner_countable_driver_helpers.csv").write_text(f"id,mark,decision\n{CENSUS[1]},driver,x\n")
+            self.assertEqual(run_tool(repo, "--check").returncode, 1)
+
     def test_wrong_count_fails_and_updater_repairs(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             repo = make_temp_repo(

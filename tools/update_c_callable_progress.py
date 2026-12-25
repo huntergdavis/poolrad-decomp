@@ -16,6 +16,9 @@ EMPTY_CSV = ROOT / "docs/re/empty_unit_init.csv"
 CENSUS_CSV = ROOT / "docs/re/function_backlog_census_only.csv"
 # Strict credits without a game identity, by name (docs/re/CREDIT_WITHOUT_IDENTITY.md).
 WITHOUT_CSV = ROOT / "docs/re/credited_without_identity.csv"
+# The owner's closed list of driver and runtime-helper routines (2026-12-25, tools/overlay/owner_countable.py). Five of
+# them are census-only: they have no backlog row, and their strict credit is found by name in the census table.
+COUNTABLE_CSV = ROOT / "docs/re/owner_countable_driver_helpers.csv"
 PAGE = ROOT / "docs/re/PROGRESS.md"
 CHECKPOINT = ROOT / "docs/re/function_accounting_checkpoint.json"
 CARD = ROOT / "docs/BATTLE_CARD.md"
@@ -158,9 +161,21 @@ def named_routines(backlog_csv=BACKLOG_CSV, empty_csv=EMPTY_CSV, census_csv=CENS
     return names
 
 
-def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_csv=EMPTY_CSV):
+def listed_census_only(census_csv=CENSUS_CSV, countable_csv=COUNTABLE_CSV):
+    """Census-only routines of the owner's list: the only strict credits that may lack a backlog row."""
+    if not countable_csv.is_file():
+        return set()
+    with countable_csv.open(encoding="utf-8", newline="") as handle:
+        countable = {row["id"].strip() for row in csv.DictReader(handle)}
+    with census_csv.open(encoding="utf-8", newline="") as handle:
+        return countable & {row["id"].strip() for row in csv.DictReader(handle)}
+
+
+def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_csv=EMPTY_CSV,
+                         census_csv=CENSUS_CSV, countable_csv=COUNTABLE_CSV):
     by_id, by_alias = load_backlog_index(backlog_csv)
     empty_inits = load_empty_inits(by_id, empty_csv)
+    census_only = listed_census_only(census_csv, countable_csv)
     seen_ids = set()
     seen_routines = {}
     count = 0
@@ -178,6 +193,8 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
             seen_ids.add(item_id)
 
             target = resolve_id(item_id, by_id, by_alias)
+            if target is None and item_id in census_only:
+                target = {"id": item_id, "kind": "callable"}
             if target is None:
                 raise ValueError(f"ID does not resolve in backlog CSV: {item_id}")
             if target["kind"].strip() != "callable":

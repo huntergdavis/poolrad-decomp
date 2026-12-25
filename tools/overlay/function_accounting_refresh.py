@@ -23,6 +23,7 @@ from classify_overlay import BASE_VERIFIED, load_reviewed_identities
 import credited_without_identity
 from function_alias_audit import audit_aliases
 from function_queue import DIGESTS
+import owner_countable
 
 
 BEGIN = "<!-- FUNCTION_ACCOUNTING:BEGIN -->"
@@ -76,6 +77,16 @@ def resident_target(queue, name):
     return rows.get(f"image:0x{start:05X}")
 
 
+def unqueued_listed(name, countable):
+    """A routine of the owner's list that the candidate walk does not see has no queue row until it is credited.
+    The approved run adds that one row (resident_callable_coverage.py); any other absent name is refused."""
+    if name not in countable:
+        return None
+    start = credited_without_identity.resident_start(name)
+    return dict(id=f"RES_IMAGE_{start:05X}", domain="resident", original_address=f"image:0x{start:05X}",
+                aliases=[name], classification="unresolved", game_or_library="unknown", strict_full_c=0)
+
+
 def manifest_name(target, asked):
     """The name a manifest uses: the OVL_ ID, or the one RES_SSSS_OOOO name of a START.EXE row."""
     if target["domain"] == "overlay":
@@ -85,7 +96,8 @@ def manifest_name(target, asked):
     return names[0]
 
 
-def plan_change(queue, credits, identities, approval, resident_identities=(), without_identity=()):
+def plan_change(queue, credits, identities, approval, resident_identities=(), without_identity=(),
+                countable=None, members=None):
     require(approval.get("status") == "approved" and approval.get("approved_by") in APPROVERS,
             "an explicit approval record naming the approver (PM, Owner, VP or Poolrad Coordinator) is required")
     require(type(approval.get("review_pr")) is int and approval["review_pr"] > 0
@@ -99,7 +111,12 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
     doc = approval.get("evidence_doc", "")
     require(doc.startswith("docs/re/") and ".." not in doc.split("/"), "invalid evidence document")
     aliases = aliases_for(queue)
+    countable = owner_countable.load() if countable is None else countable
     target = aliases.get(approval["original_id"]) or resident_target(queue, approval["original_id"])
+    new_original = None
+    if target is None:
+        target = unqueued_listed(approval["original_id"], countable)
+        new_original = target and target["id"]
     require(target is not None, "approved original absent from queue")
     require(target["domain"] in ("overlay", "resident"), "unknown domain")
     resident = target["domain"] == "resident"
@@ -110,6 +127,13 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
         credited_without_identity.check_text(name, without["reason"], without["ruling"])
         require(approval["strict_full_c"] and not approval["game_identity"], "without_identity is only for strict credit")
         require(target["game_or_library"] == "unknown", "without_identity is only for a row of unknown ownership")
+    if resident:
+        # Driver and runtime-helper code (owner, 2026-12-25): the closed list, by name, marked, never an identity.
+        reason = without["reason"] if without is not None else next(
+            (row["reason"] for row in without_identity if row["id"] == name), None)
+        owner_countable.check([name, target["id"], target["original_address"], *target["aliases"]], reason,
+                              approval["game_identity"] or target["game_or_library"] == "game_verified",
+                              countable, members)
     listed = [aliases[row["id"]]["id"] for row in without_identity]
     require(len(listed) == len(set(listed)) and
             set(listed) == {r["id"] for r in queue["rows"] if r.get("credited_without_identity")},
@@ -144,7 +168,8 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
     if without:
         without_delta = 1
         new_without.append(dict(normalized, id=name, **without))
-    return dict(approval=normalized, target=target, credits=new_credits, identities=new_identities,
+    return dict(approval=normalized, target=target, new_original=new_original, credits=new_credits,
+                identities=new_identities,
                 resident_identities=new_residents, without_identity=new_without, without_delta=without_delta,
                 strict_delta=strict_delta, identity_delta=identity_delta)
 
@@ -152,9 +177,17 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
 def verify_transition(before, after, plan):
     old = {r["id"]: r for r in before["rows"]}
     new = {r["id"]: r for r in after["rows"]}
-    require(len(old) == len(before["rows"]) and len(new) == len(after["rows"]) and set(old) == set(new),
-            "candidate originals changed during accounting refresh")
+    require(len(old) == len(before["rows"]) and len(new) == len(after["rows"]), "duplicate candidate originals")
     target = plan["approval"]["original_id"]
+    # The one row that may appear: the approved routine of the owner's list that had none (unqueued_listed).
+    added = plan.get("new_original")
+    if added:
+        require(added == target and added not in old and added in new
+                and new[added]["original_address"] == plan["target"]["original_address"]
+                and set(plan["target"]["aliases"]) <= set(new[added]["aliases"]),
+                "the added original is not the approved one")
+        old[added] = plan["target"]
+    require(set(old) == set(new), "candidate originals changed during accounting refresh")
     changed_credits = {key for key in old if old[key]["strict_full_c"] != new[key]["strict_full_c"]}
     changed_owners = {key for key in old if old[key]["game_or_library"] != new[key]["game_or_library"]}
     require(changed_credits == ({target} if plan["strict_delta"] else set()), "unapproved strict-credit change")
@@ -250,12 +283,19 @@ def original_body(target, size, exe, ovr):
     return ovr[unit["ovr_offset"] + rel:unit["ovr_offset"] + rel + size]
 
 
-def check_resident_ledger(before, after, target):
-    """Only the approved START.EXE row may change in the ledger, and only its name, classification and confidence."""
+def check_resident_ledger(before, after, target, added=False):
+    """Only the approved START.EXE row may change in the ledger, and only its name, classification and confidence.
+
+    `added`: the routine had no row (unqueued_listed); exactly its row appears, unresolved and under its name."""
     key = lambda row: row["image_offset"]
     old, new = {key(r): r for r in before}, {key(r): r for r in after}
-    require(len(old) == len(before) and len(new) == len(after) and set(old) == set(new), "resident ledger rows changed")
+    require(len(old) == len(before) and len(new) == len(after) and set(old) <= set(new), "resident ledger rows changed")
     allowed = {f"0x{int(target['original_address'].split(':')[1], 16):05X}"} if target["domain"] == "resident" else set()
+    require(set(new) - set(old) == (allowed if added else set()), "resident ledger rows changed")
+    if added:
+        for start in allowed:
+            require(new[start]["id"] in target["aliases"] and new[start]["classification"] == "unresolved",
+                    "the added ledger row is not the approved routine")
     for start in old:
         fields = {name for name in set(old[start]) | set(new[start]) if old[start].get(name) != new[start].get(name)}
         require(not fields or (start in allowed and fields <= {"id", "classification", "confidence"}),
@@ -336,7 +376,8 @@ def main():
     queue = json.loads(queue_content)
     strict, verified = verify_transition(baseline, queue, plan)
     check_resident_ledger(*(list(csv.DictReader(path.read_text().splitlines()))
-                            for path in (ledger_path, regenerated / "resident.csv")), plan["target"])
+                            for path in (ledger_path, regenerated / "resident.csv")), plan["target"],
+                          plan["new_original"] is not None)
     audit_aliases(queue, json.loads((regenerated / "inventory.json").read_text()),
                   json.loads((regenerated / "resident.json").read_text()))
     checkpoint = make_checkpoint(queue, queue_content, approval)

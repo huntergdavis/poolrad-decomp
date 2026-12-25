@@ -273,6 +273,13 @@ class ReadyHelperTest(unittest.TestCase):
             scq.verify_ready_helper_callers(*args, candidates={self.ID: omitted})
 
 
+def credited_by_owners_list(root):
+    """Ids of the owner's closed list that have their row without identity, with the mark (owner_countable.py)."""
+    with (root / "docs/re/credited_without_identity.csv").open() as handle:
+        reasons = {row["id"]: row["reason"] for row in csv.DictReader(handle)}
+    return {name for name, mark in scq.owner_countable.load().items() if reasons.get(name, "").startswith(mark + ": ")}
+
+
 class DriverInternalTest(unittest.TestCase):
     """A driver-internal body composes as ready but can never be credited (VP i19925)."""
 
@@ -462,6 +469,8 @@ class DriverInternalTest(unittest.TestCase):
                       "docs/re/partial_callee_models.csv"):
             with (self.ROOT / table).open() as handle:
                 ids = {row["id"] for row in csv.DictReader(handle)}
+            if table == "docs/re/strict_full_c_addresses.csv":
+                ids = ids - credited_by_owners_list(self.ROOT)     # the one exception (owner, 2026-12-25)
             self.assertFalse(ids & members, f"{table} names driver_internal members: {ids & members}")
 
 
@@ -640,6 +649,8 @@ class ResidentRuntimeTest(unittest.TestCase):
                       "docs/re/partial_callee_models.csv"):
             with (self.ROOT / table).open() as handle:
                 ids = {row["id"] for row in csv.DictReader(handle)}
+            if table == "docs/re/strict_full_c_addresses.csv":
+                ids = ids - credited_by_owners_list(self.ROOT)     # the one exception (owner, 2026-12-25)
             self.assertFalse(ids & members, f"{table} names resident_runtime members: {ids & members}")
 
 
