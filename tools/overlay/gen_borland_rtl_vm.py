@@ -85,12 +85,13 @@ def generate_borland_rtl(root=ROOT):
     for u in units:
         sseg = u["memory_segment"]
         tseg = u["stub_para"]
+        code = ovr_bytes[u["ovr_offset"]:u["ovr_offset"] + u["code_size"]]
         for idx, raw_entry in enumerate(u["entries"]):
             soff = 0x20 + 5 * idx
             pos = 16 * sseg + soff
             if im[pos] != 0xCD or im[pos + 1] != 0x3F:
                 raise ValueError(f"Expected INT 3Fh stub at 0x{sseg:04X}:0x{soff:04X}")
-            stubs.append((sseg, soff, tseg, raw_entry))
+            stubs.append((sseg, soff, tseg, oi.routine_start(code, raw_entry)))
 
     h_path = root / "include" / "poolrad" / "borland_rtl.h"
     c_path = root / "src" / "vm" / "pr_borland_rtl.c"

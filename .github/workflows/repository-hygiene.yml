@@ -51,6 +51,8 @@ jobs:
       # report, SEG:OFF mentions). Media-free; the two media cases skip. Without it the detector can regress silently.
       - name: Strict candidate queue detector tests
         run: python3 -m unittest discover -s tools/overlay -p 'test_strict_candidate_queue.py'
+      - name: Overlay stub routes of the VM runtime equal the backlog (no media)
+        run: python3 -m unittest discover -s tools/overlay -p 'test_overlay_stub_routes.py'
       - name: Unit ownership table (no identity, no credit)
         run: python3 -m unittest discover -s tools/overlay -p 'test_unit_ownership.py'
       - name: Start-up units checker refuses a wrong table (no media)
