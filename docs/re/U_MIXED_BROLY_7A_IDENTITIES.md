@@ -122,7 +122,7 @@ Every far call carries a relocation on its segment word, and every site is an in
 | `OVL_0017_0000` | Waits: calls `0709:0C3F`, then repeats `0A40:02FD` and `0709:0C3F` until the first returns a nonzero AL or the difference reaches the low word of 64h times its argument, then calls `0899:0104`. Reads no DS address and no record |
 | `OVL_03BD_05F3` | One call of `0464:1B52` without an argument. Reads no DS address and no record |
 | `OVL_03CE_01C8` | Builds the picture names "CHEAD", "CBODY", "COMSPR" and "ICON", loads with `0464:0111` and stores what it returns behind its pointer arguments. No DS operand |
-| `OVL_03D2_0004` | Passes its string argument and number texts to other routines, only if `DS:49F7` is not 0. `DS:49F7` is only shown as toggled by key 04h ([IDENTITY_CLEARED_PRICING.md](IDENTITY_CLEARED_PRICING.md)); [RES_0899_READKEY_0059_CPU.md](RES_0899_READKEY_0059_CPU.md) says itself that the cell is named without a cited definition |
+| `OVL_03D2_0004` | Copies its string argument with `0AF8:0B25`; only if `DS:49F7` is not 0, passes the copy and number texts to other routines. `DS:49F7` is only shown as toggled by key 04h ([IDENTITY_CLEARED_PRICING.md](IDENTITY_CLEARED_PRICING.md)); [RES_0899_READKEY_0059_CPU.md](RES_0899_READKEY_0059_CPU.md) says itself that the cell is named without a cited definition |
 | `RES_0464_0000` | Refused earlier: [NEAR_ONLY_GAME_SEGMENT_IDENTITY.md](NEAR_ONLY_GAME_SEGMENT_IDENTITY.md), nibble arithmetic on stack values, no DS state |
 | `RES_0464_1509` | Refused earlier: [NEAR_ONLY_GAME_SEGMENT_IDENTITY.md](NEAR_ONLY_GAME_SEGMENT_IDENTITY.md), reverses 2-bit groups with the constant masks `DS:25E5..25F3`, a static table |
 | `RES_0464_1596` | Refused earlier: [NEAR_ONLY_GAME_SEGMENT_IDENTITY.md](NEAR_ONLY_GAME_SEGMENT_IDENTITY.md), swaps the nibbles of a byte, no DS state |
@@ -190,7 +190,7 @@ Each of 707 changes to the C of the eleven was made alone and run through the ro
 
 The 2 are in the loops of `RES_0464_0000`. A probe at the head of each loop compares the registers and the 1 MiB of RAM with those of an earlier pass, and starts afresh at every outside call. In every one of them a pass had exactly the state of an earlier one, with no outside call between.
 
-The 25 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. The branches of the C test the values, not FLAGS. Where the reason for a comparison is only that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either. The changes were made to the C before a few comments were corrected; the statements and line numbers are those of the C here.
+The 25 that go unnoticed, by line of the C file. The statements stay in the C because the original has them. In the routines of the table below, the branches of the C test the values, not FLAGS. Where the reason for a comparison is only that FLAGS are set again, all six FLAGS were also inverted right after it: no case noticed that either. The changes were made to the C before a few comments were corrected; the statements and line numbers are those of the C here.
 
 | Routine | Line of the C file | Why the checker cannot tell |
 |---|---|---|
