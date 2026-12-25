@@ -100,7 +100,7 @@ Written from the instructions of each routine, not from the C; every cited addre
 
 | Name | Reason |
 |---|---|
-| `OVL_03BD_0000` | Draws a map section of 11 by 11 cells around the square in its arguments, then a mark on that square. The first column and row are the argument minus 5, limited to 0 to 5, so near the edge of the map the square is not in the middle. For each cell it calls `+047Bh` with 0, 2, 4 and 6 ([U3BD_NIBBLE_ENTRY2.md](U3BD_NIBBLE_ENTRY2.md): looks up the map), adds 1, 2, 4 and 8 to 104h for the answers above 0, and draws that number. A near call of `+05F3h` closes the routine. The map data reach the drawing only through that call: the body itself reads no DS address and no record, only its three byte arguments |
+| `OVL_03BD_0000` | Draws a map section of 11 by 11 cells around the square in its arguments, then a mark on that square. The first column and row are the argument minus 5, limited to 0 to 5, so near the edge of the map the square is not in the middle. For each cell it calls `+047Bh` with 0, 2, 4 and 6 ([U3BD_NIBBLE_ENTRY2.md](U3BD_NIBBLE_ENTRY2.md): looks up the map), adds 1, 2, 4 and 8 to 104h for the answers above 0, and draws that number. A near call of `+05F3h` closes the routine. The map data reach the drawing only through the calls of `+047Bh`: the body itself reads no DS address and no record, only its three byte arguments |
 
 ## Checks
 
