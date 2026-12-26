@@ -64,13 +64,13 @@ Coverage below means every instruction was visited by at least one case that ret
 | `OVL_001E_0510` | 76 cases; 170 instructions | all 6 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
 | `OVL_0031_0B3C` | 123 cases; 353 instructions | all 32 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
 | `OVL_0077_0AB3` | 98 cases; 243 instructions | all 29 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
-| `OVL_0038_2122` | 76 cases; 238 instructions | all 21 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
+| `OVL_0038_2122` | 80 cases; 238 instructions | all 21 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
 | `OVL_002F_09DF` | 107 cases; 310 instructions | all 30 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
 | `OVL_0020_0ECD` | 81 cases; 297 instructions | all 29 sites | no difference / 1 differing cases | GCC -O0: PASS; Clang -O2: PASS | none |
 | `OVL_0086_2C43` | 71 cases; 158 instructions | all 4 sites | 58 differing cases / 64 differing cases | GCC -O0: PASS; Clang -O2: PASS | none |
 | `OVL_005E_2908` | 25 cases; 44 instructions | all 2 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
 
-Fixture number types: `integer-case audit: files=9, cases=832, integers=50159, errors=0`. Keys in a JSON object and the hex byte payloads are text by schema; `null` on `stop` is the no-stop sentinel.
+Fixture number types: `integer-case audit: files=9, cases=836, integers=50222, errors=0`. Keys in a JSON object and the hex byte payloads are text by schema; `null` on `stop` is the no-stop sentinel.
 
 C smoke test: `dos16 handlers: 26093 checks, 0 failed`.
 
@@ -84,17 +84,15 @@ The other six rows have no read- or write-set difference. A stretch runs from en
 
 ## Single changes to the C
 
-The pinned sweeps have 2,701 single changes: 2,337 reported by their checker, 70 that did not compile, and 294 to account for below. The repaired sweep for `OVL_0086_2C43` includes the three new reloads. Of its 224 mutations, 21 have grounds inherited from unchanged lines of the old sweep. Mutations of the three added lines were detected by the repaired sweep except for removing the reload at C line 90. Added case 71 agrees with the original on unchanged C and detects that removal at the first outside call. In `OVL_002F_09DF`, case 96 detects raising the loop bound at C line 318. This is distinct from increasing the table declaration at line 316.
+The pinned sweeps have 2,701 single changes: 2,337 reported by their checker, 70 that did not compile, and 294 to account for below. The repaired sweep for `OVL_0086_2C43` includes the three new reloads. Of its 224 mutations, 21 have grounds inherited from unchanged lines of the old sweep. Mutations of the three added lines were detected by the repaired sweep except for removing the reload at C line 90. Added case 71 agrees with the original on unchanged C and detects that removal at the first outside call. In `OVL_002F_09DF`, case 96 detects raising the loop bound at C line 318. This is distinct from increasing the table declaration at line 316. In `OVL_0038_2122`, cases 77–80 show why each corresponding pointer reload matters: the preceding write through the record pointer changes a byte of the saved pointer itself. This is a test input, not a claim about placement in play.
 
 | Ground | Changes |
 |---|---:|
-| case | 59 |
-| case-prior | 2 |
+| case | 65 |
 | claim-read | 120 |
 | endless | 13 |
 | flags-safe | 23 |
 | instruction-read | 1 |
-| layout | 4 |
 | read | 9 |
 | same-code | 62 |
 | unused-element | 1 |
@@ -191,14 +189,10 @@ The pinned sweeps have 2,701 single changes: 2,337 reported by their checker, 70
 | `OVL_0038_2122` | 196 | read | set_al sets no flags, line 197 stores inner_lim directly rather than AL, and line 198 immediately overwrites AL with 1 before any read or call. |
 | `OVL_0038_2122` | 199 | claim-read | reader: L199 overwritten by L205 or L245 cmp before any call |
 | `OVL_0038_2122` | 207 | read | ES:DI still holds ss:[bp+ARG_P8] from line 203 with no call, memory write, or change to ES:DI in between, and les changes no flags. |
-| `OVL_0038_2122` | 211 | layout | Removing this pointer reload preserves the access if the byte written at ES:[DI+32h] on C line 209 is outside the four argument bytes at SS:[BP+ARG_P8]. Under artificial overlap the write can alter the pointer before the reload; outside the disjoint layout the change is open. |
 | `OVL_0038_2122` | 215 | read | ES:DI still holds ss:[bp+ARG_P8] from line 211 with no call, memory write, or change to ES:DI in between, and les changes no flags. |
-| `OVL_0038_2122` | 219 | layout | Removing this pointer reload preserves the access if the byte written at ES:[DI+B1h] on C line 217 is outside the four argument bytes at SS:[BP+ARG_P8]. Under artificial overlap the write can alter the pointer before the reload; outside the disjoint layout the change is open. |
 | `OVL_0038_2122` | 223 | read | ES:DI still holds ss:[bp+ARG_P8] from line 219 with no call, memory write, or change to ES:DI in between, and les changes no flags. |
-| `OVL_0038_2122` | 227 | layout | Removing this pointer reload preserves the access if the byte written at ES:[DI+11Bh] on C line 225 is outside the four argument bytes at SS:[BP+ARG_P8]. Under artificial overlap the write can alter the pointer before the reload; outside the disjoint layout the change is open. |
 | `OVL_0038_2122` | 234 | claim-read | reader: L234 overwritten by L245 cmp (break) or L205 cmp (after inc8) |
 | `OVL_0038_2122` | 293 | read | ES:DI still holds ss:[bp+ARG_P8] from line 289 with no call, memory write, or change to ES:DI in between, and les changes no flags. |
-| `OVL_0038_2122` | 326 | layout | Removing this pointer reload preserves the access if the byte written at ES:[DI+73h] on C line 322 is outside the four argument bytes at SS:[BP+ARG_P8]. Under artificial overlap the write can alter the pointer before the reload; outside the disjoint layout the change is open. |
 | `OVL_002F_09DF` | 134 | claim-read | reader: l134: only runs inc16 when AL==0, so ax&0xFF01 == ax&0xFF00; same value and same flags |
 | `OVL_002F_09DF` | 171 | claim-read | reader: l171 flags: if hit>0, xor8 (l174) sets all six before the call; if hit==0, cmp8(tile) l187 sets them; branches use C values |
 | `OVL_002F_09DF` | 203, 298 | same-code |  |
@@ -252,11 +246,11 @@ Counts in the last column are claims used here, not total claims in the pack. Pl
 | `b2-c21` | Claude Opus 5.6 | 10/10 | 46 |
 | `b2-c6` | Claude Opus 5.6 | 9/9 | 12 |
 
-None of `cl-fin-a`, `cl-fin-b`, `cl-fin-c` or `cl-find` supplied a claim for these nine rows.
+None of `cl-fin-a`, `cl-fin-b`, `cl-fin-c` or `cl-find` supplied a claim for this packet.
 
 ## Not verified
 
-Prior-proof replays have completed for 6 of 9 rows. 1 mutation replay reached its time limit, which establishes no result. GitHub runs full CI.
+Prior-proof replays have completed for 9 of 9 rows. 2 mutation replays reached their time limits, which establish no result. GitHub runs full CI.
 
 
 ## Limits
