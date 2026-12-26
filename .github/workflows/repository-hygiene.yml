@@ -20,6 +20,8 @@ jobs:
         run: python3 -m pip install capstone==5.0.7 unicorn==2.1.4
       - name: Instructions that can never run are proved, and wrong entries fail (no media)
         run: python3 -m unittest discover -s tests/recovered -p 'test_dos16_unreachable.py'
+      - name: Declared forms of dos16 routines pass only when the bytes call for them (no media)
+        run: python3 -m unittest discover -s tests/recovered -p 'test_dos16_forms.py'
       - name: Test DOS save copy and reference-edit contracts
         run: python3 -m unittest discover -s tests/character -p 'test_*.py' -v
       - name: Test checker build failure gates

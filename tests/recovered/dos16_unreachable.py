@@ -5,8 +5,9 @@ entry in dos16_unreachable.json takes one address out of that demand, and only
 when prove() below succeeds on the original bytes in the same run:
 
   * the entry names the routine's SHA-256 and the instruction's bytes;
-  * walking every path from the routine's start and from the return of every call,
-    no path gets to the address (walk());
+  * walking every path from the routine's start, and on from every call it gets to,
+    no path gets to the address (walk()). A call that no path reaches never runs,
+    so nothing returns behind it;
   * the same holds when the walk also starts, with every value and flag unknown,
     at each instruction of the routine that the unit names (words_inside()): its
     address stands as a word or as the byte of a push imm8, where a push / ret or
@@ -167,7 +168,6 @@ def walk(body, start, elsewhere=()):
         return int(i.op_str, 0) & 0xFFFF
 
     unknown = ({}, None)
-    roots = [start, *elsewhere]
     for a, i in insns.items():
         m = i.mnemonic
         word = m.split()[-1]
@@ -179,11 +179,7 @@ def walk(body, start, elsewhere=()):
         if m == "lcall":
             need("[" not in i.op_str, "indirect jump or call", hex(a), i.op_str)
         elif m.startswith("j") or m in LOOPS or m == "call":
-            t = target(i)
-            if m == "call" and start < t < end:
-                roots.append(t)
-        if m in CALLS:
-            roots.append(a + i.size)
+            target(i)
 
     states, work = {}, []
 
@@ -194,7 +190,7 @@ def walk(body, start, elsewhere=()):
             states[address] = new
             work.append(address)
 
-    for root in roots:
+    for root in (start, *elsewhere):
         reach(root, unknown)
     while work:
         a = work.pop()
@@ -215,6 +211,9 @@ def walk(body, start, elsewhere=()):
             reach(after, unknown)
         elif m == "cmp":
             reach(after, (values, tuple(operand(i, op) for op in i.operands)))
+        elif m == "call" and start < target(i) < end:       # a call into the routine itself
+            reach(target(i), unknown)
+            reach(after, unknown)
         elif loads_al(i):
             kept = {k: v for k, v in values.items() if k not in (("reg", 8, "ah"), ("reg", 16, "ax"))}
             kept[("reg", 8, "al")] = frozenset((i.operands[1].imm & 0xFF,))
