@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 
 import credited_without_identity
+import owner_countable
 from resident_inventory import (BASE_GAME_SPECIFIC_TARGETS, GAME_SPECIFIC_TARGETS, REVIEWED_IDENTITIES, collect,
                                 load_reviewed_identities, require)
 from resident_loader_map import audit, relocations, unpack, word
@@ -193,7 +194,7 @@ def near_closure(image, initial):
     raise ValueError("near-call closure exceeded iteration bound")
 
 
-def audit_coverage(exe, ovr, identities=None, without_identity=None):
+def audit_coverage(exe, ovr, identities=None, without_identity=None, countable=None):
     game_targets = GAME_SPECIFIC_TARGETS if identities is None else BASE_GAME_SPECIFIC_TARGETS | set(identities)
     identities = load_reviewed_identities() if identities is None else identities
     without_identity = credited_without_identity.load() if without_identity is None else without_identity
@@ -299,6 +300,11 @@ def audit_coverage(exe, ovr, identities=None, without_identity=None):
     for start, name in listed.items():
         require(known.get(start, name) == name, f"{name}: this body already has the name {known.get(start)}")
     names = {**reviewed, **{start: name for start, name in listed.items() if start not in known}}
+    # The owner's closed list (2026-12-25, owner_countable.py): its name, in a row without identity, is also taken at a
+    # near-only start and at a routine that the candidate walk does not see. No other name is.
+    countable = owner_countable.load() if countable is None else countable
+    owned = {credited_without_identity.resident_start(row["id"]): row["id"]
+             for row in without_identity if row["id"] in countable}
     renamed = set()
     for item in prior["unmatched_prologues"]:
         start = item["image_offset"]
@@ -333,7 +339,10 @@ def audit_coverage(exe, ovr, identities=None, without_identity=None):
                          **({"discovery_id": item["id"]} if name else {})))
     for start in near_only:
         require(origin[start] is not None, "near target has no source provenance")
-        rows.append(dict(id=f"RNEAR_{start:05X}", kind="near_only_start",
+        name = owned.get(start)
+        if name is not None:
+            renamed.add(start)
+        rows.append(dict(id=name or f"RNEAR_{start:05X}", kind="near_only_start",
                          image_offset=start,
                          source_file_offset=0x200 + origin[start],
                          boundary="direct_near_target",
@@ -346,14 +355,27 @@ def audit_coverage(exe, ovr, identities=None, without_identity=None):
                          classification=("linked_crt_inferred" if start in CRT_NEAR_STARTS
                                          else "unresolved"),
                          confidence=("high_inference" if start in CRT_NEAR_STARTS
-                                     else "candidate")))
-    require(renamed == set(names), "a reviewed near-only body is not among the raw prologues")
+                                     else "candidate"),
+                         **({"discovery_id": f"RNEAR_{start:05X}"} if name else {})))
+    unseen = set(owned) - {row["image_offset"] for row in rows}
+    require(renamed | unseen == set(names),
+            "a reviewed near-only body is not among the raw prologues")
     # Each identity grants exactly one row; the program entry is the one game row without an entry in the set.
     verified = 1 + len(game_targets)
     classes = Counter(row["classification"] for row in rows)
     require(len(rows) == 145 and classes == Counter(
         game_verified=verified, linked_crt_inferred=9, unresolved=len(rows) - 9 - verified),
         "candidate classification partition changed")
+    # Added after the pinned partition of the candidate walk, and only when the list without identity names them.
+    for start in sorted(unseen):
+        require(origin[start] is not None, f"{owned[start]} has no source provenance")
+        rows.append(dict(id=owned[start], kind="owner_listed_start", image_offset=start,
+                         source_file_offset=0x200 + origin[start], boundary="owner_listed_address",
+                         overlay_far_sites=0,
+                         loader_far_sites=sum(16 * word(image, site + 3) + word(image, site + 1) == start
+                                              for site in far_sites),
+                         decoded_near_sites=len(walk["near"].get(start, ())), init_fallthrough=0,
+                         classification="unresolved", confidence="candidate"))
     return dict(inputs=prior["inputs"],
                 summary=dict(merged_overlay_called=86, merged_exact_prologues=84,
                              merged_after_retf_starts=2, merged_other_prologues=48,

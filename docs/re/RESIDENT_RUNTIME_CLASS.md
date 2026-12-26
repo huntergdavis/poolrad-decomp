@@ -1,5 +1,21 @@
 # Resident-runtime bodies: a never-credit readiness class for near-called residents (t30)
 
+## What holds now (Owner, 2026-12-25)
+
+Question: "Should the 18 driver and helper functions count toward the 771?" Owner: "Yes."
+
+- The class is still **never a credit by itself**. The one exception: a routine on the owner's closed list
+  ([owner_countable_driver_helpers.csv](owner_countable_driver_helpers.csv)) may get strict credit **by name, without a
+  game identity, marked `runtime helper`** ([CREDIT_WITHOUT_IDENTITY.md](CREDIT_WITHOUT_IDENTITY.md)). The three
+  members of today, `RES_0802_0000`, `0020` and `0175`, are on it.
+- A future member that is not on the list cannot be credited.
+- A member keeps its role as a ready dependency. Once credited it still reads `readiness=resident_runtime` for its
+  callers in the candidate queue, is no overlay candidate, and counts among the strict resident ids.
+- These routines are runtime helpers, not game logic.
+
+The statements below that a member is never a credit were written before this decision. It replaced them, for the listed
+routines only, on 2026-12-25.
+
 **What it is.** `resident_runtime` is the never-credit readiness class for NEAR-called resident bodies. It was ruled by
 the VP in i20291 and i20300 (t30) and is the sibling of `driver_internal`
 ([DRIVER_INTERNAL_CLASS.md](DRIVER_INTERNAL_CLASS.md)). A member's subject is a runtime structure (the heap), or a service
