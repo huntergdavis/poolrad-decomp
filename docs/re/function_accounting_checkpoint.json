@@ -1,13 +1,13 @@
 {
   "artifacts_sha256": {
-    "classification": "f6f1fc7fc01d5ce14082597e1ca27126b02d659bb4a66ba7e8c16dd4a935833d",
+    "classification": "3e3c54445e627bc150bb32b403e866d9cda86399f714f147eed322692fafc5ed",
     "credited_without_identity": "9dcaa5b80c2e0f7b07348126677af763d4bf6cb75e604b6e497efa88aa21c42c",
-    "full_c_map": "4c948d52f5050c7a63e5211e268a9c425e401a5ab60f4b79f02d3a8b3bef468b",
+    "full_c_map": "338ae315fe4b1b37f1673aae01745caad6e9483ce0bf8cb12f2ddbeb9863cc2b",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "8ea1143537e23b378be58274d45d3fe3d943df5ed88bfb56fde82ee6fa6306d9",
-    "reviewed_identities": "da5ceda08cc111bb0baeb141c179f6770a29964ef5ab4f40af8a454e7058ef3b",
+    "reviewed_identities": "0b692d23e02de4f4040389306ad776a77910a23084a5058945a0d4ab59548a69",
     "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
   },
   "credited_without_identity": 76,
@@ -16,42 +16,38 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 902,
-  "queue_sha256": "f322edb7e38de2b1a9bbf4f950b7568a24722ed186a52ef51b2d876dad449940",
+  "queue_sha256": "3ce2fac87835405d2d439a330aae6403a766f95f1eb8f62bc3b311affc1d1ea8",
   "reviewed_change": {
-    "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; owner, 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\"; on the five interrupt routines, 2026-12-26T06:52Z: they count as reached, a closed exception; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
+    "approval_reference": "VP rulings to the Poolrad coordinator: on packet 7b, batches 2 to 5, 2026-12-25 about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; on packet 6 (OVL_005E_2C3D), as recorded in U_MIXED_7B7_IDENTITIES.md; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
-    "argument": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md:1-235",
-    "body_bytes": 22,
-    "body_sha256": "4b13f9458c5b74c2a0dde8cd81bfd304d197c7712bf282efcf6cf4e38b88b79a",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_181A: 5 cases against the original instructions",
-    "code_added_in_commit": "73c787305a44ecdc1f32d000e1e10d58b55c005c",
-    "evidence_doc": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "RES_IMAGE_0A2FA",
-    "packet_pr_merge": "fac5dfd9e62b89a5f9dcadb6430501d8997bfd98",
-    "review_pr": 2401,
-    "reviewed_commit": "9fffba5c18b8e0624dee94918f3ea92ce32d5897",
-    "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since the readers read the C (2026-12-25 to 2026-12-26 UTC)",
+    "argument": "docs/re/U_MIXED_7B7_IDENTITIES.md:1-1104",
+    "body_bytes": 482,
+    "body_sha256": "02adf3ddfc09a9cf558fe9735f53e78858bb4ec57471672d33be6082677f137d",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0017_0627: 94 cases against the original instructions",
+    "code_added_in_commit": "7c364cc34dd03381d2bac5b0238b7aae232d105d",
+    "evidence_doc": "docs/re/U_MIXED_7B7_IDENTITIES.md",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "OVL_0017_0627",
+    "packet_pr_merge": "f42c54a47bc324be4d06a620417ac1cda117f550",
+    "review_pr": 2403,
+    "reviewed_commit": "dc22f93246fb9320da39352503c8dad5bb538582",
+    "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since the readers read the C (2026-12-24 to 2026-12-26 UTC)",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "driver: update the driver gate byte. RES_08AE_00DC calls near from +010Eh and +011Dh; the routine stores its argument byte at driver DS:020Dh.",
-      "ruling": "Owner 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\""
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 591,
+    "overlay": 592,
     "resident": 122
   },
-  "strict_full_c_originals": 713,
-  "unknown_ownership": 170,
+  "strict_full_c_originals": 714,
+  "unknown_ownership": 169,
   "verified_game_by_domain": {
-    "overlay": 554,
+    "overlay": 555,
     "resident": 89
   },
-  "verified_game_identities": 643,
+  "verified_game_identities": 644,
   "whole_game_denominator": "unknown"
 }

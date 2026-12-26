@@ -1,7 +1,7 @@
 id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_globals,ver_calls,ds_globals,calls,far_runtime,far_overlay,far_resident,near,indirect,is_verified,decoded,bound
 0x17:0x0000,0x17,0x0000,212,B,0,game_or_other_library_unresolved,unresolved,0,,0,0,4,0,0,4,0,0,0,515,518
 0x17:0x0206,0x17,0x0206,730,B,0,game_evidenced,provisional,29,,0,0,71,35,0,35,1,0,0,1056,1057
-0x17:0x0627,0x17,0x0627,1787,A,0,game_evidenced,provisional,1,,0,3,29,7,0,20,2,0,0,482,482
+0x17:0x0627,0x17,0x0627,1787,A,0,game_verified,verified,1,,0,3,29,7,0,20,2,0,1,482,482
 0x17:0x0809,0x17,0x0809,2269,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
 0x19:0x00fd,0x19,0x00fd,2729,D,0,game_evidenced,provisional,8,,0,0,30,14,0,16,0,0,0,604,604
 0x19:0x0359,0x19,0x0359,3333,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
