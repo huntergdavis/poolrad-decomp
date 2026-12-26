@@ -381,12 +381,12 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x6a:0x1e6f,0x6a,0x1e6f,104096,A,1,game_verified,verified,3,active_char,11,6,23,5,6,7,5,0,1,362,362
 0x6a:0x1fd9,0x6a,0x1fd9,104458,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
 0x6c:0x0000,0x6c,0x0000,104831,B,0,game_verified,verified,0,,0,0,4,4,0,0,0,0,1,351,353
-0x6c:0x0161,0x6c,0x0161,105184,A,1,game_verified,verified,4,active_char;party;win1,14,10,34,11,10,7,6,0,1,1035,1035
+0x6c:0x0161,0x6c,0x0161,105184,A,1,game_verified,verified,4,active_char;party;win1,15,10,34,11,10,7,6,0,1,1035,1035
 0x6c:0x056c,0x6c,0x056c,106219,B,0,game_evidenced,provisional,7,active_char,38,3,84,37,42,1,4,0,0,6599,6603
 0x6c:0x1f37,0x6c,0x1f37,112822,B,0,game_verified,verified,7,active_char,3,2,17,11,2,3,1,0,1,252,252
 0x6c:0x2033,0x6c,0x2033,113074,B,0,game_verified,verified,0,active_char,1,2,2,0,1,1,0,0,1,107,108
 0x6c:0x209f,0x6c,0x209f,113182,B,0,game_verified,verified,3,active_char,19,3,27,5,5,3,14,0,1,2317,2319
-0x6c:0x29ae,0x6c,0x29ae,115501,B,0,game_evidenced,provisional,10,active_char;win1,7,4,34,15,4,12,3,0,0,1727,1727
+0x6c:0x29ae,0x6c,0x29ae,115501,B,0,game_verified,verified,10,active_char;win1,7,4,34,15,4,12,3,0,1,1727,1727
 0x6c:0x306d,0x6c,0x306d,117228,B,0,game_verified,verified,3,party;win1,8,3,18,8,9,1,0,0,1,548,548
 0x6c:0x3291,0x6c,0x3291,117776,A,7,game_verified,verified,0,active_char;party;win1,2,6,4,0,2,0,2,0,1,339,342
 0x6c:0x33e7,0x6c,0x33e7,118118,B,0,game_verified,verified,1,active_char,3,1,5,2,3,0,0,0,1,248,248
