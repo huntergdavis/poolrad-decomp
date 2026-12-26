@@ -787,7 +787,8 @@ def require_not_declared_boundary(row_id):
 
 def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
                partial_rows=None, driver_internal=frozenset(), identity_rows=(), resident_runtime=frozenset(),
-               ready_helpers=frozenset(), without_identity=(), resident_identity_rows=(), countable=None):
+               ready_helpers=frozenset(), without_identity=(), resident_identity_rows=(), countable=None,
+               resident_rows=()):
     """Validated join: reuse function_queue's overlay row construction."""
     for endpoint, terminal in RUNTIME_COVERED_TERMINALS.items():
         require(endpoint not in RUNTIME_COVERED_ENDPOINTS or terminal in DECLARED_BOUNDARY_ENDPOINTS,
@@ -801,6 +802,16 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
     # Credited class members remain ready dependencies; only their credit status changes.
     countable = owner_countable.load() if countable is None else countable
     reasons = {entry["id"]: entry["reason"] for entry in without_identity}
+    listed_starts = {owner_countable.image_start(name) for name in countable}
+    resident_addresses = defaultdict(set)
+    for row in resident_rows:
+        name, start = row["id"], number(row["image_offset"])
+        keys = (owner_countable.image_start(name), start)
+        # Only the closed-list exception uses this join. Index by label and recorded original.
+        if not listed_starts.isdisjoint(keys):
+            for key in keys:
+                if key is not None:
+                    resident_addresses[key].update((name, f"image:0x{start:05X}"))
     members = {owner_countable.image_start(name): class_name
                for class_name, names in (("driver_internal", driver_internal), ("resident_runtime", resident_runtime))
                for name in names}
@@ -811,7 +822,9 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
         for row_ in rows_:
             name = row_["id"]
             require_not_driver_internal(name, ready_helpers, table, "ready_helper")
-            owner_countable.check([name], reasons.get(name), identity=identity, listed=countable, members=members)
+            resident_names = resident_addresses.get(owner_countable.image_start(name), ())
+            owner_countable.check([name, *sorted(resident_names)], reasons.get(name),
+                                  identity=identity, listed=countable, members=members)
     for row_ in partial_rows or []:
         for class_name, class_members in (("driver_internal", driver_internal), ("resident_runtime", resident_runtime),
                                           ("ready_helper", ready_helpers)):
@@ -1418,7 +1431,8 @@ def main():
                            frozenset() if args.without_ready_helpers else ready_helpers,
                            credited_without_identity.parse(blobs["without_identity"].decode()),
                            resident_identity_rows=csv_rows(blobs["resident_identities"]),
-                           countable=owner_countable.parse(blobs["owner_countable"].decode()))
+                           countable=owner_countable.parse(blobs["owner_countable"].decode()),
+                           resident_rows=csv_rows(blobs["resident_ledger"]))
         main_files = scan_main_files(repo, state["all_ids"])
         state["pinned_spans"] = pinned_spans(repo)
         for identifier, evidence in sorted(state["full_models"].items()):

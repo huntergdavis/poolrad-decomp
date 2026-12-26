@@ -37,6 +37,7 @@ DECIDED = {**{name: "driver" for name in DRIVER}, **{name: "runtime helper" for 
 NAMED = ("RES_08AE_00DC", "RES_08AE_01A5")
 CENSUS_ONLY = tuple(f"RES_08AE_{o}" for o in "13EA 1477 14EC 157A 160B".split())
 NEAR_ONLY = tuple(f"RES_08AE_{o}" for o in "137C 13B1 1742 17AE 181A".split())
+MISLABELLED_STARTS = (0x09ECB, 0x09F57)  # 13EA label on an unlisted start and on the listed 1477 start.
 SYSTEM_ID, CRT_ID, BOUNDARY_ID = "RES_0AF8_0254", "RES_0A40_029C", "RES_0AF8_00E9"
 FORBIDDEN = ((SYSTEM_ID, "SYSTEM code"), (CRT_ID, "CRT code"), (BOUNDARY_ID, "declared boundary"),
              ("RES_08AE_01D2", "08AE driver code"), ("RES_0802_0300", "resident_runtime"))
@@ -139,6 +140,14 @@ class ListTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "twice"):
             oc.parse(table(rows + [rows[-1]]))
 
+    def test_list_header_and_row_shape_are_checked(self):
+        lines = table(list_rows()).splitlines()
+        with self.assertRaisesRegex(ValueError, "columns differ"):
+            oc.parse("\n".join(line + ",extra" for line in lines))
+        lines[1] += ",extra"
+        with self.assertRaisesRegex(ValueError, "incomplete row"):
+            oc.parse("\n".join(lines))
+
     def test_a_changed_list_is_refused(self):
         rows = list_rows()
         for name, mark, message in (
@@ -192,6 +201,13 @@ class CheckTest(unittest.TestCase):
             oc.check(["RES_0802_0AC0"], reason("RES_08AE_0000"))                 # the body of RES_08AE_0000
         with self.assertRaisesRegex(ValueError, "needs its row"):
             oc.check(["RES_08AE_0000", "RES_IMAGE_08AE0", "image:0x08AE0"])
+
+    def test_listed_name_cannot_claim_a_start_outside_its_unit(self):
+        for name, mark in (("RES_0802_0AC0", "runtime helper"), ("RES_08AE_1830", "driver")):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "outside its resident unit"):
+                oc.check([name], reason(name, mark), listed={name: mark})
+        name = "RES_08AE_0000"
+        self.assertEqual(oc.check([name, *spellings(name)], reason(name)), "driver")
 
     def test_every_resident_spelling_has_the_same_refusal(self):
         for canonical, message in FORBIDDEN:
@@ -323,6 +339,35 @@ class RefreshTest(unittest.TestCase):
                 with self.subTest(name=name, gate="refresh"), self.assertRaisesRegex(ValueError, message):
                     plan(approval(name), before, members=MEMBERS)
 
+    def test_a_listed_name_cannot_credit_a_different_original(self):
+        name = "RES_08AE_13EA"
+        for start in MISLABELLED_STARTS:
+            audit = residents()
+            audit["rows"].append(resident_row(name, start))
+            before = export(audit=audit)
+            with self.subTest(start=start, gate="export"), self.assertRaisesRegex(ValueError, "conflicting image addresses"):
+                export([name], audit=audit)
+            with self.subTest(start=start, gate="refresh"), self.assertRaisesRegex(ValueError, "conflicting image addresses"):
+                plan(approval(name), before)
+
+    def test_a_discovery_alias_cannot_disagree_with_a_listed_original(self):
+        name = "RES_08AE_13EA"
+        audit = residents()
+        audit["rows"].append(dict(resident_row(name, 0x09ECA), discovery_id="RPRO_09ECB"))
+        before = export(audit=audit)
+        with self.subTest(gate="export"), self.assertRaisesRegex(ValueError, "conflicting image addresses"):
+            export([name], audit=audit)
+        with self.subTest(gate="refresh"), self.assertRaisesRegex(ValueError, "conflicting image addresses"):
+            plan(approval(name), before)
+
+    def test_baseline_identities_cannot_name_a_listed_address(self):
+        before = export()
+        for table in ("identities", "resident_identities"):
+            with self.subTest(table=table), self.assertRaisesRegex(ValueError, "never with a game identity"):
+                inputs = dict(identities=[], resident_identities=[], approval=approval("RES_08AE_13EA"))
+                inputs[table] = [dict(id="RNEAR_09E5C")]  # 137C, not the approved target.
+                ar.plan_change(before, [credit("OVL_0019_0010")], **inputs)
+
     def test_baseline_manifests_cannot_hide_a_noncanonical_name(self):
         name = "RES_08AE_0000"
         before = export([name])
@@ -359,11 +404,12 @@ class CandidateQueueTest(unittest.TestCase):
         return (frozenset(r["id"] for r in read("docs/re/driver_internal_models.csv")),
                 frozenset(r["id"] for r in read("docs/re/resident_runtime_models.csv")))
 
-    def load(self, credits, listed, identities=(), resident_identities=()):
+    def load(self, credits, listed, identities=(), resident_identities=(), **kwargs):
         driver, runtime = self.classes()
         return scq.load_queue(*scq_tests.fixture(), [credit("OVL_0019_0010")] + [credit(n) for n in credits], None,
-                              None, driver, list(identities), runtime, without_identity=listed,
-                              resident_identity_rows=resident_identities)
+                              driver_internal=driver, identity_rows=list(identities), resident_runtime=runtime,
+                              without_identity=listed,
+                              resident_identity_rows=resident_identities, **kwargs)
 
     def test_a_credited_member_is_still_a_ready_dependency(self):
         driver, runtime = self.classes()
@@ -389,6 +435,24 @@ class CandidateQueueTest(unittest.TestCase):
                         with self.subTest(name=name, alias=alias, credits=credits, table=table), \
                                 self.assertRaisesRegex(ValueError, "never with a game identity"):
                             self.load(credits, [entry(n) for n in credits], **{table: [dict(id=alias)]})
+
+    def test_resident_ledger_must_match_the_listed_address(self):
+        name = "RES_08AE_13EA"
+        ledger = lambda start: [dict(id=name, image_offset=f"0x{start:05X}")]
+        valid = self.load([name], [entry(name)], resident_rows=ledger(0x09ECA))
+        self.assertIn(name, valid["strict_resident_ids"])
+        for start in MISLABELLED_STARTS:
+            for rows in (ledger(start), [dict(id="RPRO_09ECA", image_offset=f"0x{start:05X}")],
+                         [dict(id=f"RPRO_{start:05X}", image_offset="0x09ECA")]):
+                with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, "conflicting image addresses"):
+                    self.load([name], [entry(name)], resident_rows=rows)
+
+    def test_partial_models_cannot_alias_class_members(self):
+        for name, cls in (("RES_08AE_0000", "driver_internal"), ("RES_0802_0020", "resident_runtime")):
+            for alias in spellings(name):
+                with self.subTest(alias=alias), self.assertRaisesRegex(
+                        ValueError, f"{cls} members can never appear in partial_callee_models"):
+                    self.load([], [], partial_rows=[dict(credit(alias), status="full")])
 
     def test_credit_and_by_name_aliases_are_refused(self):
         name = "RES_08AE_0000"

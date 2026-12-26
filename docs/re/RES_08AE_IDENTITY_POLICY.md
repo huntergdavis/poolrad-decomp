@@ -12,7 +12,7 @@ remains unresolved; none gets a game identity; and no other routine of this segm
 This is an address rule, independent of how a start is written: the driver's expanded START.EXE range is
 `[0x08AE0, 0x0A310)` per the [resident unit map](UNIT_OWNERSHIP.md).
 `08AE:1830` is `0A31:0000`, the next unit's initializer, not another driver entry.
-That initializer is separately excluded as [empty](STARTUP_UNITS.md).
+The progress counter separately excludes that initializer as [empty](STARTUP_UNITS.md).
 
 The text below is the disposition as it was written. Where it says that the band cannot be credited, the decision above
 replaced it on 2026-12-25.

@@ -29,6 +29,7 @@ LIST_SHA256 = "f79f24bb317cf68527813c0668c4efc8758dfe81db9bfcb15abd29994a5e0e60"
 # Expanded START.EXE unit bounds from the start-up list (docs/re/UNIT_OWNERSHIP.md).
 # 08AE:1830 and 0A31:0000 are the same address, the start of the *next* unit.
 DRIVER_SEGMENT = range(0x08AE0, 0x0A310)
+OWNER_UNITS = {"08AE": DRIVER_SEGMENT, "0802": range(0x08020, 0x08990)}
 CRT_SEGMENT = range(0x0A400, 0x0AF80)
 SYSTEM_START = 0x0AF80  # The last resident unit.
 DECLARED_BOUNDARY_ENDPOINTS = {
@@ -132,6 +133,10 @@ def check(names, reason=None, identity=False, listed=None, members=None):
                              "(owner_countable_driver_helpers.csv)")
         return None
     name, mark = hits[0], listed[hits[0]]
+    start = image_start(name)
+    require(starts == {start}, f"{names[0]}: conflicting image addresses for listed original {name}")
+    unit = LISTED_ID.fullmatch(name)
+    require(unit and start in OWNER_UNITS[unit[1]], f"{name}: listed address is outside its resident unit")
     require(not identity, f"{name}: on the owner's list as {mark} code: credit by name only, never with a game identity")
     require(names[0] == name, f"{names[0]}: on the owner's list as {name}; it is credited by that name")
     require(reason is not None, f"{name}: on the owner's list as {mark} code: it needs its row in "
