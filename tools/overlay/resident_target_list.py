@@ -22,6 +22,7 @@ from pathlib import Path
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_16
 
+import start_unit_rows
 import strict_candidate_queue as queue_rules
 from overlay_inventory import find_units, parse_mz
 from resident_inventory import GAME_SPECIFIC_TARGETS
@@ -80,8 +81,8 @@ def readiness(seg, off, units, manifest):
         if index < len(unit["entries"]) and unit["entries"][index]:
             target = unit["entries"][index]
             rid = f"OVL_{unit['stub_para']:04X}_{target:04X}"
-            strict = {row["id"] for row in
-                      csv.DictReader((ROOT / "docs/re/strict_full_c_addresses.csv").open())}
+            strict = {row["id"] for row in start_unit_rows.check_spelling(
+                      list(csv.DictReader((ROOT / "docs/re/strict_full_c_addresses.csv").open())), "strict_full_c_addresses.csv")}
             return ("overlay", rid, "strict" if rid in strict else "untranslated")
     rid = f"RES_{seg:04X}_{off:04X}"
     if (seg, off) in GAME_SPECIFIC_TARGETS:

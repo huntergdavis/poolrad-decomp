@@ -123,6 +123,8 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
             "approval must state identity and strict-C decisions separately")
     doc = approval.get("evidence_doc", "")
     require(doc.startswith("docs/re/") and ".." not in doc.split("/"), "invalid evidence document")
+    start_unit_rows.check_spelling(credits, "strict_full_c_addresses.csv")
+    start_unit_rows.check_spelling(without_identity, "credited_without_identity.csv")
     aliases = aliases_for(queue)
     countable = owner_countable.load() if countable is None else countable
     members = owner_countable.class_members() if members is None else members

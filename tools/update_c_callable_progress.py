@@ -163,7 +163,7 @@ def named_routines(backlog_csv=BACKLOG_CSV, empty_csv=EMPTY_CSV, census_csv=CENS
 def load_without_identity(path, listed, members):
     reasons = {}
     with path.open(encoding="utf-8", newline="") as handle:
-        for row in csv.DictReader(handle):
+        for row in start_unit_rows.check_spelling(list(csv.DictReader(handle)), "credited_without_identity.csv"):
             item_id = row["id"].strip()
             if item_id in reasons:
                 raise ValueError(f"duplicate ID in {path.name}: {item_id}")
@@ -199,6 +199,7 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
         if not reader.fieldnames or "id" not in reader.fieldnames:
             raise ValueError(f"missing 'id' column in {strict_csv}")
         for row in reader:
+            start_unit_rows.check_spelling([row], "strict_full_c_addresses.csv")
             item_id = row["id"].strip()
             if not item_id:
                 raise ValueError(f"empty ID in {strict_csv}")
@@ -248,7 +249,7 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
 def count_without_identity(path=WITHOUT_CSV, strict_csv=STRICT_CSV, countable_csv=COUNTABLE_CSV):
     """Rows of the list: each complete, named once, and strictly credited."""
     with strict_csv.open(encoding="utf-8", newline="") as handle:
-        strict = {row["id"].strip() for row in csv.DictReader(handle)}
+        strict = {row["id"].strip() for row in start_unit_rows.check_spelling(list(csv.DictReader(handle)), "strict_full_c_addresses.csv")}
     reasons = load_without_identity(path, owner_countable.load(countable_csv), owner_countable.class_members())
     for item_id in reasons:
         if item_id not in strict:

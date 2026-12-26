@@ -30,6 +30,8 @@ import re
 import sys
 from pathlib import Path
 
+import start_unit_rows
+
 RECORDS = (
     "docs/re/strict_full_c_addresses.csv",
     "docs/re/reviewed_function_identities.csv",
@@ -71,7 +73,10 @@ def problems(root):
         if not path.is_file():
             found.append(f"{record}: record is missing")
             continue
-        for row in csv.DictReader(path.open()):
+        rows = list(csv.DictReader(path.open()))
+        if record.endswith("strict_full_c_addresses.csv"):
+            start_unit_rows.check_spelling(rows, "strict_full_c_addresses.csv")
+        for row in rows:
             row_id = row.get("id")
             document = row.get("evidence_doc")
             if not row_id or not document:

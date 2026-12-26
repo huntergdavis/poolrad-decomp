@@ -525,6 +525,8 @@ def load_ready_helpers(classification_rows, strict_rows, identity_rows, root=ROO
     A strict credit without a game identity is no game evidence: such a caller keeps the class it has without the credit.
     `without_identity` is that list; None reads the committed one.
     """
+    start_unit_rows.check_spelling(strict_rows, "strict_full_c_addresses.csv")
+    start_unit_rows.check_spelling(without_identity or (), "credited_without_identity.csv")
     without_identity = {row["id"] for row in
                         (credited_without_identity.load() if without_identity is None else without_identity)}
     members = READY_HELPER_MEMBERS if members is None else frozenset(members)
@@ -791,6 +793,8 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
                ready_helpers=frozenset(), without_identity=(), resident_identity_rows=(), countable=None,
                resident_rows=()):
     """Validated join: reuse function_queue's overlay row construction."""
+    start_unit_rows.check_spelling(strict_rows, "strict_full_c_addresses.csv")
+    start_unit_rows.check_spelling(without_identity, "credited_without_identity.csv")
     for endpoint, terminal in RUNTIME_COVERED_TERMINALS.items():
         require(endpoint not in RUNTIME_COVERED_ENDPOINTS or terminal in DECLARED_BOUNDARY_ENDPOINTS,
                 f"runtime-covered {endpoint[0]:04X}:{endpoint[1]:04X} stops into {terminal}, "

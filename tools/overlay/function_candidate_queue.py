@@ -89,7 +89,7 @@ def validate_queue(queue, credits):
                     ev["overlay_far_sites"] + ev["loader_far_sites"], ev["decoded_near_sites"]))
         require(row["grade"] == expected, "inconsistent evidence grade")
     credited = set()
-    for credit in credits:
+    for credit in start_unit_rows.check_spelling(credits, "strict_full_c_addresses.csv"):
         require(credit["id"] in aliases, "strict manifest original absent from queue")
         target = aliases[credit["id"]]
         require(target["id"] not in credited, "duplicate strict credit through aliases")

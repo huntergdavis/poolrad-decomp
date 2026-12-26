@@ -4,9 +4,12 @@
 Synthetic tests need no media; the last class runs on the owner media and skips without it.
 """
 
+import contextlib
 import copy
 import csv
 import hashlib
+import io
+import re
 from pathlib import Path
 import struct
 import sys
@@ -17,6 +20,9 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import check_boundary_credits
+import check_evidence_docs
+import credit_evidence_kind
 import credited_without_identity as cwi
 import function_accounting_refresh as ar
 import function_alias_audit as aa
@@ -92,7 +98,7 @@ class QueueTest(unittest.TestCase):
     def test_the_list_takes_no_alias(self):
         for name in ("0x16:0x0042", "STUB_0016_0025"):
             row = entry(name)
-            with self.subTest(name), self.assertRaisesRegex(ValueError, "one full address per row"):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "only under its canonical id"):
                 cwi.parse(text(row))
 
 
@@ -499,6 +505,118 @@ class AuditedAliasTest(unittest.TestCase):
         row["strict_full_c"] = 0
         with self.assertRaisesRegex(ValueError, "queue alias resolves to another original"):
             aa.audit_aliases(queue, fixture()[0], copy.deepcopy(resident))
+
+
+CALLS, LOADER = "calls it", "through credited_without_identity.load/parse, which calls it"
+# Every file outside the tests that names strict_full_c_addresses.csv or credited_without_identity.csv (or the
+# arguments that stand for them): it calls start_unit_rows.check_spelling on the rows it reads, or why not.
+READERS = {
+    "tools/overlay/credited_without_identity.py": CALLS,
+    "tools/overlay/function_queue.py": CALLS,
+    "tools/overlay/function_accounting_refresh.py": CALLS,
+    "tools/overlay/function_candidate_queue.py": CALLS,
+    "tools/overlay/function_credit_delta_audit.py": CALLS,
+    "tools/overlay/strict_candidate_queue.py": CALLS,
+    "tools/update_c_callable_progress.py": CALLS,
+    "tools/overlay/check_boundary_credits.py": CALLS,
+    "tools/overlay/check_evidence_docs.py": CALLS,
+    "tools/overlay/credit_evidence_kind.py": CALLS,
+    "tools/overlay/identity_sweep_class_a.py": CALLS,
+    "tools/overlay/review_facts.py": CALLS,
+    "tools/overlay/price_row_closures.py": CALLS,
+    "tools/overlay/resident_target_list.py": CALLS,
+    "tools/overlay/scan_credited_io.py": CALLS,
+    "tools/hybrid/hybrid_registry.py": CALLS,
+    "tools/hybrid/r3_report.py": CALLS,
+    "tools/hybrid/stage_b_report.py": CALLS,
+    "tools/hybrid/stub_census.py": CALLS,
+    "tools/overlay/resident_callable_coverage.py": LOADER,
+    "tools/overlay/function_queue_audit.py": "reads the list through the loader; only passes the strict table's path on",
+    "tools/overlay/start_unit_rows.py": "holds the check",
+    "tools/overlay/check_body_doc_pairing.py": "only the tables' file names, to see whether a change touches one",
+    "tools/overlay/check_record_shas.py": "scans the files for 40-digit ids; reads no row id",
+    "tools/overlay/function_alias_audit.py": "reads the queue's rows only, never the tables",
+    "tools/overlay/function_backlog_reconciliation.py": "only hashes the strict table; takes the rows from the queue",
+    "tools/overlay/measure_ready_helpers.py": "counts the rows and checks the file is unchanged; its exports run "
+                                              "strict_candidate_queue.py, which calls it",
+    "tools/overlay/owner_countable.py": "names the list in messages; its callers read it",
+    "tools/overlay/price_candidates.py": "names the table in its description; reads the queue export",
+    "tools/overlay/u9e_dispatch_0000_audit.py": "looks up the handler ids of its own dispatch table, never unit 16h; "
+                                                "a row checker, changed only with its document",
+    "tools/overlay/u9e_dispatch_table_audit.py": "the same as u9e_dispatch_0000_audit.py",
+    "tools/dashboard/dashboard.py": "reads the count in the checkpoint, not the list",
+    "docs/re/render_function_backlog_step0.py": "names the table in the text it writes",
+}
+DAMAGED = ("0x16:0x0042", "0x16:0x42", "ovl_0016_0042", " OVL_0016_0042", "RES_0016_0025", "STUB_0016_0025",
+           "RES_IMAGE_00185", "0x16:0x00AC", "RES_0016_0020")
+
+
+class SpellingTest(Tables):
+    """One rule for how the two routines are written in the two tables, and every reader of the tables."""
+
+    def test_the_rule(self):
+        for name in DAMAGED:
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "only under its canonical id"):
+                su.check_spelling([credit(name)], "a table")
+        others = [credit(name) for name in (HOOK, INIT, "OVL_0016_0025", "RES_0016_0100", "RES_0000_00F6",
+                                            "OVL_0019_0042", "0x19:0x0042")]
+        self.assertEqual(su.check_spelling(others, "a table"), others)
+        for name in ("strict_full_c_addresses.csv", "credited_without_identity.csv"):
+            with self.subTest(name), (DOCS / name).open(newline="") as handle:
+                su.check_spelling(list(csv.DictReader(handle)), name)                # today's tables pass
+
+    def test_every_file_that_names_a_table_is_listed(self):
+        pattern = re.compile(r"strict_full_c_addresses|credited_without_identity|full[-_]c[-_]map|strict[-_]map|"
+                             r"DEFAULT_CREDIT|DEFAULT_STRICT")
+        found = {path.relative_to(ROOT).as_posix()
+                 for folder in ("tools", "docs") for path in (ROOT / folder).rglob("*.py")
+                 if not path.name.startswith("test_") and pattern.search(path.read_text(errors="ignore"))}
+        self.assertEqual(found, set(READERS))
+        for name, how in READERS.items():
+            source = (ROOT / name).read_text()
+            with self.subTest(name):
+                if how == CALLS:
+                    self.assertIn("start_unit_rows.check_spelling", source)
+                elif how == LOADER:
+                    self.assertRegex(source, r"credited_without_identity\.(load|parse)\(")
+
+    def root_with(self, strict=(), listed=()):
+        """A repository root that holds only the two tables, with these rows."""
+        docs = self.folder / "root/docs/re"
+        docs.mkdir(parents=True, exist_ok=True)
+        (docs / "strict_full_c_addresses.csv").write_text(text(*[credit(n) for n in strict], fields=("id", "evidence_doc")))
+        (docs / "credited_without_identity.csv").write_text(text(*[entry(n) for n in listed]))
+        return self.folder / "root"
+
+    def readers(self, name):
+        """Each reader that runs without game files, given a damaged table with the spelling `name`."""
+        strict, listed = [credit("OVL_0019_0010"), credit(name)], [entry(HOOK)]
+        # the planner and the readers of a finished queue: the queue and the list are sound, the strict table is not
+        queue = export(["OVL_0019_0010", HOOK], [HOOK])
+        classes = [dict(row, bound="8", decoded="8", calls="0") for row in fixture()[2]]
+        root = self.root_with([name], [HOOK])
+        yield "the list's loader", lambda: cwi.parse(text(entry(name)))
+        yield "exporter, strict table", lambda: export(["OVL_0019_0010", name], [HOOK])
+        yield "exporter, list", lambda: fq.export_queue(*fixture(), [credit("OVL_0019_0010")], None, None,
+                                                        [dict(entry(HOOK), id=name)])
+        yield "planner", lambda: ar.plan_change(queue, strict, [], approval(INIT), [], listed)
+        yield "candidate queue", lambda: cq.rank_candidates(queue, strict, classes)
+        yield "credit delta audit", lambda: da.snapshot(queue, strict)
+        yield "strict candidate queue", lambda: scq.load_queue(*scq_tests.fixture(), strict, None,
+                                                               without_identity=listed)
+        yield "ready helpers", lambda: scq.load_ready_helpers([], strict, [])
+        yield "progress count", lambda: progress.compute_strict_count(strict_csv=root / "docs/re/strict_full_c_addresses.csv")
+        yield "progress, list count", lambda: progress.count_without_identity(
+            root / "docs/re/credited_without_identity.csv", root / "docs/re/strict_full_c_addresses.csv")
+        yield "boundary gate", lambda: check_boundary_credits.offences(root)
+        yield "evidence gate", lambda: check_evidence_docs.problems(root)
+        yield "evidence kinds", lambda: credit_evidence_kind.classify(root)
+
+    def test_a_damaged_table_is_refused_by_every_reader_that_runs_without_game_files(self):
+        for name in DAMAGED:
+            for reader, call in self.readers(name):
+                with self.subTest(reader, name=name), self.assertRaisesRegex(ValueError, "only under its canonical id"):
+                    call()
 
 
 @unittest.skipUnless(EXE.is_file() and OVR.is_file(), "needs the owner media")

@@ -12,6 +12,7 @@ prologue only. The queue gives the row that name when it is credited, so that to
 """
 # NOT_A_ROW_CHECKER: names two queue rows and reads their unit's code; it compares no body with C
 
+import re
 import struct
 
 
@@ -28,8 +29,33 @@ def address(name):
 
 
 def routine(name):
-    """Which of the two a spelling means, its id or its numeric address; None for any other name."""
-    return next((known for known in OFFSETS if name in (known, address(known))), None)
+    """Which of the two a spelling means, None for any other name: its id in any case or padding, its numeric
+    address, or a START.EXE name of its stub slot (the address the unit is entered at)."""
+    text = name.strip().upper()
+    for known, offset in OFFSETS.items():
+        if text == known:
+            return known
+        number = re.fullmatch(r"0X([0-9A-F]+):0X([0-9A-F]+)", text)
+        if number and (int(number[1], 16), int(number[2], 16)) == (UNIT, offset):
+            return known
+        slot = 16 * UNIT + 0x20 + 5 * SLOTS[known]
+        pair = re.fullmatch(r"(?:STUB|RES|SYS)_([0-9A-F]{4})_([0-9A-F]{4})", text)
+        image = re.fullmatch(r"(?:RES_IMAGE_|RPRO_|RNEAR_|SYSNEAR_|IMAGE:0X)([0-9A-F]+)", text)
+        if pair and 16 * int(pair[1], 16) + int(pair[2], 16) == slot or image and int(image[1], 16) == slot:
+            return known
+    return None
+
+
+def check_spelling(rows, table):
+    """The one rule for how strict_full_c_addresses.csv and credited_without_identity.csv write the two routines:
+    under their canonical id. Every reader of those tables calls this on the rows it read, so that a damaged table
+    cannot get another spelling past a reader that resolves names through the queue. Returns the rows."""
+    for row in rows:
+        name = row.get("id") or ""
+        known = routine(name)
+        if known is not None and name != known:
+            raise ValueError(f"{name!r} in {table}: {known} is written only under its canonical id")
+    return rows
 
 
 def credited(row):

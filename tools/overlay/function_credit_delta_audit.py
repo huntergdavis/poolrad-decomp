@@ -43,6 +43,7 @@ from pathlib import Path
 import re
 
 from credited_without_identity import credit_allowed
+import start_unit_rows
 from function_accounting_refresh import aliases_for
 from function_queue import (OVERLAY_CLASSES, RESIDENT_CLASSES, check_inputs,
                             index_unique, ownership, require)
@@ -80,7 +81,7 @@ def snapshot(queue, credits):
                 "invalid strict-credit flag")
         require(len(row["aliases"]) == len(set(row["aliases"])), "duplicate alias within original")
     credited = {}
-    for credit in credits:
+    for credit in start_unit_rows.check_spelling(credits, "strict_full_c_addresses.csv"):
         require(credit["id"] in aliases, "strict manifest original absent from queue")
         target = aliases[credit["id"]]
         require(target["id"] not in credited, "duplicate strict credit through aliases")

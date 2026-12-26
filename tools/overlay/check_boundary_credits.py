@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from owner_countable import BOUNDARY_STARTS, DECLARED_BOUNDARY_ENDPOINTS, image_start
+import start_unit_rows
 
 ROOT = Path(__file__).resolve().parents[2]
 CREDIT_TABLES = (
@@ -35,7 +36,10 @@ def offences(root=ROOT):
             found.append((table, "<missing table>"))
             continue
         with path.open() as handle:
-            for row in csv.DictReader(handle):
+            rows = list(csv.DictReader(handle))
+            if table.endswith("strict_full_c_addresses.csv"):
+                start_unit_rows.check_spelling(rows, "strict_full_c_addresses.csv")
+            for row in rows:
                 row_id = (row.get("id") or "").strip()
                 if image_start(row_id) in BOUNDARY_STARTS:
                     found.append((table, row_id))

@@ -181,6 +181,8 @@ def add_residents(rows, stub_images, audit):
 def export_queue(inventory, ledger, classifications, credits, resident=None, near=None, without_identity=(),
                  countable=None, members=None):
     check_inputs(inventory)
+    start_unit_rows.check_spelling(credits, "strict_full_c_addresses.csv")
+    start_unit_rows.check_spelling(without_identity, "credited_without_identity.csv")
     if near is not None:
         check_inputs(near)
         require(all(near.get(k) == 0 for k in ("invalid_seed_paths", "truncated_seed_paths",

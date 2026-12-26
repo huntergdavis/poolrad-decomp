@@ -29,6 +29,8 @@ import re
 import sys
 from pathlib import Path
 
+import start_unit_rows
+
 ROOT = Path(__file__).resolve().parents[2]
 STRICT = "docs/re/strict_full_c_addresses.csv"
 TABLE = "docs/re/credit_evidence_kind.csv"
@@ -86,7 +88,7 @@ def classify(root=ROOT):
         return sources[path]
 
     out = []
-    for row in csv.DictReader((root / STRICT).read_text().splitlines()):
+    for row in start_unit_rows.check_spelling(list(csv.DictReader((root / STRICT).read_text().splitlines())), "strict_full_c_addresses.csv"):
         rid, doc = row["id"], row["evidence_doc"]
         if rid in reg:
             out.append((rid, "checker", ";".join(reg[rid])))

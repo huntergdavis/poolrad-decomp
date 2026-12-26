@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/overlay'))
 import overlay_inventory as OI                                     # noqa: E402
+import start_unit_rows                                             # noqa: E402
 import res0899_quit_0000_cpu_audit as Q                           # noqa: E402
 SIG = 32
 
@@ -97,7 +98,7 @@ def main():
     units = {u['stub_para']: u for u in OI.find_units(packed, ovr)}
     image, sites = Q.load_image()
     codes = [ovr[u['ovr_offset']:u['ovr_offset'] + u['code_size']] for u in units.values()]
-    table = list(csv.DictReader(open(ROOT / 'docs/re/strict_full_c_addresses.csv')))
+    table = start_unit_rows.check_spelling(list(csv.DictReader(open(ROOT / 'docs/re/strict_full_c_addresses.csv'))), "strict_full_c_addresses.csv")
     ids = [r['id'] for r in table]; evidence = {r['id']: r['evidence_doc'] for r in table}
     if a.all_ledgers:
         more = [f"OVL_{int(r['unit'], 16):04X}_{int(r['offset'], 16):04X}"
