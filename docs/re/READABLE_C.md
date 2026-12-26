@@ -1,0 +1,46 @@
+# Readable C: the rule and the count
+
+[readable_c.csv](readable_c.csv) says for every credited routine whether its credited C is readable.
+[readable_progress.json](readable_progress.json) holds the count over the locked total. Both are made by
+`tools/readable/readable_count.py --write`; CI runs `--check`. The columns `credited_file` and `credited_symbol`
+are kept by hand (they come from the evidence document of each credit); `kind` and `basis` are not.
+
+## The rule
+
+| Kind | Meaning | Counted as readable |
+|---|---|---|
+| `readable` | structured control flow with conditions on values, in the shared `dos16.h` form; or C without CPU registers | yes |
+| `borderline` | the `dos16.h` form, but at least one condition tests FLAGS | no |
+| `machine` | one case per instruction, or a register machine of its own that keeps registers, return addresses and flags by hand; also a function that only hands over to one | no |
+
+Register-level helpers of `dos16.h` (`cpu->di`, `push16`, `cmp8`) are allowed.
+
+**Conditions on FLAGS** are allowed only where the original really uses a flag that no plain comparison of values
+expresses: the carry of a multi-word addition, an overflow, a flag that a call returns. The reason stands in a comment
+inside the parentheses, and the count accepts it only there:
+
+```c
+if (/* FLAGS: carry of the 32-bit sum */ flag_c(c))
+```
+
+Whether the reason is true is a question for the review, not for the tool. There is no percentage below which other
+flag tests are tolerated.
+
+## What the count does not say
+
+- It judges form, not correctness. Which credits are compared with the original bytes is a separate question
+  ([CREDIT_EVIDENCE_KIND.md](CREDIT_EVIDENCE_KIND.md)).
+- It does not judge names or comments, and it reads C by patterns, not with a compiler. On 2026-12-26 an independent
+  reader judged 170 rows (all 87 that the first version of the script called borderline, all 64 without registers and
+  19 of the machine-level ones): no row that this script calls readable was rejected; one it calls borderline was
+  accepted (`RES_00BA_2E8B`).
+
+## Where the first number came from
+
+An earlier figure, 469 of 771, took the 302 machine-level rows of a list of 2026-12-17 and counted everything credited
+since as readable. That list covered 359 rows. 30 of the 412 newer rows are machine level: 29 were credited from
+2026-12-19 to 2026-12-22, after the owner had asked for readable C (2026-12-18) but before the reviews had a written
+line for it (2026-12-23) and before the shared `dos16.h` form was in use for them; reviews compared their results with
+the original and asked about readability only in general words. No tool checked the form, and the count of
+2026-12-26 was a subtraction, not a look at the code. The other one, `RES_08AE_160B`, has the shared form, but
+the script finds one case per address in it. From now on the form is checked here, on every pull request.

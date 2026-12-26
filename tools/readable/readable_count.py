@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""How many of the credited routines have READABLE C (rule and limits: docs/re/READABLE_C.md).
+
+docs/re/readable_c.csv has one row per credited routine. The columns id, credited_file and credited_symbol are
+kept by hand; kind and basis are computed here from the C itself, never from a label:
+
+  machine     one case per instruction, or a register machine of its own: C outside the shared dos16.h form
+              that keeps CPU registers, return addresses and flags by hand (also when the credited function
+              only hands over to such a one)
+  borderline  the dos16.h form, but a condition tests FLAGS
+  readable    everything else: structured C with conditions on values, or C without registers
+
+A condition on FLAGS counts as allowed only with a comment inside its parentheses that gives the reason:
+    if (/* FLAGS: carry of the 32-bit sum */ flag_c(c))
+
+    python3 tools/readable/readable_count.py --write   # kind, basis and docs/re/readable_progress.json
+    python3 tools/readable/readable_count.py --check   # exit 1 when they are stale
+"""
+import argparse
+import csv
+import io
+import json
+import re
+import sys
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TABLE, PROGRESS = "docs/re/readable_c.csv", "docs/re/readable_progress.json"
+STRICT, TOPLINE = "docs/re/strict_full_c_addresses.csv", "docs/re/progress.json"
+FIELDS = ["id", "kind", "credited_file", "credited_symbol", "basis"]
+REGISTER = re.compile(r"(?:->|\.)(?:ax|bx|cx|dx|si|di|bp|sp|flags|ip|es|ds|cs|ss|al|ah|bl|bh|cl|ch|dl|dh)\b")
+FLAGS = re.compile(r"(?:->|\.)flags\b|\bflags\b|\b(?:zf|cf|sf|of)\b|\b\w*_(?:ZF|CF|SF|OF)\b|\bflag_\w+\s*\(")
+ADDRESS_CASE = re.compile(r"\bcase\s+0x[0-9A-Fa-f]{3,4}[uU]?\s*:")
+CALL = re.compile(r"\b(\w+)\s*\(")
+ALLOWED = " FLAGS_ALLOWED_BY_COMMENT "
+
+
+def strip(text):
+    """Code without comments and strings; a FLAGS reason becomes a mark."""
+    def one(m):
+        if m[0].startswith("/*"):
+            mark = ALLOWED if re.match(r"/\*\s*FLAGS:\s*\w", m[0]) else " "
+            return mark + "\n" * m[0].count("\n")
+        return " " if m[0].startswith("//") else '""'
+    return re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"', one, text, flags=re.S).replace("\\\n", " ")
+
+
+@lru_cache(maxsize=None)
+def parse(root, rel):
+    """(functions, function-like and other macros, dos16 handler names, is dos16 form) of one C file."""
+    text = (Path(root) / rel).read_text(errors="replace")
+    code = strip(text)
+    macros = {m[1]: m[2] for m in re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)(?:\([^)]*\))?[ \t]*(.*)$", code)}
+    code = re.sub(r"(?m)^[ \t]*#.*$", "", code)
+    functions, depth, start, opened = {}, 0, 0, 0
+    for i, ch in enumerate(code):
+        if ch == "{":
+            if depth == 0:
+                head, opened = code[start:i].rstrip(), i
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                if head.endswith(")"):
+                    level, q = 0, len(head)
+                    while q:
+                        q -= 1
+                        level += (head[q] == ")") - (head[q] == "(")
+                        if level == 0:
+                            break
+                    name = re.search(r"(\w+)\s*$", head[max(0, q - 120):q])
+                    if name:
+                        functions[name[1]] = code[opened:i + 1]
+                start = i + 1
+        elif ch == ";" and depth == 0:
+            start = i + 1
+    handlers = {m[1]: m[2] for m in re.finditer(r"DOS16_HANDLER\w*\(\s*(\w+)\s*,[^,]*,\s*(\w+)", code)}
+    return functions, macros, handlers, bool(handlers) or '"dos16.h"' in text
+
+
+def closure(functions, macros, name):
+    """The text of a function and of everything in the same file that it calls."""
+    seen, todo, out = set(), [name], []
+    while todo:
+        n = todo.pop()
+        body = functions.get(n, macros.get(n))
+        if n in seen or body is None:
+            continue
+        seen.add(n)
+        out.append(body)
+        todo += [x for x in CALL.findall(body) if x not in seen]
+    return "\n".join(out)
+
+
+def conditions(code):
+    for m in re.finditer(r"\b(if|while|for|switch)\s*\(", code):
+        i, depth = m.end(), 1
+        while depth and i < len(code):
+            depth += (code[i] == "(") - (code[i] == ")")
+            i += 1
+        yield m[1], code[m.end():i - 1]
+
+
+@lru_cache(maxsize=None)
+def where(root):
+    """Function name -> file, for functions that a credited one hands over to."""
+    out = {}
+    for p in sorted((Path(root) / "src").rglob("*.c")):
+        for m in re.finditer(r"(?m)^[A-Za-z_][\w \t*]*?\b(pr_\w+)\s*\(", p.read_text(errors="replace")):
+            out.setdefault(m[1], p.relative_to(root).as_posix())
+    return out
+
+
+def classify(root, row_id, rel, symbol, seen=()):
+    functions, macros, handlers, dos16 = parse(str(root), rel)
+    name = handlers.get(symbol, symbol)
+    if name not in functions:
+        raise ValueError(f"{row_id}: {symbol} is not defined in {rel}")
+    code = closure(functions, macros, name)
+    conds = list(conditions(code))
+    if len(ADDRESS_CASE.findall(code)) >= 3 or any(
+            k == "switch" and re.search(r"\b(?:pc|ip)\s*$", c.strip()) for k, c in conds):
+        return "machine", "one case per instruction"
+    if not dos16 and len(REGISTER.findall(code)) >= 5:
+        return "machine", "register machine of its own"
+    offset = row_id.rsplit("_", 1)[1].lower()
+    for other in sorted(set(CALL.findall(functions[name]))):
+        if other in functions or other in seen or offset not in other.lower() or other not in where(str(root)):
+            continue
+        if classify(root, row_id, where(str(root))[other], other, (*seen, symbol))[0] == "machine":
+            return "machine", f"hands over to {other}, a register machine"
+    tests = [c for _, c in conds if FLAGS.search(c) and ALLOWED.strip() not in c]
+    if tests:
+        return "borderline", f"{len(tests)} of {len(conds)} conditions test FLAGS"
+    return "readable", "dos16 form, conditions on values" if dos16 else "no register machine"
+
+
+def build(root):
+    """(table text, progress text, counts) as they should be; ValueError when the hand-kept columns are wrong."""
+    root = Path(root)
+    with (root / TABLE).open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    ids = [r["id"] for r in rows]
+    with (root / STRICT).open(newline="") as f:
+        credited = [r["id"] for r in csv.DictReader(f)]
+    if ids != sorted(set(ids)) or set(ids) != set(credited):
+        raise ValueError(f"{TABLE} must list every credited routine once, sorted; "
+                         f"wrong: {sorted(set(ids) ^ set(credited))[:5]}")
+    for r in rows:
+        r["kind"], r["basis"] = classify(root, r["id"], r["credited_file"], r["credited_symbol"])
+    out = io.StringIO()
+    w = csv.DictWriter(out, FIELDS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    counts = Counter(r["kind"] for r in rows)
+    total = json.loads((root / TOPLINE).read_text())["locked_denominator"]
+    progress = json.dumps({"readable_c_callables": counts["readable"], "locked_denominator": total}, indent=2) + "\n"
+    return out.getvalue(), progress, counts
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--write", action="store_true")
+    action.add_argument("--check", action="store_true")
+    parser.add_argument("--root", type=Path, default=ROOT)
+    args = parser.parse_args()
+    try:
+        table, progress, counts = build(args.root)
+    except (ValueError, OSError) as e:
+        print(f"READABLE COUNT ERROR: {e}")
+        return 1
+    print(", ".join(f"{counts[k]} {k}" for k in ("readable", "borderline", "machine")))
+    if args.write:
+        (args.root / TABLE).write_text(table)
+        (args.root / PROGRESS).write_text(progress)
+        return 0
+    stale = [p for p, want in ((TABLE, table), (PROGRESS, progress))
+             if not (args.root / p).is_file() or (args.root / p).read_text() != want]
+    if stale:
+        print(f"READABLE COUNT STALE: {', '.join(stale)}; run tools/readable/readable_count.py --write")
+    return 1 if stale else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
