@@ -143,6 +143,8 @@ The VP's reason: factor 2 needs a merged document that defines the structure the
 
 After the credit, one entry of the case file of `OVL_001C_179B` was corrected: its outside call `0035:0025` removes no bytes from the stack, where the file said 4. The C was not changed, and its 63 cases pass.
 
+The registered C for `OVL_009E_175D` was subsequently [rewritten with structured value tests](U_1C_02E0_9E_175D_READABLE_REWRITE.md). The mutation results and C line numbers below for this row describe the originally credited source, not the current C. Its identity and original machine-code span are unchanged.
+
 ### Single-change mutants
 
 Each of 2,020 changes to the sixteen C files was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.

@@ -134,14 +134,14 @@ class ReadyHelperTest(unittest.TestCase):
         self.assertEqual(set(scq.READY_HELPER_CANDIDATES), {self.ID})
         self.assertEqual(members, frozenset())
         self.assertEqual(assessments[0]["reasons"], [
-            "caller RES_00BA_16EC is unresolved", "caller RES_03F1_02E8 is unresolved"])
+            "caller RES_03F1_02E8 is unresolved"])
         self.assertFalse(assessments[0]["member"])
         self.assertFalse(assessments[0]["eligible"])
         self.assertEqual([(r["id"], r["site"], r["classification"]) for r in assessments[0]["callers"]], [
             ("OVL_006A_04A1", "04F7", "game_evidenced"),
             ("OVL_0077_004A", "0073", "strict"),
             ("OVL_0077_0EF8", "11B8", "strict"),
-            ("RES_00BA_16EC", "177B", "unresolved"),
+            ("RES_00BA_16EC", "177B", "strict"),
             ("RES_03F1_02E8", "032A", "unresolved")])
         with self.assertRaisesRegex(ValueError, "RES_03F1_02E8 is unresolved"):
             self.committed(credited=False, members={self.ID})
