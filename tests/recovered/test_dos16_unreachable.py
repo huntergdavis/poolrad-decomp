@@ -561,8 +561,12 @@ def runs(code, at, al=0, bx=0, zf=False, memory=(), arguments=(), limit=300):
 
 
 class Fact(unittest.TestCase):
-    def accepted(self, body, at, code=None, stubs=None):
-        self.assertEqual(prove(body, [entry(body, at)], code=code, stubs=stubs)[0], {at})
+    def accepted(self, body, at, code=None, stubs=None, assumptions=()):
+        """Accepted, and on exactly these assumptions: prove() refuses any other list."""
+        listed = {"assumptions": list(assumptions)} if assumptions else {}
+        out, lines = prove(body, [entry(body, at, **listed)], code=code, stubs=stubs)
+        self.assertEqual(out, {at})
+        self.assertEqual(any("proved under assumption" in line for line in lines), bool(assumptions))
 
     def refused(self, body, at, message="a path reaches it", code=None, stubs=None):
         with self.assertRaisesRegex(AssertionError, message):
@@ -612,7 +616,7 @@ class DisplacementWords(Fact):
     def test_a_displacement_that_reads_like_the_address_is_none(self):
         body, dead, code, displacement = self.jumping()
         self.assertEqual(code[displacement:displacement + 2], dead.to_bytes(2, "little"))
-        self.accepted(body, dead, code=code)
+        self.accepted(body, dead, code=code, assumptions=(1,))
 
     def test_the_same_value_pushed_is_an_address(self):
         body, at = byte_guard()
@@ -630,6 +634,18 @@ class DisplacementWords(Fact):
                 second = len(code) - len(bytes.fromhex("5589e5" + read(0) + "c3")) - 2
                 registers = {k: displacement for k in registers}
                 self.assertIn(dead, runs(code, second, **registers))
+                self.refused(body, dead, code=code)
+
+
+    def test_read_through_cs_with_no_address_or_a_copy_of_cs(self):
+        for name, read in (("xlatb", lambda p: "bb" + word16(p - 5) + "b006" "2ed7" "88c4" "b005" "2ed7" "50c3"),
+                           ("push cs / pop es", lambda p: "0e07" "bb" + word16(p - 5) + "26ff7705" "c3"),
+                           ("mov ax,cs / mov es,ax", lambda p: "8cc88ec0" "bb" + word16(p - 5) + "26ff7705" "c3")):
+            with self.subTest(name):
+                body, dead, code, displacement = self.jumping(
+                    lambda at, read=read: bytes.fromhex("5589e5" + read(at)))
+                second = len(code) - 2 - len(bytes.fromhex("5589e5" + read(0)))
+                self.assertIn(dead, runs(code, second))
                 self.refused(body, dead, code=code)
 
 
@@ -653,7 +669,7 @@ class StringConstants(Fact):
         for routine in U.STRING_ROUTINES:
             with self.subTest(routine.hex()):
                 body, dead, code, _ = self.with_text(self.PASS + routine)
-                self.accepted(body, dead, code=code)
+                self.accepted(body, dead, code=code, assumptions=(2,))
 
     def test_bytes_that_nobody_passes_to_a_string_routine_still_form_a_jump(self):
         for name, after in (("not passed at all", b"\x90"), ("passed to another routine", self.PASS + bytes.fromhex("9ae900f80a")),
@@ -690,37 +706,6 @@ class StringConstants(Fact):
         self.refused(body, dead, code=code)
 
 
-def two_reads(between=""):
-    """cmp byte es:[di+2Eh],49h / jne / les / cmp byte es:[di+2Eh],1Ch / je dead, with `between` after the les."""
-    return assemble(PUSH, FRAME, "c47e06", "26807d2e49", ("75", "out"), *([between] if between else []),
-                    "26807d2e1c", ("74", "dead"), ("eb", "out"), "dead:", "b001", "out:", POP, RETF)
-
-
-class FarBytes(Fact):
-    """A byte es:[di+d] is the same at two reads when only compares and jumps lie between."""
-    MEMORY = ((DATA * 16 + 0x2E, b"\x49"), (OTHER * 16 + 0x2E, b"\x1c"),
-              (0x00BA * 16, bytes.fromhex("26c6452e1c" "cb")))        # a routine that writes 1Ch there
-    ARGUMENTS = (0, DATA, 0, OTHER)                                  # [bp+6] and [bp+0Ah]
-
-    def reaches(self, body, labels):
-        unit_code = unit(body)[0]
-        return labels["dead"] in runs(unit_code, START, memory=self.MEMORY, arguments=self.ARGUMENTS)
-
-    def test_two_reads_through_the_same_pointer(self):
-        body, labels = two_reads("c47e06")
-        self.assertFalse(self.reaches(body, labels))
-        self.accepted(body, labels["dead"])
-
-    def test_refused_when_something_can_change_what_is_read(self):
-        for name, between in (("a store", "c47e06" "26c6452e1c"), ("another pointer", "c47e0a"),
-                              ("a call that writes", "c47e06" "9a0000ba00"),
-                              ("the pointer replaced", "b80051" "894608" "c47e06")):
-            with self.subTest(name):
-                body, labels = two_reads(between)
-                self.assertTrue(self.reaches(body, labels))
-                self.refused(body, labels["dead"])
-
-
 def masked(mask):
     """mov al,[bp+6] / and al,mask / cmp al,0Fh / je / cmp al,0Eh / jbe: the jmp behind the jbe."""
     return assemble(PUSH, FRAME, "8a4606", "24" + mask, "3c0f", ("74", "out"), "3c0e", ("76", "out"),
@@ -745,8 +730,122 @@ class MaskedAl(Fact):
                 self.refused(body, labels["dead"])
 
 
+class StringAddressUsedOnce(StringConstants):
+    """The address goes to the string routine and nowhere else, and nothing decoded leads into the text."""
+    CALLEE = bytes.fromhex("5589e51e8b76068e5e088a041f5dca0400")     # reads the string, leaves DI as it was
+
+    def at_b98(self):
+        return ((0x0AF8 * 16 + 0x0B98, self.CALLEE),)
+
+    def test_pushed_a_second_time_after_the_call(self):
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("0e57cb"), text=b"@@@@uA")
+        behind = START + len(body) + 3
+        self.assertIn(dead, runs(code, behind, memory=self.at_b98()))
+        self.refused(body, dead, code=code)
+
+    def test_di_read_after_the_call(self):
+        for name, after in (("mov ax,di", "89f8"), ("push di on one side of a jump", "7401" "57"),
+                            ("another overlay's routine called", "9a00001c00" "57")):
+            with self.subTest(name):
+                body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex(after))
+                self.refused(body, dead, code=code)
+
+    def test_di_written_first_is_no_second_use(self):
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("bf000057"))
+        self.accepted(body, dead, code=code, assumptions=(2,))
+
+    def test_passed_twice(self):
+        body, dead, code, _ = self.with_text(self.TAKE + self.TAKE)
+        self.refused(body, dead, code=code)
+
+    def behind_a_nop(self, after):
+        """A nop, the literal at offset 6, and a neighbour; the literal's last two bytes are the jne."""
+        body, at = byte_guard()
+        text = b"@@@@u" + bytes((at["dead"] - 5 - (6 + 1 + 4 + 2),))
+        take = bytes.fromhex("bf0600" "0e57") + U.STRING_ROUTINES[1]
+        code = unit(body, before=b"\x90" + bytes((len(text),)) + text, after=take + after)[0]
+        return body, at["dead"], code, take
+
+    def test_code_that_runs_on_into_the_text(self):
+        body, dead, code, take = self.behind_a_nop(bytes.fromhex("68" "0500" "c3"))     # push the nop / ret
+        self.assertIn(dead, runs(code, START + len(body) + 3, memory=self.at_b98()))
+        self.refused(body, dead, code=code)
+
+    def test_a_jump_that_no_walk_reaches_goes_into_the_text(self):
+        for opcode, size in (("eb", 2), ("e9", 3)):
+            with self.subTest(opcode):
+                body, at = byte_guard()
+                text = b"@@@@u" + bytes((at["dead"] - 5 - (5 + 1 + 4 + 2),))
+                take = bytes.fromhex("bf0500" "0e57") + U.STRING_ROUTINES[1]
+                length = len(unit(body, after=take + bytes.fromhex("680000c3"))[0])        # q, behind the unit
+                after = take + bytes.fromhex("68" + word16(length) + "c3")
+                code = unit(body, before=bytes((len(text),)) + text, after=after)[0]
+                jump = bytes.fromhex(opcode) + (5 - (length + size)).to_bytes(size - 1, "little", signed=True)
+                self.assertIn(at["dead"], runs(code + jump, START + len(body) + 3, memory=self.at_b98()))
+                self.refused(body, at["dead"], code=code + jump)
+
+    def test_jump_shaped_operand_bytes_of_walked_code_are_no_jump(self):
+        """mov ax,imm with "jmp text" in the immediate: the middle of an instruction, left open as for any target.
+        The same two bytes where no walk goes are refused."""
+        body, at = byte_guard()
+        behind = START + len(body) + 3 + len(self.TAKE)
+        for name, before, accepted in (("in an instruction", b"\xb8", True), ("behind a return", b"\xcb", False)):
+            with self.subTest(name):
+                jump = b"\xeb" + (self.BEHIND + 2 - (behind + 3)).to_bytes(1, "little", signed=True)
+                body, dead, code, _ = self.with_text(self.TAKE + before + jump)
+                if accepted:
+                    self.accepted(body, dead, code=code, assumptions=(2,))
+                else:
+                    self.refused(body, dead, "may jump|a path reaches it", code=code)
+
+
+class LoadedAgain(Fact):
+    """What a compare said of a register says nothing of the value that is loaded into it next."""
+
+    def test_les_after_a_compare_of_di(self):
+        for name, first, then, second, di in (
+                ("cmp di,0 / les / jne / cmp di,1", "31ff" "83ff00", "75", "83ff01", 1),
+                ("cmp di,5 / les / jne / cmp di,6", "bf0500" "83ff05", "75", "83ff06", 6)):
+            with self.subTest(name):
+                body, labels = assemble(PUSH, FRAME, first, "c47e06", (then, "out"), second,
+                                        ("75" if di == 1 else "74", "out" if di == 1 else "dead"),
+                                        *([] if di == 1 else [("eb", "out")]), "dead:", "90", "out:", POP, RETF)
+                self.assertIn(labels["dead"], runs(unit(body)[0], START, arguments=(di, DATA)))
+                self.refused(body, labels["dead"])
+
+
+class ListedAssumptions(Fact):
+    """An entry says what its proof rests on, and the proof checks it."""
+
+    def test_only_the_list_that_the_proof_needs(self):
+        displaced = DisplacementWords("test_the_same_value_pushed_is_an_address")
+        body, dead, code, _ = displaced.jumping()
+        for listed in ([], [2], [1, 2]):
+            with self.subTest(listed), self.assertRaisesRegex(AssertionError, "does not list the assumptions"):
+                prove(body, [entry(body, dead, **({"assumptions": listed} if listed else {}))], code=code)
+        lines = prove(body, [entry(body, dead, assumptions=[1])], code=code)[1]
+        self.assertIn("%s %#x can never run, proved under assumption 1: " % (ROW, dead), "\n".join(lines))
+        self.assertIn("  assumption 1: " + U.ASSUMPTIONS[1], lines)
+
+    def test_an_entry_that_rests_on_none_lists_none(self):
+        body, at = byte_guard()
+        self.accepted(body, at["dead"])
+        with self.assertRaisesRegex(AssertionError, "does not list the assumptions"):
+            prove(body, [entry(body, at["dead"], assumptions=[1])])
+
+
 class OwnersFilesForTheFacts(unittest.TestCase):
-    """What RESIDENT_SEGMENTS takes for granted, on GAME.OVR and START.EXE; skipped without them."""
+    """What RESIDENT_SEGMENTS and STRING_ROUTINES take for granted, on the owner's files; skipped without them."""
+
+    def test_the_string_routines_load_di_and_si_themselves(self):
+        if not (C.DOS / "START.EXE").is_file():
+            self.skipTest("needs the owner's files")
+        sys.path.insert(0, str(C.ROOT / "tools/overlay"))
+        from resident_loader_map import unpack
+        image = bytes(unpack((C.DOS / "START.EXE").read_bytes())[0])
+        for call in U.STRING_ROUTINES:
+            at = int.from_bytes(call[3:5], "little") * 16 + int.from_bytes(call[1:3], "little")
+            self.assertEqual(image[at:at + 13], bytes.fromhex("fc" "8bdc" "8cda" "36c47f08" "36c57704"), call.hex())
 
     def test_the_segments_hold_no_stub_and_every_far_transfer_to_them_is_relocated(self):
         if not all((C.DOS / name).is_file() for name in ("START.EXE", "GAME.OVR")):
@@ -810,6 +909,8 @@ class List(unittest.TestCase):
         for bad, message in (([dict(good, routine="OVL_NONE_0000")], "does not run"),
                              ([dict(good, proof="trust me")], "unknown kind"),
                              ([good, dict(good)], "listed twice"),
+                             *(([dict(good, assumptions=a)], "assumptions are numbers") for a in
+                               ([], [9], [2, 1], [1, 1], [True], "1")),
                              ([dict(good, reason="")], "exactly these text fields"),
                              ([{k: v for k, v in good.items() if k != "bytes"}], "exactly these text fields")):
             with self.subTest(message), self.assertRaisesRegex(AssertionError, message):

@@ -25,34 +25,37 @@ string or read of a displacement's bytes included; and jumps in bytes that the
 walk does not reach, to the middle of an instruction.
 
 The walk knows very little, on purpose. It follows the values of 8- and 16-bit
-registers, of [bp+d] words and bytes and of a byte es:[di+d], and only through
-cmp, a conditional jump, jmp, mov al,imm, and al,imm and les di,[bp+d]. Any other
+registers and of [bp+d] words and bytes, and only through cmp, a conditional
+jump, jmp, mov al,imm and and al,imm. Any other
 instruction, every call and every store included, makes every value unknown
 again. An unknown value is every value. So it proves short guards such as "0 > a
 byte" and "a word cannot be > 0 after it was found <= 0 with no store between",
 and refuses everything it does not follow.
 
-Five facts, each with its reason:
+Four facts, each with its reason. Two of them rest on an assumption; an entry
+lists the numbers of those its proof needs ("assumptions": [1, 2]) and prove()
+finds them by trying without each:
   * a far call or jump into a resident segment (RESIDENT_SEGMENTS) does not
     enter the unit: those paragraphs hold the resident program's code, so the
     offset is an address there, and the unit is still entered only through its
     stubs, a call back from resident code included. A transfer to any other
     segment, an overlay stub segment too, is judged by its offset as before;
-  * the two bytes of a near jump's or call's 16-bit displacement name no address:
-    they say how far the instruction goes from itself (displacements()). Not so
-    where walked code could read them as data: it reads through CS at them, or at
-    an address it calculates, or a word or pushed byte in the unit names them;
-  * bytes of a string constant form no jump: they are text, the argument of the
-    runtime's string routines, which read it. A string counts as one only when
-    walked code passes it straight to one of those ("mov di,x / push cs / push di /
-    lcall", STRING_ROUTINES), all its characters are printable, no walked code runs
-    it, and no other word or pushed byte in the unit points into it, so nothing
-    there can return to it (strings()). Its own words still count;
-  * a byte es:[di+d] is the same at two reads through the same pointer slot when
-    only compares and jumps lie between: nothing writes it. This takes for granted
-    that no interrupt handler and no device changes it (the tick count at
-    0040:006C and video memory would);
-  * and al,imm leaves in AL only the bits of imm.
+  * and al,imm leaves in AL only the bits of imm;
+  * assumption 1: the two bytes of a near jump's or call's 16-bit displacement
+    name no address, they say how far the instruction goes from itself
+    (displacements()). Not where walked code could read them as data: through CS
+    at them, at a calculated address or through a copy of CS, or by a word or
+    pushed byte that names them. Assumed: no code calculates their address
+    otherwise;
+  * assumption 2: a string constant's bytes form no jump, they are text
+    (strings()). Only the literal's length byte and characters, all printable;
+    only when walked code passes its address once, straight to 0AF8:0B0B or
+    0AF8:0B98, and does not read DI or SI after the call before writing them;
+    and only when nothing decoded leads into the text: it lies behind a return,
+    a jmp or another such text, no walked code runs it or holds a constant that
+    lies in it, and no jump or call goes into it that bytes form which neither
+    walked code nor such a text holds.
+    Assumed: no code calculates a way into it.
 """
 import functools
 from hashlib import sha256
@@ -65,6 +68,9 @@ if not __debug__:
 
 LIST = Path(__file__).with_name("dos16_unreachable.json")
 KEYS = {"routine", "address", "bytes", "routine_sha256", "proof", "reason"}
+# What a proof may rest on; an entry that rests on any lists their numbers under "assumptions".
+ASSUMPTIONS = {1: "no code calculates the address of a jump's displacement bytes",
+               2: "no code calculates a way into a string constant"}
 KIND = "guard-values"
 PROLOGUE = b"\x55\x89\xe5"
 JCC = ("jo", "jno", "jb", "jae", "je", "jne", "jbe", "ja", "js", "jns", "jp", "jnp", "jl", "jge", "jle", "jg")
@@ -93,8 +99,12 @@ def load_list(rows, path=None):
     need(isinstance(entries, list), "the list must be a JSON array")
     listed, seen = {}, set()
     for e in entries:
-        need(isinstance(e, dict) and set(e) == KEYS and all(isinstance(e[k], str) and e[k] for k in KEYS),
-             "an entry has exactly these text fields", sorted(KEYS), e)
+        need(isinstance(e, dict) and set(e) - {"assumptions"} == KEYS
+             and all(isinstance(e[k], str) and e[k] for k in KEYS), "an entry has exactly these text fields", sorted(KEYS), e)
+        if "assumptions" in e:
+            numbers = e["assumptions"]
+            need(isinstance(numbers, list) and numbers and all(type(n) is int and n in ASSUMPTIONS for n in numbers)
+                 and numbers == sorted(set(numbers)), "assumptions are numbers of ASSUMPTIONS, sorted; none: no key", e)
         need(e["routine"] in rows, "entry for a routine that this checker does not run", e["routine"])
         need(e["proof"] == KIND, "unknown kind of proof", e["proof"])
         key = e["routine"], int(e["address"], 16)
@@ -145,26 +155,7 @@ def operand(insn, op):
     m = op.mem
     if m.base == x86.X86_REG_BP and not m.index and not m.segment:
         return "bp", bits, m.disp
-    if bits == 8 and m.base == x86.X86_REG_DI and not m.index and m.segment == x86.X86_REG_ES:
-        return "es", bits, m.disp          # walk() adds the pointer slot, or gives it up
     return "any", bits, None
-
-
-SLOT = ("es:di", 0, None)               # which [bp+d] the pointer in ES:DI was loaded from
-
-
-def far_byte(values, name):
-    """The place a byte es:[di+d] stands for: the slot its pointer came from, else a place nothing is known of."""
-    if name[0] != "es":
-        return name
-    slot = values.get(SLOT, ())
-    return ("far", name[1], (min(slot), name[2])) if len(slot) == 1 else ("any", name[1], None)
-
-
-def pointer_slot(insn):
-    """d of "les di, ptr [bp + d]", a pointer parameter or local; None for anything else."""
-    found = re.fullmatch(r"di, ptr \[bp ([+-]) (0x[0-9a-f]+|\d+)\]", insn.op_str) if insn.mnemonic == "les" else None
-    return int(found[2], 0) * (1 if found[1] == "+" else -1) if found else None
 
 
 def values_of(state, name):
@@ -275,7 +266,7 @@ def walk(body, start, elsewhere=()):
             reach(target(i), unknown)
             reach(after, unknown)
         elif m == "cmp":
-            reach(after, (values, tuple(far_byte(values, operand(i, op)) for op in i.operands)))
+            reach(after, (values, tuple(operand(i, op) for op in i.operands)))
         elif m == "call" and start < target(i) < end:       # a call into the routine itself
             reach(target(i), unknown)
             reach(after, unknown)
@@ -285,10 +276,6 @@ def walk(body, start, elsewhere=()):
             mask = i.operands[1].imm & 0xFF
             al = frozenset(v & mask for v in values.get(("reg", 8, "al"), every(8)))
             reach(after, (after_al(values, al), None))          # AND sets the flags itself: no compare's any more
-        elif pointer_slot(i) is not None:       # it writes ES and DI only, and leaves the flags
-            kept = {k: v for k, v in values.items() if k != ("reg", 16, "di")}
-            kept[SLOT] = frozenset((pointer_slot(i),))
-            reach(after, (kept, flags))
         else:                      # anything else, stores and calls included
             reach(after, unknown)
     return states, insns
@@ -307,7 +294,7 @@ def edge(mnemonic, values, flags, wanted):
         return None
     narrowed = dict(values)
     for name, found in ((left, a_out), (right, b_out)):
-        if name[0] in ("reg", "bp", "far"):
+        if name[0] in ("reg", "bp"):
             narrowed[name] = found
     return narrowed, flags
 
@@ -334,8 +321,7 @@ def why_not(states, insns, address):
     while todo:                       # back through the instructions that keep what is known
         for a in ways_in(insns, todo.pop()):
             i = insns[a]
-            keeps = (i.mnemonic in JCC + ("jmp", "cmp") or loads_al(i) or masks_al(i)
-                     or pointer_slot(i) is not None)
+            keeps = i.mnemonic in JCC + ("jmp", "cmp") or loads_al(i) or masks_al(i)
             if a in states and a not in seen and keeps:
                 seen.add(a)
                 todo.append(a)
@@ -458,6 +444,11 @@ def displacements(code, walked):
     owners, taken_as, data = {}, {}, named_positions(code)
     for a, i in walked.items():
         raw = bytes(i.bytes)
+        if i.mnemonic == "mov" and i.op_str.endswith(", cs") or raw == b"\x0e" and code[a + 1:a + 2] not in (b"\xe8", b"\x57"):
+            return set()      # CS goes somewhere else than a near call's far frame or a text's far pointer
+        if 0x2E in i.prefix and not any(op.type == x86.X86_OP_MEM and op.mem.segment == x86.X86_REG_CS
+                                        for op in i.operands) and i.mnemonic.split()[-1] not in LOOPS + JCC:
+            return set()      # a read through CS that names no address (xlatb, lods, movs)
         place = (a + 1 if raw[:1] in (b"\xe8", b"\xe9") and len(raw) == 3 else
                  a + 2 if raw[:1] == b"\x0f" and 0x80 <= raw[1] <= 0x8F and len(raw) == 4 else None)
         if place is not None:
@@ -473,26 +464,78 @@ def displacements(code, walked):
             if taken_as[p] == taken_as[p + 1] == {a} and not {p - 1, p, p + 1} & data}
 
 
+def kept_nowhere(code, at):
+    """Whether, from `at` on, DI is written before it is read, on every path: nothing keeps the text's address
+    that "mov di" put there. A far call into a resident segment passes (its arguments are on the stack), any
+    other call, an INT or an indirect jump does not. A path may end in a return."""
+    from capstone import x86
+    cs, seen = decoder(), set()
+    todo = [at]
+    while todo:
+        a = todo.pop()
+        if a in seen:
+            continue
+        seen.add(a)
+        i = next(cs.disasm(code[a:a + 16], a, 1), None) if 0 <= a < len(code) else None
+        if i is None:
+            return False
+        m = i.mnemonic.split()[-1]
+        if m in RETURNS:
+            continue
+        read, written = i.regs_access()
+        if x86.X86_REG_DI in read:
+            return False
+        if x86.X86_REG_DI in written:
+            continue
+        if m == "lcall":
+            if "[" in i.op_str or int(re.split("[:,]", i.op_str)[0], 0) not in RESIDENT_SEGMENTS:
+                return False
+        elif m in CALLS:
+            return False
+        if m.startswith("j") or m in LOOPS:
+            if not (i.op_str.startswith("0x") or i.op_str.isdigit()):
+                return False
+            todo.append(int(i.op_str, 0) & 0xFFFF)
+        if m != "jmp":
+            todo.append(a + i.size)
+    return True
+
+
 def strings(code, start, end, walked):
-    """[(from, to)] of the string constants outside the routine: walked code passes one straight to a string routine
-    ("mov di,x / push cs / push di / lcall"), its length byte says where it ends, all its characters are printable,
-    no walked code runs it, and no word or pushed byte of the unit but the taking "mov di" names a position in it
-    (a push / ret or a table could go there)."""
+    """[(from, to)] of the string constants outside the routine that are text and nothing else, as assumption 2
+    says in the module's text: length byte and characters of a literal that walked code passes once, straight to a
+    string routine ("mov di,x / push cs / push di / lcall"), and that nothing decoded leads into."""
     run = {a + k for a, i in walked.items() for k in range(i.size)}
-    takes = [a for a, i in walked.items() if bytes(i.bytes)[:1] == b"\xbf" and i.size == 3
-             and code[a + 3:a + 5] == b"\x0e\x57" and code[a + 5:a + 10] in STRING_ROUTINES]
-    operands = {a + 1 for a in takes}
-    named = named_positions(code, operands)
+    takers = [a for a, i in walked.items() if bytes(i.bytes)[:1] == b"\xbf" and i.size == 3
+              and code[a + 3:a + 5] == b"\x0e\x57" and code[a + 5:a + 10] in STRING_ROUTINES]
+    taken = {a: int.from_bytes(code[a + 1:a + 3], "little") for a in takers}
+    named = named_positions(code, {a + 1 for a in takers})
     found = set()
-    for a in takes:
-        x = int.from_bytes(code[a + 1:a + 3], "little")
-        if x >= len(code):
+    for a in takers:
+        x = taken[a]
+        if x >= len(code) or not kept_nowhere(code, a + 10):
             continue
         stop = x + 1 + code[x]
-        if (stop <= len(code) and (stop <= start or x >= end) and not (run | named) & set(range(x, stop))
+        inside = set(range(x, stop))
+        if (stop <= len(code) and (stop <= start or x >= end) and not run & inside
+                # One use: no other word, pushed byte or second "mov di" names a position in the literal.
+                and not (named | {v for b, v in taken.items() if b != a}) & inside
                 and all(0x20 <= c <= 0x7E for c in code[x + 1:stop])):
             found.add((x, stop))
-    return sorted(found)
+    # Nothing runs on into a text: it lies behind a return, a jmp or another text that does.
+    shut = {a + i.size for a, i in walked.items() if i.mnemonic.split()[-1] in RETURNS + ("jmp", "ljmp")}
+    behind = set()
+    for x, stop in sorted(found):
+        if x in shut:
+            behind.add((x, stop))
+            shut.add(stop)
+    # Nor does a jump or call formed by bytes that no walked code holds (and no text) go into one.
+    while True:
+        entered = {t for p, t in jumped_to(code, start, end, behind) if p not in run}
+        left = {(x, stop) for x, stop in behind if not entered & set(range(x, stop))}
+        if left == behind:
+            return sorted(behind)
+        behind = left
 
 
 def jumped_to(code, start, end, text=()):
@@ -537,30 +580,60 @@ def words_inside(code, start, end, insns, text=(), jumps=()):
 
 
 def prove(entries, start, end, routine_sha256, code, stub_entries):
-    """({addresses}, report lines) for one overlay routine; raises when an entry does not hold."""
+    """({addresses}, report lines) for one overlay routine; raises when an entry does not hold, or when it does
+    not list exactly the assumptions its proof needs."""
     body = code[start:end]
     need(sha256(body).hexdigest() == routine_sha256, "the routine is not the one in its case file")
     _, insns = walk(body, start)
-    # A computed return (push X / ret), a table or a jump outside can go to any of these, with anything known.
     walked = code_outside(code, start, end, stub_entries, insns)
     walked.update(insns)
-    text, jumps = strings(code, start, end, walked), displacements(code, walked)
-    held = words_inside(code, start, end, insns, text, jumps)
-    states, insns = walk(body, start, held)
+
+    @functools.lru_cache(None)
+    def proof(assumed):
+        """(states, instructions, held starts, texts, displacement positions) under these assumptions."""
+        text = strings(code, start, end, walked) if 2 in assumed else []
+        jumps = displacements(code, walked) if 1 in assumed else set()
+        # A computed return (push X / ret), a table or a jump outside can go to any of these, with anything known.
+        held = words_inside(code, start, end, insns, text, jumps)
+        states, decoded = walk(body, start, held)
+        return states, decoded, held, text, jumps
+
+    def refusal(address, where, assumed):
+        states, decoded, _, text, jumps = proof(assumed)
+        try:
+            need(address not in states, "a path reaches it", where)
+            outside_references(code, start, end, address, stub_entries, decoded, text, jumps)
+        except AssertionError as error:
+            return error
+        return None
+
     out, lines = set(), []
-    if held:
-        lines.append("also walked, with every value unknown, from the addresses that the unit names (a word, a "
-                     "pushed byte, a near jump or call outside the routine): %s" % " ".join("%#x" % w for w in held))
     for e in entries:
         address = int(e["address"], 16)
         where = e["routine"], hex(address)
         need(e["routine_sha256"] == routine_sha256, "routine hash changed", where)
         need(address in insns, "not needed: no instruction of the routine starts there", where)
-        i = insns[address]
-        need(bytes(i.bytes).hex() == e["bytes"], "instruction bytes differ", where)
-        need(address not in states, "a path reaches it", where)
-        outside_references(code, start, end, address, stub_entries, insns, text, jumps)
+        need(bytes(insns[address].bytes).hex() == e["bytes"], "instruction bytes differ", where)
+        rests = frozenset()
+        if refusal(address, where, rests):
+            rests = frozenset(ASSUMPTIONS)
+            against = refusal(address, where, rests)
+            if against:
+                raise against
+            for n in sorted(ASSUMPTIONS, reverse=True):          # leave out each that the proof does without
+                if not refusal(address, where, rests - {n}):
+                    rests -= {n}
+        rests = sorted(rests)
+        need(e.get("assumptions", []) == rests, "the entry does not list the assumptions its proof rests on", where,
+             "needed %s, listed %s" % (rests, e.get("assumptions", [])))
+        states, decoded, held = proof(frozenset(rests))[:3]
+        if held and not any(l.startswith("also walked") for l in lines):
+            lines.append("also walked, with every value unknown, from the addresses that the unit names (a word, a "
+                         "pushed byte, a near jump or call outside the routine): %s" % " ".join("%#x" % w for w in held))
         out.add(address)
-        reasons = why_not(states, insns, address)
-        lines += ["%s %#x can never run: %s" % (e["routine"], address, reasons[0])] + reasons[1:]
+        reasons = why_not(states, decoded, address)
+        said = ", proved under assumption%s %s" % ("s" if len(rests) > 1 else "",
+                                                   " and ".join(map(str, rests))) if rests else ""
+        lines += ["%s %#x can never run%s: %s" % (e["routine"], address, said, reasons[0])] + reasons[1:]
+        lines += ["  assumption %d: %s" % (n, ASSUMPTIONS[n]) for n in rests]
     return out, lines
