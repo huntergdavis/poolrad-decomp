@@ -1,5 +1,5 @@
 id,kind,image_offset,source_file_offset,boundary,overlay_far_sites,loader_far_sites,decoded_near_sites,init_fallthrough,classification,confidence
-RES_00BA_0442,overlay_called,0x00FE2,0x010BE,exact_pascal_prologue,16,0,1,0,unresolved,unresolved
+RES_00BA_0442,overlay_called,0x00FE2,0x010BE,exact_pascal_prologue,16,0,1,0,game_verified,verified
 RES_00BA_0767,overlay_called,0x01307,0x013E3,exact_pascal_prologue,28,0,7,0,game_verified,verified
 RES_00BA_08EF,overlay_called,0x0148F,0x0156B,exact_pascal_prologue,1,0,2,0,game_verified,verified
 RES_00BA_0973,overlay_called,0x01513,0x015EF,exact_pascal_prologue,2,0,2,0,game_verified,verified
