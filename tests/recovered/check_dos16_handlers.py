@@ -335,9 +335,13 @@ def never_run(row, entries):
     """The addresses the row's cases need not reach, each proved on the original bytes."""
     if not entries:
         return frozenset()
-    code, _, stub_entries = program(row)
-    assert stub_entries is not None, (row["id"], "no proof for a resident routine")
-    addresses, lines = dos16_unreachable.prove(entries, row["start"], row["end"], row["sha256"], code, stub_entries)
+    if "segment" in row:
+        from dos16_resident_unreachable import prove
+        addresses, lines = prove(row, entries, DOS, ROOT)
+    else:
+        code, _, stub_entries = program(row)
+        assert stub_entries is not None, (row["id"], "no overlay stub entries")
+        addresses, lines = dos16_unreachable.prove(entries, row["start"], row["end"], row["sha256"], code, stub_entries)
     print("\n".join(lines))
     return addresses
 
