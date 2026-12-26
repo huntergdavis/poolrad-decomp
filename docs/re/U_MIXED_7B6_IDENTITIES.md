@@ -54,9 +54,9 @@ The direct sites below are reached instructions in the caller's body; far sites 
 | `OVL_0086_2C43` | Runs the restoration path announced with “is restored”. | Loads the target-list head `DS:6C95/6C97` (`+2C49h`, `+2C4Ch`; [U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md), [U86_SPIRITUAL_HAMMER_19C3_CPU.md](U86_SPIRITUAL_HAMMER_19C3_CPU.md)). When `C+74h` is nonzero, adds to the upper-limit byte `C+32h` and the byte it limits, `C+11Bh` (`+2C83h`, `+2C8Dh`; [CHARACTER_FIELD_032.md](CHARACTER_FIELD_032.md)). At `+2D98h` increments the byte indexed from `C+96h` using the saved slot index. When the scan supplied the index, it selects one of the level-display bytes ([DOS_CHARACTER_DISPLAY_FIELDS.md](../formats/DOS_CHARACTER_DISPLAY_FIELDS.md)). The meanings of `C+74h` and `C+75h` are not asserted. |
 | `OVL_005E_2908` | Finds the largest qualifying value across the party list. | Reads the party head `DS:5D96/5D98` (`+2912h`, `+2915h`) and follows each record's far link at `C+104h`/`C+106h` (`+2969h`, `+296Eh`; [RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). A matching `C+10Eh` byte and nonzero `C+10Dh` select the path that calls near `005E:0123` (`+2935h`, `+293Fh`, `+294Eh`; [RESIDENT_CHARACTER_FIELD_ZERO.md](RESIDENT_CHARACTER_FIELD_ZERO.md), [RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). Compares the returned value after halving it as an unsigned value (`+2953h`, `+295Bh`); does not assign a new meaning to either condition byte. |
 
-## Checks and outstanding evidence
+## Checks
 
-Coverage below means every instruction was visited by at least one case that returned, not just by a refused-call case. The per-row evidence reports represent the run named in each cell; a pending cell makes no parity claim. Original bytes run in Unicorn; the outside calls are stubs, and AF after a shift is not checked.
+Coverage below means every instruction was visited by at least one case that returned, not just by a refused-call case. Original bytes run in Unicorn and outside calls are stubbed. FLAGS are compared whole at every outside call and on return. The processor leaves AF undefined after a shift; the checker takes the value as Unicorn leaves it (0).
 
 | Routine | Cases, returning-case instruction coverage | Refused calls | Memory sets (whole case / between calls) | Compiler checks | Branch directions not seen |
 |---|---|---|---|---|---|
@@ -66,9 +66,9 @@ Coverage below means every instruction was visited by at least one case that ret
 | `OVL_0077_0AB3` | 98 cases; 243 instructions | all 29 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
 | `OVL_0038_2122` | 76 cases; 238 instructions | all 21 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
 | `OVL_002F_09DF` | 107 cases; 310 instructions | all 30 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
-| `OVL_0020_0ECD` | 81 cases; 297 instructions | all 29 sites | no difference / 1 differing cases | pending | none |
-| `OVL_0086_2C43` | 71 cases; 158 instructions | all 4 sites | 58 differing cases / 64 differing cases | pending | none |
-| `OVL_005E_2908` | 25 cases; 44 instructions | all 2 sites | no difference / no difference | pending | none |
+| `OVL_0020_0ECD` | 81 cases; 297 instructions | all 29 sites | no difference / 1 differing cases | GCC -O0: PASS; Clang -O2: PASS | none |
+| `OVL_0086_2C43` | 71 cases; 158 instructions | all 4 sites | 58 differing cases / 64 differing cases | GCC -O0: PASS; Clang -O2: PASS | none |
+| `OVL_005E_2908` | 25 cases; 44 instructions | all 2 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
 
 Fixture number types: `integer-case audit: files=9, cases=832, integers=50159, errors=0`. Keys in a JSON object and the hex byte payloads are text by schema; `null` on `stop` is the no-stop sentinel.
 
@@ -76,29 +76,30 @@ C smoke test: `dos16 handlers: 26093 checks, 0 failed`.
 
 ### Read-set differences
 
-The other six rows have no width or order difference. For the rows below, a stretch runs from entry or from an outside return to the next outside call or routine return. These are observations, not an acceptance decision.
+The other six rows have no read- or write-set difference. A stretch runs from entry or an outside return to the next outside call or routine return. The differences below change which plain-RAM reads happen, not any register, FLAGS or memory byte at an outside call or return.
 
-- `OVL_001C_19B0`: reads missing from 31 of 43 returning cases per whole case and 32 of 43 per stretch. For `[BP-1]`, original `+1B48h` writes and `+1B4Bh` reads (stretch 9 `0xE7FFD`, stretch 14 `0x36FFD`). For `[BP-63h]`, `+1B6Eh` writes and `+1B71h` reads (stretches 10 and 14 `0xE7F9B`, stretch 15 `0x36F9B`). For `[BP-64h]`, `+1B8Dh` writes and `+1B90h` reads (stretch 11 `0xE7F9A`, stretch 16 `0x36F9A`), or `+1BCAh` writes and `+1BCDh` reads (stretch 12 `0xE7F9A`). For `[BP-62h]`, `+1C65h` writes and `+1C68h` reads (stretch 11 `0xE7F9C`). Each pair is within its own stretch.
-- `OVL_0020_0ECD`: one extra read in case 46, stretch 16, `[BP-2]` at `0xE2102`. C line 168 reads the byte before the combined test; the original tests `[BP-1]` at `+10A9h` and branches around the `[BP-2]` read at `+10AFh` when the first byte is nonzero. There is no original write or read of that byte in this stretch of case 46. It was read earlier in the case, so the whole-case sets agree.
-- `OVL_0086_2C43`: 58 of 67 returning cases differ per whole case and 64 of 67 per stretch. The missing read is `[BP-7]` (`0x36FF7`, `0xE7FF7`, `0xE20FD`) in stretches 0, 1, 7, 8, 9, 10 and 12: `+2CD3h` writes it, and `+2CD6h` and `+2CDFh` read it on the traced paths. The extra reads appear in stretches 0–39. The C reads the low table word at `DS:[DI+409Bh]` (line 124) before testing the high word; the original reads it at `+2D0Ch` only on the high-equal path from `+2D03h`. For the low bound `[BP-Bh..BP-Ah]` (e.g. `0x36FF3/4`, `0xE7FF3/4`, `0xE20F9/A`), C lines 130 and 191 read before the signed-high comparison; the original reads at `+2D3Bh` and `+2DB1h` only when the high words compare equal. The original initializes this bound at `+2CB2h` and updates it at `+2D80h`; those writes are not themselves differences. No difference was reported in the sets of bytes written.
+- `OVL_001C_19B0`: reads missing from 31 of 43 returning cases per whole case and 32 of 43 per stretch. For `[BP-1]`, original `+1B48h` writes and `+1B4Bh` reads (stretch 9 `0xE7FFD`, stretch 14 `0x36FFD`). For `[BP-63h]`, `+1B6Eh` writes and `+1B71h` reads (stretches 10 and 14 `0xE7F9B`, stretch 15 `0x36F9B`). For `[BP-64h]`, `+1B8Dh` writes and `+1B90h` reads (stretch 11 `0xE7F9A`, stretch 16 `0x36F9A`), or `+1BCAh` writes and `+1BCDh` reads (stretch 12 `0xE7F9A`). For `[BP-62h]`, `+1C65h` writes and `+1C68h` reads (stretch 11 `0xE7F9C`). The C keeps the byte just written. Each original write and read pair has no intervening write or call.
+- `OVL_0020_0ECD`: one extra read in case 46, stretch 16, `[BP-2]` at `0xE2102`. C line 168 reads the byte before the combined test; the original tests `[BP-1]` at `+10A9h` and branches around the `[BP-2]` read at `+10AFh` when the first byte is nonzero. The C uses the byte only on the path that reads it in the original, with no write or call between the early load and that decision. In case 46 the original skips the read in this stretch; it read the same byte earlier, so the whole-case sets agree.
+- `OVL_0086_2C43`: 58 of 67 returning cases differ per whole case and 64 of 67 per stretch. The missing read is `[BP-7]` (`0x36FF7`, `0xE7FF7`, `0xE20FD`) in stretches 0, 1, 7, 8, 9, 10 and 12: `+2CD3h` writes it, and `+2CD6h` and `+2CDFh` read it on the traced paths with no intervening write or call; the C keeps the value. The extra reads appear in stretches 0–39. The C reads the low table word at `DS:[DI+409Bh]` (line 124) before testing the high word; the original reads it at `+2D0Ch` only on the high-equal path from `+2D03h`. For the low bound `[BP-Bh..BP-Ah]` (e.g. `0x36FF3/4`, `0xE7FF3/4`, `0xE20F9/A`), C lines 130 and 191 read before the signed-high comparison; the original reads at `+2D3Bh` and `+2DB1h` only when the high words compare equal. The earlier loads from plain RAM are used only where the original reads those low words. No write or call occurs between the C loads and the corresponding original reads when taken. The original bound stores at `+2CB2h` and `+2D80h` are not themselves differences; the sets of bytes written agree.
 
 ## Single changes to the C
 
-The pinned sweeps have 2,701 single changes: 2,337 reported by their checker, 70 that did not compile, and 294 to account for below. The repaired sweep for `OVL_0086_2C43` includes the three new reloads. Of its 224 mutations, 21 have grounds inherited from unchanged lines of the old sweep. Mutations of the three added lines were detected by the repaired sweep except for removing the reload at C line 90. Added case 71 agrees with the original on unchanged C and detects that removal at the first outside call.
+The pinned sweeps have 2,701 single changes: 2,337 reported by their checker, 70 that did not compile, and 294 to account for below. The repaired sweep for `OVL_0086_2C43` includes the three new reloads. Of its 224 mutations, 21 have grounds inherited from unchanged lines of the old sweep. Mutations of the three added lines were detected by the repaired sweep except for removing the reload at C line 90. Added case 71 agrees with the original on unchanged C and detects that removal at the first outside call. In `OVL_002F_09DF`, case 96 detects raising the loop bound at C line 318. This is distinct from increasing the table declaration at line 316.
 
 | Ground | Changes |
 |---|---:|
-| case | 1 |
-| case-prior | 59 |
-| claim-read | 121 |
-| coordinator-read | 1 |
+| case | 59 |
+| case-prior | 2 |
+| claim-read | 120 |
 | endless | 13 |
 | flags-safe | 23 |
-| read | 13 |
+| instruction-read | 1 |
+| layout | 4 |
+| read | 9 |
 | same-code | 62 |
 | unused-element | 1 |
 
-`case` means an added case exposed the single change in the packet-local replay. `case-prior` means an earlier recorded run exposed it, but the packet-local replay is not recorded here. `same-code` uses the comparison after GCC's tree optimizations with opaque memory operations (`-O2 -fno-ivopts -fno-tree-vectorize -fno-tree-slp-vectorize`); each number in that class was checked not to modify a table declaration or initializer. `flags-safe` means the original sets the flags again before use. `endless` is a repeated loop state, not a timeout. `read` and `coordinator-read` are recorded line-by-line reasons; `claim-read` is the blind reader's reason with planted false claims, not a test run. `unused-element` is separate from same-code: the two reads of the direction table are both in the loop with indices 0 through 7, so the ninth element added by the size change is never read.
+`case` means an added case exposed the single change in the packet-local replay. `case-prior` means an earlier recorded run exposed it, but the packet-local replay is not recorded here. `same-code` uses the comparison after GCC's tree optimizations with opaque memory operations (`-O2 -fno-ivopts -fno-tree-vectorize -fno-tree-slp-vectorize`); each number in that class was checked not to modify a table declaration or initializer. `flags-safe` means the original sets the flags again before use. `endless` is a repeated loop state, not a timeout. `read` and `instruction-read` are recorded instruction-level reasons. `claim-read` is a written claim decided by a blind reading with planted false claims, not a proof. `layout` holds only under the stated disjoint placement; artificial overlap is outside that limit and the change is open there. `open` has no settlement. `unused-element` is separate from same-code: the two reads of the direction table are both in the loop with indices 0 through 7, so the ninth element added by the size change is never read.
 
 | Routine | Line of the C file | Settled by | Text |
 |---|---|---|---|
@@ -178,7 +179,7 @@ The pinned sweeps have 2,701 single changes: 2,337 reported by their checker, 70
 | `OVL_0038_2122` | 136 | claim-read | reader: L136 only visible at return when M37=0: cmp(1,0) and cmp(2,0) give identical flags; otherwise L144 overwrites |
 | `OVL_0038_2122` | 144, 162, 199, 205, 213, 221 | same-code |  |
 | `OVL_0038_2122` | 205 | claim-read | reader: L205 v32>0: CF=0 either way (dec8 keeps it); then L213 cmp |
-| `OVL_0038_2122` | 213 | claim-read | reader: L213 same; L221 cmp overwrites |
+| `OVL_0038_2122` | 213 | claim-read | reader: The preceding unsigned comparison with zero leaves CF clear; the optional decrement preserves CF and the comparison at C line 221 sets FLAGS again. |
 | `OVL_0038_2122` | 221 | claim-read | reader: L221 CF passes through inc8 L229, but L234 cmp overwrites before any call |
 | `OVL_0038_2122` | 133 | read | set_al sets no flags, line 134 stores limit directly rather than AL, and line 135 immediately overwrites AL with 1 before any read or call. |
 | `OVL_0038_2122` | 144, 162 | flags-safe |  |
@@ -190,25 +191,24 @@ The pinned sweeps have 2,701 single changes: 2,337 reported by their checker, 70
 | `OVL_0038_2122` | 196 | read | set_al sets no flags, line 197 stores inner_lim directly rather than AL, and line 198 immediately overwrites AL with 1 before any read or call. |
 | `OVL_0038_2122` | 199 | claim-read | reader: L199 overwritten by L205 or L245 cmp before any call |
 | `OVL_0038_2122` | 207 | read | ES:DI still holds ss:[bp+ARG_P8] from line 203 with no call, memory write, or change to ES:DI in between, and les changes no flags. |
-| `OVL_0038_2122` | 211 | read | ES:DI still holds ss:[bp+ARG_P8] from line 207 (or line 203 if v32 == 0) with no call or change to ES:DI; the only memory write in between is wr8 to es:[di+0x32] on line 209, and les changes no flags. |
+| `OVL_0038_2122` | 211 | layout | Removing this pointer reload preserves the access if the byte written at ES:[DI+32h] on C line 209 is outside the four argument bytes at SS:[BP+ARG_P8]. Under artificial overlap the write can alter the pointer before the reload; outside the disjoint layout the change is open. |
 | `OVL_0038_2122` | 215 | read | ES:DI still holds ss:[bp+ARG_P8] from line 211 with no call, memory write, or change to ES:DI in between, and les changes no flags. |
-| `OVL_0038_2122` | 219 | read | ES:DI still holds ss:[bp+ARG_P8] from line 215 (or line 211 if vb1 == 0) with no call or change to ES:DI; the only memory write in between is wr8 to es:[di+0xB1] on line 217, and les changes no flags. |
+| `OVL_0038_2122` | 219 | layout | Removing this pointer reload preserves the access if the byte written at ES:[DI+B1h] on C line 217 is outside the four argument bytes at SS:[BP+ARG_P8]. Under artificial overlap the write can alter the pointer before the reload; outside the disjoint layout the change is open. |
 | `OVL_0038_2122` | 223 | read | ES:DI still holds ss:[bp+ARG_P8] from line 219 with no call, memory write, or change to ES:DI in between, and les changes no flags. |
-| `OVL_0038_2122` | 227 | read | ES:DI still holds ss:[bp+ARG_P8] from line 223 (or line 219 if v11b == 0) with no call or change to ES:DI; the only memory write in between is wr8 to es:[di+0x11B] on line 225, and les changes no flags. |
+| `OVL_0038_2122` | 227 | layout | Removing this pointer reload preserves the access if the byte written at ES:[DI+11Bh] on C line 225 is outside the four argument bytes at SS:[BP+ARG_P8]. Under artificial overlap the write can alter the pointer before the reload; outside the disjoint layout the change is open. |
 | `OVL_0038_2122` | 234 | claim-read | reader: L234 overwritten by L245 cmp (break) or L205 cmp (after inc8) |
 | `OVL_0038_2122` | 293 | read | ES:DI still holds ss:[bp+ARG_P8] from line 289 with no call, memory write, or change to ES:DI in between, and les changes no flags. |
-| `OVL_0038_2122` | 326 | read | ES:DI still holds ss:[bp+ARG_P8] from line 321 with no call or change to ES:DI; the only memory write in between is wr8 to es:[di+0x73] on line 322, and les changes no flags. |
+| `OVL_0038_2122` | 326 | layout | Removing this pointer reload preserves the access if the byte written at ES:[DI+73h] on C line 322 is outside the four argument bytes at SS:[BP+ARG_P8]. Under artificial overlap the write can alter the pointer before the reload; outside the disjoint layout the change is open. |
 | `OVL_002F_09DF` | 134 | claim-read | reader: l134: only runs inc16 when AL==0, so ax&0xFF01 == ax&0xFF00; same value and same flags |
 | `OVL_002F_09DF` | 171 | claim-read | reader: l171 flags: if hit>0, xor8 (l174) sets all six before the call; if hit==0, cmp8(tile) l187 sets them; branches use C values |
 | `OVL_002F_09DF` | 203, 298 | same-code |  |
 | `OVL_002F_09DF` | 302 | claim-read | reader: l302 flags: if break, cmp8(m6,2) l339 sets them; otherwise cmp8(key,0x0D) l304; branch on C value |
 | `OVL_002F_09DF` | 316 | unused-element | only reads dir_keys[i] in the loop with 0 <= i < 8; new element [8] is not read |
-| `OVL_002F_09DF` | 318 | claim-read | reader: l318: an extra i=8 round still gives dir=8 (the same if it matches or not); flags reset by cmp8(dir,8) l329 (dir_keys[8] is an OOB read in C but its value does not matter) |
 | `OVL_002F_09DF` | 171 | claim-read | reader: l171 removed: xor8 l174 or cmp8(tile) l187 sets all flags before any call |
 | `OVL_002F_09DF` | 187 | claim-read | reader: l187 removed, tile==0 path: the flags left are from cmp8(hit=0,0), the same as cmp8(tile=0,0); if tile!=0, xor8 l192 sets them |
 | `OVL_002F_09DF` | 203, 298 | flags-safe |  |
 | `OVL_002F_09DF` | 302 | claim-read | reader: l302 removed: cmp8(m6,2) l339 or cmp8(key,0x0D) l304 sets flags first |
-| `OVL_002F_09DF` | 310 | coordinator-read | At +0AC8h, AL is stored to the frame key byte. There is no intervening call or write to AL or that byte before +0ACBh reloads it, so removing the reload retains the stored value. |
+| `OVL_002F_09DF` | 310 | instruction-read | At +0AC8h, AL is stored to the frame key byte. There is no intervening call or write to AL or that byte before +0ACBh reloads it, so removing the reload retains the stored value. |
 | `OVL_002F_09DF` | 319 | claim-read | reader: l319 removed: cmp8(dir,8) l329 sets flags before any call; dir comes from C compares |
 | `OVL_0020_0ECD` | 112, 118, 122, 132, 137, 141, 149, 228 | same-code |  |
 | `OVL_0020_0ECD` | 118 | flags-safe |  |
@@ -234,8 +234,30 @@ The pinned sweeps have 2,701 single changes: 2,337 reported by their checker, 70
 | `OVL_0086_2C43` | 85, 91 | claim-read | reader: AL still = q |
 | `OVL_0086_2C43` | 115 | claim-read | reader: AX overwritten before any use: table_off 29/31, 107/108 in the next round, or 178/179 after the loop |
 | `OVL_0086_2C43` | 121, 156 | flags-safe |  |
-| `OVL_0086_2C43` | 127 | claim-read | reader: same inputs as line 123, no write between: off, CX, DI are the same; AX, DX loaded at 125/126; FLAGS set again by cmp16 line 48 |
+| `OVL_0086_2C43` | 127 | claim-read | reader: Both table_off calls use the same saved index bytes with no intervening write. The following word loads replace AX and DX, and the next comparison sets FLAGS. |
 | `OVL_0086_2C43` | 196 | claim-read | reader: ES:DI still from line 188; only reads and compares between |
+
+### Blind-claim packs used here
+
+Counts in the last column are claims used here, not total claims in the pack. Plant counts are whole-pack results.
+
+| Pack | Reader | Plants found | Claims used here |
+|---|---|---|---|
+| `a-c15` | Claude Opus 5.5 | 7/7 | 5 |
+| `a-c16` | Claude Opus 5.5 | 7/7 | 20 |
+| `a2-c5` | Claude Opus 5.5 | 11/11 | 4 |
+| `a2-c8` | Claude Opus 5.5 | 11/11 | 14 |
+| `a2-c9` | Claude Opus 5.5 | 10/10 | 7 |
+| `b-c17` | Claude Opus 5.6 | 7/7 | 12 |
+| `b2-c21` | Claude Opus 5.6 | 10/10 | 46 |
+| `b2-c6` | Claude Opus 5.6 | 9/9 | 12 |
+
+None of `cl-fin-a`, `cl-fin-b`, `cl-fin-c` or `cl-find` supplied a claim for these nine rows.
+
+## Not verified
+
+Prior-proof replays have completed for 6 of 9 rows. 1 mutation replay reached its time limit, which establishes no result. GitHub runs full CI.
+
 
 ## Limits
 
