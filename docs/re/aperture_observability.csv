@@ -72,6 +72,7 @@ overlay_u1c_handler_10d1_dos16.c,flat,no,no
 overlay_u1c_handler_179b_dos16.c,flat,no,no
 overlay_u1c_handler_19b0_dos16.c,flat,no,no
 overlay_u1c_handler_1db1_dos16.c,flat,no,no
+overlay_u1c_handler_1ef8_dos16.c,flat,no,no
 overlay_u1c_handler_25cb_dos16.c,flat,no,no
 overlay_u1c_handler_2775_dos16.c,flat,no,no
 overlay_u1c_handler_2aa2_dos16.c,flat,no,no

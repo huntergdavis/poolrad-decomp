@@ -1,8 +1,12 @@
 """Check every premise of the closed 1EF8 proof; never install a list entry."""
 import contextlib
+from hashlib import sha256
 import io
+from pathlib import Path
 import struct
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import check_dos16_handlers as C
 import dos16_1ef8_unreachable as P
@@ -67,6 +71,19 @@ class Assumptions(unittest.TestCase):
                 C.never_run(row(),entries)
 
 
+    def test_one_wrong_entry_instruction_byte_refused(self):
+        # The media audit is tested separately; let only entry bytes disagree.
+        decoded = {a: SimpleNamespace(bytes=b'\x90') for a in P.EXCLUDED}
+        reason = ' '.join(f'Assumption {i}: {s}.' for i,s in enumerate(P.ASSUMPTIONS,1))
+        entries = [dict(routine=P.ROW,address=hex(a),bytes='90',routine_sha256=P.BODY_SHA,reason=reason)
+                   for a in sorted(P.EXCLUDED)]
+        with patch.object(Path,'read_bytes',return_value=b''), patch.object(P,'audit',return_value=(decoded,[])):
+            self.assertEqual(C.never_run(row(),entries),P.EXCLUDED)
+            entries[0]['bytes'] = '91'
+            with self.assertRaisesRegex(AssertionError,'entry instruction bytes changed'):
+                C.never_run(row(),entries)
+
+
 @unittest.skipUnless(all((C.DOS/f).is_file() for f in ('START.EXE','GAME.OVR')), 'owner DOS files not available')
 class Pinned(unittest.TestCase):
     def test_checker_dispatch_with_exact_pinned_addresses_and_assumptions(self):
@@ -112,6 +129,78 @@ class Pinned(unittest.TestCase):
                 first=P.LAST if premise=='alternate entry' else P.FIRST
                 uc.emu_start(16*cs+first,16*cs+P.END,count=64)
                 self.assertEqual(seen[-1],P.DEAD)
+
+    def test_admissible_final_je_path_is_refused_before_edge_removal(self):
+        evaluate = P.evaluate
+        # Applying the existing countermodel forces a taken path in the evaluator.
+        # Layout, bytes, roots and exact whole-row closure are all still pinned.
+        with patch.object(P,'evaluate',side_effect=lambda edges,cut: evaluate(edges,cut,asynchronous_write=True)):
+            with self.assertRaisesRegex(AssertionError,'some admissible path takes the final JE'):
+                self.audit_pinned_files()
+
+    def test_different_exclusion_set_is_refused(self):
+        closure = P.closure
+        def one_dead_start_still_reached(roots,edges,stop=()):
+            reached = closure(roots,edges,stop)
+            if not stop and P.DEAD not in edges[P.LAST]:  # only the final whole-row closure
+                return reached | {P.DEAD}
+            return reached
+        with patch.object(P,'closure',side_effect=one_dead_start_still_reached):
+            with self.assertRaisesRegex(AssertionError,'exclusion set is not exactly the authorized block'):
+                self.audit_pinned_files()
+
+    def audit_pinned_files(self):
+        return P.audit((C.DOS/'START.EXE').read_bytes(),(C.DOS/'GAME.OVR').read_bytes(),C.ROOT)
+
+    def test_pinned_word_scan_checks_expanded_image(self):
+        C.program(row())  # use the checker's overlay-tool search path
+        from resident_loader_map import unpack
+        image, *rest = unpack((C.DOS/'START.EXE').read_bytes())
+        changed = bytes(image) + P.PAIR.to_bytes(2,'little')
+        with patch('resident_loader_map.unpack',return_value=(changed,*rest)):
+            with self.assertRaisesRegex(AssertionError,r'pinned file word names \+25A7'):
+                self.audit_pinned_files()
+
+    def test_second_cross_boundary_root_refused(self):
+        finditer = P.re.finditer
+        def duplicate_pair(pattern,code,*args):
+            hits = finditer(pattern,code,*args)
+            if pattern==b'\xcb\x22':
+                return iter([*hits,SimpleNamespace(start=lambda: P.PAIR+1)])
+            return hits
+        with patch.object(P.re,'finditer',side_effect=duplicate_pair):
+            with self.assertRaisesRegex(AssertionError,r'another raw source names \+22CB'):
+                self.audit_pinned_files()
+
+    def test_incoming_edge_that_bypasses_cut_start_refused(self):
+        code=C.program(row())[0]
+        body={i.address:i for i in U.decoder().disasm(code[P.START:P.END],P.START)}
+        edges={a:P.next_ips(i,body) for a,i in body.items()}
+        edges[P.START] += (0x2204,)
+        with self.assertRaisesRegex(AssertionError,'decoded path bypasses the cut start'):
+            P.verify_cut(body,edges)
+
+    def test_resident_far_collision_without_fixup_refused(self):
+        code,fixups,stubs=C.program(row())
+        _,body=U.walk(code[P.START:P.END],P.START)
+        missing=P.RESIDENT_COLLISION[0]+3
+        self.assertIn(missing,fixups)
+        with self.assertRaisesRegex(AssertionError,'outside far offset enters the row'):
+            P.decode_outside(code,stubs,set(fixups)-{missing},body)
+
+    def test_additional_store_or_call_refused_even_with_matching_cut_digest(self):
+        code=C.program(row())[0]
+        # A same-size store, and a direct call outside the row whose fallthrough
+        # is still on the cut. Neither changes the cut's address set/edges.
+        for off,mutation in ((0x2207,b'\x88\x07'),(0x2204,struct.pack('<Bh',0xe8,0x1000-0x2207))):
+            with self.subTest(off=hex(off)):
+                mutant=bytearray(code); mutant[off:off+len(mutation)]=mutation
+                body={i.address:i for i in U.decoder().disasm(bytes(mutant[P.START:P.END]),P.START)}
+                edges={a:P.next_ips(i,body) for a,i in body.items()}
+                digest=sha256(b''.join(bytes(body[a].bytes) for a in sorted(graph()))).hexdigest()
+                with patch.object(P,'CUT_SHA',digest):
+                    with self.assertRaisesRegex(AssertionError,'unexpected store, call or interrupt in the cut'):
+                        P.verify_cut(body,edges)
 
     def test_additional_store_or_call_on_the_cut_refused(self):
         code=C.program(row())[0]
