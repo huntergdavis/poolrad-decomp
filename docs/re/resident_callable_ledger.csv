@@ -137,7 +137,7 @@ RES_08AE_137C,near_only_start,0x09E5C,0x09B59,direct_near_target,0,0,3,0,unresol
 RES_08AE_13B1,near_only_start,0x09E91,0x09B8E,direct_near_target,0,0,3,0,unresolved,candidate
 RES_08AE_1742,near_only_start,0x0A222,0x09F1F,direct_near_target,0,0,5,0,unresolved,candidate
 RES_08AE_17AE,near_only_start,0x0A28E,0x09F8B,direct_near_target,0,0,5,0,unresolved,candidate
-RNEAR_0A2FA,near_only_start,0x0A2FA,0x09FF7,direct_near_target,0,0,2,0,unresolved,candidate
+RES_08AE_181A,near_only_start,0x0A2FA,0x09FF7,direct_near_target,0,0,2,0,unresolved,candidate
 RNEAR_0A42E,near_only_start,0x0A42E,0x0A127,direct_near_target,0,0,1,0,linked_crt_inferred,high_inference
 RNEAR_0A497,near_only_start,0x0A497,0x0A190,direct_near_target,0,0,1,0,linked_crt_inferred,high_inference
 RNEAR_0A4E5,near_only_start,0x0A4E5,0x0A1DE,direct_near_target,0,0,1,0,linked_crt_inferred,high_inference
