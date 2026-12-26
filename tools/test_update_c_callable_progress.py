@@ -98,7 +98,7 @@ def make_temp_repo(
 
 
 def card(count, without):
-    return (f"The checkpoint is **{count} strict full-C game routines** of the {TOTAL} counted (1 overlay, 1 resident), "
+    return (f"The checkpoint is **{count} strict full-C routines** of the {TOTAL} counted (1 overlay, 1 resident), "
             f"{without} of them without a game identity, and more.\n")
 
 
