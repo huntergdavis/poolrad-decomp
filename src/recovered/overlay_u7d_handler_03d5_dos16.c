@@ -37,6 +37,8 @@ static void copy_from_49d2(machine *m, cpu *c)
         c->di = c->ax;
         c->di = shl16(c, c->di, 1);
         wr16(m, c->ss, (uint16_t)(c->bp + c->di - LOC_BUF), c->dx);
+        /* Re-read [bp - 0Fh] (+0403): the listing compares memory after +0400. */
+        i = rd8(m, c->ss, (uint16_t)(c->bp - LOC_I));
         cmp8(c, i, 6);
         if (i == 6)
             return;
@@ -56,6 +58,8 @@ static void copy_to_49d2(machine *m, cpu *c)
         c->dx = rd16(m, c->ss, (uint16_t)(c->bp + c->di - LOC_BUF));
         uint16_t off = slot_addr_49d2(m, c, i);
         wr16(m, c->es, (uint16_t)(off + 0x6E00), c->dx);
+        /* Re-read [bp - 0Fh] (+0462): the write at +045D can hit the counter. */
+        i = rd8(m, c->ss, (uint16_t)(c->bp - LOC_I));
         cmp8(c, i, 6);
         if (i == 6)
             return;

@@ -1,0 +1,21 @@
+{
+ "id": "RES_08AE_1742",
+ "segment": 2222,
+ "start": 5954,
+ "end": 6062,
+ "sha256": "6128c5126be22f692937ccbb5e5eb2b07c85081a04f086e9bb84579486258484",
+ "calls": [],
+ "fixups": [[5963, 9029]],
+ "source": "src/recovered/resident_08ae_1742_dos16.c",
+ "symbol": "pr_res_08ae_1742",
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [[0, 950276, "0000"], [0, 145839, "0000341200007856"]], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [[0, 950276, "0200"], [0, 145855, "ffff00000100ffff"]], "al": {}, "stop": null},
+  {"seed": 1, "layout": 0, "pokes": [[0, 950276, "0000"], [0, 145839, "0000000000000000"]], "al": {}, "stop": null},
+  {"seed": 1, "layout": 0, "pokes": [[0, 950276, "0000"], [0, 145839, "0100FFFF34120080"]], "al": {}, "stop": null},
+  {"seed": 1, "layout": 0, "pokes": [[0, 950276, "0100"], [0, 145847, "000001000000FF7F"]], "al": {}, "stop": null},
+  {"seed": 1, "layout": 0, "pokes": [[0, 950276, "0200"], [0, 145855, "0100000000000100"]], "al": {}, "stop": null},
+  {"seed": 1, "layout": 0, "pokes": [[0, 950276, "0301"], [0, 147911, "02000000FEFF0300"]], "al": {}, "stop": null},
+  {"note": "n 9 and n 45: param=0x1F8F aliases si+0x055F to 0x01D7 so high byte is DS_BUSY (0x01D8)", "seed": 1, "layout": 0, "pokes": [[0, 950276, "8f1f"], [0, 144935, "0000"]], "al": {}, "stop": null}
+ ]
+}

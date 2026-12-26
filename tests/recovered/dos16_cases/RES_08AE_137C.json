@@ -1,0 +1,21 @@
+{
+ "id": "RES_08AE_137C",
+ "segment": 2222,
+ "start": 4988,
+ "end": 5041,
+ "sha256": "2dbbe197d8c276b5cb7dc04dc19e0156b06d1772f880396de147fc244470696d",
+ "calls": [],
+ "fixups": [[4991, 9029], [5012, 9029]],
+ "events": ["int", "out"],
+ "source": "src/recovered/resident_08ae_137c_dos16.c",
+ "symbol": "pr_res_08ae_137c",
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": 1},
+  {"seed": 3, "layout": 0, "pokes": [], "al": {}, "stop": 2},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": 3},
+  {"seed": 5, "layout": 0, "pokes": [], "al": {}, "stop": 4},
+  {"seed": 6, "layout": 0, "pokes": [], "al": {}, "stop": 5},
+  {"seed": 1, "layout": 0, "pokes": [], "al": {}, "stop": null, "int": {"1": {"bx": 4660, "es": 22136}}}
+ ]
+}

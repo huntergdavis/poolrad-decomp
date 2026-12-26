@@ -28,6 +28,8 @@ font_8x8d_201.c,flat,no,no
 memory_bus.c,bus,yes-with-ega-oracle,yes
 overlay_0077_275b_cpu.c,flat,no,no
 overlay_ecl_store_hook.c,flat,no,no
+overlay_u16_handler_0042_dos16.c,flat,no,no
+overlay_u16_handler_00ac_dos16.c,flat,no,no
 overlay_u17_handler_0000_dos16.c,flat,no,no
 overlay_u17_handler_0206_dos16.c,flat,no,no
 overlay_u17_handler_0627_dos16.c,flat,no,no
@@ -201,6 +203,7 @@ overlay_u25_string_cores.c,flat,no,no
 overlay_u25_tilde_caps_156d.c,flat,no,no
 overlay_u2f_bandage_0fff_cpu.c,flat,no,no
 overlay_u2f_handler_0000.c,flat,no,no
+overlay_u2f_handler_007a_dos16.c,flat,no,no
 overlay_u2f_handler_01f6_dos16.c,flat,no,no
 overlay_u2f_handler_031a_dos16.c,flat,no,no
 overlay_u2f_handler_0666_dos16.c,flat,no,no
@@ -242,6 +245,7 @@ overlay_u33_grid_pattern_040f.c,flat,no,no
 overlay_u33_grid_pattern_0615.c,flat,no,no
 overlay_u33_grid_roll_0000.c,flat,no,no
 overlay_u33_handler_1244_dos16.c,flat,no,no
+overlay_u33_handler_19f5_dos16.c,flat,no,no
 overlay_u33_handler_1e31_dos16.c,flat,no,no
 overlay_u33_neighbourhood_0810.c,flat,no,no
 overlay_u33_pair_writer_0b97.c,flat,no,no
@@ -734,6 +738,7 @@ overlay_u86_friends_13d8_cpu.c,flat,no,no
 overlay_u86_handler_008a_dos16.c,flat,no,no
 overlay_u86_handler_08c3_dos16.c,flat,no,no
 overlay_u86_handler_0a91_dos16.c,flat,no,no
+overlay_u86_handler_0c20_dos16.c,flat,no,no
 overlay_u86_handler_0f4f_dos16.c,flat,no,no
 overlay_u86_handler_100f_dos16.c,flat,no,no
 overlay_u86_handler_1040_dos16.c,flat,no,no
@@ -775,6 +780,7 @@ overlay_u86_handler_2ee5_dos16.c,flat,no,no
 overlay_u86_handler_2f4d_dos16.c,flat,no,no
 overlay_u86_handler_2fd0_dos16.c,flat,no,no
 overlay_u86_handler_3058_dos16.c,flat,no,no
+overlay_u86_handler_30d9_dos16.c,flat,no,no
 overlay_u86_handler_328a_dos16.c,flat,no,no
 overlay_u86_handler_331a_dos16.c,flat,no,no
 overlay_u86_healing_2e4d_cpu.c,flat,no,no
@@ -838,6 +844,7 @@ overlay_u9e_entry8_roll.c,flat,no,no
 overlay_u9e_entry8_system_call_0e0e.c,flat,no,no
 overlay_u9e_entry9_roll_latch_0e2e.c,flat,no,no
 overlay_u9e_entry_1081.c,flat,no,no
+overlay_u9e_handler_0000_dos16.c,flat,no,no
 overlay_u9e_handler_0026_dos16.c,flat,no,no
 overlay_u9e_handler_0160_dos16.c,flat,no,no
 overlay_u9e_handler_0ae7_dos16.c,flat,no,no
@@ -861,6 +868,7 @@ overlay_unit38_effects.c,flat,no,no
 overlay_unit38_effects_next.c,flat,no,no
 overlay_unit38_helper.c,flat,no,no
 overlay_unit38_walk.c,flat,no,no
+resident_0000_00f6_dos16.c,flat,no,no
 resident_00ba_0442_dos16.c,flat,no,no
 resident_00ba_0767_dos16.c,flat,no,no
 resident_00ba_08ef_dos16.c,flat,no,no
@@ -921,6 +929,7 @@ resident_0464_mirror_15c7_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0464_postprocess_02a5_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0464_sprite_0d71_cpu.c,flat,no,yes
 resident_0464_video_mode_cpu.c,flat,no,no
+resident_0709_0000_dos16.c,flat,no,no
 resident_0709_0071_dos16.c,flat,no,no
 resident_0709_017c_dos16.c,flat,no,no
 resident_0709_0b66_dos16.c,flat,no,no
@@ -944,10 +953,13 @@ resident_0709_text_06a7_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0709_time_0c3f_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0709_timed_message_0d68_cpu.c,bus,yes-with-ega-oracle,yes
 resident_0802_0000_cpu.c,flat,no,no
+resident_0802_0000_dos16.c,flat,no,no
 resident_0802_0020_cpu.c,flat,no,no
+resident_0802_0020_dos16.c,flat,no,no
 resident_0802_0040_cpu.c,flat,no,no
 resident_0802_0105_cpu.c,flat,no,no
 resident_0802_0175_cpu.c,flat,no,no
+resident_0802_0175_dos16.c,flat,no,no
 resident_0802_0193_cpu.c,flat,no,no
 resident_0802_0212_dos16.c,flat,no,no
 resident_0802_025d_cpu.c,flat,no,no
@@ -964,6 +976,20 @@ resident_0899_0122_dos16.c,flat,no,no
 resident_0899_idle_0104_cpu.c,flat,no,no
 resident_0899_quit_0000_cpu.c,flat,no,no
 resident_0899_readkey_0059_cpu.c,flat,no,no
+resident_08ae_0000_dos16.c,flat,no,no
+resident_08ae_006c_dos16.c,flat,no,no
+resident_08ae_00dc_dos16.c,flat,no,no
+resident_08ae_017b_dos16.c,flat,no,no
+resident_08ae_01a5_dos16.c,flat,no,no
+resident_08ae_137c_dos16.c,flat,no,no
+resident_08ae_13b1_dos16.c,flat,no,no
+resident_08ae_13ea_dos16.c,flat,no,no
+resident_08ae_1477_dos16.c,flat,no,no
+resident_08ae_14ec_dos16.c,flat,no,no
+resident_08ae_157a_dos16.c,flat,no,no
+resident_08ae_1742_dos16.c,flat,no,no
+resident_08ae_17ae_dos16.c,flat,no,no
+resident_08ae_181a_dos16.c,flat,no,no
 resident_08ae_byte_181a_cpu.c,flat,no,no
 resident_08ae_delay_006c_cpu.c,flat,no,no
 resident_08ae_dispatch_00dc_cpu.c,flat,no,no
