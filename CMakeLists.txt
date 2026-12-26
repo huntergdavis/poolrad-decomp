@@ -489,6 +489,16 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_handler_331a_dos16.c
                                     src/recovered/overlay_u31_handler_0fc1_dos16.c
                                     src/recovered/overlay_u6c_handler_1f37_dos16.c
+                                    src/recovered/resident_08ae_160b_dos16.c
+                                    src/recovered/overlay_u9e_handler_02fa_dos16.c
+                                    src/recovered/overlay_u86_handler_3092_dos16.c
+                                    src/recovered/overlay_u25_handler_054e_dos16.c
+                                    src/recovered/overlay_u25_handler_1a6f_dos16.c
+                                    src/recovered/overlay_u6f_handler_01b8_dos16.c
+                                    src/recovered/overlay_u6f_handler_02ae_dos16.c
+                                    src/recovered/overlay_u3b9_handler_00a2_dos16.c
+                                    src/recovered/overlay_u6a_handler_0fbc_dos16.c
+                                    src/recovered/overlay_u6f_handler_1602_dos16.c
                                     src/recovered/overlay_u17_handler_0627_dos16.c
                                     src/recovered/overlay_u1c_handler_0450_dos16.c
                                     src/recovered/overlay_u1c_handler_2775_dos16.c
@@ -2019,6 +2029,10 @@ if(BUILD_TESTING)
     add_executable(poolrad_dos16_handlers_tests tests/recovered/test_dos16_handlers.c tests/recovered/test_dos16_adc16.c tests/recovered/test_dos16_helpers.c)
     target_link_libraries(poolrad_dos16_handlers_tests PRIVATE poolrad_recovered)
     add_test(NAME poolrad_dos16_handlers_tests COMMAND poolrad_dos16_handlers_tests)
+
+    add_executable(poolrad_res_08ae_160b_target_tests tests/recovered/test_res_08ae_160b_target.c)
+    target_link_libraries(poolrad_res_08ae_160b_target_tests PRIVATE poolrad_recovered)
+    add_test(NAME poolrad_res_08ae_160b_target_tests COMMAND poolrad_res_08ae_160b_target_tests)
 
     add_executable(poolrad_overlay_u38_handler_05eb_tests
                    tests/recovered/test_overlay_u38_handler_05eb.c)
