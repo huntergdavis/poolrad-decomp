@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "c6aa8b41176090d7fe9d24781afecb6d27578d8c33f36feaf0e4c1133c824c67",
-    "credited_without_identity": "a892d4c4430afc8e24e996758fafaf4be1ceec3f94a466d55ee623a06cb8679f",
-    "full_c_map": "0c8f982e790eb4c0320b1dc418f179b60d0082c45a021236044d05646d1f2161",
+    "credited_without_identity": "0162954ff8d94b81b925b4cbeda7e8f9296be0a31c37a8065cb6345cd9a58483",
+    "full_c_map": "77e5716a49879e7685834047cf8f69266fc805353a12fa6183efe7bffde56a30",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,25 +10,25 @@
     "reviewed_identities": "6fc9d9611cc6e092a5a3a838956798378c5b00dffd79c78b1c4799d9bad28ee9",
     "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
   },
-  "credited_without_identity": 80,
+  "credited_without_identity": 81,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
-  "queue_originals": 904,
-  "queue_sha256": "f20ecad9e54dae14e56c5b2190bcef329a623c2a9c86a8b6052ad2df1aa5acd0",
+  "queue_originals": 905,
+  "queue_sha256": "d344478933cf26f6df4fe1bffa9d26f9c61789ea444aa0989403b48d5dbecf07",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z, point 3 (0016_0042 by name, factor 1 through the stored hook) and point 4 (0000_00F6 and 0016_00AC meet factor 1, a closed exception for these two); on the tool change #2404, 2026-12-26 about 13:08Z: start the accounting run for the three rows after its merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md:1-235",
-    "body_bytes": 106,
-    "body_sha256": "af7dd1cc3545d9c6e1b0cae16887cc5c47d2568912840a1fa7543c288ef38875",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0016_0042: 24 cases against the original instructions",
+    "body_bytes": 18,
+    "body_sha256": "33c03b49463f1b4404fcad1885e68fe44be456c566425be18ed0823a03cd23b4",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0016_00AC: 6 cases against the original instructions",
     "code_added_in_commit": "d0054ca8fd889c8059efecef7a843c625ebd9256",
     "evidence_doc": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "OVL_0016_0042",
+    "original_id": "OVL_0016_00AC",
     "packet_pr_merge": "fac5dfd9e62b89a5f9dcadb6430501d8997bfd98",
     "review_pr": 2401,
     "reviewed_commit": "9fffba5c18b8e0624dee94918f3ea92ce32d5897",
@@ -37,17 +37,17 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "heap-error hook. No decoded game call reaches it: OVL_0016_00AC stores the stub pointer 0016:0025, which resolves to +0042h, at DS:4414h, and SYSTEM calls through that pointer on a heap error. Its gate DS:49D0h has no documented meaning.",
+      "reason": "heap-error hook initialization. The start-up sequence at image 00F1h calls 0016:0020, the unit's initialization; the body stores 0016:0025 at DS:4414h/4416h, a SYSTEM hook and not game state.",
       "ruling": "VP 2026-12-25 (identity-72, points 3 and 4), by name"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 624,
+    "overlay": 625,
     "resident": 123
   },
-  "strict_full_c_originals": 747,
-  "unknown_ownership": 145,
+  "strict_full_c_originals": 748,
+  "unknown_ownership": 146,
   "verified_game_by_domain": {
     "overlay": 581,
     "resident": 89
