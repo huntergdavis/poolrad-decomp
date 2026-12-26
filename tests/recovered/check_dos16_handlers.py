@@ -14,7 +14,9 @@ memory, and return as the callee's own RETF does. Compared are the state at
 every outside call (14 registers and all RAM) and the state at the end. In a
 case with "stop" the C's callback refuses that call; the C must return
 CALL_ABORT with the state at the callee's entry. A row passes only if its cases
-that run to the end reach every instruction; cases with "stop" do not count.
+that run to the end reach every instruction; cases with "stop" do not count. The only
+exception is an instruction that dos16_unreachable.json names and
+dos16_unreachable.py proves, in the same run, can never run.
 
 AF after a shift is undefined. The library sets it to 1. This checker builds the
 C with 0, as Unicorn leaves it, so it says nothing about AF after a shift.
@@ -29,6 +31,8 @@ import random
 import subprocess
 import sys
 import tempfile
+
+import dos16_unreachable
 
 CHECKER_ROWS = ("OVL_0017_0000", "OVL_0017_0206", "OVL_001C_0001", "OVL_001C_02E0",
                 "OVL_001C_03B4", "OVL_001C_0817", "OVL_001C_0856", "OVL_001C_0951",
@@ -149,22 +153,37 @@ def load(row):
     return data
 
 
-def original(row):
-    """The body from GAME.OVR or START.EXE with its call segments loaded, and the stub addresses."""
-    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+def program(row):
+    """The unit or segment that holds the row, its loader's call segment sites, and a unit's stub words."""
     sys.path.insert(0, str(ROOT / "tools/overlay"))
     ovr, exe = (DOS / "GAME.OVR").read_bytes(), (DOS / "START.EXE").read_bytes()
     assert sha256(ovr).hexdigest() == OVR_SHA and sha256(exe).hexdigest() == EXE_SHA
-    start, end = row["start"], row["end"]
     if "segment" in row:                 # a resident routine: START.EXE as its own loader expands it
         from resident_loader_map import relocations, unpack
         expanded, base = bytes(unpack(exe)[0]), row["segment"] * 16
-        assert row["id"] == "RES_%04X_%04X" % (row["segment"], start) and "unit" not in row
-        code, sites = expanded[base:base + 0x10000], [s - base for s in relocations(exe, expanded)[0]]
-    else:
-        from overlay_inventory import find_units, parse_mz
-        unit = next(u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if u["stub_para"] == row["unit"])
-        code, sites = ovr[unit["ovr_offset"]:unit["ovr_offset"] + unit["code_size"]], unit["fixups"]
+        assert row["id"] == "RES_%04X_%04X" % (row["segment"], row["start"]) and "unit" not in row
+        return expanded[base:base + 0x10000], [s - base for s in relocations(exe, expanded)[0]], None
+    from overlay_inventory import find_units, parse_mz
+    unit = next(u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if u["stub_para"] == row["unit"])
+    return ovr[unit["ovr_offset"]:unit["ovr_offset"] + unit["code_size"]], unit["fixups"], unit["entries"]
+
+
+def never_run(row, entries):
+    """The addresses the row's cases need not reach, each proved on the original bytes."""
+    if not entries:
+        return frozenset()
+    code, _, stub_entries = program(row)
+    assert stub_entries is not None, (row["id"], "no proof for a resident routine")
+    addresses, lines = dos16_unreachable.prove(entries, row["start"], row["end"], row["sha256"], code, stub_entries)
+    print("\n".join(lines))
+    return addresses
+
+
+def original(row):
+    """The body from GAME.OVR or START.EXE with its call segments loaded, and the stub addresses."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+    start, end = row["start"], row["end"]
+    code, sites, _ = program(row)
     body = code[start:end]
     assert sha256(body).hexdigest() == row["sha256"]
     ins = list(Cs(CS_ARCH_X86, CS_MODE_16).disasm(body, start))
@@ -197,10 +216,18 @@ def instruction_starts(row, image):
     return {i.address for i in Cs(CS_ARCH_X86, CS_MODE_16).disasm(image, row["start"])}
 
 
-def require_coverage(name, instructions, returned, reached):
-    """Refuse a row whose cases never run to the end, or miss instructions when they do."""
+def require_coverage(name, instructions, returned, reached, never=frozenset(), stopped=frozenset()):
+    """Refuse a row whose cases never run to the end, or miss instructions when they do.
+
+    never holds the proved addresses of never_run(). No case, stopped ones
+    included, may run one of them.
+    """
     assert returned, (name, "no case runs to the end")
-    missing = sorted(instructions - reached)
+    absent = sorted(never - instructions)
+    assert not absent, (name, "listed as never run but not an instruction of the routine", [hex(a) for a in absent])
+    ran = sorted(never & (reached | stopped))
+    assert not ran, (name, "listed as never run but a case runs it", [hex(a) for a in ran])
+    missing = sorted(instructions - never - reached)
     assert not missing, (name, "not reached by a case that runs to the end", [hex(a) for a in missing])
 
 
@@ -339,6 +366,7 @@ def main():
     if len(sys.argv) != 2 or sys.argv[1] not in CHECKER_ROWS + ("all", "--compile-only"):
         raise SystemExit("usage: check_dos16_handlers.py ROW|all|--compile-only")
     rows = [load(row) for row in (CHECKER_ROWS if sys.argv[1] in ("all", "--compile-only") else sys.argv[1:])]
+    listed = dos16_unreachable.load_list(CHECKER_ROWS)
     with tempfile.TemporaryDirectory(prefix="poolrad-dos16-") as folder:
         models = build(rows, folder)
         if sys.argv[1] == "--compile-only":
@@ -346,13 +374,15 @@ def main():
             return
         for row in rows:
             image, stubs = original(row)
-            reached, returned = set(), 0
+            never = never_run(row, listed.get(row["id"]))
+            reached, stopped, returned = set(), set(), 0
             for number, case in enumerate(row["cases"], 1):
-                compare(row, image, stubs, models[row["id"]], number, case, set() if case["stop"] else reached)
+                compare(row, image, stubs, models[row["id"]], number, case, stopped if case["stop"] else reached)
                 returned += not case["stop"]
-            require_coverage(row["id"], instruction_starts(row, image), returned, reached)
-            print("%s original-byte full-state parity: %d cases, %d instructions reached" % (
-                row["id"], len(row["cases"]), len(reached)))
+            require_coverage(row["id"], instruction_starts(row, image), returned, reached, never, stopped)
+            print("%s original-byte full-state parity: %d cases, %d instructions reached%s" % (
+                row["id"], len(row["cases"]), len(reached),
+                ", %d listed as never run" % len(never) if never else ""))
 
 
 if __name__ == "__main__":
