@@ -26,13 +26,14 @@ walk does not reach, to the middle of an instruction.
 
 The walk knows very little, on purpose. It follows the values of 8- and 16-bit
 registers and of [bp+d] words and bytes, and only through cmp, a conditional
-jump, jmp, mov al,imm and and al,imm. Any other
+jump, jmp, mov al,imm and and al,imm (and, at the two reads of SAME_BYTE, the
+byte read). Any other
 instruction, every call and every store included, makes every value unknown
 again. An unknown value is every value. So it proves short guards such as "0 > a
 byte" and "a word cannot be > 0 after it was found <= 0 with no store between",
 and refuses everything it does not follow.
 
-Four facts, each with its reason. Two of them rest on an assumption; an entry
+Five facts, each with its reason. Three of them rest on an assumption; an entry
 lists the numbers of those its proof needs ("assumptions": [1, 2]) and prove()
 finds them by trying without each:
   * a far call or jump into a resident segment (RESIDENT_SEGMENTS) does not
@@ -55,7 +56,14 @@ finds them by trying without each:
     a jmp or another such text, no walked code runs it or holds a constant that
     lies in it, and no jump or call goes into it that bytes form which neither
     walked code nor such a text holds.
-    Assumed: no code calculates a way into it.
+    Assumed: no code calculates a way into it;
+  * assumption 3, for OVL_0077_1CEE only: neither the byte nor the argument
+    [bp+6] changes between +1D1D and +1D27. The byte es:[di+2Eh] that the cmp
+    at +1D1D reads is the one the cmp at +1D27 reads, through the jne at +1D22
+    and the second "les di,[bp+6]" at +1D24, which loads the pointer again.
+    SAME_BYTE names these instructions and the les before them by address and
+    bytes; with any other instruction, order or way in, nothing is carried over.
+    Assumed: no interrupt handler and no device writes either of the two.
 """
 import functools
 from hashlib import sha256
@@ -70,7 +78,14 @@ LIST = Path(__file__).with_name("dos16_unreachable.json")
 KEYS = {"routine", "address", "bytes", "routine_sha256", "proof", "reason"}
 # What a proof may rest on; an entry that rests on any lists their numbers under "assumptions".
 ASSUMPTIONS = {1: "no code calculates the address of a jump's displacement bytes",
-               2: "no code calculates a way into a string constant"}
+               2: "no code calculates a way into a string constant",
+               3: "neither the byte nor the argument [bp+6] changes between +1D1D and +1D27"}
+# Assumption 3 is allowed for one row and these instructions only (VP rulings of 2026-12-26): the first load of the
+# pointer, the first read, the jne, the second load and the second read, each by address and bytes.
+SAME_BYTE = {"OVL_0077_1CEE": ((0x1D1A, "c47e06"), (0x1D1D, "26807d2e49"), (0x1D22, "750a"), (0x1D24, "c47e06"),
+                               (0x1D27, "26807d2e1c"))}
+LOADED_HERE = ("the first load", 0, None)       # in a state: ES:DI is what the first load of SAME_BYTE put there
+FAR_BYTE = ("the byte read", 8, None)           # and the byte es:[di+n] that the reads compare
 KIND = "guard-values"
 PROLOGUE = b"\x55\x89\xe5"
 JCC = ("jo", "jno", "jb", "jae", "je", "jne", "jbe", "ja", "js", "jns", "jp", "jnp", "jl", "jge", "jle", "jg")
@@ -205,12 +220,16 @@ def after_al(values, al):
     return kept
 
 
-def walk(body, start, elsewhere=()):
+def walk(body, start, elsewhere=(), guard=None):
     """{address: state before it} for every instruction that some path may reach, and the decode.
 
     A state is (values of followed places, the two operands of the cmp that set the flags).
     """
     insns = {i.address: i for i in decoder().disasm(body, start)}
+    first_load = first = kept_jcc = second_load = second = None
+    if guard and all(a in insns and bytes(insns[a].bytes).hex() == b for a, b in guard) \
+            and all(guard[n][0] + len(guard[n][1]) // 2 == guard[n + 1][0] for n in range(len(guard) - 1)):
+        first_load, first, kept_jcc, second_load, second = (a for a, _ in guard)
     end = start + len(body)
     need(insns and sum(i.size for i in insns.values()) == len(body), "the routine does not decode")
     order = list(insns)
@@ -239,8 +258,10 @@ def walk(body, start, elsewhere=()):
 
     states, work = {}, []
 
-    def reach(address, state):
+    def reach(address, state, keeps_byte=False):
         need(address in insns, "a path leaves the routine or enters an instruction", hex(address))
+        if not keeps_byte:
+            state = ({k: v for k, v in state[0].items() if k not in (LOADED_HERE, FAR_BYTE)}, state[1])
         new = state if address not in states else join(states[address], state)
         if states.get(address) != new:
             states[address] = new
@@ -254,14 +275,25 @@ def walk(body, start, elsewhere=()):
         m, after = i.mnemonic, a + insns[a].size
         if m in RETURNS:
             continue
-        if m == "jmp":
+        if a == first_load:
+            reach(after, ({LOADED_HERE: frozenset((1,))}, None), keeps_byte=True)
+        elif a in (first, second) and LOADED_HERE in values:        # a read of the byte through that pointer
+            left, right = (operand(i, op) if n else FAR_BYTE for n, op in enumerate(i.operands))
+            if a == first:
+                values = {k: v for k, v in values.items() if k != FAR_BYTE}
+            reach(after, (values, (left, right)), keeps_byte=True)
+        elif a == second_load and LOADED_HERE in values:
+            # ES:DI as before; the values hold the marker and the byte, no register. The flags go: a load leaves no
+            # compare's flags behind here.
+            reach(after, (values, None), keeps_byte=True)
+        elif m == "jmp":
             reach(target(i), (values, flags))
         elif m in JCC:
             jump = target(i)
             for wanted, way in ((True, jump), (False, after)):
                 state = edge(m, values, flags, wanted)
                 if state is not None:
-                    reach(way, state)
+                    reach(way, state, keeps_byte=a == kept_jcc and way == after)
         elif m in LOOPS:
             reach(target(i), unknown)
             reach(after, unknown)
@@ -294,7 +326,7 @@ def edge(mnemonic, values, flags, wanted):
         return None
     narrowed = dict(values)
     for name, found in ((left, a_out), (right, b_out)):
-        if name[0] in ("reg", "bp"):
+        if name[0] in ("reg", "bp") or name == FAR_BYTE:
             narrowed[name] = found
     return narrowed, flags
 
@@ -321,7 +353,7 @@ def why_not(states, insns, address):
     while todo:                       # back through the instructions that keep what is known
         for a in ways_in(insns, todo.pop()):
             i = insns[a]
-            keeps = i.mnemonic in JCC + ("jmp", "cmp") or loads_al(i) or masks_al(i)
+            keeps = i.mnemonic in JCC + ("jmp", "cmp", "les") or loads_al(i) or masks_al(i)
             if a in states and a not in seen and keeps:
                 seen.add(a)
                 todo.append(a)
@@ -589,17 +621,17 @@ def prove(entries, start, end, routine_sha256, code, stub_entries):
     walked.update(insns)
 
     @functools.lru_cache(None)
-    def proof(assumed):
+    def proof(routine, assumed):
         """(states, instructions, held starts, texts, displacement positions) under these assumptions."""
         text = strings(code, start, end, walked) if 2 in assumed else []
         jumps = displacements(code, walked) if 1 in assumed else set()
         # A computed return (push X / ret), a table or a jump outside can go to any of these, with anything known.
         held = words_inside(code, start, end, insns, text, jumps)
-        states, decoded = walk(body, start, held)
+        states, decoded = walk(body, start, held, SAME_BYTE.get(routine) if 3 in assumed else None)
         return states, decoded, held, text, jumps
 
-    def refusal(address, where, assumed):
-        states, decoded, _, text, jumps = proof(assumed)
+    def refusal(routine, address, where, assumed):
+        states, decoded, _, text, jumps = proof(routine, assumed)
         try:
             need(address not in states, "a path reaches it", where)
             outside_references(code, start, end, address, stub_entries, decoded, text, jumps)
@@ -614,19 +646,19 @@ def prove(entries, start, end, routine_sha256, code, stub_entries):
         need(e["routine_sha256"] == routine_sha256, "routine hash changed", where)
         need(address in insns, "not needed: no instruction of the routine starts there", where)
         need(bytes(insns[address].bytes).hex() == e["bytes"], "instruction bytes differ", where)
-        rests = frozenset()
-        if refusal(address, where, rests):
+        routine, rests = e["routine"], frozenset()
+        if refusal(routine, address, where, rests):
             rests = frozenset(ASSUMPTIONS)
-            against = refusal(address, where, rests)
+            against = refusal(routine, address, where, rests)
             if against:
                 raise against
             for n in sorted(ASSUMPTIONS, reverse=True):          # leave out each that the proof does without
-                if not refusal(address, where, rests - {n}):
+                if not refusal(routine, address, where, rests - {n}):
                     rests -= {n}
         rests = sorted(rests)
         need(e.get("assumptions", []) == rests, "the entry does not list the assumptions its proof rests on", where,
              "needed %s, listed %s" % (rests, e.get("assumptions", [])))
-        states, decoded, held = proof(frozenset(rests))[:3]
+        states, decoded, held = proof(routine, frozenset(rests))[:3]
         if held and not any(l.startswith("also walked") for l in lines):
             lines.append("also walked, with every value unknown, from the addresses that the unit names (a word, a "
                          "pushed byte, a near jump or call outside the routine): %s" % " ".join("%#x" % w for w in held))
