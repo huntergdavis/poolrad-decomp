@@ -218,8 +218,27 @@ class DeadBlocks(unittest.TestCase):
         behind = START + len(body) + 3                                # the neighbour's first instruction
         jump = b"\xeb" + (labels["after"] - behind - 2).to_bytes(1, "little", signed=True)
         code, words = unit(body, after=jump)
-        with self.assertRaisesRegex(AssertionError, "leads into it"):
+        with self.assertRaisesRegex(AssertionError, "a path reaches it"):
             prove(body, [entry(body, labels["after"])], code=code, stubs=words + [START + len(body)])
+
+
+class DeadBlocksAndWords(unittest.TestCase):
+    """The two starting rules together: a call counts only where a path gets to it, and a word is such a path."""
+
+    def prove_with_word(self, at, listed):
+        body, labels = dead_block()
+        code, words = unit(body, after=b"\xb8" + labels[at].to_bytes(2, "little"))    # mov ax,<address>
+        return prove(body, [entry(body, labels[listed])], code=code, stubs=words + [START + len(body)]), labels
+
+    def test_a_word_for_the_block_refuses_it(self):
+        for at, listed in (("back", "back"), ("gone", "after"), ("after", "inner")):
+            with self.subTest(at):
+                with self.assertRaisesRegex(AssertionError, "a path reaches it"):
+                    self.prove_with_word(at, listed)
+
+    def test_a_word_for_the_live_part_leaves_the_block_dead(self):
+        (out, _), labels = self.prove_with_word("on", "gone")
+        self.assertEqual(out, {labels["gone"]})
 
 
 class WrongEntries(unittest.TestCase):

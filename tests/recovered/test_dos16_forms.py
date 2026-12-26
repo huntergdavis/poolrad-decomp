@@ -8,6 +8,7 @@ All machine code and C here is written for the test: no game files, no recovered
 Needs capstone, unicorn and a C compiler.
 """
 import contextlib
+import gc
 from hashlib import sha256
 import io
 from pathlib import Path
@@ -21,6 +22,26 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_dos16_handlers as C          # noqa: E402
 import dos16_targets as T                 # noqa: E402
+
+import unicorn                            # noqa: E402
+
+_new_emulator = unicorn.Uc.__init__
+
+
+def _collect_first(self, *args, **kwargs):
+    """Each emulator takes 1 GB of address space and is freed only by the collector: two fit under a 3 GB limit."""
+    gc.collect()
+    _new_emulator(self, *args, **kwargs)
+
+
+def setUpModule():
+    gc.freeze()                          # the imported modules: not looked at again, so each collection is short
+    unicorn.Uc.__init__ = _collect_first
+
+
+def tearDownModule():
+    unicorn.Uc.__init__ = _new_emulator
+    gc.unfreeze()
 
 ROW = "OVL_TEST_0040"
 START = 0x40
