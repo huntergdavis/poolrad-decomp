@@ -1,34 +1,34 @@
 {
   "artifacts_sha256": {
     "classification": "f6f1fc7fc01d5ce14082597e1ca27126b02d659bb4a66ba7e8c16dd4a935833d",
-    "credited_without_identity": "6d112afe676909d11591966ca2d1c1ac4d62fb60a33f5d7c1f19803c89a44ff2",
-    "full_c_map": "673dc6ad37b719f9a8e55fac10fa87c5dda3b8ae5d4061375e1d93d049ff6be0",
+    "credited_without_identity": "caa32e6883b93035fff69d02a0aafe2087a83982abba4eda71589f80881193c7",
+    "full_c_map": "f3c55d590203fae4293c2d003f3b3baeeb460029d9a4974a268eefc41ef563b6",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "b64c179dff24a17e193eba05250ee8c32c4b82f662bc6b50232a2796f4dee96b",
+    "resident_audit": "1d4b2dbb9b8c80d2eca954ee74886e13a82c7e7dad1e61e3c607169f674cc4cf",
     "reviewed_identities": "da5ceda08cc111bb0baeb141c179f6770a29964ef5ab4f40af8a454e7058ef3b",
     "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
   },
-  "credited_without_identity": 73,
+  "credited_without_identity": 74,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 902,
-  "queue_sha256": "453740012f025709ad6e5919412e8b0c47a04a2f70b38e2bb49d98ad23c00b5e",
+  "queue_sha256": "12ed13ae4de221f0be5a0cf6468a9e5b635f385e1d2d7056deac5c92670cb189",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; owner, 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\"; on the five interrupt routines, 2026-12-26T06:52Z: they count as reached, a closed exception; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md:1-235",
-    "body_bytes": 145,
-    "body_sha256": "9771d96e147b4a52026eb6f89bc0a79f364eaabeb1bafe3fb79736fe2a57eaef",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_157A: 15 cases against the original instructions",
+    "body_bytes": 108,
+    "body_sha256": "6128c5126be22f692937ccbb5e5eb2b07c85081a04f086e9bb84579486258484",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_1742: 8 cases against the original instructions",
     "code_added_in_commit": "73c787305a44ecdc1f32d000e1e10d58b55c005c",
     "evidence_doc": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "RES_IMAGE_0A05A",
+    "original_id": "RES_IMAGE_0A222",
     "packet_pr_merge": "fac5dfd9e62b89a5f9dcadb6430501d8997bfd98",
     "review_pr": 2401,
     "reviewed_commit": "9fffba5c18b8e0624dee94918f3ea92ce32d5897",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "driver: advance one stream record. Near calls from 08AE:1477 at 08AE:149E and 08AE:14EC at 08AE:150D; its 08AE:15CC calls 08AE:160B.",
-      "ruling": "Owner 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\"; VP 2026-12-26: the interrupt handler and what it calls count as reached (closed exception for five routines)"
+      "reason": "driver: load stream records from the 055Fh table. Near callers include RES_08AE_00DC at +0107h and RES_08AE_017B at +0195h.",
+      "ruling": "Owner 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\""
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 591,
-    "resident": 119
+    "resident": 120
   },
-  "strict_full_c_originals": 710,
+  "strict_full_c_originals": 711,
   "unknown_ownership": 170,
   "verified_game_by_domain": {
     "overlay": 554,
