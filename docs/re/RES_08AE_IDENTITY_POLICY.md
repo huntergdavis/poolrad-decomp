@@ -1,5 +1,24 @@
 # 08AE dependency band: policy closure
 
+## What holds now (Owner, 2026-12-25)
+
+Question: "Should the 18 driver and helper functions count toward the 771?" Owner: "Yes."
+
+The 15 routines of this segment (`RES_08AE_0000`, `006C`, `00DC`, `017B`, `01A5`, `137C`, `13B1`, `13EA`, `1477`,
+`14EC`, `157A`, `160B`, `1742`, `17AE`, `181A`) may get strict credit **by name, without a game identity, marked
+`driver`** ([CREDIT_WITHOUT_IDENTITY.md](CREDIT_WITHOUT_IDENTITY.md)). This replaces, for these 15 and only for credit,
+the closure below. It changes nothing else: they are audio-driver and service code, **not game logic**; authorship
+remains unresolved; none gets a game identity; and no other routine of this segment can be credited.
+This is an address rule, independent of how a start is written: the driver's expanded START.EXE range is
+`[0x08AE0, 0x0A310)` per the [resident unit map](UNIT_OWNERSHIP.md).
+`08AE:1830` is `0A31:0000`, the next unit's initializer, not another driver entry.
+The progress counter separately excludes that initializer as [empty](STARTUP_UNITS.md).
+
+The text below is the disposition as it was written. Where it says that the band cannot be credited, the decision above
+replaced it on 2026-12-25.
+
+## Disposition of 2026-10-20
+
 Disposition: VP i19467, 2026-10-20; evidence baseline **a32aa524**.
 This receipt closes the 53 candidate rows that list `RES_00BA_16EC` among their
 callees, of which 21 are in unit 0x38 (57 candidates there), recorded in the
@@ -89,6 +108,9 @@ could answer authorship; none is supplied here. Behavior alone permits both
 in-house-driver and linked-library explanations.
 
 ## Reopening and cost
+
+(The owner-level decision named here was taken on 2026-12-25, for these 15 routines and three of segment 0802 only; see
+[What holds now](#what-holds-now-owner-2026-12-25). It does not reopen the other rows named below.)
 
 Reopening is an **owner-level policy decision**. The VP names the consistency
 cost: refused [RES_0464_2A0D](RESIDENT_PALETTE_2A0D_GATE.md) and the

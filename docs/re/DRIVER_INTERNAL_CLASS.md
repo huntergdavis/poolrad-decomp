@@ -1,5 +1,21 @@
 # Driver-internal bodies: a declared readiness class that is never a credit
 
+## What holds now (Owner, 2026-12-25)
+
+Question: "Should the 18 driver and helper functions count toward the 771?" Owner: "Yes."
+
+- The class is still **never a credit by itself**. The one exception: a routine on the owner's closed list
+  ([owner_countable_driver_helpers.csv](owner_countable_driver_helpers.csv)) may get strict credit **by name, without a
+  game identity, marked `driver`** ([CREDIT_WITHOUT_IDENTITY.md](CREDIT_WITHOUT_IDENTITY.md)). All nine members of
+  today are on it, and so is the deferred `01A5`.
+- A future member that is not on the list cannot be credited.
+- A member keeps its role as a ready dependency. Once credited it still reads `readiness=driver_internal` for its
+  callers in the candidate queue, is no overlay candidate, and counts among the strict resident ids.
+- These routines are driver code, not game logic.
+
+The statements below that a member is never a credit were written before this decision. It replaced them, for the listed
+routines only, on 2026-12-25.
+
 **Status: nine members, one deferred.** Members on main after this change, in landing order:
 - `181A` (#1247);
 - `0000` (#1255);
@@ -51,6 +67,7 @@ The 08AE policy states that driver helpers "do not become environment endpoints 
   - `partial_callee_models.csv`.
 
   The loader refuses a credit or manifest row that names a member **before any other check**, so an attempt to credit a member fails on the class itself.
+  (Since 2026-12-25 a strict credit by name of a listed member passes; see [What holds now](#what-holds-now-owner-2026-12-25).)
 - **Provenance:** a 64-hex body hash, a positive body size, a 40-hex reviewed commit and a positive review PR. The evidence document must exist under `docs/re/` and name both the member and its body hash.
 - **A missing declaration** leaves the target `resident_unmapped`, which is unready. This is fail-closed, and the same as before the class existed.
 

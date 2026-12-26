@@ -15,6 +15,7 @@ from pathlib import Path
 
 from classify_overlay import KNOWN_GAME_OVR_SHA256, KNOWN_START_EXE_SHA256
 from credited_without_identity import credit_allowed, parse as parse_without_identity
+import owner_countable
 
 
 DIGESTS = {"start_exe_sha256": KNOWN_START_EXE_SHA256,
@@ -176,7 +177,8 @@ def add_residents(rows, stub_images, audit):
             row["resident_alias_image_offsets"] = sorted(set(row["resident_alias_image_offsets"]))
 
 
-def export_queue(inventory, ledger, classifications, credits, resident=None, near=None, without_identity=()):
+def export_queue(inventory, ledger, classifications, credits, resident=None, near=None, without_identity=(),
+                 countable=None, members=None):
     check_inputs(inventory)
     if near is not None:
         check_inputs(near)
@@ -194,6 +196,9 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
         for alias in [row["id"]] + row["aliases"]:
             require(alias not in aliases, "alias maps to more than one original")
             aliases[alias] = row
+    if resident is not None:
+        countable = owner_countable.load() if countable is None else countable
+        members = owner_countable.class_members() if members is None else members
     # The list without a game identity (docs/re/CREDIT_WITHOUT_IDENTITY.md): by name, credited, and of unknown ownership.
     listed = set()
     for entry in without_identity:
@@ -204,9 +209,12 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
         require(target["id"] not in listed, f"{entry['id']}: two names for one original in the list without identity")
         require(target["game_or_library"] != "game_verified", f"{entry['id']}: has a game identity and is in the list without identity")
         require(target["game_or_library"] == "unknown", f"{entry['id']}: library code cannot be credited without identity")
+        if target["domain"] == "resident":
+            owner_countable.check([entry["id"], target["original_address"], *target["aliases"]],
+                                  entry["reason"], listed=countable, members=members)
         target["credited_without_identity"] = dict(reason=entry["reason"], ruling=entry["ruling"])
         listed.add(target["id"])
-    credited = set()
+    credited = {}
     for credit in index_unique(credits).values():
         # The curated manifest covers both lanes; overlay-only exports apply
         # only its overlay IDs. All mappings are checked in combined mode.
@@ -220,8 +228,17 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
                 and ".." not in credit["evidence_doc"].split("/"), "missing strict full-C provenance")
         target["strict_full_c"] = 1
         target["strict_full_c_evidence"] = credit["evidence_doc"]
-        credited.add(target["id"])
-    require(listed <= credited, "in the list without identity but not credited: " + ", ".join(sorted(listed - credited)))
+        credited[target["id"]] = credit["id"]
+    require(listed <= set(credited),
+            "in the list without identity but not credited: " + ", ".join(sorted(listed - set(credited))))
+    # Driver and runtime-helper code (owner, 2026-12-25; owner_countable.py): a START.EXE routine of a never-credit
+    # class or of the 08AE driver holds a credit only from the closed list, by name and marked, and never an identity.
+    for row in rows:
+        if row["domain"] == "resident" and (row["strict_full_c"] or row["game_or_library"] == "game_verified"):
+            names = [credited[row["id"]]] if row["id"] in credited else []
+            owner_countable.check(names + [row["id"], row["original_address"]] + row["aliases"],
+                                  row.get("credited_without_identity", {}).get("reason"),
+                                  row["game_or_library"] == "game_verified", countable, members)
     # Original-address order is stable when input order or evidence changes.
     rows.sort(key=lambda row: row["id"])
     counts = lambda values: dict(sorted(Counter(values).items()))

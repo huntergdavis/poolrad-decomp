@@ -16,7 +16,7 @@ import csv
 import sys
 from pathlib import Path
 
-from strict_candidate_queue import DECLARED_BOUNDARY_ENDPOINTS
+from owner_countable import BOUNDARY_STARTS, DECLARED_BOUNDARY_ENDPOINTS, image_start
 
 ROOT = Path(__file__).resolve().parents[2]
 CREDIT_TABLES = (
@@ -37,7 +37,7 @@ def offences(root=ROOT):
         with path.open() as handle:
             for row in csv.DictReader(handle):
                 row_id = (row.get("id") or "").strip()
-                if row_id in DECLARED_BOUNDARY_ENDPOINTS:
+                if image_start(row_id) in BOUNDARY_STARTS:
                     found.append((table, row_id))
     return found
 
