@@ -367,10 +367,10 @@ static const row rows[] = {
     {"RES_0464_1E5C", pr_res_0464_1e5c, 0x1E5C, 16, 2},
     {"OVL_007F_19B2", pr_ovl_007f_19b2, 0x19B2, 4, 2},
     {"OVL_005E_2DFA", pr_ovl_005e_2dfa, 0x2DFA, 22, 4},
-    {"OVL_005E_0191", pr_ovl_005e_0191, 0x0191, 10, 0},
-    {"OVL_03B0_0D9A", pr_ovl_03b0_0d9a, 0x0D9A, 40, 0},
-    {"OVL_005E_20C3", pr_ovl_005e_20c3, 0x20C3, 8, 0},
-    {"OVL_0077_1CEE", pr_ovl_0077_1cee, 0x1CEE, 4, 0},
+    {"OVL_005E_0191", pr_ovl_005e_0191, 0x0191, 10, 4},
+    {"OVL_03B0_0D9A", pr_ovl_03b0_0d9a, 0x0D9A, 40, 2},
+    {"OVL_005E_20C3", pr_ovl_005e_20c3, 0x20C3, 8, 2},
+    {"OVL_0077_1CEE", pr_ovl_0077_1cee, 0x1CEE, 4, 10},
 };
 
 /* Argument bytes that each outside routine removes. The callback gets segment 0 for a
