@@ -31,6 +31,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/overlay"))
 import credited_without_identity                     # noqa: E402
+import start_unit_rows                               # noqa: E402
 from overlay_inventory import find_units, parse_mz   # noqa: E402
 
 DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
@@ -64,7 +65,7 @@ class Game:
         with open(ROOT / "docs/re/function_backlog_reconciliation.csv") as f:
             classes = {r["id"]: r["queue_classification"] for r in csv.DictReader(f)}
         with open(ROOT / "docs/re/strict_full_c_addresses.csv") as f:
-            strict = [r["id"] for r in csv.DictReader(f)]
+            strict = [r["id"] for r in start_unit_rows.check_spelling(list(csv.DictReader(f)), "strict_full_c_addresses.csv")]
         self.status = caller_status(classes, strict, {r["id"] for r in credited_without_identity.load()})
         self.scan()
 

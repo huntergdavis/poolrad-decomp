@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 
 from classify_overlay import KNOWN_GAME_OVR_SHA256, KNOWN_START_EXE_SHA256
+import start_unit_rows
 
 
 BUILD = dict(start_exe_sha256=KNOWN_START_EXE_SHA256, game_ovr_sha256=KNOWN_GAME_OVR_SHA256)
@@ -83,6 +84,14 @@ def address_registry(inventory, resident):
 
 def audit_aliases(queue, inventory, resident):
     registry, expected = address_registry(inventory, resident)
+    for row in queue["rows"]:                   # what neither the inventory nor the loader map can name
+        if row.get("strict_full_c") != 1:      # without its credit neither exists
+            continue
+        if start_unit_rows.credited(row):
+            registry[row["id"]] = registry[start_unit_rows.address(row["id"])] = row["id"]
+            expected.add(row["id"])
+        elif row["id"] == start_unit_rows.PROGRAM_ENTRY_ROW and row["id"] in registry:
+            registry[start_unit_rows.PROGRAM_ENTRY] = registry[row["id"]]
     resident_owners = defaultdict(set)
     for source in resident["rows"] + resident["runtime_rows"]:
         identity = registry[source["id"]]
@@ -181,7 +190,9 @@ def rank_leaves(queue, features, claims, inventory, overlay):
     feature_map, claim_map = unique(features), unique(claims)
     units = {u["stub_para"]: u for u in inventory["units"]}
     ranked, excluded, hash_groups = [], [], defaultdict(list)
-    overlay_rows = [r for r in queue["rows"] if r["domain"] == "overlay"]
+    overlay_rows = [r for r in queue["rows"]           # the classifier has no line for unit 16h
+                    if r["domain"] == "overlay"
+                    and not start_unit_rows.credited(r)]
     require(set(feature_map) == {r["original_address"] for r in overlay_rows}, "classifier IDs differ from queue")
     for row in overlay_rows:
         feature = feature_map[row["original_address"]]

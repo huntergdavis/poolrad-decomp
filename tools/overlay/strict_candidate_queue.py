@@ -33,6 +33,7 @@ import sys
 import credited_without_identity
 from credited_without_identity import credit_allowed
 import owner_countable
+import start_unit_rows
 from owner_countable import DECLARED_BOUNDARY_ENDPOINTS
 from function_queue import DIGESTS, check_inputs, number, overlay_rows
 
@@ -524,6 +525,8 @@ def load_ready_helpers(classification_rows, strict_rows, identity_rows, root=ROO
     A strict credit without a game identity is no game evidence: such a caller keeps the class it has without the credit.
     `without_identity` is that list; None reads the committed one.
     """
+    start_unit_rows.check_spelling(strict_rows, "strict_full_c_addresses.csv")
+    start_unit_rows.check_spelling(without_identity or (), "credited_without_identity.csv")
     without_identity = {row["id"] for row in
                         (credited_without_identity.load() if without_identity is None else without_identity)}
     members = READY_HELPER_MEMBERS if members is None else frozenset(members)
@@ -790,6 +793,8 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
                ready_helpers=frozenset(), without_identity=(), resident_identity_rows=(), countable=None,
                resident_rows=()):
     """Validated join: reuse function_queue's overlay row construction."""
+    start_unit_rows.check_spelling(strict_rows, "strict_full_c_addresses.csv")
+    start_unit_rows.check_spelling(without_identity, "credited_without_identity.csv")
     for endpoint, terminal in RUNTIME_COVERED_TERMINALS.items():
         require(endpoint not in RUNTIME_COVERED_ENDPOINTS or terminal in DECLARED_BOUNDARY_ENDPOINTS,
                 f"runtime-covered {endpoint[0]:04X}:{endpoint[1]:04X} stops into {terminal}, "
@@ -822,6 +827,8 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
         for row_ in rows_:
             name = row_["id"]
             require_not_driver_internal(name, ready_helpers, table, "ready_helper")
+            require(not identity or not start_unit_rows.routine(name),
+                    f"{name}: credited by name only, never with an identity")
             resident_names = resident_addresses.get(owner_countable.image_start(name), ())
             owner_countable.check([name, *sorted(resident_names)], reasons.get(name),
                                   identity=identity, listed=countable, members=members)
@@ -848,13 +855,20 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
             require(alias not in aliases, "alias maps to more than one original")
             aliases[alias] = row
     for entry in without_identity:
-        require(entry["id"] in aliases or entry["id"].startswith("RES_"),
+        require(entry["id"] in aliases or entry["id"].startswith("RES_") or entry["id"] in start_unit_rows.OFFSETS,
                 f"{entry['id']}: in the list without identity, absent from the overlay queue")
         if entry["id"] in aliases:
             aliases[entry["id"]]["credited_without_identity"] = dict(reason=entry["reason"], ruling=entry["ruling"])
     strict_overlay, strict_resident_ids = set(), set()
     for credit in strict_rows:
         target = aliases.get(credit["id"])
+        if target is None and credit["id"] in start_unit_rows.OFFSETS:
+            # Unit 16h is not in this overlay view, so there is nothing to rank; the credit is checked all the same.
+            require(credit["id"] in reasons, "strict full-C credit lacks verified game identity")
+            require(credit["evidence_doc"].startswith("docs/re/")
+                    and ".." not in credit["evidence_doc"].split("/"),
+                    "missing strict full-C provenance")
+            continue
         if target is None:
             require(credit["id"].startswith("RES_"),
                     "strict full-C address is absent from the overlay queue")
@@ -865,6 +879,9 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
                 and ".." not in credit["evidence_doc"].split("/"),
                 "missing strict full-C provenance")
         strict_overlay.add(target["id"])
+    for name in sorted(set(reasons) & set(start_unit_rows.OFFSETS)):
+        require(any(credit["id"] == name for credit in strict_rows),
+                f"{name}: in the list without identity but not credited")
     full_models, partial_models = {}, set()
     resident_full, resident_callback = set(), set()
     for entry in partial_rows or []:

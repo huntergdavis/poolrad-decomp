@@ -15,6 +15,8 @@ PATH = Path(__file__).resolve().parents[2] / "docs/re/credited_without_identity.
 FIELDS = ("id", "reason", "ruling", "review_pr", "reviewed_commit", "body_sha256", "body_bytes")
 ROW_ID = re.compile(r"(OVL|RES)_([0-9A-F]{4})_([0-9A-F]{4})")
 
+import start_unit_rows
+
 
 def require(condition, message):
     if not condition:
@@ -31,6 +33,7 @@ def check_text(name, reason, ruling):
 def parse(text):
     """The rows of the list, each complete and each naming exactly one routine."""
     reader = csv.DictReader(text.splitlines())
+    start_unit_rows.check_spelling(list(csv.DictReader(text.splitlines())), "credited_without_identity.csv")
     require(tuple(reader.fieldnames or ()) == FIELDS, "credited_without_identity.csv columns differ")
     rows, seen = [], set()
     for row in reader:

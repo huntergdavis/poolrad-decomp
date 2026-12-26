@@ -11,6 +11,9 @@ Prints, numbers only:
 Usage: stage_b_report.py BASE_observer.tsv WALK_observer.tsv [--top 10] [--tsv OUT]"""
 import argparse, csv, re
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'overlay'))
+import start_unit_rows  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -30,7 +33,7 @@ def load(path):
 def main():
     p = argparse.ArgumentParser(); p.add_argument('base'); p.add_argument('walk')
     p.add_argument('--top', type=int, default=10); p.add_argument('--tsv'); a = p.parse_args()
-    credited = {r['id'] for r in csv.DictReader(open(ROOT / 'docs/re/strict_full_c_addresses.csv'))}
+    credited = {r['id'] for r in start_unit_rows.check_spelling(list(csv.DictReader(open(ROOT / 'docs/re/strict_full_c_addresses.csv'))), "strict_full_c_addresses.csv")}
     bh, bskip, base = load(a.base); wh, wskip, walk = load(a.walk)
     assert set(base) == set(walk) and bskip == wskip, 'the two runs used different registries'
     field = lambda h, k: int(re.search(k + r'=(\d+)', h).group(1))
