@@ -39,13 +39,6 @@ GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee79286
 
 ## Factor 1: reached from game code
 
-### Stored in a handler table by a credited installer
-
-`OVL_0086_3413` stores the spell handlers ([U86_PROCVARS_3413.md](U86_PROCVARS_3413.md)); spell ID = (cell - 6B84h) / 4. `OVL_0038_31A2` stores the handlers of the effect dispatcher ([OVL_009E_0000_HANDLERS.md](OVL_009E_0000_HANDLERS.md)); handler = (cell - 6828h) / 4. Both have strict credit.
-
-| Function | Installer | `MOV AX` | Cell | Number | Stub |
-|---|---|---|---|---|---|
-
 ### Called directly
 
 Every far call carries a relocation on its segment word, and every site is an instruction reached from its caller's entry.
@@ -97,7 +90,7 @@ Written from the instructions of each routine, not from the C; every cited addre
 | `OVL_03C6_1298` | Redraws the record at `DS:6716` for one combat slot with its shape. | `+12B8h` reads the shape byte `DS:5F2A` + 4 * slot ([U3C6_REBUILD_03A0.md](U3C6_REBUILD_03A0.md)) and `+12C0h` stores it in byte +5 of the record behind `DS:6716`; `+12A2h` sets byte +4 of that record, and `+12E9h`/`+12F2h` leave 0 and 1 in the two bytes after the call of `+0996h` ([U3C6_1298_RECORD.md](U3C6_1298_RECORD.md)). |
 | `OVL_005E_37E4` | Picks a target for a combatant: keeps the one it had or takes another from the candidate list. | The kept target stays only if its byte `C+10Eh` differs from the combatant's (`+3825h`; the meaning of the byte is not known, [RESIDENT_CHARACTER_FIELD_ZERO.md](RESIDENT_CHARACTER_FIELD_ZERO.md)), and `+382Fh` finds `C+10Dh` set ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). `+38AEh` builds the candidate list `DS:6DE4` ([RES_00BA_TARGET_FILTER_2433_CPU.md](RES_00BA_TARGET_FILTER_2433_CPU.md)), and `+3907h` takes a listed record from the slot table `DS:65B9` ([U3C6_SLOT_GETTERS_CPU.md](U3C6_SLOT_GETTERS_CPU.md)). |
 | `OVL_0068_0989` | The map keys: moving, turning and the camp, cast, view and search commands. | `+099Ah` reads the post-load selector `DS:49FA` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) and chooses one of two key sets, for 1 or for 2 to 4; for any other value it handles no key. The arrow keys set the party facing `DS:6AAF` (`+0CCCh`..`+0CEDh`) or turn it by 4 (`+0AC0h`..`+0ACFh`; same document) with the position `DS:6AAD`/`DS:6AAE` (same document). |
-| `OVL_0077_14D0` | Readies or unreadies an item, or says why not ("It's Cursed", "Wrong Class", "Your hands are full!"). | `+14F7h` reads the item byte `+34h`, which says that the item is readied ([U_MIXED_HELIUM_5_IDENTITIES.md](U_MIXED_HELIUM_5_IDENTITIES.md)); `+1521h` clears it and `+1641h` sets it. `+169Dh`/`+16A2h` take the item already in that place from the record's links from `C+CCh` on ([RESIDENT_CHARACTER_LINK_FLAGS.md](RESIDENT_CHARACTER_LINK_FLAGS.md)). |
+| `OVL_0077_14D0` | Readies or unreadies an item, or says why not ("It's Cursed", "Wrong Class", "Your hands are full!"). | The argument is the item; the record is the active character `DS:5D92` (`+14E7h`). `+14F7h` reads the item byte `+34h`, which says that the item is readied ([U_MIXED_HELIUM_5_IDENTITIES.md](U_MIXED_HELIUM_5_IDENTITIES.md)); `+1521h` clears it and `+1641h` sets it. `+169Dh`/`+16A2h` take the item already in that place from the record's links from `C+CCh` on ([RESIDENT_CHARACTER_LINK_FLAGS.md](RESIDENT_CHARACTER_LINK_FLAGS.md)). |
 | `RES_00BA_0442` | Builds the text line of an item. | `+0459h` reads the item byte `+34h`, the readied mark ([U_MIXED_HELIUM_5_IDENTITIES.md](U_MIXED_HELIUM_5_IDENTITIES.md)), and writes " Yes  " or " No   " when the argument at `+0450h` asks for it. Separately, `+048Ch`..`+04D4h` walk the party from `DS:5D96/5D98` by `C+104h` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)) and ask each member's effect list for key 5 through `+2199h` ([EFFECT_LIST_NODE.md](EFFECT_LIST_NODE.md)), whose result `+04D6h` tests, with the item bytes `+32h`, `+33h` and `+36h` (no document used for them), before a second mark is added. |
 | `OVL_03C6_07D4` | Tests whether a combat square is in the visible map section and, if asked, scrolls the section to it. | `+07E2h`/`+07F1h` read the map origin, bytes +2 and +3 of the record behind `DS:6716` ([U3C6_REBUILD_03A0.md](U3C6_REBUILD_03A0.md)), and `+08F0h`/`+08FFh` move it. `+095Eh` reads the cell table at `DS:2747` + 4 * cell for each cell drawn ([U33_GRID_BANDS_0E9E.md](U33_GRID_BANDS_0E9E.md)). |
 
@@ -130,7 +123,7 @@ Written from the instructions of each routine, not from the C; every cited addre
 | The changed C does not compile | 146 |
 | Not noticed | 461 |
 
-125 of the first line were noticed only by a case that was added for them.
+125 of the first line are settled by a case that was added: 120 had gone unnoticed before, and for 5 (`OVL_006F_1D58`, lines 412 to 419) the first run had given no verdict.
 
 The 461 that go unnoticed, by line of the C file. `same-code`: gcc 15.2 with -O2 -fno-ivopts -fno-tree-vectorize -fno-tree-slp-vectorize makes the same code for both versions, compared after the tree optimizations, with every access to RAM as an opaque instruction, so that none is merged or removed (a plain -O2 build of the file can differ in the order of instructions). `flags-safe`: FLAGS are set again on every path of the original before anything can use them. `claim-read`: a written claim that no case can show the change. A reviewer who did not see the claim's reason decided it from the C and the original instructions, with false claims planted among the real ones (opus-5-6 for 57 of the 296, opus-5-5 for 239; all 130 planted claims in the 13 packs were found). It is not a proof by a run. The Text of a `claim-read` line is what that reviewer wrote, marked `reader:`; L numbers in it are lines of the C file.
 
@@ -264,8 +257,8 @@ The 461 that go unnoticed, by line of the C file. `same-code`: gcc 15.2 with -O2
 | `OVL_006C_0161` | 347 | claim-read | reader: as for line 320 of the C file ("en!=0: or16 in test_ds_pair_nz; en==0: loop cmp redraw,0 (line 232) before any call") (test_ds_pair_nz or loop cmp) |
 | `OVL_006C_0161` | 352 | claim-read | reader: rewritten by cmp en,0 or cmp key,45h |
 | `OVL_006C_0161` | 354 | claim-read | reader: as for line 320 of the C file ("en!=0: or16 in test_ds_pair_nz; en==0: loop cmp redraw,0 (line 232) before any call") |
-| `OVL_006C_0161` | 148 | claim-read | reader: as 44: compute_entry_di xor8/mul16 rewrite flags before any call |
-| `OVL_006C_0161` | 173 | claim-read | reader: as 77 |
+| `OVL_006C_0161` | 148 | claim-read | reader: the same as the other change of this line: flags of cmp b,0/1 overwritten by xor8+mul16 in compute_entry_di (next loop round) before any call |
+| `OVL_006C_0161` | 173 | claim-read | reader: the same as the other change of this line: active!=0: add16 in push_row_coord rewrites all flags before call 0C3B; active==0: cmp idx,0Ah at line 211 |
 | `OVL_006C_0161` | 320 | claim-read | reader: flags from cmp key,52h; en!=0 -> or16 in test_ds_pair_nz; en==0 -> loop cmp redraw,0 |
 | `OVL_006C_0161` | 347 | claim-read | reader: same, key 53h |
 | `OVL_006C_0161` | 354 | claim-read | reader: same, key 42h |
@@ -315,17 +308,17 @@ The 461 that go unnoticed, by line of the C file. `same-code`: gcc 15.2 with -O2
 | `OVL_0086_295B` | 344 | claim-read | reader: l.344 FLAGS: l.275 cmp8, or l.119 cmp16 in advance_ray, before any call |
 | `OVL_0086_295B` | 96 | claim-read | reader: BX already holds the zero-extended REM from l.74-76. No write to REM in between |
 | `OVL_0086_295B` | 99 | claim-read | reader: CX already holds cbw(DIR) from l.77-79. No write to DIR in between |
-| `OVL_0086_295B` | 142 | claim-read | reader: as 38 |
-| `OVL_0086_295B` | 146 | claim-read | reader: as 40 |
+| `OVL_0086_295B` | 142 | claim-read | reader: the same as the other change of this line: l.142 FLAGS: ok==0 returns to l.303 cmp8; otherwise l.146 cmp8 |
+| `OVL_0086_295B` | 146 | claim-read | reader: the same as the other change of this line: l.146 FLAGS: l.150 or l.155 cmp8 comes next |
 | `OVL_0086_295B` | 150 | claim-read | reader: l.150 FLAGS: a return goes to l.303 cmp8; otherwise l.155 |
-| `OVL_0086_295B` | 155 | claim-read | reader: as 42 |
+| `OVL_0086_295B` | 155 | claim-read | reader: the same as the other change of this line: l.155 FLAGS: c3f==0 returns to l.303 cmp8; otherwise l.159 xor8 |
 | `OVL_0086_295B` | 163, 210 | flags-safe |  |
-| `OVL_0086_295B` | 207 | claim-read | reader: as 57 |
+| `OVL_0086_295B` | 207 | claim-read | reader: the same as the other change of this line: l.207 FLAGS: l.210 cmp8, or l.219 xor16 |
 | `OVL_0086_295B` | 258 | claim-read | reader: l.258 FLAGS: l.262 cmp8 or l.268 xor8 |
 | `OVL_0086_295B` | 262 | claim-read | reader: on return true the FLAGS from l.258 are an equal compare (result 0), the same as l.262; otherwise l.268 xor8 |
 | `OVL_0086_295B` | 333 | claim-read | reader: l.333 FLAGS: l.340 cmp8 always runs before any call |
-| `OVL_0086_295B` | 340 | claim-read | reader: as 88 |
-| `OVL_0086_295B` | 344 | claim-read | reader: as 90 |
+| `OVL_0086_295B` | 340 | claim-read | reader: the same as the other change of this line: l.340 FLAGS: l.275 cmp8 after the break, or l.344 cmp8 |
+| `OVL_0086_295B` | 344 | claim-read | reader: the same as the other change of this line: l.344 FLAGS: l.275 cmp8, or l.119 cmp16 in advance_ray, before any call |
 | `OVL_005E_37E4` | 53 | claim-read | reader: flag6=0: or16 line 57 sets all FLAGS; else xor16 line 85 |
 | `OVL_005E_37E4` | 110 | claim-read | reader: AL only; compare 111 uses a literal; AL set again at 116, 215, 249 or 284 before any call or return |
 | `OVL_005E_37E4` | 65, 111, 126 | flags-safe |  |
@@ -392,7 +385,7 @@ The 461 that go unnoticed, by line of the C file. `same-code`: gcc 15.2 with -O2
 | `OVL_0077_14D0` | 174 | claim-read | reader: ES:DI already = rec from line 160 LES, nothing changes them before line 174 |
 | `OVL_0077_14D0` | 230 | claim-read | reader: reason is 3 there (only 0..3 possible); cmp mode,5 rewrites flags |
 | `OVL_0077_14D0` | 235 | claim-read | reader: ES:DI already = rec from line 160 |
-| `OVL_0077_14D0` | 265 | claim-read | reader: line 255 LES same pointer; writes between go to BP-1..BP-7 only, not the pointer at BP+6 |
+| `OVL_0077_14D0` | 265 | claim-read | reader: line 252 LES same pointer; writes between go to BP-1..BP-7 only, not the pointer at BP+6 |
 | `RES_00BA_0442` | 130 | claim-read | reader: flags overwritten by cmp line 134 or or16 line 100 |
 | `RES_00BA_0442` | 148 | claim-read | reader: flags overwritten by line 152 or 195 |
 | `RES_00BA_0442` | 237 | claim-read | reader: xor8 line 240 or cmp line 264 overwrite all flags |
@@ -459,7 +452,7 @@ Branch directions that no case takes, with the reason as written.
 | Routine | Direction | Reason |
 |---|---|---|
 | `OVL_0077_14D0` | 1596 taken | unsigned test against 0 (cmp al,0 at 1594): CF is never set |
-| `OVL_0077_14D0` | 16EA taken | 16E8 is reached only from 1688, with AL not 0, 1 or 2; AL was read from [bp-2] at 1637, which 154B sets to 0 and later instructions only to 1, 2 or 3; no call and no other write to the frame in between, so AL is 3 |
+| `OVL_0077_14D0` | 16EA taken | 16E8 is reached only from 1688, with AL not 0, 1 or 2; AL was read from [bp-2] at 1637, which 154B sets to 0 and later instructions only to 1, 2 or 3; no call and no other write to [bp-2] in between, so AL is 3 |
 
 ## Limits
 
