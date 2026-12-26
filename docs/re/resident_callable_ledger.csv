@@ -1,5 +1,5 @@
 id,kind,image_offset,source_file_offset,boundary,overlay_far_sites,loader_far_sites,decoded_near_sites,init_fallthrough,classification,confidence
-RES_00BA_0442,overlay_called,0x00FE2,0x010BE,exact_pascal_prologue,16,0,1,0,unresolved,unresolved
+RES_00BA_0442,overlay_called,0x00FE2,0x010BE,exact_pascal_prologue,16,0,1,0,game_verified,verified
 RES_00BA_0767,overlay_called,0x01307,0x013E3,exact_pascal_prologue,28,0,7,0,game_verified,verified
 RES_00BA_08EF,overlay_called,0x0148F,0x0156B,exact_pascal_prologue,1,0,2,0,game_verified,verified
 RES_00BA_0973,overlay_called,0x01513,0x015EF,exact_pascal_prologue,2,0,2,0,game_verified,verified
@@ -99,7 +99,7 @@ RPRO_03C3E,other_prologue,0x03C3E,0x03CF4,raw_pascal_prologue,0,1,0,0,unresolved
 RPRO_03DA0,other_prologue,0x03DA0,0x03E1C,raw_pascal_prologue,0,1,0,0,unresolved,candidate
 RPRO_03ED0,other_prologue,0x03ED0,0x03F20,raw_pascal_prologue,0,1,0,0,unresolved,candidate
 RPRO_04277,other_prologue,0x04277,0x042B9,raw_pascal_prologue,0,1,0,0,unresolved,candidate
-RPRO_04354,other_prologue,0x04354,0x0438D,raw_pascal_prologue,0,1,0,0,unresolved,candidate
+RES_042B_00A4,other_prologue,0x04354,0x0438D,raw_pascal_prologue,0,1,0,0,game_verified,verified
 RES_0464_0000,other_prologue,0x04640,0x04679,raw_pascal_prologue,0,0,2,0,unresolved,candidate
 RES_0464_007B,other_prologue,0x046BB,0x046F4,raw_pascal_prologue,0,0,7,0,unresolved,candidate
 RES_0464_00CF,other_prologue,0x0470F,0x04748,raw_pascal_prologue,0,3,1,0,game_verified,verified
