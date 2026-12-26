@@ -16,6 +16,14 @@
   "reason": "The high word is nonpositive at +43B8h. JL at +43BCh takes the negative case, so JLE at +43BEh uses the same comparison on the zero case and skips +43C0h."
  },
  {
+  "routine": "OVL_006C_29AE",
+  "address": "0x2cda",
+  "bytes": "eb2c",
+  "routine_sha256": "d3ca03cc2ae15c6c5c043e4bdf08c7122b48ac0f6c4186b15ff66e62bf441d59",
+  "proof": "guard-values",
+  "reason": "The preceding JMP at +2CD7h goes to +304Bh; the alternate branch at +2CBEh goes to +2CDCh. The checked walks from the entry and all entry candidates, and the outside reference check, cannot enter +2CDAh in the pinned unit."
+ },
+ {
   "routine": "OVL_001C_1EF8",
   "address": "0x22f4",
   "bytes": "b001",
