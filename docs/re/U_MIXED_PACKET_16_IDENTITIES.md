@@ -15,10 +15,10 @@ Initial assembly used #2415 head `d7a9d393c85fa9b85e0b0a926bddc3419f8d7c24`. Loc
 
 | Routine | Author | Reading receipts (UTC; inclusive instruction starts) |
 | --- | --- | --- |
-| `OVL_0020_0000` | Gemini Helium | `claude-opus-5-5` / `a-i14`, 2026-12-24T23:42:56Z, +0000h–+0352h (289 instructions), 1/1 plants; HOLD, older `rd8` copy; `claude-opus-5-6` / `b-i14`, 2026-12-25T00:05:48Z, +0000h–+0352h (289 instructions), 2/2 plants; PASS, same code as pin |
-| `RES_0464_2632` | Gemini Helium | `claude-opus-5-5` / `a-i16`, 2026-12-25T00:29:46Z, +2632h–+2A0Ah (392 instructions), 1/1 plants; PASS, same code as pin; `claude-opus-5-6` / `b-i16`, 2026-12-25T00:34:27Z, +2632h–+2A0Ah (392 instructions), 2/2 plants; PASS, same code as pin |
+| `OVL_0020_0000` | Gemini Helium | `claude-opus-5-5` / `a-i14`, 2026-12-24T23:42:56Z, +0000h–+0352h (289 instructions), 1/1 plants, pinned C; `claude-opus-5-6` / `b-i14`, 2026-12-25T00:05:48Z, +0000h–+0352h (289 instructions), 2/2 plants, pinned C |
+| `RES_0464_2632` | Gemini Helium | `claude-opus-5-5` / `a-i16`, 2026-12-25T00:29:46Z, +2632h–+2A0Ah (392 instructions), 1/1 plants, pinned C; `claude-opus-5-6` / `b-i16`, 2026-12-25T00:34:27Z, +2632h–+2A0Ah (392 instructions), 2/2 plants, pinned C |
 
-The earlier overlay copy differed from the pin in the author comment and one load: at +01FAh it used `rd8` rather than the original word read (`rd16`), truncating the segment that is written at +0205h. The PASS overlay copy has the repaired word read; its only difference is the author comment. No second independent post-fix overlay verdict was located. Both resident reading copies differ from the pin only in the author comment. These readings are not independent PR verdicts.
+Both overlay readers completed full readings of the pinned C. The a-i14 copy contained one deliberate error in this body: at +01FAh (copy line 121), `rd8` replaced `rd16`, truncating the segment written at +0205h. The reader found the plant and reported no other finding on this body. The pinned C always used `rd16`. The b-i14 and both resident reading copies differ from the pin only in the author comment. These readings are not independent PR verdicts.
 
 ## Identity
 
@@ -251,4 +251,4 @@ C line numbers refer to the pinned sources. `claim-read` is a matched C-reader a
 
 ## Open points and limits
 
-No second independent post-fix reading is asserted for the overlay. No live gameplay, hardware timing, EGA aperture behavior, unbounded callee integration, or independent PR review was verified. The resident exclusion continues to depend on the pinned media and the no-calculated-jump-target assumption. The original sweeps were not rerun wholesale.
+No live gameplay, hardware timing, EGA aperture behavior, unbounded callee integration, or independent PR review was verified. The resident exclusion continues to depend on the pinned media and the no-calculated-jump-target assumption. The original sweeps were not rerun wholesale.
