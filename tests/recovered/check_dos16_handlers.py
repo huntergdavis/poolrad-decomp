@@ -14,7 +14,9 @@ memory, and return as the callee's own RETF does. Compared are the state at
 every outside call (14 registers and all RAM) and the state at the end. In a
 case with "stop" the C's callback refuses that call; the C must return
 CALL_ABORT with the state at the callee's entry. A row passes only if its cases
-that run to the end reach every instruction; cases with "stop" do not count.
+that run to the end reach every instruction; cases with "stop" do not count. The only
+exception is an instruction that dos16_unreachable.json names and
+dos16_unreachable.py proves, in the same run, can never run.
 
 AF after a shift is undefined. The library sets it to 1. This checker builds the
 C with 0, as Unicorn leaves it, so it says nothing about AF after a shift.
@@ -30,16 +32,19 @@ import subprocess
 import sys
 import tempfile
 
+import dos16_unreachable
+
 CHECKER_ROWS = ("OVL_0017_0000", "OVL_0017_0206", "OVL_001C_0001", "OVL_001C_02E0",
                 "OVL_001C_03B4", "OVL_001C_0817", "OVL_001C_0856", "OVL_001C_0951",
                 "OVL_001C_0994", "OVL_001C_0BD1", "OVL_001C_0C74", "OVL_001C_0F08",
-                "OVL_001C_179B", "OVL_001C_25CB", "OVL_001C_2AA2", "OVL_001C_2AC1",
-                "OVL_001C_2B33", "OVL_001C_2B7E", "OVL_001C_2CCF", "OVL_001C_2DD3",
-                "OVL_001C_2E10", "OVL_001C_3171", "OVL_001C_31B4", "OVL_001E_0013",
-                "OVL_001E_00BF", "OVL_001E_0249", "OVL_001E_02ED", "OVL_001E_0401",
-                "OVL_001E_0751", "OVL_001E_083A", "OVL_001E_0928", "OVL_001E_0D09",
-                "OVL_0020_0916", "OVL_0020_0B14", "OVL_0020_0C06", "OVL_0020_0D38",
-                "OVL_0020_12E8", "OVL_0020_1527", "OVL_0023_0361", "OVL_0025_0511",
+                "OVL_001C_10D1", "OVL_001C_179B", "OVL_001C_1DB1", "OVL_001C_25CB",
+                "OVL_001C_2AA2", "OVL_001C_2AC1", "OVL_001C_2B33", "OVL_001C_2B7E",
+                "OVL_001C_2CCF", "OVL_001C_2DD3", "OVL_001C_2E10", "OVL_001C_3171",
+                "OVL_001C_31B4", "OVL_001E_0013", "OVL_001E_00BF", "OVL_001E_0249",
+                "OVL_001E_02ED", "OVL_001E_0401", "OVL_001E_0751", "OVL_001E_083A",
+                "OVL_001E_0928", "OVL_001E_0D09", "OVL_0020_0916", "OVL_0020_0B14",
+                "OVL_0020_0C06", "OVL_0020_0D38", "OVL_0020_12E8", "OVL_0020_1527",
+                "OVL_0023_0361", "OVL_0023_053E", "OVL_0025_0511", "OVL_0025_156D",
                 "OVL_0025_1684", "OVL_0025_1788", "OVL_0025_20CC", "OVL_002F_01F6",
                 "OVL_002F_0666", "OVL_002F_0880", "OVL_002F_0D45", "OVL_002F_0E45",
                 "OVL_002F_0FFF", "OVL_002F_10F6", "OVL_0031_000F", "OVL_0031_0203",
@@ -58,41 +63,43 @@ CHECKER_ROWS = ("OVL_0017_0000", "OVL_0017_0206", "OVL_001C_0001", "OVL_001C_02E
                 "OVL_005E_0000", "OVL_005E_0123", "OVL_005E_02F9", "OVL_005E_0627",
                 "OVL_005E_0C6A", "OVL_005E_0D23", "OVL_005E_1085", "OVL_005E_1884",
                 "OVL_005E_1B1E", "OVL_005E_2414", "OVL_005E_26B0", "OVL_005E_2998",
-                "OVL_005E_2AA0", "OVL_005E_2C3D", "OVL_005E_3389", "OVL_005E_39D2",
-                "OVL_005E_3A86", "OVL_005E_3B93", "OVL_0068_073B", "OVL_0068_0818",
-                "OVL_006A_036C", "OVL_006A_077A", "OVL_006A_090A", "OVL_006A_13F1",
-                "OVL_006A_1780", "OVL_006A_18E5", "OVL_006A_1A97", "OVL_006A_1C59",
-                "OVL_006A_1E6F", "OVL_006C_1F37", "OVL_006C_34DF", "OVL_006C_35BE",
+                "OVL_005E_2AA0", "OVL_005E_2C3D", "OVL_005E_3389", "OVL_005E_3558",
+                "OVL_005E_39D2", "OVL_005E_3A86", "OVL_005E_3B93", "OVL_0068_073B",
+                "OVL_0068_0818", "OVL_006A_036C", "OVL_006A_04A1", "OVL_006A_077A",
+                "OVL_006A_090A", "OVL_006A_13F1", "OVL_006A_1780", "OVL_006A_18E5",
+                "OVL_006A_1A97", "OVL_006A_1C59", "OVL_006A_1E6F", "OVL_006C_1F37",
+                "OVL_006C_306D", "OVL_006C_33E7", "OVL_006C_34DF", "OVL_006C_35BE",
                 "OVL_006F_0010", "OVL_006F_0482", "OVL_006F_0AEC", "OVL_006F_1262",
                 "OVL_006F_22D5", "OVL_0075_0006", "OVL_0075_02A4", "OVL_0075_06B3",
                 "OVL_0077_0608", "OVL_0077_0D70", "OVL_0077_1734", "OVL_0077_1A8A",
-                "OVL_0077_1F52", "OVL_0077_299C", "OVL_007D_0721", "OVL_007D_0871",
-                "OVL_007D_0925", "OVL_007D_09E7", "OVL_007D_0B0A", "OVL_007D_0BB2",
-                "OVL_007D_0C9A", "OVL_0086_08C3", "OVL_0086_0A91", "OVL_0086_0F4F",
-                "OVL_0086_100F", "OVL_0086_1040", "OVL_0086_106B", "OVL_0086_10A7",
-                "OVL_0086_1190", "OVL_0086_11DD", "OVL_0086_12A5", "OVL_0086_136E",
-                "OVL_0086_13D8", "OVL_0086_1439", "OVL_0086_14C7", "OVL_0086_151B",
-                "OVL_0086_1658", "OVL_0086_185B", "OVL_0086_190F", "OVL_0086_19C3",
-                "OVL_0086_1A8A", "OVL_0086_1F41", "OVL_0086_206F", "OVL_0086_2217",
-                "OVL_0086_228A", "OVL_0086_232F", "OVL_0086_24D6", "OVL_0086_2540",
-                "OVL_0086_266B", "OVL_0086_2892", "OVL_0086_28BC", "OVL_0086_2BB7",
-                "OVL_0086_2C09", "OVL_0086_2E02", "OVL_0086_2E4D", "OVL_0086_2EE5",
-                "OVL_0086_2F4D", "OVL_0086_2FD0", "OVL_0086_3058", "OVL_0086_328A",
-                "OVL_0086_331A", "OVL_009E_0026", "OVL_009E_0160", "OVL_009E_0AE7",
-                "OVL_009E_0C4F", "OVL_009E_0CB7", "OVL_009E_0D63", "OVL_009E_0F06",
-                "OVL_009E_0FD2", "OVL_009E_100A", "OVL_009E_1041", "OVL_009E_1081",
-                "OVL_009E_1344", "OVL_009E_1656", "OVL_009E_175D", "OVL_009E_1869",
-                "OVL_03B0_10D1", "OVL_03B0_1140", "OVL_03B4_0000", "OVL_03B4_016D",
-                "OVL_03B6_0207", "OVL_03B9_0000", "OVL_03B9_0050", "OVL_03B9_0070",
-                "OVL_03B9_0697", "OVL_03BD_0000", "OVL_03BD_0174", "OVL_03BD_05F3",
-                "OVL_03BD_10C7", "OVL_03C6_00E3", "OVL_03C6_0105", "OVL_03C6_0127",
-                "OVL_03C6_02D5", "OVL_03C6_052B", "OVL_03C6_0996", "OVL_03C6_0AF8",
-                "OVL_03C6_1298", "OVL_03CE_0022", "OVL_03CE_01C8", "OVL_03D2_0004",
-                "RES_00BA_0767", "RES_00BA_08EF", "RES_00BA_09E3", "RES_00BA_10AD",
-                "RES_00BA_1892", "RES_00BA_19DE", "RES_00BA_1FEB", "RES_00BA_234A",
-                "RES_00BA_255B", "RES_00BA_272A", "RES_00BA_27D9", "RES_00BA_290B",
-                "RES_00BA_2B5E", "RES_00BA_2B88", "RES_00BA_2C48", "RES_03F1_0000",
-                "RES_03F1_02E8", "RES_0464_0000", "RES_0464_007B", "RES_0464_00CF",
+                "OVL_0077_1F52", "OVL_0077_299C", "OVL_007D_03D5", "OVL_007D_0721",
+                "OVL_007D_0871", "OVL_007D_0925", "OVL_007D_09E7", "OVL_007D_0B0A",
+                "OVL_007D_0BB2", "OVL_007D_0C9A", "OVL_0086_08C3", "OVL_0086_0A91",
+                "OVL_0086_0F4F", "OVL_0086_100F", "OVL_0086_1040", "OVL_0086_106B",
+                "OVL_0086_10A7", "OVL_0086_1190", "OVL_0086_11DD", "OVL_0086_12A5",
+                "OVL_0086_136E", "OVL_0086_13D8", "OVL_0086_1439", "OVL_0086_14C7",
+                "OVL_0086_151B", "OVL_0086_1658", "OVL_0086_185B", "OVL_0086_190F",
+                "OVL_0086_19C3", "OVL_0086_1A8A", "OVL_0086_1F41", "OVL_0086_206F",
+                "OVL_0086_2217", "OVL_0086_228A", "OVL_0086_232F", "OVL_0086_2385",
+                "OVL_0086_24D6", "OVL_0086_2540", "OVL_0086_266B", "OVL_0086_2764",
+                "OVL_0086_2892", "OVL_0086_28BC", "OVL_0086_2BB7", "OVL_0086_2C09",
+                "OVL_0086_2E02", "OVL_0086_2E4D", "OVL_0086_2EE5", "OVL_0086_2F4D",
+                "OVL_0086_2FD0", "OVL_0086_3058", "OVL_0086_328A", "OVL_0086_331A",
+                "OVL_009E_0026", "OVL_009E_0160", "OVL_009E_0AE7", "OVL_009E_0C4F",
+                "OVL_009E_0CB7", "OVL_009E_0D63", "OVL_009E_0F06", "OVL_009E_0FD2",
+                "OVL_009E_100A", "OVL_009E_1041", "OVL_009E_1081", "OVL_009E_1344",
+                "OVL_009E_1656", "OVL_009E_175D", "OVL_009E_1869", "OVL_03B0_10D1",
+                "OVL_03B0_1140", "OVL_03B4_0000", "OVL_03B4_016D", "OVL_03B6_0207",
+                "OVL_03B9_0000", "OVL_03B9_0050", "OVL_03B9_0070", "OVL_03B9_0697",
+                "OVL_03BD_0000", "OVL_03BD_0174", "OVL_03BD_05F3", "OVL_03BD_10C7",
+                "OVL_03C6_00E3", "OVL_03C6_0105", "OVL_03C6_0127", "OVL_03C6_02D5",
+                "OVL_03C6_052B", "OVL_03C6_0996", "OVL_03C6_0AF8", "OVL_03C6_1298",
+                "OVL_03CE_0022", "OVL_03CE_01C8", "OVL_03D2_0004", "RES_00BA_0767",
+                "RES_00BA_08EF", "RES_00BA_09E3", "RES_00BA_10AD", "RES_00BA_1892",
+                "RES_00BA_19DE", "RES_00BA_1FEB", "RES_00BA_234A", "RES_00BA_255B",
+                "RES_00BA_272A", "RES_00BA_27D9", "RES_00BA_290B", "RES_00BA_2B5E",
+                "RES_00BA_2B88", "RES_00BA_2C48", "RES_03F1_0000", "RES_03F1_02E8",
+                "RES_042B_00A4", "RES_0464_0000", "RES_0464_007B", "RES_0464_00CF",
                 "RES_0464_00FF", "RES_0464_1509", "RES_0464_1596", "RES_0464_2A0D",
                 "RES_0709_0071", "RES_0709_017C", "RES_0709_0B66", "RES_0709_0C3F",
                 "RES_0802_0212", "RES_0802_0356", "RES_0802_0425", "RES_0899_0122")
@@ -146,22 +153,37 @@ def load(row):
     return data
 
 
-def original(row):
-    """The body from GAME.OVR or START.EXE with its call segments loaded, and the stub addresses."""
-    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+def program(row):
+    """The unit or segment that holds the row, its loader's call segment sites, and a unit's stub words."""
     sys.path.insert(0, str(ROOT / "tools/overlay"))
     ovr, exe = (DOS / "GAME.OVR").read_bytes(), (DOS / "START.EXE").read_bytes()
     assert sha256(ovr).hexdigest() == OVR_SHA and sha256(exe).hexdigest() == EXE_SHA
-    start, end = row["start"], row["end"]
     if "segment" in row:                 # a resident routine: START.EXE as its own loader expands it
         from resident_loader_map import relocations, unpack
         expanded, base = bytes(unpack(exe)[0]), row["segment"] * 16
-        assert row["id"] == "RES_%04X_%04X" % (row["segment"], start) and "unit" not in row
-        code, sites = expanded[base:base + 0x10000], [s - base for s in relocations(exe, expanded)[0]]
-    else:
-        from overlay_inventory import find_units, parse_mz
-        unit = next(u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if u["stub_para"] == row["unit"])
-        code, sites = ovr[unit["ovr_offset"]:unit["ovr_offset"] + unit["code_size"]], unit["fixups"]
+        assert row["id"] == "RES_%04X_%04X" % (row["segment"], row["start"]) and "unit" not in row
+        return expanded[base:base + 0x10000], [s - base for s in relocations(exe, expanded)[0]], None
+    from overlay_inventory import find_units, parse_mz
+    unit = next(u for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if u["stub_para"] == row["unit"])
+    return ovr[unit["ovr_offset"]:unit["ovr_offset"] + unit["code_size"]], unit["fixups"], unit["entries"]
+
+
+def never_run(row, entries):
+    """The addresses the row's cases need not reach, each proved on the original bytes."""
+    if not entries:
+        return frozenset()
+    code, _, stub_entries = program(row)
+    assert stub_entries is not None, (row["id"], "no proof for a resident routine")
+    addresses, lines = dos16_unreachable.prove(entries, row["start"], row["end"], row["sha256"], code, stub_entries)
+    print("\n".join(lines))
+    return addresses
+
+
+def original(row):
+    """The body from GAME.OVR or START.EXE with its call segments loaded, and the stub addresses."""
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_16
+    start, end = row["start"], row["end"]
+    code, sites, _ = program(row)
     body = code[start:end]
     assert sha256(body).hexdigest() == row["sha256"]
     ins = list(Cs(CS_ARCH_X86, CS_MODE_16).disasm(body, start))
@@ -194,10 +216,18 @@ def instruction_starts(row, image):
     return {i.address for i in Cs(CS_ARCH_X86, CS_MODE_16).disasm(image, row["start"])}
 
 
-def require_coverage(name, instructions, returned, reached):
-    """Refuse a row whose cases never run to the end, or miss instructions when they do."""
+def require_coverage(name, instructions, returned, reached, never=frozenset(), stopped=frozenset()):
+    """Refuse a row whose cases never run to the end, or miss instructions when they do.
+
+    never holds the proved addresses of never_run(). No case, stopped ones
+    included, may run one of them.
+    """
     assert returned, (name, "no case runs to the end")
-    missing = sorted(instructions - reached)
+    absent = sorted(never - instructions)
+    assert not absent, (name, "listed as never run but not an instruction of the routine", [hex(a) for a in absent])
+    ran = sorted(never & (reached | stopped))
+    assert not ran, (name, "listed as never run but a case runs it", [hex(a) for a in ran])
+    missing = sorted(instructions - never - reached)
     assert not missing, (name, "not reached by a case that runs to the end", [hex(a) for a in missing])
 
 
@@ -336,6 +366,7 @@ def main():
     if len(sys.argv) != 2 or sys.argv[1] not in CHECKER_ROWS + ("all", "--compile-only"):
         raise SystemExit("usage: check_dos16_handlers.py ROW|all|--compile-only")
     rows = [load(row) for row in (CHECKER_ROWS if sys.argv[1] in ("all", "--compile-only") else sys.argv[1:])]
+    listed = dos16_unreachable.load_list(CHECKER_ROWS)
     with tempfile.TemporaryDirectory(prefix="poolrad-dos16-") as folder:
         models = build(rows, folder)
         if sys.argv[1] == "--compile-only":
@@ -343,13 +374,15 @@ def main():
             return
         for row in rows:
             image, stubs = original(row)
-            reached, returned = set(), 0
+            never = never_run(row, listed.get(row["id"]))
+            reached, stopped, returned = set(), set(), 0
             for number, case in enumerate(row["cases"], 1):
-                compare(row, image, stubs, models[row["id"]], number, case, set() if case["stop"] else reached)
+                compare(row, image, stubs, models[row["id"]], number, case, stopped if case["stop"] else reached)
                 returned += not case["stop"]
-            require_coverage(row["id"], instruction_starts(row, image), returned, reached)
-            print("%s original-byte full-state parity: %d cases, %d instructions reached" % (
-                row["id"], len(row["cases"]), len(reached)))
+            require_coverage(row["id"], instruction_starts(row, image), returned, reached, never, stopped)
+            print("%s original-byte full-state parity: %d cases, %d instructions reached%s" % (
+                row["id"], len(row["cases"]), len(reached),
+                ", %d listed as never run" % len(never) if never else ""))
 
 
 if __name__ == "__main__":
