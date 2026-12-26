@@ -156,6 +156,8 @@ Pascal strings in the code segment of the routine's unit. The body loads each of
 
 `check_dos16_handlers.py ROW` passes for all forty routines, with every instruction reached. The coordinator wrote the helpers, the C test and this document, and corrected comments and names in the C.
 
+The registered C for `OVL_001C_02E0` was subsequently [rewritten with structured value tests](U_1C_02E0_9E_175D_READABLE_REWRITE.md). The mutation results and C line numbers below for this row describe the originally credited source, not the current C. Its identity and original machine-code span are unchanged.
+
 ### Single-change mutants
 
 Each of 1,795 changes to the C of the twenty-eight routines was made alone and run through the row's checker: every constant plus one, every condition inverted, every simple statement removed.
