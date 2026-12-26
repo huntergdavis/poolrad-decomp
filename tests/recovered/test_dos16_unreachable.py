@@ -814,6 +814,67 @@ class LoadedAgain(Fact):
                 self.refused(body, labels["dead"])
 
 
+def two_reads(between="c47e06", load="c47e06", lead=()):
+    """les / cmp byte es:[di+2Eh],49h / jne / les / cmp byte es:[di+2Eh],1Ch / je dead, as at OVL_0077_1CEE
+    +1D1A..1D27; `between` stands where the second les does and `lead` before the first."""
+    return assemble(PUSH, FRAME, *lead, "load:", load, "first:", "26807d2e49", "jump:", ("75", "out"), "again:",
+                    *([between] if between else []), "second:", "26807d2e1c", ("74", "dead"), ("eb", "out"),
+                    "dead:", "b001", "out:", POP, RETF)
+
+
+def guard_of(body, labels):
+    """What SAME_BYTE says for two_reads()."""
+    def at(label, size):
+        return labels[label], body[labels[label] - START:labels[label] - START + size].hex()
+    return at("load", 3), at("first", 5), at("jump", 2), at("again", 3), at("second", 5)
+
+
+class SameByteTwice(Fact):
+    """Assumption 3: between the two compares of OVL_0077_1CEE neither the byte nor the pointer changes."""
+    MEMORY = ((DATA * 16 + 0x2E, b"\x49"), (OTHER * 16 + 0x2E, b"\x1c"),
+              (0x00BA * 16, bytes.fromhex("26c6452e1c" "cb")))        # a routine that writes 1Ch there
+    ARGUMENTS = (0, DATA, 0, OTHER)                                  # [bp+6] and [bp+0Ah]
+
+    def guarded(self, row=ROW):
+        return mock.patch.dict(U.SAME_BYTE, {row: guard_of(*two_reads())})
+
+    def reaches(self, body, labels):
+        return labels["dead"] in runs(unit(body)[0], START, memory=self.MEMORY, arguments=self.ARGUMENTS)
+
+    def test_the_ruled_row_and_its_instructions(self):
+        self.assertEqual(U.SAME_BYTE, {"OVL_0077_1CEE": (
+            (0x1D1A, "c47e06"), (0x1D1D, "26807d2e49"), (0x1D22, "750a"), (0x1D24, "c47e06"), (0x1D27, "26807d2e1c"))})
+
+    def test_accepted_for_the_row_that_is_named(self):
+        body, labels = two_reads()
+        self.assertFalse(self.reaches(body, labels))
+        with self.guarded():
+            self.accepted(body, labels["dead"], assumptions=(3,))
+
+    def test_refused_for_any_other_row(self):
+        body, labels = two_reads()
+        self.refused(body, labels["dead"])
+        with self.guarded("OVL_OTHER_0000"):
+            self.refused(body, labels["dead"])
+
+    def test_refused_with_another_instruction_between_the_reads(self):
+        for name, between in (("a store", "26c6452e1c" "c47e06"), ("a call that writes", "9a0000ba00" "c47e06"),
+                              ("a store instead of the les", "26c6452e1c"), ("les of another slot", "c47e0a"),
+                              ("les of another register", "c45e06"), ("a jmp", "eb00" "c47e06"),
+                              ("a compare", "3c00" "c47e06"), ("the pointer replaced", "b80051" "894608" "c47e06")):
+            with self.subTest(name), self.guarded():
+                body, labels = two_reads(between)
+                self.refused(body, labels["dead"])
+
+    def test_a_way_to_the_first_read_that_loaded_another_pointer(self):
+        """The same five instructions, entered at the first read with ES:DI from [bp+0Ah]."""
+        body, labels = two_reads(lead=("837e0600", ("75", "load"), "c47e0a", ("eb", "first")))
+        self.assertIn(labels["dead"], runs(unit(body)[0], START, memory=((DATA * 16 + 0x2E, b"\x1c"),
+                      (OTHER * 16 + 0x2E, b"\x49")), arguments=(0, DATA, 0, OTHER)))
+        with mock.patch.dict(U.SAME_BYTE, {ROW: guard_of(body, labels)}):
+            self.refused(body, labels["dead"])
+
+
 class ListedAssumptions(Fact):
     """An entry says what its proof rests on, and the proof checks it."""
 
