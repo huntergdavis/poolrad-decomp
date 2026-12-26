@@ -614,6 +614,7 @@ overlay_u6a_sort_0824.c,flat,no,no
 overlay_u6a_string_node_0e37.c,flat,no,no
 overlay_u6c_2033_cpu.c,bus,yes-with-ega-oracle,yes
 overlay_u6c_handler_0161_dos16.c,flat,no,no
+overlay_u6c_handler_056c_dos16.c,flat,no,no
 overlay_u6c_handler_1f37_dos16.c,flat,no,no
 overlay_u6c_handler_306d_dos16.c,flat,no,no
 overlay_u6c_handler_33e7_dos16.c,flat,no,no
