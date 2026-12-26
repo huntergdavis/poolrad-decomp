@@ -1,0 +1,16 @@
+{
+ "id": "OVL_005E_0E52",
+ "source": "src/recovered/overlay_u5e_handler_0e52_dos16.c",
+ "symbol": "pr_ovl_005e_0e52",
+ "unit": 94,
+ "start": 3666,
+ "end": 3707,
+ "sha256": "c99969f9b7b28b6bdd15297e8b711a8491b605df8055135eb114b6215dfc82a2",
+ "calls": [],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [[0, 224739, "00"], [0, 950276, "05"]], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [[0, 224739, "01"], [0, 950276, "05"]], "al": {}, "stop": null},
+  {"seed": 3, "layout": 0, "pokes": [[0, 224739, "ff"], [0, 950276, "ff"]], "al": {}, "stop": null}
+ ]
+}

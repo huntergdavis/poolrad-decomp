@@ -1,0 +1,15 @@
+{
+ "id": "RES_0802_095D",
+ "source": "src/recovered/resident_0802_095d_dos16.c",
+ "symbol": "pr_res_0802_095d",
+ "segment": 2050,
+ "start": 2397,
+ "end": 2408,
+ "sha256": "13477f07f12a705a2d81da71b7a8c095ddaa2b0862535095dd2be3a6d3b24d54",
+ "calls": [],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [[0, 218007, "00"]], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [[0, 218007, "a5"]], "al": {}, "stop": null}
+ ]
+}

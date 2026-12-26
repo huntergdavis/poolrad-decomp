@@ -1,0 +1,29 @@
+{
+ "id": "OVL_0038_001F",
+ "source": "src/recovered/overlay_u38_handler_001f_dos16.c",
+ "symbol": "pr_ovl_0038_001f",
+ "unit": 56,
+ "start": 31,
+ "end": 88,
+ "sha256": "342e00b6d9cd4b29bce77746ca25f02637040d3514807fe6063ddaa175bd23f8",
+ "calls": [
+  {
+   "seg": 176,
+   "off": 82,
+   "far": 1,
+   "load": 9029,
+   "args": 12
+  }
+ ],
+ "fixups": [
+  [
+   77,
+   9029
+  ]
+ ],
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [[0, 223263, "01"]], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [[0, 223263, "00"]], "al": {}, "stop": null},
+  {"seed": 3, "layout": 0, "pokes": [[0, 223263, "00"]], "al": {}, "stop": 1}
+ ]
+}
