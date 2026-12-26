@@ -155,7 +155,12 @@ CHECKER_ROWS = ("OVL_0016_0042", "OVL_0016_00AC", "OVL_0017_0000", "OVL_0017_020
                 "RES_0464_0000", "RES_0464_007B", "RES_0464_00CF", "RES_0464_00FF",
                 "RES_0464_1509", "RES_0464_1596", "RES_0464_2A0D", "RES_0709_0000",
                 "RES_0709_0071", "RES_0709_017C", "RES_0709_0B66", "RES_0709_0C3F",
-                "RES_0802_0212", "RES_0802_0356", "RES_0802_0425", "RES_0899_0122")
+                "RES_0802_0000", "RES_0802_0020", "RES_0802_0175", "RES_0802_0212",
+                "RES_0802_0356", "RES_0802_0425", "RES_0899_0122", "RES_08AE_0000",
+                "RES_08AE_006C", "RES_08AE_00DC", "RES_08AE_017B", "RES_08AE_01A5",
+                "RES_08AE_137C", "RES_08AE_13B1", "RES_08AE_13EA", "RES_08AE_1477",
+                "RES_08AE_14EC", "RES_08AE_157A", "RES_08AE_1742", "RES_08AE_17AE",
+                "RES_08AE_181A")
 
 ROOT = Path(__file__).resolve().parents[2]
 DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))

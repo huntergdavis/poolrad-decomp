@@ -321,6 +321,17 @@ static const row rows[] = {
     {"OVL_0016_00AC", pr_ovl_0016_00ac, 0x00AC, 0, 0},
     {"OVL_002F_007A", pr_ovl_002f_007a, 0x007A, 0, 2},
     {"OVL_0033_19F5", pr_ovl_0033_19f5, 0x19F5, 0, 4},
+    {"RES_0802_0000", pr_res_0802_0000, 0x0000, 6, 1},
+    {"RES_0802_0020", pr_res_0802_0020, 0x0020, 6, 1},
+    {"RES_0802_0175", pr_res_0802_0175, 0x0175, 8, 1},
+    {"RES_08AE_0000", pr_res_08ae_0000, 0x0000, 0, 2},
+    {"RES_08AE_006C", pr_res_08ae_006c, 0x006C, 2, 2},
+    {"RES_08AE_00DC", pr_res_08ae_00dc, 0x00DC, 2, 3},
+    {"RES_08AE_017B", pr_res_08ae_017b, 0x017B, 0, 4},
+    {"RES_08AE_01A5", pr_res_08ae_01a5, 0x01A5, 2, 1},
+    {"RES_08AE_1742", pr_res_08ae_1742, 0x1742, 2, 0},
+    {"RES_08AE_17AE", pr_res_08ae_17ae, 0x17AE, 2, 0},
+    {"RES_08AE_181A", pr_res_08ae_181a, 0x181A, 2, 0},
 };
 
 /* Argument bytes that each outside routine removes. The callback gets segment 0 for a
@@ -425,7 +436,9 @@ static const callee near_callees[] = {
     {0x03C6, 0x0127, 4}, {0x03C6, 0x02D5, 4}, {0x03C6, 0x04BE, 12}, {0x03C6, 0x052B, 6}, {0x03C6, 0x06E9, 4},
     {0x03C6, 0x071A, 6}, {0x03C6, 0x07D4, 6}, {0x03C6, 0x0996, 8}, {0x03C6, 0x0BE7, 4}, {0x03C6, 0x0C0F, 4},
     {0x03C6, 0x0C5F, 4}, {0x03F1, 0x0000, 10}, {0x03F1, 0x0137, 8}, {0x0464, 0x00CF, 2}, {0x0709, 0x09E3, 8},
-    {0x0802, 0x02EB, 4}, {0x0802, 0x0356, 8}, {0x0899, 0x0059, 0},
+    {0x0802, 0x0040, 10}, {0x0802, 0x02EB, 4}, {0x0802, 0x0356, 8}, {0x0899, 0x0059, 0}, {0x08AE, 0x0000, 0},
+    {0x08AE, 0x006C, 2}, {0x08AE, 0x137C, 0}, {0x08AE, 0x13B1, 0}, {0x08AE, 0x1742, 2}, {0x08AE, 0x17AE, 2},
+    {0x08AE, 0x181A, 2},
 };
 
 typedef struct { uint16_t unit; unsigned calls, refuse, misreturn, wrong_bp; pr_dos16_cpu at_call; } host;

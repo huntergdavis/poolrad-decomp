@@ -1,0 +1,25 @@
+{
+ "id": "RES_08AE_017B",
+ "segment": 2222,
+ "start": 379,
+ "end": 421,
+ "sha256": "2cf68891044056f55a1559fb007ce30089c3bf070f44e915cb5e571cd7fa613f",
+ "calls": [{"seg": 0, "off": 4988, "far": 0, "load": 0, "args": 0}, {"seg": 0, "off": 5954, "far": 0, "load": 0, "args": 2}, {"seg": 0, "off": 6062, "far": 0, "load": 0, "args": 2}, {"seg": 0, "off": 5041, "far": 0, "load": 0, "args": 0}],
+ "fixups": [],
+ "source": "src/recovered/resident_08ae_017b_dos16.c",
+ "symbol": "pr_res_08ae_017b",
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [[0, 217970, "02"]], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [[0, 217970, "00"]], "al": {}, "stop": null},
+  {"seed": 3, "layout": 0, "pokes": [[0, 217970, "01"]], "al": {}, "stop": 1},
+  {"seed": 4, "layout": 0, "pokes": [[0, 217970, "01"]], "al": {}, "stop": 2},
+  {"seed": 5, "layout": 0, "pokes": [[0, 217970, "01"]], "al": {}, "stop": 3},
+  {"seed": 6, "layout": 0, "pokes": [[0, 217970, "01"]], "al": {}, "stop": 4},
+  {"seed": 2, "layout": 0, "pokes": [[0, 217970, "01"]], "al": {}, "stop": null},
+  {"seed": 3, "layout": 0, "pokes": [[0, 217970, "00"]], "al": {}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [[0, 217970, "01"]], "al": {}, "stop": 1},
+  {"seed": 5, "layout": 0, "pokes": [[0, 217970, "01"]], "al": {}, "stop": 2},
+  {"seed": 6, "layout": 0, "pokes": [[0, 217970, "01"]], "al": {}, "stop": 3},
+  {"seed": 7, "layout": 0, "pokes": [[0, 217970, "01"]], "al": {}, "stop": 4}
+ ]
+}
