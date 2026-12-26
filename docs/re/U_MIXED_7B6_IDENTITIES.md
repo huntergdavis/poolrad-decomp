@@ -4,7 +4,7 @@ The rows have proposed identities under the two-factor standard in [REVIEW_LANE_
 
 The C headers identify Gemini Helium as the author except for `OVL_005E_2908`, which is by Qwen3.8-Flash-Next Coder. Helium rewrote Qwen's C for `OVL_0031_0B3C` and `OVL_0077_0AB3`. For the unchanged Helium bodies the two static readings are by Claude Opus 5.5 and Opus 5.6, from the same family. The owner's allowance of a second Claude reading applies to Gemini-authored bodies, not to the Qwen row.
 
-For `OVL_005E_2908`, the separate gpt-6.2-sol report covers 44 instructions. It found the planted reversal at C line 79. It also noted that the original reloads the pointer at `+293Ch` and the C does not reload it on that edge; no call or write lies between the two original loads. For `OVL_0086_2C43`, the installed version is the repair from `9d64a96784033dea02e050173a1e808b78232f50`. The two reread reports (gpt-6.2-sol and gpt-6.3-astra) each compare 158 instructions on a planted copy. They record the planted changes and describe exact-read differences separately from changed results. The older sweep does not cover the three added reloads.
+For `OVL_005E_2908`, the separate gpt-6.2-sol report covers 44 instructions. It found the planted reversal at C line 79. It also noted that the original reloads the pointer at `+293Ch` and the C does not reload it on that edge; no call or write lies between the two original loads. For `OVL_0086_2C43`, the installed version is the repair from `9d64a96784033dea02e050173a1e808b78232f50`. The two reread reports (gpt-6.2-sol and gpt-6.3-astra) each compare 158 instructions on a planted copy. They record the planted changes and describe exact-read differences separately from changed results. The packet uses the repaired sweep and the 71-case fixture from `768089adaca230131496901549c1f42f72993a67`.
 
 GAME.OVR SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`. Calls into the packed START.EXE are identified against SHA-256 `d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd`.
 
@@ -44,14 +44,14 @@ The direct sites below are reached instructions in the caller's body; far sites 
 
 | Function | What it does | State it reads or changes |
 |---|---|---|
-| `OVL_001C_19B0` | Populates the treasure totals and item list on a script path. | Writes two words of an indexed entry at `DS:67F4` (`+19E4h`, `+19E8h`; the seven dword totals in [OVL_007F_0A88_CPU.md](OVL_007F_0A88_CPU.md)). Tests both words of the item-list head `DS:6810/6812` (`+1AA9h`, `+1AACh`); on the file path stores a head (`+1ABBh`, `+1ABEh`) and, when linking an existing head behind a new node, writes the link at node +2Ah/+2Ch (`+1B13h`, `+1B17h`). [U1C_CLEARMONSTERS_125D.md](U1C_CLEARMONSTERS_125D.md) and [OVL_0023_0239_CPU.md](OVL_0023_0239_CPU.md) document the head and link. |
+| `OVL_001C_19B0` | Populates the treasure totals and item list on a script path. | Writes two words of an indexed entry at `DS:67F4` (`+19E4h`, `+19E8h`; the seven dword totals in [OVL_007F_0A88_CPU.md](OVL_007F_0A88_CPU.md)). Tests both words of the item-list head `DS:6810/6812` (`+1AA9h`, `+1AACh`); one file-path arm stores a head (`+1ABBh`, `+1ABEh`), and the arm with a nonzero previous head writes the link at node +2Ah/+2Ch (`+1B13h`, `+1B17h`). [U1C_CLEARMONSTERS_125D.md](U1C_CLEARMONSTERS_125D.md) and [OVL_0023_0239_CPU.md](OVL_0023_0239_CPU.md) document the head and link. |
 | `OVL_001E_0510` | Runs the temple's Raise Dead option. | Reads the active character from `DS:5D92/5D94` (`+0517h`, `+051Ah`; [DOS_CHARACTER_DISPLAY_FIELDS.md](../formats/DOS_CHARACTER_DISPLAY_FIELDS.md)). The byte `C+10Ch` is tested against 6 and 1 (`+0539h`, `+0545h`); this comparison selects a path, not a new meaning for the byte. After the service accepts and the eligibility byte is nonzero, writes 1 to `C+11Bh`, 0 to `C+10Ch`, and 1 to `C+10Dh` (`+05E5h`, `+05EFh`, `+05F9h`; [DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv), [RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). The following nonzero check can permit decrementing displayed CON at `C+14h` (`+0603h`, `+060Eh`; [DOS_CHARACTER_DISPLAY_FIELDS.md](../formats/DOS_CHARACTER_DISPLAY_FIELDS.md)). |
 | `OVL_0031_0B3C` | Selects and carries out an action for a combatant. | Follows the character runtime pointer at `C+108h` (`+0B6Eh`; [DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)). On the candidate-selection path it checks character bytes `C+10Dh` and `C+10Eh` separately (`+0C91h`, `+0C9Ch`); those fields are used in the [party count](RESIDENT_PARTY_COUNT.md) and [zero predicate](RESIDENT_CHARACTER_FIELD_ZERO.md). The word pair at `DS:6716/6718` is pushed to `03C2:0422` (`+0D17h`, `+0D1Bh`, `+0D1Fh`); [U3C6_1298_RECORD.md](U3C6_1298_RECORD.md) documents the pointer. The bytes at `DS:443C`, `DS:443D` and `DS:443E` are written at entry (`+0B42h`, `+0B47h`, `+0B4Ch`); no meaning for those cells is needed here. |
 | `OVL_0077_0AB3` | Builds and dispatches the character View menu. | Reads the active character at `DS:5D92/5D94` (`+0AD1h`, `+0AD4h`) and, when testing which choices to offer, reads through the separate display pointer `DS:4716/4718` (`+0B5Ah`; both in [DOS_CHARACTER_DISPLAY_FIELDS.md](../formats/DOS_CHARACTER_DISPLAY_FIELDS.md)). Offers Items when the item-list pointer `C+C8h`/`C+CAh` is nonzero (`+0B5Eh`, `+0B63h`; [OVL_0023_0239_CPU.md](OVL_0023_0239_CPU.md)). The Trade path can be suppressed by the mode byte `DS:49F3` (`+0BEAh`; [DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)). |
-| `OVL_0038_2122` | Runs the level-drain handler and emits its result text. | On its reduction path decrements `C+32h` and `C+11Bh` only when their respective bytes are nonzero (`+2274h`, `+227Eh`, `+2298h`, `+22A3h`; [CHARACTER_FIELD_032.md](CHARACTER_FIELD_032.md)). At `+231Ch` it decrements an indexed byte among the level-display slots beginning at `C+96h` ([DOS_CHARACTER_DISPLAY_FIELDS.md](../formats/DOS_CHARACTER_DISPLAY_FIELDS.md)); that is a separate path from the conditional zero store at `+2309h`. It increments `C+74h` and `C+75h` on their own paths (`+21F1h`, `+22ABh`); their meanings are not needed here. |
+| `OVL_0038_2122` | Runs the level-drain handler and emits its result text. | On its reduction path decrements `C+32h` and `C+11Bh` only when their respective bytes are nonzero (`+2274h`, `+227Eh`, `+2298h`, `+22A3h`; [CHARACTER_FIELD_032.md](CHARACTER_FIELD_032.md)). At `+231Ch` it decrements an indexed byte among the level-display slots beginning at `C+96h` ([DOS_CHARACTER_DISPLAY_FIELDS.md](../formats/DOS_CHARACTER_DISPLAY_FIELDS.md)); that is a separate path from the conditional zero store at `+2309h`. It also increments `C+74h` at `+21F1h` and `C+75h` at `+22ABh`; their meanings are not needed here. |
 | `OVL_002F_09DF` | Prompts for the combat Move/Attack direction and dispatches the selected path. | Follows the combatant's runtime pointer `C+108h` (`+0A7Dh`; [DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)). The byte it reads at runtime-record +06h (`+0A82h`) is the one formatted alongside the move-left prompt; the ending path separately clears that byte if it is below two (`+0D16h`, `+0D25h`). It tests the character byte `C+10Dh` after each of two different calls (`+0C9Ah`, `+0CC7h`); [RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md) documents its use as a count predicate. |
 | `OVL_0020_0ECD` | Runs the treasure menu, with choices that depend on availability and the active character. | Reads the active-character pointer `DS:5D92/5D94` (`+0F42h`, `+0F55h`, `+0F6Dh`; [DOS_CHARACTER_DISPLAY_FIELDS.md](../formats/DOS_CHARACTER_DISPLAY_FIELDS.md)). Its tests of `C+17h` for 5 and 0Bh (`+0F48h`, `+0F5Bh`) affect the path that can offer Detect; no class meaning is asserted for the byte. On the G and O paths calls the credited character selector (`+116Fh`, `+118Ch`; [U77_ACTIVE_SELECT_27DF.md](U77_ACTIVE_SELECT_27DF.md)), then fetches the active pointer again (`+1174h`, `+1178h`, `+1191h`, `+1195h`). |
-| `OVL_0086_2C43` | Runs the restoration path announced with “is restored”. | Loads the target-list head `DS:6C95/6C97` (`+2C49h`, `+2C4Ch`; [U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md), [U86_SPIRITUAL_HAMMER_19C3_CPU.md](U86_SPIRITUAL_HAMMER_19C3_CPU.md)). When `C+74h` is nonzero, adds to the upper-limit byte `C+32h` and the byte it limits, `C+11Bh` (`+2C83h`, `+2C8Dh`; [CHARACTER_FIELD_032.md](CHARACTER_FIELD_032.md)). At `+2D98h` increments a level-display byte in the range beginning at `C+96h` ([DOS_CHARACTER_DISPLAY_FIELDS.md](../formats/DOS_CHARACTER_DISPLAY_FIELDS.md)). The meanings of `C+74h` and `C+75h` are not asserted. |
+| `OVL_0086_2C43` | Runs the restoration path announced with “is restored”. | Loads the target-list head `DS:6C95/6C97` (`+2C49h`, `+2C4Ch`; [U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md), [U86_SPIRITUAL_HAMMER_19C3_CPU.md](U86_SPIRITUAL_HAMMER_19C3_CPU.md)). When `C+74h` is nonzero, adds to the upper-limit byte `C+32h` and the byte it limits, `C+11Bh` (`+2C83h`, `+2C8Dh`; [CHARACTER_FIELD_032.md](CHARACTER_FIELD_032.md)). At `+2D98h` increments the byte indexed from `C+96h` using the saved slot index. When the scan supplied the index, it selects one of the level-display bytes ([DOS_CHARACTER_DISPLAY_FIELDS.md](../formats/DOS_CHARACTER_DISPLAY_FIELDS.md)). The meanings of `C+74h` and `C+75h` are not asserted. |
 | `OVL_005E_2908` | Finds the largest qualifying value across the party list. | Reads the party head `DS:5D96/5D98` (`+2912h`, `+2915h`) and follows each record's far link at `C+104h`/`C+106h` (`+2969h`, `+296Eh`; [RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). A matching `C+10Eh` byte and nonzero `C+10Dh` select the path that calls near `005E:0123` (`+2935h`, `+293Fh`, `+294Eh`; [RESIDENT_CHARACTER_FIELD_ZERO.md](RESIDENT_CHARACTER_FIELD_ZERO.md), [RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). Compares the returned value after halving it as an unsigned value (`+2953h`, `+295Bh`); does not assign a new meaning to either condition byte. |
 
 ## Checks and outstanding evidence
@@ -60,27 +60,36 @@ Coverage below means every instruction was visited by at least one case that ret
 
 | Routine | Cases, returning-case instruction coverage | Refused calls | Memory sets (whole case / between calls) | Compiler checks | Branch directions not seen |
 |---|---|---|---|---|---|
-| `OVL_001C_19B0` | 175 cases; 405 instructions | pending | pending / pending | pending | pending |
-| `OVL_001E_0510` | 76 cases; 170 instructions | pending | pending / pending | pending | pending |
-| `OVL_0031_0B3C` | 123 cases; 353 instructions | pending | pending / pending | pending | pending |
-| `OVL_0077_0AB3` | 98 cases; 243 instructions | pending | pending / pending | pending | pending |
-| `OVL_0038_2122` | 76 cases; 238 instructions | pending | pending / pending | pending | pending |
-| `OVL_002F_09DF` | 107 cases; 310 instructions | pending | pending / pending | pending | pending |
-| `OVL_0020_0ECD` | 81 cases; 297 instructions | pending | pending / pending | pending | pending |
-| `OVL_0086_2C43` | 70 cases; 158 instructions | pending | pending / pending | pending | pending |
-| `OVL_005E_2908` | 25 cases; 44 instructions | pending | pending / pending | pending | pending |
+| `OVL_001C_19B0` | 175 cases; 405 instructions | all 27 sites | 31 differing cases / 32 differing cases | GCC -O0: PASS; Clang -O2: PASS | none |
+| `OVL_001E_0510` | 76 cases; 170 instructions | all 6 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
+| `OVL_0031_0B3C` | 123 cases; 353 instructions | all 32 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
+| `OVL_0077_0AB3` | 98 cases; 243 instructions | all 29 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
+| `OVL_0038_2122` | 76 cases; 238 instructions | all 21 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
+| `OVL_002F_09DF` | 107 cases; 310 instructions | all 30 sites | no difference / no difference | GCC -O0: PASS; Clang -O2: PASS | none |
+| `OVL_0020_0ECD` | 81 cases; 297 instructions | all 29 sites | no difference / 1 differing cases | pending | none |
+| `OVL_0086_2C43` | 71 cases; 158 instructions | all 4 sites | 58 differing cases / 64 differing cases | pending | none |
+| `OVL_005E_2908` | 25 cases; 44 instructions | all 2 sites | no difference / no difference | pending | none |
 
-Fixture number types: `integer-case audit: files=9, cases=831, integers=50151, errors=0`. Keys in a JSON object and the hex byte payloads are text by schema; `null` on `stop` is the no-stop sentinel.
+Fixture number types: `integer-case audit: files=9, cases=832, integers=50159, errors=0`. Keys in a JSON object and the hex byte payloads are text by schema; `null` on `stop` is the no-stop sentinel.
 
 C smoke test: `dos16 handlers: 26093 checks, 0 failed`.
 
+### Read-set differences
+
+The other six rows have no width or order difference. For the rows below, a stretch runs from entry or from an outside return to the next outside call or routine return. These are observations, not an acceptance decision.
+
+- `OVL_001C_19B0`: reads missing from 31 of 43 returning cases per whole case and 32 of 43 per stretch. For `[BP-1]`, original `+1B48h` writes and `+1B4Bh` reads (stretch 9 `0xE7FFD`, stretch 14 `0x36FFD`). For `[BP-63h]`, `+1B6Eh` writes and `+1B71h` reads (stretches 10 and 14 `0xE7F9B`, stretch 15 `0x36F9B`). For `[BP-64h]`, `+1B8Dh` writes and `+1B90h` reads (stretch 11 `0xE7F9A`, stretch 16 `0x36F9A`), or `+1BCAh` writes and `+1BCDh` reads (stretch 12 `0xE7F9A`). For `[BP-62h]`, `+1C65h` writes and `+1C68h` reads (stretch 11 `0xE7F9C`). Each pair is within its own stretch.
+- `OVL_0020_0ECD`: one extra read in case 46, stretch 16, `[BP-2]` at `0xE2102`. C line 168 reads the byte before the combined test; the original tests `[BP-1]` at `+10A9h` and branches around the `[BP-2]` read at `+10AFh` when the first byte is nonzero. There is no original write or read of that byte in this stretch of case 46. It was read earlier in the case, so the whole-case sets agree.
+- `OVL_0086_2C43`: 58 of 67 returning cases differ per whole case and 64 of 67 per stretch. The missing read is `[BP-7]` (`0x36FF7`, `0xE7FF7`, `0xE20FD`) in stretches 0, 1, 7, 8, 9, 10 and 12: `+2CD3h` writes it, and `+2CD6h` and `+2CDFh` read it on the traced paths. The extra reads appear in stretches 0–39. The C reads the low table word at `DS:[DI+409Bh]` (line 124) before testing the high word; the original reads it at `+2D0Ch` only on the high-equal path from `+2D03h`. For the low bound `[BP-Bh..BP-Ah]` (e.g. `0x36FF3/4`, `0xE7FF3/4`, `0xE20F9/A`), C lines 130 and 191 read before the signed-high comparison; the original reads at `+2D3Bh` and `+2DB1h` only when the high words compare equal. The original initializes this bound at `+2CB2h` and updates it at `+2D80h`; those writes are not themselves differences. No difference was reported in the sets of bytes written.
+
 ## Single changes to the C
 
-The pinned sweeps have 2,695 single changes: 2,328 reported by their checker, 70 that did not compile, and 297 to account for below. For `OVL_0086_2C43`, these figures count only the old sweep's changes to lines present in the repair. The coordinator's separate sweep of the new loads at C lines 78, 84 and 90 is not included in those figures.
+The pinned sweeps have 2,701 single changes: 2,337 reported by their checker, 70 that did not compile, and 294 to account for below. The repaired sweep for `OVL_0086_2C43` includes the three new reloads. Of its 224 mutations, 21 have grounds inherited from unchanged lines of the old sweep. Mutations of the three added lines were detected by the repaired sweep except for removing the reload at C line 90. Added case 71 agrees with the original on unchanged C and detects that removal at the first outside call.
 
 | Ground | Changes |
 |---|---:|
-| case-prior | 63 |
+| case | 1 |
+| case-prior | 59 |
 | claim-read | 121 |
 | coordinator-read | 1 |
 | endless | 13 |
@@ -209,6 +218,11 @@ The pinned sweeps have 2,695 single changes: 2,328 reported by their checker, 70
 | `OVL_0020_0ECD` | 213 | claim-read | reader: L213 AL was stored to LOC_KEY at L328 and key reads it back |
 | `OVL_0020_0ECD` | 231 | claim-read | reader: L231 f==0: cmp(0,0) equals the flags of key=='P' compare; f!=0: L344 cmp overwrites before any call/return |
 | `OVL_0020_0ECD` | 297 | claim-read | reader: L297 found is 0/1; found=1 means the loop ended on cmp(1,0) (L122) or cmp(15h,14h) (L118), same flags; found=0 goes to the L304 cmp |
+| `OVL_005E_2908` | 50 | claim-read | reader: 2908 l.50: AX already equals [bp-7] (l.104/106 on the first pass, l.90/92 later) |
+| `OVL_005E_2908` | 61, 79 | flags-safe |  |
+| `OVL_005E_2908` | 77 | claim-read | reader: 2908 l.77: AL was just stored at bp-3 (l.75) |
+| `OVL_005E_2908` | 82 | claim-read | reader: 2908 l.82: AL still holds [bp-3] from l.77 (only CMP in between) |
+| `OVL_005E_2908` | 115 | claim-read | reader: 2908 l.115: AL was just stored at bp-1 (l.114) |
 | `OVL_0086_2C43` | 118 | claim-read | reader: only FLAGS change, the branch uses val; FLAGS set again by cmp8 line 121 or 153 |
 | `OVL_0086_2C43` | 118, 138, 156 | same-code |  |
 | `OVL_0086_2C43` | 60 | claim-read | reader: ES:DI still from line 171; only a read and cmp8 between |
@@ -222,11 +236,6 @@ The pinned sweeps have 2,695 single changes: 2,328 reported by their checker, 70
 | `OVL_0086_2C43` | 121, 156 | flags-safe |  |
 | `OVL_0086_2C43` | 127 | claim-read | reader: same inputs as line 123, no write between: off, CX, DI are the same; AX, DX loaded at 125/126; FLAGS set again by cmp16 line 48 |
 | `OVL_0086_2C43` | 196 | claim-read | reader: ES:DI still from line 188; only reads and compares between |
-| `OVL_005E_2908` | 50 | claim-read | reader: 2908 l.50: AX already equals [bp-7] (l.104/106 on the first pass, l.90/92 later) |
-| `OVL_005E_2908` | 61, 79 | flags-safe |  |
-| `OVL_005E_2908` | 77 | claim-read | reader: 2908 l.77: AL was just stored at bp-3 (l.75) |
-| `OVL_005E_2908` | 82 | claim-read | reader: 2908 l.82: AL still holds [bp-3] from l.77 (only CMP in between) |
-| `OVL_005E_2908` | 115 | claim-read | reader: 2908 l.115: AL was just stored at bp-1 (l.114) |
 
 ## Limits
 

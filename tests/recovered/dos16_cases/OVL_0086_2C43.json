@@ -78,6 +78,7 @@
   {"seed": 1, "layout": 0, "pokes": [[0, 224405, "497f00e0"], [0, 950205, "01"], [0, 950206, "05"]], "al": {}, "stop": null, "note": "n=148: DS:6C95 = E000:7F49 so ES:[DI+0xB1] aliases SS:[BP-4] (E000:7FFA); q=5 changes [BP-4] from 7F49 to 7F4E before les at line 89"},
   {"seed": 1, "layout": 0, "pokes": [[0, 224405, "857f00e0"], [0, 950265, "01"]], "al": {}, "stop": null, "note": "n=150: DS:6C95 = E000:7F85 so ES:[DI+0x75] aliases SS:[BP-4] (E000:7FFA); q=0x85 changes [BP-4] from 7F85 to 7F00 before les at line 93"},
   {"seed": 1, "layout": 0, "pokes": [[0, 224405, "c77f00e0"], [0, 950331, "01"], [0, 950332, "05"]], "al": {}, "stop": null},
-  {"seed": 1, "layout": 0, "pokes": [[0, 224405, "de7e00e0"], [0, 950098, "01"], [0, 950099, "05"]], "al": {}, "stop": null}
+  {"seed": 1, "layout": 0, "pokes": [[0, 224405, "de7e00e0"], [0, 950098, "01"], [0, 950099, "05"]], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [[0, 224405, "487f00e0"], [0, 950204, "01"], [0, 950205, "01"]], "al": {}, "stop": null}
  ]
 }
