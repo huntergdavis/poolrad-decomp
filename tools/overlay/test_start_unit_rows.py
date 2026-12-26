@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import credited_without_identity as cwi
 import function_accounting_refresh as ar
 import function_alias_audit as aa
+import function_backlog_reconciliation as backlog
 import function_candidate_queue as cq
 import function_credit_delta_audit as da
 import function_queue as fq
@@ -231,8 +232,12 @@ class ReaderTest(unittest.TestCase):
                                identity_rows=[dict(id=name)], without_identity=[entry(name)])
 
 
-class TotalTest(unittest.TestCase):
-    """tools/update_c_callable_progress.py on copies of the published tables: each routine once, 771 in all."""
+CENSUS_ONLY, BACKLOG = "census-only", "backlog"
+
+
+class Tables(unittest.TestCase):
+    """Copies of the published tables, with the two routines put where a test wants them: census-only or in the
+    backlog, with or without their credit and row without identity, whatever the published tables hold today."""
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -251,43 +256,155 @@ class TotalTest(unittest.TestCase):
             writer.writerows(rows)
         return path
 
-    def count(self, credits, listed, identities=()):
-        """The published tables with the two rows as given here, whether the tables hold their credits or not."""
+    def places(self, where):
+        """(backlog, census) with each of the two in exactly the given place."""
         two = set(su.OFFSETS)
-        return progress.compute_strict_count(
-            strict_csv=self.table("strict.csv", DOCS / "strict_full_c_addresses.csv",
-                                  [credit(n) for n in credits], drop=two),
-            without_csv=self.table("without.csv", DOCS / "credited_without_identity.csv",
-                                   [entry(n) for n in listed], drop=two),
-            identity_csvs=(self.table("identities.csv", DOCS / "reviewed_function_identities.csv",
-                                      [dict(id=n) for n in identities], drop=two),))
+        census = [dict(id=name, kind="callable") for name in (HOOK, INIT)] if where == CENSUS_ONLY else []
+        backlog = ([dict(id=name, kind="callable", aliases=su.address(name)) for name in (HOOK, INIT)]
+                   if where == BACKLOG else [])
+        return (self.table("backlog.csv", DOCS / "function_backlog_reconciliation.csv", backlog, drop=two),
+                self.table("census.csv", DOCS / "function_backlog_census_only.csv", census, drop=two))
 
-    def test_the_two_count_by_name_through_the_census_table(self):
-        without_them = self.count([], [])
-        self.assertEqual(self.count([HOOK, INIT], [HOOK, INIT]), without_them + 2)
-        with self.assertRaisesRegex(ValueError, "does not resolve"):
-            self.count([HOOK], [])
-        with self.assertRaisesRegex(ValueError, "never with an identity"):
-            self.count([HOOK], [HOOK], identities=[HOOK])
-        with self.assertRaisesRegex(ValueError, "does not resolve"):
-            self.count(["OVL_0016_0100"], ["OVL_0016_0100"])
-
-    def test_the_total_stays_771_when_the_rows_move_from_the_census_to_the_backlog(self):
-        """Both states are built here, so it does not matter which of them the published tables are in."""
+    def progress_numbers(self, where, credits=(), listed=(), identities=()):
+        """(strict count, count without identity) as tools/update_c_callable_progress.py computes them."""
         two = set(su.OFFSETS)
-        backlog = DOCS / "function_backlog_reconciliation.csv"
-        census = DOCS / "function_backlog_census_only.csv"
+        backlog, census = self.places(where)
+        strict = self.table("strict.csv", DOCS / "strict_full_c_addresses.csv", [credit(n) for n in credits], drop=two)
+        without = self.table("without.csv", DOCS / "credited_without_identity.csv", [entry(n) for n in listed], drop=two)
+        identity = self.table("identities.csv", DOCS / "reviewed_function_identities.csv",
+                              [dict(id=n) for n in identities], drop=two)
+        return (progress.compute_strict_count(strict_csv=strict, backlog_csv=backlog, census_csv=census,
+                                              without_csv=without, identity_csvs=(identity,)),
+                progress.count_without_identity(without, strict))
+
+
+class TotalTest(Tables):
+    def test_the_two_count_by_name_wherever_they_stand(self):
+        for where in (CENSUS_ONLY, BACKLOG):
+            with self.subTest(where):
+                strict, without = self.progress_numbers(where)
+                self.assertEqual(self.progress_numbers(where, [HOOK, INIT], [HOOK, INIT]), (strict + 2, without + 2))
+                for name in (HOOK, INIT):
+                    with self.assertRaises(ValueError):
+                        self.progress_numbers(where, [name])
+                with self.assertRaisesRegex(ValueError, "does not resolve"):
+                    self.progress_numbers(where, ["OVL_0016_0100"], ["OVL_0016_0100"])
+
+    def test_another_spelling_is_refused_wherever_they_stand(self):
+        for where in (CENSUS_ONLY, BACKLOG):
+            for name in (HOOK, INIT):
+                alias = su.address(name)
+                with self.subTest(where, name=name):
+                    for listed in ([name], [alias], [name, alias], []):
+                        with self.assertRaises(ValueError):
+                            self.progress_numbers(where, [alias], listed)
+                    for spelling in (name, alias):
+                        with self.assertRaisesRegex(ValueError, "never with an identity"):
+                            self.progress_numbers(where, [name], [name], identities=[spelling])
+
+    def test_the_total_stays_771_wherever_they_stand(self):
         self.assertEqual(len(progress.named_routines()), 771)
-        as_census = [dict(id=name, kind="callable") for name in (HOOK, INIT)]
-        as_backlog = [dict(id=name, kind="callable", aliases=su.address(name)) for name in (HOOK, INIT)]
-        without = self.table("backlog-without.csv", backlog, drop=two)
-        listed = self.table("census-with.csv", census, as_census, drop=two)
-        self.assertEqual(len(progress.named_routines(backlog_csv=without, census_csv=listed)), 771)
-        grown = self.table("backlog-with.csv", backlog, as_backlog, drop=two)
-        shrunk = self.table("census-without.csv", census, drop=two)
-        self.assertEqual(len(progress.named_routines(backlog_csv=grown, census_csv=shrunk)), 771)
+        for where in (CENSUS_ONLY, BACKLOG):
+            backlog, census = self.places(where)
+            with self.subTest(where):
+                self.assertEqual(len(progress.named_routines(backlog_csv=backlog, census_csv=census)), 771)
+        grown = self.places(BACKLOG)[0].rename(self.folder / "grown.csv")
         with self.assertRaisesRegex(ValueError, "named twice"):
-            progress.named_routines(backlog_csv=grown, census_csv=listed)
+            progress.named_routines(backlog_csv=grown, census_csv=self.places(CENSUS_ONLY)[1])
+
+
+class FourStatesTest(Tables):
+    """Every place that treats the two ids, in the four states of (row without identity, strict credit), with the
+    routine census-only and in the backlog. Neither or both is in order; one without the other is refused. The
+    approval run is the exception: it adds both at once, so it takes only the state with neither."""
+    ORDER = {(False, False): True, (True, True): True, (False, True): False, (True, False): False}
+    APPROVAL = {(False, False): True, (True, True): False, (False, True): False, (True, False): False}
+
+    def queue_of(self, listed, credited):
+        """The queue the other readers are given: the exporter's own where it makes one; the two half states are
+        its full row with one half taken away, as an edited or faulty export would show them."""
+        if not listed and not credited:
+            return export(["OVL_0019_0010"])
+        queue = export(["OVL_0019_0010", HOOK], [HOOK])
+        row = next(r for r in queue["rows"] if r["id"] == HOOK)
+        if not credited:
+            row["strict_full_c"] = 0
+            del row["strict_full_c_evidence"]
+            queue["summary"]["strict_full_c_originals"] -= 1
+        if not listed:
+            del row["credited_without_identity"]
+        return queue
+
+    @staticmethod
+    def credits(credited):
+        return [credit("OVL_0019_0010")] + ([credit(HOOK)] if credited else [])
+
+    def exporter(self, listed, credited, where):
+        queue = export([c["id"] for c in self.credits(credited)], [HOOK] if listed else [])
+        self.assertEqual(sum(r["id"] == HOOK for r in queue["rows"]), int(listed and credited))
+
+    def progress_tool(self, listed, credited, where):
+        before = self.progress_numbers(where)
+        after = self.progress_numbers(where, [HOOK] if credited else [], [HOOK] if listed else [])
+        self.assertEqual(after, (before[0] + credited, before[1] + listed))
+
+    def strict_queue(self, listed, credited, where):
+        scq.load_queue(*scq_tests.fixture(), self.credits(credited), None,
+                       without_identity=[entry(HOOK)] if listed else [])
+
+    def alias_audit(self, listed, credited, where):
+        aa.audit_aliases(self.queue_of(listed, credited), fixture()[0], residents())
+
+    def candidate_queue(self, listed, credited, where):
+        cq.rank_candidates(self.queue_of(listed, credited), self.credits(credited),
+                           [dict(row, bound="8", decoded="8", calls="0") for row in fixture()[2]])
+
+    def leaf_ranking(self, listed, credited, where):
+        features = [dict(id=row["id"], classification=row["classification"], bound="8", calls="1", doc_globals="")
+                    for row in fixture()[2]]
+        aa.rank_leaves(self.queue_of(listed, credited), features, [], fixture()[0], bytes(0x200))
+
+    def reconciliation(self, listed, credited, where):
+        """reconcile() on the published documents and a synthetic queue of the right size; the scan of checker
+        sources is left out (it is not what is under test, and it reads far more than the two lines)."""
+        filler = residents(*[resident_row("RPRO_%05X" % (0x20000 + 16 * k), 0x20000 + 16 * k) for k in range(808)])
+        listed_rows = [entry(HOOK), entry(INIT)] if listed else []
+        both = [credit(HOOK), credit(INIT)]
+        empty = dict(inputs=fq.DIGESTS.copy(), units=[])
+        queue = fq.export_queue(empty, [], [], both if listed and credited else [], filler, None,
+                                listed_rows if listed and credited else [])
+        if listed != credited:
+            queue = fq.export_queue(empty, [], [], both, filler, None, [entry(HOOK), entry(INIT)])
+            for row in (r for r in queue["rows"] if r["id"] in su.OFFSETS):
+                if not credited:
+                    row["strict_full_c"] = 0
+                if not listed:
+                    del row["credited_without_identity"]
+        with mock.patch.object(backlog.checker_contracts, "discover", lambda root: {}), \
+                mock.patch.object(backlog.checker_execution, "source_map", lambda *_: {}):
+            summary, products, _ = backlog.reconcile(queue, ROOT)
+        census = {line.split(b",")[0].decode() for line in products["function_backlog_census_only.csv"].splitlines()}
+        self.assertEqual({HOOK, INIT} & census, set() if credited else {HOOK, INIT})
+        self.assertEqual(summary["kinds"]["callable"] + summary["census_only_starts"], 815)
+
+    def approval_run(self, listed, credited, where):
+        names = [HOOK] if listed else []
+        before = export(["OVL_0019_0010", HOOK], [HOOK]) if listed and credited else export(["OVL_0019_0010"])
+        ar.plan_change(before, self.credits(credited), [], approval(HOOK), [], [entry(n) for n in names])
+
+    def test_the_table(self):
+        readers = [(self.exporter, self.ORDER), (self.progress_tool, self.ORDER), (self.strict_queue, self.ORDER),
+                   (self.alias_audit, self.ORDER), (self.candidate_queue, self.ORDER), (self.leaf_ranking, self.ORDER),
+                   (self.reconciliation, self.ORDER), (self.approval_run, self.APPROVAL)]
+        for reader, expected in readers:
+            for (listed, credited), accepted in expected.items():
+                for where in (CENSUS_ONLY, BACKLOG):
+                    with self.subTest(reader.__name__, list_row=listed, credit=credited, routine=where):
+                        if accepted:
+                            reader(listed, credited, where)
+                        else:
+                            with self.assertRaises(ValueError):
+                                reader(listed, credited, where)
 
 
 class UnitCodeTest(unittest.TestCase):

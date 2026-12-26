@@ -27,6 +27,17 @@ def address(name):
     return f"{UNIT:#x}:{OFFSETS[name]:#06x}"
 
 
+def routine(name):
+    """Which of the two a spelling means, its id or its numeric address; None for any other name."""
+    return next((known for known in OFFSETS if name in (known, address(known))), None)
+
+
+def credited(row):
+    """Whether a queue row is one of the two with both its credit and its row without identity. The readers
+    make their exceptions for such a row only."""
+    return row["id"] in OFFSETS and row.get("strict_full_c") == 1 and bool(row.get("credited_without_identity"))
+
+
 def row(name):
     """The queue row of one of the two: a start the unit's header names, of unknown ownership."""
     offset = OFFSETS[name]

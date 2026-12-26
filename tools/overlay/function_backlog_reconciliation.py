@@ -288,7 +288,7 @@ def reconcile(queue, root):
         identifier = row["id"]
         kind, tier, kind_evidence = census_kind(row)
         decoded = ""
-        if identifier in start_unit_rows.OFFSETS and row["strict_full_c"]:
+        if start_unit_rows.credited(row):
             pass                                    # unit 16h has no ledger line
         elif row["domain"] == "overlay":
             require(identifier in ledger, "overlay missing ledger row")
@@ -323,8 +323,9 @@ def reconcile(queue, root):
     # longer census-only.
     countable = owner_countable.load()
     credited = {row["id"] for row in queue["rows"] if row["strict_full_c"]}
+    by_name = {row["id"] for row in queue["rows"] if start_unit_rows.credited(row)}
     for identifier, evidence, section in SUPPLEMENTAL:
-        if (identifier in countable or identifier in start_unit_rows.OFFSETS) and resolve(identifier) in credited:
+        if identifier in countable and resolve(identifier) in credited or resolve(identifier) in by_name:
             continue
         require(resolve(identifier) is None, "census-only start is now queued; review reconciliation")
         supplemental.append(dict(id=identifier, kind="callable", evidence_state="address_only",

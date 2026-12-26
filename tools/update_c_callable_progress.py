@@ -186,7 +186,7 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
         with path.open(encoding="utf-8", newline="") as handle:
             for row in csv.DictReader(handle):
                 owner_countable.check([row["id"].strip()], identity=True, listed=listed, members=members)
-                if row["id"].strip() in start_unit_rows.OFFSETS:
+                if start_unit_rows.routine(row["id"].strip()):
                     raise ValueError(f"{row['id'].strip()} is credited by name only, never with an identity")
     with census_csv.open(encoding="utf-8", newline="") as handle:
         census_only = {row["id"].strip(): row for row in csv.DictReader(handle)}
@@ -209,8 +209,7 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
             target = resolve_id(item_id, by_id, by_alias)
             names = [item_id] if target is None else [item_id, target["id"].strip()]
             mark = owner_countable.check(names, reasons.get(item_id), listed=listed, members=members)
-            by_name = item_id in start_unit_rows.OFFSETS and item_id in reasons
-            if target is None and (mark is not None or by_name):
+            if target is None and (mark is not None or item_id in start_unit_rows.OFFSETS):
                 target = census_only.get(item_id)
             if target is None:
                 raise ValueError(f"ID does not resolve in backlog CSV: {item_id}")
@@ -220,6 +219,12 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
                     f"{target['kind']!r}, expected 'callable'"
                 )
             routine_id = target["id"].strip()
+            # The two of unit 16h, wherever they stand (census table or backlog): canonical id and by name.
+            if routine_id in start_unit_rows.OFFSETS:
+                if item_id != routine_id:
+                    raise ValueError(f"{item_id}: {routine_id} is credited only under its canonical id")
+                if item_id not in reasons:
+                    raise ValueError(f"{item_id} is credited by name only: it needs its row without identity")
             if routine_id in empty_inits:
                 raise ValueError(
                     f"{item_id} is an empty unit initialization ({routine_id}); "

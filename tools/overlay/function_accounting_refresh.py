@@ -131,6 +131,7 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
         owner_countable.check([row["id"]], identity=True, listed=countable, members=members)
     for row in (*without_identity, *credits):
         row_id = row["id"]
+        require(row_id in aliases, f"{row_id}: in a manifest and absent from the baseline queue")
         original = aliases[row_id]
         if original["domain"] == "resident":
             owner_countable.check([row_id, original["original_address"], *original["aliases"]],
@@ -144,7 +145,8 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
     require(target["domain"] in ("overlay", "resident"), "unknown domain")
     if target["id"] in start_unit_rows.OFFSETS:
         require(approval.get("without_identity") is not None and not approval["game_identity"]
-                and target["id"] not in [row["id"] for row in (*identities, *resident_identities)],
+                and target["id"] not in [start_unit_rows.routine(row["id"])
+                                         for row in (*identities, *resident_identities)],
                 f"{target['id']}: credited by name only (without_identity), never with an identity")
     resident = target["domain"] == "resident"
     name = manifest_name(target, approval["original_id"])
