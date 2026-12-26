@@ -1,34 +1,34 @@
 {
   "artifacts_sha256": {
     "classification": "f6f1fc7fc01d5ce14082597e1ca27126b02d659bb4a66ba7e8c16dd4a935833d",
-    "credited_without_identity": "8153e6582594e84554f7f237137f29333b2b95a5afe8c1800991b19936932e8f",
-    "full_c_map": "811ac4ca99838a7fe36a0218fa2235314dd184b942793e5d836ddebbfb56a5f7",
+    "credited_without_identity": "8348ac36d80102f8c7e9be2f0d39aa03f4036ef9822b59a265cf7083f63dcf73",
+    "full_c_map": "0f8c1039c231d6a62175e4d994d31a6b70bd7f2bb696aa465ab423b39ab0a532",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "b4db58498b87a345ebfc0084936e7d4dc39aa49063e0fae4e6d4a83cacaa282f",
+    "resident_audit": "eb539a2e565387aeb2c0c06796dc0afc403d15675d3c15a818d9e2a706ef5be5",
     "reviewed_identities": "da5ceda08cc111bb0baeb141c179f6770a29964ef5ab4f40af8a454e7058ef3b",
     "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
   },
-  "credited_without_identity": 58,
+  "credited_without_identity": 59,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "8eacec5ddcfea1331e0a60f9bf0f3865e0c21d2f9f0881057537a81a7f869f41",
+  "queue_sha256": "02bfc9d8c099757467d9d04f9783007d87ca15635939298422162c4b9f911b14",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; owner, 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\"; on the five interrupt routines, 2026-12-26T06:52Z: they count as reached, a closed exception; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md:1-235",
-    "body_bytes": 38,
-    "body_sha256": "1572342d9be429f7a7b7f6b015b2a609726b4d5580e34235fda31eb2a43b9217",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_009E_0000: 19 cases against the original instructions",
+    "body_bytes": 113,
+    "body_sha256": "5a5fd5c3e982c984f5fb659dfc6f1a47e673ddcfebbbeebd4ecb8c40c0380de5",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_0709_0000: 20 cases against the original instructions",
     "code_added_in_commit": "d0054ca8fd889c8059efecef7a843c625ebd9256",
     "evidence_doc": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "OVL_009E_0000",
+    "original_id": "RES_IMAGE_07090",
     "packet_pr_merge": "fac5dfd9e62b89a5f9dcadb6430501d8997bfd98",
     "review_pr": 2401,
     "reviewed_commit": "9fffba5c18b8e0624dee94918f3ea92ce32d5897",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "Calls the effect procedure that the byte index selects in the pointer table at DS:6828h (+001Eh), with the arguments of its caller. The table is filled by other code; no documented state is read or written.",
+      "reason": "Sends constants to the EGA ports (register reset). Reads no DS address and no argument.",
       "ruling": "VP 2026-12-25 (proposal for the 72 rows), by name"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 591,
-    "resident": 104
+    "resident": 105
   },
-  "strict_full_c_originals": 695,
+  "strict_full_c_originals": 696,
   "unknown_ownership": 166,
   "verified_game_by_domain": {
     "overlay": 554,
