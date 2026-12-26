@@ -1,0 +1,32 @@
+{
+ "id": "OVL_006A_0214",
+ "source": "src/recovered/overlay_u6a_handler_0214_dos16.c",
+ "symbol": "pr_ovl_006a_0214",
+ "unit": 106,
+ "start": 532,
+ "end": 604,
+ "sha256": "35ee0bd09567048899c218e1874c5884fa7eaad1c08ccdc2198b2b85eb2fe939",
+ "calls": [
+  {
+   "seg": 0,
+   "off": 345,
+   "far": 0,
+   "load": 0,
+   "args": 4
+  },
+  {
+   "seg": 0,
+   "off": 412,
+   "far": 0,
+   "load": 0,
+   "args": 4
+  }
+ ],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [[0, 220566, "00000000"]], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [[0, 220566, "00000020"], [0, 131332, "00000000"]], "al": {}, "stop": null},
+  {"seed": 3, "layout": 0, "pokes": [[0, 220566, "00000020"], [0, 131332, "00000000"]], "al": {}, "stop": 1},
+  {"seed": 4, "layout": 0, "pokes": [[0, 220566, "00000020"], [0, 131332, "00000000"]], "al": {}, "stop": 2}
+ ]
+}

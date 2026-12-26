@@ -1,0 +1,24 @@
+#include "dos16.h"
+
+/* Clears the byte pair at DS:6817/6818 when the argument is 0 or matches DS:6817. */
+static void ovl_0038_0000(machine *m, cpu *c)
+{
+    uint8_t arg;
+
+    push16(m, c, c->bp);
+    c->bp = c->sp;
+    arg = rd8(m, c->ss, (uint16_t)(c->bp + 6u));
+    cmp8(c, arg, 0u);
+    if (!flag_z(c)) {
+        set_al(c, rd8(m, c->ds, 0x6817u));
+        cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(c->bp + 6u)));
+    }
+    if (flag_z(c)) {
+        wr8(m, c->ds, 0x6818u, 0u);
+        wr8(m, c->ds, 0x6817u, 0u);
+    }
+    c->bp = pop16(m, c);
+    retf(m, c, 2u);
+}
+
+DOS16_HANDLER(pr_ovl_0038_0000, 0x0000u, ovl_0038_0000)
