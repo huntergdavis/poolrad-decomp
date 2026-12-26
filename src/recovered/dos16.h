@@ -292,17 +292,16 @@ static inline void dos16_call_noreturn(machine *m, cpu *c, uint16_t seg, uint16_
         m->status = PR_DOS16_CALL_ABORT;
 }
 /* IN, OUT and INT. site is the instruction's offset, next the one after it. The callee
- * sees CS:IP at the instruction; it keeps CS:IP and BP. */
+ * sees CS:IP at the instruction and leaves IP at next, as the callee of a call leaves it
+ * at the return address; it keeps CS and BP. */
 static inline bool dos16_event(machine *m, cpu *c, uint16_t kind, uint16_t number, uint16_t site, uint16_t next)
 {
     uint16_t caller_cs = c->cs, caller_bp = c->bp;
     c->ip = site;
     if (!m->call(m->context, kind, number, m->ram, c))
         m->status = PR_DOS16_CALL_ABORT;
-    else if (c->cs != caller_cs || c->ip != site || c->bp != caller_bp)
+    else if (c->cs != caller_cs || c->ip != next || c->bp != caller_bp)
         m->status = PR_DOS16_TRANSFER;
-    else
-        c->ip = next;
     return m->status == PR_DOS16_OK;
 }
 /* OUT port, AL */
@@ -322,9 +321,8 @@ static inline bool dos16_int(machine *m, cpu *c, uint16_t number, uint16_t site,
     bool ends = number == 0x20u || (number == 0x21u && (get_ah(c) == 0x00u || get_ah(c) == 0x4Cu));
     if (!ends)
         return dos16_event(m, c, PR_DOS16_EVENT_INT, number, site, next);
-    c->ip = site;
-    if (!m->call(m->context, PR_DOS16_EVENT_INT, number, m->ram, c))
-        m->status = PR_DOS16_CALL_ABORT;
+    if (dos16_event(m, c, PR_DOS16_EVENT_INT, number, site, next))
+        c->ip = site;                   /* nothing runs behind it: CS:IP stays at the instruction */
     return false;
 }
 /* JMP FAR [seg:at], the routine's last act: CS:IP is the target and the routine returns at once. */

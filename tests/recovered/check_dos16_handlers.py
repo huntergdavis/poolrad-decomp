@@ -34,7 +34,8 @@ only when its key is there, and is refused when the bytes do not call for it:
 
 IN, OUT, INT and a far JMP through memory are outside events like a call: all
 registers and all RAM are compared there and the stub answers for the hardware or
-the handler. A case may set what an INT returns: "int": {"<event number>":
+the handler. After an IN, OUT or INT the stub leaves IP behind the instruction, and
+the C stops if that is not the next address it names. A case may set what an INT returns: "int": {"<event number>":
 {"ax": .., "flags": ..}}. INT 20h and INT 21h with AH=00h or 4Ch end the program,
 so they end the run, like the Halt. INT 27h and INT 21h AH=31h are refused.
 
@@ -549,7 +550,7 @@ def run_original(row, image, stubs, case, reached, lengths=None):
     def outside_event(kind, seg, off, args, skip=0):
         """Record the event, then end the run there or let the stub answer it."""
         state, memory = read(), bytearray(emu.mem_read(0, RAM_SIZE))
-        events.append((seg, off, state, bytes(memory), kind, args))
+        events.append((seg, off, state, bytes(memory), kind, args, skip))
         if case["stop"] == len(events):
             done.append("stop")
             emu.emu_stop()
@@ -637,8 +638,9 @@ def compare(row, image, stubs, model, number, case, reached):
         if case["stop"] == k or k > len(events) or (seg, off) != events[k - 1][:2]:
             return 0
         after = dict(now)
-        kind, args = events[k - 1][4:]
+        kind, args, size = events[k - 1][4:]
         stub(case, k, ram, after, args, kind)
+        after["ip"] = (after["ip"] + size) & 0xFFFF     # of an IN, OUT or INT, else 0: the C must name that address
         for n in REGS:
             setattr(cpu[0], n, after[n])
         return 1

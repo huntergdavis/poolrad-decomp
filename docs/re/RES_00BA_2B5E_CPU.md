@@ -37,11 +37,11 @@ The proof is made for the pinned file (`GAME.OVR` SHA-256 `872964a32cef0fc32bbf8
 
 ### Forms that a case file declares
 
-A routine that is not plain far code with far calls says so in its case file, key by key, and each key is refused when the bytes do not call for it: `ret` (near `RET`, `IRET`, or a call that never returns), `events` (8-bit `IN` and `OUT`, `INT`, a far jump through memory), `jtabs`, `dead` (bytes no path reaches), `unit_header`, `instruction_limit` with its reason, and on a call `indirect` or `near_true`. The docstring of `check_dos16_handlers.py` gives the shapes; `test_dos16_forms.py` tests each without game files.
+A routine that is not plain far code with far calls says so in its case file, key by key, and each key is refused when the bytes do not call for it: `ret` (near `RET`, `IRET`, or a call that never returns), `events` (8-bit `IN` and `OUT`, `INT`, a far jump through memory), `jtabs`, `unit_header`, `long_run` with its reason, and on a call `indirect` or `near_true`. The docstring of `check_dos16_handlers.py` gives the shapes; `test_dos16_forms.py` tests each without game files. At an `IN`, `OUT` or `INT` the callee sees CS:IP at the instruction and leaves IP behind it, and the C stops if that is not the next address it names. No case file can declare bytes as never run: that takes an entry of the list above.
 
 ## Limits
 
 - The body runs at segment F000h, and the case file chooses the loaded segment words and the bytes each callee removes. Neither comes from a loaded START.EXE. A routine that compares segments or reads data in its own segment needs another check.
 - A near call has the frame of a far one (`PUSH CS` first) unless it is marked `near_true`, which the checker allows only for a callee that returns near.
 - The checker uses Unicorn, not DOS hardware, and stubs the outside calls.
-- An `INT` is a stub that returns, also one that ends the program; it pushes nothing. Ports and interrupt handlers are stubs, so nothing about hardware or timing is checked. What an indirect callee removes comes from the case file.
+- An `INT` is a stub that returns, except one that ends the program (`INT 20h`, `INT 21h` with AH=00h or 4Ch), which ends the run; it pushes nothing. Ports and interrupt handlers are stubs, so nothing about hardware or timing is checked. What an indirect callee removes comes from the case file.

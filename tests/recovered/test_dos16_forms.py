@@ -94,6 +94,10 @@ def check(hexed, body, *, cases=None, calls=(), fixups=(), decls="", resident=Fa
     return out.getvalue()
 
 
+# the C stops with PR_DOS16_TRANSFER at the event: later calls are missing, or the end state or status differs
+EARLY = "'calls'|final state|'status'"
+
+
 class Forms(unittest.TestCase):
     def passes(self, *args, **kwargs):
         out = check(*args, **kwargs)
@@ -227,6 +231,12 @@ class Out(Forms):
         self.passes("eecb", "if (!dos16_out8(m, c, c->dx, 0x40u, 0x41u)) return;\n" + RETF, events=["out"])
 
 
+    def test_wrong_next_address_fails(self):
+        for good, bad in (("0x42u, 0x44u", "0x42u, 0x45u"), ("0x46u, 0x48u", "0x46u, 0x49u")):
+            with self.subTest(bad):
+                self.refused(EARLY, self.CODE, self.BODY.replace(good, bad), events=["out"])
+
+
 class In(Forms):
     CODE = "e4608ad8e461cb"                      # in al,60h; mov bl,al; in al,61h; retf
     FIRST = "if (!dos16_in8(m, c, 0x60u, 0x40u, 0x42u)) return;\nset_bl(c, get_al(c));\n"
@@ -246,6 +256,12 @@ class In(Forms):
 
     def test_undeclared_is_refused(self):
         self.refused("events must list", self.CODE, self.BODY)
+
+
+    def test_wrong_next_address_fails(self):
+        for good, bad in (("0x40u, 0x42u", "0x40u, 0x43u"), ("0x44u, 0x46u", "0x44u, 0x45u")):
+            with self.subTest(bad):
+                self.refused(EARLY, self.CODE, self.BODY.replace(good, bad), events=["in"])
 
 
 class Interrupt(Forms):
@@ -271,6 +287,12 @@ class Interrupt(Forms):
 
     def test_undeclared_is_refused(self):
         self.refused("events must list", self.CODE, self.BODY)
+
+
+    def test_wrong_next_address_fails(self):
+        for good, bad in (("0x47u, 0x49u", "0x47u, 0x4Au"), ("0x4Cu, 0x4Eu", "0x4Cu, 0x50u")):
+            with self.subTest(bad):
+                self.refused(EARLY, self.CODE, self.BODY.replace(good, bad), events=["int"])
 
 
 class ReturnedByInterrupt(Forms):
@@ -349,6 +371,10 @@ class ProgramEnds(Forms):
                                  "if (!dos16_event(m, c, PR_DOS16_EVENT_INT, 0x21u, 0x4Fu, 0x51u)) return;")
         args, keys = self.run_it(body)
         self.refused("case", *args, **keys)
+
+    def test_wrong_next_address_at_the_exit_fails(self):
+        args, keys = self.run_it(self.BODY.replace("0x4Fu, 0x51u", "0x4Fu, 0x53u"))
+        self.refused(EARLY, *args, **keys)
 
     def test_each_ending_call(self):
         for load, number, call in (("b407", "cd20", "set_ah(c, 7u); dos16_int(m, c, 0x20u, 0x42u, 0x44u);"),
