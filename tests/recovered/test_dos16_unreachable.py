@@ -912,6 +912,35 @@ class SameByteTwice(Fact):
                 body, labels = two_reads(between)
                 self.refused(body, labels["dead"])
 
+    def test_a_store_on_the_way_back_to_the_second_load(self):
+        body, labels = assemble(PUSH, FRAME, "load:", "c47e06", "first:", "26807d2e49", "jump:", ("75", "out"),
+                                "again:", "c47e06", "second:", "26807d2e1c", ("74", "dead"), "26c6452e1c",
+                                ("eb", "again"), "dead:", "b001", "out:", POP, RETF)
+        self.assertTrue(self.reaches(body, labels))
+        with mock.patch.dict(U.SAME_BYTE, {ROW: guard_of(body, labels)}):
+            self.refused(body, labels["dead"])
+
+    def test_refused_with_a_way_back_to_the_second_load(self):
+        """Nothing is written on the way, yet only the ruled order is allowed."""
+        for name, back in (("jmp", ("eb", "again")), ("jne", ("75", "again"))):
+            with self.subTest(name):
+                body, labels = assemble(PUSH, FRAME, "load:", "c47e06", "first:", "26807d2e49", "jump:", ("75", "out"),
+                                        "again:", "c47e06", "second:", "26807d2e1c", ("74", "dead"), back,
+                                        "dead:", "b001", "out:", POP, RETF)
+                self.assertFalse(self.reaches(body, labels))
+                with mock.patch.dict(U.SAME_BYTE, {ROW: guard_of(body, labels)}):
+                    self.refused(body, labels["dead"])
+
+    def test_what_the_walk_carries(self):
+        """The states themselves: two checks that another one backs up in every accept or refuse above."""
+        body, labels = two_reads()
+        states = U.walk(body, START, (), guard_of(body, labels))[0]
+        self.assertEqual(states[labels["jump"]][1][0], U.FAR_BYTE)
+        self.assertIsNone(states[labels["second"]][1])          # the second load leaves no compare's flags
+        body, labels = two_reads(lead=("837e0600", ("75", "load"), "c47e0a", ("eb", "first")))
+        states = U.walk(body, START, (), guard_of(body, labels))[0]
+        self.assertNotIn(U.FAR_BYTE, states[labels["jump"]][1])  # not every way in loaded the pointer: no byte read
+
     def test_a_way_to_the_first_read_that_loaded_another_pointer(self):
         """The same five instructions, entered at the first read with ES:DI from [bp+0Ah]."""
         body, labels = two_reads(lead=("837e0600", ("75", "load"), "c47e0a", ("eb", "first")))

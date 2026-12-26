@@ -283,8 +283,9 @@ def walk(body, start, elsewhere=(), guard=None):
                 values = {k: v for k, v in values.items() if k != FAR_BYTE}
             reach(after, (values, (left, right)), keeps_byte=True)
         elif a == second_load and LOADED_HERE in values:
-            # ES:DI as before. The flags go: they may be of a compare of the old DI, which this load replaces.
-            reach(after, ({k: v for k, v in values.items() if k != ("reg", 16, "di")}, None), keeps_byte=True)
+            # ES:DI as before; the values hold the marker and the byte, no register. The flags go: a load leaves no
+            # compare's flags behind here.
+            reach(after, (values, None), keeps_byte=True)
         elif m == "jmp":
             reach(target(i), (values, flags))
         elif m in JCC:
