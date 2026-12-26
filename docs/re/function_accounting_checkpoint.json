@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "43125b0e39c5833fff811bc1c5b93998a75aa747844f6b38ce9bd4eae95f3bb8",
-    "credited_without_identity": "dc925457975e90a50d1e704647d9a83233eb00b57e5c003411e716ad537de40b",
-    "full_c_map": "b58d1be1a67c1f7c26120c1e5a86052f2f312ccc4d6258d538c01b79d1483cd8",
+    "credited_without_identity": "0f98e94e003c67ad0bd0da0121ba09bc8abf4440d9816be0b157a9a0639ed4fe",
+    "full_c_map": "c5c0a4cee266b909047aaaf3222a6af8909d534eb38324d9ffe35d8733ee5037",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,39 +10,43 @@
     "reviewed_identities": "c8db0e691477c60792af63770f2f8f06d4da3b8c303173d8ab5e0814453eb603",
     "reviewed_resident_identities": "6662c6a2047c59cbc7448478993b12b91b278d7e32574c4db87024fc7ac697a8"
   },
-  "credited_without_identity": 55,
+  "credited_without_identity": 56,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "969b6810848b688c14a979d78abfb95dd0257f7e76e293888487a3feefbb2255",
+  "queue_sha256": "34059d818b2a4216e3639283859ea7416042184cb33d6d115dee733fd89ccf5f",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on packet 7b, batches 2 to 5, 2026-12-25 about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; on RES_042B_00A4, 2026-12-26 about 03:06Z: the segment entry is its own small change, so that the row joins the next credit; on this packet, 2026-12-26T05:35Z: the accounting run starts right after the merge of #2396.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_7B5_IDENTITIES.md:1-461",
-    "body_bytes": 487,
-    "body_sha256": "5ebac3c51c54f5ec74ecfe6c465636e5fca124ab868a062552cc5c9e0a08ebde",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_005E_116A: 71 cases against the original instructions",
-    "code_added_in_commit": "bda6e35396fe4482225e8b38cefef88bad49eb25",
+    "body_bytes": 457,
+    "body_sha256": "bdada6bb47a45fa9ef105c52aa942040e775499c37e7909979b194d380a74a08",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_005E_26B0: 78 cases against the original instructions",
+    "code_added_in_commit": "7025ae8205e751ae7feaf27bc18dceba6da77021",
     "evidence_doc": "docs/re/U_MIXED_7B5_IDENTITIES.md",
-    "game_identity": true,
-    "identity_delta": 1,
-    "original_id": "OVL_005E_116A",
+    "game_identity": false,
+    "identity_delta": 0,
+    "original_id": "OVL_005E_26B0",
     "packet_pr_merge": "cd007dc89444858eb24985b8b22480a92efc0a11",
     "review_pr": 2396,
     "reviewed_commit": "037f6ce064054e96b05739acc8e351fbe444f34c",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since the readers read the C (2026-12-24 to 2026-12-26 UTC)",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true
+    "strict_full_c": true,
+    "without_identity": {
+      "reason": "Shows the flight of a thrown or shot item. The byte +2Eh behind its argument chooses the picture, and no document says what record that is; the value that its test of DS:4A1E scales (+26EEh) is not used afterwards.",
+      "ruling": "VP 2026-12-25, on the identities that rest on DS:4A1E: without identity (dead result; byte +2Eh behind the argument is not defined anywhere)"
+    }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 562,
+    "overlay": 563,
     "resident": 102
   },
-  "strict_full_c_originals": 664,
+  "strict_full_c_originals": 665,
   "unknown_ownership": 193,
   "verified_game_by_domain": {
     "overlay": 529,
