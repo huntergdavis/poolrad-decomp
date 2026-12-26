@@ -164,6 +164,7 @@ OVL_0033_1434,checker,u33_place_search_1577_audit.py
 OVL_0033_1577,checker,u33_place_search_1577_audit.py
 OVL_0033_19F5,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_0033_1E31,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
+OVL_0036_002D,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_0038_0000,audit,tools/overlay/u38_helper_cluster_audit.py
 OVL_0038_001F,checker,u38_gated_append_001f_audit.py
 OVL_0038_0058,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
@@ -365,6 +366,8 @@ OVL_006C_0000,audit,tools/overlay/u6c_record_release_0000_audit.py;tools/overlay
 OVL_006C_0161,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006C_1F37,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006C_2033,checker,ovl_006c_2033_cpu_audit.py
+OVL_006C_209F,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
+OVL_006C_29AE,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
 OVL_006C_306D,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
 OVL_006C_3291,checker,u6c_record_unlink_3291_audit.py
 OVL_006C_33E7,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
@@ -411,6 +414,7 @@ OVL_0077_275B,checker,u77_275b_cpu_audit.py
 OVL_0077_27DF,audit,tests/recovered/check_overlay_u77_active_select_27df.py;tools/overlay/u77_active_select_27df_native.py
 OVL_0077_28BE,checker,u77_weighted_28be_cpu_audit.py
 OVL_0077_299C,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
+OVL_007D_0000,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
 OVL_007D_02F2,audit,tools/overlay/u7d_carry_02f2_audit.py
 OVL_007D_03A3,checker,u7d_update_03a3_native_audit.py
 OVL_007D_03D5,checker,check_dos16_handlers.py;batch13a_vm_cpu_audit.py
@@ -658,6 +662,7 @@ RES_00BA_17E3,checker,res00ba_clear_17e3_cpu_audit.py
 RES_00BA_1816,checker,res00ba_display_1816_cpu_audit.py
 RES_00BA_1892,checker,check_dos16_handlers.py
 RES_00BA_19DE,checker,check_dos16_handlers.py
+RES_00BA_1A29,checker,check_dos16_handlers.py
 RES_00BA_1FEB,checker,check_dos16_handlers.py
 RES_00BA_2199,checker,resident_2199_cpu_audit.py
 RES_00BA_2228,checker,res00ba_damage_2228_cpu_audit.py
