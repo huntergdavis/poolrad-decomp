@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "598f1abc87aca9677e656573791196615e2635c18190eaf720c3168399189270",
-    "credited_without_identity": "b9bde03547706d5decbfe0b47da7d193b55cc80f699eeb978f43059bcfa16611",
-    "full_c_map": "61b935e9d08dfb7dace4019da84b8eb5746c0f69b6eb1f8d70134a236597ac54",
+    "credited_without_identity": "aa71a02ab3e6af43a6fd957b3f94294eeb8b67bc3116b099160ce1f071fcba76",
+    "full_c_map": "fd87807b374455560e82bbf61763f4e8b57c9fb11a519da7481c533ef7d33d1d",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,39 +10,43 @@
     "reviewed_identities": "cd74012a0c4aed578eb996d27c7dabf9492a248ab42706e1e335e14f64666f3b",
     "reviewed_resident_identities": "6e4e506c1efc19bf43f8af6c0a82c83f87df3c6dfa5e4e533a7b232448c2c239"
   },
-  "credited_without_identity": 82,
+  "credited_without_identity": 83,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 905,
-  "queue_sha256": "6ac41a8336527fb7f40bb29b93d11b5c1956eabcdbabab5b6433120af23d5a7a",
+  "queue_sha256": "00e05e6410b0c0f04955e2552ae79b9533428f1e9f98def4c71ffabd4fa1a7e7",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_12_IDENTITIES.md:1-277",
-    "body_bytes": 1796,
-    "body_sha256": "87f89a1d0b62e058a67e5a264747a4495b51801f8d3e16eecaf95e81c4f8973d",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_006C_382D: 215 cases against the original instructions",
+    "body_bytes": 58,
+    "body_sha256": "189b8c5536f60fd2c20e4c087348c50648140cce18d772087470e3ec1f11bd4c",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_00BA_1073: 7 cases against the original instructions",
     "code_added_in_commit": "11684b7118706caada9c96b9b3ca7df3f9480d12",
     "evidence_doc": "docs/re/U_MIXED_PACKET_12_IDENTITIES.md",
-    "game_identity": true,
-    "identity_delta": 1,
-    "original_id": "OVL_006C_382D",
+    "game_identity": false,
+    "identity_delta": 0,
+    "original_id": "RES_IMAGE_01C13",
     "packet_pr_merge": "6d5170a47c314dcda0a688c4932c756713b4619c",
     "review_pr": 2412,
     "reviewed_commit": "7769483605fad6543d60d7566f05ceffefe9596e",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since the readers read the C (2026-12-25 to 2026-12-26 UTC)",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true
+    "strict_full_c": true,
+    "without_identity": {
+      "reason": "Turns its word argument into text in the caller's string (+107Ah to +10A2h), through SYSTEM Str and string copy. Callers include OVL_001C_0A09 at +0A38h and OVL_001E_00BF at +00FEh. No DS cell and no character record is read or written.",
+      "ruling": "VP 2026-12-25 (proposal for the 72 rows), by name"
+    }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 629,
-    "resident": 125
+    "resident": 126
   },
-  "strict_full_c_originals": 754,
+  "strict_full_c_originals": 755,
   "unknown_ownership": 142,
   "verified_game_by_domain": {
     "overlay": 584,
