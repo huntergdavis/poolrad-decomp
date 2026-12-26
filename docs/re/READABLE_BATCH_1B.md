@@ -1,33 +1,36 @@
 # Readable C, batch 1b
 
-This changes the form of 87 already credited routines, with **zero credit** added.
-Against main at `7e5fb091`, the [readable count](readable_c.csv) moves from
-357/771 (46.3%) to 444/771 (57.6%). Borderline goes from 87 to 0; machine stays
-at 327. The credit, identity and case tables are unchanged.
+This changes the form of 107 already credited routines, with **zero credit** added:
+87 earlier routines and the remaining 20 borderline routines from [batch 1](READABLE_BATCH_1.md).
+Against main at `deaad93`, the [readable count](readable_c.csv) moves from
+404/771 (52.4%) to 511/771 (66.3%). Borderline goes from 107 to 0; machine stays
+at 260. Credit and identity tables are unchanged. Two synthetic cases were added:
+unequal segments at 32BA in OVL_006C_3291 and a shortfall with DS:49F3 unequal
+to 5 at 22A7 in RES_00BA_2228.
 
 The C now tests the values with the operand width and signedness of the original
 branch. For a shift, the bit that becomes carry comes from the unshifted value.
 The flag-setting operations stay in place. Where an outside call returns its
 answer in ZF, the C still reads ZF and names the call immediately before the read.
-The table counts static FLAGS reads, not branches or executions: 248 before,
-53 after (34 membership, 19 equality). A shared helper counts once.
+The tables count static FLAGS reads, not branches or executions: 390 before,
+56 after (36 membership, 20 equality). A shared helper counts once.
 
 ## Original-byte checks and coverage
 
 For each ID below, `python3 tests/recovered/check_dos16_handlers.py ID` ran all
-stored cases on the combined C: 5,935 passed, including 3,898 that returned.
+stored cases on the combined C: 6,144 passed, including 4,021 that returned.
 The checker compares the original in Unicorn with the C at each outside event and at
 return or refusal, including the registers and the full 1 MiB of RAM. Outside
 calls use the same stubs on each side. The checker uses the Unicorn convention
 for undefined AF after shifts. This does not test the actual callees or prove
-equivalence on untested inputs. The separate CMake build passed all 786 CTest tests.
+equivalence on untested inputs.
 
 The separate direction tally uses the next instruction address in returning
 original runs of the same fixtures. It excludes the checker's proved never-run
-instructions and does not count stopped runs. It saw 2,010 of 2,018 directions.
+instructions and does not count stopped runs. It saw 2,302 of 2,316 directions.
 A dash in the last column means no unobserved direction by that measure.
 Offsets are hexadecimal. The checker's instruction gate is distinct from
-direction coverage: it reached all 17,440 required instructions, with 15 proved
+direction coverage: it reached all 19,262 required instructions, with 15 proved
 exclusions in OVL_0019_00FD and one in OVL_006C_42ED.
 
 - **OVL_006C_42ED has two directions without a case.** The first loop exits
@@ -36,22 +39,34 @@ exclusions in OVL_0019_00FD and one in OVL_006C_42ED.
   fall-through to 43C0 is impossible. At 43C7 the low word was compared with
   zero as an unsigned word; it cannot be below zero, so the branch cannot be
   taken. Both comparisons are retained on their original paths.
-- At 10AA in OVL_0031_0FC1 both outcomes go to 10AC. The next address cannot
-  distinguish them. The other four gaps in the table are unchanged branch
-  sites; no infeasibility claim is made for those gaps.
+- **OVL_0025_0F53:** the four taken edges at 0F9A, 1028, 1095 and 1101 are
+  impossible. Each JA follows a comparison of AL = 0 against the unsigned
+  byte at SS:[BP-0104h]. This low byte of length minus one wraps to FFh for
+  length zero. A byte of zero sets ZF; any other byte sets CF. JA requires
+  both clear. The C keeps the reads and comparisons. The loop tail rereads
+  the bound after a store, so a store aliasing the frame can change the bound.
+- Both outcomes at 10AA in OVL_0031_0FC1 go to 10AC. Both at 0E04 in
+  OVL_0025_0C77 go to 0E06. A next-address trace cannot distinguish either
+  pair. For the latter, cases 24 and 25 give opposite ZF values; this is why
+  batch 1 records 50/50 while this next-address measure records 48/50.
+- The other four gaps are at unchanged branch sites. No infeasibility claim
+  is made for those gaps.
 
 ## Memory access order and limits
 
-The two lane audits (REPAIR-1 and REPAIR-2) compared the prior C with the
-repaired C, not a hardware bus trace. The 42 and 45 source files and their
-fixtures were checked against the integrated files; the corresponding old C
-matched main. For each stored input the audits traced the dos16 helpers with
+The three lane audits (REPAIR-1, REPAIR-2 and REPAIR-3) compared the prior C
+with the repaired C, not a hardware bus trace. The first two covered 42 and
+45 rows (5,935 cases). The third covered 20 rows (209 cases), including the
+two new cases, against `975a18f7`. The integrated code and fixtures match
+the audited versions apart from main's comments in OVL_0025_0482 and
+OVL_0025_0F53. The audit scripts are not part of the repository.
+For each stored input the audits traced the dos16 helpers with
 the same initial RAM, registers, stub responses, memory updates and stops.
 They compared ordered events including read/write kind, width, segment, offset,
 value and outside-call targets. A word access counts once. Equal final RAM
 alone would not detect a missing read.
 
-All 5,935 cases were compared. In 85 rows the traces match main exactly.
+All 6,144 cases were compared. In 105 rows the traces match the prior C exactly.
 Two rows intentionally differ, in the order required by the original:
 
 - **OVL_005E_26B0:** on the odd path the 2716 comparison rereads the byte
@@ -69,7 +84,7 @@ main and are not changed here**: OVL_006C_056C reuses the byte from 0661 at
 in the first three loops (0137, 02D1, 0365). Its fourth increment, at 0509,
 was repaired to reread the byte on the continuing path after 052E/0533.
 
-## Results by routine
+## Earlier routines (87)
 
 | ID | FLAGS before | FLAGS after | Reason for each remaining read | Cases passed | Directions open |
 |---|---:|---:|---|---:|---|
@@ -160,3 +175,28 @@ was repaired to reread the byte on the continuing path after 052E/0533.
 | RES_00BA_0442 | 1 | 0 | — | 97 | — |
 | RES_00BA_2C48 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 69 | — |
 | RES_0802_0356 | 1 | 1 | ZF from 0AF8:0C10 (equality) | 46 | — |
+
+## Remaining borderline routines from batch 1 (20)
+
+| ID | FLAGS before | FLAGS after | Reason for each remaining read | Cases passed | Directions open |
+|---|---:|---:|---|---:|---|
+| OVL_0020_11AC | 6 | 0 | — | 7 | — |
+| OVL_0025_0000 | 1 | 0 | — | 12 | — |
+| OVL_0025_01B6 | 3 | 0 | — | 14 | — |
+| OVL_0025_0341 | 1 | 0 | — | 14 | — |
+| OVL_0025_0482 | 8 | 0 | — | 8 | — |
+| OVL_0025_0C77 | 25 | 0 | — | 27 | 0E04 fall-through; 0E04 taken |
+| OVL_0025_0F53 | 11 | 0 | — | 13 | 0F9A taken; 1028 taken; 1095 taken; 1101 taken |
+| OVL_0033_0810 | 2 | 0 | — | 9 | — |
+| OVL_0038_0000 | 2 | 0 | — | 3 | — |
+| OVL_005E_2879 | 4 | 0 | — | 2 | — |
+| OVL_006C_3291 | 11 | 0 | — | 11 | — |
+| OVL_0086_07D6 | 7 | 0 | — | 14 | — |
+| OVL_009E_115C | 9 | 0 | — | 10 | — |
+| OVL_03B4_00FB | 3 | 0 | — | 4 | — |
+| OVL_03B4_012F | 4 | 0 | — | 5 | — |
+| OVL_03B6_0000 | 22 | 0 | — | 9 | — |
+| OVL_03B9_048F | 4 | 0 | — | 5 | — |
+| RES_00BA_2228 | 9 | 1 | ZF from 0AF8:0DC0 (membership) | 8 | — |
+| RES_0464_0111 | 1 | 0 | — | 17 | — |
+| RES_0899_0059 | 9 | 2 | ZF from 0AF8:0DC0 (membership); ZF from 0AF8:0C10 (equality) | 17 | — |

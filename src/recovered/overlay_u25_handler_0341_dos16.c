@@ -118,8 +118,9 @@ static void ovl_0025_0341(machine *m, cpu *c)
             return;
         }
 
-        cmp16(c, rd16(m, c->ss, (uint16_t)(bp - 8u)), 2u);
-        if (!flag_c(c)) {
+        uint16_t count = rd16(m, c->ss, (uint16_t)(bp - 8u));
+        cmp16(c, count, 2u);
+        if (count >= 2u) {
             break;
         }
     }

@@ -1,6 +1,68 @@
 #include "dos16.h"
 DOS16_CALL_FAR(03E9, 002A)
 
+static bool should_update(machine *m, cpu *c, uint8_t k)
+{
+    cmp8(c, k, 3);
+    if (k == 3) {
+        c->di = les(m, c, c->ds, 0x49d2);
+        uint16_t word_318 = rd16(m, c->es, (uint16_t)(c->di + 0x318));
+        cmp16(c, word_318, 0xff);
+        return word_318 != 0xff;
+    }
+
+    cmp8(c, k, 4);
+    if (k == 4) {
+        c->di = les(m, c, c->ds, 0x49d2);
+        uint16_t word_3a4 = rd16(m, c->es, (uint16_t)(c->di + 0x3a4));
+        cmp16(c, word_3a4, 0);
+        if (word_3a4 != 0)
+            return true;
+
+        c->di = les(m, c, c->ds, 0x49d2);
+        c->ax = and16(c, rd16(m, c->es, (uint16_t)(c->di + 0x2f8)), 8);
+        c->ax = or16(c, c->ax, c->ax);
+        if (c->ax != 0)
+            return true;
+
+        c->di = les(m, c, c->ds, 0x49d2);
+        uint16_t word_33e = rd16(m, c->es, (uint16_t)(c->di + 0x33e));
+        cmp16(c, word_33e, 0);
+        return word_33e == 0;
+    }
+
+    cmp8(c, k, 5);
+    if (k == 5) {
+        c->di = les(m, c, c->ds, 0x49d2);
+        c->ax = and16(c, rd16(m, c->es, (uint16_t)(c->di + 0x340)), 2);
+        c->ax = or16(c, c->ax, c->ax);
+        return c->ax == 0;
+    }
+
+    cmp8(c, k, 6);
+    if (k == 6)
+        return true;
+
+    cmp8(c, k, 7);
+    if (k == 7) {
+        c->di = les(m, c, c->ds, 0x49d2);
+        c->ax = and16(c, rd16(m, c->es, (uint16_t)(c->di + 0x340)), 1);
+        c->ax = or16(c, c->ax, c->ax);
+        return c->ax == 0;
+    }
+
+    cmp8(c, k, 8);
+    if (k != 8) {
+        cmp8(c, k, 9);
+        if (k != 9)
+            return false;
+    }
+    c->di = les(m, c, c->ds, 0x49d2);
+    uint16_t word_366 = rd16(m, c->es, (uint16_t)(c->di + 0x366));
+    cmp16(c, word_366, 0xfd);
+    return word_366 > 0xfd;
+}
+
 static void ovl_03b6_0000(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
@@ -56,9 +118,9 @@ static void ovl_03b6_0000(machine *m, cpu *c)
                 cbw(c);
                 cwd(c);
                 cmp16(c, c->dx, c->bx);
-                if (flag_z(c)) {
+                if (c->dx == c->bx) {
                     cmp16(c, c->ax, c->cx);
-                    if (flag_z(c)) {
+                    if (c->ax == c->cx) {
                         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
                         cbw(c);
                         c->di = c->ax;
@@ -74,83 +136,12 @@ static void ovl_03b6_0000(machine *m, cpu *c)
                         cbw(c);
                         cwd(c);
                         cmp16(c, c->dx, c->bx);
-                        if (flag_z(c)) {
+                        if (c->dx == c->bx) {
                             cmp16(c, c->ax, c->cx);
-                            if (flag_z(c)) {
+                            if (c->ax == c->cx) {
                                 uint8_t k = rd8(m, c->ss, (uint16_t)(c->bp - 3));
                                 set_al(c, k);
-                                bool update = false;
-                                cmp8(c, k, 3);
-                                if (flag_z(c)) {
-                                    c->di = les(m, c, c->ds, 0x49d2);
-                                    cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x318)), 0xff);
-                                    if (!flag_z(c))
-                                        update = true;
-                                } else {
-                                    cmp8(c, k, 4);
-                                    if (flag_z(c)) {
-                                        c->di = les(m, c, c->ds, 0x49d2);
-                                        cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x3a4)), 0);
-                                        if (!flag_z(c)) {
-                                            update = true;
-                                        } else {
-                                            c->di = les(m, c, c->ds, 0x49d2);
-                                            c->ax = and16(c, rd16(m, c->es, (uint16_t)(c->di + 0x2f8)), 8);
-                                            c->ax = or16(c, c->ax, c->ax);
-                                            if (!flag_z(c)) {
-                                                update = true;
-                                            } else {
-                                                c->di = les(m, c, c->ds, 0x49d2);
-                                                cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x33e)), 0);
-                                                if (!flag_z(c))
-                                                    update = false;
-                                                else
-                                                    update = true;
-                                            }
-                                        }
-                                    } else {
-                                        cmp8(c, k, 5);
-                                        if (flag_z(c)) {
-                                            c->di = les(m, c, c->ds, 0x49d2);
-                                            c->ax = and16(c, rd16(m, c->es, (uint16_t)(c->di + 0x340)), 2);
-                                            c->ax = or16(c, c->ax, c->ax);
-                                            if (!flag_z(c))
-                                                update = false;
-                                            else
-                                                update = true;
-                                        } else {
-                                            cmp8(c, k, 6);
-                                            if (flag_z(c)) {
-                                                update = true;
-                                            } else {
-                                                cmp8(c, k, 7);
-                                                if (flag_z(c)) {
-                                                    c->di = les(m, c, c->ds, 0x49d2);
-                                                    c->ax = and16(c, rd16(m, c->es, (uint16_t)(c->di + 0x340)), 1);
-                                                    c->ax = or16(c, c->ax, c->ax);
-                                                    if (!flag_z(c))
-                                                        update = false;
-                                                    else
-                                                        update = true;
-                                                } else {
-                                                    cmp8(c, k, 8);
-                                                    bool check_fd = flag_z(c);
-                                                    if (!check_fd) {
-                                                        cmp8(c, k, 9);
-                                                        check_fd = flag_z(c);
-                                                    }
-                                                    if (check_fd) {
-                                                        c->di = les(m, c, c->ds, 0x49d2);
-                                                        cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x366)), 0xfd);
-                                                        if (!flag_c(c) && !flag_z(c))
-                                                            update = true;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                if (update) {
+                                if (should_update(m, c, k)) {
                                     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
                                     cbw(c);
                                     c->di = c->ax;
@@ -166,8 +157,9 @@ static void ovl_03b6_0000(machine *m, cpu *c)
                     }
                 }
 
-                cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 3)), 9);
-                if (flag_z(c))
+                uint8_t index = rd8(m, c->ss, (uint16_t)(c->bp - 3));
+                cmp8(c, index, 9);
+                if (index == 9)
                     break;
                 wr8(m, c->ss, (uint16_t)(c->bp - 3), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 3))));
             }
@@ -190,15 +182,17 @@ static void ovl_03b6_0000(machine *m, cpu *c)
                 return;
 
             wr8(m, c->ss, (uint16_t)(c->bp - 1), add8(c, rd8(m, c->ss, (uint16_t)(c->bp - 1)), 3));
-            cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 7)), 4);
-            if (flag_z(c))
+            uint8_t column = rd8(m, c->ss, (uint16_t)(c->bp - 7));
+            cmp8(c, column, 4);
+            if (column == 4)
                 break;
             wr8(m, c->ss, (uint16_t)(c->bp - 7), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 7))));
         }
 
         wr8(m, c->ss, (uint16_t)(c->bp - 2), add8(c, rd8(m, c->ss, (uint16_t)(c->bp - 2)), 3));
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 8)), 4);
-        if (flag_z(c))
+        uint8_t row = rd8(m, c->ss, (uint16_t)(c->bp - 8));
+        cmp8(c, row, 4);
+        if (row == 4)
             break;
         wr8(m, c->ss, (uint16_t)(c->bp - 8), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 8))));
     }

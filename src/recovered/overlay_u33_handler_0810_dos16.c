@@ -75,15 +75,17 @@ static void ovl_0033_0810(machine *m, cpu *c)
                 return;
             }
 
-            cmp8(c, rd8(m, c->ss, (uint16_t)(bp - 1u)), 6u);
-            if (flag_z(c)) {
+            uint8_t inner = rd8(m, c->ss, (uint16_t)(bp - 1u));
+            cmp8(c, inner, 6u);
+            if (inner == 6u) {
                 break;
             }
             wr8(m, c->ss, (uint16_t)(bp - 1u), inc8(c, rd8(m, c->ss, (uint16_t)(bp - 1u))));
         }
 
-        cmp8(c, rd8(m, c->ss, (uint16_t)(bp - 2u)), 2u);
-        if (flag_z(c)) {
+        uint8_t outer = rd8(m, c->ss, (uint16_t)(bp - 2u));
+        cmp8(c, outer, 2u);
+        if (outer == 2u) {
             break;
         }
         wr8(m, c->ss, (uint16_t)(bp - 2u), inc8(c, rd8(m, c->ss, (uint16_t)(bp - 2u))));

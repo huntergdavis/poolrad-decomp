@@ -13,7 +13,7 @@ static void ovl_0086_07d6(machine *m, cpu *c) {
   mode = rd8(m, c->ss, (uint16_t)(c->bp + 6));
   set_al(c, mode);
 
-  if ((cmp8(c, mode, 0x28), flag_z(c))) {
+  if ((cmp8(c, mode, 0x28), mode == 0x28)) {
     set_al(c, 1);
     push16(m, c, c->ax);
     set_al(c, 6);
@@ -25,7 +25,7 @@ static void ovl_0086_07d6(machine *m, cpu *c) {
     c->dx = 0x000A;
     mul16(c, c->dx);
     res = c->ax;
-  } else if ((cmp8(c, mode, 0x39), flag_z(c)) || (cmp8(c, mode, 0x3D), flag_z(c))) {
+  } else if ((cmp8(c, mode, 0x39), mode == 0x39) || (cmp8(c, mode, 0x3D), mode == 0x3D)) {
     set_al(c, 5);
     push16(m, c, c->ax);
     set_al(c, 4);
@@ -35,7 +35,7 @@ static void ovl_0086_07d6(machine *m, cpu *c) {
     }
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     res = (uint16_t)get_al(c);
-  } else if ((cmp8(c, mode, 0x3B), flag_z(c))) {
+  } else if ((cmp8(c, mode, 0x3B), mode == 0x3B)) {
     set_al(c, 1);
     push16(m, c, c->ax);
     set_al(c, 4);
@@ -47,8 +47,10 @@ static void ovl_0086_07d6(machine *m, cpu *c) {
     c->dx = 0x000A;
     mul16(c, c->dx);
     res = add16(c, c->ax, 0x0028);
-  } else if ((cmp8(c, mode, 0x3F), flag_z(c))) {
-    if ((cmp8(c, rd8(m, c->ds, 0x49F3), 5), flag_z(c))) {
+  } else if ((cmp8(c, mode, 0x3F), mode == 0x3F)) {
+    uint8_t byte_49f3 = rd8(m, c->ds, 0x49F3);
+    cmp8(c, byte_49f3, 5);
+    if (byte_49f3 == 5) {
       set_al(c, 2);
       push16(m, c, c->ax);
       set_al(c, 0x0A);
@@ -73,7 +75,7 @@ static void ovl_0086_07d6(machine *m, cpu *c) {
       mul16(c, c->dx);
       res = c->ax;
     }
-  } else if ((cmp8(c, mode, 0x43), flag_z(c))) {
+  } else if ((cmp8(c, mode, 0x43), mode == 0x43)) {
     res = 0x05A0;
   } else {
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 6)));

@@ -24,18 +24,21 @@ static void ovl_0025_0482(machine *m, cpu *c)
     wr8(m, c->ss, result_addr, 0u);
 
     c->di = les(m, c, c->ds, 0x49D2u);
-    cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x1CCu)), 0u);
-    if (flag_z(c)) {
+    uint16_t word_1cc = rd16(m, c->es, (uint16_t)(c->di + 0x1CCu));
+    cmp16(c, word_1cc, 0u);
+    if (word_1cc == 0u) {
         wr8(m, c->ss, result_addr, 2u);
         c->di = les(m, c, c->ds, 0x49D6u);
         wr16(m, c->es, (uint16_t)(c->di + 0x582u), 2u);
     } else {
         for (;;) {
-            cmp8(c, rd8(m, c->ss, steps_addr), 2u);
-            if (!flag_c(c))
+            uint8_t completed = rd8(m, c->ss, steps_addr);
+            cmp8(c, completed, 2u);
+            if (completed >= 2u)
                 break;
-            cmp8(c, rd8(m, c->ss, done_addr), 0u);
-            if (!flag_z(c))
+            uint8_t done = rd8(m, c->ss, done_addr);
+            cmp8(c, done, 0u);
+            if (done != 0u)
                 break;
 
             set_al(c, rd8(m, c->ss, y_addr));
@@ -48,7 +51,7 @@ static void ovl_0025_0482(machine *m, cpu *c)
                 return;
 
             or8(c, get_al(c), get_al(c));
-            if (!flag_z(c)) {
+            if (get_al(c) != 0u) {
                 wr8(m, c->ss, done_addr, 1u);
             } else {
                 uint8_t steps = inc8(c, rd8(m, c->ss, steps_addr));
@@ -59,19 +62,19 @@ static void ovl_0025_0482(machine *m, cpu *c)
                 dir = rd8(m, c->ss, dir_addr);
                 set_al(c, dir);
                 cmp8(c, dir, 0u);
-                if (flag_z(c)) {
+                if (dir == 0u) {
                     wr8(m, c->ss, x_addr, dec8(c, rd8(m, c->ss, x_addr)));
                 } else {
                     cmp8(c, dir, 2u);
-                    if (flag_z(c)) {
+                    if (dir == 2u) {
                         wr8(m, c->ss, y_addr, inc8(c, rd8(m, c->ss, y_addr)));
                     } else {
                         cmp8(c, dir, 4u);
-                        if (flag_z(c)) {
+                        if (dir == 4u) {
                             wr8(m, c->ss, x_addr, inc8(c, rd8(m, c->ss, x_addr)));
                         } else {
                             cmp8(c, dir, 6u);
-                            if (flag_z(c))
+                            if (dir == 6u)
                                 wr8(m, c->ss, y_addr, dec8(c, rd8(m, c->ss, y_addr)));
                         }
                     }

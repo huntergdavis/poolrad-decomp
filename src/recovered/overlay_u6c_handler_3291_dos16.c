@@ -18,7 +18,7 @@ static void ovl_006c_3291(machine *m, cpu *c)
 
     c->ax = rd16(m, c->ds, 0x5D96u);
     c->ax = or16(c, c->ax, rd16(m, c->ds, 0x5D98u));
-    if (!flag_z(c)) {
+    if (c->ax != 0u) {
         c->ax = rd16(m, c->ds, 0x5D96u);
         c->dx = rd16(m, c->ds, 0x5D98u);
         wr16(m, c->ss, cur_off, c->ax);
@@ -26,14 +26,20 @@ static void ovl_006c_3291(machine *m, cpu *c)
 
         c->ax = rd16(m, c->ss, cur_off);
         c->dx = rd16(m, c->ss, cur_seg);
-        cmp16(c, c->dx, rd16(m, c->ds, 0x5D94u));
-        if (flag_z(c))
-            cmp16(c, c->ax, rd16(m, c->ds, 0x5D92u));
+        uint16_t target_seg = rd16(m, c->ds, 0x5D94u);
+        cmp16(c, c->dx, target_seg);
+        bool at_head = c->dx == target_seg;
+        if (at_head) {
+            uint16_t target_off = rd16(m, c->ds, 0x5D92u);
+            cmp16(c, c->ax, target_off);
+            at_head = c->ax == target_off;
+        }
 
-        if (flag_z(c)) {
+        if (at_head) {
             /* Head of list matches target node. */
-            cmp8(c, rd8(m, c->ss, arg_notify), 0u);
-            if (!flag_z(c)) {
+            uint8_t notify = rd8(m, c->ss, arg_notify);
+            cmp8(c, notify, 0u);
+            if (notify != 0u) {
                 c->di = les(m, c, c->ds, 0x5D92u);
                 set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0xBFu)));
                 push16(m, c, c->ax);
@@ -62,8 +68,9 @@ static void ovl_006c_3291(machine *m, cpu *c)
             wr16(m, c->ds, 0x5D92u, c->ax);
             wr16(m, c->ds, 0x5D94u, c->dx);
 
-            cmp8(c, rd8(m, c->ss, arg_keep_count), 0u);
-            if (flag_z(c)) {
+            uint8_t keep_count = rd8(m, c->ss, arg_keep_count);
+            cmp8(c, keep_count, 0u);
+            if (keep_count == 0u) {
                 c->di = les(m, c, c->ds, 0x49D6u);
                 wr16(m, c->es, (uint16_t)(c->di + 0x67Cu), dec16(c, rd16(m, c->es, (uint16_t)(c->di + 0x67Cu))));
             }
@@ -73,16 +80,18 @@ static void ovl_006c_3291(machine *m, cpu *c)
                 c->di = les(m, c, c->ss, cur_off);
                 c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104u));
                 c->dx = rd16(m, c->es, (uint16_t)(c->di + 0x106u));
-                cmp16(c, c->dx, rd16(m, c->ds, 0x5D94u));
-                if (flag_z(c)) {
-                    cmp16(c, c->ax, rd16(m, c->ds, 0x5D92u));
-                    if (flag_z(c))
+                target_seg = rd16(m, c->ds, 0x5D94u);
+                cmp16(c, c->dx, target_seg);
+                if (c->dx == target_seg) {
+                    uint16_t target_off = rd16(m, c->ds, 0x5D92u);
+                    cmp16(c, c->ax, target_off);
+                    if (c->ax == target_off)
                         break;
                 }
                 c->di = les(m, c, c->ss, cur_off);
                 c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104u));
                 c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0x106u)));
-                if (flag_z(c))
+                if (c->ax == 0u)
                     break;
                 c->di = les(m, c, c->ss, cur_off);
                 c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104u));
@@ -94,9 +103,10 @@ static void ovl_006c_3291(machine *m, cpu *c)
             c->di = les(m, c, c->ss, cur_off);
             c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104u));
             c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0x106u)));
-            if (!flag_z(c)) {
-                cmp8(c, rd8(m, c->ss, arg_notify), 0u);
-                if (!flag_z(c)) {
+            if (c->ax != 0u) {
+                uint8_t notify = rd8(m, c->ss, arg_notify);
+                cmp8(c, notify, 0u);
+                if (notify != 0u) {
                     c->di = les(m, c, c->ds, 0x5D92u);
                     set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0xBFu)));
                     push16(m, c, c->ax);
@@ -120,8 +130,9 @@ static void ovl_006c_3291(machine *m, cpu *c)
                 wr16(m, c->ds, 0x5D92u, c->ax);
                 wr16(m, c->ds, 0x5D94u, c->dx);
 
-                cmp8(c, rd8(m, c->ss, arg_keep_count), 0u);
-                if (flag_z(c)) {
+                uint8_t keep_count = rd8(m, c->ss, arg_keep_count);
+                cmp8(c, keep_count, 0u);
+                if (keep_count == 0u) {
                     c->di = les(m, c, c->ds, 0x49D6u);
                     wr16(m, c->es, (uint16_t)(c->di + 0x67Cu), dec16(c, rd16(m, c->es, (uint16_t)(c->di + 0x67Cu))));
                 }

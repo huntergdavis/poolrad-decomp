@@ -8,19 +8,20 @@ static bool should_skip_update(machine *m, cpu *c)
     uint8_t arg_c = rd8(m, c->ss, (uint16_t)(c->bp + 0x0c));
     uint8_t local_a = rd8(m, c->ss, (uint16_t)(c->bp - 0x0a));
     cmp8(c, arg_c, local_a);
-    if (flag_c(c)) {
+    if (arg_c < local_a) {
         return true;
     }
 
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0c)), 0x12);
-    if (!flag_z(c)) {
+    arg_c = rd8(m, c->ss, (uint16_t)(c->bp + 0x0c));
+    cmp8(c, arg_c, 0x12);
+    if (arg_c != 0x12) {
         return false;
     }
 
     uint8_t arg_a = rd8(m, c->ss, (uint16_t)(c->bp + 0x0a));
     uint8_t local_b = rd8(m, c->ss, (uint16_t)(c->bp - 0x0b));
     cmp8(c, arg_a, local_b);
-    return flag_c(c);
+    return arg_a < local_b;
 }
 
 static void find_matching_node(machine *m, cpu *c)
@@ -39,31 +40,34 @@ static void find_matching_node(machine *m, cpu *c)
     for (;;) {
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 5));
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - 3)));
-        if (flag_z(c)) {
+        if (c->ax == 0) {
             break;
         }
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 9));
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - 7)));
-        if (!flag_z(c)) {
+        if (c->ax != 0) {
             break;
         }
 
         uint16_t cur = les(m, c, c->ss, (uint16_t)(c->bp - 5));
         c->di = cur;
-        cmp8(c, rd8(m, c->es, cur), 0x0c);
-        bool match = flag_z(c);
+        uint8_t node_byte = rd8(m, c->es, cur);
+        cmp8(c, node_byte, 0x0c);
+        bool match = node_byte == 0x0c;
         if (!match) {
             cur = les(m, c, c->ss, (uint16_t)(c->bp - 5));
             c->di = cur;
-            cmp8(c, rd8(m, c->es, cur), 0x26);
-            match = flag_z(c);
+            node_byte = rd8(m, c->es, cur);
+            cmp8(c, node_byte, 0x26);
+            match = node_byte == 0x26;
         }
 
         if (match) {
             cur = les(m, c, c->ss, (uint16_t)(c->bp - 5));
             c->di = cur;
-            cmp8(c, rd8(m, c->es, (uint16_t)(cur + 3)), 0x80);
-            if (flag_c(c)) {
+            uint8_t byte_3 = rd8(m, c->es, (uint16_t)(cur + 3));
+            cmp8(c, byte_3, 0x80);
+            if (byte_3 < 0x80) {
                 c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 5));
                 c->dx = rd16(m, c->ss, (uint16_t)(c->bp - 3));
                 wr16(m, c->ss, (uint16_t)(c->bp - 9), c->ax);
@@ -115,7 +119,7 @@ static void ovl_009e_115c(machine *m, cpu *c)
 
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 9));
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - 7)));
-        if (!flag_z(c)) {
+        if (c->ax != 0) {
             set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0a)));
             push16(m, c, c->ax);
             set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0b)));

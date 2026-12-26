@@ -19,10 +19,12 @@ static void res_0899_0059(machine *m, cpu *c)
     }
     wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
 
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 2)), 0x13);
-    if (flag_z(c)) {
-        cmp8(c, rd8(m, c->ds, 0x5372), 2);
-        if (!flag_z(c)) {
+    uint8_t input = rd8(m, c->ss, (uint16_t)(c->bp - 2));
+    cmp8(c, input, 0x13);
+    if (input == 0x13) {
+        uint8_t byte_5372 = rd8(m, c->ds, 0x5372);
+        cmp8(c, byte_5372, 2);
+        if (byte_5372 != 2) {
             set_al(c, rd8(m, c->ds, 0x5372));
             wr8(m, c->ds, 0x5373, get_al(c));
             push16(m, c, rd16(m, c->ds, 0x2612));
@@ -39,7 +41,7 @@ static void res_0899_0059(machine *m, cpu *c)
             if (!call_0AF8_0DC0(m, c, 0x0099)) {
                 return;
             }
-            if (!flag_z(c)) {
+            if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
                 set_al(c, rd8(m, c->ds, 0x5373));
                 wr8(m, c->ds, 0x5372, get_al(c));
                 if (!call_08AE_017B(m, c, 0x00a6)) {
@@ -63,32 +65,36 @@ static void res_0899_0059(machine *m, cpu *c)
     if (!call_0AF8_0C10(m, c, 0x00bf)) {
         return;
     }
-    if (flag_z(c)) {
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 2)), 4);
-        if (flag_z(c)) {
-            cmp8(c, rd8(m, c->ds, 0x49f7), 0);
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (string equality) */ flag_z(c)) {
+        input = rd8(m, c->ss, (uint16_t)(c->bp - 2));
+        cmp8(c, input, 4);
+        if (input == 4) {
+            uint8_t byte_49f7 = rd8(m, c->ds, 0x49f7);
+            cmp8(c, byte_49f7, 0);
             set_al(c, 0);
-            if (flag_z(c)) {
+            if (byte_49f7 == 0) {
                 c->ax = inc16(c, c->ax);
             }
             wr8(m, c->ds, 0x49f7, get_al(c));
         }
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 2)), 3);
-        if (flag_z(c)) {
+        input = rd8(m, c->ss, (uint16_t)(c->bp - 2));
+        cmp8(c, input, 3);
+        if (input == 3) {
             if (!call_near_0000(m, c, 0x00de)) {
                 return;
             }
         }
     }
 
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 2)), 0);
-    if (!flag_z(c)) {
+    input = rd8(m, c->ss, (uint16_t)(c->bp - 2));
+    cmp8(c, input, 0);
+    if (input != 0) {
         for (;;) {
             if (!call_0A40_02FD(m, c, 0x00e9)) {
                 return;
             }
             or8(c, get_al(c), get_al(c));
-            if (flag_z(c)) {
+            if (get_al(c) == 0) {
                 break;
             }
             if (!call_0A40_030F(m, c, 0x00f2)) {
