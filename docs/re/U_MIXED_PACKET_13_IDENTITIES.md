@@ -25,7 +25,28 @@ Assembly base `eacafab7289d8ba7b289737260e3f3d6de2e1eee`, then merged with main 
 | 5 | Gemini Helium | `Claude Fable 5.2` | `af-e056C-5` | 2026-12-26T03:10:42Z | +1A6Bh–+1ED1h (418 instructions) | 2/2 |
 | 5 | Gemini Helium | `gpt-6.2-sol` | `bs-e056C-5` | 2026-12-26T02:44:34Z | +1A6Bh–+1ED1h (418 instructions) | 2/2 |
 
-The counted readers revisited five changed stretches (1,737 distinct starts); the ranges overlap and do not cover the entire body. Their HOLDs on the planted copies are not PR verdicts. The two additional part-2 reports `bs-e056C-2` and `bs-f056C-2` are not counted: one plant in each was in a helper outside the assigned part because of a coordinator tool error, not a reader error. Older `a-*`, `af-k*`, and `bs-k*` reports read earlier C.
+The table above is the later reading of five stretches that had changed. The whole body had been read before that, on an earlier version of the C (before its repair):
+
+## Earlier reading of the whole body
+
+| Part (of 6) | Reader | Receipt | Report time (UTC) | Instruction starts read (inclusive) | Plants found | Text read |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `Claude Fable 5.2` | `af-k006C056C-1` | 2026-12-26T01:49:07Z | +056Ch–+0980h (424 instructions) | 2/2 | earlier C |
+| 1 | `gpt-6.2-sol` | `bs-k006C056C-1` | 2026-12-26T01:23:20Z | +056Ch–+0980h (424 instructions) | 2/2 | earlier C |
+| 2 | `Claude Fable 5.2` | `af-k006C056C-2` | 2026-12-26T01:50:19Z | +0966h–+0DEDh (430 instructions) | 2/2 | earlier C |
+| 2 | `gpt-6.2-sol` | `bs-k006C056C-2` | 2026-12-26T01:35:24Z | +0966h–+0DEDh (430 instructions) | 2/2 | earlier C |
+| 3 | `Claude Fable 5.2` | `af-k006C056C-3` | 2026-12-26T00:59:36Z | +0DCEh–+122Bh (431 instructions) | 2/2 | earlier C |
+| 3 | `gpt-6.2-sol` | `bs-k006C056C-3` | 2026-12-26T00:47:20Z | +0DCEh–+122Bh (431 instructions) | 2/2 | earlier C |
+| 4 | `Claude Fable 5.2` | `af-k006C056C-4` | 2026-12-26T01:32:25Z | +120Eh–+1675h (439 instructions) | 2/2 | earlier C |
+| 4 | `gpt-6.2-sol` | `bs-k006C056C-4` | 2026-12-26T01:22:31Z | +120Eh–+1675h (439 instructions) | 2/2 | earlier C |
+| 5 | `Claude Fable 5.2` | `af-k006C056C-5` | 2026-12-26T01:17:32Z | +165Dh–+1A86h (416 instructions) | 2/2 | earlier C |
+| 5 | `gpt-6.2-sol` | `bs-k006C056C-5` | 2026-12-26T01:21:22Z | +165Dh–+1A86h (416 instructions) | 2/2 | earlier C |
+| 6 | `Claude Fable 5.2` | `af-k006C056C-6` | 2026-12-26T01:00:20Z | +1A6Bh–+1ED1h (418 instructions) | 2/2 | earlier C |
+| 6 | `gpt-6.2-sol` | `bs-k006C056C-6` | 2026-12-26T00:46:53Z | +1A6Bh–+1ED1h (418 instructions) | 2/2 | earlier C |
+
+Together these are two readings of every line of the frozen C that stands for an instruction. First, `Claude Fable 5.2` and `gpt-6.2-sol` each read all 2,498 instruction starts, +056Ch to +1ED1h, in the six parts of the second table. What they read is the line-by-line majority of their twelve copies; each copy differs from it in two lines, its planted errors, and `dos16.h` has since only gained lines. Second, the C was changed in places. Against that majority the frozen C differs only in the head comment, in the enum and the two record-pointer helpers (C lines 439–454), in lines 587–682, which lie within +0B9Fh to +0DCCh (part 1 of the first table), and in lines from 811 on, first used at or after +0EDEh, which parts 2 to 5 of the first table cover up to +1ED1h without a gap. Those were read again, on the frozen C apart from its head comment and two planted errors per copy, by both readers of each part, including the record-pointer helpers that the part calls. So an unchanged line has its two readings from the earlier round and a changed line from the later one. The head comment is not counted.
+
+The five later stretches hold 1,737 distinct starts and overlap. All planted errors were found, two in every folder of both tables. No report on a planted copy is a PR verdict. Two further part-2 reports of the later round, `bs-e056C-2` and `bs-f056C-2`, are not counted: one plant in each lay in a helper outside the assigned part, a coordinator tool error and not a reader error. The other reports on earlier C (`a-*`) are not counted either.
 
 ## Identity
 
