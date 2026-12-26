@@ -370,6 +370,7 @@ OVL_006C_3291,checker,u6c_record_unlink_3291_audit.py
 OVL_006C_33E7,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
 OVL_006C_34DF,checker,check_dos16_handlers.py
 OVL_006C_35BE,checker,check_dos16_handlers.py
+OVL_006C_382D,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
 OVL_006C_3F31,checker,u6c_record_table_sum_3f31_audit.py
 OVL_006C_3FB3,checker,u6c_record_tier_3fb3_audit.py
 OVL_006C_408C,checker,u6c_record_weighted_408c_audit.py
@@ -640,6 +641,7 @@ RES_00BA_09E3,checker,check_dos16_handlers.py
 RES_00BA_0B73,checker,res00ba_helpless_0b73_cpu_audit.py
 RES_00BA_0BB8,checker,u9e_character_pair_115c_audit.py
 RES_00BA_1037,checker,system_str_res1037_audit.py
+RES_00BA_1073,checker,check_dos16_handlers.py;batch4a_vm_cpu_audit.py;res00ba_word_string_1073_audit.py
 RES_00BA_10AD,checker,check_dos16_handlers.py;batch4a_vm_cpu_audit.py
 RES_00BA_10E6,checker,u9e_character_pair_115c_audit.py
 RES_00BA_1168,checker,u9e_character_pair_115c_audit.py
@@ -651,6 +653,7 @@ RES_00BA_148B,checker,res00ba_spell_slot_clear_148b_cpu_audit.py
 RES_00BA_1509,checker,res00ba_rec_models_audit.py;res00ba_sidecar_remove_1509_cpu_audit.py
 RES_00BA_15F7,checker,res00ba_rec_models_audit.py
 RES_00BA_1693,checker,res00ba_display_1693_cpu_audit.py
+RES_00BA_16EC,checker,check_dos16_handlers.py;res00ba_window_16ec_cpu_audit.py
 RES_00BA_17E3,checker,res00ba_clear_17e3_cpu_audit.py
 RES_00BA_1816,checker,res00ba_display_1816_cpu_audit.py
 RES_00BA_1892,checker,check_dos16_handlers.py
@@ -688,6 +691,7 @@ RES_0464_0111,checker,res0464_load_0111_cpu_audit.py
 RES_0464_02A5,checker,res0464_postprocess_02a5_cpu_audit.py
 RES_0464_08D4,checker,res0464_compose_08d4_cpu_audit.py
 RES_0464_0D71,checker,res0464_sprite_0d71_cpu_audit.py
+RES_0464_1484,checker,check_dos16_handlers.py;check_resident_464_reverse_1484_x86.py;batch5a_vm_cpu_audit.py
 RES_0464_1509,checker,check_dos16_handlers.py;batch5a_vm_cpu_audit.py
 RES_0464_1596,checker,check_dos16_handlers.py;batch5a_vm_cpu_audit.py
 RES_0464_15C7,checker,res0464_mirror_15c7_cpu_audit.py
