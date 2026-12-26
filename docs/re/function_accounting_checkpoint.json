@@ -1,34 +1,34 @@
 {
   "artifacts_sha256": {
     "classification": "f6f1fc7fc01d5ce14082597e1ca27126b02d659bb4a66ba7e8c16dd4a935833d",
-    "credited_without_identity": "e394d9508f85f05f2f5dfefd254184992ab97989223ca15f0ebaedc3f38339bd",
-    "full_c_map": "d1b60ac07e9829feff2f18693a6905e6d3ee9340e314b7f25e10d253adf1ae39",
+    "credited_without_identity": "7e66221d1740c32a2398cb5db3648bfb56b90014086c89404eed626908b4c9ab",
+    "full_c_map": "bc438181b9b88914ec6df653db96625f2b78b40f12b89a16688d33aa4c109e40",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "ff9a0b6d1c3ed57c74097d15cc5808f4d6966550dbd8fff1df87330828a151ae",
+    "resident_audit": "05ebf0d09223ccdd81d8ea9d3ed6c0ae942727057b1d09327eabcd49c9741702",
     "reviewed_identities": "da5ceda08cc111bb0baeb141c179f6770a29964ef5ab4f40af8a454e7058ef3b",
     "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
   },
-  "credited_without_identity": 70,
+  "credited_without_identity": 71,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
-  "queue_originals": 899,
-  "queue_sha256": "ac41244b1c4996f1751178c62889815dd5726bf5b95641128de79840c3c1b942",
+  "queue_originals": 900,
+  "queue_sha256": "19757cf136d1f95cc34d95f38b7ed6f72fc10379b3425fe96de6d39322e0e5e7",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; owner, 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\"; on the five interrupt routines, 2026-12-26T06:52Z: they count as reached, a closed exception; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md:1-235",
-    "body_bytes": 141,
-    "body_sha256": "2064b15e12a4a2a8f7ce28324787ee86abf1b145c69bb584fa09b9ccce8c09f6",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_13EA: 21 cases against the original instructions",
+    "body_bytes": 117,
+    "body_sha256": "5171af0597fad6d818670bfb457699d6b4d923bdbc233d98fa49f67f5668e35d",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_1477: 21 cases against the original instructions",
     "code_added_in_commit": "73c787305a44ecdc1f32d000e1e10d58b55c005c",
     "evidence_doc": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "RES_IMAGE_09ECA",
+    "original_id": "RES_IMAGE_09F57",
     "packet_pr_merge": "fac5dfd9e62b89a5f9dcadb6430501d8997bfd98",
     "review_pr": 2401,
     "reviewed_commit": "9fffba5c18b8e0624dee94918f3ea92ce32d5897",
@@ -37,17 +37,17 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "driver: INT 08h handler. RES_08AE_137C stores its address 08AE:13EA in interrupt vector 08h (INT 21h AX=2508h at 08AE:139E); game code reaches 137C through OVL_001C_2CCF +2D8Ch and RES_08AE_00DC +00F1h; RES_08AE_13B1 puts the old vector back at 08AE:13C6.",
+      "reason": "driver: channel update and speaker gate. Near call from 08AE:13EA at 08AE:144D; reaches 08AE:157A at 08AE:149E.",
       "ruling": "Owner 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\"; VP 2026-12-26: the interrupt handler and what it calls count as reached (closed exception for five routines)"
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 591,
-    "resident": 116
+    "resident": 117
   },
-  "strict_full_c_originals": 707,
-  "unknown_ownership": 167,
+  "strict_full_c_originals": 708,
+  "unknown_ownership": 168,
   "verified_game_by_domain": {
     "overlay": 554,
     "resident": 89
