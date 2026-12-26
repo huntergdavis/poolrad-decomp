@@ -150,7 +150,7 @@ class AccountingRefreshTest(unittest.TestCase):
         checkpoint = ar.make_checkpoint(after, json.dumps(after).encode(), approval)
         original = f"prefix\n{ar.BEGIN}\nold accounting\n{ar.END}\n128 of 64,000 pixels\n"
         rendered = ar.render_battle_card(original, checkpoint)
-        self.assertIn("**2 strict full-C game routines** of the 771 counted", rendered)
+        self.assertIn("**2 strict full-C routines** of the 771 counted", rendered)
         self.assertIn("0 of them without a game identity", rendered)
         self.assertIn("128 of 64,000 pixels", rendered)
         self.assertNotIn("old accounting", rendered)

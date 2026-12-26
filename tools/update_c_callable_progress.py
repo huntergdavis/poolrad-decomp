@@ -26,7 +26,7 @@ IDENTITY_CSVS = (ROOT / "docs/re/reviewed_function_identities.csv",
 PAGE = ROOT / "docs/re/PROGRESS.md"
 CHECKPOINT = ROOT / "docs/re/function_accounting_checkpoint.json"
 CARD = ROOT / "docs/BATTLE_CARD.md"
-CARD_RE = re.compile(r"\*\*(\d+) strict full-C game routines\*\* of the (\d+) counted \([^)]*\), (\d+) of them without a game identity")
+CARD_RE = re.compile(r"\*\*(\d+) strict full-C routines\*\* of the (\d+) counted \([^)]*\), (\d+) of them without a game identity")
 TOPLINE_RE = re.compile(r"^\*\*Topline: .*\*\*$", re.M)
 # The owner decided on 2026-12-23 that the 44 empty unit initializations leave the total
 # (docs/re/STARTUP_UNITS.md), and on 2026-12-24 that the total is the number of named routines: the callable rows
