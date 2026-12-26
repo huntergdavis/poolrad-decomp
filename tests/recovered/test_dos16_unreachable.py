@@ -521,6 +521,737 @@ class OtherWaysIn(unittest.TestCase):
         prove(self.body, [self.entry], code=self.after("e8", START))
 
 
+LOADED = 0x1000                            # the paragraph at which runs() puts a unit
+DATA, OTHER = 0x5000, 0x5100               # two places a pointer parameter can point to
+
+
+def word16(value):
+    return (value & 0xFFFF).to_bytes(2, "little").hex()
+
+
+def runs(code, at, al=0, bx=0, zf=False, memory=(), arguments=(), limit=300):
+    """The offsets of the unit that execute from `at`, on the emulator: what makes a refusal here a right one."""
+    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UcError
+    from unicorn import x86_const as x86
+    machine = Uc(UC_ARCH_X86, UC_MODE_16)
+    machine.mem_map(0, 0x100000)
+    base = LOADED * 16
+    machine.mem_write(base, code)
+    for address, data in memory:
+        machine.mem_write(address, data)
+    for name, value in (("CS", LOADED), ("SS", 0x3000), ("SP", 0x1000), ("DS", DATA), ("AX", al), ("BX", bx),
+                        ("BP", 0x1100), ("EFLAGS", 0x42 if zf else 0x02)):
+        machine.reg_write(getattr(x86, "UC_X86_REG_" + name), value)
+    for k, value in enumerate(arguments):                         # behind the far return address: [bp+6] and on
+        machine.mem_write(0x30000 + 0x1004 + 2 * k, value.to_bytes(2, "little"))
+    seen = set()
+
+    def step(uc, address, _size, _user):
+        if uc.mem_read(address, 2) == bytearray(2):               # nothing was put here
+            uc.emu_stop()
+        elif base <= address < base + len(code):
+            seen.add(address - base)
+
+    machine.hook_add(UC_HOOK_CODE, step)
+    try:
+        machine.emu_start(base + at, 0xFFFFF, count=limit)
+    except UcError:
+        pass
+    return seen
+
+
+class Fact(unittest.TestCase):
+    def accepted(self, body, at, code=None, stubs=None, assumptions=()):
+        """Accepted, and on exactly these assumptions: prove() refuses any other list."""
+        listed = {"assumptions": list(assumptions)} if assumptions else {}
+        out, lines = prove(body, [entry(body, at, **listed)], code=code, stubs=stubs)
+        self.assertEqual(out, {at})
+        self.assertEqual(any("proved under assumption" in line for line in lines), bool(assumptions))
+
+    def refused(self, body, at, message="a path reaches it", code=None, stubs=None):
+        with self.assertRaisesRegex(AssertionError, message):
+            prove(body, [entry(body, at)], code=code, stubs=stubs)
+
+
+class ResidentFarCalls(Fact):
+    """A far call into a resident segment does not enter the unit."""
+
+    def calling(self, segment):
+        """A neighbour that calls segment:offset, the offset inside the routine. It points into "mov bx,07EBh",
+        where the bytes are "jmp +7" to the listed address; no instruction starts there, so no word rule sees it."""
+        body, at = byte_guard(load="bbeb07" "b000")
+        offset = at["dead"] - 9
+        self.assertEqual(body[offset - START:offset - START + 2], bytes.fromhex("eb07"))
+        return body, at["dead"], unit(body, after=bytes.fromhex("9a" + word16(offset) + word16(segment)))[0]
+
+    def test_a_call_into_a_resident_segment_with_that_offset_is_not_a_way_in(self):
+        for segment in U.RESIDENT_SEGMENTS:
+            with self.subTest(hex(segment)):
+                body, dead, code = self.calling(segment)
+                self.accepted(body, dead, code=code)
+
+    def test_a_call_into_the_unit_is_still_refused(self):
+        body, dead, code = self.calling(LOADED)
+        self.assertIn(dead, runs(code, START + len(body)))        # the neighbour really gets there
+        self.refused(body, dead, "a far transfer names an offset inside the routine", code=code)
+
+    def test_any_other_segment_and_a_stub_segment_are_judged_by_the_offset(self):
+        for segment in (0x001C, 0x00BB, 0x0000):
+            with self.subTest(hex(segment)):
+                body, dead, code = self.calling(segment)
+                self.refused(body, dead, "a far transfer names an offset inside the routine", code=code)
+
+
+class DisplacementWords(Fact):
+    """The two bytes of a jump's displacement name no address."""
+
+    def jumping(self, more=b"", target=None):
+        """A neighbour whose jmp has the listed address as its displacement; `more` is a further neighbour."""
+        body, at = byte_guard()
+        dead = at["dead"]
+        jump = bytes.fromhex("e9" + word16(dead)) + b"\x90" * dead + bytes.fromhex("5dcb")
+        displacement = START + len(body) + 3 + 1                  # behind the neighbour's prologue and the opcode
+        return body, dead, unit(body, after=jump + more(displacement) if more else jump)[0], displacement
+
+    def test_a_displacement_that_reads_like_the_address_is_none(self):
+        body, dead, code, displacement = self.jumping()
+        self.assertEqual(code[displacement:displacement + 2], dead.to_bytes(2, "little"))
+        self.accepted(body, dead, code=code, assumptions=(1,))
+
+    def test_the_same_value_pushed_is_an_address(self):
+        body, at = byte_guard()
+        dead = at["dead"]
+        code = unit(body, after=bytes.fromhex("68" + word16(dead) + "c3"))[0]
+        self.assertIn(dead, runs(code, START + len(body)))
+        self.refused(body, dead, code=code)
+
+    def test_a_displacement_that_code_reads_and_returns_to_is_an_address(self):
+        for name, read, registers in (("push cs:[at it]", lambda at: "2eff36" + word16(at), {}),
+                                      ("push cs:[bx]", lambda at: "2eff37", {"bx": None})):
+            with self.subTest(name):
+                body, dead, code, displacement = self.jumping(
+                    lambda at, read=read: bytes.fromhex("5589e5" + read(at) + "c3"))
+                second = len(code) - len(bytes.fromhex("5589e5" + read(0) + "c3")) - 2
+                registers = {k: displacement for k in registers}
+                self.assertIn(dead, runs(code, second, **registers))
+                self.refused(body, dead, code=code)
+
+
+    def test_a_displacement_that_a_word_names_is_an_address(self):
+        """The word is the displacement's own place, not the listed address."""
+        for named, accepted in ((False, True), (True, False)):
+            with self.subTest(named):
+                body, dead, code, _ = self.jumping(
+                    lambda p, named=named: bytes.fromhex("5589e5" "b8" + word16(p if named else 0x7777) + "5dcb"))
+                if accepted:
+                    self.accepted(body, dead, code=code, assumptions=(1,))
+                else:
+                    self.refused(body, dead, code=code)
+
+    def test_read_through_cs_with_no_address_or_a_copy_of_cs(self):
+        for name, read in (("xlatb", lambda p: "bb" + word16(p - 5) + "b006" "2ed7" "88c4" "b005" "2ed7" "50c3"),
+                           ("push cs / pop es", lambda p: "0e07" "bb" + word16(p - 5) + "26ff7705" "c3"),
+                           ("mov ax,cs / mov es,ax", lambda p: "8cc88ec0" "bb" + word16(p - 5) + "26ff7705" "c3")):
+            with self.subTest(name):
+                body, dead, code, displacement = self.jumping(
+                    lambda at, read=read: bytes.fromhex("5589e5" + read(at)))
+                second = len(code) - 2 - len(bytes.fromhex("5589e5" + read(0)))
+                self.assertIn(dead, runs(code, second))
+                self.refused(body, dead, code=code)
+
+
+    def test_bytes_that_are_also_decoded_as_an_instruction_are_no_displacement(self):
+        """A further neighbour jumps into the displacement: then the two bytes are code of their own too."""
+        body, at = byte_guard()
+        dead = at["dead"]
+        jump = bytes.fromhex("e9" + word16(dead)) + b"\x90" * dead + bytes.fromhex("5dcb")
+        displacement = START + len(body) + 3 + 1
+        into = START + len(body) + 3 + len(jump) + 3                  # behind the second prologue
+        back = bytes.fromhex("5589e5" "e9") + (displacement - (into + 3)).to_bytes(2, "little", signed=True)
+        code = unit(body, after=jump + back)[0]
+        self.refused(body, dead, code=code)
+
+
+class StringConstants(Fact):
+    """Bytes of a string that code hands to a string routine form no jump. The last two bytes of TEXT are
+    "u;", which reads as the jne into the guard's compare."""
+    TEXT = b"Pay me or u;"
+    BEHIND = 5                                                     # where unit() puts what stands before START
+    PASS = bytes.fromhex("bf0500" "0e57")                          # mov di,5 / push cs / push di
+    DONE = bytes.fromhex("be0000")                                # mov si,0: 0B98 can leave SI inside the text
+    TAKE = PASS + bytes.fromhex("9a980bf80a") + DONE               # and lcall 0AF8:0B98
+
+    def with_text(self, after, text=None):
+        body, at = byte_guard()
+        text = self.TEXT if text is None else text
+        code = unit(body, before=bytes((len(text),)) + text, after=after)[0]
+        jne = self.BEHIND + 1 + len(text) - 2
+        self.assertEqual((jne + 2 + code[jne + 1]) & 0xFFFF, at["dead"] - 5)
+        return body, at["dead"], code, jne
+
+    def test_text_that_code_passes_to_a_string_routine_forms_no_jump(self):
+        for routine in U.STRING_ROUTINES:
+            with self.subTest(routine.hex()):
+                body, dead, code, _ = self.with_text(self.PASS + routine + self.DONE)
+                self.accepted(body, dead, code=code, assumptions=(2,))
+
+    def test_bytes_that_nobody_passes_to_a_string_routine_still_form_a_jump(self):
+        for name, after in (("not passed at all", b"\x90"), ("passed to another routine", self.PASS + bytes.fromhex("9ae900f80a")),
+                            ("only pushed", self.PASS)):
+            with self.subTest(name):
+                body, dead, code, _ = self.with_text(after)
+                self.refused(body, dead, code=code)
+
+    def test_a_pointer_pushed_and_returned_to_runs_the_text(self):
+        """mov di,x / push cs / push di / retf: it looks like a string being passed, and jumps to it."""
+        body, dead, code, _ = self.with_text(self.PASS + b"\xcb", text=b"@@@@uA")     # inc ax ... then jne
+        behind = START + len(body) + 3
+        self.assertIn(dead, runs(code, behind))
+        self.refused(body, dead, code=code)
+
+    def test_text_that_code_also_runs_is_code(self):
+        body, at = byte_guard()
+        behind = START + len(body) + 3                             # the neighbour's first instruction
+        jne = self.BEHIND + 1 + len(self.TEXT) - 2
+        jump = b"\xe9" + (jne - (behind + len(self.TAKE) + 3)).to_bytes(2, "little", signed=True)
+        body, dead, code, jne = self.with_text(self.TAKE + jump)
+        self.assertIn(dead, runs(code, behind + len(self.TAKE), al=5))
+        self.refused(body, dead, code=code)
+
+    def test_text_that_a_word_points_into_can_be_returned_to(self):
+        jne = self.BEHIND + 1 + len(self.TEXT) - 2
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("68" + word16(jne) + "c3"))
+        behind = START + len(body) + 3 + len(self.TAKE)
+        self.assertIn(dead, runs(code, behind, al=5))
+        self.refused(body, dead, code=code)
+
+    def test_what_is_not_printable_is_not_a_text(self):
+        body, dead, code, _ = self.with_text(self.TAKE, text=b"\x01" + self.TEXT[1:])
+        self.refused(body, dead, code=code)
+
+
+def masked(mask):
+    """mov al,[bp+6] / and al,mask / cmp al,0Fh / je / cmp al,0Eh / jbe: the jmp behind the jbe."""
+    return assemble(PUSH, FRAME, "8a4606", "24" + mask, "3c0f", ("74", "out"), "3c0e", ("76", "out"),
+                    "dead:", "90", "out:", POP, RETF)
+
+
+class MaskedAl(Fact):
+    """and al,imm leaves in AL only the bits of imm."""
+
+    def test_above_the_mask_is_nothing(self):
+        body, labels = masked("0f")
+        self.accepted(body, labels["dead"])
+
+    def test_refused_when_the_mask_lets_more_through_or_the_instruction_is_another(self):
+        for name, body, labels in (("and al,1Fh", *masked("1f")),
+                                   ("or al,0Fh", *assemble(PUSH, FRAME, "8a4606", "0c10", "3c0f", ("74", "out"),
+                                                           "3c0e", ("76", "out"), "dead:", "90",
+                                                           "out:", POP, RETF))):
+            with self.subTest(name):
+                code = unit(body)[0]
+                self.assertIn(labels["dead"], runs(code, START, arguments=(0x1F,)))
+                self.refused(body, labels["dead"])
+
+    def test_and_leaves_no_flags_of_an_older_compare(self):
+        body, labels = assemble(PUSH, FRAME, "b001", "3c03", "2400", ("74", "dead"), ("eb", "out"),
+                                "dead:", "90", "out:", POP, RETF)
+        self.assertIn(labels["dead"], runs(unit(body)[0], START))
+        self.refused(body, labels["dead"])
+
+    def test_and_changes_ax_with_al(self):
+        body, labels = assemble(PUSH, FRAME, "8b4606", "3d0501", ("75", "out"), "2400", "3d0001", ("74", "dead"),
+                                ("eb", "out"), "dead:", "90", "out:", POP, RETF)
+        self.assertIn(labels["dead"], runs(unit(body)[0], START, arguments=(0x105,)))
+        self.refused(body, labels["dead"])
+
+
+class StringAddressUsedOnce(StringConstants):
+    """The address goes to the string routine and nowhere else, and nothing decoded leads into the text."""
+    CALLEE = bytes.fromhex("5589e51e8b76068e5e088a041f5dca0400")     # reads the string, leaves DI as it was
+
+    def at_b98(self):
+        return ((0x0AF8 * 16 + 0x0B98, self.CALLEE),)
+
+    def test_pushed_a_second_time_after_the_call(self):
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("0e57cb"), text=b"@@@@uA")
+        behind = START + len(body) + 3
+        self.assertIn(dead, runs(code, behind, memory=self.at_b98()))
+        self.refused(body, dead, code=code)
+
+    def test_di_read_after_the_call(self):
+        for name, after in (("mov ax,di", "89f8"), ("push di on one side of a jump", "7401" "57"),
+                            ("another overlay's routine called", "9a00001c00" "57")):
+            with self.subTest(name):
+                body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex(after))
+                self.refused(body, dead, code=code)
+
+    def test_di_written_first_is_no_second_use(self):
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("bf000057"))
+        self.accepted(body, dead, code=code, assumptions=(2,))
+
+    def test_passed_twice(self):
+        body, dead, code, _ = self.with_text(self.TAKE + self.TAKE)
+        self.refused(body, dead, code=code)
+
+    def behind_a_nop(self, after):
+        """A nop, the literal at offset 6, and a neighbour; the literal's last two bytes are the jne."""
+        body, at = byte_guard()
+        text = b"@@@@u" + bytes((at["dead"] - 5 - (6 + 1 + 4 + 2),))
+        take = bytes.fromhex("bf0600" "0e57") + U.STRING_ROUTINES[1] + self.DONE
+        code = unit(body, before=b"\x90" + bytes((len(text),)) + text, after=take + after)[0]
+        return body, at["dead"], code, take
+
+    def test_code_that_runs_on_into_the_text(self):
+        body, dead, code, take = self.behind_a_nop(bytes.fromhex("68" "0500" "c3"))     # push the nop / ret
+        self.assertIn(dead, runs(code, START + len(body) + 3, memory=self.at_b98()))
+        self.refused(body, dead, code=code)
+
+    def test_a_text_that_a_routine_without_a_stub_runs(self):
+        """A neighbour with a prologue that only a push / ret reaches, and it jumps into the literal."""
+        body, at = byte_guard()
+        text = b"@@@@u" + bytes((at["dead"] - 5 - (5 + 1 + 4 + 2),))
+        take = bytes.fromhex("bf0500" "0e57") + U.STRING_ROUTINES[1] + self.DONE
+        behind = START + len(body) + 3
+        q = behind + len(take) + 4                                    # past "push q / ret"
+        jump = bytes.fromhex("5589e5" "e9") + (5 - (q + 6)).to_bytes(2, "little", signed=True)
+        code = unit(body, before=bytes((len(text),)) + text,
+                    after=take + bytes.fromhex("68" + word16(q) + "c3") + jump)[0]
+        self.assertIn(at["dead"], runs(code, behind, memory=self.at_b98()))
+        self.refused(body, at["dead"], code=code)
+
+    def test_a_jump_that_starts_in_the_text_and_ends_behind_it_counts(self):
+        """The last character is "u", a jne whose displacement is the byte behind the literal."""
+        body, at = byte_guard()
+        text = b"Pay me or u"
+        opcode_at = self.BEHIND + len(text)
+        rel = (at["dead"] - 5 - (opcode_at + 2)).to_bytes(1, "little", signed=True)
+        code = unit(body, before=bytes((len(text),)) + text + rel, after=self.TAKE)[0]
+        self.refused(body, at["dead"], code=code)
+
+    def test_a_jump_that_no_walk_reaches_goes_into_the_text(self):
+        for opcode, size in (("eb", 2), ("e9", 3)):
+            with self.subTest(opcode):
+                body, at = byte_guard()
+                text = b"@@@@u" + bytes((at["dead"] - 5 - (5 + 1 + 4 + 2),))
+                take = bytes.fromhex("bf0500" "0e57") + U.STRING_ROUTINES[1] + self.DONE
+                length = len(unit(body, after=take + bytes.fromhex("680000c3"))[0])        # q, behind the unit
+                after = take + bytes.fromhex("68" + word16(length) + "c3")
+                code = unit(body, before=bytes((len(text),)) + text, after=after)[0]
+                jump = bytes.fromhex(opcode) + (5 - (length + size)).to_bytes(size - 1, "little", signed=True)
+                self.assertIn(at["dead"], runs(code + jump, START + len(body) + 3, memory=self.at_b98()))
+                self.refused(body, at["dead"], code=code + jump)
+
+    def test_jump_shaped_operand_bytes_of_walked_code_are_no_jump(self):
+        """mov ax,imm with "jmp text" in the immediate: the middle of an instruction, left open as for any target.
+        The same two bytes where no walk goes are refused."""
+        body, at = byte_guard()
+        behind = START + len(body) + 3 + len(self.TAKE)
+        for name, before, accepted in (("in an instruction", b"\xb8", True), ("behind a return", b"\xcb", False)):
+            with self.subTest(name):
+                jump = b"\xeb" + (self.BEHIND + 2 - (behind + 3)).to_bytes(1, "little", signed=True)
+                body, dead, code, _ = self.with_text(self.TAKE + before + jump)
+                if accepted:
+                    self.accepted(body, dead, code=code, assumptions=(2,))
+                else:
+                    self.refused(body, dead, "may jump|a path reaches it", code=code)
+
+
+class StringAddressKept(StringConstants):
+    """Ways the first rules missed to keep or reach a text (third review)."""
+    B98 = 0x0AF8 * 16 + 0x0B98
+    # Reads the string and leaves SI inside it, as 0AF8:0B98 does when the two strings are too long together.
+    KEEPS_SI = bytes.fromhex("5589e51ec576065f" "5dca0400".replace("5f", "1f"))
+
+    def test_a_prefix_turns_the_text_fact_off(self):
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("6631c0"))
+        self.refused(body, dead, code=code)
+
+    def test_a_dropped_text_takes_the_texts_behind_it_along(self):
+        """Two literals; a jump that no walk reaches enters the first, which runs on into the second."""
+        body, at = byte_guard()
+        first = b"\x04@@@@"
+        second_at = self.BEHIND + len(first)
+        second = b"\x06@@@@u" + bytes(((at["dead"] - 5 - (second_at + 7)) & 0xFF,))
+        takes = b"".join(bytes.fromhex("bf" + word16(x) + "0e57") + U.STRING_ROUTINES[1] + self.DONE
+                         for x in (self.BEHIND, second_at))
+        q = START + len(body) + 3 + len(takes) + 4
+        jump = b"\xe9" + (self.BEHIND - (q + 3)).to_bytes(2, "little", signed=True)
+        code = unit(body, before=first + second, after=takes + bytes.fromhex("68" + word16(q) + "c3") + jump)[0]
+        self.assertIn(at["dead"], runs(code, START + len(body) + 3, al=5,
+                                       memory=((self.B98, StringAddressUsedOnce.CALLEE),)))
+        self.refused(body, at["dead"], code=code)
+
+    def test_si_left_inside_the_text_is_pushed_and_returned_to(self):
+        take = self.PASS + U.STRING_ROUTINES[1]
+        body, dead, code, _ = self.with_text(take + bytes.fromhex("0e56cb"), text=b"@@@@uA")
+        self.assertIn(dead, runs(code, START + len(body) + 3, memory=((self.B98, self.KEEPS_SI),)))
+        self.refused(body, dead, code=code)
+
+    def test_si_live_after_the_call_that_can_cut_the_copy_short(self):
+        for name, after in (("read", "89f0"), ("a resident routine called", "9a0000ba00" "be0000"),
+                            ("another call", "9a00001c00"), ("a return", "")):
+            with self.subTest(name):
+                body, dead, code, _ = self.with_text(self.PASS + U.STRING_ROUTINES[1] + bytes.fromhex(after))
+                self.refused(body, dead, code=code)
+
+    def test_si_behind_a_whole_copy(self):
+        """After 0AF8:0B0B SI is behind the literal: a call or return is no use of it, reading it is."""
+        take = self.PASS + U.STRING_ROUTINES[0]
+        for name, after, accepted in (("a resident call", "9a0000ba00", True), ("read", "89f0", False),
+                                      ("read behind a resident call", "9a0000ba00" "56", False)):
+            with self.subTest(name):
+                body, dead, code, _ = self.with_text(take + bytes.fromhex(after))
+                if accepted:
+                    self.accepted(body, dead, code=code, assumptions=(2,))
+                else:
+                    self.refused(body, dead, code=code)
+
+    def test_an_instruction_that_only_seems_to_write_di(self):
+        """bsf di,ax with AX = 0 leaves DI as it was."""
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("31c0" "0fbcf8" "57" "c3"), text=b"@@@@uA")
+        self.assertFalse(U.kept_nowhere(code, code.index(self.TAKE) + len(self.TAKE), False))
+        self.refused(body, dead, code=code)
+
+    def test_a_call_that_is_not_resident_ends_the_path_with_di_live(self):
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("9a00001c00" "bf0000"))
+        self.refused(body, dead, code=code)
+
+    def test_an_indirect_jump_leaves_with_di(self):
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("ffe0" "bf0000"))
+        self.assertFalse(U.kept_nowhere(code, code.index(self.TAKE) + len(self.TAKE), False))
+
+    def test_a_jump_is_followed_to_its_target(self):
+        """jmp over a "mov di,0" to "push di"."""
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("eb03" "bf0000" "57"))
+        self.refused(body, dead, code=code)
+
+    def test_di_read_behind_a_resident_call(self):
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("9a0000ba00" "57"))
+        self.refused(body, dead, code=code)
+        body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex("9a0000ba00" "bf000057"))
+        self.accepted(body, dead, code=code, assumptions=(2,))
+
+    def test_a_far_jump_leaves_with_di(self):
+        for target in ("ea00001c00", "ea0000ba00"):
+            with self.subTest(target):
+                body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex(target + "bf0000"))
+                self.refused(body, dead, code=code)
+
+    def test_di_read_as_edi_or_by_pusha(self):
+        for name, after in (("pusha", "60bf00006157"), ("push edi", "6657bf000057"), ("mov eax,edi", "6689f8bf0000")):
+            with self.subTest(name):
+                body, dead, code, _ = self.with_text(self.TAKE + bytes.fromhex(after))
+                self.refused(body, dead, code=code)
+                self.assertFalse(U.kept_nowhere(code, code.index(self.TAKE) + len(self.TAKE), False))
+
+
+class FlagsAndPointersLoadedAgain(Fact):
+    """Two guards that a second review found without a test."""
+
+    def test_mov_al_leaves_no_flags_of_an_older_compare(self):
+        body, labels = assemble(PUSH, FRAME, "8a4606", "3c03", "b001", ("74", "dead"), ("eb", "out"),
+                                "dead:", "90", "out:", POP, RETF)
+        self.assertIn(labels["dead"], runs(unit(body)[0], START, arguments=(3,)))
+        self.refused(body, labels["dead"])
+
+    def test_the_second_load_reached_without_the_first_keeps_nothing(self):
+        """A jmp to the second les with DI = 5 compared; after the les DI is the pointer's offset."""
+        body, labels = assemble(PUSH, FRAME, "bf0500", "83ff05", ("75", "out"), ("eb", "again"),
+                                "load:", "c47e06", "first:", "26807d2e49", "jump:", ("75", "out"),
+                                "again:", "c47e06", "second:", "26807d2e1c", "83ff05", ("75", "dead"), ("eb", "out"),
+                                "dead:", "b001", "out:", POP, RETF)
+        self.assertIn(labels["dead"], runs(unit(body)[0], START, arguments=(6, DATA)))
+        with mock.patch.dict(U.SAME_BYTE, {ROW: guard_of(body, labels)}):
+            self.refused(body, labels["dead"])
+
+
+class CsStaysPut(DisplacementWords):
+    """The displacement fact is off unless the unit's code leaves CS where compiled code has it. Each program
+    gets ES = CS in another way, reads the displacement and returns to it. A program that needs a far frame is
+    called the way compiled code does it: push cs / call."""
+    FRAME = "5589e5"
+    CALLER = FRAME + "0ee80200" "5dcb"                    # and the procedure behind it
+
+    @staticmethod
+    def near(p):
+        """mov bx,p-2 / push word es:[bx+2] / ret: the word at p, which no word of the unit names."""
+        return "bb" + word16(p - 2) + "26ff7702" "c3"
+
+    @staticmethod
+    def far(p):
+        """The same with "push es" first and retf, for a procedure that leaves by retf."""
+        return "bb" + word16(p - 2) + "06" "26ff7702" "cb"
+
+    def check(self, helper, stubs=(), runs_it=True, memory=()):
+        body, dead, code, displacement = self.jumping(lambda p: bytes.fromhex(helper(p)))
+        first = len(code) - 2 - len(bytes.fromhex(helper(0)))
+        if runs_it:
+            self.assertIn(dead, runs(code, first, memory=memory))
+        self.refused(body, dead, code=code, stubs=[0, START] + [first + x for x in stubs] if stubs else None)
+
+    def test_popped_back_from_under_a_string_pointer(self):
+        self.check(lambda p: self.FRAME + "0e575f07" + self.near(p))
+        self.check(lambda p: self.FRAME + "bf0000" + "0e575f07" + self.near(p))
+
+    def test_a_callee_that_loads_its_return_segment(self):
+        self.check(lambda p: self.CALLER + self.FRAME + "8e4604" + self.far(p))             # mov es,[bp+4]
+
+    def test_a_callee_that_copies_sp(self):
+        # mov bx,sp / add bx,4 / mov es,ss:[bx]
+        self.check(lambda p: self.CALLER + self.FRAME + "89e3" "83c304" "368e07" + self.far(p))
+
+    def test_a_callee_that_reads_it_through_the_stack_segment(self):
+        # A nested procedure: mov di,[bp] (the parent's frame) / mov es,ss:[di+4].
+        self.check(lambda p: self.CALLER + self.FRAME + "e80200" "5dcb" + self.FRAME + "8b7e00" "368e4504" + self.far(p))
+
+    def test_a_callee_that_pops_it_with_nothing_pushed(self):
+        # xor cx,cx, then three pops, each at once the source of an add; CX ends as the segment.
+        self.check(lambda p: self.CALLER + self.FRAME + "31c9" "58" "01c3" "58" "01c3" "5a" "01d1" "8ec1" + self.far(p))
+
+    def test_a_callee_that_pops_it_into_a_segment_register(self):
+        """Three pushes pay for the count, a callee takes the words away (ret 6), and the pops reach the frame."""
+        self.check(lambda p: self.CALLER + self.FRAME + "505050" "e80c00" "5b" "58" "07" + self.far(p) + "c20600")
+
+    def test_a_callee_that_does_not_leave_by_retf(self):
+        self.check(lambda p: self.CALLER + self.FRAME + "8e4604" + self.near(p), runs_it=False)
+
+    def test_a_push_cs_call_that_no_walk_reaches(self):
+        """The caller stands behind a return; the procedure it calls reads [bp+4] and returns near."""
+        self.check(lambda p: "0ee80200" "5dcb" + self.FRAME + "8e4604" + self.near(p))
+
+    def test_a_far_procedure_that_a_stub_leads_to(self):
+        """lcall through the own stub pushes CS just the same."""
+        body, dead, code, displacement = self.jumping(lambda p: bytes.fromhex(self.FRAME + "8e4604" + self.far(p)))
+        first = len(code) - 2 - len(bytes.fromhex(self.FRAME + "8e4604" + self.far(0)))
+        self.refused(body, dead, code=code, stubs=[0, START, first])
+
+    def test_a_near_call_of_something_without_a_frame(self):
+        self.check(lambda p: self.CALLER + "58" "07" "50" + self.far(p))
+
+    def test_a_stub_that_leads_to_no_frame(self):
+        self.check(lambda p: "5807" + self.near(p), stubs=(0,), runs_it=False)
+
+    def test_prefixed_push_cs_and_long_reads_through_cs(self):
+        self.check(lambda p: self.FRAME + "660e0758" + self.near(p))
+        self.check(lambda p: self.FRAME + "2e66a1" + word16(p - 3) + "66c1e81850c3")
+        self.check(lambda p: self.FRAME + "2ec41e" + word16(p - 2) + "06c3")
+
+    def test_sp_copied_on_the_way_to_a_string_call(self):
+        """mov di,0 / push cs / push di / mov bx,sp / add bx,2 / mov es,ss:[bx] / lcall: CS is under the pointer."""
+        self.check(lambda p: self.FRAME + "bf0000" "0e57" "89e3" "83c302" "368e07" "9a0000ba00" + self.near(p),
+                   memory=((0x00BA * 16, bytes.fromhex("ca0400")),))
+
+    def test_push_cs_for_nothing_compiled_code_does(self):
+        self.check(lambda p: self.FRAME + "0e" "89e3" "368e07" + self.near(p))
+
+    def test_a_string_pointer_that_no_constant_is_behind(self):
+        """mov di,ax / push cs / push di / lcall: an offset that is calculated."""
+        body, dead, code, _ = self.jumping(lambda p: bytes.fromhex(self.FRAME + "89c7" "0e57" "9a0000ba00" "5dcb"))
+        self.refused(body, dead, code=code)
+
+    def test_a_prefix_anywhere_in_the_walked_code_turns_the_fact_off(self):
+        for added, assumptions in (("", (1,)), ("6631c0", None)):               # xor eax,eax
+            with self.subTest(added):
+                body, dead, code, _ = self.jumping(lambda p: bytes.fromhex(self.FRAME + added + "5dcb"))
+                if assumptions:
+                    self.accepted(body, dead, code=code, assumptions=assumptions)
+                else:
+                    self.refused(body, dead, code=code)
+
+    def test_compiled_pops_keep_the_fact(self):
+        """push ax ... pop dx / add ax,dx, as compiled code keeps a value over a call."""
+        body, dead, code, _ = self.jumping(lambda p: bytes.fromhex(self.FRAME + "50b001509a0000ba005a01d0" "5dcb"))
+        self.accepted(body, dead, code=code, assumptions=(1,))
+
+
+class LoadedAgain(Fact):
+    """What a compare said of a register says nothing of the value that is loaded into it next."""
+
+    def test_les_after_a_compare_of_di(self):
+        for name, first, then, second, di in (
+                ("cmp di,0 / les / jne / cmp di,1", "31ff" "83ff00", "75", "83ff01", 1),
+                ("cmp di,5 / les / jne / cmp di,6", "bf0500" "83ff05", "75", "83ff06", 6)):
+            with self.subTest(name):
+                body, labels = assemble(PUSH, FRAME, first, "c47e06", (then, "out"), second,
+                                        ("75" if di == 1 else "74", "out" if di == 1 else "dead"),
+                                        *([] if di == 1 else [("eb", "out")]), "dead:", "90", "out:", POP, RETF)
+                self.assertIn(labels["dead"], runs(unit(body)[0], START, arguments=(di, DATA)))
+                self.refused(body, labels["dead"])
+
+
+def two_reads(between="c47e06", load="c47e06", lead=()):
+    """les / cmp byte es:[di+2Eh],49h / jne / les / cmp byte es:[di+2Eh],1Ch / je dead, as at OVL_0077_1CEE
+    +1D1A..1D27; `between` stands where the second les does and `lead` before the first."""
+    return assemble(PUSH, FRAME, *lead, "load:", load, "first:", "26807d2e49", "jump:", ("75", "out"), "again:",
+                    *([between] if between else []), "second:", "26807d2e1c", ("74", "dead"), ("eb", "out"),
+                    "dead:", "b001", "out:", POP, RETF)
+
+
+def guard_of(body, labels):
+    """What SAME_BYTE says for two_reads()."""
+    def at(label, size):
+        return labels[label], body[labels[label] - START:labels[label] - START + size].hex()
+    return at("load", 3), at("first", 5), at("jump", 2), at("again", 3), at("second", 5)
+
+
+class SameByteTwice(Fact):
+    """Assumption 3: between the two compares of OVL_0077_1CEE neither the byte nor the pointer changes."""
+    MEMORY = ((DATA * 16 + 0x2E, b"\x49"), (OTHER * 16 + 0x2E, b"\x1c"),
+              (0x00BA * 16, bytes.fromhex("26c6452e1c" "cb")))        # a routine that writes 1Ch there
+    ARGUMENTS = (0, DATA, 0, OTHER)                                  # [bp+6] and [bp+0Ah]
+
+    def guarded(self, row=ROW):
+        return mock.patch.dict(U.SAME_BYTE, {row: guard_of(*two_reads())})
+
+    def reaches(self, body, labels):
+        return labels["dead"] in runs(unit(body)[0], START, memory=self.MEMORY, arguments=self.ARGUMENTS)
+
+    def test_the_ruled_row_and_its_instructions(self):
+        self.assertEqual(U.SAME_BYTE, {"OVL_0077_1CEE": (
+            (0x1D1A, "c47e06"), (0x1D1D, "26807d2e49"), (0x1D22, "750a"), (0x1D24, "c47e06"), (0x1D27, "26807d2e1c"))})
+
+    def test_accepted_for_the_row_that_is_named(self):
+        body, labels = two_reads()
+        self.assertFalse(self.reaches(body, labels))
+        with self.guarded():
+            self.accepted(body, labels["dead"], assumptions=(3,))
+
+    def test_refused_for_any_other_row(self):
+        body, labels = two_reads()
+        self.refused(body, labels["dead"])
+        with self.guarded("OVL_OTHER_0000"):
+            self.refused(body, labels["dead"])
+
+    def test_refused_with_another_instruction_between_the_reads(self):
+        for name, between in (("a store", "26c6452e1c" "c47e06"), ("a call that writes", "9a0000ba00" "c47e06"),
+                              ("a store instead of the les", "26c6452e1c"), ("les of another slot", "c47e0a"),
+                              ("les of another register", "c45e06"), ("a jmp", "eb00" "c47e06"),
+                              ("a compare", "3c00" "c47e06"), ("the pointer replaced", "b80051" "894608" "c47e06")):
+            with self.subTest(name), self.guarded():
+                body, labels = two_reads(between)
+                self.refused(body, labels["dead"])
+
+    def test_a_store_on_the_way_back_to_the_second_load(self):
+        body, labels = assemble(PUSH, FRAME, "load:", "c47e06", "first:", "26807d2e49", "jump:", ("75", "out"),
+                                "again:", "c47e06", "second:", "26807d2e1c", ("74", "dead"), "26c6452e1c",
+                                ("eb", "again"), "dead:", "b001", "out:", POP, RETF)
+        self.assertTrue(self.reaches(body, labels))
+        with mock.patch.dict(U.SAME_BYTE, {ROW: guard_of(body, labels)}):
+            self.refused(body, labels["dead"])
+
+    def test_refused_with_a_way_back_to_the_second_load(self):
+        """Nothing is written on the way, yet only the ruled order is allowed."""
+        for name, back in (("jmp", ("eb", "again")), ("jne", ("75", "again"))):
+            with self.subTest(name):
+                body, labels = assemble(PUSH, FRAME, "load:", "c47e06", "first:", "26807d2e49", "jump:", ("75", "out"),
+                                        "again:", "c47e06", "second:", "26807d2e1c", ("74", "dead"), back,
+                                        "dead:", "b001", "out:", POP, RETF)
+                self.assertFalse(self.reaches(body, labels))
+                with mock.patch.dict(U.SAME_BYTE, {ROW: guard_of(body, labels)}):
+                    self.refused(body, labels["dead"])
+
+    def test_what_the_walk_carries(self):
+        """The states themselves: two checks that another one backs up in every accept or refuse above."""
+        body, labels = two_reads()
+        states = U.walk(body, START, (), guard_of(body, labels))[0]
+        self.assertEqual(states[labels["jump"]][1][0], U.FAR_BYTE)
+        self.assertIsNone(states[labels["second"]][1])          # the second load leaves no compare's flags
+        body, labels = two_reads(lead=("837e0600", ("75", "load"), "c47e0a", ("eb", "first")))
+        states = U.walk(body, START, (), guard_of(body, labels))[0]
+        self.assertNotIn(U.FAR_BYTE, states[labels["jump"]][1])  # not every way in loaded the pointer: no byte read
+
+    def test_refused_in_a_unit_with_a_prefix(self):
+        body, labels = two_reads()
+        code, stubs = unit(body, after=bytes.fromhex("6631c0"))
+        with self.guarded():
+            self.refused(body, labels["dead"], code=code, stubs=stubs)
+
+    def test_a_way_to_the_first_read_that_loaded_another_pointer(self):
+        """The same five instructions, entered at the first read with ES:DI from [bp+0Ah]."""
+        body, labels = two_reads(lead=("837e0600", ("75", "load"), "c47e0a", ("eb", "first")))
+        self.assertIn(labels["dead"], runs(unit(body)[0], START, memory=((DATA * 16 + 0x2E, b"\x1c"),
+                      (OTHER * 16 + 0x2E, b"\x49")), arguments=(0, DATA, 0, OTHER)))
+        with mock.patch.dict(U.SAME_BYTE, {ROW: guard_of(body, labels)}):
+            self.refused(body, labels["dead"])
+
+
+class ListedAssumptions(Fact):
+    """An entry says what its proof rests on, and the proof checks it."""
+
+    def test_only_the_list_that_the_proof_needs(self):
+        displaced = DisplacementWords("test_the_same_value_pushed_is_an_address")
+        body, dead, code, _ = displaced.jumping()
+        for listed in ([], [2], [1, 2]):
+            with self.subTest(listed), self.assertRaisesRegex(AssertionError, "does not list the assumptions"):
+                prove(body, [entry(body, dead, **({"assumptions": listed} if listed else {}))], code=code)
+        lines = prove(body, [entry(body, dead, assumptions=[1])], code=code)[1]
+        self.assertIn("%s %#x can never run, proved under assumption 1: " % (ROW, dead), "\n".join(lines))
+        self.assertIn("  assumption 1: " + U.ASSUMPTIONS[1], lines)
+
+    def test_an_entry_that_rests_on_none_lists_none(self):
+        body, at = byte_guard()
+        self.accepted(body, at["dead"])
+        with self.assertRaisesRegex(AssertionError, "does not list the assumptions"):
+            prove(body, [entry(body, at["dead"], assumptions=[1])])
+
+
+class OwnersFilesForTheFacts(unittest.TestCase):
+    """What RESIDENT_SEGMENTS and STRING_ROUTINES take for granted, on the owner's files; skipped without them."""
+
+    def test_the_string_routines_load_di_and_si_themselves(self):
+        if not (C.DOS / "START.EXE").is_file():
+            self.skipTest("needs the owner's files")
+        sys.path.insert(0, str(C.ROOT / "tools/overlay"))
+        from resident_loader_map import unpack
+        image = bytes(unpack((C.DOS / "START.EXE").read_bytes())[0])
+        for call in U.STRING_ROUTINES:
+            at = int.from_bytes(call[3:5], "little") * 16 + int.from_bytes(call[1:3], "little")
+            self.assertEqual(image[at:at + 13], bytes.fromhex("fc" "8bdc" "8cda" "36c47f08" "36c57704"), call.hex())
+
+    def test_the_segments_hold_no_stub_and_every_far_transfer_to_them_is_relocated(self):
+        if not all((C.DOS / name).is_file() for name in ("START.EXE", "GAME.OVR")):
+            self.skipTest("needs the owner's files")
+        sys.path.insert(0, str(C.ROOT / "tools/overlay"))
+        from overlay_inventory import find_units, parse_mz
+        from resident_loader_map import unpack
+        exe, ovr = (C.DOS / "START.EXE").read_bytes(), (C.DOS / "GAME.OVR").read_bytes()
+        image = bytes(unpack(exe)[0])
+        found = 0
+        for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr):
+            code = ovr[u["ovr_offset"]:u["ovr_offset"] + u["code_size"]]
+            for a, i in U.code_outside(code, 0, 0, u["entries"], {}).items():
+                if i.mnemonic in ("lcall", "ljmp") and "[" not in i.op_str:
+                    segment, offset = (int(x, 0) for x in i.op_str.replace(":", ",").split(",")[:2])
+                    if segment in U.RESIDENT_SEGMENTS:
+                        found += 1
+                        target = segment * 16 + offset
+                        self.assertLess(target + 1, len(image), (u["stub_para"], hex(a)))
+                        self.assertNotEqual(image[target:target + 2], b"\xcd\x3f", (u["stub_para"], hex(a)))
+                        self.assertIn(a + 3, u["fixups"], (u["stub_para"], hex(a)))
+        self.assertGreater(found, 100)
+
+
+class OwnersFilesForTheTexts(unittest.TestCase):
+    """Unit 007Fh of the pinned GAME.OVR: jump-shaped bytes across the end of one literal enter the next."""
+
+    def test_no_text_stays_behind_one_that_was_dropped(self):
+        if not all((C.DOS / name).is_file() for name in ("START.EXE", "GAME.OVR")):
+            self.skipTest("needs the owner's files")
+        sys.path.insert(0, str(C.ROOT / "tools/overlay"))
+        from overlay_inventory import find_units, parse_mz
+        exe, ovr = (C.DOS / "START.EXE").read_bytes(), (C.DOS / "GAME.OVR").read_bytes()
+        u = next(x for x in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr) if x["stub_para"] == 0x007F)
+        code = ovr[u["ovr_offset"]:u["ovr_offset"] + u["code_size"]]
+        walked = U.code_outside(code, 0, 0, u["entries"], {})
+        texts = U.strings(code, 0, 0, walked)
+        self.assertNotIn(0x18F8, [x for x, _ in texts])
+        self.assertNotIn(0x18FE, [x for x, _ in texts])
+        shut = {a + i.size for a, i in walked.items() if i.mnemonic.split()[-1] in U.RETURNS + ("jmp", "ljmp")}
+        for x, _ in texts:
+            self.assertTrue(x in shut or x in [stop for _, stop in texts], hex(x))
+
+
 class Demand(unittest.TestCase):
     """require_coverage takes exactly the proved addresses out, and no case may run one."""
     BODY = {0x10, 0x11, 0x13}
@@ -562,6 +1293,8 @@ class List(unittest.TestCase):
         for bad, message in (([dict(good, routine="OVL_NONE_0000")], "does not run"),
                              ([dict(good, proof="trust me")], "unknown kind"),
                              ([good, dict(good)], "listed twice"),
+                             *(([dict(good, assumptions=a)], "assumptions are numbers") for a in
+                               ([], [9], [2, 1], [1, 1], [True], "1")),
                              ([dict(good, reason="")], "exactly these text fields"),
                              ([{k: v for k, v in good.items() if k != "bytes"}], "exactly these text fields")):
             with self.subTest(message), self.assertRaisesRegex(AssertionError, message):
