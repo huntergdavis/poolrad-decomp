@@ -48,9 +48,12 @@ RAM are compared there and the stub answers for the hardware or the handler. Aft
 an IN, OUT or INT the stub leaves IP behind the instruction, and the C stops if that
 is not the next address it names. A case may set what an INT returns: "int":
 {"<event number>": {"ax": .., "flags": ..}}, for AX, BX, CX, ES and FLAGS. Refused:
-a reply for an INT that does not return before the case's stop, "al" for an OUT, a
-poke at an IN, OUT or INT, and every key of a case file that this checker does not
-read. "al" and pokes for events that never happen are ignored, as for calls.
+a reply for an INT that does not return before the case's stop; "al" for an OUT and a
+poke at an IN, OUT or INT that the original reaches, the event a case stops at and the
+INT that ends the program included; a "load" other than 0 on a near_true call; and a
+key of a case file that is not known. Known and not read: "note", "max_calls" and the
+"load" of a near call. "al" and pokes for events that never happen are ignored, as for
+calls.
 
 AF after a shift is undefined. The library sets it to 1. This checker builds the
 C with 0, as Unicorn leaves it, so it says nothing about AF after a shift.
@@ -408,6 +411,7 @@ def check_near_returns(row, code, ins):
             continue
         assert c["near_true"] == 1 and not c["far"], (row["id"], "near_true is for a near call", c["off"])
         assert c["args"] == 0, (row["id"], "near_true is only for a callee that ends in plain RET", c["off"])
+        assert c["load"] == 0, (row["id"], "a near_true call has load 0: a near call's load is not read", c["off"])
         for i in ins:
             if i.mnemonic == "call" and int(i.op_str, 16) == c["off"]:
                 before = ends.get(i.address)
@@ -712,12 +716,13 @@ def run_original(row, image, stubs, case, reached, lengths=None, synthetic=None)
     assert done == ["stop" if case["stop"] else "return"], (row["id"], "the case did not reach its end or stop", done)
     if lengths is not None:
         lengths.append(ran[0])
-    answered = {str(k): e[4] for k, e in enumerate(events, 1) if case["stop"] != k}     # the stop takes no reply
+    happened = {str(k): e[4] for k, e in enumerate(events, 1)}    # with the stop's event and the ending INT
+    answered = {k: kind for k, kind in happened.items() if k != str(case["stop"])}      # the stop takes no reply
     assert set(case.get("int", {})) <= {k for k, kind in answered.items() if kind == "int"}, (
         row["id"], "int values for no INT that returns")
-    assert not any(answered.get(k) == "out" for k in case.get("al", {})), (
+    assert not any(happened.get(k) == "out" for k in case.get("al", {})), (
         row["id"], "al names an OUT, which takes no reply")
-    assert not any(answered.get(str(when)) in ("in", "out", "int") for when, _, _ in case["pokes"] if when), (
+    assert not any(happened.get(str(when)) in ("in", "out", "int", "exit") for when, _, _ in case["pokes"] if when), (
         row["id"], "a poke at an IN, OUT or INT: no handler writes memory here")
     if case["stop"] or events and events[-1][4] == "exit":
         assert events[-1][3][low:high] == image, "the case overwrites the code"

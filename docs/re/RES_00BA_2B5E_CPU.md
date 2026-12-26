@@ -37,7 +37,7 @@ The proof is made for the pinned file (`GAME.OVR` SHA-256 `872964a32cef0fc32bbf8
 
 ### Forms that a case file declares
 
-A routine that is not plain far code with far calls says so in its case file, key by key, and each key is refused when the bytes do not call for it. The forms cover what the routines that need them use; the rest is refused, not modelled. An unknown key in a case file is refused too.
+A routine that is not plain far code with far calls says so in its case file, key by key, and each key is refused when the bytes do not call for it. The forms cover what the routines that need them use; the rest is refused, not modelled. An unknown key in a case file is refused too; `note`, `max_calls` and the `load` of a near call are known and not read (a `near_true` call has `load` 0).
 
 | Key | What is accepted |
 | --- | --- |

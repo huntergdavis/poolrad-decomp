@@ -599,6 +599,10 @@ class BareNearCall(Forms):
                 args, keys = self.run_it(**change)
                 self.refused("near_true is for a near call", *args, **keys)
 
+    def test_refused_with_a_load_that_is_not_read(self):
+        args, keys = self.run_it(load=-999)
+        self.refused("a near_true call has load 0", *args, **keys)
+
 
 class NearCalleeWithATable(Forms):
     """A near_true callee that leaves through a jump table: the call names the table."""
@@ -843,6 +847,24 @@ class NothingIsIgnored(Forms):
             with self.subTest(events):
                 self.refused("poke at an IN, OUT or INT", code, body, events=events,
                              cases=[case(pokes=[(DS + 0x80, "00")]), dict(case(), pokes=[[1, DS + 0x80, "00"]])])
+
+
+    def test_a_poke_at_the_event_a_stopped_case_ends_at(self):
+        for code, body, events in ((Out.CODE, Out.BODY, ["out"]), (In.CODE, In.BODY, ["in"]),
+                                   (Interrupt.CODE, Interrupt.BODY, ["int"])):
+            with self.subTest(events):
+                self.refused("poke at an IN, OUT or INT", code, body, events=events,
+                             cases=[case(), dict(case(stop=1), pokes=[[1, DS + 0x80, "00"]])])
+
+    def test_a_poke_at_the_int_that_ends_the_program(self):
+        for stop in (None, 1):
+            with self.subTest(stop=stop):
+                ends = dict(ProgramEnds.CASES[0], pokes=ProgramEnds.CASES[0]["pokes"] + [[1, DS + 0x80, "00"]], stop=stop)
+                self.refused("poke at an IN, OUT or INT", ProgramEnds.CODE, ProgramEnds.BODY, events=["int"],
+                             cases=ProgramEnds.CASES + [ends])
+
+    def test_al_for_the_port_write_a_stopped_case_ends_at(self):
+        self.refused("al names an OUT", Out.CODE, Out.BODY, events=["out"], cases=[case(), case(stop=1, al={"1": 1})])
 
 
 class OnlyTheListedForms(Forms):
