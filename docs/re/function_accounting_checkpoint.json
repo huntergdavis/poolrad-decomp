@@ -1,34 +1,34 @@
 {
   "artifacts_sha256": {
-    "classification": "fd14f9fa154f46ffd8129ed9ee60b97d8cd5d3e778896fc6d055f1da395475a0",
-    "credited_without_identity": "25f7cf31ccee467f6092b9ea2398ce48663244fe814608b1bec5dd697ded5a48",
-    "full_c_map": "a76dfc84b7636584ba44b2579d9ad0733b47abd3284a8af2269ab7c679da116b",
+    "classification": "4a76eec9d80f66705d5eb6cc6eeec32e78c0260bb765d4aaae62c1f3dc2b7271",
+    "credited_without_identity": "2bed4ec1be3b2eae5e4e9a3f3230f6250fa8853dda6e3c765cbc32d067b52ab2",
+    "full_c_map": "2f519d187c4df0d5c9a7d8ba367bbadeefcd86ad0b75858e591cd7b510516dbc",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "066cfefcd1705e0ab25b0933fcf96612d35b12f632b062cc271966d7e8debdfa",
-    "reviewed_identities": "6d91239538749f046e7266a5b466c57d0e3aebb1cdd0a14d741ff6b05710bfb4",
-    "reviewed_resident_identities": "6662c6a2047c59cbc7448478993b12b91b278d7e32574c4db87024fc7ac697a8"
+    "resident_audit": "b4db58498b87a345ebfc0084936e7d4dc39aa49063e0fae4e6d4a83cacaa282f",
+    "reviewed_identities": "0db62fbe3b3564085dd5563baaa76b571768737d255f1c0a734adc50db09bda0",
+    "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
   },
-  "credited_without_identity": 53,
+  "credited_without_identity": 57,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "bd8b360984776d3fd0e3988780470799b18b23744f7e11489d5532d39e9d32c5",
+  "queue_sha256": "744b37458116eb1e03aacfbd7d2188a5fc591803f93b9444349b114bc0b4c89b",
   "reviewed_change": {
-    "approval_reference": "VP rulings to the Poolrad coordinator: on packet 7b, batches 2 to 5, 2026-12-25 about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; on this packet, 2026-12-25T22:55Z: push, pull request and both reviews in the same turn, and the credit pull request after it, with a non-Claude reading for OVL_006A_13F1; 2026-12-26T00:14Z: OVL_0025_156D by name with the corrected reason.",
+    "approval_reference": "VP rulings to the Poolrad coordinator: on packet 7b, batches 2 to 5, 2026-12-25 about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; on RES_042B_00A4, 2026-12-26 about 03:06Z: the segment entry is its own small change, so that the row joins the next credit; on this packet, 2026-12-26T05:35Z: the accounting run starts right after the merge of #2396.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_7B4_IDENTITIES.md:1-224",
-    "body_bytes": 41,
-    "body_sha256": "3de468d12bf7acabebe6a2eb77ee1e6818b8cb2065474be651e28cde1968830e",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_00BA_2B5E: 45 cases against the original instructions",
-    "code_added_in_commit": "3b914ba85d5144f79932252ea32c9d27f1660a81",
+    "body_bytes": 748,
+    "body_sha256": "060bf1647b80367ebd6d9b732710759b8de1a0a0bb6939242073a0a895bebeea",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_042B_00A4: 101 cases against the original instructions",
+    "code_added_in_commit": "1fe92b0e51f6d3c5b018393eaea905729c019428",
     "evidence_doc": "docs/re/U_MIXED_7B4_IDENTITIES.md",
     "game_identity": true,
     "identity_delta": 1,
-    "original_id": "RES_IMAGE_036FE",
+    "original_id": "RES_IMAGE_04354",
     "packet_pr_merge": "96983e922b65788a53b66f13d116654e368184d2",
     "review_pr": 2390,
     "reviewed_commit": "ebcc9f93016f73034b946fbb2a3d1c13300f80cb",
@@ -39,15 +39,15 @@
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 556,
-    "resident": 102
+    "overlay": 576,
+    "resident": 104
   },
-  "strict_full_c_originals": 658,
-  "unknown_ownership": 197,
+  "strict_full_c_originals": 680,
+  "unknown_ownership": 179,
   "verified_game_by_domain": {
-    "overlay": 525,
-    "resident": 87
+    "overlay": 541,
+    "resident": 89
   },
-  "verified_game_identities": 612,
+  "verified_game_identities": 630,
   "whole_game_denominator": "unknown"
 }
