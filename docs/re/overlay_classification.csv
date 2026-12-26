@@ -649,8 +649,8 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x3c6:0x052b,0x3c6,0x052b,199781,A,3,game_verified,verified,0,,5,1,6,0,2,0,4,0,1,446,446
 0x3c6:0x06e9,0x3c6,0x06e9,200227,A,1,game_verified,verified,0,,0,0,0,0,0,0,0,0,1,49,49
 0x3c6:0x071a,0x3c6,0x071a,200276,A,3,game_verified,verified,0,,2,0,3,0,0,0,3,0,1,186,186
-0x3c6:0x07d4,0x3c6,0x07d4,200462,B,0,game_evidenced,provisional,0,,2,1,2,0,1,0,1,0,0,450,450
-0x3c6:0x0996,0x3c6,0x0996,200912,A,13,game_verified,verified,0,,5,2,7,0,1,1,5,0,1,354,354
+0x3c6:0x07d4,0x3c6,0x07d4,200462,B,0,game_verified,verified,0,,2,1,2,0,1,0,1,0,1,450,450
+0x3c6:0x0996,0x3c6,0x0996,200912,A,13,game_verified,verified,0,,6,2,7,0,1,1,5,0,1,354,354
 0x3c6:0x0af8,0x3c6,0x0af8,201266,A,9,game_verified,verified,0,,8,0,9,0,1,1,7,0,1,239,239
 0x3c6:0x0be7,0x3c6,0x0be7,201505,A,44,game_verified,verified,0,,1,0,1,0,0,0,1,0,1,40,40
 0x3c6:0x0c0f,0x3c6,0x0c0f,201545,A,44,game_verified,verified,0,,1,0,1,0,0,0,1,0,1,40,40
