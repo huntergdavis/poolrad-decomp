@@ -24,6 +24,22 @@
   "reason": "The preceding JMP at +2CD7h goes to +304Bh; the alternate branch at +2CBEh goes to +2CDCh. The checked walks from the entry and all entry candidates, and the outside reference check, cannot enter +2CDAh in the pinned unit."
  },
  {
+  "routine": "RES_0464_2632",
+  "address": "0x280a",
+  "bytes": "e9c900",
+  "routine_sha256": "ee35f98f513d5144e92e55e2afafbe176bba9ab65acc905ea151c19c5a9d713a",
+  "proof": "guard-values",
+  "reason": "Assumption: no calculated jump target. The resident ingress audit closes alternate entries to XOR AX,AX; CMP AX,[BP-23h]; JBE. Zero is never above an unsigned word, so its JMP fallthrough is unreachable."
+ },
+ {
+  "routine": "RES_0464_2632",
+  "address": "0x295a",
+  "bytes": "e9aa00",
+  "routine_sha256": "ee35f98f513d5144e92e55e2afafbe176bba9ab65acc905ea151c19c5a9d713a",
+  "proof": "guard-values",
+  "reason": "Assumption: no calculated jump target. The resident ingress audit closes alternate entries to XOR AX,AX; CMP AX,[BP-23h]; JBE. Zero is never above an unsigned word, so its JMP fallthrough is unreachable."
+ },
+ {
   "routine": "OVL_0019_00FD",
   "address": "0x010a",
   "bytes": "fe46d5",

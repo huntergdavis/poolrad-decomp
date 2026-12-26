@@ -150,6 +150,7 @@ overlay_u1e_handler_0928_dos16.c,flat,no,no
 overlay_u1e_handler_09d7_dos16.c,flat,no,no
 overlay_u1e_handler_0d09_dos16.c,flat,no,no
 overlay_u1e_stone_to_flesh_0928_cpu.c,flat,no,no
+overlay_u20_handler_0000_dos16.c,flat,no,no
 overlay_u20_handler_04c9_dos16.c,flat,no,no
 overlay_u20_handler_0916_dos16.c,flat,no,no
 overlay_u20_handler_0b14_dos16.c,flat,no,no
@@ -943,6 +944,7 @@ resident_0464_1484_dos16.c,flat,no,no
 resident_0464_1509_dos16.c,flat,no,no
 resident_0464_1596_dos16.c,flat,no,no
 resident_0464_1e5c_dos16.c,flat,no,no
+resident_0464_2632_dos16.c,flat,no,no
 resident_0464_2a0d_dos16.c,flat,no,no
 resident_0464_bitmap_release_2595_cpu.c,flat,no,no
 resident_0464_blit_1951_cpu.c,bus,yes-with-ega-oracle,yes
