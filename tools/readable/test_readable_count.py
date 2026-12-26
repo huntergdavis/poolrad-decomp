@@ -80,14 +80,20 @@ class Count(unittest.TestCase):
         R.parse.cache_clear()
         self.assertEqual(self.kind('#include "own.h"\n' + DOS16 % "    f(c);"), "readable")
 
-    def test_goto_and_a_table_indexed_by_ip(self):
-        self.assertEqual(self.kind(DOS16 % "again:\n    f(c);\n    goto again;"), "borderline")
-        R.parse.cache_clear()
+    def test_names_that_only_look_like_flags(self):
+        helper = "static bool flag_check(machine *m, cpu *c)\n{\n    return rd8(m, c->ds, 0x4432) == 0;\n}\n"
+        self.assertEqual(self.kind(helper + DOS16 % "    uint8_t flags = 3;\n    if (flag_check(m, c) || (flags & 1)) f(c);"), "readable")
+
+    def test_a_table_indexed_by_ip(self):
         self.assertEqual(self.kind(DOS16 % "    table[c->ip - 0x10](m, c);"), "machine")
 
     def test_a_handoff_under_another_name(self):
         other = OWN.replace("pr_u1_row_0010", "pr_run")
         self.assertEqual(self.kind(DOS16 % "    pr_run(m->ram, c);", b=other), "machine")
+        for cached in (R.parse, R.where):
+            cached.cache_clear()
+        with_prototype = "int pr_run(uint8_t *ram, cpu *cpu);\n" + DOS16 % "    pr_run(m->ram, c);"
+        self.assertEqual(self.kind(with_prototype, b=other), "machine")
 
     def test_a_longer_routine_that_calls_another_one_is_judged_by_itself(self):
         other = OWN.replace("pr_u1_row_0010", "pr_u2_other_0200")

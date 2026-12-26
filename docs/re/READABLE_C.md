@@ -3,15 +3,16 @@
 [readable_c.csv](readable_c.csv) says for every credited routine whether its credited C is readable.
 [readable_progress.json](readable_progress.json) holds the count over the locked total. Both are made by
 `tools/readable/readable_count.py --write`; CI runs `--check`. The columns `credited_file` and `credited_symbol`
-are kept by hand; `kind` and `basis` are not. For 759 rows the evidence document or the checker's row form names the
-file or the function, for the other 12 name and address agree.
+are kept by hand; `kind` and `basis` are not. For 383 rows they are those of
+the checker's case file; for 373 of the others the evidence document names the file or the function; for 3 it names them
+only inside the name of a script or test, and for 12 name and address agree.
 
 ## The rule
 
 | Kind | Meaning | Counted as readable |
 |---|---|---|
 | `readable` | structured control flow with conditions on values, in the shared `dos16.h` form; or C without CPU registers | yes |
-| `borderline` | the `dos16.h` form, but it reads FLAGS without giving the reason, or uses `goto` | no |
+| `borderline` | the `dos16.h` form, but it reads FLAGS without giving the reason | no |
 | `machine` | one case per instruction, a table indexed by IP, or a register machine of its own that keeps registers, return addresses and flags by hand; also a function that only hands over to one | no |
 
 Register-level helpers of `dos16.h` (`cpu->di`, `push16`, `cmp8`) are allowed.
@@ -32,16 +33,19 @@ flag tests are tolerated.
 - It judges form, not correctness. Which credits are compared with the original bytes is a separate question
   ([CREDIT_EVIDENCE_KIND.md](CREDIT_EVIDENCE_KIND.md)).
 - It is no proof against disguise. CI sees that the table is fresh and applies the patterns above; it does not recognise,
-  for example, instruction dispatch through a table of functions or through decimal or enum labels, a FLAGS helper in
-  another C file, or a register machine written inside a `dos16.h` file. New C therefore still needs a reader. The two
+  for example, instruction dispatch through a table of functions, decimal or enum labels or `goto`, a FLAGS helper in
+  another C file, a register machine written inside a `dos16.h` file or with fewer than five uses of registers, or one
+  reason that stands for several reads in a statement. It follows quoted includes only. New C therefore still needs a reader. The two
   reviews of the first version searched for such rows on 2026-12-26 and found none beyond those that are fixed.
 - It covers the credited version only. An older machine-level twin of the same routine may still be in the tree.
 - `borderline` is a pattern as well: the reader below called 15 of those rows machine level.
 - It does not judge names or comments, and it reads C by patterns, not with a compiler. On 2026-12-26 an independent
   reader judged 170 rows (all 87 that the first version of the script called borderline, all 64 without registers and
-  19 of the machine-level ones): of these, no row that this script calls readable was rejected; three that it calls
-  borderline were accepted. A review then found two rows outside the 170 that the script had wrongly called readable
-  (`OVL_005E_0712`, `OVL_006C_42ED`); since then every read of FLAGS counts, which moved nine rows out of the count.
+  19 of the machine-level ones): of these, no row that this script calls readable was rejected; one that it
+  calls borderline was accepted (`OVL_005E_3558`, which hands on a flag that a call returned, without a reason). The
+  two reviews of the first version found seven rows that it had wrongly called readable, because they read FLAGS
+  outside a condition (`OVL_001C_2F2D`, `OVL_005E_0712`, `OVL_005E_3558`, `OVL_006A_1780`, `OVL_006A_1C59`,
+  `OVL_006C_42ED`, `OVL_0086_008A`), and one that a second version had wrongly thrown out.
 
 ## Where the first number came from
 

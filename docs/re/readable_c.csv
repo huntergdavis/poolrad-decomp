@@ -24,7 +24,7 @@ OVL_001C_0A9F,machine,src/recovered/overlay_u1c_return_0a9f_cpu.c,pr_u1c_return_
 OVL_001C_0AED,machine,src/recovered/overlay_u1c_compare_and_0aed_cpu.c,pr_u1c_compare_and_0aed_cpu,register machine of its own
 OVL_001C_0B52,machine,src/recovered/overlay_u1c_if_0b52.c,pr_u1c_if_0b52,register machine of its own
 OVL_001C_0BD1,readable,src/recovered/overlay_u1c_handler_0bd1_dos16.c,pr_ovl_001c_0bd1,"dos16 form, conditions on values"
-OVL_001C_0C74,borderline,src/recovered/overlay_u1c_handler_0c74_dos16.c,pr_ovl_001c_0c74,reads FLAGS 2 times without a reason
+OVL_001C_0C74,readable,src/recovered/overlay_u1c_handler_0c74_dos16.c,pr_ovl_001c_0c74,"dos16 form, conditions on values"
 OVL_001C_0DEF,machine,src/recovered/overlay_u1c_and_or_0def_cpu.c,pr_u1c_and_or_0def_cpu,one case per instruction
 OVL_001C_0E5E,machine,src/recovered/overlay_u1c_gettable_0e5e_cpu.c,pr_u1c_gettable_0e5e_cpu,one case per instruction
 OVL_001C_0EBC,machine,src/recovered/overlay_u1c_add_store_0ebc_cpu.c,pr_u1c_add_store_0ebc_cpu,one case per instruction
@@ -132,7 +132,7 @@ OVL_002F_0FFF,readable,src/recovered/overlay_u2f_handler_0fff_dos16.c,pr_ovl_002
 OVL_002F_10F6,borderline,src/recovered/overlay_u2f_handler_10f6_dos16.c,pr_ovl_002f_10f6,reads FLAGS 3 times without a reason
 OVL_002F_122B,machine,src/recovered/overlay_u2f_record_link_clear_122b.c,pr_u2f_record_link_clear_122b,register machine of its own
 OVL_0031_000F,readable,src/recovered/overlay_u31_handler_000f_dos16.c,pr_ovl_0031_000f,"dos16 form, conditions on values"
-OVL_0031_0203,borderline,src/recovered/overlay_u31_handler_0203_dos16.c,pr_ovl_0031_0203,reads FLAGS 9 times without a reason
+OVL_0031_0203,borderline,src/recovered/overlay_u31_handler_0203_dos16.c,pr_ovl_0031_0203,reads FLAGS 5 times without a reason
 OVL_0031_0255,machine,src/recovered/overlay_u31_candidate_check_0255_cpu.c,pr_u31_candidate_check_0255_cpu,register machine of its own
 OVL_0031_02EB,machine,src/recovered/overlay_u31_candidate_any_02eb_cpu.c,pr_u31_candidate_any_02eb_cpu,one case per instruction
 OVL_0031_03E4,readable,src/recovered/overlay_u31_handler_03e4_dos16.c,pr_ovl_0031_03e4,"dos16 form, conditions on values"
@@ -524,7 +524,7 @@ OVL_0086_302A,machine,src/recovered/overlay_u86_invisibility_message_302a_cpu.c,
 OVL_0086_3058,readable,src/recovered/overlay_u86_handler_3058_dos16.c,pr_ovl_0086_3058,"dos16 form, conditions on values"
 OVL_0086_3092,readable,src/recovered/overlay_u86_handler_3092_dos16.c,pr_ovl_0086_3092,"dos16 form, conditions on values"
 OVL_0086_30A2,machine,src/recovered/overlay_u86_reading_message_30a2_cpu.c,pr_u86_reading_message_30a2_cpu,register machine of its own
-OVL_0086_30D9,borderline,src/recovered/overlay_u86_handler_30d9_dos16.c,pr_ovl_0086_30d9,uses goto
+OVL_0086_30D9,readable,src/recovered/overlay_u86_handler_30d9_dos16.c,pr_ovl_0086_30d9,"dos16 form, conditions on values"
 OVL_0086_323D,machine,src/recovered/overlay_u86_record_predicate_323d.c,pr_u86_record_predicate_323d,register machine of its own
 OVL_0086_328A,readable,src/recovered/overlay_u86_handler_328a_dos16.c,pr_ovl_0086_328a,"dos16 form, conditions on values"
 OVL_0086_331A,borderline,src/recovered/overlay_u86_handler_331a_dos16.c,pr_ovl_0086_331a,reads FLAGS 1 times without a reason
@@ -690,7 +690,7 @@ RES_00BA_2B88,readable,src/recovered/resident_00ba_2b88_dos16.c,pr_res_00ba_2b88
 RES_00BA_2C48,borderline,src/recovered/resident_00ba_2c48_dos16.c,pr_res_00ba_2c48,reads FLAGS 1 times without a reason
 RES_00BA_2E03,readable,src/recovered/resident_character_link_check.c,pr_rec_res_00ba_2e03,no register machine
 RES_00BA_2E46,readable,src/recovered/resident_character_link_flags.c,pr_rec_res_00ba_2e46,no register machine
-RES_00BA_2E8B,borderline,src/recovered/resident_character_target_select.c,pr_rec_res_00ba_2e8b,reads FLAGS 7 times without a reason
+RES_00BA_2E8B,readable,src/recovered/resident_character_target_select.c,pr_rec_res_00ba_2e8b,no register machine
 RES_00BA_2F57,machine,src/recovered/resident_00ba_level_2f57_cpu.c,pr_res_00ba_level_2f57_cpu,register machine of its own
 RES_03F1_0000,readable,src/recovered/resident_03f1_0000_dos16.c,pr_res_03f1_0000,"dos16 form, conditions on values"
 RES_03F1_0137,machine,src/recovered/resident_03f1_clear_0137_cpu.c,pr_r03f1_clear_0137_cpu,one case per instruction

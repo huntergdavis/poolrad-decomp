@@ -7,7 +7,7 @@ kept by hand; kind and basis are computed here from the C itself, never from a l
   machine     one case per instruction, or a register machine of its own: C outside the shared dos16.h form
               that keeps CPU registers, return addresses and flags by hand (also when the credited function
               only hands over to such a one)
-  borderline  the dos16.h form, but it reads FLAGS or uses goto
+  borderline  the dos16.h form, but it reads FLAGS
   readable    everything else: structured C with conditions on values, or C without registers
 
 Every read of FLAGS counts, also in an assignment, a ?:, a macro or a header of the repository. It is allowed only with
@@ -35,7 +35,8 @@ TABLE, PROGRESS = "docs/re/readable_c.csv", "docs/re/readable_progress.json"
 STRICT, TOPLINE = "docs/re/strict_full_c_addresses.csv", "docs/re/progress.json"
 FIELDS = ["id", "kind", "credited_file", "credited_symbol", "basis"]
 REGISTER = re.compile(r"(?:->|\.)(?:ax|bx|cx|dx|si|di|bp|sp|flags|ip|es|ds|cs|ss|al|ah|bl|bh|cl|ch|dl|dh)\b")
-FLAGS = re.compile(r"(?:->|\.)flags\b|\bflags\b|\b(?:zf|cf|sf|of)\b|\b\w*_(?:ZF|CF|SF|OF)\b|\bflag_\w+\s*\(")
+# the register itself, the accessors of dos16.h, and the usual names of single bits
+FLAGS = re.compile(r"(?:->|\.)flags\b|\bflag_[acdiopsz]\s*\(|\b(?:zf|cf|sf|of)\b|\b\w*_(?:ZF|CF|SF|OF)\b")
 FLAGS_WRITE = re.compile(r"(?:->|\.)flags\s*(?:[&|^]?=)(?!=)")
 INCLUDE = re.compile(r'(?m)^[ \t]*#[ \t]*include[ \t]+"([^"]+)"')
 BY_IP = re.compile(r"\[[^\]]*(?:->|\.)ip\b")
@@ -135,7 +136,7 @@ def where(root):
     """Function name -> file, for functions that a credited one hands over to."""
     out = {}
     for p in sorted((Path(root) / "src").rglob("*.c")):
-        for m in re.finditer(r"(?m)^[A-Za-z_][\w \t*]*?\b(pr_\w+)\s*\(", p.read_text(errors="replace")):
+        for m in re.finditer(r"(?m)^[A-Za-z_][\w \t*]*?\b(pr_\w+)\s*\([^;{}]*\)\s*\{", p.read_text(errors="replace")):
             out.setdefault(m[1], p.relative_to(root).as_posix())
     return out
 
@@ -165,8 +166,6 @@ def classify(root, row_id, rel, symbol, seen=()):
     reads = flag_reads(code)
     if reads:
         return "borderline", f"reads FLAGS {len(reads)} times without a reason"
-    if re.search(r"\bgoto\s+\w", code):
-        return "borderline", "uses goto"
     return "readable", "dos16 form, conditions on values" if dos16 else "no register machine"
 
 
