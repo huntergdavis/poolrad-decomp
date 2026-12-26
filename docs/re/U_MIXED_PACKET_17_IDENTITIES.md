@@ -30,7 +30,7 @@ The twenty entries are exactly the +22CBh taken-edge block: +22F4h, +22F6h, +22F
 
 Starting at +2200h does not need assumption 1: it sets choice to 4 at `SS:[BP-1]`, and the later scratch store at +220Eh writes `SS:[BP-043Ah]`, a distinct byte 0439h away in the same segment. The later choice reload at +225Fh therefore cannot pass the choice-3 test at +22BDh, regardless of the far pointer.
 
-The proof also shares the [general never-run premises](RES_00BA_2B5E_CPU.md): original instructions and return frames remain intact, external overlay calls enter through the loader stubs, no calculated target that stands nowhere as a word supplies an alternate entry, and control does not enter the middle of an instruction. Assumption 2 also excludes corruption by the CPU's interrupt-entry pushes of FLAGS, CS and IP: the word and its pointer must not lie in the part of the stack those pushes write below SP. As the general walk does for every routine, this proof also assumes nothing asynchronously writes the frame bytes `[BP-1]` and `[BP-43Ah]`.
+The proof also shares the [general never-run premises](RES_00BA_2B5E_CPU.md): original instructions and return frames remain intact, every call returns to the next instruction, external overlay calls enter through the loader stubs, no target that is calculated or loaded and stands nowhere in the unit as a word supplies an alternate entry (the data segment and other units are not searched for such words), control does not enter the middle of an instruction, and the decoder is right. Assumption 2 also excludes corruption by the CPU's interrupt-entry pushes of FLAGS, CS and IP: the word and its pointer must not lie in the part of the stack those pushes write below SP. As the general walk does for every routine, this proof also assumes nothing asynchronously writes the frame bytes `[BP-1]` and `[BP-43Ah]`.
 
 ## Access observations
 
@@ -61,7 +61,7 @@ Among 121 returning fixtures the whole-case width observer reports 0 differing c
 | 130/L365 | const+1 | claim-read | L365 flags dead: L258 (`cl-fin2/score.json`) |
 | 183/L458 | const+1 | claim-read | L458 flags dead: L462 / L474 (`cl-fin2/score.json`) |
 | 185/L461 | const+1 | case | Stored case 162: unchanged body passes; exact mutation fails. (`reasons7b/proof-20261226j.log:2; pool 9`) |
-| 186/L462 | const+1 | claim-read | L462: count!=0 path: dec16 (L124) resets flags, CF=0 in both; count==0 branch (L467) unreachable: L411 needs same word !=0 (else choice 3->4 at L415), only write before L461 is L422 LOC_MODE=1 (nonzero, and SS:BP-43Ah = ...4 mod 16 cannot alias DS:49D6..9 = 6..9 mod 16 even if a callee changes DS); caveat: would be FALSE only if SS:BP were free input aliasing DS:49D6 (`cl-fin2/score.json`) |
+| 186/L462 | const+1 | claim-read | L462: count!=0 path: dec16 (L124) resets flags, CF=0 in both; count==0 branch (L467) unreachable: L411 needs same word !=0 (else choice 3->4 at L415), only write before L461 is L422 LOC_MODE=1, nonzero. It could matter only if SS:BP-43Ah overlapped the pointer DS:49D6h..49D9h: excluded in the four checker layouts (its last digit is 4 or Ah there, that of the pointer 6 to 9) and in the game by assumption 1 of the never-run proof; open for any other layout. For count!=0 both compares clear CF and DEC keeps it (`cl-fin2/score.json`) |
 | 189/L467, 190/L467, 191/L467 | const+1 | claim-read | L467 unreachable (see n 186) (`cl-fin2/score.json`) |
 | 192/L470 | const+1 | claim-read | L470 REPEAT 1->2: only tested !=0 (L633), rewritten 0 at L370 before the next call, nothing reads it in between (`cl-fin2/score.json`) |
 | 201/L483 | const+1 | claim-read | L483 same as n 192 (`cl-fin2/score.json`) |
@@ -90,7 +90,7 @@ Among 121 returning fixtures the whole-case width observer reports 0 differing c
 | 412/L122 | remove | claim-read | L122 les: ES:DI already from les DS:49D6 (L460/476/530/550/576), no write between (`cl-fin2/score.json`) |
 | 441/L181, 494/L283, 507/L313, 567/L474, 578/L508, 588/L548, 605/L623 | remove | flags-safe | No use before complete replacement of the changed FLAGS. (`flagrule/flagsafe.py`) |
 | 445/L191 | remove | claim-read | L191 AH: shl by 8 (L194) drops AH, L195 add16 resets flags, L200 clears AH (`cl-fin2/score.json`) |
-| 452/L199 | remove | claim-read | L199 AL already LOC_IDX from L190, no write between (`cl-fin2/score.json`) |
+| 452/L199 | remove | claim-read | L199 AL already LOC_IDX from L190; between them only the two pushes at L196 and L197, below the frame, so no write to LOC_IDX or AL (`cl-fin2/score.json`) |
 | 453/L200 | remove | claim-read | L200 AH already 0 (L191); flags reset by L203 shl16 on same value (`cl-fin2/score.json`) |
 | 455/L202 | remove | claim-read | L202 CL already 8 (L193) (`cl-fin2/score.json`) |
 | 474/L239 | remove | case | Stored case 165: unchanged body passes; exact mutation fails. (`cl-fin2/made.jsonl:4; pool 2`) |
