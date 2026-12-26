@@ -126,7 +126,7 @@ RES_0802_05CD,other_prologue,0x085ED,0x08624,raw_pascal_prologue,0,0,1,0,game_ve
 RES_0802_06E7,other_prologue,0x08707,0x0873E,raw_pascal_prologue,0,0,2,0,game_verified,verified
 RPRO_08988,other_prologue,0x08988,0x089BF,raw_pascal_prologue,0,1,0,0,unresolved,candidate
 RPRO_08ACC,other_prologue,0x08ACC,0x08AEB,raw_pascal_prologue,0,1,0,0,unresolved,candidate
-RPRO_08AE0,other_prologue,0x08AE0,0x08AF7,raw_pascal_prologue,0,0,2,0,unresolved,candidate
+RES_08AE_0000,other_prologue,0x08AE0,0x08AF7,raw_pascal_prologue,0,0,2,0,unresolved,candidate
 RPRO_08B4C,other_prologue,0x08B4C,0x08B63,raw_pascal_prologue,0,0,1,0,unresolved,candidate
 RPRO_08C5B,other_prologue,0x08C5B,0x08C72,raw_pascal_prologue,0,2,0,0,unresolved,candidate
 RPRO_08CB2,other_prologue,0x08CB2,0x08CC9,raw_pascal_prologue,0,1,0,0,unresolved,candidate
