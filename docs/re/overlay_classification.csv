@@ -127,7 +127,7 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x2f:0x007a,0x2f,0x007a,39041,A,1,game_verified,verified,0,party;procvar;win1,6,8,8,0,2,1,5,0,1,183,183
 0x2f:0x0131,0x2f,0x0131,39224,B,0,game_verified,verified,0,party,1,2,1,0,1,0,0,0,1,197,197
 0x2f:0x01f6,0x2f,0x01f6,39421,B,0,game_verified,verified,0,active_char,5,2,10,0,7,2,1,0,1,292,292
-0x2f:0x031a,0x2f,0x031a,39713,B,0,game_verified,verified,3,party,16,3,34,3,14,12,5,0,1,844,844
+0x2f:0x031a,0x2f,0x031a,39713,B,0,game_verified,verified,3,party,17,3,34,3,14,12,5,0,1,844,844
 0x2f:0x0666,0x2f,0x0666,40557,B,0,game_verified,verified,6,win0,0,1,23,21,2,0,0,0,1,536,538
 0x2f:0x0880,0x2f,0x0880,41095,B,0,game_verified,verified,2,party,6,7,11,2,6,2,1,0,1,350,351
 0x2f:0x09df,0x2f,0x09df,41446,B,0,game_verified,verified,4,,15,0,30,6,16,7,1,0,1,870,870
@@ -421,9 +421,9 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x77:0x050d,0x77,0x050d,136519,A,1,game_verified,verified,0,active_char,0,1,5,1,0,4,0,0,1,251,251
 0x77:0x0608,0x77,0x0608,136770,A,2,game_verified,verified,9,active_char,0,2,39,17,0,22,0,0,1,760,761
 0x77:0x0901,0x77,0x0901,137531,A,2,game_verified,verified,4,active_char,0,1,13,8,0,5,0,0,1,433,434
-0x77:0x0ab3,0x77,0x0ab3,137965,A,8,game_verified,verified,6,active_char,8,6,29,18,3,1,7,0,1,700,701
+0x77:0x0ab3,0x77,0x0ab3,137965,A,8,game_verified,verified,6,active_char,9,6,29,18,3,1,7,0,1,700,701
 0x77:0x0d70,0x77,0x0d70,138666,B,0,game_verified,verified,3,active_char;window,2,4,9,3,2,4,0,0,1,391,392
-0x77:0x0ef8,0x77,0x0ef8,139058,A,1,game_evidenced,provisional,14,active_char;win0,11,5,58,32,3,13,10,0,0,1495,1496
+0x77:0x0ef8,0x77,0x0ef8,139058,A,1,game_verified,verified,14,active_char;win0,11,5,58,32,3,13,10,0,1,1495,1496
 0x77:0x14d0,0x77,0x14d0,140554,A,6,game_verified,verified,4,active_char,0,3,12,5,2,5,0,0,1,609,612
 0x77:0x1734,0x77,0x1734,141166,B,0,game_verified,verified,2,active_char,1,4,9,2,0,6,1,0,1,184,185
 0x77:0x17ed,0x77,0x17ed,141351,B,0,game_verified,verified,1,,0,0,4,3,0,1,0,0,1,176,176
