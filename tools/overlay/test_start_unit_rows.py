@@ -20,6 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "readable"))
 import check_boundary_credits
 import check_evidence_docs
 import credit_evidence_kind
@@ -30,6 +31,7 @@ import function_backlog_reconciliation as backlog
 import function_candidate_queue as cq
 import function_credit_delta_audit as da
 import function_queue as fq
+import readable_count
 import start_unit_rows as su
 import strict_candidate_queue as scq
 from test_credited_without_identity import REASON, RULING, credit, entry, residents, text
@@ -521,6 +523,7 @@ READERS = {
     "tools/overlay/check_boundary_credits.py": CALLS,
     "tools/overlay/check_evidence_docs.py": CALLS,
     "tools/overlay/credit_evidence_kind.py": CALLS,
+    "tools/readable/readable_count.py": CALLS,
     "tools/overlay/identity_sweep_class_a.py": CALLS,
     "tools/overlay/review_facts.py": CALLS,
     "tools/overlay/price_row_closures.py": CALLS,
@@ -611,6 +614,8 @@ class SpellingTest(Tables):
         yield "boundary gate", lambda: check_boundary_credits.offences(root)
         yield "evidence gate", lambda: check_evidence_docs.problems(root)
         yield "evidence kinds", lambda: credit_evidence_kind.classify(root)
+        (root / readable_count.TABLE).write_text("id,kind,credited_file,credited_symbol,basis\n")
+        yield "readable count", lambda: readable_count.build(root)
 
     def test_a_damaged_table_is_refused_by_every_reader_that_runs_without_game_files(self):
         for name in DAMAGED:
