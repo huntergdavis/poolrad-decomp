@@ -172,8 +172,8 @@ id,unit,offset,ovr_offset,grade,far_in,classification,confidence,strings,doc_glo
 0x33:0x1403,0x33,0x1403,55764,B,0,game_verified,verified,0,,0,0,0,0,0,0,0,0,1,49,49
 0x33:0x1434,0x33,0x1434,55813,B,0,game_verified,verified,0,,1,1,1,0,1,0,0,0,1,323,323
 0x33:0x1577,0x33,0x1577,56136,B,0,game_verified,verified,0,,5,5,5,0,0,0,5,0,1,1150,1150
-0x33:0x19f5,0x33,0x19f5,57286,B,0,game_evidenced,provisional,0,active_char;party;win1,4,17,8,2,3,2,1,0,0,1083,1084
-0x33:0x1e31,0x33,0x1e31,58370,A,1,game_verified,verified,1,party;win1,7,15,20,2,6,9,3,0,1,348,348
+0x33:0x19f5,0x33,0x19f5,57286,B,0,game_verified,verified,0,active_char;party;win1,4,17,8,2,3,2,1,0,1,1083,1084
+0x33:0x1e31,0x33,0x1e31,58370,A,1,game_verified,verified,1,party;win1,8,15,20,2,6,9,3,0,1,348,348
 0x33:0x1f8d,0x33,0x1f8d,58718,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
 0x36:0x002d,0x36,0x002d,58880,D,0,game_verified,verified,4,active_char;ecl_buf;ecl_flag;ecl_pc;ecl_stop;party;win0;win1;win2,8,64,55,38,8,9,0,0,1,1512,1512
 0x36:0x0615,0x36,0x0615,60392,A,0,helper_candidate,provisional,0,,0,0,0,0,0,0,0,0,0,5,5
