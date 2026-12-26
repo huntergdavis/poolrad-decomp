@@ -135,6 +135,10 @@ The seven `OVL_0033_19F5` layout witnesses require DS to be moved by a call. The
 | `OVL_0086_30D9` | 180/L167 | claim-read | Reader: L167 repeats the LES from L164 with unchanged input and no intervening write/call. L165's compare only changed flags (+3202/+320C). |
 | `RES_0709_0000` | 1/L10, 2/L14 | event | Case 1 detects the change. |
 
+## Author and reading record for `RES_0000_00F6`
+
+The author model was not recorded. The body was read in full by gpt-6.2-sol and claude-opus-5-6. A reading by a third model follows in the PR review.
+
 ## Not verified
 
 No live replay, actual hardware I/O, timing, BIOS/DOS service implementation or game integration is established. Runtime code supplied without an author in the source pin has no inferred author. The earlier reading reports do not replace review of the final assembled change. Full local CI was not run.
