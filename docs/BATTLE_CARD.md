@@ -14,7 +14,7 @@ oracle has demonstrated and what the portable C program can do end to end.
 A translated helper, library test, or isolated renderer does not complete an
 experience gate. Do not assign an overall percentage to these unequal gates.
 
-**Code recovery** records strict full-C game routines and independently
+**Code recovery** records strict full-C routines and independently
 verified game identities. State both counts against unknown whole-game
 denominators. A larger count does not by itself make the game playable.
 Keep ECL opcode mapping, assets, and bounded models separate from strict
@@ -22,7 +22,7 @@ full-C routine credit. Candidate Pascal prologues are not a verified function
 inventory.
 
 <!-- FUNCTION_ACCOUNTING:BEGIN -->
-The independently reviewed checkpoint after PR #2406 is **746 strict full-C game routines** of the 771 counted (623 overlay, 123 resident), 79 of them without a game identity, and **670 verified game identities** (581 overlay, 89 resident). Both whole-game denominators remain unknown. Counts and queue provenance are in [the generated accounting checkpoint](re/function_accounting_checkpoint.json).
+The independently reviewed checkpoint after PR #2406 is **746 strict full-C routines** of the 771 counted (623 overlay, 123 resident), 79 of them without a game identity, and **670 verified game identities** (581 overlay, 89 resident). Both whole-game denominators remain unknown. Counts and queue provenance are in [the generated accounting checkpoint](re/function_accounting_checkpoint.json).
 <!-- FUNCTION_ACCOUNTING:END -->
 
 All credited routines counted as under re-reading have their second full reading ([PROGRESS.md](re/PROGRESS.md)). The PR number above is the one in which the C of the last recorded routine was reviewed, not the accounting PR.
