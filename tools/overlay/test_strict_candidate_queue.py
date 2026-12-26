@@ -524,7 +524,8 @@ class ResidentRuntimeTest(unittest.TestCase):
             strict = {r["id"] for r in csv.DictReader(handle)}
         members = scq.load_resident_runtime(rows, self.ROOT, image=image, strict_ids=strict)
         self.assertEqual(members, {"RES_0802_0000", "RES_0802_0020", "RES_0802_0175"})
-        self.assertFalse(members & strict)
+        # credit only by the owner's closed list of 2026-12-25, with its row without identity
+        self.assertEqual(members & strict, members & credited_by_owners_list(self.ROOT))
 
     def test_0175_closure_is_complete_once_0040_is_strict(self):
         """t30 side (ii): 0175's closure is 0040. It was refused on the real image until 0040 was strict; 0040's
