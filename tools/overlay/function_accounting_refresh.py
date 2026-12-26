@@ -241,7 +241,7 @@ def render_battle_card(text, checkpoint):
     strict, verified = checkpoint["strict_full_c_by_domain"], checkpoint["verified_game_by_domain"]
     pr = checkpoint["reviewed_change"]["review_pr"]
     paragraph = (f"The independently reviewed checkpoint after PR #{pr} is "
-                 f"**{checkpoint['strict_full_c_originals']} strict full-C game routines** of the {LOCKED_TOTAL} counted "
+                 f"**{checkpoint['strict_full_c_originals']} strict full-C routines** of the {LOCKED_TOTAL} counted "
                  f"({strict.get('overlay', 0)} overlay, {strict.get('resident', 0)} resident), "
                  f"{checkpoint['credited_without_identity']} of them without a game identity, and "
                  f"**{checkpoint['verified_game_identities']} verified game identities** "
