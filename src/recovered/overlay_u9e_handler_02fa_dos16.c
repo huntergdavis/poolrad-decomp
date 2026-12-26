@@ -64,20 +64,19 @@ static bool case_00_to_06(machine *m, cpu *c, uint8_t sel)
     };
 
     cmp8(c, sel, 0);
-    if (flag_z(c)) return run_items(m, c, c0, sizeof(c0) / sizeof(c0[0]));
+    if (sel == 0) return run_items(m, c, c0, sizeof(c0) / sizeof(c0[0]));
     cmp8(c, sel, 1);
-    if (flag_z(c)) return run_items(m, c, c1, sizeof(c1) / sizeof(c1[0]));
+    if (sel == 1) return run_items(m, c, c1, sizeof(c1) / sizeof(c1[0]));
     cmp8(c, sel, 2);
-    if (flag_z(c)) return run_items(m, c, c2, sizeof(c2) / sizeof(c2[0]));
+    if (sel == 2) return run_items(m, c, c2, sizeof(c2) / sizeof(c2[0]));
     cmp8(c, sel, 3);
-    if (flag_z(c)) return run_items(m, c, c3, sizeof(c3) / sizeof(c3[0]));
+    if (sel == 3) return run_items(m, c, c3, sizeof(c3) / sizeof(c3[0]));
     cmp8(c, sel, 4);
-    if (flag_z(c)) return run_items(m, c, c4, sizeof(c4) / sizeof(c4[0]));
+    if (sel == 4) return run_items(m, c, c4, sizeof(c4) / sizeof(c4[0]));
     cmp8(c, sel, 5);
-    if (flag_z(c)) return run_items(m, c, c5, sizeof(c5) / sizeof(c5[0]));
+    if (sel == 5) return run_items(m, c, c5, sizeof(c5) / sizeof(c5[0]));
     cmp8(c, sel, 6);
-    if (flag_z(c)) return run_items(m, c, c6, sizeof(c6) / sizeof(c6[0]));
-    return true;
+    return run_items(m, c, c6, sizeof(c6) / sizeof(c6[0]));
 }
 
 static bool case_07_to_0d(machine *m, cpu *c, uint8_t sel)
@@ -115,20 +114,19 @@ static bool case_07_to_0d(machine *m, cpu *c, uint8_t sel)
     };
 
     cmp8(c, sel, 0x07);
-    if (flag_z(c)) return run_items(m, c, c7, sizeof(c7) / sizeof(c7[0]));
+    if (sel == 0x07) return run_items(m, c, c7, sizeof(c7) / sizeof(c7[0]));
     cmp8(c, sel, 0x08);
-    if (flag_z(c)) return run_items(m, c, c8, sizeof(c8) / sizeof(c8[0]));
+    if (sel == 0x08) return run_items(m, c, c8, sizeof(c8) / sizeof(c8[0]));
     cmp8(c, sel, 0x09);
-    if (flag_z(c)) return run_items(m, c, c9, sizeof(c9) / sizeof(c9[0]));
+    if (sel == 0x09) return run_items(m, c, c9, sizeof(c9) / sizeof(c9[0]));
     cmp8(c, sel, 0x0A);
-    if (flag_z(c)) return run_items(m, c, cA, sizeof(cA) / sizeof(cA[0]));
+    if (sel == 0x0A) return run_items(m, c, cA, sizeof(cA) / sizeof(cA[0]));
     cmp8(c, sel, 0x0B);
-    if (flag_z(c)) return run_items(m, c, cB, sizeof(cB) / sizeof(cB[0]));
+    if (sel == 0x0B) return run_items(m, c, cB, sizeof(cB) / sizeof(cB[0]));
     cmp8(c, sel, 0x0C);
-    if (flag_z(c)) return run_items(m, c, cC, sizeof(cC) / sizeof(cC[0]));
+    if (sel == 0x0C) return run_items(m, c, cC, sizeof(cC) / sizeof(cC[0]));
     cmp8(c, sel, 0x0D);
-    if (flag_z(c)) return run_items(m, c, cD, sizeof(cD) / sizeof(cD[0]));
-    return true;
+    return run_items(m, c, cD, sizeof(cD) / sizeof(cD[0]));
 }
 
 static bool case_0e_to_13(machine *m, cpu *c, uint8_t sel)
@@ -156,17 +154,17 @@ static bool case_0e_to_13(machine *m, cpu *c, uint8_t sel)
     };
 
     cmp8(c, sel, 0x0E);
-    if (flag_z(c)) return run_items(m, c, cE, sizeof(cE) / sizeof(cE[0]));
+    if (sel == 0x0E) return run_items(m, c, cE, sizeof(cE) / sizeof(cE[0]));
     cmp8(c, sel, 0x0F);
-    if (flag_z(c)) return run_items(m, c, cF, sizeof(cF) / sizeof(cF[0]));
+    if (sel == 0x0F) return run_items(m, c, cF, sizeof(cF) / sizeof(cF[0]));
     cmp8(c, sel, 0x10);
-    if (flag_z(c)) return run_items(m, c, c10, sizeof(c10) / sizeof(c10[0]));
+    if (sel == 0x10) return run_items(m, c, c10, sizeof(c10) / sizeof(c10[0]));
     cmp8(c, sel, 0x11);
-    if (flag_z(c)) return run_items(m, c, c11, sizeof(c11) / sizeof(c11[0]));
+    if (sel == 0x11) return run_items(m, c, c11, sizeof(c11) / sizeof(c11[0]));
     cmp8(c, sel, 0x12);
-    if (flag_z(c)) return run_items(m, c, c12, sizeof(c12) / sizeof(c12[0]));
+    if (sel == 0x12) return run_items(m, c, c12, sizeof(c12) / sizeof(c12[0]));
     cmp8(c, sel, 0x13);
-    if (flag_z(c)) return run_items(m, c, c13, sizeof(c13) / sizeof(c13[0]));
+    if (sel == 0x13) return run_items(m, c, c13, sizeof(c13) / sizeof(c13[0]));
     return true;
 }
 

@@ -76,8 +76,9 @@ static void collect_positive_indices(machine *m, cpu *c)
             wr8(m, c->ss, (uint16_t)(c->bp + c->di - 0x0F), get_dl(c));
         }
 
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0A)), 6);
-        if (flag_z(c))
+        idx = rd8(m, c->ss, (uint16_t)(c->bp - 0x0A));
+        cmp8(c, idx, 6);
+        if (idx == 6)
             break;
         wr8(m, c->ss, (uint16_t)(c->bp - 0x0A),
             inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0A))));

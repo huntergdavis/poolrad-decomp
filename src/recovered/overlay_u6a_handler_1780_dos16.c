@@ -59,7 +59,7 @@ static bool matches_cs_set(machine *m, cpu *c, uint8_t ch, uint16_t cs_off,
         return false;
     }
     *ok = true;
-    return flag_z(c);
+    return /* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ flag_z(c);
 }
 
 /* Handle selection when [bp - 2] != 0: dispatch by mode [bp - 1] and call 00BA:0767. */

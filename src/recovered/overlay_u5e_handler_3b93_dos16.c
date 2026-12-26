@@ -52,7 +52,7 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_0C10(m, c, 0x3BB7)) /* 3BB2 LCALL 0AF8:0C10 */
         return false;
 
-    if (!flag_z(c)) /* 3BB7 JE 3BBC; 3BB9 JMP 3C66 */
+    if (/* FLAGS: ZF returned by 0AF8:0C10 */ !flag_z(c)) /* 3BB7 JE 3BBC; 3BB9 JMP 3C66 */
         return true;
 
     wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_RESULT), 1);
@@ -77,12 +77,13 @@ static bool body(machine *m, cpu *c)
     for (;;) { /* 3BE1..3C3F */
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG)));
-        if (flag_z(c)) /* 3BE7 JE 3C41 */
+        if (c->ax == 0) /* 3BE7 JE 3C41 */
             break;
 
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
-        cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10E)), 1);
-        if (flag_z(c)) { /* 3BF2 JNE 3C1E */
+        uint8_t field = rd8(m, c->es, (uint16_t)(c->di + 0x10E));
+        cmp8(c, field, 1);
+        if (field == 1) { /* 3BF2 JNE 3C1E */
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
             wr8(m, c->es, (uint16_t)(c->di + 0x10D), 0);
 

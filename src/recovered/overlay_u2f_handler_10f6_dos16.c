@@ -50,7 +50,7 @@ static bool body(machine *m, cpu *c)
         push16(m, c, c->di);
         if (!call_0AF8_0DC0(m, c, 0x110F))
             return false;
-        if (!flag_z(c))
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
             break;
 
         push_ss_off(m, c, (uint16_t)(c->bp - 0x0253));
@@ -116,10 +116,14 @@ static bool body(machine *m, cpu *c)
         wr8(m, c->ss, (uint16_t)(c->bp - 0x53), get_al(c));
         uint8_t key = rd8(m, c->ss, (uint16_t)(c->bp - 0x53));
         set_al(c, key);
-        if ((cmp8(c, key, 0x53), flag_z(c)))
+        cmp8(c, key, 0x53);
+        if (key == 0x53) {
             wr8(m, c->ds, 0x49E2, inc8(c, rd8(m, c->ds, 0x49E2)));
-        else if ((cmp8(c, key, 0x46), flag_z(c)))
-            wr8(m, c->ds, 0x49E2, dec8(c, rd8(m, c->ds, 0x49E2)));
+        } else {
+            cmp8(c, key, 0x46);
+            if (key == 0x46)
+                wr8(m, c->ds, 0x49E2, dec8(c, rd8(m, c->ds, 0x49E2)));
+        }
     }
     return true;
 }

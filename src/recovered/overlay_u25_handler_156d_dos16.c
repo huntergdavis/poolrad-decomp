@@ -48,7 +48,7 @@ static bool process_char(machine *m, cpu *c)
     if (!call_0AF8_0DC0(m, c, 0x15AE))
         return false;
 
-    if (!flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
         src_char_di(m, c);
         set_al(c, rd8(m, c->es, c->di));
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));

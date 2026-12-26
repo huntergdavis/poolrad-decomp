@@ -143,7 +143,7 @@ static bool tail_loop(machine *m, cpu *c)
             push16(m, c, c->di);
             if (!call_0AF8_0DC0(m, c, 0x0836))
                 return false;
-            if (flag_z(c)) {                    /* the jne at 0836h tests the
+            if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ flag_z(c)) { /* the jne at 0836h tests the
                                                 * flags that call left */
                 c->di = les(m, c, c->ss, (uint16_t)(c->bp + 6));
                 wr8(m, c->es, (uint16_t)(c->di), 0);
@@ -159,7 +159,7 @@ static bool tail_loop(machine *m, cpu *c)
         push16(m, c, c->di);
         if (!call_0AF8_0DC0(m, c, 0x0850))
             return false;
-        if (!flag_z(c))                       /* the je at 0850h tests the flags
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) /* the je at 0850h tests the flags
                                                 * that call left */
             break;
     }

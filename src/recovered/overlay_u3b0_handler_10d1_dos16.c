@@ -70,7 +70,7 @@ static bool body(machine *m, cpu *c)
         push16(m, c, c->di);
         if (!call_0AF8_0DC0(m, c, 0x112F))
             return false;
-    } while (flag_z(c));
+    } while (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ flag_z(c));
 
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_CH)));
     wr8(m, c->ss, (uint16_t)(c->bp + LOCAL_RES), get_al(c));

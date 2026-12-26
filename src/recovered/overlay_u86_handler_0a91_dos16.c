@@ -28,7 +28,7 @@ static bool body(machine *m, cpu *c)
     /* 0A97..0AC8 */
     c->ax = rd16(m, c->ds, 0x6DB5);
     c->ax = or16(c, c->ax, rd16(m, c->ds, 0x6DB7));
-    if (flag_z(c)) { /* 0A9E JNE 0AAE */
+    if (c->ax == 0) { /* 0A9E JNE 0AAE */
         c->ax = rd16(m, c->ds, 0x5D92);
         c->dx = rd16(m, c->ds, 0x5D94);
         wr16(m, c->ds, 0x6DB5, c->ax);
@@ -51,12 +51,12 @@ static bool body(machine *m, cpu *c)
     c->di = shl16(c, c->di, 4);
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x3201)));
     cmp8(c, get_al(c), 1);
-    if (flag_z(c)) /* 0AD9 JNE 0ADE; 0ADB JMP 0BA8 */
+    if (get_al(c) == 1) /* 0AD9 JNE 0ADE; 0ADB JMP 0BA8 */
         return true;
 
     /* 0ADE..0AE0 */
     cmp8(c, get_al(c), 2);
-    if (flag_z(c)) { /* 0AE0 JNE 0B32 */
+    if (get_al(c) == 2) { /* 0AE0 JNE 0B32 */
         if (!call_00BA_27D9(m, c, 0x0AE7)) /* 0AE2 LCALL 00BA:27D9 */
             return false;
         c->di = (uint16_t)(c->bp - LOCAL_BUF_17);
@@ -77,7 +77,7 @@ static bool body(machine *m, cpu *c)
 
         c->ax = rd16(m, c->ds, 0x6DB5);
         c->ax = or16(c, c->ax, rd16(m, c->ds, 0x6DB7));
-        if (flag_z(c)) { /* 0B0A JNE 0B22 */
+        if (c->ax == 0) { /* 0B0A JNE 0B22 */
             c->ax = xor16(c, c->ax, c->ax);
             wr16(m, c->ds, 0x6C95, c->ax);
             wr16(m, c->ds, 0x6C97, c->ax);
@@ -95,7 +95,7 @@ static bool body(machine *m, cpu *c)
 
     /* 0B32..0B34 */
     cmp8(c, get_al(c), 4);
-    if (flag_z(c)) { /* 0B34 JNE 0BA1 */
+    if (get_al(c) == 4) { /* 0B34 JNE 0BA1 */
         c->cx = rd16(m, c->ds, 0x5D96);
         c->bx = rd16(m, c->ds, 0x5D98);
         c->di = slot_offset(c, rd8(m, c->ds, 0x6C94));
@@ -107,7 +107,7 @@ static bool body(machine *m, cpu *c)
             c->di = les(m, c, c->ds, (uint16_t)(c->di + 0x6C91));
             c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104));
             c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0x106)));
-            if (flag_z(c)) /* 0B6A JE 0B9F */
+            if (c->ax == 0) /* 0B6A JE 0B9F */
                 break;
 
             c->di = slot_offset(c, rd8(m, c->ds, 0x6C94));

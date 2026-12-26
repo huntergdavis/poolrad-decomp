@@ -294,7 +294,7 @@ static bool handle_state_2(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_PREV_STATE), 2);
     if (!key_in_37f6(m, c, 0x3AB4))
         return false;
-    if (!flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_STATE), 1);
     } else {
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
@@ -346,7 +346,8 @@ static bool handle_state_3(machine *m, cpu *c)
 
     if (!key_in_37f6(m, c, 0x3B2C))
         return false;
-    wr8(m, c->ss, (uint16_t)(c->bp - LOC_STATE), flag_z(c) ? 5 : 1);
+    wr8(m, c->ss, (uint16_t)(c->bp - LOC_STATE),
+        /* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ flag_z(c) ? 5 : 1);
     return true;
 }
 
@@ -699,7 +700,7 @@ static bool body(machine *m, cpu *c)
 
             if (!key_in_37f6(m, c, 0x3E52))
                 return false;
-            if (!flag_z(c))
+            if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
                 break;
         }
 

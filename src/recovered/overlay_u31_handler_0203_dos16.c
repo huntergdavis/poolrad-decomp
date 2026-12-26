@@ -47,8 +47,9 @@ static bool body(machine *m, cpu *c)
     /* LES DI, PTR [BP+6] ; LES DI, PTR ES:[DI+0x108] ; CMP BYTE ES:[DI+0x11], 0 */
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + OFF_ARG));
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
-    cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x11)), 0);
-    if (!flag_z(c))                /* JNE: the first guard byte is not zero */
+    uint8_t guard = rd8(m, c->es, (uint16_t)(c->di + 0x11));
+    cmp8(c, guard, 0);
+    if (guard != 0)                /* JNE: the first guard byte is not zero */
     {
         clear_flag_and_read(m, c);
         return true;
@@ -56,8 +57,9 @@ static bool body(machine *m, cpu *c)
 
     /* LES DI, PTR [BP+6] ; CMP BYTE ES:[DI+0x96], 0 -- read the pointer again. */
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + OFF_ARG));
-    cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x96)), 0);
-    if (flag_z(c) || flag_s(c) != flag_o(c))   /* JLE: byte <= 0 signed */
+    uint8_t value = rd8(m, c->es, (uint16_t)(c->di + 0x96));
+    cmp8(c, value, 0);
+    if ((int8_t)value <= 0)   /* JLE: byte <= 0 signed */
     {
         clear_flag_and_read(m, c);
         return true;
@@ -73,7 +75,7 @@ static bool body(machine *m, cpu *c)
 
     /* OR AL, AL ; JE */
     set_al(c, or8(c, get_al(c), get_al(c)));
-    if (flag_z(c))
+    if (get_al(c) == 0)
     {
         clear_flag_and_read(m, c);
         return true;

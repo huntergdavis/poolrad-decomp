@@ -53,8 +53,9 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_0B25(m, c, 0x09DC))
         return false;
 
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_STR)), 0);
-    if (flag_z(c)) {
+    uint8_t length = rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_STR));
+    cmp8(c, length, 0);
+    if (length == 0) {
         c->di = 0x0992;
         push16(m, c, c->cs);
         push16(m, c, c->di);

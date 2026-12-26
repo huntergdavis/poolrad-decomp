@@ -264,7 +264,7 @@ static bool run_loop(machine *m, cpu *c)
     for (;;) {
         if (!pass_head(m, c))
             return false;
-        if (!flag_z(c))
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
             break;
         if (!pass_body(m, c))
             return false;

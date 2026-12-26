@@ -87,7 +87,7 @@ static bool body(machine *m, cpu *c)
         if (!call_0AF8_0DC0(m, c, 0x1721))
             return false;
 
-        if (!flag_z(c))
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
             break;
 
         uint8_t key = rd8(m, c->ss, (uint16_t)(c->bp - 0x155));

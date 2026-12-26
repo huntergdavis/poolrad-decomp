@@ -107,15 +107,11 @@ static bool body(machine *m, cpu *c)
     /* Enter second loop only if signed 32-bit value is negative. */
     uint16_t hi = rd16(m, c->ss, bp_hi);
     cmp16(c, hi, 0);
-    bool is_neg = false;
-    if ((int16_t)hi < 0) {
-        is_neg = true;
-    } else if ((int16_t)hi == 0) {
+    if (hi == 0) {
         uint16_t lo = rd16(m, c->ss, bp_lo);
         cmp16(c, lo, 0);
-        is_neg = flag_c(c);
     }
-    if (!is_neg)
+    if ((int16_t)hi >= 0)
         return true;
 
     c->ax = rd16(m, c->ss, bp_lo);

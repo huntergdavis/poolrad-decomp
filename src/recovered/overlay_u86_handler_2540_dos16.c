@@ -42,15 +42,17 @@ static bool body(machine *m, cpu *c)
     for (;;) {
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 4));
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - 2)));
-        if (flag_z(c))
+        if (c->ax == 0)
             break;
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 5)), 0);
-        if (!flag_z(c))
+        uint8_t found = rd8(m, c->ss, (uint16_t)(c->bp - 5));
+        cmp8(c, found, 0);
+        if (found != 0)
             break;
 
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 4));
-        cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x36)), 0);
-        if (!flag_z(c)) {
+        uint8_t field = rd8(m, c->es, (uint16_t)(c->di + 0x36));
+        cmp8(c, field, 0);
+        if (field != 0) {
             wr8(m, c->ss, (uint16_t)(c->bp - 5), 1);
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - 4));
             wr8(m, c->es, (uint16_t)(c->di + 0x36), 0);
@@ -63,8 +65,9 @@ static bool body(machine *m, cpu *c)
         wr16(m, c->ss, (uint16_t)(c->bp - 2), c->dx);
     }
 
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 5)), 0);
-    if (flag_z(c))
+    uint8_t found = rd8(m, c->ss, (uint16_t)(c->bp - 5));
+    cmp8(c, found, 0);
+    if (found == 0)
         return true;
 
     push16(m, c, rd16(m, c->ds, 0x6C97));

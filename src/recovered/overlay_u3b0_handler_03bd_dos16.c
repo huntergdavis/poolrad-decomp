@@ -321,7 +321,7 @@ static bool handle_key(machine *m, cpu *c)
     if (!call_0AF8_0DC0(m, c, 0x0626))
         return false;
 
-    if (!flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
         k = rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY));
         cmp8(c, k, 0x20);
         if (k == 0x20) {
@@ -380,7 +380,7 @@ static bool handle_key(machine *m, cpu *c)
     push_ptr(m, c, c->cs, 0x039D);
     if (!call_0AF8_0DC0(m, c, 0x06A5))
         return false;
-    if (flag_z(c))
+    if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ flag_z(c))
         return true;
 
     k = rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY));

@@ -120,9 +120,10 @@ static bool init_loop_state(machine *m, cpu *c)
     if (!call_near_0721(m, c, 0x0D1F))
         return false;
 
-    set_al(c, or8(c, get_al(c), get_al(c)));
+    uint8_t result = get_al(c);
+    set_al(c, or8(c, result, result));
     set_al(c, 0);
-    if (flag_z(c))
+    if (result == 0)
         c->ax = inc16(c, c->ax);
     wr8(m, c->ss, frame_off(c, LOC_DONE), get_al(c));
     return true;

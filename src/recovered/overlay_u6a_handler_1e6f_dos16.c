@@ -91,7 +91,7 @@ static bool body(machine *m, cpu *c)
         push16(m, c, c->di);
         if (!call_0AF8_0DC0(m, c, 0x1EF2))
             return false;
-        if (!flag_z(c))
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
             break;
 
         c->di = (uint16_t)(c->bp - 0x0B);

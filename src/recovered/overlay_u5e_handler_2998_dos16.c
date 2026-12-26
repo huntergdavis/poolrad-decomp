@@ -31,15 +31,17 @@ static bool body(machine *m, cpu *c)
         return false;
 
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR2));
-    cmp8(c, get_al(c), rd8(m, c->es, (uint16_t)(c->di + 0x10E)));
-    if (flag_z(c)) { /* 29B1: je 29BE */
+    uint8_t field_10e = rd8(m, c->es, (uint16_t)(c->di + 0x10E));
+    cmp8(c, get_al(c), field_10e);
+    if (get_al(c) == field_10e) { /* 29B1: je 29BE */
         wr8(m, c->ss, loc_res, 1);
         return true;
     }
 
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR2));
-    cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10F)), 0);
-    if (!flag_z(c)) { /* 29BC: je 29C5 */
+    uint8_t field_10f = rd8(m, c->es, (uint16_t)(c->di + 0x10F));
+    cmp8(c, field_10f, 0);
+    if (field_10f != 0) { /* 29BC: je 29C5 */
         wr8(m, c->ss, loc_res, 1);
         return true;
     }
@@ -60,7 +62,7 @@ static bool body(machine *m, cpu *c)
         return false;
 
     cmp8(c, get_al(c), 0x59); /* 'Y' */
-    if (!flag_z(c)) { /* 29E4: je 29EC */
+    if (get_al(c) != 0x59) { /* 29E4: je 29EC */
         wr8(m, c->ss, loc_res, 0);
         return true;
     }
@@ -78,15 +80,17 @@ static bool body(machine *m, cpu *c)
     for (;;) {
         c->ax = rd16(m, c->ss, loc_cur_lo);
         c->ax = or16(c, c->ax, rd16(m, c->ss, loc_cur_hi));
-        if (flag_z(c)) /* 2A13: je 2A5B */
+        if (c->ax == 0) /* 2A13: je 2A5B */
             break;
 
         c->di = les(m, c, c->ss, loc_cur_lo);
-        cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10C)), 0);
-        if (flag_z(c)) { /* 2A1E: jne 2A46 */
+        uint8_t field_10c = rd8(m, c->es, (uint16_t)(c->di + 0x10C));
+        cmp8(c, field_10c, 0);
+        if (field_10c == 0) { /* 2A1E: jne 2A46 */
             c->di = les(m, c, c->ss, loc_cur_lo);
-            cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x84)), 0x7F);
-            if (!flag_c(c) && !flag_z(c)) { /* 2A29: jbe 2A46 */
+            uint8_t field_84 = rd8(m, c->es, (uint16_t)(c->di + 0x84));
+            cmp8(c, field_84, 0x7F);
+            if (field_84 > 0x7F) { /* 2A29: jbe 2A46 */
                 c->di = les(m, c, c->ss, loc_cur_lo);
                 wr8(m, c->es, (uint16_t)(c->di + 0x10E), 1);
                 c->di = les(m, c, c->ss, loc_cur_lo);

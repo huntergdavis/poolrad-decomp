@@ -64,12 +64,12 @@ static void wrap_coordinate(machine *m, cpu *c, uint16_t slot)
 {
     uint8_t v = rd8(m, c->ds, slot);
     sub8(c, v, 0);                                /* CMP byte [x],0 */
-    if (flag_s(c) != flag_o(c))                   /* JGE: SF==OF skips the write */
+    if ((int8_t)v < 0)                            /* JGE: SF==OF skips the write */
         wr8(m, c->ds, slot, 0x0F);
 
     v = rd8(m, c->ds, slot);                      /* the byte is read again */
     sub8(c, v, 0x0F);                             /* CMP byte [x],0Fh */
-    if (flag_z(c) || flag_s(c) != flag_o(c))      /* JLE: <= 0Fh */
+    if ((int8_t)v <= 0x0F)                        /* JLE: <= 0Fh */
         return;
     wr8(m, c->ds, slot, 0);
 }
@@ -119,7 +119,7 @@ static bool body(machine *m, cpu *c)
     c->ax = or16(c, c->ax, c->ax);                /* OR AX,AX: only FLAGS change */
 
     /* OR clears CF, so JBE jumps only when AX is 0. */
-    if (flag_z(c)) {                              /* JBE 07E7 */
+    if (c->ax == 0) {                             /* JBE 07E7 */
         set_al(c, 1);
         push16(m, c, c->ax);
         set_al(c, 1);

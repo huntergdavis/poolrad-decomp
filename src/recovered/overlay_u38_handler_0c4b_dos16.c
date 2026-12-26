@@ -42,7 +42,7 @@ static bool body(machine *m, cpu *c)
     set_al(c, or8(c, get_al(c), get_al(c)));
 
     /* 0C5C: JNE 0C98 -- execute the block only when ZF is set. */
-    if (flag_z(c)) {
+    if (get_al(c) == 0) {
         /* 0C5E: LES DI, PTR [BP + 8] */
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + POINTER_ARG));
 

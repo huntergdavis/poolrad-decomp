@@ -101,13 +101,15 @@ static bool run_menu(machine *m, cpu *c, uint16_t ret_b0b_1, uint16_t ret_b0b_2,
             return false;
 
         wr8(m, c->ss, (uint16_t)(c->bp - 0x16), get_al(c));
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x16)), 0);
-        if (flag_z(c)) {
+        uint8_t key = rd8(m, c->ss, (uint16_t)(c->bp - 0x16));
+        cmp8(c, key, 0);
+        if (key == 0) {
             *cancelled = true;
             return true;
         }
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x16)), 0x0D);
-        if (flag_z(c)) {
+        key = rd8(m, c->ss, (uint16_t)(c->bp - 0x16));
+        cmp8(c, key, 0x0D);
+        if (key == 0x0D) {
             *cancelled = false;
             return true;
         }
@@ -162,8 +164,9 @@ static bool step_alloc_and_init(machine *m, cpu *c)
         c->di = add16(c, c->di, c->ax);
         wr8(m, c->es, (uint16_t)(c->di + 0xC0), get_dl(c));
 
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x13)), 6);
-        if (flag_z(c))
+        uint8_t index = rd8(m, c->ss, (uint16_t)(c->bp - 0x13));
+        cmp8(c, index, 6);
+        if (index == 6)
             break;
         wr8(m, c->ss, (uint16_t)(c->bp - 0x13), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x13))));
     }
@@ -221,9 +224,9 @@ static bool step_pick_race(machine *m, cpu *c, bool *cancelled)
         set_al(c, (uint8_t)r);
         cmp8(c, get_al(c), 1);
         bool in_1_5 = false;
-        if (!flag_s(c) == !flag_o(c)) {
+        if (r >= 1) {
             cmp8(c, get_al(c), 5);
-            in_1_5 = flag_z(c) || (flag_s(c) != flag_o(c));
+            in_1_5 = r <= 5;
         }
         if (in_1_5) {
             set_al(c, (uint8_t)r);
@@ -295,8 +298,9 @@ static bool step_pick_race(machine *m, cpu *c, bool *cancelled)
             if (!call_0AF8_0B25(m, c, 0x0707))
                 return false;
         }
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x17)), 7);
-        if (flag_z(c))
+        uint8_t index = rd8(m, c->ss, (uint16_t)(c->bp - 0x17));
+        cmp8(c, index, 7);
+        if (index == 7)
             break;
         wr8(m, c->ss, (uint16_t)(c->bp - 0x17), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x17))));
     }
@@ -304,8 +308,9 @@ static bool step_pick_race(machine *m, cpu *c, bool *cancelled)
     if (!run_menu(m, c, 0x0738, 0x0747, 0x077A, cancelled) || *cancelled)
         return *cancelled;
 
-    cmp16(c, rd16(m, c->ss, (uint16_t)(c->bp - 0x12)), 6);
-    if (flag_z(c))
+    uint16_t choice = rd16(m, c->ss, (uint16_t)(c->bp - 0x12));
+    cmp16(c, choice, 6);
+    if (choice == 6)
         wr16(m, c->ss, (uint16_t)(c->bp - 0x12), inc16(c, rd16(m, c->ss, (uint16_t)(c->bp - 0x12))));
 
     c->di = les(m, c, c->ss, (uint16_t)(c->bp - 4));
@@ -319,33 +324,33 @@ static bool step_pick_race(machine *m, cpu *c, bool *cancelled)
     set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x2E)));
     uint8_t race = get_al(c);
     cmp8(c, race, 5);
-    if (flag_z(c)) {
+    if (race == 5) {
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x27));
         wr8(m, c->es, (uint16_t)(c->di + 0xC0), 1);
         return call_b0_52(m, c, 0x5A, 0x07D3) && call_b0_52(m, c, 0x61, 0x07EA);
     }
     cmp8(c, race, 1);
-    if (flag_z(c)) {
+    if (race == 1) {
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x27));
         wr8(m, c->es, (uint16_t)(c->di + 0xC0), 1);
         return call_b0_52(m, c, 0x5A, 0x0811) && call_b0_52(m, c, 0x61, 0x0828) &&
                call_b0_52(m, c, 0x1A, 0x083F) && call_b0_52(m, c, 0x2F, 0x0856);
     }
     cmp8(c, race, 3);
-    if (flag_z(c)) {
+    if (race == 3) {
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x27));
         wr8(m, c->es, (uint16_t)(c->di + 0xC0), 1);
         return call_b0_52(m, c, 0x61, 0x087D) && call_b0_52(m, c, 0x12, 0x0894) &&
                call_b0_52(m, c, 0x2F, 0x08AB) && call_b0_52(m, c, 0x30, 0x08C2);
     }
     cmp8(c, race, 2);
-    if (flag_z(c)) {
+    if (race == 2) {
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x27));
         wr8(m, c->es, (uint16_t)(c->di + 0xC0), 2);
         return call_b0_52(m, c, 0x6B, 0x08E8);
     }
     cmp8(c, race, 4);
-    if (flag_z(c)) {
+    if (race == 4) {
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x27));
         wr8(m, c->es, (uint16_t)(c->di + 0xC0), 2);
         return call_b0_52(m, c, 0x7C, 0x090E);
@@ -421,8 +426,9 @@ static bool step_pick_gender(machine *m, cpu *c, bool *cancelled)
         push16(m, c, c->ax);
         if (!call_0AF8_0B25(m, c, 0x09A0))
             return false;
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x18)), 1);
-        if (flag_z(c))
+        uint8_t index = rd8(m, c->ss, (uint16_t)(c->bp - 0x18));
+        cmp8(c, index, 1);
+        if (index == 1)
             break;
         wr8(m, c->ss, (uint16_t)(c->bp - 0x18), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x18))));
     }
@@ -494,8 +500,9 @@ static bool step_pick_class(machine *m, cpu *c, bool *cancelled)
 
     count = rd8(m, c->ss, (uint16_t)(c->bp - 0x1C));
     wr8(m, c->ss, (uint16_t)(c->bp - 0x24), count);
-    cmp8(c, 1, rd8(m, c->ss, (uint16_t)(c->bp - 0x24)));
-    if (flag_c(c) || flag_z(c)) {
+    uint8_t limit = rd8(m, c->ss, (uint16_t)(c->bp - 0x24));
+    cmp8(c, 1, limit);
+    if (limit >= 1) {
         wr8(m, c->ss, (uint16_t)(c->bp - 0x13), 1);
         for (;;) {
             set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x13)));
@@ -540,8 +547,10 @@ static bool step_pick_class(machine *m, cpu *c, bool *cancelled)
             push16(m, c, c->ax);
             if (!call_0AF8_0B25(m, c, 0x0AF3))
                 return false;
-            cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x13)), rd8(m, c->ss, (uint16_t)(c->bp - 0x24)));
-            if (flag_z(c))
+            uint8_t index = rd8(m, c->ss, (uint16_t)(c->bp - 0x13));
+            limit = rd8(m, c->ss, (uint16_t)(c->bp - 0x24));
+            cmp8(c, index, limit);
+            if (index == limit)
                 break;
             wr8(m, c->ss, (uint16_t)(c->bp - 0x13), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x13))));
         }
@@ -683,8 +692,9 @@ static bool step_pick_class(machine *m, cpu *c, bool *cancelled)
             uint8_t nb = add8(c, rd8(m, c->es, (uint16_t)(c->di + 0xB0)), get_al(c));
             wr8(m, c->es, (uint16_t)(c->di + 0xB0), nb);
         }
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x19)), 7);
-        if (flag_z(c))
+        i = rd8(m, c->ss, (uint16_t)(c->bp - 0x19));
+        cmp8(c, i, 7);
+        if (i == 7)
             break;
         wr8(m, c->ss, (uint16_t)(c->bp - 0x19), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x19))));
     }
@@ -735,8 +745,9 @@ static bool step_pick_alignment(machine *m, cpu *c, bool *cancelled)
 
     count = rd8(m, c->ss, (uint16_t)(c->bp - 0x1C));
     wr8(m, c->ss, (uint16_t)(c->bp - 0x24), count);
-    cmp8(c, 1, rd8(m, c->ss, (uint16_t)(c->bp - 0x24)));
-    if (flag_c(c) || flag_z(c)) {
+    uint8_t limit = rd8(m, c->ss, (uint16_t)(c->bp - 0x24));
+    cmp8(c, 1, limit);
+    if (limit >= 1) {
         wr8(m, c->ss, (uint16_t)(c->bp - 0x13), 1);
         for (;;) {
             set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x13)));
@@ -781,8 +792,10 @@ static bool step_pick_alignment(machine *m, cpu *c, bool *cancelled)
             push16(m, c, c->ax);
             if (!call_0AF8_0B25(m, c, 0x0E35))
                 return false;
-            cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x13)), rd8(m, c->ss, (uint16_t)(c->bp - 0x24)));
-            if (flag_z(c))
+            uint8_t index = rd8(m, c->ss, (uint16_t)(c->bp - 0x13));
+            limit = rd8(m, c->ss, (uint16_t)(c->bp - 0x24));
+            cmp8(c, index, limit);
+            if (index == limit)
                 break;
             wr8(m, c->ss, (uint16_t)(c->bp - 0x13), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x13))));
         }
@@ -1300,7 +1313,7 @@ static bool step_roll_stats(machine *m, cpu *c)
                     push16(m, c, c->di);
                     if (!call_0AF8_0DC0(m, c, 0x1836))
                         return false;
-                    if (!flag_z(c)) {
+                    if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
                         point_stat_from_bp(m, c, BP_STAT_CUR_REC);
                         wr8(m, c->es, (uint16_t)(c->di + REC_ABILITY_BASE), WIS_PALADIN_MIN);
                     }
@@ -1551,8 +1564,9 @@ static bool step_roll_stats(machine *m, cpu *c)
         if (!call_03C5_0039(m, c, 0x1E21))
             return false;
         wr8(m, c->ss, (uint16_t)(c->bp - 0x16), get_al(c));
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x16)), 0x59);
-        if (flag_z(c))
+        uint8_t answer = rd8(m, c->ss, (uint16_t)(c->bp - 0x16));
+        cmp8(c, answer, 0x59);
+        if (answer == 0x59)
             break;
     }
 

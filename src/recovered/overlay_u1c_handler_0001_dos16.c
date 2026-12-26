@@ -36,21 +36,24 @@ static bool body(machine *m, cpu *c)
 {
     uint16_t loc_str = (uint16_t)(c->bp - 1);
 
-    cmp8(c, rd8(m, c->ds, 0x84E2), 0);
-    if (!flag_z(c)) { /* 000C: je 0066 */
+    uint8_t byte_84e2 = rd8(m, c->ds, 0x84E2);
+    cmp8(c, byte_84e2, 0);
+    if (byte_84e2 != 0) { /* 000C: je 0066 */
         if (!call_draw_box(m, c, loc_str, 1, 0x0F, 0x002F, 0x0034)) /* 002A, 002F */
             return false;
 
         c->di = les(m, c, c->ds, 0x49D2);
-        cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x1CC)), 0);
-        if (!flag_z(c)) { /* 003E: je 0066 */
+        uint16_t field_1cc = rd16(m, c->es, (uint16_t)(c->di + 0x1CC));
+        cmp16(c, field_1cc, 0);
+        if (field_1cc != 0) { /* 003E: je 0066 */
             if (!call_draw_box(m, c, loc_str, 3, 0x0D, 0x0061, 0x0066)) /* 005C, 0061 */
                 return false;
         }
     }
 
-    cmp8(c, rd8(m, c->ds, 0x4430), 0);
-    if (!flag_z(c)) { /* 006B: je 0080 */
+    uint8_t byte_4430 = rd8(m, c->ds, 0x4430);
+    cmp8(c, byte_4430, 0);
+    if (byte_4430 != 0) { /* 006B: je 0080 */
         c->ax = rd16(m, c->ds, 0x4436);
         c->dx = rd16(m, c->ds, 0x4438);
         wr16(m, c->ds, 0x5D92, c->ax);
@@ -75,7 +78,7 @@ static bool body(machine *m, cpu *c)
     for (;;) {
         c->ax = rd16(m, c->ds, 0x6F70);
         c->ax = or16(c, c->ax, rd16(m, c->ds, 0x6F72));
-        if (flag_z(c)) /* 00AB: je 00E1 */
+        if (c->ax == 0) /* 00AB: je 00E1 */
             break;
 
         c->di = les(m, c, c->ds, 0x6F70);

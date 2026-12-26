@@ -140,7 +140,7 @@ static void ovl_0036_002d(machine *m, cpu *c)
 
         y = rd8(m, c->ds, 0x465C);
         cmp8(c, y, 0xC7);
-        if (flag_z(c))
+        if (y == 0xC7)
             break;
         wr8(m, c->ds, 0x465C, inc8(c, y));
     }
@@ -167,7 +167,7 @@ static void ovl_0036_002d(machine *m, cpu *c)
         wr16(m, c->ds, (uint16_t)(di + 0x6AFE), 0);
         i = rd8(m, c->ds, 0x465C);
         cmp8(c, i, 2);
-        if (flag_z(c))
+        if (i == 2)
             break;
         wr8(m, c->ds, 0x465C, inc8(c, i));
     }
@@ -196,7 +196,7 @@ static void ovl_0036_002d(machine *m, cpu *c)
         wr16(m, c->ds, (uint16_t)(di + 0x6AB0), 0xFFFF);
         i = rd8(m, c->ds, 0x465C);
         cmp8(c, i, 3);
-        if (flag_z(c))
+        if (i == 3)
             break;
         wr8(m, c->ds, 0x465C, inc8(c, i));
     }
@@ -307,8 +307,9 @@ static void ovl_0036_002d(machine *m, cpu *c)
         c->ax = add16(c, c->ax, 0x0D);
         push16(m, c, c->ax);
         if (!call_03E9_0034(m, c, 0x052E)) return;
-        cmp8(c, rd8(m, c->ds, 0x465C), 0x0B);
-        if (flag_z(c))
+        i = rd8(m, c->ds, 0x465C);
+        cmp8(c, i, 0x0B);
+        if (i == 0x0B)
             break;
         wr8(m, c->ds, 0x465C, inc8(c, rd8(m, c->ds, 0x465C)));
     }

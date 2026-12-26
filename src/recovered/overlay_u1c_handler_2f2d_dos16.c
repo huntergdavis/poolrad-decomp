@@ -55,7 +55,7 @@ DOS16_CALL_NEAR(2B14)
 static bool match_op(cpu *c, uint8_t op)
 {
     cmp8(c, get_al(c), op);
-    return flag_z(c);
+    return get_al(c) == op;
 }
 
 static bool body(machine *m, cpu *c)

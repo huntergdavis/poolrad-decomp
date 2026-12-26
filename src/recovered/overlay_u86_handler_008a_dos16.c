@@ -74,7 +74,7 @@ static bool matches_cs_set(machine *m, cpu *c, uint8_t value, uint16_t cs_off,
         return false;
     }
     *ok = true;
-    return flag_z(c);
+    return /* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ flag_z(c);
 }
 
 /* Select CS text offset for ARG_MODE 1..4 and copy into [bp - 0x5B], or clear [bp - 0x5B]. */

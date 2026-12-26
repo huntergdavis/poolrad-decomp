@@ -285,7 +285,7 @@ static bool body(machine *m, cpu *c)
         push_cs_off(m, c, 0x02CF);
         if (!call_0AF8_0DC0(m, c, 0x05BF))
             return false;
-        if (!flag_z(c)) {
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
             if (!show_rec_msg_16ec(m, c, LOC_STR_5C, 0x02EF, true, 0, 0, 0x05D6, 0x05E2))
                 return false;
         }

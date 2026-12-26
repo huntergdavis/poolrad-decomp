@@ -130,8 +130,7 @@ static bool ovl_0025_1a6f_body(machine *m, cpu *c)
         push16(m, c, c->di);
         if (!call_0AF8_0C10(m, c, 0x1AB8u))
             return false;
-        /* 0AF8:0C10 returns its equality answer in ZF. */
-        if (!flag_z(c)) {
+        if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ !flag_z(c)) {
             c->di = load_frame_ptr(m, c, FRAME_CUR_OFF);
             wr8(m, c->es, (uint16_t)(c->di + NODE_FLAG_10D), 0u);
         }

@@ -66,8 +66,9 @@ static bool body(machine *m, cpu *c)
         return false;
 
     /* 3334 CMP byte [49F3], 5; 3339 JNE 33A3 */
-    cmp8(c, rd8(m, c->ds, 0x49F3), 5);
-    if (flag_z(c)) {
+    uint8_t value = rd8(m, c->ds, 0x49F3);
+    cmp8(c, value, 5);
+    if (value == 5) {
         /* 333B..3350 */
         push_frame_ptr(m, c, ARG_PTR_B);
         push_local_ptr(m, c, LOCAL_BUF_B);

@@ -185,7 +185,7 @@ static enum menu_leave select_save_letter(machine *m, cpu *c)
         push_ptr(m, c, c->cs, 0x159F);
         if (!call_0AF8_0DC0(m, c, 0x16F5)) return MENU_REFUSED;
 
-        if (!flag_z(c)) {
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
             if (!check_slot_exists(m, c, 0x1707, 0x1711, 0x1721, 0x1726, 0x1730))
                 return MENU_REFUSED;
             if (!call_0802_02EB(m, c, 0x1735))

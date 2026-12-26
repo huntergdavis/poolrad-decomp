@@ -20,6 +20,15 @@ enum {
     LOCAL_BUF_10 = 0x10
 };
 
+static bool finish(machine *m, cpu *c)
+{
+    /* 10AC..10B1 */
+    if (!call_0899_0104(m, c, 0x10B1)) /* 10AC LCALL 0899:0104 */
+        return false;
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_RESULT)));
+    return true;
+}
+
 static bool body(machine *m, cpu *c)
 {
     /* 0FC7..0FD4 */
@@ -28,15 +37,16 @@ static bool body(machine *m, cpu *c)
         return false;
 
     set_al(c, or8(c, get_al(c), get_al(c)));
-    if (flag_z(c)) /* 0FD2 JNE 0FD7; 0FD4 JMP 10AC */
-        goto finish;
+    if (get_al(c) == 0) /* 0FD2 JNE 0FD7; 0FD4 JMP 10AC */
+        return finish(m, c);
 
     /* 0FD7..0FED */
     if (!call_0899_0059(m, c, 0x0FDC)) /* 0FD7 LCALL 0899:0059 */
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_KEY), get_al(c));
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_KEY)), 0);
-    if (flag_z(c)) { /* 0FE3 JNE 0FED */
+    uint8_t key = rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_KEY));
+    cmp8(c, key, 0);
+    if (key == 0) { /* 0FE3 JNE 0FED */
         if (!call_0899_0059(m, c, 0x0FEA)) /* 0FE5 LCALL 0899:0059 */
             return false;
         wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_KEY), get_al(c));
@@ -45,15 +55,17 @@ static bool body(machine *m, cpu *c)
     /* 0FED..0FF2 */
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_KEY)));
     cmp8(c, get_al(c), 0x32);
-    if (flag_z(c)) { /* 0FF2 JNE 1034 */
-        cmp8(c, rd8(m, c->ds, 0x6E30), 0);
+    if (get_al(c) == 0x32) { /* 0FF2 JNE 1034 */
+        uint8_t toggle = rd8(m, c->ds, 0x6E30);
+        cmp8(c, toggle, 0);
         set_al(c, 0);
-        if (flag_z(c)) /* 0FFB JNE 0FFE */
+        if (toggle == 0) /* 0FFB JNE 0FFE */
             c->ax = inc16(c, c->ax);
         wr8(m, c->ds, 0x6E30, get_al(c));
 
-        cmp8(c, rd8(m, c->ds, 0x6E30), 0);
-        if (!flag_z(c)) { /* 1006 JE 101E */
+        toggle = rd8(m, c->ds, 0x6E30);
+        cmp8(c, toggle, 0);
+        if (toggle != 0) { /* 1006 JE 101E */
             c->di = (uint16_t)(c->bp - LOCAL_BUF_F);
             push16(m, c, c->ss);
             push16(m, c, c->di);
@@ -76,12 +88,12 @@ static bool body(machine *m, cpu *c)
             if (!call_00BA_1693(m, c, 0x1032)) /* 102D LCALL 00BA:1693 */
                 return false;
         }
-        goto finish; /* 1032 JMP 10AC */
+        return finish(m, c); /* 1032 JMP 10AC */
     }
 
     /* 1034..1036 */
     cmp8(c, get_al(c), 0x20);
-    if (flag_z(c)) { /* 1036 JNE 109F */
+    if (get_al(c) == 0x20) { /* 1036 JNE 109F */
         c->ax = rd16(m, c->ds, 0x5D96);
         c->dx = rd16(m, c->ds, 0x5D98);
         wr16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF), c->ax);
@@ -90,15 +102,17 @@ static bool body(machine *m, cpu *c)
         for (;;) { /* 1045..107F */
             c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
             c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG)));
-            if (flag_z(c)) /* 104B JE 1081 */
+            if (c->ax == 0) /* 104B JE 1081 */
                 break;
 
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
-            cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x84)), 0x80);
-            if (flag_c(c)) { /* 1056 JAE 106C */
+            uint8_t field_84 = rd8(m, c->es, (uint16_t)(c->di + 0x84));
+            cmp8(c, field_84, 0x80);
+            if (field_84 < 0x80) { /* 1056 JAE 106C */
                 c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
-                cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10C)), 1);
-                if (!flag_z(c)) { /* 1061 JE 106C */
+                uint8_t field_10c = rd8(m, c->es, (uint16_t)(c->di + 0x10C));
+                cmp8(c, field_10c, 1);
+                if (field_10c != 1) { /* 1061 JE 106C */
                     c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
                     wr8(m, c->es, (uint16_t)(c->di + 0x10F), 0);
                 }
@@ -112,30 +126,26 @@ static bool body(machine *m, cpu *c)
         }
 
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
-        cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10F)), 0);
-        if (flag_z(c)) { /* 108A JNE 109D */
+        uint8_t field_10f = rd8(m, c->es, (uint16_t)(c->di + 0x10F));
+        cmp8(c, field_10f, 0);
+        if (field_10f == 0) { /* 108A JNE 109D */
             c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
             c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
             wr8(m, c->es, (uint16_t)(c->di + 3), 0x14);
             wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_RESULT), 1);
         }
-        goto finish; /* 109D JMP 10AC */
+        return finish(m, c); /* 109D JMP 10AC */
     }
 
     /* 109F..10AA */
     cmp8(c, get_al(c), 0x2D);
-    if (flag_z(c)) { /* 10A1 JNE 10AC */
+    if (get_al(c) == 0x2D) { /* 10A1 JNE 10AC */
         if (!call_0068_0098(m, c, 0x10A8)) /* 10A3 LCALL 0068:0098 */
             return false;
         set_al(c, or8(c, get_al(c), get_al(c)));
     }
 
-finish:
-    /* 10AC..10B1 */
-    if (!call_0899_0104(m, c, 0x10B1)) /* 10AC LCALL 0899:0104 */
-        return false;
-    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_RESULT)));
-    return true;
+    return finish(m, c);
 }
 
 static void ovl_0031_0fc1(machine *m, cpu *c)

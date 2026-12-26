@@ -18,7 +18,7 @@ static bool body(machine *m, cpu *c)
     uint8_t flag = rd8(m, c->ds, FLAG_ADDR); /* 00E6 MOV AL, byte ptr [4A1E] */
     set_al(c, flag);
     sub8(c, get_al(c), 1);              /* 00E9 CMP AL, 1 (an 8-bit compare) */
-    if (!flag_z(c))                     /* 00EB JNE 0x103: skip both calls */
+    if (flag != 1)                      /* 00EB JNE 0x103: skip both calls */
         return true;
 
     /* 00ED..00F3: PUSH 0, PUSH 8 then the first call. */

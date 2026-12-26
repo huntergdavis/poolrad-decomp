@@ -138,7 +138,7 @@ static bool handle_death(machine *m, cpu *c)
     push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x10C)));
     push_ptr(m, c, c->cs, 0x131A);
     if (!call_0AF8_0DC0(m, c, 0x15CA)) return false;
-    if (!flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
         if (!copy_cs_to_msg(m, c, 0x133A, 0x15E0)) return false;
     }
 

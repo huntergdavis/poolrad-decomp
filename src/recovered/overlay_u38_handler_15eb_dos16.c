@@ -53,7 +53,7 @@ static bool body(machine *m, cpu *c)
 
     /* OR AL, AL ; JNE 1657 -- a result other than 0 leaves immediately. */
     set_al(c, or8(c, get_al(c), get_al(c)));
-    if (!flag_z(c))
+    if (get_al(c) != 0)
         return true;
 
     /* PUSH [6828h] ; PUSH [6826h] ; MOV AL, 1 ; PUSH AX

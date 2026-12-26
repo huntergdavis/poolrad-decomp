@@ -9,15 +9,17 @@ DOS16_CALL_FAR(00BA, 2637)
 
 static bool body(machine *m, cpu *c)
 {
-    cmp8(c, rd8(m, c->ds, 0x6823), 2);
-    if (!flag_z(c))
+    uint8_t mode = rd8(m, c->ds, 0x6823);
+    cmp8(c, mode, 2);
+    if (mode != 2)
         return true;
 
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + 0x0C));
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x0A));
-    cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10D)), 0);
-    if (flag_z(c))
+    uint8_t field = rd8(m, c->es, (uint16_t)(c->di + 0x10D));
+    cmp8(c, field, 0);
+    if (field == 0)
         return true;
 
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + 0x0C));

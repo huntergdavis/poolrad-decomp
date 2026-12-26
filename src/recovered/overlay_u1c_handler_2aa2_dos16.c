@@ -36,9 +36,10 @@ static void ovl_001c_2aa2(machine *m, cpu *c)
     wr16(m, c->ds, COUNTER, inc16(c, rd16(m, c->ds, COUNTER)));
 
     /* CMP BYTE PTR [0x84E3], 0 */
-    cmp8(c, rd8(m, c->ds, DIRTY), 0);
+    uint8_t dirty = rd8(m, c->ds, DIRTY);
+    cmp8(c, dirty, 0);
 
-    if (!flag_z(c)) {
+    if (dirty != 0) {
         /* JE 0x2ABF is skipped: the flag byte was non-zero. */
         if (!call_03CA_0025(m, c, 0x2AB5))
             return;             /* the callee never came back: leave as-is */

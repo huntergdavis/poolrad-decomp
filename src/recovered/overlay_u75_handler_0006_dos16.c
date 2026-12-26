@@ -200,8 +200,9 @@ static void ovl_0075_0006(machine *m, cpu *c)
             return;
 
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x4b)));
-        cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(c->bp + 6)));
-        if (flag_z(c))                      /* JE: the sweep is over */
+        uint8_t arg = rd8(m, c->ss, (uint16_t)(c->bp + 6));
+        cmp8(c, get_al(c), arg);
+        if (get_al(c) == arg)               /* JE: the sweep is over */
             break;
     }
 

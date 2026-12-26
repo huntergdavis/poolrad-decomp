@@ -36,8 +36,9 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->es, c->di, inc8(c, rd8(m, c->es, c->di)));
 
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_COUNTER));
-    cmp8(c, rd8(m, c->es, c->di), 0x0C);
-    if (flag_c(c)) /* 0BC5 JAE 0BCA; 0BC7 JMP 0C64 */
+    uint8_t counter = rd8(m, c->es, c->di);
+    cmp8(c, counter, 0x0C);
+    if (counter < 0x0C) /* 0BC5 JAE 0BCA; 0BC7 JMP 0C64 */
         return true;
 
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_COUNTER));
@@ -53,26 +54,29 @@ static bool body(machine *m, cpu *c)
     for (;;) { /* 0BE2..0C61 */
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG)));
-        if (flag_z(c)) /* 0BE8 JE 0C64 */
+        if (c->ax == 0) /* 0BE8 JE 0C64 */
             return true;
 
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
-        cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x2C)), 0);
-        if (!flag_z(c) && (flag_s(c) == flag_o(c))) { /* 0BF2 JLE 0C4B */
+        uint8_t remaining = rd8(m, c->es, (uint16_t)(c->di + 0x2C));
+        cmp8(c, remaining, 0);
+        if ((int8_t)remaining > 0) { /* 0BF2 JLE 0C4B */
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
             wr8(m, c->es, (uint16_t)(c->di + 0x2C),
                 dec8(c, rd8(m, c->es, (uint16_t)(c->di + 0x2C))));
 
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
-            cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x2C)), 0);
-            if (flag_z(c)) { /* 0C03 JNE 0C4B */
+            remaining = rd8(m, c->es, (uint16_t)(c->di + 0x2C));
+            cmp8(c, remaining, 0);
+            if (remaining == 0) { /* 0C03 JNE 0C4B */
                 wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_FLAG), 1);
                 if (!call_node_helper(m, c, 0x0C18, false)) /* 0C14 PUSH CS; 0C15 CALL 09E7 */
                     return false;
                 wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_VAL), get_al(c));
 
-                cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_VAL)), 0);
-                if (flag_z(c)) { /* 0C1F JNE 0C33 */
+                uint8_t value = rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_VAL));
+                cmp8(c, value, 0);
+                if (value == 0) { /* 0C1F JNE 0C33 */
                     if (!call_node_helper(m, c, 0x0C30, true)) /* 0C2C PUSH CS; 0C2D CALL 0925 */
                         return false;
                     wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_VAL), get_al(c));

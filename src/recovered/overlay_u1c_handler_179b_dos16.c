@@ -46,18 +46,21 @@ static bool body(machine *m, cpu *c)
 {
     /* 17A1..17B1 */
     wr16(m, c->ds, 0x49ED, inc16(c, rd16(m, c->ds, 0x49ED)));
-    cmp8(c, rd8(m, c->ds, 0x84E7), 0);
-    bool take_else = !flag_z(c);
+    uint8_t gate = rd8(m, c->ds, 0x84E7);
+    cmp8(c, gate, 0);
+    bool take_else = gate != 0;
     if (!take_else) { /* 17AA JNE 17F7 */
-        cmp8(c, rd8(m, c->ds, 0x84D4), 0);
-        take_else = !flag_z(c);
+        gate = rd8(m, c->ds, 0x84D4);
+        cmp8(c, gate, 0);
+        take_else = gate != 0;
     }
 
     if (!take_else) { /* 17B1 JNE 17F7 */
         /* 17B3..17F4 */
         c->di = les(m, c, c->ds, 0x49D6);
-        cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x6D8)), 1);
-        if (flag_z(c)) { /* 17BD JNE 17D1 */
+        uint16_t field = rd16(m, c->es, (uint16_t)(c->di + 0x6D8));
+        cmp16(c, field, 1);
+        if (field == 1) { /* 17BD JNE 17D1 */
             c->di = les(m, c, c->ds, 0x49D6);
             c->ax = xor16(c, c->ax, c->ax);
             wr16(m, c->es, (uint16_t)(c->di + 0x6D8), c->ax);
@@ -65,8 +68,9 @@ static bool body(machine *m, cpu *c)
                 return false;
         } else {
             c->di = les(m, c, c->ds, 0x49D6);
-            cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x5C4)), 1);
-            if (flag_z(c)) { /* 17DB JNE 17EF */
+            field = rd16(m, c->es, (uint16_t)(c->di + 0x5C4));
+            cmp16(c, field, 1);
+            if (field == 1) { /* 17DB JNE 17EF */
                 c->di = les(m, c, c->ds, 0x49D6);
                 c->ax = xor16(c, c->ax, c->ax);
                 wr16(m, c->es, (uint16_t)(c->di + 0x5C4), c->ax);
@@ -89,8 +93,9 @@ static bool body(machine *m, cpu *c)
 
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_VAL));
         c->di = les(m, c, c->ds, 0x49D6);
-        cmp16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0x582)));
-        if (flag_c(c)) { /* 1819 JAE 1827 */
+        uint16_t limit = rd16(m, c->es, (uint16_t)(c->di + 0x582));
+        cmp16(c, c->ax, limit);
+        if (c->ax < limit) { /* 1819 JAE 1827 */
             c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_VAL));
             c->di = les(m, c, c->ds, 0x49D6);
             wr16(m, c->es, (uint16_t)(c->di + 0x582), c->ax);
@@ -103,8 +108,9 @@ static bool body(machine *m, cpu *c)
 
         /* 1831..18A5 */
         c->di = les(m, c, c->ds, 0x49D2);
-        cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x1CC)), 0);
-        if (flag_z(c)) { /* 183B JNE 18A5 */
+        uint16_t word = rd16(m, c->es, (uint16_t)(c->di + 0x1CC));
+        cmp16(c, word, 0);
+        if (word == 0) { /* 183B JNE 18A5 */
             c->di = (uint16_t)(c->bp - LOCAL_STR_9);
             push16(m, c, c->ss);
             push16(m, c, c->di);
@@ -127,14 +133,16 @@ static bool body(machine *m, cpu *c)
         }
 
         /* 18A5..18B1 */
-        cmp8(c, rd8(m, c->ds, 0x84D4), 0);
-        if (!flag_z(c)) /* 18AA JE 18B1 */
+        gate = rd8(m, c->ds, 0x84D4);
+        cmp8(c, gate, 0);
+        if (gate != 0) /* 18AA JE 18B1 */
             wr8(m, c->ds, 0x84D4, 0);
     }
 
     /* 18B1..18F4 */
-    cmp8(c, rd8(m, c->ds, 0x49FA), 1);
-    if (flag_z(c)) /* 18B6 JNE 18BF */
+    uint8_t mode = rd8(m, c->ds, 0x49FA);
+    cmp8(c, mode, 1);
+    if (mode == 1) /* 18B6 JNE 18BF */
         wr8(m, c->ds, 0x49F3, 4);
     else
         wr8(m, c->ds, 0x49F3, 3);

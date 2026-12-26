@@ -143,7 +143,7 @@ static bool handle_case_2(machine *m, cpu *c)
     push_cs_off(m, c, 0x0D5E);
     if (!call_0AF8_0C10(m, c, 0x0E7E))
         return false;
-    if (flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
         push_al(m, c, rd8(m, c->ds, 0x6AAD));
         push_al(m, c, rd8(m, c->ds, 0x6AAE));
         push_al(m, c, rd8(m, c->ds, 0x6AAF));
@@ -208,7 +208,7 @@ static bool handle_case_3(machine *m, cpu *c)
     push_cs_off(m, c, 0x0D5E);
     if (!call_0AF8_0C10(m, c, 0x0FBD))
         return false;
-    if (flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
         push_al(m, c, rd8(m, c->ds, 0x6AAD));
         push_al(m, c, rd8(m, c->ds, 0x6AAE));
         push_al(m, c, rd8(m, c->ds, 0x6AAF));

@@ -31,8 +31,9 @@ static bool body(machine *m, cpu *c)
     wr16(m, c->ss, (uint16_t)(c->bp + LOCAL_PTR), c->ax);
     wr16(m, c->ss, (uint16_t)(c->bp + LOCAL_PTR + 2), c->dx);
 
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG)), 0);
-    if (!flag_z(c)) {
+    uint8_t arg_flag = rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG));
+    cmp8(c, arg_flag, 0);
+    if (arg_flag != 0) {
         push_ptr(m, c, ARG_REC);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + LOCAL_PTR));
         push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x003D)));
