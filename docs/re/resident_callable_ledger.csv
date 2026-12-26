@@ -146,3 +146,4 @@ RNEAR_0A731,near_only_start,0x0A731,0x0A42A,direct_near_target,0,0,2,0,linked_cr
 RNEAR_0AA0B,near_only_start,0x0AA0B,0x0A704,direct_near_target,0,0,9,0,linked_crt_inferred,high_inference
 RES_08AE_13EA,owner_listed_start,0x09ECA,0x09BC7,owner_listed_address,0,0,0,0,unresolved,candidate
 RES_08AE_1477,owner_listed_start,0x09F57,0x09C54,owner_listed_address,0,0,0,0,unresolved,candidate
+RES_08AE_14EC,owner_listed_start,0x09FCC,0x09CC9,owner_listed_address,0,0,0,0,unresolved,candidate
