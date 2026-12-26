@@ -579,7 +579,7 @@ class Checker(unittest.TestCase):
                    cases=[{"stop": None}, {"stop": 1}])
         code, stubs = unit(body)
 
-        def compare(_row, _image, _stubs, _model, number, case, reached):
+        def compare(_row, _image, _stubs, _model, number, case, reached, synthetic):
             reached.update(instructions - {dead})
             if case["stop"] and stopped_runs_it:
                 reached.add(dead)

@@ -37,11 +37,23 @@ The proof is made for the pinned file (`GAME.OVR` SHA-256 `872964a32cef0fc32bbf8
 
 ### Forms that a case file declares
 
-A routine that is not plain far code with far calls says so in its case file, key by key, and each key is refused when the bytes do not call for it: `ret` (near `RET`, `IRET`, or a call that never returns), `events` (8-bit `IN` and `OUT`, `INT`, a far jump through memory), `jtabs`, `unit_header`, `long_run` with its reason, and on a call `indirect` or `near_true`. The docstring of `check_dos16_handlers.py` gives the shapes; `test_dos16_forms.py` tests each without game files. At an `IN`, `OUT` or `INT` the callee sees CS:IP at the instruction and leaves IP behind it, and the C stops if that is not the next address it names. No case file can declare bytes as never run: that takes an entry of the list above.
+A routine that is not plain far code with far calls says so in its case file, key by key, and each key is refused when the bytes do not call for it. The forms cover what the routines that need them use; the rest is refused, not modelled. An unknown key in a case file is refused too.
+
+| Key | What is accepted |
+| --- | --- |
+| `ret` | near `RET`, `IRET`, or a call of the Halt that never returns |
+| `events` | `IN AL,imm8`; `OUT imm8,AL` and `OUT DX,AL`; `INT 10h` AH=00h, 0Fh, 13h; `INT 21h` AH=25h, 35h, and 4Ch which ends the run; `JMP FAR CS:[address]` |
+| `jtabs` | a resident routine's table behind `cmp bl,N / jae / jmp / sub bh,bh / sub bl,N / add bl,bl / jmp [bx+table]`, with the 100h-N entries those bytes allow |
+| `unit_header` | an overlay unit that `find_units` does not list, header pinned in START.EXE, at most 512 stubs |
+| `long_run` | more than 20,000 instructions, at most 30,000, with a reason |
+| `indirect` on a call | `LCALL [address]` or `[DI+address]`; argument bytes compared with stored and live targets that can be followed, others named in the result line as synthetic |
+| `near_true` on a call | a near callee that ends in plain `RET` |
+
+The docstring of `check_dos16_handlers.py` gives the shapes; `test_dos16_forms.py` tests each without game files. At an `IN`, `OUT` or `INT` the callee sees CS:IP at the instruction and leaves IP behind it, and the C stops if that is not the next address it names. No case file can declare bytes as never run: that takes an entry of the list above.
 
 ## Limits
 
 - The body runs at segment F000h, and the case file chooses the loaded segment words and the bytes each callee removes. Neither comes from a loaded START.EXE. A routine that compares segments or reads data in its own segment needs another check.
 - A near call has the frame of a far one (`PUSH CS` first) unless it is marked `near_true`, which the checker allows only for a callee that returns near.
 - The checker uses Unicorn, not DOS hardware, and stubs the outside calls.
-- An `INT` is a stub that returns, except one that ends the program (`INT 20h`, `INT 21h` with AH=00h or 4Ch), which ends the run; it pushes nothing. Ports and interrupt handlers are stubs, so nothing about hardware or timing is checked. What an indirect callee removes comes from the case file.
+- An `INT` is a stub that returns, except `INT 21h` with AH=4Ch, which ends the run; it pushes nothing. Ports and interrupt handlers are stubs, so nothing about hardware or timing is checked. What an indirect callee removes comes from the case file; it is compared only with targets that can be followed. A jump from code that was not walked into a jump table's dispatcher is not looked for.

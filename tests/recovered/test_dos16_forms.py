@@ -8,7 +8,6 @@ All machine code and C here is written for the test: no game files, no recovered
 Needs capstone, unicorn and a C compiler.
 """
 import contextlib
-import gc
 from hashlib import sha256
 import io
 from pathlib import Path
@@ -22,26 +21,6 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_dos16_handlers as C          # noqa: E402
 import dos16_targets as T                 # noqa: E402
-
-import unicorn                            # noqa: E402
-
-_new_emulator = unicorn.Uc.__init__
-
-
-def _collect_first(self, *args, **kwargs):
-    """Each emulator takes 1 GB of address space and is freed only by the collector: two fit under a 3 GB limit."""
-    gc.collect()
-    _new_emulator(self, *args, **kwargs)
-
-
-def setUpModule():
-    gc.freeze()                          # the imported modules: not looked at again, so each collection is short
-    unicorn.Uc.__init__ = _collect_first
-
-
-def tearDownModule():
-    unicorn.Uc.__init__ = _new_emulator
-    gc.unfreeze()
 
 ROW = "OVL_TEST_0040"
 START = 0x40
@@ -143,9 +122,8 @@ class NearReturn(Forms):
         self.refused("a jump leaves the body", "eb10c3", "retn(m, c, 0);", ret="ret")
 
     def test_code_no_path_reaches_is_demanded(self):
-        for keys in ({}, {"dead": [[0x42, 0x43]]}):                  # "dead" is not a form
-            with self.subTest(keys):
-                self.refused("not reached", "eb0140c3", "retn(m, c, 0);", ret="ret", **keys)
+        self.refused("not reached", "eb0140c3", "retn(m, c, 0);", ret="ret")
+        self.refused("unknown key", "eb0140c3", "retn(m, c, 0);", ret="ret", dead=[[0x42, 0x43]])   # not a form
 
 
 class InterruptReturn(Forms):
@@ -225,7 +203,7 @@ class Out(Forms):
         self.refused("events must list", self.CODE, self.BODY)
 
     def test_missing_port_write_fails(self):
-        self.refused("case", "eecb", RETF, events=["out"])
+        self.refused("'case', ", "eecb", RETF, events=["out"])
 
     def test_port_from_dx(self):
         self.passes("eecb", "if (!dos16_out8(m, c, c->dx, 0x40u, 0x41u)) return;\n" + RETF, events=["out"])
@@ -235,6 +213,15 @@ class Out(Forms):
         for good, bad in (("0x42u, 0x44u", "0x42u, 0x45u"), ("0x46u, 0x48u", "0x46u, 0x49u")):
             with self.subTest(bad):
                 self.refused(EARLY, self.CODE, self.BODY.replace(good, bad), events=["out"])
+
+
+class Replies(Forms):
+    def test_al_for_a_port_write_is_refused(self):
+        self.refused("al names an OUT", Out.CODE, Out.BODY, events=["out"], cases=[case(al={"1": 1})])
+
+    def test_a_stopped_case_keeps_the_replies_before_the_stop(self):
+        self.passes(Interrupt.CODE, Interrupt.BODY, events=["int"],
+                    cases=[case(), case(stop=2, int={"1": {"ax": 5}})])
 
 
 class In(Forms):
@@ -265,19 +252,19 @@ class In(Forms):
 
 
 class Interrupt(Forms):
-    # mov byte [100h],1; mov ah,2; int 21h; mov bx,7; int 10h; retf
-    CODE = "c606000101b402cd21bb0700cd10cb"
-    FIRST = ("wr8(m, c->ds, 0x100u, 1u); set_ah(c, 2u);\n"
+    # mov byte [100h],1; mov ah,25h; int 21h; mov bx,7; mov ah,0; int 10h; retf
+    CODE = "c606000101b425cd21bb0700b400cd10cb"
+    FIRST = ("wr8(m, c->ds, 0x100u, 1u); set_ah(c, 0x25u);\n"
              "if (!dos16_int(m, c, 0x21u, 0x47u, 0x49u)) return;\n")
-    SECOND = "c->bx = 7u; if (!dos16_int(m, c, 0x10u, 0x4Cu, 0x4Eu)) return;\n"
+    SECOND = "c->bx = 7u; set_ah(c, 0u); if (!dos16_int(m, c, 0x10u, 0x4Eu, 0x50u)) return;\n"
     BODY = FIRST + SECOND + RETF
 
     def test_passes(self):
         self.passes(self.CODE, self.BODY, events=["int"], cases=[case(), case(stop=1), case(stop=2)])
 
     def test_wrong_value_fails(self):
-        for good, bad, at in (("set_ah(c, 2u)", "set_ah(c, 3u)", "1"), ("c->bx = 7u", "c->bx = 8u", "2"),
-                              ("0x100u, 1u", "0x100u, 2u", "1"), ("0x10u, 0x4Cu", "0x11u, 0x4Cu", "2")):
+        for good, bad, at in (("set_ah(c, 0x25u)", "set_ah(c, 0x35u)", "1"), ("c->bx = 7u", "c->bx = 8u", "2"),
+                              ("0x100u, 1u", "0x100u, 2u", "1"), ("0x10u, 0x4Eu", "0x11u, 0x4Eu", "2")):
             with self.subTest(bad):                  # a register, memory, the number
                 self.refused("call', " + at, self.CODE, self.BODY.replace(good, bad), events=["int"])
 
@@ -290,16 +277,16 @@ class Interrupt(Forms):
 
 
     def test_wrong_next_address_fails(self):
-        for good, bad in (("0x47u, 0x49u", "0x47u, 0x4Au"), ("0x4Cu, 0x4Eu", "0x4Cu, 0x50u")):
+        for good, bad in (("0x47u, 0x49u", "0x47u, 0x4Au"), ("0x4Eu, 0x50u", "0x4Eu, 0x52u")):
             with self.subTest(bad):
                 self.refused(EARLY, self.CODE, self.BODY.replace(good, bad), events=["int"])
 
 
 class ReturnedByInterrupt(Forms):
     """A case sets what an INT returns; here the routine tests AL and takes one of two ways."""
-    # int 16h; cmp al,0; je done; mov [100h],bx; done: retf
-    CODE = "cd163c007404891e0001cb"
-    BODY = ("if (!dos16_int(m, c, 0x16u, 0x40u, 0x42u)) return;\n"
+    # mov ah,0Fh; int 10h; cmp al,0; je done; mov [100h],bx; done: retf
+    CODE = "b40fcd103c007404891e0001cb"
+    BODY = ("set_ah(c, 0x0Fu); if (!dos16_int(m, c, 0x10u, 0x42u, 0x44u)) return;\n"
             "cmp8(c, get_al(c), 0u);\n"
             "if (!flag_z(c)) wr16(m, c->ds, 0x100u, c->bx);\n" + RETF)
     CASES = [case(int={"1": {"ax": 0, "flags": 0x0202}}), case(int={"1": {"ax": 1, "bx": 0x1234, "es": 5}})]
@@ -332,6 +319,12 @@ class ReturnedByInterrupt(Forms):
         self.refused("no INT that returns", "eecb", "if (!dos16_out8(m, c, c->dx, 0x40u, 0x41u)) return;\n" + RETF,
                      events=["out"], cases=[case(int={"1": {"ax": 1}})])
 
+    def test_replies_of_a_stopped_case_are_checked(self):
+        for values in ({"1": {"sp": -1}}, {"1": {"ax": 1}}, {"9": {"ax": 1}}):
+            with self.subTest(values):
+                args, keys = self.run_it(cases=self.CASES + [case(stop=1, int=values)])
+                self.refused("no INT that returns", *args, **keys)
+
     def test_both_outcomes_are_needed(self):
         args, keys = self.run_it(cases=self.CASES[:1])
         self.refused("not reached", *args, **keys)
@@ -360,7 +353,7 @@ class ProgramEnds(Forms):
         body = self.BODY.replace("wr8(m, c->ds, 0x101u, 9u);\n", "").replace(
             "0x4Fu, 0x51u);", "0x4Fu, 0x51u); wr8(m, c->ds, 0x101u, 9u);")
         args, keys = self.run_it(body)
-        self.refused("case", *args, **keys)
+        self.refused("'case', ", *args, **keys)
 
     def test_undeclared_is_refused(self):
         args, keys = self.run_it(events=[])
@@ -370,24 +363,21 @@ class ProgramEnds(Forms):
         body = self.BODY.replace("dos16_int(m, c, 0x21u, 0x4Fu, 0x51u); return;",
                                  "if (!dos16_event(m, c, PR_DOS16_EVENT_INT, 0x21u, 0x4Fu, 0x51u)) return;")
         args, keys = self.run_it(body)
-        self.refused("case", *args, **keys)
+        self.refused("'case', ", *args, **keys)
 
     def test_wrong_next_address_at_the_exit_fails(self):
         args, keys = self.run_it(self.BODY.replace("0x4Fu, 0x51u", "0x4Fu, 0x53u"))
         self.refused(EARLY, *args, **keys)
 
-    def test_each_ending_call(self):
-        for load, number, call in (("b407", "cd20", "set_ah(c, 7u); dos16_int(m, c, 0x20u, 0x42u, 0x44u);"),
-                                   ("b400", "cd21", "set_ah(c, 0u); dos16_int(m, c, 0x21u, 0x42u, 0x44u);"),
-                                   ("b44c", "cd21", "set_ah(c, 0x4Cu); dos16_int(m, c, 0x21u, 0x42u, 0x44u);")):
-            # the RETF behind the call never runs, so the row cannot pass: the run ended
-            with self.subTest(load + number):
-                self.refused("not reached.*0x44", load + number + "cb", call, events=["int"])
+    def test_the_ending_call_ends_the_run(self):
+        # the RETF behind the call never runs, so the row cannot pass
+        self.refused("not reached.*0x44", "b44ccd21cb", "set_ah(c, 0x4Cu); dos16_int(m, c, 0x21u, 0x42u, 0x44u);",
+                     events=["int"])
 
     def test_stay_resident_is_refused(self):
         for code in ("cd27cb", "b431cd21cb"):
             with self.subTest(code):
-                self.refused("stays resident", code, RETF, events=["int"])
+                self.refused("not a supported DOS or BIOS call", code, RETF, events=["int"])
 
 
 class FarJump(Forms):
@@ -403,7 +393,7 @@ class FarJump(Forms):
         self.passes(self.CODE, self.BODY, **dict(self.KEYS, cases=self.CASES + [dict(self.CASES[1], stop=1)]))
 
     def test_wrong_value_fails(self):
-        self.refused("case", self.CODE, self.BODY.replace("0x10u, 0x4Cu", "0x12u, 0x4Cu"), **self.KEYS)
+        self.refused("'case', ", self.CODE, self.BODY.replace("0x10u, 0x4Cu", "0x12u, 0x4Cu"), **self.KEYS)
 
     def test_wrong_order_fails(self):
         self.refused("state at call", self.CODE, self.BODY.replace(
@@ -472,7 +462,7 @@ class IndirectCall(Forms):
         for change in ({"seg": 5}, {"indirect": 0}, {"far": 0}, {"load": 1}):
             with self.subTest(change):
                 args, keys = self.run_it(calls=[dict(self.ENTRIES[0], **change), self.ENTRIES[1]])
-                self.refused("", *args, **keys)
+                self.refused("indirect 1, far 1, seg 0 and load 0", *args, **keys)
 
     def test_near_call_through_a_pointer_is_not_supported(self):
         self.refused("near call through a pointer", "ff160001cb", RETF)     # call [100h]
@@ -488,6 +478,28 @@ class IndirectCall(Forms):
                 image = program_image((0, stored(0x104, 0x20, 0)), (0x200, bytes.fromhex(target)))
                 args, keys = self.run_it(image=image)
                 self.refused("does not end in RETF 0", *args, **keys)
+
+    def pointed(self, first, stop=None):
+        """A case whose first pointer is `first` (offset, segment in hex); the second stays synthetic."""
+        return case(pokes=[(DS + 0x100, first + "22220060")], stop=stop)
+
+    def test_a_live_target_with_another_retf_fails(self):
+        image = program_image((0, stored(0x100, 0x20, 0)), (0x200, self.RETF0),
+                              (0x300, bytes.fromhex("5589e55dca0200")))
+        for stop in (None, 1):
+            with self.subTest(stop=stop):
+                cases = [self.pointed("00002000"), self.pointed("00003000", stop)]
+                args, keys = self.run_it(image=image, cases=cases)
+                self.refused("live target.*0030:0000", *args, **keys)
+
+    def test_the_result_line_names_synthetic_targets(self):
+        image = program_image((0, stored(0x100, 0x20, 0)), (0x200, self.RETF0))
+        args, keys = self.run_it(image=image, cases=[self.pointed("00002000")])
+        line = self.passes(*args, **keys).splitlines()[-1]
+        self.assertIn("synthetic indirect target 6000:2222 (args 0 from the case file)", line)
+        self.assertNotIn("0020:0000", line)
+        args, keys = self.run_it()
+        self.assertIn("synthetic indirect targets 5000:0010, 6000:2222", self.passes(*args, **keys))
 
     def test_every_stored_target_counts(self):
         image = program_image((0, stored(0x100, 0x20, 0)), (0x20, stored(0x100, 0x30, 0)), (0x200, self.RETF0),
@@ -519,6 +531,12 @@ class Targets(unittest.TestCase):
         image = bytearray(program["resident"])
         image[0x300:0x302] = b"\xcd\x3f"
         self.assertIn("not a stub", T.follow(dict(program, resident=bytes(image)), 0x30, 0)[1])
+
+    def test_a_resident_callee_above_64k_is_walked_in_its_segment(self):
+        image = bytearray(0x10100)
+        image[0x10000:0x10009] = bytes.fromhex("5589e5eb005dca0200")     # jmp to the next instruction
+        image[5] = 0xCB                                                  # what a jump cut to 16 bits would find
+        self.assertEqual(T.follow(dict(resident=bytes(image), ovr=b""), 0x1000, 0), ({("retf", 2)}, 0x10000))
 
     def cells(self, hexed, image):
         insn = next(T.decoder().disasm(bytes.fromhex(hexed), 0))
@@ -561,7 +579,7 @@ class BareNearCall(Forms):
         self.refused("call', 1", *args, **keys)
 
     def test_undeclared_is_refused(self):
-        self.refused("", self.CODE, self.BODY, decls=self.DECLS,        # the stub pops a CS that was not pushed
+        self.refused("execution left the body", self.CODE, self.BODY, decls=self.DECLS,    # the stub pops a CS not pushed
                      calls=[{k: v for k, v in e.items() if k != "near_true"} for e in self.ENTRIES],
                      around=[(0x50, "c3"), (0x60, "c3")])
 
@@ -587,9 +605,10 @@ class NearCalleeWithATable(Forms):
     CODE = "e80d00cb"                                               # call 50h; retf
     DECLS = "DOS16_CALL_NEAR_RET(0050)"
     BODY = "if (!call_near_0050(m, c, 0x43u)) return;\n" + RETF
-    # jmp [bx+20h]; ret
-    AROUND = [(0x50, "ffa72000c3"), (0x20, "5400")]
-    TABLE = [[0x50, 0x20, 1, [0x54]]]
+    # cmp bl,0FEh; jae 58h; jmp 65h; sub bh,bh; sub bl,0FEh; add bl,bl; jmp [bx+20h]; 63h: ret; ret; 65h: ret
+    CALLEE = "80fbfe7303e90d002aff80ebfe02dbffa72000" "c3" "c3" "c3"
+    AROUND = [(0x50, CALLEE), (0x20, "63006400")]
+    TABLE = [[0x5F, 0x20, 2, [0x63, 0x64]]]
 
     def run_it(self, table=None, around=None, resident=True, **more):
         entry = dict({"seg": 0, "off": 0x50, "far": 0, "load": 0, "args": 0, "near_true": 1}, **more)
@@ -610,28 +629,44 @@ class NearCalleeWithATable(Forms):
         self.refused_with("does not end in RET", table=False)
 
     def test_refused_on_a_wrong_table(self):
-        self.refused_with("table in the bytes differs", table=[[0x50, 0x20, 1, [0x55]]])
-        self.refused_with("no jump through memory", table=[[0x54, 0x20, 1, [0x54]]])
+        self.refused_with("table in the bytes differs", table=[[0x5F, 0x20, 2, [0x63, 0x65]]])
+        self.refused_with("no jump through memory", table=[[0x63, 0x20, 2, [0x63, 0x64]]])
 
     def test_refused_when_a_target_returns_otherwise(self):
-        self.refused_with("does not end in RET", around=[(0x50, "ffa72000cb"), (0x20, "5400")])
+        other = self.CALLEE[:-6] + "c3cbc3"                          # the second entry ends in RETF
+        self.refused_with("does not end in RET", around=[(0x50, other), (0x20, "63006400")])
+
+    def test_refused_with_a_shortened_table(self):
+        """Through the caller: the entry that is left out is the one that returns far."""
+        other = self.CALLEE[:-6] + "c3cbc3"
+        self.refused_with("the bytes allow 2 entries", table=[[0x5F, 0x20, 1, [0x63]]],
+                          around=[(0x50, other), (0x20, "63006400")])
+
+    def test_refused_when_a_jump_passes_by_the_compare(self):
+        other = self.CALLEE[:-2] + "ebf3"                            # 65h: jmp 5Ah, the sub bl
+        self.refused_with("passes by the compare", around=[(0x50, other), (0x20, "63006400")])
 
     def test_refused_for_an_overlay_routine(self):
         self.refused_with("jtabs is not called for", resident=False)
 
 
 class JumpTable(Forms):
-    # mov bx,[100h]; jmp [bx+20h]; mov al,1; retf; mov al,2; retf
-    CODE = "8b1e0001ffa72000b001cbb002cb"
-    BODY = ("c->bx = rd16(m, c->ds, 0x100u);\n"
-            "switch (rd16(m, c->ds, (uint16_t)(c->bx + 0x20u))) {\n"
-            "case 0x48: set_al(c, 1u); break;\ncase 0x4B: set_al(c, 2u); break;\ndefault: return;\n}\n" + RETF)
-    TABLE = [[0x44, 0x20, 2, [0x48, 0x4B]]]
-    AROUND = [(0x20, "48004b00")]
+    # mov bl,[100h]; cmp bl,0FEh; jae 4Ch; jmp 5Dh; sub bh,bh; sub bl,0FEh; add bl,bl; jmp [bx+20h]
+    # 57h: mov al,1; retf    5Ah: mov al,2; retf    5Dh: retf
+    FRONT = "8a1e0001" "80fbfe" "7303" "e91100" "2aff" "80ebfe" "02db" "ffa72000" "b001cb" "b002cb"
+    CODE = FRONT + "cb"
+    BODY = ("set_bl(c, rd8(m, c->ds, 0x100u));\ncmp8(c, get_bl(c), 0xFEu);\n"
+            "if (!flag_c(c)) {\n"
+            "    uint8_t high = sub8(c, (uint8_t)(c->bx >> 8), (uint8_t)(c->bx >> 8));\n"
+            "    c->bx = (uint16_t)((high << 8) | get_bl(c));\n"
+            "    set_bl(c, sub8(c, get_bl(c), 0xFEu));\n    set_bl(c, add8(c, get_bl(c), get_bl(c)));\n"
+            "    switch (rd16(m, c->ds, (uint16_t)(c->bx + 0x20u))) {\n"
+            "    case 0x57: set_al(c, 1u); break; case 0x5A: set_al(c, 2u); break; default: return;\n    }\n}\n" + RETF)
+    TABLE = [[0x53, 0x20, 2, [0x57, 0x5A]]]
+    AROUND = [(0x20, "57005a00")]
 
-    def cases(self, index="0000", table="48004b00"):
-        return [case(pokes=[(DS + 0x20, table), (DS + 0x100, index)]),
-                case(pokes=[(DS + 0x20, table), (DS + 0x100, "0200")])]
+    def cases(self, table="57005a00"):
+        return [case(pokes=[(DS + 0x20, table), (DS + 0x100, index)]) for index in ("fe", "ff", "10")]
 
     def run_it(self, **changed):
         return dict(dict(resident=True, around=self.AROUND, jtabs=self.TABLE, cases=self.cases()), **changed)
@@ -644,32 +679,48 @@ class JumpTable(Forms):
 
     def test_wrong_order_fails(self):
         """The same two targets the other way round, in the C or in the case file."""
-        self.refused("final state", self.CODE, self.BODY.replace("case 0x48", "case 0x99").replace(
-            "case 0x4B", "case 0x48").replace("case 0x99", "case 0x4B"), **self.run_it())
+        self.refused("final state", self.CODE, self.BODY.replace("case 0x57", "case 0x99").replace(
+            "case 0x5A", "case 0x57").replace("case 0x99", "case 0x5A"), **self.run_it())
         self.refused("table in the bytes differs", self.CODE, self.BODY,
-                     **self.run_it(jtabs=[[0x44, 0x20, 2, [0x4B, 0x48]]]))
+                     **self.run_it(jtabs=[[0x53, 0x20, 2, [0x5A, 0x57]]]))
 
     def test_undeclared_is_refused(self):
         self.refused("without a table", self.CODE, self.BODY, resident=True, around=self.AROUND, cases=self.cases())
 
     def test_refused_when_the_table_is_not_in_the_bytes(self):
         self.refused("table in the bytes differs", self.CODE, self.BODY,
-                     **self.run_it(jtabs=[[0x44, 0x20, 3, [0x48, 0x4B]]]))
+                     **self.run_it(jtabs=[[0x53, 0x20, 3, [0x57, 0x5A]]]))
         self.refused("does not index this table", self.CODE, self.BODY,
-                     **self.run_it(jtabs=[[0x44, 0x22, 2, [0x48, 0x4B]]]))
+                     **self.run_it(jtabs=[[0x53, 0x22, 2, [0x57, 0x5A]]]))
+
+    def test_refused_with_more_or_fewer_entries_than_the_bytes_allow(self):
+        for table, around in (([[0x53, 0x20, 1, [0x57]]], self.AROUND),
+                              ([[0x53, 0x20, 3, [0x57, 0x5A, 0x5D]]], [(0x20, "57005a005d00")])):
+            with self.subTest(table[0][2]):
+                self.refused("the bytes allow 2 entries", self.CODE, self.BODY,
+                             **self.run_it(jtabs=table, around=around))
+
+    def test_refused_without_the_compare_and_branch_in_front(self):
+        for name, code in (("a jump with nothing in front", "8b1e0001" + "90" * 15 + "ffa72000" "b001cb" "b002cb"),
+                           ("another bound below", self.CODE.replace("80ebfe", "80ebfd")),
+                           ("another branch", self.CODE.replace("7303", "7703"))):
+            with self.subTest(name):
+                self.refused("do not bound", code, self.BODY, **self.run_it())
+
+    def test_refused_when_a_jump_passes_by_the_compare(self):
+        self.refused("passes by the compare", self.FRONT + "ebef" "cb", self.BODY, **self.run_it())   # jmp 4Eh
 
     def test_refused_where_there_is_no_such_jump(self):
-        self.refused("without a table", self.CODE, self.BODY, **self.run_it(jtabs=[[0x40, 0x20, 2, [0x48, 0x4B]]]))
+        self.refused("without a table", self.CODE, self.BODY, **self.run_it(jtabs=[[0x40, 0x20, 2, [0x57, 0x5A]]]))
         self.refused("no jump through memory", self.CODE, self.BODY,
-                     **self.run_it(jtabs=self.TABLE + [[0x40, 0x20, 2, [0x48, 0x4B]]]))
+                     **self.run_it(jtabs=self.TABLE + [[0x40, 0x20, 2, [0x57, 0x5A]]]))
         self.refused("jtabs is not called for", "cb", RETF, resident=True, jtabs=[])
 
     def test_refused_for_an_overlay_routine(self):
         self.refused("jtabs is not called for", self.CODE, self.BODY, **self.run_it(resident=False))
 
-    def test_case_with_another_table_or_index_fails(self):
-        self.refused("table differs", self.CODE, self.BODY, **self.run_it(cases=self.cases(table="4b004800")))
-        self.refused("outside its table", self.CODE, self.BODY, **self.run_it(cases=self.cases(index="0400")))
+    def test_case_with_another_table_fails(self):
+        self.refused("table differs", self.CODE, self.BODY, **self.run_it(cases=self.cases(table="5a005700")))
 
 
 class LongRun(Forms):
@@ -690,14 +741,14 @@ class LongRun(Forms):
                      long_run=self.REASON)
 
     def test_undeclared_is_refused(self):
-        self.refused("", self.CODE, self.BODY)
+        self.refused("did not reach its end", self.CODE, self.BODY)
 
     def test_the_fixed_limit_still_stops_a_case(self):
-        self.refused("", "b9c07590e2fdcb", "c->cx = 0u;\n" + RETF, long_run=self.REASON)     # 30144 turns
+        self.refused("did not reach its end", "b9c07590e2fdcb", "c->cx = 0u;\n" + RETF, long_run=self.REASON)  # 30144
         self.assertEqual(C.long_run_limit({"long_run": "x"}), 30000)
 
     def test_a_number_cannot_be_chosen(self):
-        self.refused("", self.CODE, self.BODY, instruction_limit=10 ** 6, instruction_limit_reason="x")
+        self.refused("unknown key", self.CODE, self.BODY, instruction_limit=10 ** 6, instruction_limit_reason="x")
 
     def test_refused_without_a_reason(self):
         for reason in ("", " ", 30000, True):
@@ -736,13 +787,14 @@ class UnitHeader(unittest.TestCase):
         fake = {"overlay_inventory": types.SimpleNamespace(find_units=lambda *_: found,
                                                            parse_mz=lambda _: {"header_bytes": 0}),
                 "resident_loader_map": types.SimpleNamespace(unpack=lambda _: (self.image(),),
-                                                             relocations=None)}
+                                                             relocations=lambda *_: ([],))}
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "GAME.OVR").write_bytes(self.OVR)
             (Path(folder) / "START.EXE").write_bytes(b"MZ")
             with mock.patch.multiple(C, DOS=Path(folder), OVR_SHA=sha256(self.OVR).hexdigest(),
                                      EXE_SHA=sha256(b"MZ").hexdigest()), mock.patch.dict(sys.modules, fake):
-                return C.program(dict(id=ROW, unit=self.UNIT, **keys))
+                where = {} if "segment" in keys else {"unit": self.UNIT}
+                return C.program(dict(dict(id=ROW, **where), **keys))
 
     def test_passes(self):
         self.assertEqual(self.program([], unit_header=self.PIN)[1], [2])
@@ -764,8 +816,68 @@ class UnitHeader(unittest.TestCase):
     def test_undeclared_is_refused(self):
         self.refused_header("does not list the unit")
 
+    def test_key_refused_for_a_resident_row(self):
+        row = dict(id="RES_0000_0040", segment=0, start=0x40)
+        self.program([], **row)
+        for pin in (self.PIN, {"exe_sha256": "0" * 64, "offset": -1}):
+            with self.subTest(pin):
+                self.refused_header("not called for", unit_header=pin, **row)
+
     def test_key_refused_for_a_listed_unit(self):
         self.refused_header("not called for", listed=[self.UNIT], unit_header=self.PIN)
+
+
+class NothingIsIgnored(Forms):
+    """A key the checker does not know, or a reply or poke that no form takes, is refused."""
+    def test_unknown_keys(self):
+        entry = {"seg": 0x10, "off": 0x20, "far": 1, "load": 0x1234, "args": 0}
+        self.refused("unknown key", "cb", RETF, dead=[])
+        self.refused("unknown key", "cb", RETF, evnts=["out"])
+        self.refused("unknown key", "cb", RETF, cases=[case(stopp=1)])
+        self.refused("unknown key", "9a20001000cb", "if (!call_0010_0020(m, c, 0x45u)) return;\n" + RETF,
+                     decls="DOS16_CALL_FAR(0010, 0020)", calls=[dict(entry, arg=0)], fixups=[(0x43, 0x1234)])
+
+    def test_a_poke_at_a_port_or_interrupt_event(self):
+        for code, body, events in ((Out.CODE, Out.BODY, ["out"]), (In.CODE, In.BODY, ["in"]),
+                                   (Interrupt.CODE, Interrupt.BODY, ["int"])):
+            with self.subTest(events):
+                self.refused("poke at an IN, OUT or INT", code, body, events=events,
+                             cases=[case(pokes=[(DS + 0x80, "00")]), dict(case(), pokes=[[1, DS + 0x80, "00"]])])
+
+
+class OnlyTheListedForms(Forms):
+    """What the rows that need these forms do not use is refused, not modelled."""
+    def test_only_in_al_from_an_immediate_port(self):
+        self.refused("only IN AL, imm8", "eccb", "if (!dos16_in8(m, c, c->dx, 0x40u, 0x41u)) return;\n" + RETF,
+                     events=["in"])
+
+    def test_only_the_listed_dos_and_bios_calls(self):
+        for code, number in (("cd16cb", "16"), ("b409cd21cb", "21"), ("b400cd21cb", "21"), ("cd20cb", "20"),
+                             ("b431cd21cb", "21"), ("cd27cb", "27"), ("b401cd10cb", "10")):
+            with self.subTest(code):
+                self.refused("not a supported DOS or BIOS call", code, RETF, events=["int"])
+
+    def test_only_these_reply_registers(self):
+        for name in ("dx", "si", "di", "ds"):
+            with self.subTest(name):
+                self.refused("cannot return", Interrupt.CODE, Interrupt.BODY, events=["int"],
+                             cases=[case(int={"1": {name: 1}})])
+
+    def test_only_a_far_jump_through_cs(self):
+        for code in ("ff2e1000cf", "26ff2e1000cf", "2effaf1000cf"):  # DS:, ES:, CS:[BX+10h]
+            with self.subTest(code):
+                self.refused("far jump not through CS", code, "iret(m, c);", ret="iret", events=["ljmp"])
+
+    def test_only_these_indirect_operands(self):
+        entry = [{"seg": 0, "off": START, "far": 1, "indirect": 1, "load": 0, "args": 0}]
+        for code in ("ff9f0001cb", "26ff1e0001cb", "ff9c0001cb"):    # [BX+100h], ES:[100h], [SI+100h]
+            with self.subTest(code):
+                self.refused("indirect call of this form", code, RETF, calls=entry)
+
+    def test_near_true_only_for_a_plain_ret(self):
+        entry = [{"seg": 0, "off": 0x50, "far": 0, "load": 0, "args": 2, "near_true": 1}]
+        self.refused("plain RET", "50" "e80c00" "cb", "push16(m, c, c->ax); if (!call_near_0050(m, c, 0x44u)) return;\n"
+                     + RETF, decls="DOS16_CALL_NEAR_RET(0050)", calls=entry, around=[(0x50, "c20200")])
 
 
 class Every(unittest.TestCase):

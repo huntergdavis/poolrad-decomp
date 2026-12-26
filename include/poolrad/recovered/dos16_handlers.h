@@ -4,8 +4,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Original routines in readable C on flat RAM. Each takes the machine just after
- * the far call that entered it, and leaves it as the original does after its RETF. */
+/* Original routines in readable C on flat RAM. Each takes the machine as it is at the
+ * routine's first instruction and leaves it as the original does. Most are entered by a
+ * far call and end in RETF. Some are entered by a near call and end in RET, or by an
+ * interrupt and end in IRET, and some never return: the Halt, a DOS call that ends the
+ * program, or a far jump through memory. */
 #define PR_DOS16_RAM_SIZE 0x100000u
 
 typedef struct {
@@ -25,12 +28,12 @@ typedef enum {
  * An outside routine returns with the caller's BP; otherwise the C stops with
  * PR_DOS16_TRANSFER. docs/re/DOS16_OUTSIDE_CALLS.md says what is known of the original's. */
 /* A routine with IN, OUT, INT or a far jump through memory reports each one to the
- * same callback, with one of these as seg. off is the port, the interrupt number or
- * the offset of the jump. CS:IP is the instruction; for the jump it is the target,
- * and the routine does not go on. For IN the callback sets AL. For IN, OUT and INT the
+ * same callback, with one of these as seg. off is the port, the interrupt number or,
+ * for the jump, the offset of the jump instruction itself, not where it goes. CS:IP is
+ * the instruction; for the jump CS:IP is already the target, and the routine does not
+ * go on. For IN the callback sets AL. For IN, OUT and INT the
  * callback also sets IP to the address behind the instruction; any other value stops the C
- * with PR_DOS16_TRANSFER. After INT 20h or INT 21h with AH=00h or 4Ch the routine does not
- * go on either. */
+ * with PR_DOS16_TRANSFER. After INT 21h with AH=4Ch the routine does not go on either. */
 #define PR_DOS16_EVENT_OUT 0xFFF0u
 #define PR_DOS16_EVENT_IN 0xFFF1u
 #define PR_DOS16_EVENT_INT 0xFFF2u

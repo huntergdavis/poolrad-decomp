@@ -19,25 +19,38 @@ exception is an instruction that dos16_unreachable.json names and
 dos16_unreachable.py proves, in the same run, can never run.
 
 A case file may declare forms that most routines do not have. Each form is on
-only when its key is there, and is refused when the bytes do not call for it:
+only when its key is there, and is refused when the bytes do not call for it. The
+forms cover what the routines that need them use and nothing more:
 
-    "ret": "ret" | "iret" | "noreturn"   how the routine ends; without it, RETF
-    "events": ["in", "int", "ljmp", "out"]   which of these it runs (8-bit IN and OUT)
-    "jtabs": [[site, table, count, [targets]]]   a resident routine's JMP [reg+table]
-    "unit_header": {"exe_sha256": h, "offset": n}   the unit's header is at offset n of the
-                                         expanded START.EXE; find_units does not list the unit
+    "ret": "ret" | "iret" | "noreturn"   ends in RET, IRET or the Halt; without it, RETF
+    "events": ["in", "int", "ljmp", "out"]   which of these it runs:
+        IN AL,imm8    OUT imm8,AL    OUT DX,AL
+        INT 10h with AH=00h, 0Fh or 13h; INT 21h with AH=25h or 35h
+        INT 21h with AH=4Ch, which ends the program and so the run, like the Halt
+        JMP FAR CS:[address]
+    "jtabs": [[site, table, count, [targets]]]   a resident routine's jump table, for one
+        dispatcher only: cmp bl,N / jae / jmp / sub bh,bh / sub bl,N / add bl,bl /
+        jmp [bx+table]. count must be the 100h-N entries those bytes allow, and no
+        jump of the walked code may pass by the compare.
+    "unit_header": {"exe_sha256": h, "offset": n}   an overlay unit whose header is at
+        offset n of the expanded START.EXE (at most 512 stubs); find_units does not list it
     "long_run": reason                   a case runs more than 20000 instructions, at most 30000
-    a call with "indirect": 1            "off" is an LCALL [mem], "args" what its callee removes;
-                                         dos16_targets.py compares it with the callee's RETF n
-    a call with "near_true": 1           CALL without PUSH CS to a routine that ends in RET;
-                                         "jtabs" on the call if the callee leaves through one
+    a call with "indirect": 1            "off" is an LCALL [address] or [DI+address], "args"
+        what its callee removes. dos16_targets.py compares it with the RETF n of the
+        targets the program stores, and each case's live target is compared too when it
+        is a routine that can be followed; any other live target is synthetic, and the
+        result line says so
+    a call with "near_true": 1           CALL without PUSH CS to a routine that ends in
+        plain RET; "jtabs" on the call if the callee leaves through one
 
-IN, OUT, INT and a far JMP through memory are outside events like a call: all
-registers and all RAM are compared there and the stub answers for the hardware or
-the handler. After an IN, OUT or INT the stub leaves IP behind the instruction, and
-the C stops if that is not the next address it names. A case may set what an INT returns: "int": {"<event number>":
-{"ax": .., "flags": ..}}. INT 20h and INT 21h with AH=00h or 4Ch end the program,
-so they end the run, like the Halt. INT 27h and INT 21h AH=31h are refused.
+IN, OUT, INT and the far JMP are outside events like a call: all registers and all
+RAM are compared there and the stub answers for the hardware or the handler. After
+an IN, OUT or INT the stub leaves IP behind the instruction, and the C stops if that
+is not the next address it names. A case may set what an INT returns: "int":
+{"<event number>": {"ax": .., "flags": ..}}, for AX, BX, CX, ES and FLAGS. Refused:
+a reply for an INT that does not return before the case's stop, "al" for an OUT, a
+poke at an IN, OUT or INT, and every key of a case file that this checker does not
+read. "al" and pokes for events that never happen are ignored, as for calls.
 
 AF after a shift is undefined. The library sets it to 1. This checker builds the
 C with 0, as Unicorn leaves it, so it says nothing about AF after a shift.
@@ -49,6 +62,7 @@ import json
 import os
 from pathlib import Path
 import random
+import re
 import struct
 import subprocess
 import sys
@@ -142,7 +156,14 @@ OK, CALL_ABORT = 0, 2
 INSTRUCTION_LIMIT = 20000    # instructions one case may run
 LONG_RUN_LIMIT = 30000       # with "long_run"; see long_run_limit()
 HALT = dos16_targets.HALT    # the Turbo Pascal Halt, which never comes back (check_callee_bp.HALT)
-INT_REGS = ("ax", "bx", "cx", "dx", "si", "di", "ds", "es", "flags")   # what a case may make an INT return
+# The forms cover what the routines that need them use and nothing more; the rest is refused, not modelled.
+INT_REGS = ("ax", "bx", "cx", "es", "flags")          # what a case may make an INT return
+INT_FUNCTIONS = {0x10: (0x00, 0x0F, 0x13), 0x21: (0x25, 0x35, 0x4C)}    # {INT: its AH values}
+ENDS_PROGRAM = (0x21, 0x4C)
+ROW_KEYS = {"id", "source", "symbol", "unit", "segment", "start", "end", "sha256", "calls", "fixups", "cases",
+            "ret", "events", "jtabs", "unit_header", "long_run"}
+CALL_KEYS = {"seg", "off", "far", "load", "args", "indirect", "near_true", "jtabs"}
+CASE_KEYS = {"seed", "layout", "pokes", "al", "stop", "int", "note", "max_calls"}
 # the callback's "segment" for the events that are not calls, as in dos16_handlers.h
 EVENT = {"out": 0xFFF0, "in": 0xFFF1, "int": 0xFFF2, "ljmp": 0xFFF3}
 RETURNS = ("ret", "retf", "iret")
@@ -202,6 +223,7 @@ def program(row):
     ovr, exe = (DOS / "GAME.OVR").read_bytes(), (DOS / "START.EXE").read_bytes()
     assert sha256(ovr).hexdigest() == OVR_SHA and sha256(exe).hexdigest() == EXE_SHA
     if "segment" in row:                 # a resident routine: START.EXE as its own loader expands it
+        assert "unit_header" not in row, (row["id"], "unit_header is not called for")
         from resident_loader_map import relocations, unpack
         expanded, base = bytes(unpack(exe)[0]), row["segment"] * 16
         assert row["id"] == "RES_%04X_%04X" % (row["segment"], row["start"]) and "unit" not in row
@@ -301,16 +323,56 @@ def check_events(row, ins):
         if word in EVENT:
             assert word == i.mnemonic, (row["id"], "not supported", hex(i.address), i.mnemonic)
             if word == "ljmp":
-                assert "[" in i.op_str, (row["id"], "far jump not through memory", hex(i.address))
+                assert re.fullmatch(r"cs:\[(0x[0-9a-f]+|\d+)\]", i.op_str), (
+                    row["id"], "far jump not through CS:[address]", hex(i.address), i.op_str)
             if word in ("in", "out"):
                 assert "al" in i.op_str.split(", "), (row["id"], "only 8-bit IN and OUT", hex(i.address))
+            assert word != "in" or "dx" not in i.op_str, (row["id"], "only IN AL, imm8", hex(i.address))
+            if word == "int":
+                assert int(i.op_str, 0) in INT_FUNCTIONS, (
+                    row["id"], "not a supported DOS or BIOS call", "INT %s" % i.op_str)
             found.add(word)
     assert row.get("events", []) == sorted(found) and ("events" not in row or found), (
         row["id"], "events must list exactly these", sorted(found))
 
 
+def table_bound(code, site):
+    """How many entries the JMP [BX+table] at site can reach, read from the compare and branch in front of it.
+
+    The one dispatcher that is accepted, byte for byte, with the same bound N in both places:
+
+        cmp bl,N / jae +3 / jmp elsewhere / sub bh,bh / sub bl,N / add bl,bl / jmp [bx+table]
+
+    Behind the taken jae BL is N..0FFh, so BX is 0, 2, ... 2*(0FFh-N): 100h-N entries (N >= 80h, so the
+    doubling stays in BL). None for anything else; past_the_compare() keeps other ways in out.
+    """
+    head = code[site - 15:site] if site >= 15 else b""
+    if (len(head) != 15 or code[site:site + 2] != b"\xff\xa7" or head[2] != head[12] or head[2] < 0x80
+            or (head[:2], head[3:6], head[8:12], head[13:]) != (
+                b"\x80\xfb", b"\x73\x03\xe9", b"\x2a\xff\x80\xeb", b"\x02\xdb")):
+        return None
+    return 0x100 - head[2]
+
+
+def past_the_compare(row, start, insns, tables):
+    """No jump, call, table entry or entry point of the walked code lands between a table's compare and its
+    jump; the one way in is the compare's own jae. insns is what was walked, tables {site: targets}."""
+    ways = [(None, start)] + [(None, t) for targets in tables.values() for t in targets]
+    for i in insns:
+        if i.mnemonic == "lcall" and not pointer(i):
+            seg, off = far_target(i)
+            ways += [(i.address, off)] if seg == row.get("segment") else []
+        elif i.mnemonic != "ljmp" and i.mnemonic.startswith(("j", "loop", "call")) and not pointer(i):
+            ways.append((i.address, int(i.op_str, 0) & 0xFFFF))
+    for site in tables:
+        for at, to in ways:
+            assert not site - 15 < to <= site or (at, to) == (site - 12, site - 7), (
+                row["id"], "a way into the table's dispatcher passes by the compare", hex(to))
+
+
 def check_table(row_id, code, insn, site, table, count, targets):
-    """insn is the JMP [reg+table] at site, and the table's words in the bytes are the targets."""
+    """insn is the JMP [reg+table] at site, the table's words in the bytes are the targets, and there are as
+    many as the bytes in front of the jump allow: never only as many as the case file says."""
     from capstone import x86
     assert insn is not None and insn.mnemonic == "jmp" and pointer(insn) and insn.operands[0].type == x86.X86_OP_MEM, (
         row_id, "no jump through memory", hex(site))
@@ -319,6 +381,9 @@ def check_table(row_id, code, insn, site, table, count, targets):
             and m.disp == table), (row_id, "the jump does not index this table", hex(site))
     assert count == len(targets) > 0 and targets == [word(code, 0, table + 2 * k) for k in range(count)], (
         row_id, "the table in the bytes differs", hex(site))
+    bound = table_bound(code, site)
+    assert bound is not None, (row_id, "the bytes in front of the jump do not bound this table", hex(site))
+    assert count == bound, (row_id, "the bytes allow %d entries, not %d" % (bound, count), hex(site))
 
 
 def check_tables(row, code, ins):
@@ -327,6 +392,7 @@ def check_tables(row, code, ins):
     assert "jtabs" not in row or row["jtabs"] and "segment" in row, (row["id"], "jtabs is not called for")
     for site, table, count, targets in row.get("jtabs", ()):
         check_table(row["id"], code, at.get(site), site, table, count, targets)
+    past_the_compare(row, row.get("start"), ins, {site: targets for site, _, _, targets in row.get("jtabs", ())})
 
 
 def check_near_returns(row, code, ins):
@@ -341,6 +407,7 @@ def check_near_returns(row, code, ins):
             assert "jtabs" not in c, (row["id"], "jtabs on a call is for a near_true callee", c["off"])
             continue
         assert c["near_true"] == 1 and not c["far"], (row["id"], "near_true is for a near call", c["off"])
+        assert c["args"] == 0, (row["id"], "near_true is only for a callee that ends in plain RET", c["off"])
         for i in ins:
             if i.mnemonic == "call" and int(i.op_str, 16) == c["off"]:
                 before = ends.get(i.address)
@@ -354,6 +421,9 @@ def check_near_returns(row, code, ins):
             tables[site] = targets
         found, complete = dos16_targets.returns_of(code, c["off"], tables, seen)
         assert set(tables) <= seen, (row["id"], "the callee does not reach its table", hex(c["off"]))
+        cs = decoder()
+        walked = [next(cs.disasm(code[a:a + 16], a, 1), None) for a in seen]
+        past_the_compare(row, c["off"], [i for i in walked if i is not None], tables)
         assert complete and found == {("ret", c["args"])}, (
             row["id"], "the callee does not end in RET %d" % c["args"], hex(c["off"]), sorted(found))
 
@@ -371,8 +441,37 @@ def indirect_args(row, ins):
         print("\n".join(dos16_targets.check(row["id"], sites, whole_program())))
 
 
+def live_target(row_id, site, seg, off, args, synthetic):
+    """Where a call through a pointer goes in this case. A routine that dos16_targets can follow must remove
+    the case file's "args"; anything else is a synthetic target, named in the result line."""
+    found, _ = dos16_targets.follow(whole_program(), seg, off)
+    if found is None:
+        synthetic.add((seg, off, args))
+        return
+    assert found == {("retf", args)}, (row_id, "the live target of the call does not end in RETF %d" % args,
+                                       hex(site), "%04X:%04X" % (seg, off), sorted(found))
+
+
+def synthetic_note(synthetic):
+    """The part of the result line that names the targets whose argument bytes nothing checked."""
+    if not synthetic:
+        return ""
+    names = sorted({"%04X:%04X" % (seg, off) for seg, off, _ in synthetic})
+    shown = ", ".join(names[:4]) + (" and %d more" % (len(names) - 4) if len(names) > 4 else "")
+    return ", synthetic indirect target%s %s (args %s from the case file)" % (
+        "s" if len(names) > 1 else "", shown, "/".join(map(str, sorted({a for _, _, a in synthetic}))))
+
+
+def check_keys(row):
+    """A key this checker does not read would be ignored, so it is refused."""
+    for what, keys, known in [("row", row, ROW_KEYS)] + [("call", c, CALL_KEYS) for c in row["calls"]] + [
+            ("case", c, CASE_KEYS) for c in row["cases"]]:
+        assert set(keys) <= known, (row["id"], "unknown key in the case file", what, sorted(set(keys) - known))
+
+
 def original(row):
     """The body from GAME.OVR or START.EXE with its call segments loaded, and the stub addresses."""
+    check_keys(row)
     start, end = row["start"], row["end"]
     code, sites, _ = program(row)
     body = code[start:end]
@@ -387,6 +486,8 @@ def original(row):
     for i in ins:                        # the case file must list exactly the calls in the bytes
         if i.mnemonic == "lcall":
             if pointer(i):
+                assert re.fullmatch(r"\[(di \+ )?(0x[0-9a-f]+|\d+)\]", i.op_str), (
+                    row["id"], "indirect call of this form is not supported", hex(i.address), i.op_str)
                 pointers.add(i.address)
             else:
                 far.add(far_target(i))
@@ -394,7 +495,8 @@ def original(row):
             assert not pointer(i), (row["id"], "near call through a pointer is not supported", hex(i.address))
             near.add((0, int(i.op_str, 16)))
     indirect = [c for c in row["calls"] if "indirect" in c]
-    assert all(c["indirect"] == 1 and c["far"] and c["seg"] == 0 and c["load"] == 0 for c in indirect)
+    assert all(c["indirect"] == 1 and c["far"] and c["seg"] == 0 and c["load"] == 0 for c in indirect), (
+        row["id"], "an indirect call has indirect 1, far 1, seg 0 and load 0")
     assert sorted(c["off"] for c in indirect) == sorted(pointers), (row["id"], "indirect calls", sorted(pointers))
     indirect_args(row, ins)
     direct = [c for c in row["calls"] if "indirect" not in c]
@@ -516,14 +618,16 @@ def device_number(insn, regs):
 
 
 def interrupt_kind(row, number, ax):
-    """"exit" for a DOS call that ends the program, else "int"."""
+    """"exit" for the DOS call that ends the program, else "int"."""
     ah = ax >> 8
-    assert number != 0x27 and (number != 0x21 or ah != 0x31), (row["id"], "stays resident: not supported")
-    return "exit" if number == 0x20 or number == 0x21 and ah in (0x00, 0x4C) else "int"
+    assert ah in INT_FUNCTIONS.get(number, ()), (
+        row["id"], "not a supported DOS or BIOS call", "INT %02Xh AH=%02Xh" % (number, ah))
+    return "exit" if (number, ah) == ENDS_PROGRAM else "int"
 
 
-def run_original(row, image, stubs, case, reached, lengths=None):
-    """The events, the final registers and the final RAM; lengths gets the instructions the case ran."""
+def run_original(row, image, stubs, case, reached, lengths=None, synthetic=None):
+    """The events, the final registers and the final RAM; lengths gets the instructions the case ran,
+    synthetic the targets of indirect calls that are no known routine."""
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
     from unicorn import x86_const as x86
     ids = [getattr(x86, "UC_X86_REG_" + ("EFLAGS" if n == "flags" else n.upper())) for n in REGS]
@@ -538,6 +642,7 @@ def run_original(row, image, stubs, case, reached, lengths=None):
     emu.mem_map(0, RAM_SIZE)
     emu.mem_write(0, bytes(ram))
     events, done, landing = [], [], []
+    synthetic = set() if synthetic is None else synthetic
     ran = [0]
 
     def read():
@@ -570,7 +675,9 @@ def run_original(row, image, stubs, case, reached, lengths=None):
             if kind == "ljmp":
                 outside_event(kind, EVENT[kind], site, args)
             else:
-                outside_event(kind, read()["cs"], read()["ip"], args)
+                seg, off = read()["cs"], read()["ip"]
+                live_target(row["id"], site, seg, off, args, synthetic)
+                outside_event(kind, seg, off, args)
         elif address in stubs:
             seg, off, args = stubs[address]
             outside_event("halt" if (seg, off) in stop_at else "near" if address in bare else "far", seg, off, args)
@@ -578,7 +685,7 @@ def run_original(row, image, stubs, case, reached, lengths=None):
             done.append("return")
             emu.emu_stop()
         else:
-            assert low <= address < high, hex(address)
+            assert low <= address < high, (row["id"], "execution left the body", hex(address))
             at = address - (CODE_SEG << 4)
             reached.add(at)
             ran[0] += 1
@@ -602,12 +709,16 @@ def run_original(row, image, stubs, case, reached, lengths=None):
     write(regs)
     emu.hook_add(UC_HOOK_CODE, on_code)
     emu.emu_start(low, RAM_SIZE, count=long_run_limit(row))
-    assert done == ["stop" if case["stop"] else "return"], done
+    assert done == ["stop" if case["stop"] else "return"], (row["id"], "the case did not reach its end or stop", done)
     if lengths is not None:
         lengths.append(ran[0])
-    if not case["stop"]:
-        returning = {str(k) for k, e in enumerate(events, 1) if e[4] == "int"}
-        assert set(case.get("int", {})) <= returning, (row["id"], "int values for no INT that returns")
+    answered = {str(k): e[4] for k, e in enumerate(events, 1) if case["stop"] != k}     # the stop takes no reply
+    assert set(case.get("int", {})) <= {k for k, kind in answered.items() if kind == "int"}, (
+        row["id"], "int values for no INT that returns")
+    assert not any(answered.get(k) == "out" for k in case.get("al", {})), (
+        row["id"], "al names an OUT, which takes no reply")
+    assert not any(answered.get(str(when)) in ("in", "out", "int") for when, _, _ in case["pokes"] if when), (
+        row["id"], "a poke at an IN, OUT or INT: no handler writes memory here")
     if case["stop"] or events and events[-1][4] == "exit":
         assert events[-1][3][low:high] == image, "the case overwrites the code"
         return events, events[-1][2], events[-1][3]
@@ -623,9 +734,9 @@ def difference(got_regs, got_ram, want_regs, want_ram):
     return out
 
 
-def compare(row, image, stubs, model, number, case, reached):
+def compare(row, image, stubs, model, number, case, reached, synthetic=None):
     lengths = []
-    events, want_regs, want_ram = run_original(row, image, stubs, case, reached, lengths)
+    events, want_regs, want_ram = run_original(row, image, stubs, case, reached, lengths, synthetic)
     ram, regs, _ = entry(row, image, case)
     memory = (ctypes.c_uint8 * RAM_SIZE).from_buffer(ram)
     state, got = Cpu(**regs), []
@@ -685,17 +796,17 @@ def main():
         for row in rows:
             image, stubs = original(row)
             never = never_run(row, listed.get(row["id"]))
-            reached, stopped, returned, lengths = set(), set(), 0, []
+            reached, stopped, returned, lengths, synthetic = set(), set(), 0, [], set()
             for number, case in enumerate(row["cases"], 1):
                 lengths.append(compare(row, image, stubs, models[row["id"]], number, case,
-                                       stopped if case["stop"] else reached))
+                                       stopped if case["stop"] else reached, synthetic))
                 returned += not case["stop"]
             assert "long_run" not in row or max(lengths) > INSTRUCTION_LIMIT, (
                 row["id"], "long_run is not called for: the longest case runs", max(lengths))
             require_coverage(row["id"], instruction_starts(row, image), returned, reached, never, stopped)
-            print("%s original-byte full-state parity: %d cases, %d instructions reached%s" % (
+            print("%s original-byte full-state parity: %d cases, %d instructions reached%s%s" % (
                 row["id"], len(row["cases"]), len(reached),
-                ", %d listed as never run" % len(never) if never else ""))
+                ", %d listed as never run" % len(never) if never else "", synthetic_note(synthetic)))
 
 
 if __name__ == "__main__":

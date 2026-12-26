@@ -8,7 +8,9 @@ cell the call reads,
     mov ax,off / mov dx,seg / mov [cell],ax / mov [cell+2],dx
 
 which is what the compiler writes for "p := @routine". Every target must end in
-RETF with exactly the case file's "args".
+RETF with exactly the case file's "args". For a table [reg+address] the slots are
+read four bytes apart up to the first one without such a store; a slot behind a
+gap is not seen. Slot 0 is left out when a direct LCALL uses that cell (cells_of).
 
 What this does not see: a pointer that reaches the cell another way (a block
 move, a load from a file, a store through a register). A call whose cell has no
@@ -83,9 +85,9 @@ def stores(program):
 def follow(program, seg, off):
     """({(mnemonic, n)} of the routine at seg:off, where it starts), or (None, why not)."""
     image, ovr = program["resident"], program["ovr"]
-    at = seg * 16 + off
-    if image[at:at + 2] != b"\xcd\x3f":       # a resident routine
-        code, start = image, at
+    at, origin = seg * 16 + off, 0
+    if image[at:at + 2] != b"\xcd\x3f":       # a resident routine, walked inside its own segment
+        code, start, origin = image[seg * 16:seg * 16 + 0x10000], off, seg * 16
     else:                                     # an overlay stub: the unit's header is at seg:0
         head = seg * 16
         if image[head:head + 4] != b"\xcd\x3f\x00\x00" or off < 32 or (off - 32) % 5:
@@ -99,7 +101,7 @@ def follow(program, seg, off):
     found, complete = returns_of(code, start)
     if not complete or not found:
         return None, "its returns cannot all be followed"
-    return found, start
+    return found, origin + start
 
 
 def called_directly(program, at):
