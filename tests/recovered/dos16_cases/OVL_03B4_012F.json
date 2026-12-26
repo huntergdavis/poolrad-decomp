@@ -1,0 +1,18 @@
+{
+ "id": "OVL_03B4_012F",
+ "source": "src/recovered/overlay_u3b4_handler_012f_dos16.c",
+ "symbol": "pr_ovl_03b4_012f",
+ "unit": 948,
+ "start": 303,
+ "end": 365,
+ "sha256": "c10ba3f539b4157aab88a4e4bd572aae8f439c3bef2b29403a8f8664a5eb17ba",
+ "calls": [],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [[0, 950278, "0b"]], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [[0, 950278, "09"]], "al": {}, "stop": null},
+  {"seed": 3, "layout": 0, "pokes": [[0, 950278, "db"]], "al": {}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [[0, 950278, "06"]], "al": {}, "stop": null},
+  {"seed": 5, "layout": 0, "pokes": [[0, 950278, "00"]], "al": {}, "stop": null}
+ ]
+}

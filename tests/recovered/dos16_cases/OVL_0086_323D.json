@@ -1,0 +1,17 @@
+{
+ "id": "OVL_0086_323D",
+ "source": "src/recovered/overlay_u86_handler_323d_dos16.c",
+ "symbol": "pr_ovl_0086_323d",
+ "unit": 134,
+ "start": 12861,
+ "end": 12938,
+ "sha256": "2ec1f95931eeb474593d0733ece3c8d582ab3a2a4d1c23b9de59d8f0bb5e87cd",
+ "calls": [],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [[0, 950276, "00000000"]], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [[0, 950276, "00100040"], [0, 266286, "02"], [0, 218530, "0a"]], "al": {}, "stop": null},
+  {"seed": 3, "layout": 0, "pokes": [[0, 950276, "00100040"], [0, 266286, "02"], [0, 218530, "0e"]], "al": {}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [[0, 950276, "00100040"], [0, 266286, "02"], [0, 218530, "0c"]], "al": {}, "stop": null}
+ ]
+}
