@@ -1,0 +1,14 @@
+{
+ "id": "OVL_0086_3092",
+ "source": "src/recovered/overlay_u86_handler_3092_dos16.c",
+ "symbol": "pr_ovl_0086_3092",
+ "unit": 134,
+ "start": 12434,
+ "end": 12439,
+ "sha256": "fc1e97b8fe4158fdf9a46de4d3a1b4a04602fb787f6793778bc6d2b7a758d780",
+ "calls": [],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [], "al": {}, "stop": null}
+ ]
+}
