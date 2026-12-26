@@ -177,7 +177,7 @@ The pinned sweeps have 2,701 single changes: 2,337 reported by their checker, 70
 | `OVL_0038_2122` | 136 | claim-read | reader: L136 only visible at return when M37=0: cmp(1,0) and cmp(2,0) give identical flags; otherwise L144 overwrites |
 | `OVL_0038_2122` | 144, 162, 199, 205, 213, 221 | same-code |  |
 | `OVL_0038_2122` | 205 | claim-read | reader: L205 v32>0: CF=0 either way (dec8 keeps it); then L213 cmp |
-| `OVL_0038_2122` | 213 | claim-read | reader: the comparison with zero leaves CF clear in both versions; the decrement that may follow keeps CF and sets the other flags, and the comparison at C line 221 sets all of them again before any call. |
+| `OVL_0038_2122` | 213 | claim-read | reader: line 214 tests the value itself, not FLAGS. Comparing with 1 instead of 0 leaves another CF when the byte is 0; the decrement of line 217 keeps CF; but the comparison at C line 221 sets all flags again on both paths before any call. |
 | `OVL_0038_2122` | 221 | claim-read | reader: L221 CF passes through inc8 L229, but L234 cmp overwrites before any call |
 | `OVL_0038_2122` | 133 | read | set_al sets no flags, line 134 stores limit directly rather than AL, and line 135 immediately overwrites AL with 1 before any read or call. |
 | `OVL_0038_2122` | 144, 162 | flags-safe |  |
