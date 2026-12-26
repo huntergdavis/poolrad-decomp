@@ -1,0 +1,406 @@
+routine	kind	text	detail	source	line
+OVL_001C_00F4	title	raw-CPU ECL GOTO composing U25 +0000 and a public raw-CPU U25 +06AF		docs/re/U1C_GOTO_00F4_CPU.md	1
+OVL_001C_0111	title	raw GOSUB chain		docs/re/U1C_GOSUB_0111_CPU.md	1
+OVL_001C_0856	literal	PIC	literal at 0852h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	122
+OVL_001C_0AED	title	raw-CPU ECL COMPARE AND composing U25 +0000/+0136 and SYSTEM FillChar		docs/re/U1C_COMPARE_AND_0AED_CPU.md	1
+OVL_001C_0C74	literal	BACPAC	literal at 0C6Dh	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	138
+OVL_001C_125D	title	CLEARMONSTERS: raw FillChar and FreeMem composition		docs/re/U1C_CLEARMONSTERS_125D_CPU.md	1
+OVL_001C_179B	literal	BACPAC	literal at 178Fh	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	92
+OVL_001C_179B	literal	ICON	literal at 1796h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	93
+OVL_001C_18F8	title	raw ON GOTO / ON GOSUB		docs/re/U1C_ON_GOTO_18F8_CPU.md	1
+OVL_001C_25CB	literal	~HAUGHTY ~SLY ~NICE ~MEEK ~ABUSIVE	literal at 25A8h	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	102
+OVL_001C_266A	title	raw-CPU party item scan (ECL FIND ITEM) composing U25 and FillChar		docs/re/U1C_PARTY_ITEM_SCAN_266A.md	1
+OVL_001C_271F	title	raw CPU delay caller		docs/re/U1C_DELAY_271F_CPU.md	1
+OVL_001C_2B14	title	raw clear-box composition		docs/re/U1C_CLEAR_BOX_2B14_CPU.md	1
+OVL_001C_2E7D	title	text/glyph composition		docs/re/U1C_TEXT_2E7D_CPU.md	1
+OVL_001E_0013	literal	cast cure anyway: 	literal at 0000h	docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	73
+OVL_001E_0013	title	cure confirmation		docs/re/U1E_CURE_CONFIRM_0013_CPU.md	1
+OVL_001E_00BF	title	cure quotation and payment		docs/re/U1E_CURE_PAYMENT_00BF_CPU.md	1
+OVL_001E_0249	literal	Cure Blindness	literal at 023Ah	docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	75
+OVL_001E_0249	literal	is not blind.	literal at 022Ch	docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	74
+OVL_001E_0249	text	Cure Blindness		docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	52
+OVL_001E_0249	title	Cure Blindness		docs/re/U1E_CURE_BLINDNESS_0249_CPU.md	1
+OVL_001E_02ED	literal	Cure Disease	literal at 02E0h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	140
+OVL_001E_02ED	literal	is not Diseased.	literal at 02CFh	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	139
+OVL_001E_02ED	text	Cure Disease		docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	98
+OVL_001E_02ED	title	Cure Disease		docs/re/U1E_CURE_DISEASE_02ED_CPU.md	1
+OVL_001E_0401	title	wound treatment		docs/re/U1E_TREAT_WOUNDS_0401_CPU.md	1
+OVL_001E_0510	title	Raise Dead		docs/re/U1E_RAISE_DEAD_0510_CPU.md	1
+OVL_001E_0751	literal	Neutralize Poison	literal at 073Fh	docs/re/MERGED_C_IDENTITIES_1.md	63
+OVL_001E_0751	literal	is not poisoned.	literal at 072Eh	docs/re/MERGED_C_IDENTITIES_1.md	62
+OVL_001E_0751	text	Neutralize Poison		docs/re/MERGED_C_IDENTITIES_1.md	48
+OVL_001E_0751	title	Neutralize Poison		docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md	1
+OVL_001E_083A	literal	Remove Curse	literal at 082Dh	docs/re/MERGED_C_IDENTITIES_1.md	65
+OVL_001E_083A	literal	is not cursed.	literal at 081Eh	docs/re/MERGED_C_IDENTITIES_1.md	64
+OVL_001E_083A	text	Remove Curse		docs/re/MERGED_C_IDENTITIES_1.md	49
+OVL_001E_083A	title	Remove Curse		docs/re/U1E_REMOVE_CURSE_083A_CPU.md	1
+OVL_001E_0928	literal	Stone to Flesh	literal at 0919h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	124
+OVL_001E_0928	literal	is not stoned.	literal at 090Ah	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	123
+OVL_001E_0928	title	Stone to Flesh		docs/re/U1E_STONE_TO_FLESH_0928_CPU.md	1
+OVL_0020_0355	title	raw-CPU party award composing the SYSTEM LongInt divide		docs/re/U20_PARTY_AWARD_0355.md	1
+OVL_0020_0B14	literal	Items: 	literal at 0B07h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	96
+OVL_0020_0B14	literal	Loot	literal at 0B02h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	95
+OVL_0020_0B14	literal	Take	literal at 0B0Fh	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	97
+OVL_0020_11AC	title	list walk		docs/re/U20_LIST_WALK_11AC_CPU.md	1
+OVL_0020_12E8	literal	 takes and hides his share.	literal at 12A9h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	98
+OVL_0020_12E8	literal	press <enter>/<return> to continue	literal at 12C5h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	99
+OVL_0020_1527	literal	Press any key to continue	literal at 150Dh	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	102
+OVL_0020_1527	literal	The END!	literal at 14CEh	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	100
+OVL_0020_1527	literal	The monsters rejoice for the party has been destroyed	literal at 14D7h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	101
+OVL_0023_0361	literal	Not enough Money.	literal at 034Fh	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	141
+OVL_0025_01B6	title	full-state script initializer		docs/re/U25_INIT_01B6.md	1
+OVL_0025_1951	title	raw-CPU list push composing GetMem and U25 +06AF		docs/re/U25_ALLOC_1951_CPU.md	1
+OVL_0025_1DF0	title	inventory-loss caller		docs/re/U25_ITEM_LOSS_1DF0_CPU.md	1
+OVL_0025_1EA6	title	skip the next ECL statement		docs/re/U25_SKIP_1EA6.md	1
+OVL_0025_20CC	literal	  	literal at 207Eh	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	136
+OVL_0025_20CC	literal	 dies. 	literal at 2081h	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	137
+OVL_0025_20CC	literal	 is hit FOR 	literal at 2089h	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	138
+OVL_0025_20CC	literal	 points of Damage.	literal at 2096h	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	139
+OVL_0025_20CC	literal	press <enter>/<return> to continue	literal at 20A9h	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	140
+OVL_002F_0666	literal	Cast 	literal at 060Eh	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	145
+OVL_002F_0666	literal	Move 	literal at 05F9h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	142
+OVL_002F_0666	literal	Quick Done	literal at 061Ah	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	147
+OVL_002F_0666	literal	Turn 	literal at 0614h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	146
+OVL_002F_0666	literal	Use 	literal at 0609h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	144
+OVL_002F_0666	literal	View Aim 	literal at 05FFh	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	143
+OVL_002F_0880	literal	Continue Battle:	literal at 086Fh	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	104
+OVL_002F_0880	literal	Your Teammate is Dying	literal at 0858h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	103
+OVL_002F_0D45	literal	Not with that weapon	literal at 0D30h	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	103
+OVL_002F_0FFF	literal	is bandaged	literal at 0FF3h	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	104
+OVL_002F_10F6	title	speed setting		docs/re/U2F_SPEED_10F6_CPU.md	1
+OVL_0031_0255	title	raw-CPU candidate check composing U3C2 +0909 and the resident zero test		docs/re/U31_CANDIDATE_CHECK_0255_CPU.md	1
+OVL_0031_0F4F	title	character action decision		docs/re/U31_DECISION_0F4F_CPU.md	1
+OVL_0031_0FC1	literal	Magic Off	literal at 0FB7h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	95
+OVL_0031_0FC1	literal	Magic On	literal at 0FAEh	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	94
+OVL_0031_128D	title	raw-CPU table value composing SYSTEM Move		docs/re/U31_TABLE_VALUE_128D.md	1
+OVL_0033_1403	title	both signed bytes outside their ranges		docs/re/U33_BOTH_OUTSIDE_1403.md	1
+OVL_0033_1403	title	evidence refresh (2026-10-18)		docs/re/U33_1403_EVIDENCE_REFRESH.md	1
+OVL_0033_1E31	literal	A battle begins...	literal at 1E1Eh	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	96
+OVL_0038_001F	title	gated sidecar append		docs/re/U38_GATED_APPEND_001F_CPU.md	1
+OVL_0038_017F	literal	starts to train	literal at 016Fh	docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md	76
+OVL_0038_0233	literal	is hardier	literal at 0228h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	105
+OVL_0038_04BA	title	list candidate selection and byte-pair replacement		docs/re/U38_PAIR_04BA.md	1
+OVL_0038_0679	title	and +0947: raw-CPU string-match handlers (strict, composed)		docs/re/U38_STRING_MATCH_CPU.md	1
+OVL_0038_070F	literal	is silenced	literal at 0703h	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	141
+OVL_0038_0A65	literal	is coughing	literal at 0A59h	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	105
+OVL_0038_0FAC	literal	Avoids it	literal at 0FA2h	docs/re/MERGED_C_IDENTITIES_1.md	66
+OVL_0038_1276	title	active-character comparison against two code strings		docs/re/U38_CHARACTER_COMPARE_1276_CPU.md	1
+OVL_0038_133F	title	and raw resident00BA:2637		docs/re/U38_TARGET_RESET_133F_CPU.md	1
+OVL_0038_1363	title	fixed sidecar append		docs/re/U38_APPEND_1363_CPU.md	1
+OVL_0038_1399	literal	Dies rots away	literal at 138Ah	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	107
+OVL_0038_1399	literal	Rots...	literal at 1382h	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	106
+OVL_0038_1545	literal	is Poisoned	literal at 152Fh	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	142
+OVL_0038_1545	literal	is killed	literal at 153Bh	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	143
+OVL_0038_15EB	literal	is Paralyzed	literal at 15DEh	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	144
+OVL_0038_1730	title	roll and append sidecar		docs/re/U38_ROLL_APPEND_1730_CPU.md	1
+OVL_0038_176F	literal	Sucks some Blood	literal at 175Eh	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	145
+OVL_0038_1AAA	literal	is paralyzed with fear	literal at 1A7Fh	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	125
+OVL_0038_1AAA	literal	is weakened by fear	literal at 1A96h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	126
+OVL_0038_1CAD	literal	gazes...	literal at 1C8Dh	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	106
+OVL_0038_1CAD	literal	is Stoned	literal at 1CA3h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	108
+OVL_0038_1CAD	literal	reflects it!	literal at 1C96h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	107
+OVL_0038_1E77	literal	Gazes...	literal at 1E63h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	148
+OVL_0038_1E77	literal	is charmed	literal at 1E6Ch	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	149
+OVL_0038_25BC	title	through the raw resident selector		docs/re/U38_TARGET_SELECTOR_CPU.md	1
+OVL_0038_2610	literal	Falls dead	literal at 2605h	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	146
+OVL_0038_264B	title	through the raw target selector		docs/re/U38_EFFECT_CLEAR_264B_CPU.md	1
+OVL_0038_27D9	title	conditional three-die roll and sidecar append		docs/re/U38_ROLL_EFFECT_27D9_CPU.md	1
+OVL_0038_2814	title	two sidecar lookups and conditional append		docs/re/U38_LOOKUP_APPEND_2814_CPU.md	1
+OVL_0038_28BF	literal	Turns gaseous and escapes	literal at 28A5h	docs/re/MERGED_C_IDENTITIES_1.md	67
+OVL_0038_2A87	title	through the raw target selector		docs/re/U38_TARGET_INDEX_GATE_2A87_CPU.md	1
+OVL_0038_2AE6	title	through the raw target selector		docs/re/U38_TARGET_GATE_2AE6_CPU.md	1
+OVL_0038_2B20	title	and U9E +0E2E raw dice composition		docs/re/U38_LINK_ROLL_2B20_CPU.md	1
+OVL_0038_2B7D	title	through the raw target selector		docs/re/U38_TARGET_RESET_2B7D_CPU.md	1
+OVL_0038_2C1C	literal	Spits Acid	literal at 2C11h	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	147
+OVL_0038_2D88	title	through the raw target selector		docs/re/U38_EFFECT_SCALE_CLEAR_2D88_CPU.md	1
+OVL_0038_2E08	title	four raw helper calls and the final byte gate		docs/re/U38_CLEAR_CYCLE_2E08_CPU.md	1
+OVL_0038_2EDA	title	eight incoming slots, unresolved dynamic closure		docs/re/U38_DISPATCH_BOUNDARY_2EDA.md	1
+OVL_0038_2F57	literal	is stronger	literal at 2F4Bh	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	127
+OVL_0038_3134	title	raw gated message caller		docs/re/U38_MESSAGE_3134_CPU.md	1
+OVL_0038_319B	title	dispatch no-op handlers: +0647, +1355, +135C,		docs/re/U38_DISPATCH_NOP_CPU.md	1
+OVL_005E_0000	title	party member setup		docs/re/U5E_MEMBER_SETUP_0000_CPU.md	1
+OVL_005E_0C6A	literal	Escape is blocked	literal at 0C58h	docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md	78
+OVL_005E_0C6A	literal	Got Away	literal at 0C4Fh	docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md	77
+OVL_005E_1085	title	two-character effect predicate		docs/re/U5E_EFFECT_PREDICATE_1085_CPU.md	1
+OVL_005E_1B1E	title	combat attack modifier		docs/re/U5E_ATTACK_MODIFIER_1B1E_CPU.md	1
+OVL_005E_1BF8	title	full-state neighbour candidate selection		docs/re/U5E_NEIGHBOR_1BF8.md	1
+OVL_005E_2414	literal	Begins Casting	literal at 2405h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	98
+OVL_005E_2414	literal	Camp Only Spell	literal at 23F5h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	97
+OVL_005E_263D	title	direction search composition		docs/re/U5E_DIRECTION_263D.md	1
+OVL_005E_2998	literal	Attack Ally: 	literal at 298Ah	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	148
+OVL_005E_39D2	literal	Rakes...	literal at 39C9h	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	108
+OVL_005E_39D2	title	combat effect 73		docs/re/U5E_EFFECT_39D2_CPU.md	1
+OVL_005E_3B93	literal	STING	literal at 3B79h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	99
+OVL_005E_3B93	literal	The Gods intervene!	literal at 3B7Fh	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	100
+OVL_0068_0109	title	raw-CPU map update (CPU/stack-effect form)		docs/re/U68_MAP_UPDATE_0109_CPU.md	1
+OVL_0068_04DF	title	raw-CPU movement flag (strict, composed)		docs/re/U68_MOVEMENT_FLAG_04DF_CPU.md	1
+OVL_0068_0818	literal	The river's stench drives you back.	literal at 07F4h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	128
+OVL_006A_036C	literal	cannot cast spells in this area	literal at 0302h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	109
+OVL_006A_036C	literal	cast any spells	literal at 0339h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	111
+OVL_006A_036C	literal	is in no condition to 	literal at 0322h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	110
+OVL_006A_036C	literal	memorize spells	literal at 0349h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	112
+OVL_006A_036C	literal	scribe any scrolls	literal at 0359h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	113
+OVL_006A_0E37	title	append a Pascal-string node with raw GetMem		docs/re/U6A_STRING_NODE_0E37.md	1
+OVL_006A_1E6F	literal	Camp: 	literal at 1E5Bh	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	130
+OVL_006A_1E6F	literal	Quit TO DOS 	literal at 1E62h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	131
+OVL_006A_1E6F	literal	The party makes camp...	literal at 1E23h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	129
+OVL_006C_1F37	literal	 bids you farewell.	literal at 1F07h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	106
+OVL_006C_1F37	literal	 breathes a sigh of relief.	literal at 1F1Bh	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	107
+OVL_006C_1F37	literal	 forever? 	literal at 1ED8h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	102
+OVL_006C_1F37	literal	 out back.	literal at 1EFCh	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	105
+OVL_006C_1F37	literal	Are you sure? 	literal at 1EE3h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	103
+OVL_006C_1F37	literal	Drop 	literal at 1ED2h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	101
+OVL_006C_1F37	literal	You dump 	literal at 1EF2h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	104
+OVL_006C_3FB3	title	evidence refresh (2026-10-18)		docs/re/U6C_3FB3_EVIDENCE_REFRESH.md	1
+OVL_006C_408C	title	evidence refresh (2026-10-18)		docs/re/U6C_408C_EVIDENCE_REFRESH.md	1
+OVL_006F_0010	literal	* 	literal at 000Dh	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	133
+OVL_006F_0010	literal	charlist.txt	literal at 0000h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	132
+OVL_006F_032F	title	native RETF wrap repair		docs/re/U6F_032F_RETF_NATIVE_WRAP.md	1
+OVL_006F_0482	literal	CBODY	literal at 047Ch	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	115
+OVL_006F_0482	literal	CHEAD	literal at 0476h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	114
+OVL_006F_1446	title	cold-return dependency and future native gate		docs/re/U6F_1446_COLD_RETURN_DEPENDENCY_MAP.md	1
+OVL_006F_1446	title	raw-CPU party insertion composing FillChar, set membership and U9B +0000		docs/re/U6F_PARTY_INSERT_1446_CPU.md	1
+OVL_006F_22D5	literal	Save and exit  Insert disk #	literal at 22B7h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	134
+OVL_0075_0006	literal	FINAL	literal at 0000h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	148
+OVL_0077_050D	title	character wealth display		docs/re/U77_WEALTH_050D_CPU.md	1
+OVL_0077_0901	title	party-row display composition		docs/re/U77_PARTY_0901_CPU.md	1
+OVL_0077_0D70	literal	 was going to scribe from that scroll	literal at 0D32h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	117
+OVL_0077_0D70	literal	Must be unreadied	literal at 0D20h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	116
+OVL_0077_0D70	literal	is it Okay to lose it? 	literal at 0D58h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	118
+OVL_0077_1734	title	item Trade		docs/re/U77_TRADE_1734_CPU.md	1
+OVL_0077_1A8A	literal	Item:	literal at 1A84h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	120
+OVL_0077_1A8A	literal	uses an item	literal at 1A77h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	119
+OVL_0077_1F52	literal	For 200 gold pieces I'll identify your 	literal at 1EC8h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	149
+OVL_0077_1F52	literal	I can't tell anything new about your 	literal at 1F10h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	152
+OVL_0077_1F52	literal	Is It a Deal? 	literal at 1EF0h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	150
+OVL_0077_1F52	literal	It looks like some sort of 	literal at 1F36h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	153
+OVL_0077_1F52	literal	Not Enough Money	literal at 1EFFh	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	151
+OVL_0077_1F52	text	For 200 gold pieces I'll identify your 		docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	107
+OVL_0077_27DF	title	native return profile		docs/re/U77_27DF_RETF_NATIVE_PROFILE.md	1
+OVL_0077_28BE	title	raw-CPU weighted LongInt sum composing SYSTEM multiply and divide		docs/re/U77_WEIGHTED_28BE_CPU.md	1
+OVL_0077_299C	literal	Spells 	literal at 2994h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	142
+OVL_0077_299C	literal	in Memory	literal at 2939h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	135
+OVL_0077_299C	literal	in Spell Book	literal at 2943h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	136
+OVL_0077_299C	literal	on Scroll	literal at 2951h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	137
+OVL_0077_299C	literal	on Scrolls	literal at 295Bh	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	138
+OVL_0077_299C	literal	to be memorized	literal at 2975h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	140
+OVL_0077_299C	literal	to be scribed	literal at 2985h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	141
+OVL_0077_299C	literal	to choose from	literal at 2966h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	139
+OVL_007D_0000	title	raw-CPU party list timer up to its U9E +0026 call (partial)		docs/re/U7D_LIST_TIMER_0000_CPU.md	1
+OVL_007D_03A3	title	DOSBox-X synthetic oracle for the existing raw-CPU model		docs/re/U7D_UPDATE_03A3_NATIVE_ORACLE.md	1
+OVL_007D_03A3	title	natural-call closure gate		docs/re/U7D_UPDATE_03A3_NATURAL_CALL_GATE.md	1
+OVL_007D_03A3	title	outer-return wrap with live aliases		docs/re/U7D_UPDATE_03A3_WRAP_ALIAS_GATE.md	1
+OVL_007D_03A3	title	saved-input availability gate		docs/re/U7D_UPDATE_03A3_SAVED_INPUT_AVAILABILITY.md	1
+OVL_007D_03A3	title	saved-slot-A E/R/I-or-D preflight		docs/re/U7D_UPDATE_03A3_ERID_PREFLIGHT.md	1
+OVL_007D_03A3	title	slot-A pre-input RAM guard		docs/re/U7D_UPDATE_03A3_PREINPUT_RAM_GUARD.md	1
+OVL_007D_047A	title	raw indexed subtraction and normalization		docs/re/U7D_UPDATE_047A_CPU.md	1
+OVL_007D_0565	title	raw-CPU two-digit string composing 00BA:1037 and the SYSTEM string leaves		docs/re/U7D_TWO_DIGITS_0565_CPU.md	1
+OVL_007D_05F0	title	numeric display composition		docs/re/U7D_ENTRY_05F0_CPU.md	1
+OVL_007D_0871	literal	The Whole Party Is Healed	literal at 0857h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	143
+OVL_007D_0871	title	periodic party healing		docs/re/U7D_HEAL_0871_CPU.md	1
+OVL_007D_0925	literal	has memorized	literal at 0917h	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	109
+OVL_007D_0925	title	spell memorization		docs/re/U7D_MEMORIZE_0925_CPU.md	1
+OVL_007D_09E7	title	spell scribing		docs/re/U7D_SCRIBE_09E7_CPU.md	1
+OVL_007D_0C9A	literal	Stop Resting? 	literal at 0C6Ah	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	121
+OVL_007D_0C9A	literal	The Party is rudely interrupted!	literal at 0C79h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	122
+OVL_007F_00A8	title	raw-CPU weighted LongInt sum composing SYSTEM Move, multiply and divide		docs/re/U7F_WEIGHTED_00A8.md	1
+OVL_007F_0508	title	resource-list transfer and clear		docs/re/U7F_CLEAR_0508.md	1
+OVL_007F_0B93	title	raw-CPU coin-type parser composing the string store and UpCase		docs/re/U7F_COIN_TYPE_0B93.md	1
+OVL_007F_0FD2	title	conditional roll composition		docs/re/U7F_ROLL_COMPOSED_0FD2.md	1
+OVL_007F_0FE3	title	supplied-poststate continuation		docs/re/U7F_ROLL_RETURN_0FE3.md	1
+OVL_0086_044E	title	sidecar-gated item-list builder		docs/re/U86_SIDECAR_LIST_044E.md	1
+OVL_0086_0A91	literal	Cast Spell on whom	literal at 0A7Eh	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	108
+OVL_0086_0F4F	title	Bless and Curse target filter		docs/re/U86_TARGET_FILTER_0F4F_CPU.md	1
+OVL_0086_100F	literal	is Blessed	literal at 1004h	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	149
+OVL_0086_100F	spell	spell ID 1		docs/re/U86_STATUS_100F_FULL.md	4
+OVL_0086_100F	title	Bless caller		docs/re/U86_STATUS_100F_FULL.md	1
+OVL_0086_1040	literal	is Cursed	literal at 1036h	docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	76
+OVL_0086_1040	spell	spell ID 2		docs/re/U86_CURSE_1040_CPU.md	4
+OVL_0086_1040	title	Curse caller		docs/re/U86_CURSE_1040_CPU.md	1
+OVL_0086_106B	title	Cure Light Wounds caller		docs/re/U86_CURE_LIGHT_WOUNDS_106B_CPU.md	1
+OVL_0086_10A7	spell	spell ID 4		docs/re/U86_CAUSE_LIGHT_WOUNDS_10A7_CPU.md	4
+OVL_0086_10A7	title	Cause Light Wounds caller		docs/re/U86_CAUSE_LIGHT_WOUNDS_10A7_CPU.md	1
+OVL_0086_10E9	spell	spell ID 5		docs/re/U86_DETECTION_10E9_CPU.md	23
+OVL_0086_10E9	title	detection caller		docs/re/U86_DETECTION_10E9_CPU.md	1
+OVL_0086_1123	title	protection caller		docs/re/U86_PROTECTION_1123_CPU.md	1
+OVL_0086_1162	spell	spell ID 8		docs/re/U86_STATUS_1162_FULL.md	4
+OVL_0086_1162	title	Resist Cold caller		docs/re/U86_STATUS_1162_FULL.md	1
+OVL_0086_1190	spell	spell ID 9		docs/re/U86_BURNING_HANDS_1190_CPU.md	4
+OVL_0086_1190	title	Burning Hands caller		docs/re/U86_BURNING_HANDS_1190_CPU.md	1
+OVL_0086_11DD	literal	is charmed	literal at 11D2h	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	111
+OVL_0086_11DD	literal	is unaffected	literal at 11C4h	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	110
+OVL_0086_11DD	spell	spell ID 10		docs/re/U86_CHARM_PERSON_11DD_CPU.md	4
+OVL_0086_11DD	title	Charm Person caller		docs/re/U86_CHARM_PERSON_11DD_CPU.md	1
+OVL_0086_12A5	literal	is stronger	literal at 1299h	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	112
+OVL_0086_12A5	spell	spell ID 12		docs/re/U86_ENLARGE_12A5_CPU.md	4
+OVL_0086_12A5	title	Enlarge caller		docs/re/U86_ENLARGE_12A5_CPU.md	1
+OVL_0086_136E	literal	has been reduced	literal at 135Dh	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	144
+OVL_0086_136E	spell	spell ID 13		docs/re/U86_REDUCE_136E_CPU.md	4
+OVL_0086_136E	title	Reduce caller		docs/re/U86_REDUCE_136E_CPU.md	1
+OVL_0086_13D8	literal	is friendly	literal at 13CCh	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	145
+OVL_0086_13D8	spell	spell ID 14		docs/re/U86_FRIENDS_13D8_CPU.md	4
+OVL_0086_13D8	title	Friends caller		docs/re/U86_FRIENDS_13D8_CPU.md	1
+OVL_0086_1439	spell	spell ID 15		docs/re/U86_MAGIC_MISSILE_1439_CPU.md	4
+OVL_0086_1439	title	Magic Missile caller		docs/re/U86_MAGIC_MISSILE_1439_CPU.md	1
+OVL_0086_1499	title	, a status-text wrapper, as a strict full-state draft (Owner #639)		docs/re/U86_STATUS_1499_FULL.md	1
+OVL_0086_14C7	spell	spell ID 20		docs/re/U86_SHOCKING_GRASP_14C7_CPU.md	8
+OVL_0086_14C7	title	Shocking Grasp		docs/re/U86_SHOCKING_GRASP_14C7_CPU.md	1
+OVL_0086_17E9	spell	spell ID 24		docs/re/U86_RESIST_FIRE_17E9_CPU.md	4
+OVL_0086_17E9	title	Resist Fire caller		docs/re/U86_RESIST_FIRE_17E9_CPU.md	1
+OVL_0086_1822	spell	spell ID 25		docs/re/U86_SILENCE_1822_CPU.md	4
+OVL_0086_1822	title	Silence, 15′ Radius caller		docs/re/U86_SILENCE_1822_CPU.md	1
+OVL_0086_185B	literal	is affected	literal at 184Fh	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	113
+OVL_0086_185B	spell	spell ID 26		docs/re/U86_SLOW_POISON_185B_CPU.md	4
+OVL_0086_185B	title	Slow Poison caller		docs/re/U86_SLOW_POISON_185B_CPU.md	1
+OVL_0086_190F	literal	is charmed	literal at 1904h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	154
+OVL_0086_190F	spell	spell ID 27		docs/re/U86_SNAKE_CHARM_190F_CPU.md	4
+OVL_0086_190F	title	Snake Charm caller		docs/re/U86_SNAKE_CHARM_190F_CPU.md	1
+OVL_0086_19C3	spell	spell ID 28		docs/re/U86_SPIRITUAL_HAMMER_19C3_CPU.md	8
+OVL_0086_19C3	title	Spiritual Hammer		docs/re/U86_SPIRITUAL_HAMMER_19C3_CPU.md	1
+OVL_0086_1A16	title	Invisibility		docs/re/U86_INVISIBILITY_1A16_CPU.md	1
+OVL_0086_1A4F	spell	spell ID 31		docs/re/U86_KNOCK_1A4F_CPU.md	7
+OVL_0086_1A4F	title	Knock		docs/re/U86_KNOCK_1A4F_CPU.md	1
+OVL_0086_1A8A	literal	is duplicated	literal at 1A7Ch	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	150
+OVL_0086_1A8A	spell	spell ID 32		docs/re/U86_MIRROR_IMAGE_1A8A_CPU.md	8
+OVL_0086_1A8A	title	Mirror Image		docs/re/U86_MIRROR_IMAGE_1A8A_CPU.md	1
+OVL_0086_1ACC	spell	spell ID 33		docs/re/U86_RAY_OF_ENFEEBLEMENT_1ACC_CPU.md	8
+OVL_0086_1ACC	title	Ray of Enfeeblement		docs/re/U86_RAY_OF_ENFEEBLEMENT_1ACC_CPU.md	1
+OVL_0086_1B11	spell	spell ID 34		docs/re/U86_STINKING_CLOUD_1B11_CPU.md	6
+OVL_0086_1B11	title	Stinking Cloud		docs/re/U86_STINKING_CLOUD_1B11_CPU.md	1
+OVL_0086_1F41	literal	is stronger	literal at 1F35h	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	123
+OVL_0086_206F	literal	is animated	literal at 2063h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	146
+OVL_0086_2217	literal	can see	literal at 220Fh	docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	77
+OVL_0086_2217	spell	spell ID 37		docs/re/U86_CURE_BLINDNESS_2217_CPU.md	7
+OVL_0086_2217	text	can see		docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	53
+OVL_0086_2217	title	Cure Blindness		docs/re/U86_CURE_BLINDNESS_2217_CPU.md	1
+OVL_0086_225D	spell	spell ID 38		docs/re/U86_CAUSE_BLINDNESS_225D_CPU.md	8
+OVL_0086_225D	title	Cause Blindness		docs/re/U86_CAUSE_BLINDNESS_225D_CPU.md	1
+OVL_0086_228A	title	disease-removal helper at		docs/re/U86_DISEASE_REMOVAL_228A_CPU.md	1
+OVL_0086_234C	spell	spell ID 40		docs/re/U86_CAUSE_DISEASE_234C_CPU.md	7
+OVL_0086_234C	title	Cause Disease		docs/re/U86_CAUSE_DISEASE_234C_CPU.md	1
+OVL_0086_24D6	literal	is praying	literal at 24CBh	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	151
+OVL_0086_24D6	spell	spell ID 42		docs/re/U86_PRAYER_24D6_CPU.md	6
+OVL_0086_24D6	title	Prayer		docs/re/U86_PRAYER_24D6_CPU.md	1
+OVL_0086_2540	literal	's item is un-cursed	literal at 252Bh	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	115
+OVL_0086_2540	literal	is un-cursed	literal at 251Eh	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	114
+OVL_0086_2540	spell	spell ID 43		docs/re/U86_REMOVE_CURSE_2540_CPU.md	6
+OVL_0086_2540	title	Remove Curse caller		docs/re/U86_REMOVE_CURSE_2540_CPU.md	1
+OVL_0086_2604	spell	spell ID 44		docs/re/U86_BESTOW_CURSE_2604_CPU.md	6
+OVL_0086_2604	title	Bestow Curse		docs/re/U86_BESTOW_CURSE_2604_CPU.md	1
+OVL_0086_263D	title	, a status-text wrapper, as a strict full-state draft (Owner #639)		docs/re/U86_STATUS_263D_FULL.md	1
+OVL_0086_2892	literal	is Hasted	literal at 2888h	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	152
+OVL_0086_2892	spell	spell ID 48		docs/re/U86_STATUS_2892_FULL.md	4
+OVL_0086_2892	title	Haste caller		docs/re/U86_STATUS_2892_FULL.md	1
+OVL_0086_28BC	title	map target helper at		docs/re/U86_MAP_TARGET_28BC_CPU.md	1
+OVL_0086_2BB7	spell	spell ID 51		docs/re/U86_LIGHTNING_BOLT_2BB7_CPU.md	4
+OVL_0086_2BB7	title	Lightning Bolt caller		docs/re/U86_LIGHTNING_BOLT_2BB7_CPU.md	1
+OVL_0086_2C09	literal	is Slowed	literal at 2BFFh	docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	78
+OVL_0086_2C09	spell	spell ID 55		docs/re/U86_SLOW_2C09_CPU.md	4
+OVL_0086_2C09	title	Slow caller		docs/re/U86_SLOW_2C09_CPU.md	1
+OVL_0086_2C43	spell	spell ID 56		docs/re/U86_RESTORATION_2C43_CPU.md	4
+OVL_0086_2C43	title	Restoration caller		docs/re/U86_RESTORATION_2C43_CPU.md	1
+OVL_0086_2E02	literal	is Speedy	literal at 2DF8h	docs/re/U_MIXED_HELIUM_2_IDENTITIES.md	153
+OVL_0086_2E02	spell	spell ID 57		docs/re/U86_SPEEDY_2E02_CPU.md	4
+OVL_0086_2E02	title	Speedy caller		docs/re/U86_SPEEDY_2E02_CPU.md	1
+OVL_0086_2E4D	literal	is Healed	literal at 2E43h	docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	79
+OVL_0086_2E4D	spell	spell ID 58		docs/re/U86_HEALING_2E4D_CPU.md	4
+OVL_0086_2E4D	text	is Healed		docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	54
+OVL_0086_2E4D	title	healing caller		docs/re/U86_HEALING_2E4D_CPU.md	1
+OVL_0086_2EE5	literal	is stronger	literal at 2ED9h	docs/re/U_MIXED_HELIUM_3_IDENTITIES.md	147
+OVL_0086_2EE5	spell	spell ID 59		docs/re/U86_STRENGTHEN_2EE5_CPU.md	4
+OVL_0086_2EE5	title	strengthening caller		docs/re/U86_STRENGTHEN_2EE5_CPU.md	1
+OVL_0086_2F4D	spell	spell ID 60		docs/re/U86_COORDINATE_EFFECT_2F4D_CPU.md	4
+OVL_0086_2F4D	title	coordinate effect caller		docs/re/U86_COORDINATE_EFFECT_2F4D_CPU.md	1
+OVL_0086_2F99	title	paralysis-message caller		docs/re/U86_PARALYSIS_MESSAGE_2F99_CPU.md	1
+OVL_0086_2FD0	literal	is Healed	literal at 2FC6h	docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	80
+OVL_0086_2FD0	spell	spell ID 62		docs/re/U86_HEALING_2FD0_CPU.md	4
+OVL_0086_2FD0	text	is Healed		docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	55
+OVL_0086_2FD0	title	2d4+2 healing caller		docs/re/U86_HEALING_2FD0_CPU.md	1
+OVL_0086_302A	spell	spell ID 63		docs/re/U86_INVISIBILITY_MESSAGE_302A_CPU.md	4
+OVL_0086_302A	title	Invisibility message caller		docs/re/U86_INVISIBILITY_MESSAGE_302A_CPU.md	1
+OVL_0086_3058	spell	spell ID 65		docs/re/U86_EFFECT_3058_CPU.md	4
+OVL_0086_3058	title	effect caller		docs/re/U86_EFFECT_3058_CPU.md	1
+OVL_0086_30A2	spell	spell ID 67		docs/re/U86_READING_MESSAGE_30A2_CPU.md	4
+OVL_0086_30A2	title	Reading message caller		docs/re/U86_READING_MESSAGE_30A2_CPU.md	1
+OVL_0086_328A	title	item spell-slot clear		docs/re/U86_ITEM_SPELL_CLEAR_328A_CPU.md	1
+OVL_0086_331A	literal	Casts a Spell	literal at 3305h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	109
+OVL_0086_331A	literal	Spell:	literal at 3313h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	110
+OVL_009E_02FA	title	raw grouped sidecar composition		docs/re/U9E_SIDECAR_GROUPS_02FA_CPU.md	1
+OVL_009E_0AE7	literal	chokes and gags from nausea	literal at 0ACBh	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	125
+OVL_009E_0AE7	literal	starts to cough	literal at 0ABBh	docs/re/U_MIXED_HELIUM_5_IDENTITIES.md	124
+OVL_009E_1041	title	effect-pair release		docs/re/U9E_EFFECT_PAIR_RELEASE_1041_CPU.md	1
+OVL_009E_1081	literal	is Cured	literal at 1078h	docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md	79
+OVL_009E_1081	text	is Cured		docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md	55
+OVL_009E_115C	title	character byte-pair replacement with the resident +0BB8 chain		docs/re/U9E_CHARACTER_PAIR_115C_CPU.md	1
+OVL_009E_1656	literal	is Unaffected	literal at 1648h	docs/re/MERGED_C_IDENTITIES_1.md	68
+OVL_009E_1869	literal	gets back up	literal at 185Ch	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	112
+OVL_009E_1869	literal	stands up and grins	literal at 1848h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	111
+OVL_03B0_00CB	title	raw-CPU item split composing SYSTEM string store, FillChar and set membership		docs/re/U3B0_ITEM_SPLIT_00CB.md	1
+OVL_03B0_01DA	title	raw prompt-row drawer		docs/re/U3B0_ENTRY_01DA_CPU.md	1
+OVL_03B0_06FB	title	raw row-clear caller		docs/re/U3B0_ROW_CLEAR_06FB_CPU.md	1
+OVL_03B0_07A4	title	list-viewport display composition		docs/re/U3B0_ENTRY_07A4_CPU.md	1
+OVL_03B0_08D7	title	and +0923: raw-CPU space scans		docs/re/U3B0_SPACE_SCAN_CPU.md	1
+OVL_03B0_0969	title	selected-string display composition		docs/re/U3B0_ENTRY_0969_CPU.md	1
+OVL_03B0_0A08	title	conditional-color selected-string display composition		docs/re/U3B0_ENTRY_0A08_CPU.md	1
+OVL_03B0_0B03	title	raw-CPU step scan composing the strict U3B0 +0000		docs/re/U3B0_STEP_SCAN_0B03.md	1
+OVL_03B0_0C33	title	page movement and redraw composition		docs/re/U3B0_ENTRY_0C33_CPU.md	1
+OVL_03B0_0CC5	title	raw-CPU cursor step composing the strict U3B0 +0B03		docs/re/U3B0_CURSOR_STEP_0CC5.md	1
+OVL_03B0_10D1	literal	Yes No	literal at 10AAh	docs/re/U_MIXED_HELIUM_4_IDENTITIES.md	116
+OVL_03B0_1140	title	raw GetMem composition upgrade		docs/re/U3B0_ALLOC_1140_CPU.md	1
+OVL_03B9_048F	title	raw bitmap-set release		docs/re/U3B9_BITMAP_SET_RELEASE_048F_CPU.md	1
+OVL_03BD_0174	title	zero-mode view bands		docs/re/U3BD_VIEW_BANDS_0174_CPU.md	1
+OVL_03BD_0211	title	view-piece placement composed with the real U40C +015D		docs/re/U3BD_PLACE_0211_CPU.md	1
+OVL_03BD_10C7	literal	.dax	literal at 10A1h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	114
+OVL_03BD_10C7	literal	GEO	literal at 109Dh	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	113
+OVL_03BD_10C7	literal	Unable to load geo in Load3DMap.	literal at 10A6h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	115
+OVL_03C2_057B	title	direction predicate		docs/re/U3C2_ENTRY4_057B.md	1
+OVL_03C2_05AF	title	supplied-state gate		docs/re/U3C2_JLE_05AF_FIXTURE.md	1
+OVL_03C2_05B1	title	supplied-state gate		docs/re/U3C2_ZERO_STORE_05B1_FIXTURE.md	1
+OVL_03C2_05B5	title	supplied-state gate		docs/re/U3C2_JUMP_ONLY_05B5_FIXTURE.md	1
+OVL_03C2_05E4	title	supplied-state gate		docs/re/U3C2_CBW_05E4_FIXTURE.md	1
+OVL_03C2_05E5	title	supplied-state gate		docs/re/U3C2_MOV_DX_05E5_FIXTURE.md	1
+OVL_03C2_05E7	title	supplied-state load gate		docs/re/U3C2_STACK_LOAD_05E7_FIXTURE.md	1
+OVL_03C2_05EA	title	supplied-state gate		docs/re/U3C2_CBW_05EA_FIXTURE.md	1
+OVL_03C2_05EB	title	supplied-state ADD AX,DX gate		docs/re/U3C2_ADD_AX_DX_05EB_FIXTURE.md	1
+OVL_03C2_05ED	title	supplied-state AL byte-store gate		docs/re/U3C2_BYTE_STORE_05ED_FIXTURE.md	1
+OVL_03C2_05F0	title	supplied-state stack-byte load		docs/re/U3C2_STACK_LOAD_05F0_FIXTURE.md	1
+OVL_03C2_05F3	title	supplied-state byte comparison		docs/re/U3C2_CMP_AL_STACK_05F3_FIXTURE.md	1
+OVL_03C2_05F6	title	supplied-FLAGS conditional gate		docs/re/U3C2_JNE_DECISION_05F6_FIXTURE.md	1
+OVL_03C2_05F8	title	supplied-state stack-byte load		docs/re/U3C2_STACK_LOAD_05F8_FIXTURE.md	1
+OVL_03C2_05FB	title	supplied-state byte comparison		docs/re/U3C2_CMP_AL_STACK_05FB_FIXTURE.md	1
+OVL_03C2_05FE	title	supplied-FLAGS JE decision		docs/re/U3C2_JE_DECISION_05FE_FIXTURE.md	1
+OVL_03C2_0600	title	supplied-state stack-byte load		docs/re/U3C2_STACK_LOAD_0600_FIXTURE.md	1
+OVL_03C2_0603	title	supplied-state byte comparison		docs/re/U3C2_CMP_AL_STACK_0603_FIXTURE.md	1
+OVL_03C2_0608	title	isolated supplied-state stack-byte load		docs/re/U3C2_STACK_LOAD_0608_FIXTURE.md	1
+OVL_03C2_060B	title	isolated supplied-state comparison		docs/re/U3C2_CMP_AL_STACK_060B_FIXTURE.md	1
+OVL_03C2_0617	title	isolated supplied-state stack-byte load		docs/re/U3C2_STACK_LOAD_0617_FIXTURE.md	1
+OVL_03C2_061A	title	isolated supplied-state comparison		docs/re/U3C2_CMP_AL_ZERO_061A_FIXTURE.md	1
+OVL_03C2_0900	title	supplied-state load gate		docs/re/U3C2_STACK_LOAD_0900_FIXTURE.md	1
+OVL_03C2_0903	title	supplied-state gate		docs/re/U3C2_MOV_SP_0903_FIXTURE.md	1
+OVL_03C2_0905	title	POP BP source/input audit		docs/re/U3C2_POP_0905_INPUT_AUDIT.md	1
+OVL_03C6_03A0	title	rebuild occupancy and relative-coordinate arrays		docs/re/U3C6_REBUILD_03A0.md	1
+OVL_03C6_04BE	title	standalone original-byte and native parity		docs/re/U3C6_04BE_PARITY.md	1
+OVL_03C6_0CB9	title	original-byte and native parity evidence		docs/re/U3C6_0CB9_PARITY.md	1
+OVL_03C6_10A7	title	folded flag evidence		docs/re/U3C6_10A7_FOLDED_FLAGS.md	1
+OVL_03C6_10A7	title	raw-CPU slot placement composing entries 15, 16 and 5		docs/re/U3C6_CALLER_10A7_CPU.md	1
+OVL_03CE_0022	literal	Start range error in Load24x24Set	literal at 0000h	docs/re/NINE_MORE_ROUTINES_IDENTITIES.md	81
+OVL_03CE_0022	literal	Start range error in Load24x24Set	literal at 0000h	docs/re/U_MIXED_HELIUM_1_IDENTITIES.md	116
+OVL_03CE_014E	title	raw bitmap-pair release		docs/re/U3CE_BITMAP_PAIR_RELEASE_014E_CPU.md	1
+OVL_03CE_01C8	literal	CBODY	literal at 01B6h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	156
+OVL_03CE_01C8	literal	CHEAD	literal at 01B0h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	155
+OVL_03CE_01C8	literal	COMSPR	literal at 01BCh	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	157
+OVL_03CE_01C8	literal	ICON	literal at 01C3h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	158
+OVL_03D2_0004	literal	 , 	literal at 0000h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	159
+OVL_040C_003B	title	8x8 symbol-set loader with its resident closure		docs/re/OVL_040C_003B_CPU.md	1
+RES_00BA_234A	literal	is fully healed	literal at 2326h	docs/re/START_EXE_PACKET_6_IDENTITIES.md	83
+RES_00BA_234A	literal	is partially healed	literal at 2336h	docs/re/START_EXE_PACKET_6_IDENTITIES.md	84
+RES_00BA_234A	text	is fully healed / is partially healed		docs/re/START_EXE_PACKET_6_IDENTITIES.md	58
+RES_00BA_27D9	literal	PIC	literal at 27D5h	docs/re/START_EXE_PACKET_6_IDENTITIES.md	86
+RES_00BA_290B	literal	 camping	literal at 28FAh	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	167
+RES_00BA_290B	literal	 search	literal at 2903h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	168
+RES_00BA_2C48	literal	 Exit	literal at 2C19h	docs/re/START_EXE_PACKET_6_IDENTITIES.md	88
+RES_00BA_2C48	literal	Select	literal at 2C41h	docs/re/START_EXE_PACKET_6_IDENTITIES.md	90
+RES_0709_017C	literal	.dax	literal at 0177h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	170
+RES_0709_017C	literal	8X8d1	literal at 0171h	docs/re/U_MIXED_BROLY_7A_IDENTITIES.md	169
+RES_0802_0212	literal	Please insert overlay disk.	literal at 01F6h	docs/re/START_EXE_PACKET_6_IDENTITIES.md	92
+RES_0802_0212	literal	game.ovr	literal at 01EDh	docs/re/START_EXE_PACKET_6_IDENTITIES.md	91

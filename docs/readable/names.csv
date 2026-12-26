@@ -1,0 +1,47 @@
+name,kind,id,value,confidence,source,quote,source2,quote2,far_call,near_call,note
+TARGET_PTR,ds_global,DS:6C95,0x6C95,proven,docs/re/NINE_MORE_ROUTINES_IDENTITIES.md,Passes the target `DS:6C95/6C97`,,,,,"far pointer: offset word at 6C95h, segment word at 6C97h"
+LIVE_MEMBER_PTR,ds_global,DS:5D92,0x5D92,proven,docs/re/U1E_CURE_BLINDNESS_0249_CPU.md,through the live member at DS:5D92,,,,,"far pointer: offset word at 5D92h, segment word at 5D94h"
+REMOVAL_FLAG,ds_global,DS:681F,0x681F,proven,docs/re/U86_HEALING_2E4D_CPU.md,the removal flag on normal and interrupted paths,,,,,
+DS_681A,ds_global,DS:681A,0x681A,unknown,docs/re/U5E_ENTRY2_0123_SOURCE_GATE.md,No semantic name is assigned to the DS global bytes.,,,,,
+DS_681D,ds_global,DS:681D,0x681D,unknown,docs/re/U5E_ENTRY2_0123_SOURCE_GATE.md,No semantic name is assigned to the DS global bytes.,,,,,
+DS_49D6,ds_global,DS:49D6,0x49D6,unknown,docs/re/U5E_ENTRY2_0123_SOURCE_GATE.md,through the far pointer at `DS:49D6`,,,,,far pointer; the word at +06E4h behind it is read
+CHAR_EFFECT_LIST_HEAD,char_field,C+7Fh,0x7F,proven,docs/re/EFFECT_LIST_NODE.md,"C+7Fh/C+81h of a character record is a far pointer, null or the first node of a singly linked list",,,,,"offset word at +7Fh, segment word at +81h"
+CHAR_FIELD_10Eh,char_field,C+10Eh,0x10E,unknown,docs/re/U5E_ENTRY2_0123_SOURCE_GATE.md,the `+011C` and `+010E` field names remain raw here,,,,,
+CHAR_FIELD_11Ch,char_field,C+11Ch,0x11C,unknown,docs/re/U5E_ENTRY2_0123_SOURCE_GATE.md,the `+011C` and `+010E` field names remain raw here,,,,,
+CHAR_FIELD_11Bh,char_field,C+11Bh,0x11B,conflict,docs/re/NINE_MORE_ROUTINES_IDENTITIES.md,"`C+11Bh`, the current hit points",docs/formats/DOS_CHARACTER_EDITOR_LAYOUT.csv,"party_strength_input_a,unsigned byte,game-valid range UNVERIFIED,UNVERIFIED,SLOT_A_PARTY_INPUT.md: PARTYSTRENGTH input; no current-HP claim",,,two merged documents disagree; kept as an address
+NODE_EFFECT_NUMBER,node_field,N+0,0,proven,docs/re/EFFECT_LIST_NODE.md,The effect number. `OVL_009E_0E52` stores it at +0EDFh,,,,,
+NODE_FIELD_1,node_field,N+1,1,unknown,docs/re/EFFECT_LIST_NODE.md,A word that `OVL_009E_0E52` stores at +0EE8h. Its meaning is not shown here,,,,,
+NODE_FIELD_3,node_field,N+3,3,unknown,docs/re/EFFECT_LIST_NODE.md,A byte that `OVL_009E_0E52` stores at +0EFCh. Its meaning is not shown here,,,,,
+NODE_DISPATCH_ON_REMOVE,node_field,N+4,4,proven,docs/re/EFFECT_LIST_NODE.md,Tells `OVL_009E_0026` whether to call the dispatcher first,,,,,
+NODE_NEXT,node_field,N+5,5,proven,docs/re/EFFECT_LIST_NODE.md,"Far pointer to the next node, or null",,,,,
+EFFECT_21H,effect_number,21h,0x21,proven,docs/re/U86_CURE_BLINDNESS_2217_CPU.md,with target DS:6C95/6C97 and effect key 21h,,,,,the number only; for a meaning see EFFECT_BLINDNESS
+EFFECT_37H,effect_number,37h,0x37,proven,docs/re/U86_HEALING_2E4D_CPU.md,"calls the lookup with
+key 37h and the live target",,,,,
+EFFECT_16H,effect_number,16h,0x16,proven,docs/re/U86_HEALING_2E4D_CPU.md,"requests
+effect 16h removal with a null node",,,,,
+effect_list_find,routine,RES_00BA_2199,,proven,docs/re/EFFECT_LIST_NODE.md,searches the list of a record for the first node whose byte +0 equals a key byte,,,00BA:2199,,
+effect_list_remove,routine,OVL_009E_0026,,proven,docs/re/EFFECT_LIST_NODE.md,So it removes a node from the list only if the pointer is in that list,,,00B0:002A,0026,"far stub 00B0:002A, local entry +0026h"
+effect_list_append,routine,OVL_009E_0E52,,proven,docs/re/EFFECT_LIST_NODE.md,allocates nine bytes and appends the node,,,00B0:0052,,
+effect_dispatch,routine,OVL_009E_0000,,proven,docs/re/EFFECT_LIST_NODE.md,"The dispatcher `OVL_009E_0000`, stub `00B0:0025`, calls handler n",,,00B0:0025,,
+remove_effect_with_message,routine,OVL_009E_1081,,proven,docs/re/NINE_MORE_ROUTINES_IDENTITIES.md,"it searches the effect list ([EFFECT_LIST_NODE.md](EFFECT_LIST_NODE.md)) of that record for the key, has the node removed and returns 1, or returns 0",,,00B0:006B,,far stub 00B0:006B; the message is the Pascal literal before the routine
+str_load,routine,RES_0AF8_0B0B,,proven,docs/re/U86_CURE_BLINDNESS_2217_CPU.md,"raw StrLoad copies the eight-byte
+Pascal literal",,,0AF8:0B0B,,
+display_message,routine,RES_00BA_1FEB,,proven,docs/re/U86_CURE_BLINDNESS_2217_CPU.md,"The relocated :1FEB display boundary receives the string pointer, flag and target",,,00BA:1FEB,,
+apply_healing,routine,OVL_009E_175D,,proven,docs/re/U86_HEALING_2E4D_CPU.md,"calls the healing helper with
+mode zero",,,00B0:0089,,far stub 00B0:0089
+roll_dice,routine,00B0:0048,,proven,docs/re/U86_HEALING_2E4D_CPU.md,raw dice supplies 1d4,,,00B0:0048,,the code pushes the count 1 and the sides 4
+cure_confirm,routine,OVL_001E_0013,,proven,docs/re/U1E_CURE_CONFIRM_0013_CPU.md,# U1E +0013,,,,0013,"named by the title of its document, 'CURE_CONFIRM'"
+cure_payment,routine,OVL_001E_00BF,,proven,docs/re/U1E_CURE_PAYMENT_00BF_CPU.md,# U1E +00BF,,,,00BF,"named by the title of its document, 'CURE_PAYMENT'"
+remove_disease,routine,OVL_0086_228A,,proven,docs/re/U86_DISEASE_REMOVAL_228A_CPU.md,# U86 disease-removal helper at +228A,,,,228A,"named by the title of its document, 'DISEASE_REMOVAL'"
+temple_cure_blindness,routine,OVL_001E_0249,,proven,docs/re/U1E_CURE_BLINDNESS_0249_CPU.md,# U1E +0249 Cure Blindness,,,,,the temple service; see U86_CURE_BLINDNESS_2217_CPU.md: 'separate from the U1E temple service'
+spell_cure_blindness,routine,OVL_0086_2217,,proven,docs/re/U86_CURE_BLINDNESS_2217_CPU.md,# U86 +2217 Cure Blindness,,,,,spell ID 37
+spell_healing,routine,OVL_0086_2E4D,,proven,docs/re/U86_HEALING_2E4D_CPU.md,Spell ID 58 selects DS:6C6C/6C6E.,,,,,
+EFFECT_BLINDNESS,effect_number,21h,0x21,derived,docs/re/NINE_MORE_ROUTINES_IDENTITIES.md,"`OVL_0086_2217` | ""can see"" | Passes the target `DS:6C95/6C97`",docs/re/U1E_CURE_BLINDNESS_0249_CPU.md,# U1E +0249 Cure Blindness,,,"derived from callers: OVL_0086_2217 (Cure Blindness, text 'can see') and OVL_001E_0249 (Cure Blindness) both remove effect 21h; no document states the meaning"
+ANSWER_YES,constant,59h,0x59,proven,docs/re/U1E_CURE_BLINDNESS_0249_CPU.md,A hit or uppercase Y from the notice reaches +00BF,,,,,the answer byte 'Y'; the code starts it at 59h and calls the next step only while it is still 59h
+CURE_PRICE,constant,03E8h,1000,proven,docs/re/U1E_CURE_BLINDNESS_0249_CPU.md,with the price word 1000,,,,,
+LITERAL_IS_CURED,code_literal,CS:1078h (unit 9Eh),0x1078,proven,docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md,`OVL_009E_1081` | 1078h | `is Cured`,,,,,
+LITERAL_CAN_SEE,code_literal,CS:220Fh (unit 86h),0x220F,proven,docs/re/NINE_MORE_ROUTINES_IDENTITIES.md,`OVL_0086_2217` | 220Fh | `can see`,,,,,
+LITERAL_IS_HEALED,code_literal,CS:2E43h (unit 86h),0x2E43,proven,docs/re/NINE_MORE_ROUTINES_IDENTITIES.md,`OVL_0086_2E4D` | 2E43h | `is Healed`,,,,,
+LITERAL_022Ch,code_literal,CS:022Ch (unit 1Eh),0x022C,unknown,docs/re/U1E_CURE_BLINDNESS_0249_CPU.md,Two Pascal literals used by,,,,,the text is not quoted here
+LITERAL_023Ah,code_literal,CS:023Ah (unit 1Eh),0x023A,unknown,docs/re/U1E_CURE_BLINDNESS_0249_CPU.md,Two Pascal literals used by,,,,,the text is not quoted here
+EFFECT_POISON,effect_number,37h,0x37,derived,docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,# U1E +0751 Neutralize Poison,docs/re/U86_SLOW_POISON_185B_CPU.md,# U86 Slow Poison caller at +185B,,,derived from callers: OVL_001E_0751 (Neutralize Poison) and OVL_0086_185B (Slow Poison caller) both use effect 37h; no document states the meaning

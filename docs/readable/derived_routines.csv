@@ -1,0 +1,152 @@
+routine,name,confidence,rule,nearest_anchors,anchors_above
+OVL_001E_0D09,bacpac_helper_0D09,derived,one nearest anchor,OVL_001C_179B (BACPAC),1
+OVL_0020_04C9,press_key_continue_helper_04C9,derived,one nearest anchor,OVL_0020_1527 (Press any key to continue),2
+OVL_0020_0916,press_key_continue_helper_0916,derived,one nearest anchor,OVL_0020_1527 (Press any key to continue),2
+OVL_0020_0ECD,press_key_continue_helper_0ECD,derived,one nearest anchor,OVL_0020_1527 (Press any key to continue),2
+OVL_0023_053E,bacpac_helper_053E,derived,one nearest anchor,OVL_001C_179B (BACPAC),1
+OVL_0025_0000,util_0000,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_001C_25CB (~HAUGHTY ~SLY ~NICE ~MEEK ~ABUSIVE),2
+OVL_0025_0136,util_0136,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_001C_25CB (~HAUGHTY ~SLY ~NICE ~MEEK ~ABUSIVE),2
+OVL_0025_0482,bacpac_helper_0482,derived,one nearest anchor,OVL_001C_179B (BACPAC),1
+OVL_0025_0511,pic_helper_0511,derived,one nearest anchor,OVL_001C_0856 (PIC),1
+OVL_0025_06AF,haughty_sly_nice_helper_06AF,derived,one nearest anchor,OVL_001C_25CB (~HAUGHTY ~SLY ~NICE ~MEEK ~ABUSIVE),1
+OVL_0025_0C77,haughty_sly_nice_helper_0C77,derived,one nearest anchor,OVL_001C_25CB (~HAUGHTY ~SLY ~NICE ~MEEK ~ABUSIVE),1
+OVL_0025_1684,haughty_sly_nice_helper_1684,derived,one nearest anchor,OVL_001C_25CB (~HAUGHTY ~SLY ~NICE ~MEEK ~ABUSIVE),1
+OVL_002F_007A,bacpac_helper_007A,derived,one nearest anchor,OVL_001C_179B (BACPAC),1
+OVL_0033_0810,battle_begins_helper_0810,derived,one nearest anchor,OVL_0033_1E31 (A battle begins...),1
+OVL_0033_11B4,battle_begins_helper_11B4,derived,one nearest anchor,OVL_0033_1E31 (A battle begins...),1
+OVL_0033_1244,battle_begins_helper_1244,derived,one nearest anchor,OVL_0033_1E31 (A battle begins...),1
+OVL_0033_12E1,battle_begins_helper_12E1,derived,one nearest anchor,OVL_0033_1E31 (A battle begins...),1
+OVL_0033_19F5,battle_begins_helper_19F5,derived,one nearest anchor,OVL_0033_1E31 (A battle begins...),1
+OVL_0038_0058,util_0058,derived,"several nearest anchors, nothing in common",OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_1CAD (gazes...); OVL_0038_2610 (Falls dead),4
+OVL_005E_0123,util_0123,derived,"several nearest anchors, nothing in common",OVL_005E_0000 (party member setup); OVL_005E_0C6A (Escape is blocked),2
+OVL_005E_0D23,party_member_setup_helper_0D23,derived,one nearest anchor,OVL_005E_0000 (party member setup),1
+OVL_005E_0E52,party_member_setup_helper_0E52,derived,one nearest anchor,OVL_005E_0000 (party member setup),1
+OVL_005E_0E82,weapon_helper_0E82,derived,one nearest anchor,OVL_002F_0D45 (Not with that weapon),1
+OVL_005E_17F6,weapon_helper_17F6,derived,one nearest anchor,OVL_002F_0D45 (Not with that weapon),1
+OVL_005E_1884,util_1884,derived,"several nearest anchors, nothing in common",OVL_002F_0D45 (Not with that weapon); OVL_005E_39D2 (combat effect 73),2
+OVL_005E_2879,battle_helper_2879,derived,"several nearest anchors, common words",OVL_002F_0880 (Continue Battle:); OVL_0033_1E31 (A battle begins...),2
+OVL_005E_2908,escape_blocked_helper_2908,derived,one nearest anchor,OVL_005E_0C6A (Escape is blocked),1
+OVL_006A_0214,camp_helper_0214,derived,one nearest anchor,OVL_006A_1E6F (Camp: ),1
+OVL_006A_077A,camp_helper_077A,derived,one nearest anchor,OVL_006A_1E6F (Camp: ),1
+OVL_006A_13F1,camp_helper_13F1,derived,one nearest anchor,OVL_006A_1E6F (Camp: ),1
+OVL_006A_1C59,camp_helper_1C59,derived,one nearest anchor,OVL_006A_1E6F (Camp: ),1
+OVL_006C_3291,bids_you_farewell_helper_3291,derived,one nearest anchor,OVL_006C_1F37 ( bids you farewell.),1
+OVL_006F_02AE,anchor_helper_02AE,derived,one nearest anchor,OVL_006F_0010 (* ),1
+OVL_006F_1D58,util_1D58,derived,"several nearest anchors, nothing in common",OVL_006A_1E6F (Camp: ); OVL_006F_22D5 (Save and exit  Insert disk #),2
+OVL_0077_0AB3,camp_helper_0AB3,derived,one nearest anchor,OVL_006A_1E6F (Camp: ),1
+OVL_007D_03D5,util_03D5,derived,"several nearest anchors, nothing in common",OVL_002F_0880 (Continue Battle:); OVL_0068_0818 (The river's stench drives you back.); OVL_007D_0C9A (Stop Resting? ),3
+OVL_007D_0721,stop_resting_helper_0721,derived,one nearest anchor,OVL_007D_0C9A (Stop Resting? ),1
+OVL_007D_0B0A,stop_resting_helper_0B0A,derived,one nearest anchor,OVL_007D_0C9A (Stop Resting? ),1
+OVL_007D_0BB2,stop_resting_helper_0BB2,derived,one nearest anchor,OVL_007D_0C9A (Stop Resting? ),1
+OVL_0086_008A,spells_helper_008A,derived,one nearest anchor,OVL_0077_299C (Spells ),3
+OVL_0086_059C,spells_helper_059C,derived,one nearest anchor,OVL_0077_299C (Spells ),3
+OVL_0086_07D6,util_07D6,derived,"several nearest anchors, nothing in common",OVL_0086_12A5 (Enlarge caller); OVL_0086_1F41 (is stronger); OVL_0086_2EE5 (strengthening caller),3
+OVL_0086_08C3,util_08C3,derived,"several nearest anchors, nothing in common","OVL_0086_0F4F (Bless and Curse target filter); OVL_0086_10A7 (Cause Light Wounds caller); OVL_0086_10E9 (detection caller); OVL_0086_1123 (protection caller); OVL_0086_1162 (Resist Cold caller); OVL_0086_1190 (Burning Hands caller); OVL_0086_11DD (Charm Person caller); OVL_0086_13D8 (Friends caller); OVL_0086_1439 (Magic Missile caller); OVL_0086_1499 (, a status-text wrapper, as a strict full-state draft (Owner #639)); OVL_0086_14C7 (Shocking Grasp); OVL_0086_17E9 (Resist Fire caller); OVL_0086_1822 (Silence, 15′ Radius caller); OVL_0086_185B (Slow Poison caller); OVL_0086_19C3 (Spiritual Hammer); OVL_0086_1A16 (Invisibility); OVL_0086_1A4F (Knock); OVL_0086_1A8A (Mirror Image); OVL_0086_1ACC (Ray of Enfeeblement); OVL_0086_225D (Cause Blindness); OVL_0086_234C (Cause Disease); OVL_0086_24D6 (Prayer); OVL_0086_2604 (Bestow Curse); OVL_0086_263D (, a status-text wrapper, as a strict full",31
+OVL_0086_0C20,util_0C20,derived,"several nearest anchors, nothing in common",OVL_005E_2414 (Begins Casting); OVL_0077_1A8A (Item:),2
+OVL_0086_2764,util_2764,derived,"several nearest anchors, nothing in common",OVL_0086_2892 (Haste caller); OVL_0086_2C09 (Slow caller),2
+OVL_0086_295B,lightning_bolt_helper_295B,derived,one nearest anchor,OVL_0086_2BB7 (Lightning Bolt caller),1
+OVL_0086_323D,util_323D,derived,"several nearest anchors, nothing in common",OVL_0077_0D70 ( was going to scribe from that scroll); OVL_0077_1A8A (Item:),2
+OVL_009E_0D63,util_0D63,derived,"several nearest anchors, nothing in common",OVL_0038_1545 (is Poisoned); OVL_0038_15EB (is Paralyzed); OVL_0038_1AAA (is paralyzed with fear); OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2C1C (Spits Acid); OVL_0086_136E (Reduce caller); OVL_009E_0AE7 (chokes and gags from nausea),9
+OVL_009E_0DE3,util_0DE3,derived,"several nearest anchors, nothing in common",OVL_0038_0FAC (Avoids it); OVL_0038_1545 (is Poisoned); OVL_0038_15EB (is Paralyzed); OVL_0038_1AAA (is paralyzed with fear); OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2C1C (Spits Acid); OVL_005E_0000 (party member setup); OVL_005E_0C6A (Escape is blocked); OVL_007D_0C9A (Stop Resting? ); OVL_0086_106B (Cure Light Wounds caller); OVL_0086_136E (Reduce caller); OVL_0086_13D8 (Friends caller); OVL_0086_1A8A (Mirror Image); OVL_0086_1F41 (is stronger); OVL_0086_2BB7 (Lightning Bolt caller); OVL_0086_2E4D (healing caller); OVL_0086_2FD0 (2d4+2 healing caller); OVL_009E_0AE7 (chokes and gags from nausea),20
+OVL_009E_0E2E,util_0E2E,derived,"several nearest anchors, nothing in common",OVL_0038_176F (Sucks some Blood); OVL_0038_2C1C (Spits Acid); OVL_0086_10A7 (Cause Light Wounds caller); OVL_0086_1439 (Magic Missile caller); OVL_0086_14C7 (Shocking Grasp); OVL_0086_3058 (effect caller),6
+OVL_009E_0F06,util_0F06,derived,"several nearest anchors, nothing in common",OVL_0038_28BF (Turns gaseous and escapes); OVL_005E_0C6A (Escape is blocked),2
+OVL_009E_100A,util_100A,derived,"several nearest anchors, nothing in common",OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_1CAD (gazes...); OVL_0038_2610 (Falls dead); OVL_0038_28BF (Turns gaseous and escapes); OVL_005E_0C6A (Escape is blocked),6
+OVL_009E_110D,stronger_helper_110D,derived,one nearest anchor,OVL_0038_2F57 (is stronger),1
+OVL_009E_1344,util_1344,derived,"several nearest anchors, nothing in common",OVL_0038_176F (Sucks some Blood); OVL_0038_2C1C (Spits Acid),2
+OVL_03B0_03BD,util_03BD,derived,"several nearest anchors, nothing in common",OVL_0020_12E8 ( takes and hides his share.); OVL_006A_1E6F (Camp: ); OVL_006F_22D5 (Save and exit  Insert disk #); OVL_03B0_10D1 (Yes No); RES_00BA_2C48 ( Exit),19
+OVL_03B0_0D9A,items_helper_0D9A,derived,one nearest anchor,OVL_0020_0B14 (Items: ),1
+OVL_03B4_0000,pic_helper_0000,derived,"several nearest anchors, common words",OVL_001C_0856 (PIC); RES_00BA_27D9 (PIC),5
+OVL_03B4_00C7,pic_helper_00C7,derived,"several nearest anchors, common words",OVL_001C_0856 (PIC); RES_00BA_27D9 (PIC),5
+OVL_03B4_00FB,pic_helper_00FB,derived,"several nearest anchors, common words",OVL_001C_0856 (PIC); RES_00BA_27D9 (PIC),5
+OVL_03B4_012F,pic_helper_012F,derived,"several nearest anchors, common words",OVL_001C_0856 (PIC); RES_00BA_27D9 (PIC),5
+OVL_03B4_016D,pic_helper_016D,derived,"several nearest anchors, common words",OVL_001C_0856 (PIC); RES_00BA_27D9 (PIC),5
+OVL_03B6_0000,pic_helper_0000,derived,"several nearest anchors, common words",OVL_001C_0856 (PIC); RES_00BA_27D9 (PIC),5
+OVL_03B9_0000,pic_helper_0000,derived,one nearest anchor,OVL_001C_0856 (PIC),1
+OVL_03B9_00A2,pic_helper_00A2,derived,"several nearest anchors, common words",OVL_001C_0856 (PIC); RES_00BA_27D9 (PIC),5
+OVL_03B9_05D9,pic_helper_05D9,derived,one nearest anchor,RES_00BA_27D9 (PIC),4
+OVL_03B9_0697,pic_helper_0697,derived,one nearest anchor,RES_00BA_27D9 (PIC),4
+OVL_03BD_0155,pic_helper_0155,derived,"several nearest anchors, common words",OVL_001C_0856 (PIC); RES_00BA_27D9 (PIC),5
+OVL_03BD_057A,pic_helper_057A,derived,"several nearest anchors, common words",OVL_001C_0856 (PIC); RES_00BA_27D9 (PIC),5
+OVL_03BD_05FD,pic_helper_05FD,derived,"several nearest anchors, common words",OVL_001C_0856 (PIC); RES_00BA_27D9 (PIC),5
+OVL_03C2_0000,gazes_helper_0000,derived,one nearest anchor,OVL_0038_1E77 (Gazes...),1
+OVL_03C2_01A0,gazes_helper_01A0,derived,one nearest anchor,OVL_0038_1E77 (Gazes...),1
+OVL_03C2_02CC,gazes_helper_02CC,derived,one nearest anchor,OVL_0038_1E77 (Gazes...),1
+OVL_03C2_0422,gazes_helper_0422,derived,one nearest anchor,OVL_0038_1E77 (Gazes...),1
+OVL_03C6_00E3,util_00E3,derived,"several nearest anchors, nothing in common",OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_0077_1A8A (Item:),3
+OVL_03C6_0127,util_0127,derived,"several nearest anchors, nothing in common",OVL_002F_0880 (Continue Battle:); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_005E_3B93 (STING); OVL_0077_1A8A (Item:),6
+OVL_03C6_02D5,util_02D5,derived,"several nearest anchors, nothing in common",OVL_002F_0880 (Continue Battle:); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_005E_3B93 (STING); OVL_0077_1A8A (Item:),6
+OVL_03C6_052B,util_052B,derived,"several nearest anchors, nothing in common",OVL_002F_0880 (Continue Battle:); OVL_0033_1E31 (A battle begins...); OVL_0038_28BF (Turns gaseous and escapes); OVL_005E_0C6A (Escape is blocked); OVL_005E_2414 (Begins Casting); OVL_005E_3B93 (STING); OVL_0077_1A8A (Item:),8
+OVL_03C6_06E9,util_06E9,derived,"several nearest anchors, nothing in common",OVL_002F_0880 (Continue Battle:); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_005E_3B93 (STING); OVL_0077_1A8A (Item:),6
+OVL_03C6_071A,util_071A,derived,"several nearest anchors, nothing in common",OVL_002F_0880 (Continue Battle:); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_005E_3B93 (STING); OVL_0077_1A8A (Item:),6
+OVL_03C6_07D4,util_07D4,derived,"several nearest anchors, nothing in common",OVL_002F_0880 (Continue Battle:); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_005E_3B93 (STING); OVL_0077_1A8A (Item:),6
+OVL_03C6_0996,util_0996,derived,"several nearest anchors, nothing in common",OVL_002F_0880 (Continue Battle:); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_005E_3B93 (STING); OVL_0077_1A8A (Item:),6
+OVL_03C6_0BE7,util_0BE7,derived,"several nearest anchors, nothing in common",OVL_0033_1E31 (A battle begins...); OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2C1C (Spits Acid); OVL_0086_206F (is animated); OVL_009E_1869 (gets back up),6
+OVL_03C6_0C0F,util_0C0F,derived,"several nearest anchors, nothing in common",OVL_0033_1E31 (A battle begins...); OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2C1C (Spits Acid); OVL_0086_206F (is animated); OVL_009E_1869 (gets back up),6
+OVL_03C6_0C5F,util_0C5F,derived,"several nearest anchors, nothing in common",OVL_0033_1E31 (A battle begins...); OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_28BF (Turns gaseous and escapes); OVL_0038_2C1C (Spits Acid); OVL_005E_0C6A (Escape is blocked); OVL_005E_3B93 (STING); OVL_0086_206F (is animated); OVL_009E_1869 (gets back up),10
+OVL_03C6_0E11,util_0E11,derived,"several nearest anchors, nothing in common",OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_1CAD (gazes...); OVL_0038_2610 (Falls dead),4
+OVL_03C6_1298,util_1298,derived,"several nearest anchors, nothing in common",OVL_0038_28BF (Turns gaseous and escapes); OVL_005E_0C6A (Escape is blocked); OVL_005E_2414 (Begins Casting); OVL_009E_1869 (gets back up),5
+OVL_03CE_04FC,util_04FC,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_002F_0880 (Continue Battle:); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_005E_3B93 (STING); OVL_0077_1A8A (Item:); RES_00BA_27D9 (PIC),11
+RES_00BA_0000,coughing_helper_0000,derived,one nearest anchor,OVL_0038_0A65 (is coughing),1
+RES_00BA_01FB,coughing_helper_01FB,derived,one nearest anchor,OVL_0038_0A65 (is coughing),1
+RES_00BA_0282,coughing_helper_0282,derived,one nearest anchor,OVL_0038_0A65 (is coughing),1
+RES_00BA_03A0,coughing_helper_03A0,derived,one nearest anchor,OVL_0038_0A65 (is coughing),1
+RES_00BA_0BB8,coughing_helper_0BB8,derived,one nearest anchor,OVL_0038_0A65 (is coughing),1
+RES_00BA_10E6,coughing_helper_10E6,derived,one nearest anchor,OVL_0038_0A65 (is coughing),1
+RES_00BA_1168,util_1168,derived,"several nearest anchors, nothing in common",OVL_0038_0A65 (is coughing); OVL_005E_0000 (party member setup),2
+RES_00BA_11EA,coughing_helper_11EA,derived,one nearest anchor,OVL_0038_0A65 (is coughing),1
+RES_00BA_1282,coughing_helper_1282,derived,one nearest anchor,OVL_0038_0A65 (is coughing),1
+RES_00BA_1325,coughing_helper_1325,derived,one nearest anchor,OVL_0038_0A65 (is coughing),1
+RES_00BA_13AB,coughing_helper_13AB,derived,one nearest anchor,OVL_0038_0A65 (is coughing),1
+RES_00BA_1509,anchor_helper_1509,derived,one nearest anchor,OVL_0077_1A8A (Item:),1
+RES_00BA_1693,util_1693,derived,"several nearest anchors, nothing in common",OVL_002F_0880 (Continue Battle:); OVL_002F_0D45 (Not with that weapon); OVL_0031_0FC1 (Magic Off); OVL_005E_0C6A (Escape is blocked); OVL_005E_2414 (Begins Casting); OVL_005E_3B93 (STING); OVL_006C_1F37 ( bids you farewell.); OVL_0077_0D70 ( was going to scribe from that scroll),8
+RES_00BA_17E3,util_17E3,derived,"several nearest anchors, nothing in common",OVL_001E_0013 (cure confirmation); OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_1CAD (gazes...); OVL_0038_2610 (Falls dead); OVL_006A_1E6F (Camp: ); OVL_0077_1A8A (Item:); OVL_007D_0871 (periodic party healing); OVL_007D_0C9A (Stop Resting? ); OVL_0086_331A (Casts a Spell); OVL_009E_1656 (is Unaffected),21
+RES_00BA_1816,util_1816,derived,"several nearest anchors, nothing in common",OVL_0077_0D70 ( was going to scribe from that scroll); OVL_0077_299C (Spells ); OVL_0086_331A (Casts a Spell),7
+RES_00BA_1892,util_1892,derived,"several nearest anchors, nothing in common",OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2C1C (Spits Acid),3
+RES_00BA_19DE,util_19DE,derived,"several nearest anchors, nothing in common",OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2C1C (Spits Acid),3
+RES_00BA_2228,anchor_helper_2228,derived,one nearest anchor,OVL_0025_20CC (  ),1
+RES_00BA_23B7,util_23B7,derived,"several nearest anchors, nothing in common",OVL_0038_1AAA (is paralyzed with fear); OVL_005E_2998 (Attack Ally: ); OVL_0086_1040 (Curse caller); OVL_0086_2C09 (Slow caller),5
+RES_00BA_23DB,util_23DB,derived,"several nearest anchors, nothing in common",OVL_002F_0880 (Continue Battle:); OVL_005E_2998 (Attack Ally: ); OVL_009E_1869 (gets back up),5
+RES_00BA_2433,util_2433,derived,"several nearest anchors, nothing in common",OVL_005E_0C6A (Escape is blocked); OVL_0086_0F4F (Bless and Curse target filter),4
+RES_00BA_2637,util_2637,derived,"several nearest anchors, nothing in common",OVL_0038_176F (Sucks some Blood); OVL_0038_28BF (Turns gaseous and escapes); OVL_0038_2C1C (Spits Acid); OVL_005E_0C6A (Escape is blocked); OVL_005E_2414 (Begins Casting); OVL_005E_39D2 (combat effect 73); OVL_005E_3B93 (STING); OVL_0077_1A8A (Item:),9
+RES_00BA_26C2,util_26C2,derived,"several nearest anchors, nothing in common",OVL_0086_1190 (Burning Hands caller); OVL_0086_11DD (Charm Person caller); OVL_0086_12A5 (Enlarge caller); OVL_0086_1439 (Magic Missile caller); OVL_0086_14C7 (Shocking Grasp); OVL_0086_206F (is animated); OVL_0086_24D6 (Prayer); OVL_0086_2BB7 (Lightning Bolt caller),8
+RES_00BA_2B88,util_2B88,derived,"several nearest anchors, nothing in common",OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_0077_1A8A (Item:),3
+RES_00BA_2E03,weapon_helper_2E03,derived,one nearest anchor,OVL_002F_0D45 (Not with that weapon),1
+RES_00BA_2E46,weapon_helper_2E46,derived,one nearest anchor,OVL_002F_0D45 (Not with that weapon),1
+RES_03F1_0137,util_0137,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_001E_0013 (cure confirmation); OVL_0020_0B14 (Items: ); OVL_0020_12E8 ( takes and hides his share.); OVL_0020_1527 (Press any key to continue); OVL_0033_1E31 (A battle begins...); OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_1CAD (gazes...); OVL_0038_2610 (Falls dead); OVL_005E_2414 (Begins Casting); OVL_006A_1E6F (Camp: ); OVL_0077_0D70 ( was going to scribe from that scroll); OVL_0077_1A8A (Item:); OVL_0077_299C (Spells ); OVL_007D_0871 (periodic party healing); OVL_007D_0C9A (Stop Resting? ); OVL_0086_331A (Casts a Spell); OVL_009E_1656 (is Unaffected); RES_00BA_27D9 (PIC),32
+RES_03F1_02E8,util_02E8,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_0020_0B14 (Items: ); OVL_0020_12E8 ( takes and hides his share.); OVL_0020_1527 (Press any key to continue); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_0077_1A8A (Item:); OVL_0077_299C (Spells ); RES_00BA_27D9 (PIC),12
+RES_0464_0111,start_range_error_helper_0111,derived,one nearest anchor,OVL_03CE_0022 (Start range error in Load24x24Set),3
+RES_0464_15C7,util_15C7,derived,"several nearest anchors, nothing in common",OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2C1C (Spits Acid),3
+RES_0464_1B52,util_1B52,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_002F_0880 (Continue Battle:); OVL_0033_1E31 (A battle begins...); OVL_0038_28BF (Turns gaseous and escapes); OVL_005E_0C6A (Escape is blocked); OVL_005E_2414 (Begins Casting); OVL_005E_3B93 (STING); OVL_0077_1A8A (Item:); RES_00BA_27D9 (PIC),13
+RES_0464_248E,util_248E,derived,"several nearest anchors, nothing in common",OVL_0033_1E31 (A battle begins...); OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2C1C (Spits Acid),4
+RES_0464_2595,util_2595,derived,"several nearest anchors, nothing in common",OVL_0033_1E31 (A battle begins...); OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2C1C (Spits Acid); OVL_03CE_0022 (Start range error in Load24x24Set),6
+RES_0709_00A0,util_00A0,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_001E_0013 (cure confirmation); OVL_0020_0B14 (Items: ); OVL_0020_12E8 ( takes and hides his share.); OVL_0020_1527 (Press any key to continue); OVL_0033_1E31 (A battle begins...); OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_1CAD (gazes...); OVL_0038_2610 (Falls dead); OVL_005E_2414 (Begins Casting); OVL_006A_1E6F (Camp: ); OVL_0077_0D70 ( was going to scribe from that scroll); OVL_0077_1A8A (Item:); OVL_0077_299C (Spells ); OVL_007D_0871 (periodic party healing); OVL_007D_0C9A (Stop Resting? ); OVL_0086_331A (Casts a Spell); OVL_009E_1656 (is Unaffected); RES_00BA_27D9 (PIC),32
+RES_0709_00B7,util_00B7,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_001E_0013 (cure confirmation); OVL_0020_0B14 (Items: ); OVL_0020_12E8 ( takes and hides his share.); OVL_0020_1527 (Press any key to continue); OVL_0033_1E31 (A battle begins...); OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_1CAD (gazes...); OVL_0038_2610 (Falls dead); OVL_005E_2414 (Begins Casting); OVL_006A_1E6F (Camp: ); OVL_0077_0D70 ( was going to scribe from that scroll); OVL_0077_1A8A (Item:); OVL_0077_299C (Spells ); OVL_007D_0871 (periodic party healing); OVL_007D_0C9A (Stop Resting? ); OVL_0086_331A (Casts a Spell); OVL_009E_1656 (is Unaffected); RES_00BA_27D9 (PIC),32
+RES_0709_01DF,util_01DF,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_0020_0B14 (Items: ); OVL_0020_12E8 ( takes and hides his share.); OVL_0020_1527 (Press any key to continue); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_006A_1E6F (Camp: ); OVL_0077_0D70 ( was going to scribe from that scroll); OVL_0077_1A8A (Item:); OVL_0077_299C (Spells ); OVL_007D_0871 (periodic party healing); OVL_007D_0C9A (Stop Resting? ); OVL_0086_331A (Casts a Spell); RES_00BA_27D9 (PIC),17
+RES_0709_0626,util_0626,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_0020_0B14 (Items: ); OVL_0020_12E8 ( takes and hides his share.); OVL_0020_1527 (Press any key to continue); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_006A_1E6F (Camp: ); OVL_0077_0D70 ( was going to scribe from that scroll); OVL_0077_1A8A (Item:); OVL_0077_299C (Spells ); OVL_007D_0871 (periodic party healing); OVL_007D_0C9A (Stop Resting? ); OVL_0086_331A (Casts a Spell); RES_00BA_27D9 (PIC),17
+RES_0709_0768,util_0768,derived,"several nearest anchors, nothing in common",OVL_0020_12E8 ( takes and hides his share.); OVL_0020_1527 (Press any key to continue); OVL_0025_20CC (  ); OVL_0077_0D70 ( was going to scribe from that scroll),5
+RES_0709_0BF5,util_0BF5,derived,"several nearest anchors, nothing in common",OVL_0020_1527 (Press any key to continue); OVL_0025_20CC (  ),3
+RES_0709_0D68,river_s_stench_helper_0D68,derived,one nearest anchor,OVL_0068_0818 (The river's stench drives you back.),1
+RES_0709_0DBE,util_0DBE,derived,"several nearest anchors, nothing in common",OVL_0033_1E31 (A battle begins...); OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_1CAD (gazes...); OVL_0038_2610 (Falls dead); OVL_0077_1A8A (Item:); OVL_007D_0871 (periodic party healing); OVL_007D_0C9A (Stop Resting? ); OVL_0086_331A (Casts a Spell),10
+RES_0709_0DD3,util_0DD3,derived,"several nearest anchors, nothing in common",OVL_0025_20CC (  ); OVL_007D_0C9A (Stop Resting? ),2
+RES_0802_02EB,util_02EB,derived,"several nearest anchors, nothing in common",OVL_006F_0010 (* ); OVL_006F_22D5 (Save and exit  Insert disk #); RES_0802_0212 (Please insert overlay disk.),3
+RES_0802_0716,dax_helper_0716,derived,one nearest anchor,OVL_03BD_10C7 (.dax),1
+RES_0802_094A,cbody_helper_094A,derived,one nearest anchor,OVL_006F_0482 (CBODY),1
+RES_0802_095D,util_095D,derived,"several nearest anchors, nothing in common",OVL_006F_0482 (CBODY); OVL_006F_22D5 (Save and exit  Insert disk #),2
+RES_0899_0000,util_0000,derived,"several nearest anchors, nothing in common",OVL_006A_1E6F (Camp: ); OVL_006F_22D5 (Save and exit  Insert disk #); OVL_03BD_10C7 (.dax); OVL_03CE_0022 (Start range error in Load24x24Set),6
+RES_0899_0059,util_0059,derived,"several nearest anchors, nothing in common",OVL_0031_0FC1 (Magic Off); OVL_0033_1E31 (A battle begins...); OVL_03BD_10C7 (.dax); RES_0802_0212 (Please insert overlay disk.),4
+RES_0899_0104,util_0104,derived,"several nearest anchors, nothing in common",OVL_0031_0FC1 (Magic Off); OVL_006F_0482 (CBODY); OVL_03CE_0022 (Start range error in Load24x24Set),5
+RES_0899_0122,battle_begins_helper_0122,derived,one nearest anchor,OVL_0033_1E31 (A battle begins...),1
+RES_IMAGE_00FE2,util_00FE2,derived,"several nearest anchors, nothing in common",OVL_0020_0B14 (Items: ); OVL_0077_1A8A (Item:),2
+RES_IMAGE_01307,util_01307,derived,"several nearest anchors, nothing in common",OVL_0025_20CC (  ); OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_1CAD (gazes...); OVL_0038_2610 (Falls dead); OVL_006A_1E6F (Camp: ); OVL_007D_0871 (periodic party healing); RES_00BA_234A (is fully healed / is partially healed); RES_00BA_27D9 (PIC); RES_00BA_2C48 ( Exit),14
+RES_IMAGE_01583,util_01583,derived,"several nearest anchors, nothing in common",OVL_0038_0A65 (is coughing); OVL_005E_2414 (Begins Casting),2
+RES_IMAGE_0228C,util_0228C,derived,"several nearest anchors, nothing in common",OVL_001E_0013 (cure confirmation); OVL_002F_0FFF (is bandaged); OVL_0038_017F (starts to train); OVL_0038_0233 (is hardier); OVL_0038_070F (is silenced); OVL_0038_0A65 (is coughing); OVL_0038_0FAC (Avoids it); OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_176F (Sucks some Blood); OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2610 (Falls dead); OVL_0038_28BF (Turns gaseous and escapes); OVL_0038_2C1C (Spits Acid); OVL_0038_2F57 (is stronger); OVL_005E_0C6A (Escape is blocked); OVL_005E_2414 (Begins Casting); OVL_005E_39D2 (combat effect 73); OVL_006A_036C (cannot cast spells in this area); OVL_0077_1A8A (Item:); OVL_0086_11DD (Charm Person caller); OVL_0086_12A5 (Enlarge caller); OVL_0086_136E (Reduce caller); OVL_0086_1F41 (is stronger); OVL_0086_2EE5 (strengthening caller); OVL_0086_331A (Casts a Spell); OVL_009E_1081 (is Cured); OVL_009E_1656 (is ,46
+RES_IMAGE_025C9,util_025C9,derived,"several nearest anchors, nothing in common",OVL_0038_1CAD (gazes...); OVL_0038_1E77 (Gazes...); OVL_0038_2C1C (Spits Acid),3
+RES_IMAGE_02B8B,util_02B8B,derived,"several nearest anchors, nothing in common",OVL_0038_15EB (is Paralyzed); OVL_0086_2217 (Cure Blindness); OVL_0086_2540 (Remove Curse caller); OVL_0086_2E4D (healing caller); OVL_0086_2FD0 (2d4+2 healing caller); OVL_009E_1656 (is Unaffected),12
+RES_IMAGE_030FB,util_030FB,derived,"several nearest anchors, nothing in common",OVL_0038_0FAC (Avoids it); OVL_0038_2C1C (Spits Acid),2
+RES_IMAGE_032CA,pic_helper_032CA,derived,one nearest anchor,RES_00BA_27D9 (PIC),4
+RES_IMAGE_034AB,util_034AB,derived,"several nearest anchors, nothing in common",OVL_006A_1E6F (Camp: ); RES_00BA_27D9 (PIC),4
+RES_IMAGE_03F10,util_03F10,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_0020_0B14 (Items: ); OVL_0020_12E8 ( takes and hides his share.); OVL_0020_1527 (Press any key to continue); OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_0077_1A8A (Item:); OVL_0077_299C (Spells ); RES_00BA_27D9 (PIC),12
+RES_IMAGE_0473F,util_0473F,derived,"several nearest anchors, nothing in common",OVL_03BD_10C7 (.dax); OVL_03CE_0022 (Start range error in Load24x24Set),4
+RES_IMAGE_0649C,cbody_helper_0649C,derived,one nearest anchor,OVL_006F_0482 (CBODY),1
+RES_IMAGE_0704D,util_0704D,derived,"several nearest anchors, nothing in common",OVL_0033_1E31 (A battle begins...); OVL_005E_2414 (Begins Casting); OVL_0077_1A8A (Item:),3
+RES_IMAGE_07090,util_07090,derived,"several nearest anchors, nothing in common",OVL_001C_0856 (PIC); OVL_001E_0013 (cure confirmation); OVL_0020_0B14 (Items: ); OVL_0020_12E8 ( takes and hides his share.); OVL_0020_1527 (Press any key to continue); OVL_0033_1E31 (A battle begins...); OVL_0038_1399 (Dies rots away); OVL_0038_1545 (is Poisoned); OVL_0038_1CAD (gazes...); OVL_0038_2610 (Falls dead); OVL_005E_2414 (Begins Casting); OVL_006A_1E6F (Camp: ); OVL_0077_0D70 ( was going to scribe from that scroll); OVL_0077_1A8A (Item:); OVL_0077_299C (Spells ); OVL_007D_0871 (periodic party healing); OVL_007D_0C9A (Stop Resting? ); OVL_0086_331A (Casts a Spell); OVL_009E_1656 (is Unaffected); RES_00BA_27D9 (PIC),32
