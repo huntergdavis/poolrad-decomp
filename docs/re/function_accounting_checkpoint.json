@@ -1,48 +1,52 @@
 {
   "artifacts_sha256": {
     "classification": "598f1abc87aca9677e656573791196615e2635c18190eaf720c3168399189270",
-    "credited_without_identity": "aa71a02ab3e6af43a6fd957b3f94294eeb8b67bc3116b099160ce1f071fcba76",
-    "full_c_map": "d13f52153e66e3748cef25127c932b16acd6bc349b24cf4cf7fd68167e6d8afc",
+    "credited_without_identity": "628f9fb974c1c0e5fc0456dcef880e84c75f29b11f0fba7a3151b4be7ecf5bc9",
+    "full_c_map": "c493bdda9fb6126dbac11f9951d3c529a6ed2a37553e304ab8522e61c2f43f0d",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "208d345373d5a7c599f94a369d529642eccec11ddd2a0afcdf5d955dc09e2ee7",
+    "resident_audit": "52de3b4f93948ec4a8f30e5d03858831c26b5060fc26ac9b001c8dc978471fec",
     "reviewed_identities": "cd74012a0c4aed578eb996d27c7dabf9492a248ab42706e1e335e14f64666f3b",
     "reviewed_resident_identities": "2dbe99a774ebe53cee8203bb277dc3563670579bea0a20fab58b6ddcf7640234"
   },
-  "credited_without_identity": 83,
+  "credited_without_identity": 84,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 905,
-  "queue_sha256": "412346c97595f8155078cead7577a11231102635fbd7450718ec17af40991cf8",
+  "queue_sha256": "a2ea89698b2800b477f74694df54924748176607f99cec2a1198fadb423f8004",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_12_IDENTITIES.md:1-277",
-    "body_bytes": 247,
-    "body_sha256": "c8507a56b6044087a23b724d368ac78558bae1ce5fb42f6eace1d29985feb929",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_00BA_16EC: 25 cases against the original instructions",
+    "body_bytes": 133,
+    "body_sha256": "4f836924c0aff281cbe052049608847347095686294ada955e435357e552fc88",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_0464_1484: 19 cases against the original instructions",
     "code_added_in_commit": "11684b7118706caada9c96b9b3ca7df3f9480d12",
     "evidence_doc": "docs/re/U_MIXED_PACKET_12_IDENTITIES.md",
-    "game_identity": true,
-    "identity_delta": 1,
-    "original_id": "RES_IMAGE_0228C",
+    "game_identity": false,
+    "identity_delta": 0,
+    "original_id": "RES_IMAGE_05AC4",
     "packet_pr_merge": "6d5170a47c314dcda0a688c4932c756713b4619c",
     "review_pr": 2412,
     "reviewed_commit": "7769483605fad6543d60d7566f05ceffefe9596e",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since the readers read the C (2026-12-25 to 2026-12-26 UTC)",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true
+    "strict_full_c": true,
+    "without_identity": {
+      "reason": "Reverses the bits of its byte argument. RES_0464_15C7 calls it at +17ABh and +183Dh. It touches no DS cell; NEAR_ONLY_GAME_SEGMENT_IDENTITY.md records factor 2 as failed.",
+      "ruling": "VP 2026-12-25 (proposal for the 72 rows), by name"
+    }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 629,
-    "resident": 127
+    "resident": 128
   },
-  "strict_full_c_originals": 756,
+  "strict_full_c_originals": 757,
   "unknown_ownership": 141,
   "verified_game_by_domain": {
     "overlay": 584,
