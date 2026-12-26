@@ -1,4 +1,6 @@
 id,kind,detail
+OVL_0016_0042,checker,check_dos16_handlers.py
+OVL_0016_00AC,checker,check_dos16_handlers.py
 OVL_0017_0000,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_0017_0206,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_0017_0627,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
@@ -622,6 +624,7 @@ OVL_03CE_04FC,checker,ovl03ce_04fc_cpu_audit.py
 OVL_03D2_0004,checker,check_dos16_handlers.py;batch16d_vm_insn_audit.py
 OVL_040C_003B,checker,ovl040c_003b_cpu_audit.py
 OVL_040C_015D,checker,ovl040c_015d_cpu_audit.py
+RES_0000_00F6,checker,check_dos16_handlers.py
 RES_00BA_0000,checker,u9e_character_pair_115c_audit.py
 RES_00BA_01FB,checker,u9e_character_pair_115c_audit.py
 RES_00BA_0282,checker,u9e_character_pair_115c_audit.py
