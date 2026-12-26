@@ -27,6 +27,9 @@ from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/overlay"))
+import start_unit_rows  # noqa: E402  (the one spelling of the two unit 16h routines)
+
 TABLE, PROGRESS = "docs/re/readable_c.csv", "docs/re/readable_progress.json"
 STRICT, TOPLINE = "docs/re/strict_full_c_addresses.csv", "docs/re/progress.json"
 FIELDS = ["id", "kind", "credited_file", "credited_symbol", "basis"]
@@ -144,7 +147,7 @@ def build(root):
         rows = list(csv.DictReader(f))
     ids = [r["id"] for r in rows]
     with (root / STRICT).open(newline="") as f:
-        credited = [r["id"] for r in csv.DictReader(f)]
+        credited = [r["id"] for r in start_unit_rows.check_spelling(list(csv.DictReader(f)), "strict_full_c_addresses.csv")]
     if ids != sorted(set(ids)) or set(ids) != set(credited):
         raise ValueError(f"{TABLE} must list every credited routine once, sorted; "
                          f"wrong: {sorted(set(ids) ^ set(credited))[:5]}")
