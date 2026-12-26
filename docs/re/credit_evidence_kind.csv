@@ -366,6 +366,7 @@ OVL_006A_1C59,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006A_1E6F,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006C_0000,audit,tools/overlay/u6c_record_release_0000_audit.py;tools/overlay/u6c_record_release_0000_native.py
 OVL_006C_0161,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
+OVL_006C_056C,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006C_1F37,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006C_2033,checker,ovl_006c_2033_cpu_audit.py
 OVL_006C_209F,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
