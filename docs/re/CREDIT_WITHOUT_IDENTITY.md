@@ -42,6 +42,12 @@ tools pin its ids, and so does `test_owner_countable.py`. Another id is another 
 - **The same bar as every other row** (VP, 2026-12-25): points 1 and 3 to 6 above, with readable C, all tests, two
   readings with planted errors and two PR reviews. For port, timer and interrupt routines the PR says what the checker
   compares (port writes and their order, vector, IRET flags) and what it cannot.
+- **The interrupt handler counts as reached** (VP, 2026-12-26), a closed exception for exactly five routines:
+  `RES_08AE_13EA`, `1477`, `14EC`, `157A` and `160B`. No code calls `13EA`; `RES_08AE_137C` stores its address in the
+  vector of interrupt 08h, and game code reaches `137C`. The vector write, the caller chain, the restore of the old
+  vector and the calls from `13EA` to the others are in
+  [U_MIXED_PACKET_9_IDENTITIES.md](U_MIXED_PACKET_9_IDENTITIES.md#interrupt-reachability-closed-five-row-ruling).
+  This is not a rule for interrupt handlers in general.
 - **Everything else stays never a credit**: any other member of `driver_internal` or `resident_runtime`, any other
   routine in the [08AE driver address range](RES_08AE_IDENTITY_POLICY.md), SYSTEM, CRT and the declared boundaries.
   A different spelling of a forbidden address does not make it creditable.
