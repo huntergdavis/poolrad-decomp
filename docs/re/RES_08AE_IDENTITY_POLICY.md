@@ -9,6 +9,10 @@ The 15 routines of this segment (`RES_08AE_0000`, `006C`, `00DC`, `017B`, `01A5`
 `driver`** ([CREDIT_WITHOUT_IDENTITY.md](CREDIT_WITHOUT_IDENTITY.md)). This replaces, for these 15 and only for credit,
 the closure below. It changes nothing else: they are audio-driver and service code, **not game logic**; authorship
 remains unresolved; none gets a game identity; and no other routine of this segment can be credited.
+This is an address rule, independent of how a start is written: the driver's expanded START.EXE range is
+`[0x08AE0, 0x0A310)` per the [resident unit map](UNIT_OWNERSHIP.md).
+`08AE:1830` is `0A31:0000`, the next unit's initializer, not another driver entry.
+That initializer is separately excluded as [empty](STARTUP_UNITS.md).
 
 The text below is the disposition as it was written. Where it says that the band cannot be credited, the decision above
 replaced it on 2026-12-25.

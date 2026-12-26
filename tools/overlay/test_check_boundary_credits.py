@@ -68,6 +68,12 @@ class BoundaryCreditGuardTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("DECLARED BOUNDARY CREDITED", output)
 
+    def test_boundary_aliases_in_each_credit_table_are_refused(self):
+        names = ("RES_0A3F_030D", "RPRO_0A6FD", "RES_IMAGE_0A6FD", "image:0x0A6FD")
+        for table in gate.CREDIT_TABLES:
+            self.write(table, [(name, "docs/re/X.md") for name in names])
+        self.assertEqual(gate.offences(self.root), [(table, name) for table in gate.CREDIT_TABLES for name in names])
+
     def test_missing_table_fails_closed(self):
         (self.root / gate.CREDIT_TABLES[1]).unlink()
         code, _ = self.run_gate()

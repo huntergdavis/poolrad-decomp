@@ -196,6 +196,9 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
         for alias in [row["id"]] + row["aliases"]:
             require(alias not in aliases, "alias maps to more than one original")
             aliases[alias] = row
+    if resident is not None:
+        countable = owner_countable.load() if countable is None else countable
+        members = owner_countable.class_members() if members is None else members
     # The list without a game identity (docs/re/CREDIT_WITHOUT_IDENTITY.md): by name, credited, and of unknown ownership.
     listed = set()
     for entry in without_identity:
@@ -206,6 +209,9 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
         require(target["id"] not in listed, f"{entry['id']}: two names for one original in the list without identity")
         require(target["game_or_library"] != "game_verified", f"{entry['id']}: has a game identity and is in the list without identity")
         require(target["game_or_library"] == "unknown", f"{entry['id']}: library code cannot be credited without identity")
+        if target["domain"] == "resident":
+            owner_countable.check([entry["id"], target["original_address"], *target["aliases"]],
+                                  entry["reason"], listed=countable, members=members)
         target["credited_without_identity"] = dict(reason=entry["reason"], ruling=entry["ruling"])
         listed.add(target["id"])
     credited = {}
@@ -227,9 +233,6 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
             "in the list without identity but not credited: " + ", ".join(sorted(listed - set(credited))))
     # Driver and runtime-helper code (owner, 2026-12-25; owner_countable.py): a START.EXE routine of a never-credit
     # class or of the 08AE driver holds a credit only from the closed list, by name and marked, and never an identity.
-    if resident is not None:
-        countable = owner_countable.load() if countable is None else countable
-        members = owner_countable.class_members() if members is None else members
     for row in rows:
         if row["domain"] == "resident" and (row["strict_full_c"] or row["game_or_library"] == "game_verified"):
             names = [credited[row["id"]]] if row["id"] in credited else []

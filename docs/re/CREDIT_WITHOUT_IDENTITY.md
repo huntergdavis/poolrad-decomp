@@ -35,14 +35,16 @@ mark says what each one is.
 The list the tools read is [owner_countable_driver_helpers.csv](owner_countable_driver_helpers.csv). It is closed: the
 tools pin its ids, and so does `test_owner_countable.py`. Another id is another decision of the owner.
 
-- **By name, never with an identity.** Each one gets its own row in `credited_without_identity.csv`, and its reason
-  begins with the mark and a colon (`driver: ` or `runtime helper: `). Points 2 and 7 above do not apply: none of the
-  18 gets a game identity, whatever state it reads.
+- **By canonical name, never with an identity.** Both the strict credit and the row in `credited_without_identity.csv`
+  use the exact ID in the closed list, not an alias. The reason begins with the mark and a colon
+  (`driver: ` or `runtime helper: `). Points 2 and 7 above do not apply: none of the 18 gets a game identity
+  under any spelling of its address, whatever state it reads.
 - **The same bar as every other row** (VP, 2026-12-25): points 1 and 3 to 6 above, with readable C, all tests, two
   readings with planted errors and two PR reviews. For port, timer and interrupt routines the PR says what the checker
   compares (port writes and their order, vector, IRET flags) and what it cannot.
 - **Everything else stays never a credit**: any other member of `driver_internal` or `resident_runtime`, any other
-  routine of the 08AE driver segment, SYSTEM, CRT and the declared boundaries.
+  routine in the [08AE driver address range](RES_08AE_IDENTITY_POLICY.md), SYSTEM, CRT and the declared boundaries.
+  A different spelling of a forbidden address does not make it creditable.
 - **The classes are unchanged.** A member stays a ready dependency of its callers, with or without credit.
 - **The total stays 771.** The rule itself credits nothing.
 
@@ -60,7 +62,7 @@ run that credits one adds exactly that row.
 | Each row has a reason, a dated ruling, the reviewed commit and the hash of the original body | `credited_without_identity.py` |
 | The body hash of every listed row is compared with the original, also after an edit by hand | `function_queue_audit.py`, `function_accounting_refresh.py` |
 | Exactly the one approved row changes | `function_accounting_refresh.py` |
-| Driver and helper code: only the 18, by name, marked, without identity; SYSTEM, CRT and boundaries never | `owner_countable.py`, from `function_queue.py`, `function_accounting_refresh.py`, `strict_candidate_queue.py` |
+| Driver and helper code: only the 18, by canonical name, marked, without identity; SYSTEM, CRT and boundaries never | `owner_countable.py`, from `function_queue.py`, `function_accounting_refresh.py`, `strict_candidate_queue.py`, `tools/update_c_callable_progress.py` |
 | A name of the list is accepted for a near-only start, and adds the row of a census-only one | `resident_callable_coverage.py` |
 | A census-only routine of the list, credited by name, counts in the progress numbers | `tools/update_c_callable_progress.py`, `function_backlog_reconciliation.py` |
 | As a caller, a listed row is no game evidence for the routine it calls | `strict_candidate_queue.py` (ready helpers), `review_facts.py` (status of a caller), `identity_sweep_class_a.py` |

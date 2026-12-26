@@ -116,6 +116,16 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
     require(doc.startswith("docs/re/") and ".." not in doc.split("/"), "invalid evidence document")
     aliases = aliases_for(queue)
     countable = owner_countable.load() if countable is None else countable
+    members = owner_countable.class_members() if members is None else members
+    reasons = {row["id"]: row["reason"] for row in without_identity}
+    for row in (*identities, *resident_identities):
+        owner_countable.check([row["id"]], identity=True, listed=countable, members=members)
+    for row in (*without_identity, *credits):
+        row_id = row["id"]
+        original = aliases[row_id]
+        if original["domain"] == "resident":
+            owner_countable.check([row_id, original["original_address"], *original["aliases"]],
+                                  reasons.get(row_id), listed=countable, members=members)
     target = aliases.get(approval["original_id"]) or resident_target(queue, approval["original_id"])
     new_original = None
     if target is None:
@@ -133,8 +143,7 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
         require(target["game_or_library"] == "unknown", "without_identity is only for a row of unknown ownership")
     if resident:
         # Driver and runtime-helper code (owner, 2026-12-25): the closed list, by name, marked, never an identity.
-        reason = without["reason"] if without is not None else next(
-            (row["reason"] for row in without_identity if row["id"] == name), None)
+        reason = without["reason"] if without is not None else reasons.get(name)
         owner_countable.check([name, target["id"], target["original_address"], *target["aliases"]], reason,
                               approval["game_identity"] or target["game_or_library"] == "game_verified",
                               countable, members)

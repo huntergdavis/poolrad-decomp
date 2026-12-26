@@ -7,6 +7,7 @@ The records are synthetic. No real credit row is written; the last class runs on
 import copy
 import csv
 import io
+import os
 from pathlib import Path
 import sys
 import unittest
@@ -24,7 +25,8 @@ from test_function_queue import fixture, resident_row
 import test_strict_candidate_queue as scq_tests
 
 ROOT = Path(__file__).resolve().parents[2]
-EXE, OVR = ROOT / "resources/DOS/POOLRAD/START.EXE", ROOT / "resources/DOS/POOLRAD/GAME.OVR"
+DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
+EXE, OVR = DOS / "START.EXE", DOS / "GAME.OVR"
 
 # The pin. A change of the list without a change here fails: it is a decision of the owner, not an edit.
 DRIVER = tuple(f"RES_08AE_{o}" for o in
@@ -36,6 +38,9 @@ NAMED = ("RES_08AE_00DC", "RES_08AE_01A5")
 CENSUS_ONLY = tuple(f"RES_08AE_{o}" for o in "13EA 1477 14EC 157A 160B".split())
 NEAR_ONLY = tuple(f"RES_08AE_{o}" for o in "137C 13B1 1742 17AE 181A".split())
 SYSTEM_ID, CRT_ID, BOUNDARY_ID = "RES_0AF8_0254", "RES_0A40_029C", "RES_0AF8_00E9"
+FORBIDDEN = ((SYSTEM_ID, "SYSTEM code"), (CRT_ID, "CRT code"), (BOUNDARY_ID, "declared boundary"),
+             ("RES_08AE_01D2", "08AE driver code"), ("RES_0802_0300", "resident_runtime"))
+MEMBERS = {0x8320: "resident_runtime"}
 TAIL = " code, not game logic. No documented game state was found."
 RULING = "Owner 2026-12-25, by name"
 
@@ -64,6 +69,12 @@ def table(rows):
 
 def list_rows():
     return list(csv.DictReader(oc.PATH.read_text().splitlines()))
+
+
+def spellings(name):
+    start = cwi.resident_start(name)
+    segment, offset = (int(i, 16) for i in name.split("_")[1:])
+    return (f"RES_{segment - 1:04X}_{offset + 16:04X}", f"RPRO_{start:05X}", f"RES_IMAGE_{start:05X}")
 
 
 def walked(name):
@@ -182,6 +193,20 @@ class CheckTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "needs its row"):
             oc.check(["RES_08AE_0000", "RES_IMAGE_08AE0", "image:0x08AE0"])
 
+    def test_every_resident_spelling_has_the_same_refusal(self):
+        for canonical, message in FORBIDDEN:
+            for name in (canonical, *spellings(canonical)):
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, message):
+                    oc.check([name], reason(canonical), members=MEMBERS)
+
+    def test_driver_ends_at_the_next_startup_unit(self):
+        for name in ("RES_08AE_182F", "RPRO_0A30F"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "08AE driver code"):
+                oc.check([name])
+        for name in ("RES_08AE_1830", "RES_0A31_0000", "RES_IMAGE_0A310", "RES_08AE_1840"):
+            with self.subTest(name=name):
+                self.assertIsNone(oc.check([name]))
+
     def test_library_and_boundaries_stay_refused_even_in_a_changed_list(self):
         for name, message in ((SYSTEM_ID, "SYSTEM code"), ("SYS_0AF8_0254", "SYSTEM code"),
                               ("SYSNEAR_0B1D4", "SYSTEM code"), (CRT_ID, "CRT code"),
@@ -220,6 +245,17 @@ class ExportTest(unittest.TestCase):
         members = {cwi.resident_start("RES_0802_0040"): "resident_runtime"}
         with self.assertRaisesRegex(ValueError, "a resident_runtime member"):
             export(["RES_0802_0040"], [entry("RES_0802_0040")], residents(), members=members)
+
+    def test_credit_and_by_name_row_each_need_the_canonical_name(self):
+        name = "RES_08AE_0000"
+        for alias in spellings(name):
+            audit = residents([name])
+            if alias.startswith("RES_") and not alias.startswith("RES_IMAGE_"):
+                audit["rows"].append(resident_row(alias, cwi.resident_start(name)))
+            for credit_id, by_name_id in ((alias, name), (name, alias)):
+                with self.subTest(credit_id=credit_id, by_name_id=by_name_id), \
+                        self.assertRaisesRegex(ValueError, "credited by that name"):
+                    export([credit_id], [entry(by_name_id, reason=reason(name))], audit)
 
     def test_library_and_boundary_ids_in_a_changed_list(self):
         for name in (SYSTEM_ID, CRT_ID, BOUNDARY_ID):
@@ -274,6 +310,29 @@ class RefreshTest(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "is never a credit"):
                 plan(approval(name), export([], [], audit), countable=changed)
 
+    def test_address_refusals_in_export_and_refresh(self):
+        for canonical, message in FORBIDDEN:
+            segment_alias, prologue, image = spellings(canonical)
+            audit = dict(inputs=fq.DIGESTS.copy(),
+                         rows=[resident_row(segment_alias, cwi.resident_start(canonical)),
+                               resident_row(prologue, cwi.resident_start(canonical))])
+            before = export([], [], audit)
+            for name in (segment_alias, prologue, image):
+                with self.subTest(name=name, gate="export"), self.assertRaisesRegex(ValueError, message):
+                    export([name], [entry(segment_alias)], audit, members=MEMBERS)
+                with self.subTest(name=name, gate="refresh"), self.assertRaisesRegex(ValueError, message):
+                    plan(approval(name), before, members=MEMBERS)
+
+    def test_baseline_manifests_cannot_hide_a_noncanonical_name(self):
+        name = "RES_08AE_0000"
+        before = export([name])
+        for alias in ("RPRO_08AE0", "RES_IMAGE_08AE0"):
+            for credit_id, by_name_id in ((alias, name), (name, alias)):
+                with self.subTest(credit_id=credit_id, by_name_id=by_name_id), \
+                        self.assertRaisesRegex(ValueError, "credited by that name"):
+                    ar.plan_change(before, [credit("OVL_0019_0010"), credit(credit_id)], [],
+                                   approval("RES_08AE_13EA"), without_identity=[entry(by_name_id, reason=reason(name))])
+
     def test_only_the_approved_row_may_appear(self):
         before, made = export(), plan(approval("RES_08AE_13EA"))
         with self.assertRaisesRegex(ValueError, "candidate originals changed"):
@@ -300,10 +359,11 @@ class CandidateQueueTest(unittest.TestCase):
         return (frozenset(r["id"] for r in read("docs/re/driver_internal_models.csv")),
                 frozenset(r["id"] for r in read("docs/re/resident_runtime_models.csv")))
 
-    def load(self, credits, listed, identities=()):
+    def load(self, credits, listed, identities=(), resident_identities=()):
         driver, runtime = self.classes()
         return scq.load_queue(*scq_tests.fixture(), [credit("OVL_0019_0010")] + [credit(n) for n in credits], None,
-                              None, driver, list(identities), runtime, without_identity=listed)
+                              None, driver, list(identities), runtime, without_identity=listed,
+                              resident_identity_rows=resident_identities)
 
     def test_a_credited_member_is_still_a_ready_dependency(self):
         driver, runtime = self.classes()
@@ -321,8 +381,30 @@ class CandidateQueueTest(unittest.TestCase):
             self.assertEqual((callees["ready"], callees["unready"]), (1, 0))
             self.assertTrue(scq.resident_target_ready(name, set(), driver, runtime))
 
+    def test_identities_are_refused_at_the_address_even_without_credit(self):
+        for name in ("RES_08AE_0000", "RES_08AE_13EA", "RES_0802_0020"):
+            for alias in spellings(name):
+                for credits in ([], [name]):
+                    for table in ("identities", "resident_identities"):
+                        with self.subTest(name=name, alias=alias, credits=credits, table=table), \
+                                self.assertRaisesRegex(ValueError, "never with a game identity"):
+                            self.load(credits, [entry(n) for n in credits], **{table: [dict(id=alias)]})
+
+    def test_credit_and_by_name_aliases_are_refused(self):
+        name = "RES_08AE_0000"
+        for alias in spellings(name):
+            for credits, listed in (([alias], [entry(name)]), ([name], [entry(name), entry(alias)])):
+                with self.subTest(alias=alias, credits=credits), self.assertRaisesRegex(ValueError, "credited by that name"):
+                    self.load(credits, listed)
+
+    def test_library_alias_credits_are_refused(self):
+        for canonical, message in FORBIDDEN[:3]:
+            for alias in spellings(canonical):
+                with self.subTest(alias=alias), self.assertRaisesRegex(ValueError, message):
+                    self.load([alias], [entry(alias)])
+
     def test_refusals(self):
-        with self.assertRaisesRegex(ValueError, "driver_internal members can never appear"):
+        with self.assertRaisesRegex(ValueError, "needs its row"):
             self.load(["RES_08AE_00DC"], [])                                      # no row without identity
         with self.assertRaisesRegex(ValueError, "needs its row"):
             self.load(["RES_08AE_13EA"], [])                                      # in no class table
@@ -333,7 +415,7 @@ class CandidateQueueTest(unittest.TestCase):
                 self.load([name], [entry(name)], [dict(id=name)])
         with self.assertRaisesRegex(ValueError, "08AE driver code"):
             self.load(["RES_08AE_01D2"], [entry("RES_08AE_01D2")])
-        with self.assertRaisesRegex(ValueError, "resident_runtime members can never appear"):
+        with self.assertRaisesRegex(ValueError, "a resident_runtime member"):
             scq.load_queue({}, [], [], [credit("RES_0802_0300")], None, None, frozenset(), (),
                            frozenset({"RES_0802_0300"}), without_identity=[entry("RES_0802_0300")])
         for name, message in ((SYSTEM_ID, "SYSTEM code"), (CRT_ID, "CRT code"), (BOUNDARY_ID, "declared boundary")):

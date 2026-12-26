@@ -460,7 +460,10 @@ class DriverInternalTest(unittest.TestCase):
                 with self.assertRaises(Exception) as caught:
                     scq.load_queue({}, [], [], arguments["strict_rows"], None, arguments["partial_rows"],
                                    members, arguments["identity_rows"])
-                self.assertIn(f"can never appear in {table}", str(caught.exception))
+                message = {"strict_full_c_addresses.csv": "needs its row",
+                           "reviewed_function_identities.csv": "never with a game identity",
+                           "partial_callee_models.csv": f"can never appear in {table}"}[table]
+                self.assertIn(message, str(caught.exception))
 
     def test_no_member_appears_in_a_committed_credit_table(self):
         with (self.ROOT / "docs/re/driver_internal_models.csv").open() as handle:
@@ -628,7 +631,10 @@ class ResidentRuntimeTest(unittest.TestCase):
                 with self.assertRaises(Exception) as caught:
                     scq.load_queue({}, [], [], arguments["strict_rows"], None, arguments["partial_rows"],
                                    frozenset(), arguments["identity_rows"], members)
-                self.assertIn(f"resident_runtime members can never appear in {table}", str(caught.exception))
+                message = {"strict_full_c_addresses.csv": "needs its row",
+                           "reviewed_function_identities.csv": "never with a game identity",
+                           "partial_callee_models.csv": f"can never appear in {table}"}[table]
+                self.assertIn(message, str(caught.exception))
 
     def test_member_reads_as_ready_and_is_labelled(self):
         edges = {(0x25, 0x0341): [dict(kind="far_fixup_confirmed", resolution="resident", seg=0x802, off=0x0020)]}

@@ -28,6 +28,14 @@ def make_temp_repo(
         encoding="utf-8",
     )
 
+    overlay_tools = tools_dir / "overlay"
+    overlay_tools.mkdir()
+    (overlay_tools / "owner_countable.py").write_bytes((ROOT / "tools/overlay/owner_countable.py").read_bytes())
+    for name in ("owner_countable_driver_helpers.csv", "driver_internal_models.csv", "resident_runtime_models.csv"):
+        (docs_re / name).write_bytes((ROOT / "docs/re" / name).read_bytes())
+    for name in ("reviewed_function_identities.csv", "reviewed_resident_identities.csv"):
+        (docs_re / name).write_text("id\n", encoding="utf-8")
+
     if strict_rows is None:
         strict_rows = [
             ("RES_0709_00A0", "docs/re/a.md"),
@@ -107,19 +115,56 @@ class UpdateCallableProgressTests(unittest.TestCase):
         proc = run_tool(ROOT, "--check")
         self.assertEqual(proc.returncode, 0, msg=proc.stderr)
 
-    def test_a_census_only_credit_needs_the_owners_list(self):
-        name = CENSUS[0]
+    def test_a_foreign_singleton_list_does_not_authorize_a_census_credit(self):
+        name = "RES_0802_0040"
         rows = [(name, "docs/re/a.md")]
         with tempfile.TemporaryDirectory() as tmp_dir:
-            repo = make_temp_repo(tmp_dir, strict_rows=rows, without=[f'{name},"driver: synthetic",Owner 2026-12-25'])
+            repo = make_temp_repo(tmp_dir, strict_rows=rows, census=[name, *CENSUS[1:]],
+                                  without=[f'{name},"runtime helper: synthetic",Owner 2026-12-25'])
             refused = run_tool(repo, "--check")
             self.assertEqual(refused.returncode, 1)
             self.assertIn("does not resolve in backlog", refused.stderr)
-            (repo / "docs/re/owner_countable_driver_helpers.csv").write_text(f"id,mark,decision\n{name},driver,x\n")
-            accepted = run_tool(repo, "--check")
-            self.assertEqual(accepted.returncode, 0, msg=accepted.stderr)
-            (repo / "docs/re/owner_countable_driver_helpers.csv").write_text(f"id,mark,decision\n{CENSUS[1]},driver,x\n")
-            self.assertEqual(run_tool(repo, "--check").returncode, 1)
+            (repo / "docs/re/owner_countable_driver_helpers.csv").write_text(
+                f"id,mark,decision\n{name},runtime helper,Owner 2026-12-25\n"
+            )
+            refused = run_tool(repo, "--check")
+            self.assertEqual(refused.returncode, 1)
+            self.assertIn("owner's list has 1 ids", refused.stderr)
+
+    def test_a_listed_credit_requires_the_canonical_marked_row(self):
+        name, alias = "RES_08AE_13EA", "RES_08AD_13FA"
+        for strict, by_name, diagnostic in (
+            (name, f"{name},driver: synthetic,Owner 2026-12-25", None),
+            (name, None, "needs its row"),
+            (name, f"{name},runtime helper: wrong mark,Owner 2026-12-25", "begin with the mark"),
+            (alias, f"{alias},driver: synthetic,Owner 2026-12-25", "credited by that name"),
+            (name, f"{alias},driver: synthetic,Owner 2026-12-25", "credited by that name"),
+        ):
+            with self.subTest(strict=strict, by_name=by_name), tempfile.TemporaryDirectory() as tmp_dir:
+                repo = make_temp_repo(tmp_dir, strict_rows=[(strict, "docs/re/a.md")],
+                                      without=[] if by_name is None else [by_name], census=[name, *CENSUS[1:]])
+                proc = run_tool(repo, "--check")
+                self.assertEqual(proc.returncode, int(diagnostic is not None), msg=proc.stderr)
+                if diagnostic:
+                    self.assertIn(diagnostic, proc.stderr)
+
+    def test_a_system_alias_is_not_countable_even_with_a_callable_row(self):
+        for alias in ("RES_0AF7_0264", "RPRO_0B1D4", "RES_IMAGE_0B1D4"):
+            with self.subTest(alias=alias), tempfile.TemporaryDirectory() as tmp_dir:
+                repo = make_temp_repo(tmp_dir, strict_rows=[(alias, "docs/re/a.md")],
+                                      backlog_rows=[("RES_IMAGE_0B1D4", alias, "callable")])
+                proc = run_tool(repo, "--check")
+                self.assertEqual(proc.returncode, 1)
+                self.assertIn("SYSTEM code", proc.stderr)
+
+    def test_a_listed_identity_is_refused_under_an_alias(self):
+        for table in ("reviewed_function_identities.csv", "reviewed_resident_identities.csv"):
+            with self.subTest(table=table), tempfile.TemporaryDirectory() as tmp_dir:
+                repo = make_temp_repo(tmp_dir)
+                (repo / "docs/re" / table).write_text("id\nRES_IMAGE_09ECA\n")
+                proc = run_tool(repo, "--check")
+                self.assertEqual(proc.returncode, 1)
+                self.assertIn("never with a game identity", proc.stderr)
 
     def test_wrong_count_fails_and_updater_repairs(self):
         with tempfile.TemporaryDirectory() as tmp_dir:

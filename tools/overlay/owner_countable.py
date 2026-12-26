@@ -26,8 +26,19 @@ LIST_SIZE = 18
 # The pin: SHA-256 of the sorted ids, one per line. Another set of ids is another decision of the owner, and this
 # value and the pinned set of test_owner_countable.py change with it.
 LIST_SHA256 = "f79f24bb317cf68527813c0668c4efc8758dfe81db9bfcb15abd29994a5e0e60"
-DRIVER_SEGMENT = range(0x8AE0, 0xA310)          # image addresses of segment 08AE, up to segment 0A31
-LIBRARY_SEGMENTS = {"0AF8": "SYSTEM code", "0A40": "CRT code"}
+# Expanded START.EXE unit bounds from the start-up list (docs/re/UNIT_OWNERSHIP.md).
+# 08AE:1830 and 0A31:0000 are the same address, the start of the *next* unit.
+DRIVER_SEGMENT = range(0x08AE0, 0x0A310)
+CRT_SEGMENT = range(0x0A400, 0x0AF80)
+SYSTEM_START = 0x0AF80  # The last resident unit.
+DECLARED_BOUNDARY_ENDPOINTS = {
+    "RES_0A40_02FD": "docs/re/DECLARED_BOUNDARY_0A40_02FD.md",
+    "RES_0A40_030F": "docs/re/DECLARED_BOUNDARY_0A40_030F.md",
+    "RES_0AF8_16BC": "docs/re/DECLARED_BOUNDARY_0AF8_16BC.md",
+    "RES_0AF8_00E9": "docs/re/DECLARED_BOUNDARY_0AF8_00E9.md",
+    "RES_0AF8_00E2": "docs/re/DECLARED_BOUNDARY_0AF8_00E2.md",
+    "RES_0AF8_00DF": "docs/re/DECLARED_BOUNDARY_0AF8_00DF.md",
+}
 CLASS_TABLES = {"driver_internal": "docs/re/driver_internal_models.csv",
                 "resident_runtime": "docs/re/resident_runtime_models.csv"}
 
@@ -39,24 +50,27 @@ def require(condition, message):
 
 def image_start(name):
     """Image offset of any START.EXE spelling of a routine; None for a name without one (an overlay routine)."""
-    match = re.fullmatch(r"(?:RES|SYS)_([0-9A-F]{4})_([0-9A-F]{4})", name)
+    match = re.fullmatch(r"(?:RES|SYS)_([0-9A-Fa-f]{4})_([0-9A-Fa-f]{4})", name)
     if match:
         return 16 * int(match[1], 16) + int(match[2], 16)
-    match = re.fullmatch(r"(?:RES_IMAGE_|RPRO_|RNEAR_|SYSNEAR_|image:0x)([0-9A-F]{5})", name)
+    match = re.fullmatch(r"(?:RES_IMAGE_|RPRO_|RNEAR_|SYSNEAR_|image:0x)([0-9A-Fa-f]{5,6})", name)
     return int(match[1], 16) if match else None
 
 
+BOUNDARY_STARTS = frozenset(map(image_start, DECLARED_BOUNDARY_ENDPOINTS))
+
+
 def never_a_credit(name):
-    """Why `name` is never a credit, list or no list; None when the name alone does not say so."""
-    from strict_candidate_queue import DECLARED_BOUNDARY_ENDPOINTS          # late: that module imports this one
+    """Why the original is never a credit, independently of the name or owner list."""
     start = image_start(name)
-    if name in DECLARED_BOUNDARY_ENDPOINTS or \
-            (start is not None and start in {image_start(n) for n in DECLARED_BOUNDARY_ENDPOINTS}):
+    if start in BOUNDARY_STARTS:
         return "a declared boundary"
-    if name.startswith(("SYS_", "SYSNEAR_")):
-        return "SYSTEM code"
-    match = re.fullmatch(r"RES_([0-9A-F]{4})_[0-9A-F]{4}", name)
-    return LIBRARY_SEGMENTS.get(match[1]) if match else None
+    if start is not None:
+        if start >= SYSTEM_START:
+            return "SYSTEM code"
+        if start in CRT_SEGMENT:
+            return "CRT code"
+    return None
 
 
 def parse(text):
@@ -99,7 +113,7 @@ def check(names, reason=None, identity=False, listed=None, members=None):
     """One routine that is to be credited, or has a game identity. Return its mark when it is on the owner's list,
     None when these rules do not concern it, and raise when the credit or the identity is refused.
 
-    `names`: every name and alias of the one original, the name it is credited by first. `reason`: the reason of its row
+    `names`: the manifest or by-name row ID first, followed by any names of its original. `reason`: the reason of its row
     in credited_without_identity.csv, None without a row. `identity`: whether it has or is given a game identity.
     """
     names = list(names)
@@ -118,8 +132,8 @@ def check(names, reason=None, identity=False, listed=None, members=None):
                              "(owner_countable_driver_helpers.csv)")
         return None
     name, mark = hits[0], listed[hits[0]]
-    require(name in names, f"{names[0]}: on the owner's list as {name}; it is credited by that name")
     require(not identity, f"{name}: on the owner's list as {mark} code: credit by name only, never with a game identity")
+    require(names[0] == name, f"{names[0]}: on the owner's list as {name}; it is credited by that name")
     require(reason is not None, f"{name}: on the owner's list as {mark} code: it needs its row in "
                                 "credited_without_identity.csv")
     require(reason.startswith(mark + ": "), f"{name}: the reason of its row must begin with the mark '{mark}: '")

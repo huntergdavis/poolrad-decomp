@@ -52,12 +52,12 @@ def _class_members(loader, relative, root):
 
 
 def load_runtime_residents(root=ROOT):
-    """Members of the resident_runtime class (ready, never credits), validated by the queue's own loader."""
+    """Ready resident_runtime members, validated by the queue's own class loader, independent of credit."""
     return _class_members(sq.load_resident_runtime, "docs/re/resident_runtime_models.csv", root)
 
 
 def load_driver_members(root=ROOT):
-    """Members of the driver_internal class (ready, never credits), validated by the queue's own loader."""
+    """Ready driver_internal members, validated by the queue's own class loader, independent of credit."""
     return _class_members(sq.load_driver_internal, "docs/re/driver_internal_models.csv", root)
 
 
