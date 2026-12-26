@@ -40,6 +40,7 @@ OVL_001C_179B,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_001C_18F8,checker,u1c_on_goto_18f8_cpu_audit.py
 OVL_001C_19B0,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_001C_1DB1,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
+OVL_001C_1EF8,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_001C_25CB,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_001C_266A,checker,u1c_party_item_scan_266a_audit.py
 OVL_001C_271F,checker,u1c_delay_271f_cpu_audit.py
@@ -366,6 +367,7 @@ OVL_006A_1C59,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006A_1E6F,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006C_0000,audit,tools/overlay/u6c_record_release_0000_audit.py;tools/overlay/u6c_record_release_0000_native.py
 OVL_006C_0161,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
+OVL_006C_056C,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006C_1F37,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006C_2033,checker,ovl_006c_2033_cpu_audit.py
 OVL_006C_209F,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
