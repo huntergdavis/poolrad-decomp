@@ -24,6 +24,7 @@ import credited_without_identity
 from function_alias_audit import audit_aliases
 from function_queue import DIGESTS
 import owner_countable
+import start_unit_rows
 
 
 BEGIN = "<!-- FUNCTION_ACCOUNTING:BEGIN -->"
@@ -74,16 +75,24 @@ def resident_target(queue, name):
     rows = {row["original_address"]: row for row in queue["rows"] if row["domain"] == "resident"}
     start = credited_without_identity.resident_start(name)
     segments = {int(m[1], 16) for row in rows.values() for alias in row["aliases"]
-                for m in [re.fullmatch(r"(?:RES|SYS)_([0-9A-F]{4})_[0-9A-F]{4}", alias)] if m}
+                for m in [re.fullmatch(r"(?:RES|SYS)_([0-9A-F]{4})_[0-9A-F]{4}", alias)]
+                if m and alias != start_unit_rows.PROGRAM_ENTRY}
     segments |= RESIDENT_SEGMENTS
+    # Segment 0000 is the main program's own: the loader jumps to 0000:0006 (resident_callable_coverage.py), where
+    # the initialization calls run and fall into the entry. It is known for the entry's name alone.
+    if name == start_unit_rows.PROGRAM_ENTRY:
+        segments.add(0)
     require(int(match[2], 16) == max((s for s in segments if 16 * s <= start), default=None),
             "resident name does not use the segment of the routine")
     return rows.get(f"image:0x{start:05X}")
 
 
 def unqueued_listed(name, countable):
-    """A routine of the owner's list that the candidate walk does not see has no queue row until it is credited.
-    The approved run adds that one row (resident_callable_coverage.py); any other absent name is refused."""
+    """A routine of the owner's list that the candidate walk does not see has no queue row until it is credited,
+    and nor have the two routines of unit 16h (start_unit_rows.py). The approved run adds that one row; any other
+    absent name is refused."""
+    if name in start_unit_rows.OFFSETS:
+        return start_unit_rows.row(name)
     if name not in countable:
         return None
     start = credited_without_identity.resident_start(name)
@@ -114,6 +123,8 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
             "approval must state identity and strict-C decisions separately")
     doc = approval.get("evidence_doc", "")
     require(doc.startswith("docs/re/") and ".." not in doc.split("/"), "invalid evidence document")
+    start_unit_rows.check_spelling(credits, "strict_full_c_addresses.csv")
+    start_unit_rows.check_spelling(without_identity, "credited_without_identity.csv")
     aliases = aliases_for(queue)
     countable = owner_countable.load() if countable is None else countable
     members = owner_countable.class_members() if members is None else members
@@ -122,6 +133,7 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
         owner_countable.check([row["id"]], identity=True, listed=countable, members=members)
     for row in (*without_identity, *credits):
         row_id = row["id"]
+        require(row_id in aliases, f"{row_id}: in a manifest and absent from the baseline queue")
         original = aliases[row_id]
         if original["domain"] == "resident":
             owner_countable.check([row_id, original["original_address"], *original["aliases"]],
@@ -133,6 +145,11 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
         new_original = target and target["id"]
     require(target is not None, "approved original absent from queue")
     require(target["domain"] in ("overlay", "resident"), "unknown domain")
+    if target["id"] in start_unit_rows.OFFSETS:
+        require(approval.get("without_identity") is not None and not approval["game_identity"]
+                and target["id"] not in [start_unit_rows.routine(row["id"])
+                                         for row in (*identities, *resident_identities)],
+                f"{target['id']}: credited by name only (without_identity), never with an identity")
     resident = target["domain"] == "resident"
     name = manifest_name(target, approval["original_id"])
     without = approval.get("without_identity")
@@ -291,6 +308,11 @@ def original_body(target, size, exe, ovr):
     from overlay_inventory import find_units, parse_mz
     inventory_units = find_units(exe[parse_mz(exe)["header_bytes"]:], ovr)
     para, rel = (int(x, 16) for x in target["original_address"].split(":"))
+    if para == start_unit_rows.UNIT:            # its header is in START.EXE, not where find_units looks
+        require(rel in start_unit_rows.OFFSETS.values(), "no accounting row for this address of unit 16h")
+        code = start_unit_rows.unit_code(exe, ovr)
+        require(rel + size <= len(code), "approved span exceeds unit code")
+        return code[rel:rel + size]
     unit = next(u for u in inventory_units if u["stub_para"] == para)
     require(rel + size <= unit["code_size"], "approved span exceeds unit code")
     return ovr[unit["ovr_offset"] + rel:unit["ovr_offset"] + rel + size]
@@ -400,7 +422,8 @@ def main():
     if args.apply:
         tests = subprocess.run([sys.executable, "-m", "unittest", "tools/overlay/test_function_queue.py",
             "tools/overlay/test_classify_overlay.py", "tools/overlay/test_function_alias_audit.py",
-            "tools/overlay/test_function_accounting_refresh.py", "tools/overlay/test_credited_without_identity.py"], cwd=root, capture_output=True, text=True)
+            "tools/overlay/test_function_accounting_refresh.py", "tools/overlay/test_credited_without_identity.py",
+            "tools/overlay/test_start_unit_rows.py"], cwd=root, capture_output=True, text=True)
         (out / "tests.log").write_text(tests.stdout + tests.stderr)
         require(tests.returncode == 0, "synthetic tests failed; published accounting unchanged")
         checks = (["git", "diff", "--check"], ["bash", "-n", "tools/oracle/prepare_run.sh", "tools/oracle/launch.sh"])

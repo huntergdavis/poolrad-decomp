@@ -30,7 +30,8 @@ def make_temp_repo(
 
     overlay_tools = tools_dir / "overlay"
     overlay_tools.mkdir()
-    (overlay_tools / "owner_countable.py").write_bytes((ROOT / "tools/overlay/owner_countable.py").read_bytes())
+    for name in ("owner_countable.py", "start_unit_rows.py"):
+        (overlay_tools / name).write_bytes((ROOT / "tools/overlay" / name).read_bytes())
     for name in ("owner_countable_driver_helpers.csv", "driver_internal_models.csv", "resident_runtime_models.csv"):
         (docs_re / name).write_bytes((ROOT / "docs/re" / name).read_bytes())
     for name in ("reviewed_function_identities.csv", "reviewed_resident_identities.csv"):

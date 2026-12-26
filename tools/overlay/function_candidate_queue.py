@@ -31,6 +31,7 @@ from credited_without_identity import credit_allowed
 from function_accounting_refresh import aliases_for
 from function_queue import (DEFAULT_CREDIT, OVERLAY_CLASSES, RESIDENT_CLASSES,
                             check_inputs, grade, index_unique, ownership, require)
+import start_unit_rows
 
 
 POLICY = [
@@ -88,7 +89,7 @@ def validate_queue(queue, credits):
                     ev["overlay_far_sites"] + ev["loader_far_sites"], ev["decoded_near_sites"]))
         require(row["grade"] == expected, "inconsistent evidence grade")
     credited = set()
-    for credit in credits:
+    for credit in start_unit_rows.check_spelling(credits, "strict_full_c_addresses.csv"):
         require(credit["id"] in aliases, "strict manifest original absent from queue")
         target = aliases[credit["id"]]
         require(target["id"] not in credited, "duplicate strict credit through aliases")
@@ -123,7 +124,9 @@ def rank_candidates(queue, credits, classification, domain="all", limit=None):
         span, decoded, calls = (count(source[k]) for k in ("bound", "decoded", "calls"))
         require(span > 0 and decoded <= span, "invalid bounded-decode span")
         features[target["id"]] = dict(span_upper_bound=span, decoded_bytes=decoded, outgoing_calls=calls)
-    require(set(features) == {key for key, row in rows.items() if row["domain"] == "overlay"},
+    require(set(features) == {key for key, row in rows.items() if row["domain"] == "overlay"}
+            # the classifier has no line for unit 16h, whose rows exist only with their credit
+            - {key for key, row in rows.items() if start_unit_rows.credited(row)},
             "classifier and overlay candidate sets differ")
     ranked = []
     for key, source in rows.items():

@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-from overlay import owner_countable
+from overlay import owner_countable, start_unit_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs/re/progress.json"
@@ -163,7 +163,7 @@ def named_routines(backlog_csv=BACKLOG_CSV, empty_csv=EMPTY_CSV, census_csv=CENS
 def load_without_identity(path, listed, members):
     reasons = {}
     with path.open(encoding="utf-8", newline="") as handle:
-        for row in csv.DictReader(handle):
+        for row in start_unit_rows.check_spelling(list(csv.DictReader(handle)), "credited_without_identity.csv"):
             item_id = row["id"].strip()
             if item_id in reasons:
                 raise ValueError(f"duplicate ID in {path.name}: {item_id}")
@@ -186,6 +186,8 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
         with path.open(encoding="utf-8", newline="") as handle:
             for row in csv.DictReader(handle):
                 owner_countable.check([row["id"].strip()], identity=True, listed=listed, members=members)
+                if start_unit_rows.routine(row["id"].strip()):
+                    raise ValueError(f"{row['id'].strip()} is credited by name only, never with an identity")
     with census_csv.open(encoding="utf-8", newline="") as handle:
         census_only = {row["id"].strip(): row for row in csv.DictReader(handle)}
     seen_ids = set()
@@ -197,6 +199,7 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
         if not reader.fieldnames or "id" not in reader.fieldnames:
             raise ValueError(f"missing 'id' column in {strict_csv}")
         for row in reader:
+            start_unit_rows.check_spelling([row], "strict_full_c_addresses.csv")
             item_id = row["id"].strip()
             if not item_id:
                 raise ValueError(f"empty ID in {strict_csv}")
@@ -207,7 +210,7 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
             target = resolve_id(item_id, by_id, by_alias)
             names = [item_id] if target is None else [item_id, target["id"].strip()]
             mark = owner_countable.check(names, reasons.get(item_id), listed=listed, members=members)
-            if target is None and mark is not None:
+            if target is None and (mark is not None or item_id in start_unit_rows.OFFSETS):
                 target = census_only.get(item_id)
             if target is None:
                 raise ValueError(f"ID does not resolve in backlog CSV: {item_id}")
@@ -217,6 +220,12 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
                     f"{target['kind']!r}, expected 'callable'"
                 )
             routine_id = target["id"].strip()
+            # The two of unit 16h, wherever they stand (census table or backlog): canonical id and by name.
+            if routine_id in start_unit_rows.OFFSETS:
+                if item_id != routine_id:
+                    raise ValueError(f"{item_id}: {routine_id} is credited only under its canonical id")
+                if item_id not in reasons:
+                    raise ValueError(f"{item_id} is credited by name only: it needs its row without identity")
             if routine_id in empty_inits:
                 raise ValueError(
                     f"{item_id} is an empty unit initialization ({routine_id}); "
@@ -240,7 +249,7 @@ def compute_strict_count(strict_csv=STRICT_CSV, backlog_csv=BACKLOG_CSV, empty_c
 def count_without_identity(path=WITHOUT_CSV, strict_csv=STRICT_CSV, countable_csv=COUNTABLE_CSV):
     """Rows of the list: each complete, named once, and strictly credited."""
     with strict_csv.open(encoding="utf-8", newline="") as handle:
-        strict = {row["id"].strip() for row in csv.DictReader(handle)}
+        strict = {row["id"].strip() for row in start_unit_rows.check_spelling(list(csv.DictReader(handle)), "strict_full_c_addresses.csv")}
     reasons = load_without_identity(path, owner_countable.load(countable_csv), owner_countable.class_members())
     for item_id in reasons:
         if item_id not in strict:

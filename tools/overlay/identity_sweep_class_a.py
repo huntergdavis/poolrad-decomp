@@ -55,6 +55,7 @@ from pathlib import Path
 from capstone import Cs, CS_ARCH_X86, CS_MODE_16
 
 import credited_without_identity
+import start_unit_rows
 from overlay_inventory import find_units, parse_mz
 import strict_candidate_queue as queue_rules
 
@@ -64,7 +65,7 @@ GAME_OWNED = ("game_verified", "game_evidenced")
 
 
 def load(root):
-    strict = {r["id"] for r in csv.DictReader((root / "docs/re/strict_full_c_addresses.csv").open())}
+    strict = {r["id"] for r in start_unit_rows.check_spelling(list(csv.DictReader((root / "docs/re/strict_full_c_addresses.csv").open())), "strict_full_c_addresses.csv")}
     strict -= {r["id"] for r in credited_without_identity.load(root / "docs/re/credited_without_identity.csv")}
     classification = {
         f"OVL_{int(c['unit'], 16):04X}_{int(c['offset'], 16):04X}": c["classification"]

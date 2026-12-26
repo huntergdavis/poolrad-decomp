@@ -13,13 +13,16 @@ model calls (pr_uXX_* with XX != the file's own unit) and classes the file:
 Detection is lexical: every line is a lead for a reviewer, not a verdict. Usage: stub_census.py [--strict CSV]"""
 import argparse, csv, glob, os, re
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'overlay'))
+import start_unit_rows  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument('--strict', default=str(ROOT / 'docs/re/strict_full_c_addresses.csv'))
     a = p.parse_args()
-    credited = {r['id'] for r in csv.DictReader(open(a.strict))}
+    credited = {r['id'] for r in start_unit_rows.check_spelling(list(csv.DictReader(open(a.strict))), "strict_full_c_addresses.csv")}
     rows = []
     for path in sorted(glob.glob(str(ROOT / 'src/recovered/*.c'))):
         name = os.path.basename(path); text = open(path, errors='replace').read(); flat = ' '.join(text.split())
