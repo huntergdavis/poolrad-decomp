@@ -1,13 +1,13 @@
 {
   "artifacts_sha256": {
-    "classification": "841cdf33f9970f4e53700400ca3d6b74178e5db8df042140c6d42da25259f80c",
+    "classification": "6da20d0bcac2ccf9738a5267ba8202cc722a5198b5e935b9a54d0e7088dc38ae",
     "credited_without_identity": "dc925457975e90a50d1e704647d9a83233eb00b57e5c003411e716ad537de40b",
-    "full_c_map": "bd9d43a13a141d51b3b4f5eccaba8a20bf678b9ce7ee83a96eb07a5695069a6b",
+    "full_c_map": "50d92fc17da61f2c574d4f03fefc40c1d923432cd2383db9a2b8ca3d8266cb52",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
     "resident_audit": "066cfefcd1705e0ab25b0933fcf96612d35b12f632b062cc271966d7e8debdfa",
-    "reviewed_identities": "dd28cd923313bd0a1b7b8161b91913f71378b19179685e1f54d2d4781a1d4c02",
+    "reviewed_identities": "f01e76dcccda3ad447bc896a7a4299426bd8c3d7ec7df48a8f4795691c35d7fc",
     "reviewed_resident_identities": "6662c6a2047c59cbc7448478993b12b91b278d7e32574c4db87024fc7ac697a8"
   },
   "credited_without_identity": 55,
@@ -16,42 +16,38 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "a9a3d0e24379c1817cc2fed15500600633b7779c7cabe04f5b0564092f44abb8",
+  "queue_sha256": "402a67a7df48a62e8e4afa378fb4277d5e9b4d62c946f14f82c43a3b1845004b",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on packet 7b, batches 2 to 5, 2026-12-25 about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; on RES_042B_00A4, 2026-12-26 about 03:06Z: the segment entry is its own small change, so that the row joins the next credit; on this packet, 2026-12-26T05:35Z: the accounting run starts right after the merge of #2396.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_7B5_IDENTITIES.md:1-461",
-    "body_bytes": 260,
-    "body_sha256": "1ba4ee097c797c4490a51228436ff10b3f389406b396b5fc06c066d5c67dd225",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_0025_1684: 52 cases against the original instructions",
-    "code_added_in_commit": "caae3d13fc6711e99f6e330db48ea96f13012719",
+    "body_bytes": 842,
+    "body_sha256": "9a4576cd6e1d7df21164705d89db4fbbdd9a190f6bed10f841aae7e587c6c877",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_0031_07F2: 93 cases against the original instructions",
+    "code_added_in_commit": "bda6e35396fe4482225e8b38cefef88bad49eb25",
     "evidence_doc": "docs/re/U_MIXED_7B5_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "OVL_0025_1684",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "OVL_0031_07F2",
     "packet_pr_merge": "cd007dc89444858eb24985b8b22480a92efc0a11",
     "review_pr": 2396,
     "reviewed_commit": "037f6ce064054e96b05739acc8e351fbe444f34c",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since the readers read the C (2026-12-24 to 2026-12-26 UTC)",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "A generic menu helper: cuts a text into lines and runs the key menu. The change of the active character through 0077:27DF is a side path.",
-      "ruling": "VP 2026-12-25 about 19:35Z, on the proposal for the 72 rows without a ruling: by name"
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 559,
+    "overlay": 560,
     "resident": 102
   },
-  "strict_full_c_originals": 661,
-  "unknown_ownership": 196,
+  "strict_full_c_originals": 662,
+  "unknown_ownership": 195,
   "verified_game_by_domain": {
-    "overlay": 526,
+    "overlay": 527,
     "resident": 87
   },
-  "verified_game_identities": 613,
+  "verified_game_identities": 614,
   "whole_game_denominator": "unknown"
 }
