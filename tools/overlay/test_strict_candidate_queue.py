@@ -139,8 +139,8 @@ class ReadyHelperTest(unittest.TestCase):
         self.assertFalse(assessments[0]["eligible"])
         self.assertEqual([(r["id"], r["site"], r["classification"]) for r in assessments[0]["callers"]], [
             ("OVL_006A_04A1", "04F7", "game_evidenced"),
-            ("OVL_0077_004A", "0073", "game_evidenced"),
-            ("OVL_0077_0EF8", "11B8", "game_evidenced"),
+            ("OVL_0077_004A", "0073", "strict"),
+            ("OVL_0077_0EF8", "11B8", "strict"),
             ("RES_00BA_16EC", "177B", "unresolved"),
             ("RES_03F1_02E8", "032A", "unresolved")])
         with self.assertRaisesRegex(ValueError, "RES_03F1_02E8 is unresolved"):

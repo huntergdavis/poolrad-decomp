@@ -29,7 +29,7 @@ class UnitOwnershipTest(unittest.TestCase):
         self.refused(add("OVL_0038_FFFF", "overlay 0038"), "not in the backlog")
         self.refused(lambda t: t[0].update(ownership="game_verified"), "not game_unit")
         self.refused(lambda t: t[0].update(unit="overlay 0017"), "not overlay 0017")
-        self.refused(add("OVL_0017_0000", "overlay 0017"), "0 verified routines, below 3")
+        self.refused(add("OVL_0017_0000", "overlay 0017"), "1 verified routines, below 3")
         self.refused(add("OVL_03B6_0207", "overlay 03B6"), "below 3")
         library = next(r for r in self.rest[0] if r["kind"] != "callable")
         self.refused(add(library["id"], uo.unit_of(library)), "not callable")

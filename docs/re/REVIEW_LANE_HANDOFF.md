@@ -321,7 +321,7 @@ for a broken tree. To run it locally:
 `docs/re/partial_callee_models.csv` (readiness only) · the measured
 selection-cost table in `docs/re/STRICT_CANDIDATE_QUEUE.md` (cost per
 unlocked row — never select on the queue's byte fields) ·
-`docs/re/OVL_0068_0294_DISPOSITION.md` (the last uncredited row, and why).
+`docs/re/OVL_0068_0294_DISPOSITION.md` (why this row had no credit until 2026-12-26).
 
 ## `reviewed_commit`: definition (VP i20093, 2026-10-20)
 
