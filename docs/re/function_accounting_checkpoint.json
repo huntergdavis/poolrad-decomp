@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "f6f1fc7fc01d5ce14082597e1ca27126b02d659bb4a66ba7e8c16dd4a935833d",
-    "credited_without_identity": "c3bea3d788d551e61c32ac122873a436722a1bacd40244fa8b568936319445d7",
-    "full_c_map": "4c9ffdb21c653f904c36a1e31175d0e85cfc4916453cd9f00f87ea06c99be34d",
+    "credited_without_identity": "076556be6e43b7e5d8509163f5f65ab073c25a34205cf6d0e48e48ea83dc8b34",
+    "full_c_map": "5ac45b095b25c2365007f7f5f1d927920f3a629f1e6a998ffeed7b5527fcc79a",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,25 +10,25 @@
     "reviewed_identities": "da5ceda08cc111bb0baeb141c179f6770a29964ef5ab4f40af8a454e7058ef3b",
     "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
   },
-  "credited_without_identity": 66,
+  "credited_without_identity": 67,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "57057c347a6d759f0006596e0a45e875f52a6d925f023737ef92ee12ead85177",
+  "queue_sha256": "3cba6d88341c2170f2d4af891b26c47e837891cecc333b035e75f6ee6a759246",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; owner, 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\"; on the five interrupt routines, 2026-12-26T06:52Z: they count as reached, a closed exception; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md:1-235",
-    "body_bytes": 42,
-    "body_sha256": "2cf68891044056f55a1559fb007ce30089c3bf070f44e915cb5e571cd7fa613f",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_017B: 12 cases against the original instructions",
+    "body_bytes": 45,
+    "body_sha256": "7307263a3cf75d350b4ac4c02226dc74790e437194fb31922620ef24074e0c2f",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_01A5: 11 cases against the original instructions",
     "code_added_in_commit": "73c787305a44ecdc1f32d000e1e10d58b55c005c",
     "evidence_doc": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "RES_IMAGE_08C5B",
+    "original_id": "RES_IMAGE_08C85",
     "packet_pr_merge": "fac5dfd9e62b89a5f9dcadb6430501d8997bfd98",
     "review_pr": 2401,
     "reviewed_commit": "9fffba5c18b8e0624dee94918f3ea92ce32d5897",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "driver: save mode and silence. RES_0899_0059 calls at +00A1h; copies DS:5372h to DS:5373h, and mode 2 skips the driver calls.",
+      "reason": "driver: change active state. OVL_0036_002D calls at +0464h; checks mode and can install or remove the timer hook before storing the argument in DS:5374h.",
       "ruling": "Owner 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\""
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 591,
-    "resident": 112
+    "resident": 113
   },
-  "strict_full_c_originals": 703,
+  "strict_full_c_originals": 704,
   "unknown_ownership": 166,
   "verified_game_by_domain": {
     "overlay": 554,
