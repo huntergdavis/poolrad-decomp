@@ -45,7 +45,8 @@ flag tests are tolerated.
   calls borderline was accepted (`OVL_005E_3558`, which hands on a flag that a call returned, without a reason). The
   two reviews of the first version found seven rows that it had wrongly called readable, because they read FLAGS
   outside a condition (`OVL_001C_2F2D`, `OVL_005E_0712`, `OVL_005E_3558`, `OVL_006A_1780`, `OVL_006A_1C59`,
-  `OVL_006C_42ED`, `OVL_0086_008A`), and one that a second version had wrongly thrown out.
+  `OVL_006C_42ED`, `OVL_0086_008A`), and three that were wrongly thrown out (`OVL_001C_0C74` and `OVL_0086_30D9` by a
+  second version, `RES_00BA_2E8B` by both).
 
 ## Where the first number came from
 
