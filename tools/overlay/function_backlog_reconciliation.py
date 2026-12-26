@@ -18,6 +18,7 @@ import re
 import check_checker_builds as checker_contracts
 import checker_execution
 from credited_without_identity import credit_allowed
+import owner_countable
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -315,7 +316,12 @@ def reconcile(queue, root):
                          evidence_docs=";".join(sorted(docs)), recorded_body_bytes=body["body_bytes"] if body else "",
                          recorded_body_sha256=body["body_sha256"] if body else ""))
     supplemental = []
+    # A census-only start of the owner's list gets its queue row with its credit; then it is no longer census-only.
+    countable = owner_countable.load()
+    credited = {row["id"] for row in queue["rows"] if row["strict_full_c"]}
     for identifier, evidence, section in SUPPLEMENTAL:
+        if identifier in countable and resolve(identifier) in credited:
+            continue
         require(resolve(identifier) is None, "census-only start is now queued; review reconciliation")
         supplemental.append(dict(id=identifier, kind="callable", evidence_state="address_only",
                                  strict_full_c=0, authority=CENSUS + ":" + section,

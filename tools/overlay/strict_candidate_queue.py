@@ -32,6 +32,8 @@ import sys
 
 import credited_without_identity
 from credited_without_identity import credit_allowed
+import owner_countable
+from owner_countable import DECLARED_BOUNDARY_ENDPOINTS
 from function_queue import DIGESTS, check_inputs, number, overlay_rows
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +44,7 @@ DEFAULT_PARTIAL = ROOT / "docs/re/partial_callee_models.csv"
 DEFAULT_DRIVER_INTERNAL = ROOT / "docs/re/driver_internal_models.csv"
 DEFAULT_RESIDENT_RUNTIME = ROOT / "docs/re/resident_runtime_models.csv"
 DEFAULT_IDENTITIES = ROOT / "docs/re/reviewed_function_identities.csv"
+DEFAULT_RESIDENT_IDENTITIES = ROOT / "docs/re/reviewed_resident_identities.csv"
 # Committed inputs an export records by hash. A consumer must refuse an export whose
 # recorded hash differs from the tree: a file that exists is not a file that is current.
 FRESHNESS_INPUTS = {
@@ -52,6 +55,9 @@ FRESHNESS_INPUTS = {
     "driver_internal": "docs/re/driver_internal_models.csv",
     "resident_runtime": "docs/re/resident_runtime_models.csv",
     "identities": "docs/re/reviewed_function_identities.csv",
+    "resident_identities": "docs/re/reviewed_resident_identities.csv",
+    "owner_countable": "docs/re/owner_countable_driver_helpers.csv",
+    "owner_countable_rules": "tools/overlay/owner_countable.py",
     "without_identity": "docs/re/credited_without_identity.csv",
     "ready_helper_rules": "tools/overlay/strict_candidate_queue.py",
     "resident_ledger": "docs/re/resident_callable_ledger.csv",
@@ -93,22 +99,6 @@ RAW_CPU_INTERFACE_CAVEATS = {
                      "0AF8:0C10 has the merged pr_system_strcmp_0c10 raw model",
     "OVL_0025_18EB": "ecl_helpers.h exposes the word compare as a semantic API, "
                      "not a CPU-state callee",
-}
-
-# Endpoints DECLARED as boundary contracts: a caller may compose them without
-# the endpoint becoming credited C. Each declaration names what is modelled and
-# what is not, and the differential supplies the behaviour. This is an extension
-# of the raw-CPU interface-caveat mechanism, not a new readiness rule: it marks
-# a dependency USABLE, never CREDITED. A row in this set can never appear in
-# strict_full_c_addresses.csv or reviewed_function_identities.csv - load_queue
-# refuses that, and test_strict_candidate_queue proves the refusal.
-DECLARED_BOUNDARY_ENDPOINTS = {
-    "RES_0A40_02FD": "docs/re/DECLARED_BOUNDARY_0A40_02FD.md",
-    "RES_0A40_030F": "docs/re/DECLARED_BOUNDARY_0A40_030F.md",
-    "RES_0AF8_16BC": "docs/re/DECLARED_BOUNDARY_0AF8_16BC.md",
-    "RES_0AF8_00E9": "docs/re/DECLARED_BOUNDARY_0AF8_00E9.md",
-    "RES_0AF8_00E2": "docs/re/DECLARED_BOUNDARY_0AF8_00E2.md",
-    "RES_0AF8_00DF": "docs/re/DECLARED_BOUNDARY_0AF8_00DF.md",
 }
 
 # Reviewed unresolved dispatches omitted by the direct-call graph. Keep the
@@ -394,10 +384,11 @@ def scan_commits(repo, candidates):
 # DRIVER-INTERNAL bodies (VP i19914/i19925, design par-a i19920): fully translated
 # and evidenced bodies of the documented 08AE timer/audio driver, whose authorship is
 # the driver's, not the game's. A member composes like a ready dependency and is NEVER
-# a credit. It is a sibling of DECLARED_BOUNDARY_ENDPOINTS (an environment contract),
-# not a reuse of it: RES_08AE_IDENTITY_POLICY.md rules that out. Membership is narrow
-# and enforced here: only ids in docs/re/driver_internal_models.csv, only in the 08AE
-# segment, disjoint from every credit table, declared boundaries and
+# a credit, except the members on the owner's closed list of 2026-12-25 (owner_countable.py:
+# by name, marked "driver", never with a game identity). It is a sibling of
+# DECLARED_BOUNDARY_ENDPOINTS (an environment contract), not a reuse of it:
+# RES_08AE_IDENTITY_POLICY.md rules that out. Membership is narrow and enforced here: only ids in
+# docs/re/driver_internal_models.csv, only in the 08AE segment, disjoint from every credit table, declared boundaries and
 # GAME_SPECIFIC_TARGETS, each with an evidence document that carries its body hash.
 DRIVER_INTERNAL_FIELDS = ("id", "evidence_doc", "review_pr", "reviewed_commit", "body_sha256", "body_bytes")
 DRIVER_INTERNAL_ID = re.compile(r"RES_08AE_[0-9A-F]{4}")
@@ -406,6 +397,7 @@ DRIVER_INTERNAL_ID = re.compile(r"RES_08AE_[0-9A-F]{4}")
 # subject is a runtime structure (the heap) or a service called only with constant arguments, so no game state enters
 # them and they can never carry a game identity (the 06FB / RES_0464_2A0D line). A member composes like a ready
 # dependency and is NEVER a credit: the same contract as driver_internal, for residents outside the 08AE driver.
+# The exception is the same too: a member on the owner's closed list (owner_countable.py, mark "runtime helper").
 # Membership is narrow: only ids in docs/re/resident_runtime_models.csv, never in 08AE (that is driver_internal),
 # never an overlay-called entry (an id with a row in resident_callable_ledger.csv must earn identity instead),
 # disjoint from every credit table, declared boundaries and GAME_SPECIFIC_TARGETS, each closure-complete, each with
@@ -777,7 +769,8 @@ def load_resident_runtime(rows, root=ROOT, fields=None, image=None, strict_ids=f
 
 def require_not_driver_internal(row_id, members, table, name="driver_internal"):
     """Fail closed when a credit or manifest row names a never-credit class member."""
-    require(row_id not in members,
+    start = owner_countable.image_start(row_id)
+    require(row_id not in members and (start is None or all(owner_countable.image_start(m) != start for m in members)),
             f"{name} members can never appear in {table}: {row_id}")
 
 
@@ -788,13 +781,14 @@ def require_not_declared_boundary(row_id):
     credit. Keeping this in one place means the loader and the tests enforce the
     same sentence.
     """
-    require(row_id not in DECLARED_BOUNDARY_ENDPOINTS,
+    require(owner_countable.image_start(row_id) not in owner_countable.BOUNDARY_STARTS,
             f"declared boundary endpoints can never be strict-credited: {row_id}")
 
 
 def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
                partial_rows=None, driver_internal=frozenset(), identity_rows=(), resident_runtime=frozenset(),
-               ready_helpers=frozenset(), without_identity=()):
+               ready_helpers=frozenset(), without_identity=(), resident_identity_rows=(), countable=None,
+               resident_rows=()):
     """Validated join: reuse function_queue's overlay row construction."""
     for endpoint, terminal in RUNTIME_COVERED_TERMINALS.items():
         require(endpoint not in RUNTIME_COVERED_ENDPOINTS or terminal in DECLARED_BOUNDARY_ENDPOINTS,
@@ -804,15 +798,37 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
         require(endpoint not in RUNTIME_COVERED_ENDPOINTS or callee in RUNTIME_COVERED_ENDPOINTS,
                 f"runtime-covered {endpoint[0]:04X}:{endpoint[1]:04X} stops at a call to "
                 f"{callee[0]:04X}:{callee[1]:04X}, which is not runtime-covered")
-    # Refuse any credit or manifest row naming a driver-internal member BEFORE anything
-    # else, so an attempt to credit one fails on the class, not on some later check.
-    for table, rows_ in (("reviewed_function_identities.csv", identity_rows),
-                         ("strict_full_c_addresses.csv", strict_rows),
-                         ("partial_callee_models.csv", partial_rows or [])):
+    # Validate by original address before constructing the overlay-only view.
+    # Credited class members remain ready dependencies; only their credit status changes.
+    countable = owner_countable.load() if countable is None else countable
+    reasons = {entry["id"]: entry["reason"] for entry in without_identity}
+    listed_starts = {owner_countable.image_start(name) for name in countable}
+    resident_addresses = defaultdict(set)
+    for row in resident_rows:
+        name, start = row["id"], number(row["image_offset"])
+        keys = (owner_countable.image_start(name), start)
+        # Only the closed-list exception uses this join. Index by label and recorded original.
+        if not listed_starts.isdisjoint(keys):
+            for key in keys:
+                if key is not None:
+                    resident_addresses[key].update((name, f"image:0x{start:05X}"))
+    members = {owner_countable.image_start(name): class_name
+               for class_name, names in (("driver_internal", driver_internal), ("resident_runtime", resident_runtime))
+               for name in names}
+    for table, rows_, identity in (("reviewed_function_identities.csv", identity_rows, True),
+                                   ("reviewed_resident_identities.csv", resident_identity_rows, True),
+                                   ("credited_without_identity.csv", without_identity, False),
+                                   ("strict_full_c_addresses.csv", strict_rows, False)):
         for row_ in rows_:
-            require_not_driver_internal(row_["id"], driver_internal, table)
-            require_not_driver_internal(row_["id"], resident_runtime, table, "resident_runtime")
-            require_not_driver_internal(row_["id"], ready_helpers, table, "ready_helper")
+            name = row_["id"]
+            require_not_driver_internal(name, ready_helpers, table, "ready_helper")
+            resident_names = resident_addresses.get(owner_countable.image_start(name), ())
+            owner_countable.check([name, *sorted(resident_names)], reasons.get(name),
+                                  identity=identity, listed=countable, members=members)
+    for row_ in partial_rows or []:
+        for class_name, class_members in (("driver_internal", driver_internal), ("resident_runtime", resident_runtime),
+                                          ("ready_helper", ready_helpers)):
+            require_not_driver_internal(row_["id"], class_members, "partial_callee_models.csv", class_name)
     near_validated = False
     if near is not None:
         check_inputs(near)
@@ -839,7 +855,6 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
     strict_overlay, strict_resident_ids = set(), set()
     for credit in strict_rows:
         target = aliases.get(credit["id"])
-        require_not_declared_boundary(credit["id"])
         if target is None:
             require(credit["id"].startswith("RES_"),
                     "strict full-C address is absent from the overlay queue")
@@ -1332,6 +1347,7 @@ def main():
                         help="declared near-called resident runtime bodies (ready, never credits)")
     parser.add_argument("--identities", default=str(DEFAULT_IDENTITIES),
                         help="reviewed identity table, checked disjoint from driver_internal")
+    parser.add_argument("--resident-identities", help="reviewed resident identity table (defaults to the repo's table)")
     parser.add_argument("--without-identity", default=str(credited_without_identity.PATH),
                         help="strict credits without a game identity, by name")
     parser.add_argument("--ovr", help="hash-pinned GAME.OVR for PUSH CS call-site checks")
@@ -1350,6 +1366,9 @@ def main():
              "strict_map": Path(args.strict_map), "partial_models": Path(args.partial_models),
              "driver_internal": Path(args.driver_internal), "resident_runtime": Path(args.resident_runtime),
              "identities": Path(args.identities), "without_identity": Path(args.without_identity),
+             "resident_identities": Path(args.resident_identities or Path(args.repo) / FRESHNESS_INPUTS["resident_identities"]),
+             "owner_countable": Path(args.repo) / FRESHNESS_INPUTS["owner_countable"],
+             "owner_countable_rules": Path(owner_countable.__file__),
              "ready_helper_rules": Path(__file__),
              "resident_ledger": Path(args.repo) / RESIDENT_LEDGER}
     for name, relative in FRESHNESS_INPUTS.items():
@@ -1410,7 +1429,10 @@ def main():
                            csv_rows(blobs["partial_models"]), driver_internal,
                            csv_rows(blobs["identities"]), resident_runtime,
                            frozenset() if args.without_ready_helpers else ready_helpers,
-                           credited_without_identity.parse(blobs["without_identity"].decode()))
+                           credited_without_identity.parse(blobs["without_identity"].decode()),
+                           resident_identity_rows=csv_rows(blobs["resident_identities"]),
+                           countable=owner_countable.parse(blobs["owner_countable"].decode()),
+                           resident_rows=csv_rows(blobs["resident_ledger"]))
         main_files = scan_main_files(repo, state["all_ids"])
         state["pinned_spans"] = pinned_spans(repo)
         for identifier, evidence in sorted(state["full_models"].items()):

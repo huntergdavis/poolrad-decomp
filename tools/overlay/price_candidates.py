@@ -60,9 +60,9 @@ READINESS_STATES = {
     "resident_interface_caveat", "driver_internal", "resident_runtime",
 }
 
-# States that remain usable as a dependency. `declared_boundary`, `driver_internal` and `resident_runtime` are usable
-# for composition but can never be credited; those credit rules live in check_boundary_credits.py and
-# strict_candidate_queue.load_queue, not here.
+# States that remain usable for composition. Boundaries are never credits; driver_internal and
+# resident_runtime describe dependency readiness independently of any approved by-name credit.
+# The credit rules live in owner_countable.py, not here.
 USABLE_DEPENDENCIES = {"strict", "modeled", "resident_covered",
                        "runtime_covered", "declared_boundary", "driver_internal", "resident_runtime"}
 

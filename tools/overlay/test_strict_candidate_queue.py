@@ -273,6 +273,13 @@ class ReadyHelperTest(unittest.TestCase):
             scq.verify_ready_helper_callers(*args, candidates={self.ID: omitted})
 
 
+def credited_by_owners_list(root):
+    """Ids of the owner's closed list that have their row without identity, with the mark (owner_countable.py)."""
+    with (root / "docs/re/credited_without_identity.csv").open() as handle:
+        reasons = {row["id"]: row["reason"] for row in csv.DictReader(handle)}
+    return {name for name, mark in scq.owner_countable.load().items() if reasons.get(name, "").startswith(mark + ": ")}
+
+
 class DriverInternalTest(unittest.TestCase):
     """A driver-internal body composes as ready but can never be credited (VP i19925)."""
 
@@ -453,7 +460,10 @@ class DriverInternalTest(unittest.TestCase):
                 with self.assertRaises(Exception) as caught:
                     scq.load_queue({}, [], [], arguments["strict_rows"], None, arguments["partial_rows"],
                                    members, arguments["identity_rows"])
-                self.assertIn(f"can never appear in {table}", str(caught.exception))
+                message = {"strict_full_c_addresses.csv": "needs its row",
+                           "reviewed_function_identities.csv": "never with a game identity",
+                           "partial_callee_models.csv": f"can never appear in {table}"}[table]
+                self.assertIn(message, str(caught.exception))
 
     def test_no_member_appears_in_a_committed_credit_table(self):
         with (self.ROOT / "docs/re/driver_internal_models.csv").open() as handle:
@@ -462,6 +472,8 @@ class DriverInternalTest(unittest.TestCase):
                       "docs/re/partial_callee_models.csv"):
             with (self.ROOT / table).open() as handle:
                 ids = {row["id"] for row in csv.DictReader(handle)}
+            if table == "docs/re/strict_full_c_addresses.csv":
+                ids = ids - credited_by_owners_list(self.ROOT)     # the one exception (owner, 2026-12-25)
             self.assertFalse(ids & members, f"{table} names driver_internal members: {ids & members}")
 
 
@@ -619,7 +631,10 @@ class ResidentRuntimeTest(unittest.TestCase):
                 with self.assertRaises(Exception) as caught:
                     scq.load_queue({}, [], [], arguments["strict_rows"], None, arguments["partial_rows"],
                                    frozenset(), arguments["identity_rows"], members)
-                self.assertIn(f"resident_runtime members can never appear in {table}", str(caught.exception))
+                message = {"strict_full_c_addresses.csv": "needs its row",
+                           "reviewed_function_identities.csv": "never with a game identity",
+                           "partial_callee_models.csv": f"can never appear in {table}"}[table]
+                self.assertIn(message, str(caught.exception))
 
     def test_member_reads_as_ready_and_is_labelled(self):
         edges = {(0x25, 0x0341): [dict(kind="far_fixup_confirmed", resolution="resident", seg=0x802, off=0x0020)]}
@@ -640,6 +655,8 @@ class ResidentRuntimeTest(unittest.TestCase):
                       "docs/re/partial_callee_models.csv"):
             with (self.ROOT / table).open() as handle:
                 ids = {row["id"] for row in csv.DictReader(handle)}
+            if table == "docs/re/strict_full_c_addresses.csv":
+                ids = ids - credited_by_owners_list(self.ROOT)     # the one exception (owner, 2026-12-25)
             self.assertFalse(ids & members, f"{table} names resident_runtime members: {ids & members}")
 
 
