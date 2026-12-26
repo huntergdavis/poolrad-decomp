@@ -56,18 +56,18 @@ The three unobserved `RES_0464_1E5C` directions are infeasible in the fixed-code
 
 ### Memory access observations
 
-`width.py` and `order.py` ran one row per process over returning cases. The table reports differing whole-case access sets and differing intervals between outside boundaries; these are not register, FLAGS, or RAM-content differences. Only reads were missing in the C observations; no write-set difference was reported. The complete per-row width and order counts come from `packet-11/per/w-<routine>` and `packet-11/per/o-<routine>` in the handoff: the width file’s `differ` counts cases with different whole-case sets and the order file’s `differ` counts intervals with different sets. The `trace.jsonl` supplied in the review folders contains examples only and must not be counted as a complete receipt.
+`width.py` and `order.py` ran one row per process over returning cases. The table reports cases with different whole-case access sets, cases with at least one differing interval between outside boundaries, and the number of those intervals; these are not register, FLAGS, or RAM-content differences. Only reads were missing in the C observations; no write-set difference was reported. The counts of cases come from `packet-11/per/w-<routine>` and `packet-11/per/o-<routine>` in the handoff: `differ` counts cases in both files. The number of intervals comes from a separate count over the same observer results (`packet-11/order-count.jsonl`). The `trace.jsonl` supplied in the review folders contains examples only and must not be counted as a complete receipt.
 
-| Routine | Returning cases observed | Whole-case differences | Interval differences |
-| --- | ---: | ---: | ---: |
-| `OVL_03BD_05FD` | 61 | 0 | 32 |
-| `RES_0464_1E5C` | 62 | 0 | 0 |
-| `OVL_007F_19B2` | 61 | 26 | 26 |
-| `OVL_005E_2DFA` | 109 | 3 | 3 |
+| Routine | Returning cases observed | Cases with a whole-case difference | Cases with a differing interval | Differing intervals |
+| --- | ---: | ---: | ---: | ---: |
+| `OVL_03BD_05FD` | 61 | 0 | 32 | 76 |
+| `RES_0464_1E5C` | 62 | 0 | 0 | 0 |
+| `OVL_007F_19B2` | 61 | 26 | 26 | 26 |
+| `OVL_005E_2DFA` | 109 | 3 | 3 | 4 |
 
 - `OVL_03BD_05FD`: the missing reads are of `SS:[BP−15h]` or `SS:[BP−14h]` (example linear bytes `36FE9h/36FEAh`). The listing has AL stores followed by tests of the just-stored byte, for example `+0913h/+0916h` and `+0A8Ah/+0A8Dh`. Some of the same slots are read later as well; the observer does not report equality of read counts.
 - `OVL_007F_19B2`: `+1C77h` and `+1F04h` store AL at `SS:[BP−0A6h]` (example linear `E7F58h`), and `+1C7Bh` and `+1F08h` reload it for the roll band. The C keeps the just-stored AL value for the test.
-- `OVL_005E_2DFA`: all three intervals miss a read of linear byte `E7FC4h`, the `SS:[BP−3Ah]` slot in the pinned frame. In traced case 87, `+2FC7h` stores AL and `+2FCCh` compares against that byte in the same interval. The listing also reads it at `+3020h`. The access diagnostic and boundary checker are separate measurements.
+- `OVL_005E_2DFA`: all four intervals miss a read of linear byte `E7FC4h`, the `SS:[BP−3Ah]` slot in the pinned frame. In traced case 87, `+2FC7h` stores AL and `+2FCCh` compares against that byte in the same interval. The listing also reads it at `+3020h`. The access diagnostic and boundary checker are separate measurements.
 
 The evaluation-order scan reported five `OWN` inspection sites in `OVL_03BD_05FD` (`dir_plus_mod8` and `load_delta`). Those matches are not differential failures. The GCC and Clang checks agree on every stored case, not every possible argument order on arbitrary memory.
 
