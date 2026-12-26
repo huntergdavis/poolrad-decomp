@@ -24,7 +24,7 @@ It refuses a case file with a wrong segment, start, hash or name, a missing or m
 
 ### Instructions that can never run
 
-One exception: an instruction that `tests/recovered/dos16_unreachable.json` names and that `dos16_unreachable.py` proves, on the original bytes and in the same run, can never run. An entry holds the routine, the address, the instruction's bytes, the routine's SHA-256, the kind of proof and one sentence. The proof walks every path from the routine's start and from the return of every call. It also walks, with every value and flag unknown, from every instruction of the routine, past its first, that the unit names: its address stands as a word or as the sign-extended byte of a `push imm8` anywhere in the unit (a `push` and `ret` or a table could go there), or bytes outside the routine, walked or not, form a near jump or call to it, with a 16- or 32-bit displacement. The entry holds only if the listed address is still not reached. In the routine it refuses indirect jumps and calls, far jumps, a second return, prefixed jumps and returns, and the instructions of later processors that move control. In the rest of the overlay unit it refuses the entry when:
+One exception: an instruction that `tests/recovered/dos16_unreachable.json` names and that `dos16_unreachable.py` proves, on the original bytes and in the same run, can never run. An entry holds the routine, the address, the instruction's bytes, the routine's SHA-256, the kind of proof and one sentence. The proof walks every path from the routine's start, going on behind each call a path gets to (a call that no path reaches never runs, so nothing returns behind it). It also walks, with every value and flag unknown, from every instruction of the routine, past its first, that the unit names: its address stands as a word or as the sign-extended byte of a `push imm8` anywhere in the unit (a `push` and `ret` or a table could go there), or bytes outside the routine, walked or not, form a near jump or call to it, with a 16- or 32-bit displacement. The entry holds only if the listed address is still not reached. In the routine it refuses indirect jumps and calls, far jumps, a second return, prefixed jumps and returns, and the instructions of later processors that move control. In the rest of the overlay unit it refuses the entry when:
 
 - a stub word is an address inside the routine, or such an address plus 800h;
 - the code walked from the stubs, from every `55 89 E5` and from the routine's own near-call targets runs, jumps or calls into the routine, makes a far transfer through memory or one that names an offset inside the routine, or jumps or calls through a register or memory, or one of those paths leaves the unit;
@@ -35,9 +35,25 @@ It refuses resident routines. The row fails if a case, a stopped one too, runs a
 
 The proof is made for the pinned file (`GAME.OVR` SHA-256 `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`; the checker refuses any other). It takes for granted what the decoder says each instruction is, that every call returns to the next instruction, that no store or interrupt changes the routine's code, its saved BP or its return address, and that the unit is entered only through its overlay stubs. Three things stay open: jumps into the middle of an instruction; targets that are calculated, or loaded, and stand as a word nowhere in the unit (words in the data segment or in other units are not looked at); and jumps in bytes that the walk does not reach, to the middle of an instruction.
 
+### Forms that a case file declares
+
+A routine that is not plain far code with far calls says so in its case file, key by key, and each key is refused when the bytes do not call for it. The forms cover what the routines that need them use; the rest is refused, not modelled. An unknown key in a case file is refused too; `note`, `max_calls` and the `load` of a near call are known and not read (a `near_true` call has `load` 0).
+
+| Key | What is accepted |
+| --- | --- |
+| `ret` | near `RET`, `IRET`, or a call of the Halt that never returns |
+| `events` | `IN AL,imm8`; `OUT imm8,AL` and `OUT DX,AL`; `INT 10h` AH=00h, 0Fh, 13h; `INT 21h` AH=25h, 35h, and 4Ch which ends the run; `JMP FAR CS:[address]` |
+| `jtabs` | a resident routine's table behind `cmp bl,N / jae / jmp / sub bh,bh / sub bl,N / add bl,bl / jmp [bx+table]`, with the 100h-N entries those bytes allow |
+| `unit_header` | an overlay unit that `find_units` does not list, header pinned in START.EXE, at most 512 stubs |
+| `long_run` | more than 20,000 instructions, at most 30,000, with a reason |
+| `indirect` on a call | `LCALL [address]` or `[DI+address]`; argument bytes compared with stored and live targets that can be followed, others named in the result line as synthetic |
+| `near_true` on a call | a near callee that ends in plain `RET` |
+
+The docstring of `check_dos16_handlers.py` gives the shapes; `test_dos16_forms.py` tests each without game files. At an `IN`, `OUT` or `INT` the callee sees CS:IP at the instruction and leaves IP behind it, and the C stops if that is not the next address it names. No case file can declare bytes as never run: that takes an entry of the list above.
+
 ## Limits
 
 - The body runs at segment F000h, and the case file chooses the loaded segment words and the bytes each callee removes. Neither comes from a loaded START.EXE. A routine that compares segments or reads data in its own segment needs another check.
-- A near call must have the frame of a far one (`PUSH CS` first). A callee that returns near is not supported.
+- A near call has the frame of a far one (`PUSH CS` first) unless it is marked `near_true`, which the checker allows only for a callee that returns near.
 - The checker uses Unicorn, not DOS hardware, and stubs the outside calls.
-- A routine that uses interrupts, port output or an indirect call still cannot be checked this way.
+- An `INT` is a stub that returns, except `INT 21h` with AH=4Ch, which ends the run; it pushes nothing. Ports and interrupt handlers are stubs, so nothing about hardware or timing is checked. What an indirect callee removes comes from the case file; it is compared only with targets that can be followed. A jump from code that was not walked into a jump table's dispatcher is not looked for.
