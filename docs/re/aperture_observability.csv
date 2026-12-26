@@ -33,6 +33,7 @@ overlay_u16_handler_00ac_dos16.c,flat,no,no
 overlay_u17_handler_0000_dos16.c,flat,no,no
 overlay_u17_handler_0206_dos16.c,flat,no,no
 overlay_u17_handler_0627_dos16.c,flat,no,no
+overlay_u19_handler_00fd_dos16.c,flat,no,no
 overlay_u1c_add_npc_2b7e.c,flat,no,no
 overlay_u1c_add_store_0ebc_cpu.c,flat,no,yes
 overlay_u1c_and_or_0def.c,flat,no,no
