@@ -489,6 +489,10 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_handler_331a_dos16.c
                                     src/recovered/overlay_u31_handler_0fc1_dos16.c
                                     src/recovered/overlay_u6c_handler_1f37_dos16.c
+                                    src/recovered/overlay_u5e_handler_0191_dos16.c
+                                    src/recovered/overlay_u3b0_handler_0d9a_dos16.c
+                                    src/recovered/overlay_u5e_handler_20c3_dos16.c
+                                    src/recovered/overlay_u77_handler_1cee_dos16.c
                                     src/recovered/overlay_u3bd_handler_05fd_dos16.c
                                     src/recovered/resident_0464_1e5c_dos16.c
                                     src/recovered/overlay_u7f_handler_19b2_dos16.c
