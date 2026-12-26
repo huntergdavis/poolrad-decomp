@@ -3,21 +3,22 @@
 [readable_c.csv](readable_c.csv) says for every credited routine whether its credited C is readable.
 [readable_progress.json](readable_progress.json) holds the count over the locked total. Both are made by
 `tools/readable/readable_count.py --write`; CI runs `--check`. The columns `credited_file` and `credited_symbol`
-are kept by hand (they come from the evidence document of each credit); `kind` and `basis` are not.
+are kept by hand; `kind` and `basis` are not. For 759 rows the evidence document or the checker's row form names the
+file or the function, for the other 12 name and address agree.
 
 ## The rule
 
 | Kind | Meaning | Counted as readable |
 |---|---|---|
 | `readable` | structured control flow with conditions on values, in the shared `dos16.h` form; or C without CPU registers | yes |
-| `borderline` | the `dos16.h` form, but at least one condition tests FLAGS | no |
-| `machine` | one case per instruction, or a register machine of its own that keeps registers, return addresses and flags by hand; also a function that only hands over to one | no |
+| `borderline` | the `dos16.h` form, but it reads FLAGS without giving the reason, or uses `goto` | no |
+| `machine` | one case per instruction, a table indexed by IP, or a register machine of its own that keeps registers, return addresses and flags by hand; also a function that only hands over to one | no |
 
 Register-level helpers of `dos16.h` (`cpu->di`, `push16`, `cmp8`) are allowed.
 
-**Conditions on FLAGS** are allowed only where the original really uses a flag that no plain comparison of values
+**Reads of FLAGS** (in a condition, an assignment, a `?:`, a macro or one of the repository's own headers) are allowed only where the original really uses a flag that no plain comparison of values
 expresses: the carry of a multi-word addition, an overflow, a flag that a call returns. The reason stands in a comment
-inside the parentheses, and the count accepts it only there:
+in front of the read, in the same statement:
 
 ```c
 if (/* FLAGS: carry of the 32-bit sum */ flag_c(c))
@@ -32,8 +33,9 @@ flag tests are tolerated.
   ([CREDIT_EVIDENCE_KIND.md](CREDIT_EVIDENCE_KIND.md)).
 - It does not judge names or comments, and it reads C by patterns, not with a compiler. On 2026-12-26 an independent
   reader judged 170 rows (all 87 that the first version of the script called borderline, all 64 without registers and
-  19 of the machine-level ones): no row that this script calls readable was rejected; one it calls borderline was
-  accepted (`RES_00BA_2E8B`).
+  19 of the machine-level ones): of these, no row that this script calls readable was rejected; three that it calls
+  borderline were accepted. A review then found two rows outside the 170 that the script had wrongly called readable
+  (`OVL_005E_0712`, `OVL_006C_42ED`); since then every read of FLAGS counts, which moved nine rows out of the count.
 
 ## Where the first number came from
 

@@ -45,12 +45,54 @@ class Count(unittest.TestCase):
     def test_a_condition_on_flags_with_its_reason(self):
         self.assertEqual(self.kind(DOS16 % "    if (/* FLAGS: carry of the 32-bit sum */ flag_c(c))\n        f(c);"), "readable")
 
-    def test_a_reason_outside_the_condition_or_an_empty_one_does_not_count(self):
-        for body in ("    /* FLAGS: carry */\n    if (flag_c(c)) f(c);", "    if (/* FLAGS: */ flag_c(c)) f(c);",
+    def test_a_reason_behind_the_read_or_before_another_statement_or_an_empty_one_does_not_count(self):
+        for body in ("    if (flag_c(c) /* FLAGS: carry */) f(c);", "    /* FLAGS: carry */\n    g(c);\n    if (flag_c(c)) f(c);",
+                     "    if (/* FLAGS: */ flag_c(c)) f(c);",
                      "    if (/* carry */ flag_c(c)) f(c);"):
             R.parse.cache_clear()
             with self.subTest(body):
                 self.assertEqual(self.kind(DOS16 % body), "borderline")
+
+    def test_flags_outside_a_condition(self):
+        for body in ("    wr8(m, c->ss, 1, flag_c(c) ? 3 : 2);", "    bool negative = flag_c(c);\n    if (!negative) f(c);",
+                     "    n = c->flags;", "    return flag_s(c) != flag_o(c);"):
+            R.parse.cache_clear()
+            with self.subTest(body):
+                self.assertEqual(self.kind(DOS16 % body), "borderline")
+
+    def test_a_reason_counts_for_its_own_expression_only(self):
+        self.assertEqual(self.kind(DOS16 % "    n = /* FLAGS: carry returned by the call */ flag_c(c);"), "readable")
+        R.parse.cache_clear()
+        self.assertEqual(self.kind(DOS16 % "    n = /* FLAGS: carry */ flag_c(c);\n    k = flag_z(c);"), "borderline")
+
+    def test_writing_flags_is_no_read(self):
+        self.assertEqual(self.kind(DOS16 % "    c->flags = pop16(m, c);\n    c->flags &= 0xFFFE;"), "readable")
+        R.parse.cache_clear()
+        self.assertEqual(self.kind(DOS16 % "    if (c->flags == 0) f(c);"), "borderline")
+
+    def test_flags_behind_a_macro_and_behind_a_header(self):
+        self.assertEqual(self.kind("#define ZERO(c) flag_z(c)\n#define GO ZERO(c)\n" + DOS16 % "    if (GO) f(c);"), "borderline")
+        (self.root / "src/recovered/own.h").write_text("#define NONE(c) flag_z(c)\nstatic inline bool low(cpu *c)\n{\n    return flag_c(c);\n}\n")
+        for test in ("NONE(c)", "low(c)"):
+            R.parse.cache_clear()
+            with self.subTest(test):
+                self.assertEqual(self.kind('#include "own.h"\n' + DOS16 % f"    if ({test}) f(c);"), "borderline")
+        R.parse.cache_clear()
+        self.assertEqual(self.kind('#include "own.h"\n' + DOS16 % "    f(c);"), "readable")
+
+    def test_goto_and_a_table_indexed_by_ip(self):
+        self.assertEqual(self.kind(DOS16 % "again:\n    f(c);\n    goto again;"), "borderline")
+        R.parse.cache_clear()
+        self.assertEqual(self.kind(DOS16 % "    table[c->ip - 0x10](m, c);"), "machine")
+
+    def test_a_handoff_under_another_name(self):
+        other = OWN.replace("pr_u1_row_0010", "pr_run")
+        self.assertEqual(self.kind(DOS16 % "    pr_run(m->ram, c);", b=other), "machine")
+
+    def test_a_longer_routine_that_calls_another_one_is_judged_by_itself(self):
+        other = OWN.replace("pr_u1_row_0010", "pr_u2_other_0200")
+        body = "    f(c);\n    g(c);\n    h(c);\n    if (n == 1)\n        pr_u2_other_0200(m->ram, c);"
+        self.assertEqual(self.kind(DOS16 % body, b=other), "readable")
 
     def test_flags_in_a_helper_of_the_same_file(self):
         text = "static bool zero(cpu *c)\n{\n    if (flag_z(c)) return true;\n    return false;\n}\n" + DOS16 % "    zero(c);"

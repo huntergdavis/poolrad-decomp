@@ -7,10 +7,11 @@ kept by hand; kind and basis are computed here from the C itself, never from a l
   machine     one case per instruction, or a register machine of its own: C outside the shared dos16.h form
               that keeps CPU registers, return addresses and flags by hand (also when the credited function
               only hands over to such a one)
-  borderline  the dos16.h form, but a condition tests FLAGS
+  borderline  the dos16.h form, but it reads FLAGS or uses goto
   readable    everything else: structured C with conditions on values, or C without registers
 
-A condition on FLAGS counts as allowed only with a comment inside its parentheses that gives the reason:
+Every read of FLAGS counts, also in an assignment, a ?:, a macro or a header of the repository. It is allowed only with
+its reason in a comment in front of it, in the same statement:
     if (/* FLAGS: carry of the 32-bit sum */ flag_c(c))
 
     python3 tools/readable/readable_count.py --write   # kind, basis and docs/re/readable_progress.json
@@ -35,6 +36,9 @@ STRICT, TOPLINE = "docs/re/strict_full_c_addresses.csv", "docs/re/progress.json"
 FIELDS = ["id", "kind", "credited_file", "credited_symbol", "basis"]
 REGISTER = re.compile(r"(?:->|\.)(?:ax|bx|cx|dx|si|di|bp|sp|flags|ip|es|ds|cs|ss|al|ah|bl|bh|cl|ch|dl|dh)\b")
 FLAGS = re.compile(r"(?:->|\.)flags\b|\bflags\b|\b(?:zf|cf|sf|of)\b|\b\w*_(?:ZF|CF|SF|OF)\b|\bflag_\w+\s*\(")
+FLAGS_WRITE = re.compile(r"(?:->|\.)flags\s*(?:[&|^]?=)(?!=)")
+INCLUDE = re.compile(r'(?m)^[ \t]*#[ \t]*include[ \t]+"([^"]+)"')
+BY_IP = re.compile(r"\[[^\]]*(?:->|\.)ip\b")
 ADDRESS_CASE = re.compile(r"\bcase\s+0x[0-9A-Fa-f]{3,4}[uU]?\s*:")
 CALL = re.compile(r"\b(\w+)\s*\(")
 ALLOWED = " FLAGS_ALLOWED_BY_COMMENT "
@@ -80,7 +84,27 @@ def parse(root, rel):
         elif ch == ";" and depth == 0:
             start = i + 1
     handlers = {m[1]: m[2] for m in re.finditer(r"DOS16_HANDLER\w*\(\s*(\w+)\s*,[^,]*,\s*(\w+)", code)}
+    # helpers and macros of the repository's own headers belong to the row; dos16.h is the shared form itself
+    for name in INCLUDE.findall(text):
+        for folder in (str(Path(rel).parent), "include"):
+            header = Path(folder) / name
+            if Path(name).name != "dos16.h" and (Path(root) / header).is_file():
+                more = parse(root, header.as_posix())
+                functions, macros = {**more[0], **functions}, {**more[1], **macros}
+                break
     return functions, macros, handlers, bool(handlers) or '"dos16.h"' in text
+
+
+def flag_reads(code):
+    """The reads of FLAGS that have no reason in front of them in the same statement."""
+    out = []
+    for m in FLAGS.finditer(code):
+        if FLAGS_WRITE.match(code, m.start()):
+            continue
+        before = re.split(r"[;{}]", code[max(0, m.start() - 400):m.start()])[-1]
+        if ALLOWED.strip() not in before:
+            out.append(m[0])
+    return out
 
 
 def closure(functions, macros, name):
@@ -93,8 +117,8 @@ def closure(functions, macros, name):
             continue
         seen.add(n)
         out.append(body)
-        todo += [x for x in CALL.findall(body) if x not in seen]
-    return "\n".join(out)
+        todo += [x for x in re.findall(r"\b\w+\b", body) if x not in seen and (x in functions or x in macros)]
+    return ";\n".join(out)
 
 
 def conditions(code):
@@ -126,17 +150,23 @@ def classify(root, row_id, rel, symbol, seen=()):
     if len(ADDRESS_CASE.findall(code)) >= 3 or any(
             k == "switch" and re.search(r"\b(?:pc|ip)\s*$", c.strip()) for k, c in conds):
         return "machine", "one case per instruction"
+    if BY_IP.search(code):
+        return "machine", "a table indexed by IP"
     if not dos16 and len(REGISTER.findall(code)) >= 5:
         return "machine", "register machine of its own"
     offset = row_id.rsplit("_", 1)[1].lower()
     for other in sorted(set(CALL.findall(functions[name]))):
-        if other in functions or other in seen or offset not in other.lower() or other not in where(str(root)):
+        # a routine may call another credited one; it is a handoff when it does nothing else, or names the same offset
+        handoff = offset in other.lower() or functions[name].count(";") <= 3
+        if other in functions or other in seen or not handoff or other not in where(str(root)):
             continue
         if classify(root, row_id, where(str(root))[other], other, (*seen, symbol))[0] == "machine":
             return "machine", f"hands over to {other}, a register machine"
-    tests = [c for _, c in conds if FLAGS.search(c) and ALLOWED.strip() not in c]
-    if tests:
-        return "borderline", f"{len(tests)} of {len(conds)} conditions test FLAGS"
+    reads = flag_reads(code)
+    if reads:
+        return "borderline", f"reads FLAGS {len(reads)} times without a reason"
+    if re.search(r"\bgoto\s+\w", code):
+        return "borderline", "uses goto"
     return "readable", "dos16 form, conditions on values" if dos16 else "no register machine"
 
 
