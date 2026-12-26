@@ -104,8 +104,8 @@ Written from the instructions of each routine, not from the C; every cited addre
 
 | Name | Reason |
 |---|---|
-| `OVL_001E_09D7` | Temple menu "how can we help you?": prints the name of the active character, builds the list of services and calls the routine of the one chosen. Of `DS:5D92` it prints the name and hands the pointer on; it reads no documented field and changes no character itself. |
-| `OVL_0025_1684` | A generic menu helper: cuts a text into lines and runs the key menu. The change of the active character through `0077:27DF` is a side path. |
+| `OVL_001E_09D7` | Temple menu "how can we help you?": shows the name of the active character, builds the list of services and calls the routine of the one chosen. It only hands the pointer `DS:5D92` on (for the name to `0AF8:0B0B`); it reads no field of the record itself and changes no character itself. |
+| `OVL_0025_1684` | A generic menu helper: takes the hotkeys out of a menu text (+156Dh), runs the key menu and gives back the place of the pressed key among them. The change of the active character through `0077:27DF` is a side path. |
 | `OVL_005E_26B0` | Shows the flight of a thrown or shot item. The byte +2Eh behind its argument chooses the picture, and no document says what record that is; the value that its test of `DS:4A1E` scales (`+26EEh`) is not used afterwards. |
 | `OVL_0086_008A` | "Choose Spell:" with "Learn" or "Scribe": reads the group table `DS:477F`, the list head `DS:4766/4768` and the choices from `DS:476A` on, which only their own documents describe, and in mode 3 stores the pointer of the chosen group in `DS:6B80/6B82`. |
 
