@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "1a40b0a02186b0c321de7b4bccd523916bd6e5273f0ec60be06416636840add5",
-    "credited_without_identity": "99547c95a0ded6d51730dc6d1fb21274412b2e6011efb9ca262a4c4e699d8292",
-    "full_c_map": "742f8ce0faa20887a801a1a7a406f3e4742b1c2e5f67110b75cc638d0578686a",
+    "credited_without_identity": "a59bcc714df339f7f53865761a062ccb721e3f0728493cf4e09e09a387ffd39c",
+    "full_c_map": "ea3497d8e4f872a12737f3a69cc6cf982d47b3d7fbec88b275217ba1b997122a",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,39 +10,43 @@
     "reviewed_identities": "b81ab59b6d4ca94a7c8dbf7b2c65da8fdac80e71d5876ef33b898752435bd206",
     "reviewed_resident_identities": "1ea66a26fba1cab8299b44af89071f6cbd55c8753571a5a8b69946794eb561b3"
   },
-  "credited_without_identity": 52,
+  "credited_without_identity": 53,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "bb4954a0a9eef9848d35bdd9829b182a1dee2b3ff8193d15cd7d4add1dc32784",
+  "queue_sha256": "b799220b42ef4d5caf0f0f5f3ad46b5bb3d88600bd1bd56ec55c0bd8847fbec3",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on packet 7b, batches 2 to 5, 2026-12-25 about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:50Z: 42 with an identity, 30 by name; on this packet, 2026-12-25T22:55Z: push, pull request and both reviews in the same turn, and the credit pull request after it, with a non-Claude reading for OVL_006A_13F1; 2026-12-26T00:14Z: OVL_0025_156D by name with the corrected reason.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_7B4_IDENTITIES.md:1-224",
-    "body_bytes": 652,
-    "body_sha256": "28758b9cd5ccd5953ce4e025b961636fb774eae03889b351cd2cc4e33b996eeb",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_005E_3558: 79 cases against the original instructions",
+    "body_bytes": 205,
+    "body_sha256": "03e6dea0f08e20bb0ceccf5144c6a516641852d2caf2c7bb93b3f6a016c39505",
+    "checker": "tests/recovered/check_dos16_handlers.py OVL_006A_04A1: 34 cases against the original instructions",
     "code_added_in_commit": "1fe92b0e51f6d3c5b018393eaea905729c019428",
     "evidence_doc": "docs/re/U_MIXED_7B4_IDENTITIES.md",
-    "game_identity": true,
-    "identity_delta": 1,
-    "original_id": "OVL_005E_3558",
+    "game_identity": false,
+    "identity_delta": 0,
+    "original_id": "OVL_006A_04A1",
     "packet_pr_merge": "96983e922b65788a53b66f13d116654e368184d2",
     "review_pr": 2390,
     "reviewed_commit": "ebcc9f93016f73034b946fbb2a3d1c13300f80cb",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since the readers read the C (2026-12-24 to 2026-12-26 UTC)",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true
+    "strict_full_c": true,
+    "without_identity": {
+      "reason": "Shows the memorized spells and hands the chosen one to unit 0x86 +0C20h, which casts it. The words DS:6DB5/6DB7 that it clears have no documented meaning; it reads no field itself.",
+      "ruling": "VP 2026-12-25 approved this row with an identity; the coordinator put it by name instead, after the VP ruling on OVL_006A_13F1 (no reasoning from uncredited callees); VP on the same proposal: by name does not delay a credit"
+    }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 545,
+    "overlay": 546,
     "resident": 101
   },
-  "strict_full_c_originals": 646,
+  "strict_full_c_originals": 647,
   "unknown_ownership": 208,
   "verified_game_by_domain": {
     "overlay": 515,
