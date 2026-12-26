@@ -2,7 +2,7 @@
 
 Zero credit. Two pinned readable-C bodies, synthetic fixtures and registration; no independent packet review or accounting change.
 
-Initial assembly used #2415 head `d7a9d393c85fa9b85e0b0a926bddc3419f8d7c24`. Local integration base: main `74d9971ce7def107c028d27115d27431a34260ad`, which includes #2415. The checker pins `GAME.OVR` (`872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`) and `START.EXE` (`d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd`). Original media and private listings are not included.
+Initial assembly used #2415 head `d7a9d393c85fa9b85e0b0a926bddc3419f8d7c24`. Local integration base: main `8dbd659cc04f4aee7552e16e9cf527ea61921486`, which includes #2415. The checker pins `GAME.OVR` (`872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`) and `START.EXE` (`d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd`). Original media and private listings are not included.
 
 ## Bodies
 
@@ -137,10 +137,10 @@ C line numbers refer to the pinned sources. `claim-read` is a matched C-reader a
 | 240/L160 | remove | claim-read | ES:DI from line 156; only reads/CMP between (`a2-c10/score.json`) |
 | 241/L162 | remove | flags-safe | Flag-lifetime check: changed arithmetic flags are replaced before a use or boundary. (`flagrule/flagsafe.py`) |
 | 246/L171 | remove | case | Stored case 75: unchanged C passed; exact mutation failed the boundary comparison. (`verify/OVL_0020_0000.json; search7b/out/OVL_0020_0000.json n246`) |
-| 253/L178 | remove | claim-read | AH=0 already: CBW at 171 with idx 0..6; SHL/ADD leave AX; CBW keeps FLAGS (`a2-c10/score.json`) |
+| 253/L178 | remove | claim-read | No RAM write lies between the two reads of the index byte i (L170, L177), so AL is i again. L171 sign-extended it and L172 doubled AX; the high byte of 2*i is still the sign of i for every byte (00h or FFh), ADD changes DI only, and CBW changes no FLAGS. True in every layout. Reason corrected after the PR review (`a2-c10/score.json`) |
 | 258/L185 | remove | flags-safe | Flag-lifetime check: changed arithmetic flags are replaced before a use or boundary. (`flagrule/flagsafe.py`) |
 | 259/L187 | remove | endless | Stored case 98: unchanged C passed; mutation repeated CPU, RAM and status at the same loop checkpoint (period 1) with no intervening call. (`verify/OVL_0020_0000-cycle.json`) |
-| 262/L192 | remove | claim-read | AH=0 (AX=0006 at loop exit); FLAGS overwritten by line 196 XOR / 197 MUL (`a2-c10/score.json`) |
+| 262/L192 | remove | claim-read | AH=0 at every loop exit, in every layout. AH is the sign of the index byte i read at L177. The two writes of a round (L182, L183) cover only DS:67F4h+4*i to +3, so for a fixed frame they can hit the index byte for one value k of i only; the loop starts at 0, steps by 1 and leaves at 6, so without a hit i stays 0 to 6, and the first hit needs k in 0 to 6. An exit reads 6 at L184: either unchanged (i=6) or just written (i=k), never with a negative i. Checked for all placements and all written values by a small program. FLAGS overwritten by L196 XOR / L197 MUL. Found by the PR reviews (`a2-c10/score.json`) |
 | 264/L194 | remove | claim-read | ES:DI from line 190, nothing written between (`a2-c10/score.json`) |
 | 266/L196 | remove | same-code | Matching normalized optimized output and data directives with the current header. (`equiv-current.jsonl`) |
 | 268/L198 | remove | case | Stored case 79: unchanged C passed; exact mutation failed the boundary comparison. (`verify/OVL_0020_0000.json; search7b/out/OVL_0020_0000.json n268`) |
