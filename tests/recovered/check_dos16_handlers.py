@@ -50,10 +50,11 @@ is not the next address it names. A case may set what an INT returns: "int":
 {"<event number>": {"ax": .., "flags": ..}}, for AX, BX, CX, ES and FLAGS. Refused:
 a reply for an INT that does not return before the case's stop; "al" for an OUT and a
 poke at an IN, OUT or INT that the original reaches, the event a case stops at and the
-INT that ends the program included; a "load" other than 0 on a near_true call; and a
-key of a case file that is not known. Known and not read: "note", "max_calls" and the
-"load" of a near call. "al" and pokes for events that never happen are ignored, as for
-calls.
+INT that ends the program included; a "load" other than 0 on a near_true call; a
+key of a case file that is not known; and a number that is not a JSON integer, or an
+"al" or "int" key that is not a plain decimal integer (check_numbers()). Known and not
+used: "note", "max_calls" and the "load" of a near call without "near_true". "al" and
+pokes for events that never happen are ignored, as for calls.
 
 AF after a shift is undefined. The library sets it to 1. This checker builds the
 C with 0, as Unicorn leaves it, so it says nothing about AF after a shift.
@@ -73,6 +74,9 @@ import tempfile
 
 import dos16_targets
 import dos16_unreachable
+
+if not __debug__:
+    raise SystemExit("check_dos16_handlers.py needs assertions: run Python without -O")     # -O strips every assert, and so every check
 
 CHECKER_ROWS = ("OVL_0017_0000", "OVL_0017_0206", "OVL_001C_0001", "OVL_001C_02E0",
                 "OVL_001C_03B4", "OVL_001C_0817", "OVL_001C_0856", "OVL_001C_0951",
@@ -204,7 +208,66 @@ def poke(ram, case, call):
 def load(row):
     data = json.loads((Path(__file__).parent / "dos16_cases" / (row + ".json")).read_text())
     assert data["id"] == row and data["cases"]
+    check_numbers(data)
     return data
+
+
+def check_numbers(row):
+    """Every number of a case file is a JSON integer: not a decimal, a boolean or text. 1.0 and True are equal
+    to 1 and would pass a comparison, but read otherwise where a number is looked up as text.
+
+    Hexadecimal text by design: "sha256", unit_header's "exe_sha256" and the bytes of a poke (its third
+    element). The one field that may be null: a case's "stop". The keys of a case's "al" and "int" count
+    events and are plain decimal integers. Texts that are not numbers ("id", "source", "symbol", "ret",
+    "events", "long_run", "note") are checked where they are used.
+    """
+    def number(value, *where):
+        assert type(value) is int, (row["id"], "a number of a case file must be an integer", where, value)
+
+    def hexadecimal(value, pattern, *where):
+        assert isinstance(value, str) and re.fullmatch(pattern, value), (
+            row["id"], "not the hexadecimal text of this field", where, value)
+
+    def numbers(holder, keys, *where):
+        for key in keys:
+            if key in holder:
+                number(holder[key], *where, key)
+
+    def tables(holder, *where):
+        for site, table, count, targets in holder.get("jtabs", ()):
+            for value in (site, table, count, *targets):
+                number(value, *where, "jtabs")
+
+    digest = "[0-9a-f]{64}"
+    numbers(row, ("unit", "segment", "start", "end"))
+    hexadecimal(row["sha256"], digest, "sha256")
+    for site, value in row["fixups"]:
+        number(site, "fixups")
+        number(value, "fixups")
+    tables(row)
+    if "unit_header" in row:
+        numbers(row["unit_header"], ("offset",), "unit_header")
+        hexadecimal(row["unit_header"]["exe_sha256"], digest, "unit_header", "exe_sha256")
+    for c in row["calls"]:
+        numbers(c, ("seg", "off", "far", "load", "args", "indirect", "near_true"), "call")
+        tables(c, "call")
+    for case in row["cases"]:
+        numbers(case, ("seed", "layout", "max_calls"), "case")
+        if case.get("stop") is not None:
+            number(case["stop"], "case", "stop")
+        for when, address, data in case.get("pokes", ()):
+            number(when, "poke", "event")
+            number(address, "poke", "address")
+            hexadecimal(data, "(?:[0-9a-fA-F]{2})*", "poke", "bytes")
+        for name in ("al", "int"):
+            for key in case.get(name, {}):
+                assert re.fullmatch("0|[1-9][0-9]*", key), (
+                    row["id"], "an event number must be a plain decimal integer", name, key)
+        for value in case.get("al", {}).values():
+            number(value, "case", "al")
+        for values in case.get("int", {}).values():
+            for value in values.values():
+                number(value, "case", "int")
 
 
 def resident_unit(image, ovr, unit):
@@ -411,7 +474,7 @@ def check_near_returns(row, code, ins):
             continue
         assert c["near_true"] == 1 and not c["far"], (row["id"], "near_true is for a near call", c["off"])
         assert c["args"] == 0, (row["id"], "near_true is only for a callee that ends in plain RET", c["off"])
-        assert c["load"] == 0, (row["id"], "a near_true call has load 0: a near call's load is not read", c["off"])
+        assert c["load"] == 0, (row["id"], "a near_true call has load 0", c["off"])
         for i in ins:
             if i.mnemonic == "call" and int(i.op_str, 16) == c["off"]:
                 before = ends.get(i.address)
@@ -476,6 +539,7 @@ def check_keys(row):
 def original(row):
     """The body from GAME.OVR or START.EXE with its call segments loaded, and the stub addresses."""
     check_keys(row)
+    check_numbers(row)          # also for a row that did not come through load()
     start, end = row["start"], row["end"]
     code, sites, _ = program(row)
     body = code[start:end]
