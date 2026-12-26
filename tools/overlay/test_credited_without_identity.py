@@ -281,6 +281,19 @@ class AccountingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no single RES_ name"):
             self.plan(self.approval("RPRO_00040"))
 
+    def test_segment_042b_is_known_without_a_row_that_names_it(self):
+        def queue(*starts):
+            return dict(rows=[dict(id=f"RES_IMAGE_{s:05X}", original_address=f"image:0x{s:05X}", domain="resident",
+                                   aliases=[alias] if alias else []) for s, alias in starts])
+        rows = queue((0x03F10, "RES_03F1_0000"), (0x04354, None), (0x04640, "RES_0464_0000"))
+        self.assertEqual(ar.resident_target(rows, "RES_042B_00A4")["id"], "RES_IMAGE_04354")
+        with self.assertRaisesRegex(ValueError, "segment of the routine"):
+            ar.resident_target(rows, "RES_03F1_0444")                       # the same address in the segment before
+        with self.assertRaisesRegex(ValueError, "segment of the routine"):
+            ar.resident_target(rows, "RES_042B_0390")                       # 04640h lies in segment 0464h
+        with mock.patch.object(ar, "RESIDENT_SEGMENTS", set()), self.assertRaisesRegex(ValueError, "segment of the routine"):
+            ar.resident_target(rows, "RES_042B_00A4")
+
     def test_refused_approvals(self):
         for approval, message in (
                 (self.approval("OVL_0019_0020", without_identity=None), "lacks approved game identity"),

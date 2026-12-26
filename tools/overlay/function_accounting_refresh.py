@@ -31,6 +31,9 @@ IDENTITY_FIELDS = ("id", "evidence_doc", "review_pr", "reviewed_commit", "body_s
 # The locked total of tools/update_c_callable_progress.py (owner decision 2026-12-24); a test keeps the two equal.
 LOCKED_TOTAL = 771
 APPROVERS = ("PM", "Owner", "VP", "Poolrad Coordinator")
+# Segments of START.EXE that no queue row names yet, with the instruction that names them in the unpacked image.
+# 042Bh: relocated far call at image 0002Eh (0000:002E) to 042B:00A4.
+RESIDENT_SEGMENTS = {0x042B}
 
 
 def require(condition, message):
@@ -63,7 +66,7 @@ def resident_target(queue, name):
     """The START.EXE row a full RES_ name stands for when the queue has no such alias yet, else None.
 
     An image address can be written with many segments; only the segment the routine lies in is accepted, the highest
-    known one at or below the address."""
+    known one at or below the address: named by a queue row or listed in RESIDENT_SEGMENTS."""
     match = credited_without_identity.ROW_ID.fullmatch(name)
     if not match or match[1] != "RES":
         return None
@@ -71,6 +74,7 @@ def resident_target(queue, name):
     start = credited_without_identity.resident_start(name)
     segments = {int(m[1], 16) for row in rows.values() for alias in row["aliases"]
                 for m in [re.fullmatch(r"(?:RES|SYS)_([0-9A-F]{4})_[0-9A-F]{4}", alias)] if m}
+    segments |= RESIDENT_SEGMENTS
     require(int(match[2], 16) == max((s for s in segments if 16 * s <= start), default=None),
             "resident name does not use the segment of the routine")
     return rows.get(f"image:0x{start:05X}")
