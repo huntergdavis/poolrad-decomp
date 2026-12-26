@@ -24,6 +24,7 @@ import credited_without_identity
 from function_alias_audit import audit_aliases
 from function_queue import DIGESTS
 import owner_countable
+import start_unit_rows
 
 
 BEGIN = "<!-- FUNCTION_ACCOUNTING:BEGIN -->"
@@ -34,7 +35,9 @@ LOCKED_TOTAL = 771
 APPROVERS = ("PM", "Owner", "VP", "Poolrad Coordinator")
 # Segments of START.EXE that no queue row names yet, with the instruction that names them in the unpacked image.
 # 042Bh: relocated far call at image 0002Eh (0000:002E) to 042B:00A4.
-RESIDENT_SEGMENTS = {0x042B}
+# 0000h: the main program's own segment. The loader jumps to 0000:0006 (resident_callable_coverage.py), where the
+# initialization calls run and fall into the entry at 000F6h. It names a routine below the next known segment only.
+RESIDENT_SEGMENTS = {0x0000, 0x042B}
 
 
 def require(condition, message):
@@ -82,8 +85,11 @@ def resident_target(queue, name):
 
 
 def unqueued_listed(name, countable):
-    """A routine of the owner's list that the candidate walk does not see has no queue row until it is credited.
-    The approved run adds that one row (resident_callable_coverage.py); any other absent name is refused."""
+    """A routine of the owner's list that the candidate walk does not see has no queue row until it is credited,
+    and nor have the two routines of unit 16h (start_unit_rows.py). The approved run adds that one row; any other
+    absent name is refused."""
+    if name in start_unit_rows.OFFSETS:
+        return start_unit_rows.row(name)
     if name not in countable:
         return None
     start = credited_without_identity.resident_start(name)
@@ -133,6 +139,10 @@ def plan_change(queue, credits, identities, approval, resident_identities=(), wi
         new_original = target and target["id"]
     require(target is not None, "approved original absent from queue")
     require(target["domain"] in ("overlay", "resident"), "unknown domain")
+    if target["id"] in start_unit_rows.OFFSETS:
+        require(approval.get("without_identity") is not None and not approval["game_identity"]
+                and target["id"] not in [row["id"] for row in (*identities, *resident_identities)],
+                f"{target['id']}: credited by name only (without_identity), never with an identity")
     resident = target["domain"] == "resident"
     name = manifest_name(target, approval["original_id"])
     without = approval.get("without_identity")
@@ -291,6 +301,11 @@ def original_body(target, size, exe, ovr):
     from overlay_inventory import find_units, parse_mz
     inventory_units = find_units(exe[parse_mz(exe)["header_bytes"]:], ovr)
     para, rel = (int(x, 16) for x in target["original_address"].split(":"))
+    if para == start_unit_rows.UNIT:            # its header is in START.EXE, not where find_units looks
+        require(rel in start_unit_rows.OFFSETS.values(), "no accounting row for this address of unit 16h")
+        code = start_unit_rows.unit_code(exe, ovr)
+        require(rel + size <= len(code), "approved span exceeds unit code")
+        return code[rel:rel + size]
     unit = next(u for u in inventory_units if u["stub_para"] == para)
     require(rel + size <= unit["code_size"], "approved span exceeds unit code")
     return ovr[unit["ovr_offset"] + rel:unit["ovr_offset"] + rel + size]

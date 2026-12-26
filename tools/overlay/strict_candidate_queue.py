@@ -33,6 +33,7 @@ import sys
 import credited_without_identity
 from credited_without_identity import credit_allowed
 import owner_countable
+import start_unit_rows
 from owner_countable import DECLARED_BOUNDARY_ENDPOINTS
 from function_queue import DIGESTS, check_inputs, number, overlay_rows
 
@@ -848,13 +849,17 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
             require(alias not in aliases, "alias maps to more than one original")
             aliases[alias] = row
     for entry in without_identity:
-        require(entry["id"] in aliases or entry["id"].startswith("RES_"),
+        require(entry["id"] in aliases or entry["id"].startswith("RES_") or entry["id"] in start_unit_rows.OFFSETS,
                 f"{entry['id']}: in the list without identity, absent from the overlay queue")
         if entry["id"] in aliases:
             aliases[entry["id"]]["credited_without_identity"] = dict(reason=entry["reason"], ruling=entry["ruling"])
     strict_overlay, strict_resident_ids = set(), set()
     for credit in strict_rows:
         target = aliases.get(credit["id"])
+        if target is None and credit["id"] in start_unit_rows.OFFSETS:
+            # Unit 16h is not in this overlay view; its credit is by name only, so there is nothing to rank.
+            require(credit["id"] in reasons, "strict full-C credit lacks verified game identity")
+            continue
         if target is None:
             require(credit["id"].startswith("RES_"),
                     "strict full-C address is absent from the overlay queue")

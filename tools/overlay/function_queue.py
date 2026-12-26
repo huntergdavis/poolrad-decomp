@@ -16,6 +16,7 @@ from pathlib import Path
 from classify_overlay import KNOWN_GAME_OVR_SHA256, KNOWN_START_EXE_SHA256
 from credited_without_identity import credit_allowed, parse as parse_without_identity
 import owner_countable
+import start_unit_rows
 
 
 DIGESTS = {"start_exe_sha256": KNOWN_START_EXE_SHA256,
@@ -189,6 +190,8 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
                 near.get("raw_near_call_candidates_to_prologues") == total,
                 "near-call validation site count differs from ledger")
     rows, stubs = overlay_rows(inventory, ledger, classifications, near is not None)
+    # Unit 16h is not in the inventory: its two routines get a row only when the list without identity names them.
+    rows += [start_unit_rows.row(entry["id"]) for entry in without_identity if entry["id"] in start_unit_rows.OFFSETS]
     if resident is not None:
         add_residents(rows, stubs, resident)
     aliases = {}
@@ -220,6 +223,10 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
         # only its overlay IDs. All mappings are checked in combined mode.
         if resident is None and credit["id"].startswith("RES_"):
             continue
+        name, entry_row = credit["id"], aliases.get(start_unit_rows.PROGRAM_ENTRY_ROW)
+        if name == start_unit_rows.PROGRAM_ENTRY and name not in aliases and entry_row is not None:
+            entry_row["aliases"] = sorted(entry_row["aliases"] + [name])
+            aliases[name] = entry_row
         require(credit["id"] in aliases, "strict full-C address is absent from queue")
         target = aliases[credit["id"]]
         require(target["id"] not in credited, "strict full-C aliases double-credit an original")

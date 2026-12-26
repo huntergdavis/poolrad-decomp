@@ -31,6 +31,7 @@ from credited_without_identity import credit_allowed
 from function_accounting_refresh import aliases_for
 from function_queue import (DEFAULT_CREDIT, OVERLAY_CLASSES, RESIDENT_CLASSES,
                             check_inputs, grade, index_unique, ownership, require)
+import start_unit_rows
 
 
 POLICY = [
@@ -123,7 +124,8 @@ def rank_candidates(queue, credits, classification, domain="all", limit=None):
         span, decoded, calls = (count(source[k]) for k in ("bound", "decoded", "calls"))
         require(span > 0 and decoded <= span, "invalid bounded-decode span")
         features[target["id"]] = dict(span_upper_bound=span, decoded_bytes=decoded, outgoing_calls=calls)
-    require(set(features) == {key for key, row in rows.items() if row["domain"] == "overlay"},
+    require(set(features) == {key for key, row in rows.items() if row["domain"] == "overlay"}
+            - set(start_unit_rows.OFFSETS),                 # the classifier has no line for unit 16h
             "classifier and overlay candidate sets differ")
     ranked = []
     for key, source in rows.items():

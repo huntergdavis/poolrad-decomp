@@ -51,6 +51,24 @@ tools pin its ids, and so does `test_owner_countable.py`. Another id is another 
 Five of the 18 (`13EA`, `1477`, `14EC`, `157A`, `160B`) are census-only: the queue has no row for them. The accounting
 run that credits one adds exactly that row.
 
+## The start-up exception and the heap-error hook (VP, 2026-12-25)
+
+**Closed exception for exactly `OVL_0016_00AC` and the main entry `RES_0000_00F6`.** Both are game code itself and
+the start of every caller chain, so they meet factor 1 (point 3) by name. This is not a rule for "no caller found".
+Sources: the EXE entry (the start-up sequence begins at image `0000:0006` of the unpacked `START.EXE` and falls into
+the main entry at `0000:00F6`; nothing calls the entry) and [STARTUP_UNITS.md](STARTUP_UNITS.md) (the call at image
+`00F1h` goes to `0016:0020`, the initialization of unit 16h, `OVL_0016_00AC`). `00AC` is credited by name. The main
+entry already has a verified identity and is credited with it; only its factor 1 rests on this exception.
+
+**`OVL_0016_0042`, the stored heap-error hook.** Factor 1 in full: `OVL_0016_00AC` stores the stub pointer
+`0016:0025`, which resolves to `+0042h`, at `DS:4414h`; SYSTEM calls through that pointer on a heap error (unpacked
+image `0B337h` and `0B343h`). No decoded game call of the routine exists
+([census](FUNCTION_CEILING_CENSUS.md), "Missed overlay unit").
+
+The header of unit 16h is in the expanded `START.EXE`, so the queue has no row for either routine. The accounting run
+that credits one adds exactly that row, by name only; the list of these two ids is closed
+(`tools/overlay/start_unit_rows.py`).
+
 ## What the tools enforce
 
 `credited_without_identity.py` reads and checks the list. `function_queue.py` joins it to the queue; the later tools read it there.
@@ -65,6 +83,7 @@ run that credits one adds exactly that row.
 | Driver and helper code: only the 18, by canonical name, marked, without identity; SYSTEM, CRT and boundaries never | `owner_countable.py`, from `function_queue.py`, `function_accounting_refresh.py`, `strict_candidate_queue.py`, `tools/update_c_callable_progress.py` |
 | A name of the list is accepted for a near-only start, and adds the row of a census-only one | `resident_callable_coverage.py` |
 | A census-only routine of the list, credited by name, counts in the progress numbers | `tools/update_c_callable_progress.py`, `function_backlog_reconciliation.py` |
+| Unit 16h: only `OVL_0016_0042` and `OVL_0016_00AC`, by name, never with an identity; the main entry's own name, and no other segment | `start_unit_rows.py`, from `function_queue.py`, `function_accounting_refresh.py`, `strict_candidate_queue.py`, `tools/update_c_callable_progress.py`; the other readers skip the two where they need a ledger or classifier line |
 | As a caller, a listed row is no game evidence for the routine it calls | `strict_candidate_queue.py` (ready helpers), `review_facts.py` (status of a caller), `identity_sweep_class_a.py` |
 | Both numbers in `PROGRESS.md`, `BATTLE_CARD.md` and the checkpoint agree with the tables, in CI and without media | `tools/update_c_callable_progress.py --check` |
 | Both numbers are shown | `PROGRESS.md`, `BATTLE_CARD.md`, `function_accounting_checkpoint.json`, `tools/dashboard/dashboard.py` |
