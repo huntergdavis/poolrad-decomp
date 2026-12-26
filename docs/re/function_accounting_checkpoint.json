@@ -1,7 +1,7 @@
 {
   "artifacts_sha256": {
     "classification": "4a76eec9d80f66705d5eb6cc6eeec32e78c0260bb765d4aaae62c1f3dc2b7271",
-    "credited_without_identity": "329667d5363fe4474824c94102525131cd8cb014d18a6164f5fd2d9f2b70db80",
+    "credited_without_identity": "2aae805020f68ef74cf5316b3b59a3e814cfc7da44471a11c62bb5d4468720d8",
     "full_c_map": "2f519d187c4df0d5c9a7d8ba367bbadeefcd86ad0b75858e591cd7b510516dbc",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
@@ -16,7 +16,7 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "fa7f532aab70b854467cec147664623b76ea8d7daa818bf3f21fe22bb6571253",
+  "queue_sha256": "d7a6865ccd02e88fc20031fbfb4c25bc562f396bbf59b47607a1e26ca0575666",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on packet 7b, batches 2 to 5, 2026-12-25 about 02:40Z: \"approved as proposed. 89 with an identity ..., 13 by name\"; on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; on RES_042B_00A4, 2026-12-26 about 03:06Z: the segment entry is its own small change, so that the row joins the next credit; on this packet, 2026-12-26T05:35Z: the accounting run starts right after the merge of #2396.",
     "approved_by": "VP",
