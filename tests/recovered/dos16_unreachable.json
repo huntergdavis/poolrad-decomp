@@ -13,6 +13,6 @@
   "bytes": "e98b00",
   "routine_sha256": "c6e6d64b5bc9585934ecdd62ce2f7b5289a9401b74f4abc6d8c4fbd8dd7d3627",
   "proof": "guard-values",
-  "reason": "It is entered only with [bp+0Ch] <= 0 signed, with no store between the compares, so jle is always taken."
+  "reason": "The high word is nonpositive at +43B8h. JL at +43BCh takes the negative case, so JLE at +43BEh uses the same comparison on the zero case and skips +43C0h."
  }
 ]

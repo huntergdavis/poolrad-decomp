@@ -109,15 +109,15 @@ The two Claude readers are separate sessions from the same model family. The own
 | `OVL_005E_2C3D` | Resolve a shot using combat-map origins | `+2CC0h` and `+2CCDh` read map origin bytes +2 and +3 behind `DS:6716` ([map rebuild](U3C6_REBUILD_03A0.md)); `+2CB7h` clears byte +4 of the same structure, whose meaning is not used for the identity. |
 | `OVL_0068_0294` | Party movement gate | `+02C8h`, `+02CCh` and `+02D0h` read party X, Y and facing `DS:6AAD/6AAE/6AAF` ([saved-game layout](../formats/DOS_SAVGAM.md)) before the tile query at `+02D4h` ([roll gate](U68_ROLL_GATE_0294.md)). |
 | `OVL_0068_0D6D` | Map-key and obstacle dispatch | `+0D92h`, `+0D96h` and `+0D9Ah` read party X, Y and facing `DS:6AAD/6AAE/6AAF` ([saved-game layout](../formats/DOS_SAVGAM.md)) before the tile query at `+0D9Eh`. |
-| `OVL_006C_42ED` | Coin conversion | The argument is a character record according to the caller `OVL_006C_29AE`, which pushes the segment and offset of the active character from `DS:5D94` and `DS:5D92` at `+2EC6h` and `+2ECAh`, then calls at `+2ECFh` ([active-character pointer](GAMEPLAY_PATH.md)). The routine reads the indexed coin words at `+435Bh` and `+4370h` and subtracts at `+43A8h` ([record coin words](U7F_RECORD_SUBTRACT_0020.md)); `DS:0D24` is not an independent ground. |
+| `OVL_006C_42ED` | Coin conversion | The argument is a character record according to the caller `OVL_006C_29AE`, which pushes the segment and offset of the active character from `DS:5D94` and `DS:5D92` at `+2EC6h` and `+2ECAh`, then calls at `+2ECFh` ([active-character pointer](U_MIXED_7B5_IDENTITIES.md)). The routine reads the indexed coin words at `+435Bh` and `+4370h` and subtracts at `+43A8h` ([record coin words](U7F_RECORD_SUBTRACT_0020.md)); `DS:0D24` is not an independent ground. |
 | `OVL_007F_0CEB` | Take pooled resources | Tests the high and low words of indexed paired amounts `DS:67F4/67F6` at `+0D46h` and `+0D52h` ([paired resource amounts](U7F_STATE_FLAGS_0F7E.md), [party transfer](U7F_RECORD_SUBTRACT_0020.md)). |
 | `OVL_03B0_03BD` | Key-menu highlight movement | On the 2Ch key path, `+05C8h` tests `DS:6B2B` against 1; the equal case wraps to the saved last index at `+05D3h`, otherwise `+05D8h` decrements it. The 2Eh path wraps to 1 at `+05F5h` or increments at `+05FCh` ([highlight index](GAMEPLAY_PATH.md)). The window-0 word at +3FEh and `DS:6ABF` are not identity grounds; their meanings are not established here. |
 | `OVL_03C6_0E11` | Clear a combat slot and rebuild the map | `+102Dh` looks up the slot, `+1038h` clears its shape byte `DS:5F2A+4*slot` ([rebuild state](U3C6_REBUILD_03A0.md)), and `+103Eh` calls the rebuild. |
 | `OVL_0031_13CA` | Ready an item for the combatant | The identity rests on calls to the credited ready-item entry `OVL_0077_14D0`, for example the call via stub `0085:0043` at `+1792h`, not on assigning types to an arbitrary argument ([item routine](U_MIXED_7B5_IDENTITIES.md)). |
 | `OVL_006F_069E` | Write the character's files | The save-game caller `OVL_006F_1D58` passes the current party record at `+213Eh`. The routine writes the 285-byte object at `+08B3h`–`+08C6h` and follows its companion lists from the head loads at `+092Eh` and `+0A23h` ([character file trace](../formats/DOS_CHARACTER.md), [effect list](EFFECT_LIST_NODE.md)). |
-| `OVL_0077_004A` | Display the active character sheet | `+0051h` loads the active character `DS:5D92` and `+0058h` stores its pointer's offset word in the selection global ([active character](GAMEPLAY_PATH.md)). The display reads byte 10Ch of that record at `+04DEh`. |
-| `OVL_0077_0EF8` | Offer item commands | Loads the active character `DS:5D92/5D94` at `+0EFFh` and `+0F02h` ([active character](GAMEPLAY_PATH.md)). Its saved pointer is used for the byte 10Dh test at `+0F90h`: equality to zero jumps over the extra commands at `+0F96h` ([record state](RESIDENT_PARTY_COUNT.md)). The command gate also tests the mode `DS:49F3` at `+0FA4h` through `+0FB9h` ([game mode](GAMEPLAY_PATH.md)). |
-| `OVL_0086_1B11` | Cloud spell handler | The installed handler reads the spell ID `DS:681B` at `+1B1Ch` ([spell-ID handoff](DS_681B_SPELL_ID.md)); it stores the list address in the frame at `+1B4Bh` before the append call. |
+| `OVL_0077_004A` | Display the active character sheet | `+0051h` loads the active character `DS:5D92` and `+0058h` stores its pointer's offset word in the selection global ([active character](U_MIXED_7B5_IDENTITIES.md)). The display reads byte 10Ch of that record at `+04DEh`. |
+| `OVL_0077_0EF8` | Offer item commands | Loads the active character `DS:5D92/5D94` at `+0EFFh` and `+0F02h` ([active character](U_MIXED_7B5_IDENTITIES.md)). Its saved pointer is used for the byte 10Dh test at `+0F90h`: equality to zero jumps over the extra commands at `+0F96h` ([record state](RESIDENT_PARTY_COUNT.md)). The command gate also tests the mode `DS:49F3` at `+0FA4h` through `+0FB9h` ([game mode](GAMEPLAY_PATH.md)). |
+| `OVL_0086_1B11` | Cloud spell handler | The installed handler reads the spell ID `DS:681B` at `+1B1Ch` ([spell-ID handoff](DS_681B_SPELL_ID.md)). On the empty-list path, `+1B4Bh` stores AX to `DS:6DBB` and `+1B4Eh` stores DX to `DS:6DBD`, publishing the new list head. |
 | `OVL_001C_2F2D` | Dispatch the current script opcode | Reads the script opcode latch `DS:6F7F` at `+2F30h`, which selects the handler; the script runner supplies that latch and invokes the dispatcher ([script runner](U1C_ECL_RUN_3171.md)). |
 
 Original bytes run in Unicorn, with outside calls stubbed. The checker compares whole FLAGS at each outside call and at return. The processor leaves AF undefined after a shift; the checker takes AF as Unicorn leaves it (0).
@@ -159,11 +159,12 @@ The zero-filled C smoke fixture uses row-specific stub answers for the main-loop
 
 Only these entries were approved for this packet. The main checker proves each on the pinned original bytes and rejects an entry if a case runs it. Coverage requires a returning case for every other instruction.
 - `OVL_0017_0627` `+075Ah`: The jbe before it is always taken, because AL is 0 and no unsigned byte is below 0.
-- `OVL_006C_42ED` `+43C0h`: It is entered only with [bp+0Ch] <= 0 signed, with no store between the compares, so jle is always taken.
+- `OVL_006C_42ED` `+43C0h`: The high word is nonpositive at +43B8h. JL at +43BCh takes the negative case, so JLE at +43BEh uses the same comparison on the zero case and skips +43C0h.
 
 ### Conditional directions not seen
 
-- `OVL_0017_0627` `+0758h` not taken and `OVL_006C_42ED` `+43BEh` not taken: the two approved `guard-values` proofs establish those fall-throughs cannot run.
+- `OVL_0017_0627` `+0758h` not taken: the approved `guard-values` proof establishes that fall-through cannot run.
+- `OVL_006C_42ED` `+43BEh` not taken: the signed high word is nonpositive at `+43B8h`. The `JL` at `+43BCh` takes the negative case, so `JLE` at `+43BEh` uses the same comparison on the zero case and skips `+43C0h`.
 - `OVL_005E_08B2` `+08FCh` taken: the zero count exits via `+08EEh`. Otherwise `+08F1h`–`+08F4h` retain a nonzero unsigned count, with no call or intervening write to it before `+08F9h` compares it with 1. `JA` requires 1 to exceed that count.
 - `OVL_0068_0294` `+0419h` taken and `+0436h` taken: the first is `JB` after comparing an unsigned byte with zero. The second follows `+041Dh` jumping on `AL > 32h`; `AL` is then at least 33h, so `JB` after the compare with 33h cannot be taken.
 - `OVL_006C_42ED` `+43C7h` taken: `JB` follows `CMP` of an unsigned word with zero. Its target is reached by the distinct signed `JL` at `+43BCh`, so this direction adds no never-run instruction.
@@ -184,16 +185,16 @@ The checker reports no difference in registers, whole FLAGS, or RAM contents at 
 
 The pinned sweeps record 7,524 changes: 6,514 detected, 141 that did not compile, and 869 accounted for here.
 
-`case` identifies a stored case that passes unchanged C and detects the exact change on local replay. `same-code` compares optimized GCC output with opaque memory operations; neither a table declaration nor an initializer is included. `flags-safe` requires original flags to be replaced before observation. `endless` is a repeated loop state, not a time limit. `claim-read` is a reader’s reason, not a proof. `layout` applies only to the disjoint placement stated for that change.
+`case` identifies a stored case that passes unchanged C and detects the exact change on local replay. `same-code` compares optimized GCC output with opaque memory operations; neither a table declaration nor an initializer is included. `flags-safe` requires original flags to be replaced before observation. `endless` is a repeated loop state, not a time limit. `claim-read` is a reader’s reason, not a proof. `layout` applies only to the disjoint placement stated for that change and is open outside it. Review moved `OVL_005E_0712` n140, `OVL_007F_0CEB` n297 and `OVL_0086_1B11` n190 from `claim-read` to `layout`.
 
 | Ground | Changes |
 | --- | ---: |
 | case | 205 |
-| claim-read | 303 |
+| claim-read | 300 |
 | coordinator-read | 6 |
 | endless | 149 |
 | flags-safe | 85 |
-| layout | 9 |
+| layout | 12 |
 | same-code | 111 |
 | unused-element | 1 |
 
@@ -470,7 +471,7 @@ The pinned sweeps record 7,524 changes: 6,514 detected, 141 that did not compile
 | `OVL_002F_031A` | 293 | 262 | same-code |  |
 | `OVL_002F_031A` | 305 | 300 | claim-read | reader: L300 same LES as L289; no writes in between |
 | `OVL_005E_0712` | 110 | 63 | case | Case 50 |
-| `OVL_005E_0712` | 140 | 119 | claim-read | reader: 115–120 repeat identical index, AX, DI and shifts; 5F27+4i cannot hit BP-2 (mod 4), DL change independent. |
+| `OVL_005E_0712` | 140 | 119 | layout | Removing C line 119 reuses the index, AX, DI and shift flags from line 115. The DS:5F27h+4*i byte store at line 116 cannot hit SS:BP-2 in the pinned frames: its offset is 3 mod 4, while BP-2 is 0 or 2 mod 4. An arbitrary BP need not preserve this; the change is open outside the pinned layouts. |
 | `OVL_005E_0712` | 157 | 151 | claim-read | reader: AL=[bp-1] from L139; no write before L151 |
 | `OVL_005E_0712` | 165 | 165 | claim-read | reader: L166 overwrites AL; DI/AH/flags as from L162 (L164 writes bp-5, not bp-2) |
 | `OVL_005E_08B2` | 22 | 75 | claim-read | reader: array [3] with 2 initialisers; adjust_pair reads only k = 0, 1 (line 78) |
@@ -716,7 +717,7 @@ The pinned sweeps record 7,524 changes: 6,514 detected, 141 that did not compile
 | `OVL_007F_0CEB` | 290 | 292 | case | Case 51 |
 | `OVL_007F_0CEB` | 292 | 297 | same-code |  |
 | `OVL_007F_0CEB` | 294 | 303 | flags-safe |  |
-| `OVL_007F_0CEB` | 297 | 311 | claim-read | reader: 294–315: IDX at BP-1 distinct from DONE and DS:6DC0 by alignment. No call, same increment or exit. |
+| `OVL_007F_0CEB` | 297 | 311 | layout | Removing the reload at C line 311 reuses the index from line 294. The write at line 309 is to a different fixed frame offset; the DS:6DC0h write at line 308 misses SS:BP-1 in the pinned layouts. For arbitrary DS, SS and BP it can overwrite the index; the change is open outside the pinned layouts. |
 | `OVL_007F_0CEB` | 298 | 312 | flags-safe |  |
 | `OVL_007F_0CEB` | 299 | 315 | endless |  |
 | `OVL_007F_0CEB` | 300 | 319 | same-code |  |
@@ -987,7 +988,7 @@ The pinned sweeps record 7,524 changes: 6,514 detected, 141 that did not compile
 | `OVL_0086_1B11` | 187 | 84 | endless |  |
 | `OVL_0086_1B11` | 188 | 85 | endless |  |
 | `OVL_0086_1B11` | 189 | 86 | endless |  |
-| `OVL_0086_1B11` | 190 | 88 | claim-read | reader: L88: L83 AX still current: NODE bytes BP-8..-5 cannot overlap DS:6DBB (low nibbles 6..9 vs B,C) |
+| `OVL_0086_1B11` | 190 | 88 | layout | Removing C line 88 reuses AX from line 83 only if the frame stores at lines 85–86 leave DS:6DBBh–6DBCh unchanged. The actual linear addresses are disjoint in the pinned layouts, not for arbitrary BP. For example, DS=SS, BP=6DC2h and head 0000:0001h make the original reload zero and enter the allocator while the change skips it. Open outside the pinned layouts. |
 | `OVL_0086_1B11` | 196 | 95 | claim-read | reader: L95: L93–94 store unchanged AX:DX in disjoint words; L97–98 use identical values |
 | `OVL_0086_1B11` | 197 | 96 | claim-read | reader: L96: L93–94 store unchanged AX:DX in disjoint words; L97–98 use identical values |
 | `OVL_0086_1B11` | 201 | 102 | endless |  |
@@ -1088,8 +1089,8 @@ Plant counts are for entire packs. The last column counts only claims used in th
 | `b-c20` | Claude Opus 5.6 | 9/9 | 29 |
 | `b2-c24` | Claude Opus 5.6 | 12/12 | 15 |
 | `b2-c25` | Claude Opus 5.6 | 11/11 | 32 |
-| `cl-fin-a` | gpt-6.3-astra | 9/9 | 9 |
-| `cl-fin-b` | gpt-6.3-astra | 14/14 | 22 |
+| `cl-fin-a` | gpt-6.3-astra | 9/9 | 7 |
+| `cl-fin-b` | gpt-6.3-astra | 14/14 | 21 |
 | `cl-find` | gpt-6.3-astra | 12/12 | 59 |
 
 ## Not verified
