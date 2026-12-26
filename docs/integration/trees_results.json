@@ -1,0 +1,1413 @@
+{
+ "roots": [
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "OVL_0025_06FB",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 2,
+   "depth": 2,
+   "executed_callees": [
+    "OVL_0025_06FB"
+   ],
+   "first_stop": {
+    "report": "STOP: OVL_0025_12FB (pr_vm) returned status 2 at 2300:133D. Call chain: root > OVL_0025_12FB.",
+    "scenario": 1,
+    "status": "callee-failed"
+   },
+   "id": "OVL_0025_12FB",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 3,
+   "static_callees": [
+    "OVL_0025_06FB",
+    "RES_0AF8_0B0B",
+    "RES_0AF8_0B25",
+    "RES_0AF8_0B98",
+    "RES_0AF8_0C3B"
+   ],
+   "static_depth": 2,
+   "static_nodes": 5,
+   "statuses": [
+    "returned",
+    "callee-failed",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [
+    "STOP: OVL_0025_12FB (pr_vm) returned status 2 at 2300:133D. Call chain: root > OVL_0025_12FB."
+   ],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 0,
+   "depth": 0,
+   "executed_callees": [],
+   "first_stop": {
+    "report": "STOP: unknown target. RES_0AF8_0254 jumped (tail jump, no return to it; the original returns to 2B00:00D4) to 0AF8:00E2, Turbo Pascal SYSTEM runtime (library, outside the 771); no recovered C routine is registered for it. Call chain: root > OVL_006C_0000 > RES_0AF8_0254 (infrastructure, not verified).",
+    "scenario": 0,
+    "status": "unknown-target"
+   },
+   "id": "OVL_006C_0000",
+   "needs_runtime": true,
+   "ran": false,
+   "runtime_leaks": {
+    "RES_0AF8_0254": [
+     "jump out of the body to 0AF8:00E2"
+    ]
+   },
+   "scenarios": 4,
+   "scenarios_returned": 0,
+   "static_callees": [
+    "RES_0AF8_0254",
+    "RES_0AF8_03D3",
+    "RES_0AF8_0432",
+    "RES_0AF8_0491"
+   ],
+   "static_depth": 4,
+   "static_nodes": 4,
+   "statuses": [
+    "unknown-target",
+    "unknown-target",
+    "unknown-target",
+    "unknown-target"
+   ],
+   "stop_reports": [
+    "STOP: unknown target. RES_0AF8_0254 jumped (tail jump, no return to it; the original returns to 2B00:00D4) to 0AF8:00E2, Turbo Pascal SYSTEM runtime (library, outside the 771); no recovered C routine is registered for it. Call chain: root > OVL_006C_0000 > RES_0AF8_0254 (infrastructure, not verified).",
+    "STOP: unknown target. RES_0AF8_0254 jumped (tail jump, no return to it; the original returns to 2B00:0034) to 0AF8:00E2, Turbo Pascal SYSTEM runtime (library, outside the 771); no recovered C routine is registered for it. Call chain: root > OVL_006C_0000 > RES_0AF8_0254 (infrastructure, not verified).",
+    "STOP: unknown target. RES_0AF8_0254 jumped (tail jump, no return to it; the original returns to 2B00:0034) to 0AF8:00E2, Turbo Pascal SYSTEM runtime (library, outside the 771); no recovered C routine is registered for it. Call chain: root > OVL_006C_0000 > RES_0AF8_0254 (infrastructure, not verified).",
+    "STOP: unknown target. RES_0AF8_0254 jumped (tail jump, no return to it; the original returns to 2B00:0034) to 0AF8:00E2, Turbo Pascal SYSTEM runtime (library, outside the 771); no recovered C routine is registered for it. Call chain: root > OVL_006C_0000 > RES_0AF8_0254 (infrastructure, not verified)."
+   ],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": {
+    "report": "STOP: OVL_007D_02F2 (pr_vm) returned status 2 at 2E00:0387. Call chain: root > OVL_007D_02F2.",
+    "scenario": 2,
+    "status": "callee-failed"
+   },
+   "id": "OVL_007D_02F2",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 2,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "callee-failed",
+    "callee-failed"
+   ],
+   "stop_reports": [
+    "STOP: OVL_007D_02F2 (pr_vm) returned status 2 at 2E00:0387. Call chain: root > OVL_007D_02F2.",
+    "STOP: OVL_007D_02F2 (pr_vm) returned status 2 at 2E00:0370. Call chain: root > OVL_007D_02F2."
+   ],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 495,
+   "depth": 3,
+   "executed_callees": [
+    "RES_0AF8_11C0",
+    "RES_0AF8_120F"
+   ],
+   "first_stop": null,
+   "id": "OVL_009E_0DE3",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_0AF8_11C0",
+    "RES_0AF8_120F"
+   ],
+   "static_depth": 3,
+   "static_nodes": 2,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 494
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "OVL_03C2_0000",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 6442,
+   "depth": 2,
+   "executed_callees": [
+    "RES_0AF8_0A3F"
+   ],
+   "first_stop": {
+    "report": "STOP: OVL_03C2_002E (pr_vm) returned status 2 at 3500:00B1. Call chain: root > OVL_03C2_002E.",
+    "scenario": 1,
+    "status": "callee-failed"
+   },
+   "id": "OVL_03C2_002E",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 2,
+   "static_callees": [
+    "RES_0AF8_0A3F"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "callee-failed",
+    "returned",
+    "callee-failed"
+   ],
+   "stop_reports": [
+    "STOP: OVL_03C2_002E (pr_vm) returned status 2 at 3500:00B1. Call chain: root > OVL_03C2_002E.",
+    "STOP: OVL_03C2_002E (pr_vm) returned status 2 at 3500:008C. Call chain: root > OVL_03C2_002E."
+   ],
+   "unverified_calls": 6441
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 3,
+   "depth": 2,
+   "executed_callees": [
+    "OVL_03C2_0000"
+   ],
+   "first_stop": null,
+   "id": "OVL_03C2_01A0",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "OVL_03C2_0000"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "OVL_03C2_02CC",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 363,
+   "depth": 3,
+   "executed_callees": [
+    "OVL_03C2_0000",
+    "OVL_03C2_01A0",
+    "OVL_03C2_02CC"
+   ],
+   "first_stop": null,
+   "id": "OVL_03C2_0422",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "OVL_03C2_0000",
+    "OVL_03C2_01A0",
+    "OVL_03C2_02CC"
+   ],
+   "static_depth": 3,
+   "static_nodes": 3,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "OVL_03C2_057B",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 906,
+   "depth": 2,
+   "executed_callees": [
+    "OVL_03C2_002E",
+    "OVL_03C2_057B",
+    "OVL_03C6_0000"
+   ],
+   "first_stop": null,
+   "id": "OVL_03C2_0909",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "OVL_03C2_0000",
+    "OVL_03C2_002E",
+    "OVL_03C2_01A0",
+    "OVL_03C2_02CC",
+    "OVL_03C2_0422",
+    "OVL_03C2_057B",
+    "OVL_03C6_0000",
+    "RES_0AF8_0A3F"
+   ],
+   "static_depth": 4,
+   "static_nodes": 8,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "OVL_03C6_0000",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "OVL_03C6_0068",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "OVL_03C6_04BE",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "OVL_03C6_06E9",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 2,
+   "depth": 2,
+   "executed_callees": [
+    "OVL_03C6_0C5F"
+   ],
+   "first_stop": null,
+   "id": "OVL_03C6_0BE7",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "OVL_03C6_0C5F"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 2,
+   "depth": 2,
+   "executed_callees": [
+    "OVL_03C6_0C5F"
+   ],
+   "first_stop": null,
+   "id": "OVL_03C6_0C0F",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "OVL_03C6_0C5F"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 2,
+   "depth": 2,
+   "executed_callees": [
+    "OVL_03C6_0C5F"
+   ],
+   "first_stop": null,
+   "id": "OVL_03C6_0C37",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "OVL_03C6_0C5F"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "OVL_03C6_0C5F",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 2,
+   "depth": 2,
+   "executed_callees": [
+    "RES_0464_08D4"
+   ],
+   "first_stop": {
+    "report": "STOP: RES_0464_08D4 (pr_vm) returned status 2 at 0464:0AE0. Call chain: root > OVL_03CE_00F1 > RES_0464_08D4.",
+    "scenario": 0,
+    "status": "callee-failed"
+   },
+   "id": "OVL_03CE_00F1",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 3,
+   "static_callees": [
+    "RES_0464_08D4",
+    "RES_0AF8_1685"
+   ],
+   "static_depth": 3,
+   "static_nodes": 2,
+   "statuses": [
+    "callee-failed",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [
+    "STOP: RES_0464_08D4 (pr_vm) returned status 2 at 0464:0AE0. Call chain: root > OVL_03CE_00F1 > RES_0464_08D4."
+   ],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 5,
+   "depth": 3,
+   "executed_callees": [
+    "RES_00BA_1168",
+    "RES_00BA_11EA",
+    "RES_00BA_1282",
+    "RES_00BA_1325"
+   ],
+   "first_stop": null,
+   "id": "RES_00BA_0000",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_00BA_1168",
+    "RES_00BA_11EA",
+    "RES_00BA_1282",
+    "RES_00BA_1325"
+   ],
+   "static_depth": 3,
+   "static_nodes": 4,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "RES_00BA_01FB",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "RES_00BA_0282",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 3,
+   "depth": 3,
+   "executed_callees": [
+    "RES_00BA_11EA",
+    "RES_00BA_13AB"
+   ],
+   "first_stop": null,
+   "id": "RES_00BA_03A0",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_00BA_11EA",
+    "RES_00BA_13AB"
+   ],
+   "static_depth": 3,
+   "static_nodes": 2,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 11,
+   "depth": 4,
+   "executed_callees": [
+    "RES_00BA_1037",
+    "RES_0709_0626",
+    "RES_0AF8_0B0B",
+    "RES_0AF8_0B25",
+    "RES_0AF8_0B98",
+    "RES_0AF8_1254",
+    "RES_0AF8_1366"
+   ],
+   "first_stop": {
+    "report": "STOP: RES_0AF8_1254 (pr_vm) returned status 2 at 0AF8:1288. Call chain: root > RES_00BA_08EF > RES_00BA_1037 > RES_0AF8_1366 (infrastructure, not verified) > RES_0AF8_1254 (infrastructure, not verified).",
+    "scenario": 0,
+    "status": "callee-failed"
+   },
+   "id": "RES_00BA_08EF",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 3,
+   "static_callees": [
+    "RES_00BA_1037",
+    "RES_0709_01DF",
+    "RES_0709_0626",
+    "RES_0AF8_0B0B",
+    "RES_0AF8_0B25",
+    "RES_0AF8_0B98",
+    "RES_0AF8_1254",
+    "RES_0AF8_1366",
+    "RES_0AF8_182A"
+   ],
+   "static_depth": 4,
+   "static_nodes": 9,
+   "statuses": [
+    "callee-failed",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [
+    "STOP: RES_0AF8_1254 (pr_vm) returned status 2 at 0AF8:1288. Call chain: root > RES_00BA_08EF > RES_00BA_1037 > RES_0AF8_1366 (infrastructure, not verified) > RES_0AF8_1254 (infrastructure, not verified)."
+   ],
+   "unverified_calls": 8
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 7,
+   "depth": 4,
+   "executed_callees": [
+    "RES_00BA_1037",
+    "RES_0709_0626",
+    "RES_0AF8_0B25",
+    "RES_0AF8_1254",
+    "RES_0AF8_1366"
+   ],
+   "first_stop": {
+    "report": "STOP: RES_0AF8_1254 (pr_vm) returned status 2 at 0AF8:1288. Call chain: root > RES_00BA_0973 > RES_00BA_1037 > RES_0AF8_1366 (infrastructure, not verified) > RES_0AF8_1254 (infrastructure, not verified).",
+    "scenario": 0,
+    "status": "callee-failed"
+   },
+   "id": "RES_00BA_0973",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 3,
+   "static_callees": [
+    "RES_00BA_1037",
+    "RES_0709_01DF",
+    "RES_0709_0626",
+    "RES_0AF8_0B25",
+    "RES_0AF8_1254",
+    "RES_0AF8_1366",
+    "RES_0AF8_182A"
+   ],
+   "static_depth": 4,
+   "static_nodes": 7,
+   "statuses": [
+    "callee-failed",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [
+    "STOP: RES_0AF8_1254 (pr_vm) returned status 2 at 0AF8:1288. Call chain: root > RES_00BA_0973 > RES_00BA_1037 > RES_0AF8_1366 (infrastructure, not verified) > RES_0AF8_1254 (infrastructure, not verified)."
+   ],
+   "unverified_calls": 4
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 10,
+   "depth": 4,
+   "executed_callees": [
+    "RES_00BA_0000",
+    "RES_00BA_03A0",
+    "RES_00BA_10E6",
+    "RES_00BA_11EA",
+    "RES_00BA_1282",
+    "RES_00BA_1325",
+    "RES_00BA_13AB"
+   ],
+   "first_stop": {
+    "report": "STOP: RES_00BA_0BB8 (pr_vm) returned status 2 at 00BA:0C89. Call chain: root > RES_00BA_0BB8.",
+    "scenario": 1,
+    "status": "callee-failed"
+   },
+   "id": "RES_00BA_0BB8",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 1,
+   "static_callees": [
+    "RES_00BA_0000",
+    "RES_00BA_01FB",
+    "RES_00BA_0282",
+    "RES_00BA_03A0",
+    "RES_00BA_10E6",
+    "RES_00BA_1168",
+    "RES_00BA_11EA",
+    "RES_00BA_1282",
+    "RES_00BA_1325",
+    "RES_00BA_13AB"
+   ],
+   "static_depth": 4,
+   "static_nodes": 10,
+   "statuses": [
+    "returned",
+    "callee-failed",
+    "callee-failed",
+    "callee-failed"
+   ],
+   "stop_reports": [
+    "STOP: RES_00BA_0BB8 (pr_vm) returned status 2 at 00BA:0C89. Call chain: root > RES_00BA_0BB8.",
+    "STOP: RES_00BA_0BB8 (pr_vm) returned status 2 at 00BA:0D45. Call chain: root > RES_00BA_0BB8.",
+    "STOP: RES_00BA_0BB8 (pr_vm) returned status 2 at 00BA:0D22. Call chain: root > RES_00BA_0BB8."
+   ],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 4,
+   "depth": 3,
+   "executed_callees": [
+    "RES_0AF8_0B25",
+    "RES_0AF8_1254",
+    "RES_0AF8_1366"
+   ],
+   "first_stop": {
+    "report": "STOP: RES_0AF8_1254 (pr_vm) returned status 2 at 0AF8:1288. Call chain: root > RES_00BA_1037 > RES_0AF8_1366 (infrastructure, not verified) > RES_0AF8_1254 (infrastructure, not verified).",
+    "scenario": 0,
+    "status": "callee-failed"
+   },
+   "id": "RES_00BA_1037",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 3,
+   "static_callees": [
+    "RES_0AF8_0B25",
+    "RES_0AF8_1254",
+    "RES_0AF8_1366"
+   ],
+   "static_depth": 3,
+   "static_nodes": 3,
+   "statuses": [
+    "callee-failed",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [
+    "STOP: RES_0AF8_1254 (pr_vm) returned status 2 at 0AF8:1288. Call chain: root > RES_00BA_1037 > RES_0AF8_1366 (infrastructure, not verified) > RES_0AF8_1254 (infrastructure, not verified)."
+   ],
+   "unverified_calls": 3
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 4,
+   "depth": 3,
+   "executed_callees": [
+    "RES_0AF8_0B25",
+    "RES_0AF8_1254",
+    "RES_0AF8_1366"
+   ],
+   "first_stop": {
+    "report": "STOP: RES_0AF8_1254 (pr_vm) returned status 2 at 0AF8:1288. Call chain: root > RES_00BA_10AD > RES_0AF8_1366 (infrastructure, not verified) > RES_0AF8_1254 (infrastructure, not verified).",
+    "scenario": 0,
+    "status": "callee-failed"
+   },
+   "id": "RES_00BA_10AD",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 3,
+   "static_callees": [
+    "RES_0AF8_0B25",
+    "RES_0AF8_1254",
+    "RES_0AF8_1366"
+   ],
+   "static_depth": 3,
+   "static_nodes": 3,
+   "statuses": [
+    "callee-failed",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [
+    "STOP: RES_0AF8_1254 (pr_vm) returned status 2 at 0AF8:1288. Call chain: root > RES_00BA_10AD > RES_0AF8_1366 (infrastructure, not verified) > RES_0AF8_1254 (infrastructure, not verified)."
+   ],
+   "unverified_calls": 3
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "RES_00BA_10E6",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "RES_00BA_1168",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "RES_00BA_11EA",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 2,
+   "depth": 2,
+   "executed_callees": [
+    "RES_00BA_11EA"
+   ],
+   "first_stop": null,
+   "id": "RES_00BA_1282",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_00BA_11EA"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 2,
+   "depth": 2,
+   "executed_callees": [
+    "RES_00BA_11EA"
+   ],
+   "first_stop": null,
+   "id": "RES_00BA_1325",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_00BA_11EA"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 2,
+   "depth": 2,
+   "executed_callees": [
+    "RES_00BA_11EA"
+   ],
+   "first_stop": null,
+   "id": "RES_00BA_13AB",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_00BA_11EA"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 3,
+   "depth": 3,
+   "executed_callees": [
+    "RES_0709_0626",
+    "RES_0AF8_0B25"
+   ],
+   "first_stop": {
+    "report": "STOP: bad return. RES_00BA_1816 came back to DA22:09FC BP=3565 SP=FF0A; the original returns to 7000:0100 BP=1234 SP=FF0A. Call chain: root > RES_00BA_1816.",
+    "scenario": 1,
+    "status": "bad-return"
+   },
+   "id": "RES_00BA_1816",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 1,
+   "static_callees": [
+    "RES_0709_01DF",
+    "RES_0709_0626",
+    "RES_0AF8_0B0B",
+    "RES_0AF8_0B25",
+    "RES_0AF8_182A"
+   ],
+   "static_depth": 4,
+   "static_nodes": 5,
+   "statuses": [
+    "returned",
+    "bad-return",
+    "bad-return",
+    "bad-return"
+   ],
+   "stop_reports": [
+    "STOP: bad return. RES_00BA_1816 came back to DA22:09FC BP=3565 SP=FF0A; the original returns to 7000:0100 BP=1234 SP=FF0A. Call chain: root > RES_00BA_1816.",
+    "STOP: bad return. RES_00BA_1816 came back to A13D:E148 BP=3D44 SP=FF0A; the original returns to 7000:0100 BP=1234 SP=FF0A. Call chain: root > RES_00BA_1816.",
+    "STOP: bad return. RES_00BA_1816 came back to 5BE8:C5C3 BP=5B65 SP=FF0A; the original returns to 7000:0100 BP=1234 SP=FF0A. Call chain: root > RES_00BA_1816."
+   ],
+   "unverified_calls": 1
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "RES_00BA_2199",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "RES_00BA_2E03",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 2,
+   "depth": 2,
+   "executed_callees": [
+    "RES_0AF8_0A3F"
+   ],
+   "first_stop": null,
+   "id": "RES_0464_007B",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_0AF8_0A3F"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 1
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": {
+    "report": "STOP: RES_0464_08D4 (pr_vm) returned status 2 at 0464:0AE0. Call chain: root > RES_0464_08D4.",
+    "scenario": 0,
+    "status": "callee-failed"
+   },
+   "id": "RES_0464_08D4",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 3,
+   "static_callees": [
+    "RES_0AF8_1685"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "callee-failed",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [
+    "STOP: RES_0464_08D4 (pr_vm) returned status 2 at 0464:0AE0. Call chain: root > RES_0464_08D4."
+   ],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 3,
+   "depth": 2,
+   "executed_callees": [
+    "RES_0AF8_0A5B"
+   ],
+   "first_stop": null,
+   "id": "RES_0464_0D71",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_0AF8_0A5B",
+    "RES_0AF8_1685"
+   ],
+   "static_depth": 2,
+   "static_nodes": 2,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 2
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "RES_0464_1951",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_0AF8_1685"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 4,
+   "depth": 2,
+   "executed_callees": [
+    "RES_0AF8_16A8"
+   ],
+   "first_stop": null,
+   "id": "RES_0464_1B52",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_0AF8_1685",
+    "RES_0AF8_16A8"
+   ],
+   "static_depth": 2,
+   "static_nodes": 2,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 3
+  },
+  {
+   "all_callees_exercised": true,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "RES_0709_00A0",
+   "needs_runtime": false,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [],
+   "static_depth": 1,
+   "static_nodes": 0,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 1,
+   "depth": 1,
+   "executed_callees": [],
+   "first_stop": null,
+   "id": "RES_0709_01DF",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_0AF8_182A"
+   ],
+   "static_depth": 2,
+   "static_nodes": 1,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 0
+  },
+  {
+   "all_callees_exercised": false,
+   "calls": 2,
+   "depth": 2,
+   "executed_callees": [
+    "RES_0AF8_0B25"
+   ],
+   "first_stop": null,
+   "id": "RES_0709_0626",
+   "needs_runtime": true,
+   "ran": true,
+   "runtime_leaks": {},
+   "scenarios": 4,
+   "scenarios_returned": 4,
+   "static_callees": [
+    "RES_0709_01DF",
+    "RES_0AF8_0B25",
+    "RES_0AF8_182A"
+   ],
+   "static_depth": 3,
+   "static_nodes": 3,
+   "statuses": [
+    "returned",
+    "returned",
+    "returned",
+    "returned"
+   ],
+   "stop_reports": [],
+   "unverified_calls": 1
+  }
+ ],
+ "scenarios": 4
+}
