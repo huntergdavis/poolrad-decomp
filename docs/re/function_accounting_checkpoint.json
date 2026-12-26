@@ -2,13 +2,13 @@
   "artifacts_sha256": {
     "classification": "cbcbe64caf052819f854f0abb3b5e04cd29c511643394c9233df0bd960dbfee6",
     "credited_without_identity": "b9bde03547706d5decbfe0b47da7d193b55cc80f699eeb978f43059bcfa16611",
-    "full_c_map": "645b21e4759b99a51ed57831b3d14e058df9b3d88e786c7b618cccc64ddd5e24",
+    "full_c_map": "5755a260c1421ba71bea3c743075ce94988334fc6498411ddcd23ab66dc518ca",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "2937ce185dbe298fe1abc46800bea4de0be4c1fb855a177f74e85e1f53195b23",
+    "resident_audit": "b013c6661b4b63db25fa9006dd9052de28f5b1725f65eea3bfdcacf763590b0e",
     "reviewed_identities": "b402c683b611473671112345691593f33bbffa1797e77b2f3486ea862af07bdc",
-    "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
+    "reviewed_resident_identities": "6e4e506c1efc19bf43f8af6c0a82c83f87df3c6dfa5e4e533a7b232448c2c239"
   },
   "credited_without_identity": 82,
   "inputs": {
@@ -16,42 +16,38 @@
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 905,
-  "queue_sha256": "da442874530db33688155d85428dfb4bc093319064201b169f837e8c5b74cbb9",
+  "queue_sha256": "96de26d16c771a7fba42f7f77b2da19bc75802f7110e2251de305ecece83a4ce",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name (03BD_05FD by name, because DS:6AAC has no documented meaning); on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_11_IDENTITIES.md:1-352",
-    "body_bytes": 1975,
-    "body_sha256": "f618ac7c5ada7bda627b378fc0d6072ac9a882ab0e3f81ae29cea289cb5055a0",
-    "checker": "tests/recovered/check_dos16_handlers.py OVL_03BD_05FD: 102 cases against the original instructions",
+    "body_bytes": 1586,
+    "body_sha256": "17b349f6aa779e7599a9b049563bd0dfa2da7de04d3fdb081475595405b4327a",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_0464_1E5C: 99 cases against the original instructions",
     "code_added_in_commit": "6b3e03579e50ace897ed920bcf7730fe51e96d2f",
     "evidence_doc": "docs/re/U_MIXED_PACKET_11_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "OVL_03BD_05FD",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "RES_IMAGE_0649C",
     "packet_pr_merge": "da72887925b41b18517858f7bf8bf2cea5afad84",
     "review_pr": 2409,
     "reviewed_commit": "a867caec941491e691d3ec44f168cecba2db9e2c",
     "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since the readers read the C (2026-12-25 to 2026-12-26 UTC)",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "Draws the wall view for a direction. OVL_0068_0989 calls it at +0A0Dh, +0AF2h, +0B39h and +0B7Eh. The byte DS:6AACh decides at +0603h which of two drawing paths runs; no merged document says what it means, so no documented state is read.",
-      "ruling": "VP 2026-12-25 (proposal for the 72 rows), by name"
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 628,
-    "resident": 124
+    "resident": 125
   },
-  "strict_full_c_originals": 752,
-  "unknown_ownership": 144,
+  "strict_full_c_originals": 753,
+  "unknown_ownership": 143,
   "verified_game_by_domain": {
     "overlay": 583,
-    "resident": 89
+    "resident": 90
   },
-  "verified_game_identities": 672,
+  "verified_game_identities": 673,
   "whole_game_denominator": "unknown"
 }
