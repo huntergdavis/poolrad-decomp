@@ -1,8 +1,8 @@
 {
   "artifacts_sha256": {
     "classification": "f6f1fc7fc01d5ce14082597e1ca27126b02d659bb4a66ba7e8c16dd4a935833d",
-    "credited_without_identity": "e79425574748d0e8c0c19a0752ff8078f736698d93a095d32461930b4301213a",
-    "full_c_map": "ddca0ace31b17074916ec88f9bcc3a2747fdf2e262c82ddadc1f54c6d5ff463b",
+    "credited_without_identity": "92ef839621eb046aa97da32ed92cb62ae32abfd5bea50665b13517624bbf1253",
+    "full_c_map": "21fb0f2375d5dc6fad05e4671b47f932f6a784cc489660daa7a78f6b1b9e3d4e",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
@@ -10,25 +10,25 @@
     "reviewed_identities": "da5ceda08cc111bb0baeb141c179f6770a29964ef5ab4f40af8a454e7058ef3b",
     "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
   },
-  "credited_without_identity": 64,
+  "credited_without_identity": 65,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "c09d81f7d7193b6bb718aeb786e6aba11927938ad6f52134a95890eab417bc4b",
+  "queue_sha256": "7c95729c1b0b0306473a94f5eaad3bfe1b6df60bb1e983670e8a4bd8c94be45e",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; owner, 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\"; on the five interrupt routines, 2026-12-26T06:52Z: they count as reached, a closed exception; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md:1-235",
-    "body_bytes": 112,
-    "body_sha256": "f03f1ed3f490c274e18fa550c29af9b1bb41112ad6cb741781582721fed52446",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_006C: 21 cases against the original instructions",
+    "body_bytes": 159,
+    "body_sha256": "aae1673000ebd85e67c66df978d2b986de8e4d52cdd7994ade46f1ac5d50bb2a",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_00DC: 33 cases against the original instructions",
     "code_added_in_commit": "73c787305a44ecdc1f32d000e1e10d58b55c005c",
     "evidence_doc": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "RES_IMAGE_08B4C",
+    "original_id": "RES_IMAGE_08BBC",
     "packet_pr_merge": "fac5dfd9e62b89a5f9dcadb6430501d8997bfd98",
     "review_pr": 2401,
     "reviewed_commit": "9fffba5c18b8e0624dee94918f3ea92ce32d5897",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "driver: clock wait. RES_08AE_00DC calls at +0162h; polls the timer reader at +0000h until the elapsed interval meets its argument.",
+      "reason": "driver: command dispatcher. Game callers include OVL_001C_2CCF at +2D8Ch and OVL_0068_073B at +0742h. Uses DS:5372h and DS:5374h to select driver paths.",
       "ruling": "Owner 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\""
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 591,
-    "resident": 110
+    "resident": 111
   },
-  "strict_full_c_originals": 701,
+  "strict_full_c_originals": 702,
   "unknown_ownership": 166,
   "verified_game_by_domain": {
     "overlay": 554,
