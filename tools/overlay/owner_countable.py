@@ -54,10 +54,11 @@ def image_start(name):
     match = re.fullmatch(r"(?:RES|SYS)_([0-9A-Fa-f]{4})_([0-9A-Fa-f]{4})", name)
     if match:
         return 16 * int(match[1], 16) + int(match[2], 16)
-    match = re.fullmatch(r"(?:RES_IMAGE_|RPRO_|RNEAR_|SYSNEAR_|image:0x)([0-9A-Fa-f]{5,6})", name)
+    match = re.fullmatch(r"(?:RES_IMAGE_|RPRO_|RNEAR_|SYSNEAR_|image:0x)([0-9A-Fa-f]{5,})", name)
     return int(match[1], 16) if match else None
 
 
+ADDRESS_NAME = re.compile(r"RES_|SYS_|RPRO_|RNEAR_|SYSNEAR_|image:")     # names that carry an image address
 BOUNDARY_STARTS = frozenset(map(image_start, DECLARED_BOUNDARY_ENDPOINTS))
 
 
@@ -121,6 +122,8 @@ def check(names, reason=None, identity=False, listed=None, members=None):
     for name in names:
         why = never_a_credit(name)
         require(why is None, f"{name}: {why} is never a credit")
+        require(image_start(name) is not None or not ADDRESS_NAME.match(name),
+                f"{name}: image address that cannot be read")
     listed = load() if listed is None else listed
     members = class_members() if members is None else members
     starts = {image_start(name) for name in names} - {None}

@@ -37,7 +37,9 @@ DECIDED = {**{name: "driver" for name in DRIVER}, **{name: "runtime helper" for 
 NAMED = ("RES_08AE_00DC", "RES_08AE_01A5")
 CENSUS_ONLY = tuple(f"RES_08AE_{o}" for o in "13EA 1477 14EC 157A 160B".split())
 NEAR_ONLY = tuple(f"RES_08AE_{o}" for o in "137C 13B1 1742 17AE 181A".split())
-MISLABELLED_STARTS = (0x09ECB, 0x09F57)  # 13EA label on an unlisted start and on the listed 1477 start.
+# 13EA label on an unlisted start, on the listed 1477 start and on starts with more than six hex digits.
+CONFLICT, BEHIND = "conflicting image addresses", "SYSTEM code is never a credit"
+MISLABELLED_STARTS = {0x09ECB: CONFLICT, 0x09F57: CONFLICT, 0x1000000: BEHIND, 0x109ECA0: BEHIND}
 SYSTEM_ID, CRT_ID, BOUNDARY_ID = "RES_0AF8_0254", "RES_0A40_029C", "RES_0AF8_00E9"
 FORBIDDEN = ((SYSTEM_ID, "SYSTEM code"), (CRT_ID, "CRT code"), (BOUNDARY_ID, "declared boundary"),
              ("RES_08AE_01D2", "08AE driver code"), ("RES_0802_0300", "resident_runtime"))
@@ -209,6 +211,12 @@ class CheckTest(unittest.TestCase):
         name = "RES_08AE_0000"
         self.assertEqual(oc.check([name, *spellings(name)], reason(name)), "driver")
 
+    def test_a_name_whose_address_cannot_be_read_is_refused(self):
+        name = "RES_08AE_13EA"
+        for other in ("image:0x9ECA", "image:-0x09ECA", "RES_IMAGE_", "RPRO_09ECG", "RNEAR_9ECA", "SYSNEAR_x", "RES_08AE_013EA"):
+            with self.subTest(other=other), self.assertRaisesRegex(ValueError, "image address that cannot be read"):
+                oc.check([name, other], reason(name))
+
     def test_every_resident_spelling_has_the_same_refusal(self):
         for canonical, message in FORBIDDEN:
             for name in (canonical, *spellings(canonical)):
@@ -341,13 +349,13 @@ class RefreshTest(unittest.TestCase):
 
     def test_a_listed_name_cannot_credit_a_different_original(self):
         name = "RES_08AE_13EA"
-        for start in MISLABELLED_STARTS:
+        for start, message in MISLABELLED_STARTS.items():
             audit = residents()
             audit["rows"].append(resident_row(name, start))
             before = export(audit=audit)
-            with self.subTest(start=start, gate="export"), self.assertRaisesRegex(ValueError, "conflicting image addresses"):
+            with self.subTest(start=start, gate="export"), self.assertRaisesRegex(ValueError, message):
                 export([name], audit=audit)
-            with self.subTest(start=start, gate="refresh"), self.assertRaisesRegex(ValueError, "conflicting image addresses"):
+            with self.subTest(start=start, gate="refresh"), self.assertRaisesRegex(ValueError, message):
                 plan(approval(name), before)
 
     def test_a_discovery_alias_cannot_disagree_with_a_listed_original(self):
@@ -441,10 +449,10 @@ class CandidateQueueTest(unittest.TestCase):
         ledger = lambda start: [dict(id=name, image_offset=f"0x{start:05X}")]
         valid = self.load([name], [entry(name)], resident_rows=ledger(0x09ECA))
         self.assertIn(name, valid["strict_resident_ids"])
-        for start in MISLABELLED_STARTS:
+        for start, message in MISLABELLED_STARTS.items():
             for rows in (ledger(start), [dict(id="RPRO_09ECA", image_offset=f"0x{start:05X}")],
                          [dict(id=f"RPRO_{start:05X}", image_offset="0x09ECA")]):
-                with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, "conflicting image addresses"):
+                with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, message):
                     self.load([name], [entry(name)], resident_rows=rows)
 
     def test_partial_models_cannot_alias_class_members(self):
