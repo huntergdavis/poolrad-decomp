@@ -8,8 +8,10 @@ All machine code and C here is written for the test: no game files, no recovered
 Needs capstone, unicorn and a C compiler.
 """
 import contextlib
+import copy
 from hashlib import sha256
 import io
+import json
 from pathlib import Path
 import struct
 import sys
@@ -900,6 +902,110 @@ class OnlyTheListedForms(Forms):
         entry = [{"seg": 0, "off": 0x50, "far": 0, "load": 0, "args": 2, "near_true": 1}]
         self.refused("plain RET", "50" "e80c00" "cb", "push16(m, c, c->ax); if (!call_near_0050(m, c, 0x44u)) return;\n"
                      + RETF, decls="DOS16_CALL_NEAR_RET(0050)", calls=entry, around=[(0x50, "c20200")])
+
+
+class EventNumbers(Forms):
+    """An event number that is equal to 1 but is not the integer 1 gets past a check that looks it up as text."""
+    def test_a_stop_that_is_not_an_integer(self):
+        for stop in (1.0, True):
+            with self.subTest(stop=stop):
+                self.refused("must be an integer", Interrupt.CODE, Interrupt.BODY, events=["int"],
+                             cases=[case(), case(stop=stop, int={"1": {"ax": 5}})])
+
+    def test_a_poke_at_an_event_that_is_not_an_integer(self):
+        for code, body, events, stop in ((Out.CODE, Out.BODY, ["out"], 1),
+                                         (ProgramEnds.CODE, ProgramEnds.BODY, ["int"], None)):
+            with self.subTest(events):
+                first = ProgramEnds.CASES[0] if stop is None else case(stop=stop)
+                self.refused("must be an integer", code, body, events=events,
+                             cases=(ProgramEnds.CASES if stop is None else [case()])
+                             + [dict(first, pokes=first["pokes"] + [[1.0, DS + 0x80, "00"]])])
+
+    def test_a_reply_key_that_is_not_a_plain_number(self):
+        for name, key in (("al", "1.0"), ("al", "01"), ("int", "1.0"), ("int", "01")):
+            with self.subTest(name + " " + key):
+                value = 1 if name == "al" else {"ax": 1}
+                self.refused("plain decimal integer", Interrupt.CODE, Interrupt.BODY, events=["int"],
+                             cases=[case(), case(**{name: {key: value}})])
+
+
+class CaseNumbers(unittest.TestCase):
+    """Every number of a case file is a JSON integer; the few texts that stand for bytes are hexadecimal."""
+    PIN = "0123456789abcdef" * 4
+    # every known key is here, with a value of the kind it has
+    ROW = {"id": "OVL_TEST_0040", "source": "a.c", "symbol": "pr_t", "unit": 1, "segment": 2, "start": 64, "end": 66,
+           "sha256": PIN, "ret": "ret", "events": ["int"], "long_run": "why", "fixups": [[67, 4660]],
+           "jtabs": [[80, 32, 1, [84]]], "unit_header": {"exe_sha256": PIN, "offset": 16},
+           "calls": [{"seg": 16, "off": 32, "far": 1, "load": 4660, "args": 0, "indirect": 1, "near_true": 1,
+                      "jtabs": [[80, 32, 1, [84]]]}],
+           "cases": [{"seed": 1, "layout": 0, "pokes": [[0, 196608, "00ff"]], "al": {"1": 5}, "stop": 1,
+                      "int": {"2": {"ax": 3}}, "note": "n", "max_calls": 4}]}
+    HEX = {("sha256",), ("unit_header", "exe_sha256"), ("cases", 0, "pokes", 0, 2)}
+    TEXT = {("id",), ("source",), ("symbol",), ("ret",), ("events", 0), ("long_run",), ("cases", 0, "note")}
+
+    def leaves(self, value, path=()):
+        if isinstance(value, (dict, list)):
+            for k, v in value.items() if isinstance(value, dict) else enumerate(value):
+                yield from self.leaves(v, path + (k,))
+        else:
+            yield path, value
+
+    def changed(self, path, value):
+        row = copy.deepcopy(self.ROW)
+        at = row
+        for k in path[:-1]:
+            at = at[k]
+        at[path[-1]] = value
+        return row
+
+    def test_the_row_holds_every_known_key_and_passes(self):
+        C.check_numbers(self.ROW)
+        self.assertEqual(set(self.ROW), C.ROW_KEYS)
+        self.assertEqual(set(self.ROW["calls"][0]), C.CALL_KEYS)
+        self.assertEqual(set(self.ROW["cases"][0]), C.CASE_KEYS)
+
+    def test_every_number_refuses_every_other_type(self):
+        count = 0
+        for path, value in self.leaves(self.ROW):
+            if path in self.HEX | self.TEXT:
+                continue
+            self.assertIs(type(value), int, path)
+            for bad in (float(value), value + 0.5, True, False, str(value), None, [value], {}):
+                if bad is None and path == ("cases", 0, "stop"):
+                    C.check_numbers(self.changed(path, bad))         # the one field that may be null
+                    continue
+                with self.subTest(path, bad=bad), self.assertRaisesRegex(AssertionError, "must be an integer"):
+                    C.check_numbers(self.changed(path, bad))
+                count += 1
+        self.assertEqual(count, 30 * 8 - 1)                        # 30 number fields, 8 wrong values, one may be null
+
+    def test_every_hexadecimal_field(self):
+        for path in self.HEX:
+            for bad in (0, 1.0, True, None, "zz", "0x00", "0"):
+                with self.subTest(path, bad=bad), self.assertRaisesRegex(AssertionError, "hexadecimal"):
+                    C.check_numbers(self.changed(path, bad))
+        for path in (("sha256",), ("unit_header", "exe_sha256")):
+            with self.subTest(path), self.assertRaisesRegex(AssertionError, "hexadecimal"):
+                C.check_numbers(self.changed(path, "00ff"))           # a digest has 64 digits
+
+    def test_every_key_that_counts_events(self):
+        for name in ("al", "int"):
+            for key in ("1.0", "01", "00", "+1", "-1", " 1", "1 ", "0x1", "1_0", "\u0661", ""):
+                with self.subTest(name, key=key), self.assertRaisesRegex(AssertionError, "plain decimal integer"):
+                    C.check_numbers(self.changed(("cases", 0, name), {key: 1 if name == "al" else {"ax": 1}}))
+
+    def test_the_file_is_refused_when_it_is_read(self):
+        row = self.changed(("cases", 0, "stop"), 1.0)
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "dos16_cases").mkdir()
+            with mock.patch.object(C, "__file__", str(Path(folder) / "x.py")):
+                for data in (self.ROW, row):
+                    (Path(folder) / "dos16_cases" / (data["id"] + ".json")).write_text(json.dumps(data))
+                    if data is self.ROW:
+                        self.assertEqual(C.load(data["id"]), self.ROW)          # loaded as it is
+                    else:
+                        with self.assertRaisesRegex(AssertionError, "must be an integer"):
+                            C.load(data["id"])
 
 
 class Every(unittest.TestCase):

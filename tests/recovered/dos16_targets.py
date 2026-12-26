@@ -180,6 +180,7 @@ def main():
     import check_dos16_handlers as C
     for name in sys.argv[1:]:
         row = json.loads(Path(name).read_text())
+        C.check_numbers(row)
         if any("indirect" in c for c in row["calls"]):
             C.indirect_args(row, list(decoder().disasm(C.program(row)[0][row["start"]:row["end"]], row["start"])))
 
