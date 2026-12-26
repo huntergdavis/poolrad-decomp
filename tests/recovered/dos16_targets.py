@@ -22,6 +22,9 @@ rests on the case file.
 import re
 import struct
 
+if not __debug__:
+    raise SystemExit("dos16_targets.py needs assertions: run Python without -O")     # -O strips every assert, and so every check
+
 STORE = re.compile(rb"\xb8(..)\xba(..)\xa3(..)\x89\x16(..)", re.S)
 PROLOGUE = b"\x55\x89\xe5"
 HALT = (0x0AF8, 0x00E9)
@@ -180,6 +183,7 @@ def main():
     import check_dos16_handlers as C
     for name in sys.argv[1:]:
         row = json.loads(Path(name).read_text())
+        C.check_numbers(row)
         if any("indirect" in c for c in row["calls"]):
             C.indirect_args(row, list(decoder().disasm(C.program(row)[0][row["start"]:row["end"]], row["start"])))
 
