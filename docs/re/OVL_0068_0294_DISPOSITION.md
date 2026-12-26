@@ -7,13 +7,18 @@
 >
 > 1. *Callees as hooks.* All 15 call sites are outside calls. The checker compares registers, whole FLAGS and RAM with
 >    the original at each of them, and refuses each once. It does not run the callees; that holds for every row checked
->    this way. The map updater `OVL_0068_0109` has its own credit.
-> 2. *AF.* The C no longer clears AF at a stop. FLAGS, with AF, are compared whole at every call and at the return, in
->    143 cases. Where the processor leaves AF undefined, the value is the emulator's; no real processor was measured.
-> 3. *Unmeasured closure.* All 247 instructions run in cases that return, and every single change of the C that no case
->    notices has a ground. The comparison is of the whole RAM of the model. Two directions of jumps cannot be taken
->    (`+0419h`, `+0436h`). Still not covered, as for every such row: interrupts, device memory, self-modifying code,
->    stack and data that overlap in other ways than in the layouts of the checker, and real play.
+>    this way. The callees have their own credit: the tile query `OVL_03BD_0350`, the roll `OVL_009E_0DE3`, the map
+>    updater `OVL_0068_0109`.
+> 2. *AF.* The C no longer clears AF at a stop. FLAGS, with AF, are compared whole at every call that the 143 cases reach
+>    and at the return in the 128 that return; the other 15 are the refused calls. Where the processor leaves flags
+>    undefined, the values are the emulator's: AF after OR and XOR, and all arithmetic flags after the IDIV at `+04CAh`,
+>    which the call at `+04CFh` sees. No real processor was measured.
+> 3. *Unmeasured closure.* All 247 instructions run in cases that return, and every single change that the sweep made and
+>    no case notices has a recorded ground, some by reading. The comparison is of the whole RAM of the model. Two
+>    directions of jumps cannot be taken (`+0419h`, `+0436h`). Still not covered: interrupts, device memory,
+>    self-modifying code, stack offsets that wrap, stack and data that overlap in other ways than in the two layouts
+>    these cases use, a callee that returns to another place or with another BP (the shared call helper refuses that; it
+>    was not run for this row), a stop by a guard or a budget on a real processor, and real play.
 >
 > The VP approved the identity on 2026-12-25 (packet 7b, batches 2 to 5). The text below is kept as it was written.
 
