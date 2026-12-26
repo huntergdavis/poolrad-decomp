@@ -1,7 +1,9 @@
 #include "dos16.h"
 DOS16_CALL_FAR(03D5, 002A)
 
-/* Updates a byte pair along up to two iterations. Selector 0 decrements the first byte; 2 increments the second. Meaning of the pair is UNKNOWN here. */
+/* Updates a byte pair up to twice. Selectors 0 and 4 decrement and
+ * increment [BP+8], respectively; 2 and 6 increment and decrement
+ * [BP+0Ah], respectively. Meaning of the pair is UNKNOWN here. */
 static void ovl_0025_0482(machine *m, cpu *c)
 {
     uint16_t bp, steps_addr, done_addr, result_addr, dir_addr, x_addr, y_addr;

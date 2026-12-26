@@ -5,10 +5,10 @@ DOS16_CALL_FAR(0AF8, 0B98)
 DOS16_CALL_FAR(0464, 0111)
 DOS16_CALL_FAR(0899, 0104)
 
-/* Calls 0AF8:0B0B (SS:[BP-102h], CS:cs_off), 0AF8:0B98 (SS:[BP-2]),
- * and 0464:0111, with the earlier SS:[BP-2] pointer pending.
- * Only AL is loaded with arg or zero before these AX pushes; AH is retained.
- * Then stores arg at DS:cache_off. */
+/* 0AF8:0B0B removes CS:cs_off; 0AF8:0B98 removes its own SS:[BP-2].
+ * 0464:0111 removes the pending far pointer to SS:[BP-102h] (4 bytes)
+ * and the 10 bytes pushed here for that call. The byte loads for the AX
+ * pushes change only AL. After the call, store the argument at DS:cache_off. */
 static bool load_slot(machine *m, cpu *c, uint16_t cs_off, uint16_t arg_off, uint16_t ds_off,
                       uint16_t cache_off, uint16_t ret_b0b, uint16_t ret_b98, uint16_t ret_111)
 {

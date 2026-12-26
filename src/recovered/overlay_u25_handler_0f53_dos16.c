@@ -16,9 +16,9 @@ static void write_word_table(machine *m, cpu *c, uint16_t bp, uint16_t ptr_slot,
     set_al(c, 0u);
     cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(bp - 0x104u)));
     if (!flag_c(c) && !flag_z(c)) {
-        /* Unsigned comparison with the low byte of length-1; zero length yields FFh and 256 passes. */
     } else {
         wr8(m, c->ss, (uint16_t)(bp - 0x103u), get_al(c));
+        /* The bound is the low byte of length minus 1: zero length gives FFh and 256 passes. */
         for (;;) {
             set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
             set_ah(c, xor8(c, get_ah(c), get_ah(c)));

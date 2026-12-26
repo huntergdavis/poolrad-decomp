@@ -27,7 +27,6 @@ static size_t record_value_address(machine *m, cpu *c)
 
 static void subtract_indexed_value(machine *m, cpu *c)
 {
-
     /* The offset wraps, but the word itself is physically contiguous,
      * even if its low byte is at offset FFFFh. */
     size_t lo = record_value_address(m, c);
