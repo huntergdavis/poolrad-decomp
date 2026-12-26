@@ -1,6 +1,8 @@
 # Structured DOS16 C for LOAD CHARACTER and healing
 
-These are rewrites of existing credited C, not new routines, identities or credit. Gemini Helium wrote the original C. Poolrad Researcher wrote the structured replacements; an independent reading of these replacements is not claimed here.
+These are rewrites of existing credited C, not new routines, identities or credit. Gemini Helium wrote the original C. A gpt-6.2-sol lane wrote the structured replacements.
+
+Two Claude models then compared the whole of each replacement with every original instruction (+02E0h to +03B3h, 70 instructions; +175Dh to +1845h, 82 instructions), in separate sessions and without the other's report: claude-opus-5-5 (`a-rw2`, 2026-12-26T16:12Z) and claude-opus-5-6 (`b-rw2`, 2026-12-26T16:16Z). Each copy held two planted errors, one per routine; both readers found both and no other difference. Both also judged the C readable: written by hand, structured, tests on values.
 
 | Routine | Registered source | Original range (unchanged) | Prior credit evidence |
 | --- | --- | --- | --- |
@@ -65,4 +67,4 @@ A timeout alone is not a result about nontermination. The per-mutation sources a
 
 ## Limits
 
-No live gameplay, exhaustive inputs, or replacement behavior of the outside callees was verified. No count, credit, or identity record was changed. Independent readers of the rewrite are still required.
+No live gameplay, exhaustive inputs, or replacement behavior of the outside callees was verified. No count, credit, or identity record was changed. The two readings are static comparisons, not PR verdicts.
