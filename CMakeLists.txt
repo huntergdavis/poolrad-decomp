@@ -5243,6 +5243,7 @@ if(BUILD_TESTING)
 endif()
 
 include(cmake/U6F01B8EntryAbi.cmake)
+include(cmake/Platform.cmake)
 
 if(BUILD_TESTING)
     add_executable(poolrad_u6c_record_release_0000_cpu_tests tests/recovered/test_overlay_u6c_record_release_0000_cpu.c)
