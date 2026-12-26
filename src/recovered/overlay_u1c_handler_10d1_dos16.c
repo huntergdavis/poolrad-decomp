@@ -164,7 +164,7 @@ static bool body(machine *m, cpu *c)
         push_cs_off(m, c, 0x1085);
         if (!call_0AF8_0C10(m, c, 0x1135))
             return false;
-        if (flag_z(c)) {
+        if (/* FLAGS: ZF returned by 0AF8:0C10 */ flag_z(c)) {
             push_cs_off(m, c, 0x10AA);
             c->di = 0x70C8;
             push16(m, c, c->ds);

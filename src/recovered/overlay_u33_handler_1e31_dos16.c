@@ -97,8 +97,9 @@ static bool body(machine *m, cpu *c)
     c->ax = xor16(c, c->ax, c->ax);
     wr16(m, c->es, (uint16_t)(c->di + 0x666), c->ax);
     c->di = les(m, c, c->ds, 0x49D6);
-    cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x58C)), 0x64);
-    if (!flag_c(c) && !flag_z(c)) { /* 1ED0 JBE 1EDD */
+    uint16_t value = rd16(m, c->es, (uint16_t)(c->di + 0x58C));
+    cmp16(c, value, 0x64);
+    if (value > 0x64) { /* 1ED0 JBE 1EDD */
         c->di = les(m, c, c->ds, 0x49D6);
         wr16(m, c->es, (uint16_t)(c->di + 0x58C), 0x64);
     }
@@ -158,7 +159,7 @@ static bool body(machine *m, cpu *c)
     for (;;) { /* 1F54..1F7D */
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG)));
-        if (flag_z(c)) /* 1F5A JE 1F7F */
+        if (c->ax == 0) /* 1F5A JE 1F7F */
             break;
         push_al(m, c, 8);
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG)));

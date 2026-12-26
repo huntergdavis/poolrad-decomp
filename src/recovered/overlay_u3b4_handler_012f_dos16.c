@@ -11,22 +11,16 @@ static void ovl_03b4_012f(machine *m, cpu *c)
 
     set_al(c, al);
     cmp8(c, al, 0x0b);
-    if (flag_z(c)) {
+    if (al == 0x0b) {
         res = 0x08;
     } else {
         cmp8(c, al, 0x09);
-        if (flag_z(c)) {
-            res = 0x06;
-        } else {
+        if (al != 0x09) {
             cmp8(c, al, 0xdb);
-            if (flag_z(c)) {
-                res = 0x06;
-            } else {
+            if (al != 0xdb) {
                 cmp8(c, al, 0x06);
-                if (flag_z(c))
+                if (al == 0x06)
                     res = 0x01;
-                else
-                    res = 0x06;
             }
         }
     }

@@ -133,8 +133,9 @@ static bool body(machine *m, cpu *c)
 {
     c->sp = sub16(c, c->sp, FRAME_SZ);
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_DIR)));
-    set_al(c, shr8(c, get_al(c), 1));
-    wr8(m, c->ss, (uint16_t)(c->bp - 1), flag_c(c) ? 3 : 2);
+    uint8_t dir = get_al(c);
+    set_al(c, shr8(c, dir, 1));
+    wr8(m, c->ss, (uint16_t)(c->bp - 1), (dir & 1) != 0 ? 3 : 2);
 
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));

@@ -18,8 +18,9 @@ static void ovl_03b9_048f(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - 5), count);
 
     set_al(c, 1);
-    cmp8(c, 1, rd8(m, c->ss, (uint16_t)(c->bp - 5)));
-    if (flag_z(c) || flag_s(c) != flag_o(c)) {
+    count = rd8(m, c->ss, (uint16_t)(c->bp - 5));
+    cmp8(c, 1, count);
+    if ((int8_t)count >= 1) {
         wr8(m, c->ds, 0x70c7, 1);
         for (;;) {
             set_al(c, rd8(m, c->ds, 0x70c7));
@@ -35,8 +36,9 @@ static void ovl_03b9_048f(machine *m, cpu *c)
                 return;
 
             set_al(c, rd8(m, c->ds, 0x70c7));
-            cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(c->bp - 5)));
-            if (flag_z(c))
+            count = rd8(m, c->ss, (uint16_t)(c->bp - 5));
+            cmp8(c, get_al(c), count);
+            if (get_al(c) == count)
                 break;
             wr8(m, c->ds, 0x70c7, inc8(c, rd8(m, c->ds, 0x70c7)));
         }

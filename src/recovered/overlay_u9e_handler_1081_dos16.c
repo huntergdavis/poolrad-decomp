@@ -34,7 +34,7 @@ static bool body(machine *m, cpu *c)
         return false;
 
     set_al(c, or8(c, get_al(c), get_al(c)));
-    if (!flag_z(c)) {
+    if (get_al(c) != 0) {
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR + 2)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR)));
         c->di = (uint16_t)(c->bp + LOCAL_STR);

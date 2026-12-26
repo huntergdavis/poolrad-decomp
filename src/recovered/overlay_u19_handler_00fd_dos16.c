@@ -119,8 +119,9 @@ static void ovl_0019_00fd(machine *m, cpu *c) {
     }
 
     select_row(m, c);
-    cmp8(c, rd8(m, c->ds, (uint16_t)(c->di + 0x0Cu)), 0xFFu);
-    if (!flag_z(c)) {
+    uint8_t row_byte = rd8(m, c->ds, (uint16_t)(c->di + 0x0Cu));
+    cmp8(c, row_byte, 0xFFu);
+    if (row_byte != 0xFFu) {
         if (!draw_row_char(m, c, 9u, 9u, 0x0Cu, 0x026Eu)) {
             return;
         }

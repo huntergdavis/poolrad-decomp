@@ -301,7 +301,7 @@ static bool use_alt_sep(machine *m, cpu *c)
     if (i == 2) {
         set_al(c, mask);
         set_al(c, shr8(c, get_al(c), 1));
-        if (!flag_c(c))
+        if ((mask & 1) == 0)
             return true;
     }
 

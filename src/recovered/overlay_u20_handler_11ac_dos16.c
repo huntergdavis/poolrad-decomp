@@ -33,24 +33,27 @@ static void ovl_0020_11ac(machine *m, cpu *c)
     for (;;) {
         c->ax = rd16(m, c->ss, (uint16_t)(bp - 4u));
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(bp - 2u)));
-        if (flag_z(c)) {
+        if (c->ax == 0u) {
             break;
         }
 
         c->di = les(m, c, c->ss, (uint16_t)(bp - 4u));
         c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108u));
-        cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x13u)), 1u);
-        bool keep = flag_z(c);
+        uint8_t target_byte = rd8(m, c->es, (uint16_t)(c->di + 0x13u));
+        cmp8(c, target_byte, 1u);
+        bool keep = target_byte == 1u;
         if (!keep) {
             c->di = les(m, c, c->ss, (uint16_t)(bp - 4u));
-            cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10eu)), 1u);
-            keep = flag_z(c);
+            uint8_t node_byte = rd8(m, c->es, (uint16_t)(c->di + 0x10eu));
+            cmp8(c, node_byte, 1u);
+            keep = node_byte == 1u;
         }
 
         if (keep) {
             c->di = les(m, c, c->ss, (uint16_t)(bp - 4u));
-            cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10du)), 1u);
-            if (!flag_z(c)) {
+            uint8_t byte_10d = rd8(m, c->es, (uint16_t)(c->di + 0x10du));
+            cmp8(c, byte_10d, 1u);
+            if (byte_10d != 1u) {
                 c->di = les(m, c, c->ds, 0x49d6u);
                 uint16_t cnt = rd16(m, c->es, (uint16_t)(c->di + 0x590u));
                 wr16(m, c->es, (uint16_t)(c->di + 0x590u), inc16(c, cnt));
@@ -69,9 +72,10 @@ static void ovl_0020_11ac(machine *m, cpu *c)
 
             c->di = les(m, c, c->ss, (uint16_t)(bp - 4u));
             c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108u));
-            cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x13u)), 1u);
+            target_byte = rd8(m, c->es, (uint16_t)(c->di + 0x13u));
+            cmp8(c, target_byte, 1u);
             set_al(c, 0u);
-            if (flag_z(c)) {
+            if (target_byte == 1u) {
                 c->ax = inc16(c, c->ax);
             }
             push16(m, c, c->ax);
@@ -89,7 +93,7 @@ static void ovl_0020_11ac(machine *m, cpu *c)
             c->di = les(m, c, c->ss, (uint16_t)(bp - 4u));
             c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x108u));
             c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0x10au)));
-            if (!flag_z(c)) {
+            if (c->ax != 0u) {
                 c->di = les(m, c, c->ss, (uint16_t)(bp - 4u));
                 push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x10au)));
                 push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x108u)));

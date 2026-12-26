@@ -14,33 +14,32 @@ static void write_word_table(machine *m, cpu *c, uint16_t bp, uint16_t ptr_slot,
     c->ax = dec16(c, c->ax);
     wr8(m, c->ss, (uint16_t)(bp - 0x104u), get_al(c));
     set_al(c, 0u);
-    cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(bp - 0x104u)));
-    if (!flag_c(c) && !flag_z(c)) {
-    } else {
-        wr8(m, c->ss, (uint16_t)(bp - 0x103u), get_al(c));
-        /* The bound is the low byte of length minus 1: zero length gives FFh and 256 passes. */
-        for (;;) {
-            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
-            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-            c->ax = inc16(c, c->ax);
-            c->di = c->ax;
-            set_al(c, rd8(m, c->ss, (uint16_t)(bp + c->di - 0x100u)));
-            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-            c->dx = c->ax;
-            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
-            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-            c->ax = add16(c, c->ax, rd16(m, c->ss, (uint16_t)(bp + 0xau)));
-            c->ax = shl16(c, c->ax, 1u);
-            c->di = les(m, c, c->ds, ptr_slot);
-            c->di = add16(c, c->di, c->ax);
-            wr16(m, c->es, (uint16_t)(c->di + bias), c->dx);
-            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
-            cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(bp - 0x104u)));
-            if (flag_z(c)) {
-                break;
-            }
-            wr8(m, c->ss, (uint16_t)(bp - 0x103u), inc8(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u))));
+    uint8_t last = rd8(m, c->ss, (uint16_t)(bp - 0x104u));
+    cmp8(c, get_al(c), last);
+    wr8(m, c->ss, (uint16_t)(bp - 0x103u), get_al(c));
+    /* The bound is the low byte of length minus 1: zero length gives FFh and 256 passes. */
+    for (;;) {
+        set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
+        set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+        c->ax = inc16(c, c->ax);
+        c->di = c->ax;
+        set_al(c, rd8(m, c->ss, (uint16_t)(bp + c->di - 0x100u)));
+        set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+        c->dx = c->ax;
+        set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
+        set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+        c->ax = add16(c, c->ax, rd16(m, c->ss, (uint16_t)(bp + 0xau)));
+        c->ax = shl16(c, c->ax, 1u);
+        c->di = les(m, c, c->ds, ptr_slot);
+        c->di = add16(c, c->di, c->ax);
+        wr16(m, c->es, (uint16_t)(c->di + bias), c->dx);
+        set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
+        last = rd8(m, c->ss, (uint16_t)(bp - 0x104u));
+        cmp8(c, get_al(c), last);
+        if (get_al(c) == last) {
+            break;
         }
+        wr8(m, c->ss, (uint16_t)(bp - 0x103u), inc8(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u))));
     }
     set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x102u)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -92,71 +91,63 @@ static void ovl_0025_0f53(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(bp - 0x102u), get_al(c));
     set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x101u)));
     cmp8(c, get_al(c), 0u);
-    if (flag_z(c)) {
+    if (get_al(c) == 0u) {
         write_word_table(m, c, bp, 0x49d2u, 0x6e00u);
-    } else {
-        cmp8(c, get_al(c), 1u);
-        if (flag_z(c)) {
-            cmp16(c, rd16(m, c->ss, (uint16_t)(bp + 0xau)), 0x6b00u);
-            if (flag_z(c)) {
-                c->di = (uint16_t)(bp - 0x100u);
-                push16(m, c, c->ss);
-                push16(m, c, c->di);
-                c->di = les(m, c, c->ds, 0x5d92u);
-                push16(m, c, c->es);
-                push16(m, c, c->di);
-                c->ax = 0x000fu;
-                push16(m, c, c->ax);
-                if (!call_0AF8_0B25(m, c, 0x1015u)) {
-                    return;
-                }
-            } else {
-                write_word_table(m, c, bp, 0x49d6u, 0x2a00u);
+    } else if ((cmp8(c, get_al(c), 1u), get_al(c) == 1u)) {
+        uint16_t index = rd16(m, c->ss, (uint16_t)(bp + 0xau));
+        cmp16(c, index, 0x6b00u);
+        if (index == 0x6b00u) {
+            c->di = (uint16_t)(bp - 0x100u);
+            push16(m, c, c->ss);
+            push16(m, c, c->di);
+            c->di = les(m, c, c->ds, 0x5d92u);
+            push16(m, c, c->es);
+            push16(m, c, c->di);
+            c->ax = 0x000fu;
+            push16(m, c, c->ax);
+            if (!call_0AF8_0B25(m, c, 0x1015u)) {
+                return;
             }
         } else {
-            cmp8(c, get_al(c), 2u);
-            if (flag_z(c)) {
-                write_word_table(m, c, bp, 0x49dau, (uint16_t)-0x2e00);
-            } else {
-                cmp8(c, get_al(c), 3u);
-                if (flag_z(c)) {
-                    set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x102u)));
-                    set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-                    c->ax = dec16(c, c->ax);
-                    wr8(m, c->ss, (uint16_t)(bp - 0x104u), get_al(c));
-                    set_al(c, 0u);
-                    cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(bp - 0x104u)));
-                    if (flag_c(c) || flag_z(c)) {
-                        wr8(m, c->ss, (uint16_t)(bp - 0x103u), get_al(c));
-                        for (;;) {
-                            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
-                            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-                            c->ax = inc16(c, c->ax);
-                            c->di = c->ax;
-                            set_dl(c, rd8(m, c->ss, (uint16_t)(bp + c->di - 0x100u)));
-                            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
-                            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-                            c->ax = add16(c, c->ax, rd16(m, c->ss, (uint16_t)(bp + 0xau)));
-                            c->di = les(m, c, c->ds, 0x49deu);
-                            c->di = add16(c, c->di, c->ax);
-                            wr8(m, c->es, (uint16_t)(c->di + 0x6700u), get_dl(c));
-                            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
-                            cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(bp - 0x104u)));
-                            if (flag_z(c)) {
-                                break;
-                            }
-                            wr8(m, c->ss, (uint16_t)(bp - 0x103u), inc8(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u))));
-                        }
-                    }
-                    set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x102u)));
-                    set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-                    c->ax = add16(c, c->ax, rd16(m, c->ss, (uint16_t)(bp + 0xau)));
-                    c->di = les(m, c, c->ds, 0x49deu);
-                    c->di = add16(c, c->di, c->ax);
-                    wr8(m, c->es, (uint16_t)(c->di + 0x6700u), 0u);
-                }
-            }
+            write_word_table(m, c, bp, 0x49d6u, 0x2a00u);
         }
+    } else if ((cmp8(c, get_al(c), 2u), get_al(c) == 2u)) {
+        write_word_table(m, c, bp, 0x49dau, (uint16_t)-0x2e00);
+    } else if ((cmp8(c, get_al(c), 3u), get_al(c) == 3u)) {
+        set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x102u)));
+        set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+        c->ax = dec16(c, c->ax);
+        wr8(m, c->ss, (uint16_t)(bp - 0x104u), get_al(c));
+        set_al(c, 0u);
+        uint8_t last = rd8(m, c->ss, (uint16_t)(bp - 0x104u));
+        cmp8(c, get_al(c), last);
+        wr8(m, c->ss, (uint16_t)(bp - 0x103u), get_al(c));
+        for (;;) {
+            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
+            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+            c->ax = inc16(c, c->ax);
+            c->di = c->ax;
+            set_dl(c, rd8(m, c->ss, (uint16_t)(bp + c->di - 0x100u)));
+            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
+            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+            c->ax = add16(c, c->ax, rd16(m, c->ss, (uint16_t)(bp + 0xau)));
+            c->di = les(m, c, c->ds, 0x49deu);
+            c->di = add16(c, c->di, c->ax);
+            wr8(m, c->es, (uint16_t)(c->di + 0x6700u), get_dl(c));
+            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u)));
+            last = rd8(m, c->ss, (uint16_t)(bp - 0x104u));
+            cmp8(c, get_al(c), last);
+            if (get_al(c) == last) {
+                break;
+            }
+            wr8(m, c->ss, (uint16_t)(bp - 0x103u), inc8(c, rd8(m, c->ss, (uint16_t)(bp - 0x103u))));
+        }
+        set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x102u)));
+        set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+        c->ax = add16(c, c->ax, rd16(m, c->ss, (uint16_t)(bp + 0xau)));
+        c->di = les(m, c, c->ds, 0x49deu);
+        c->di = add16(c, c->di, c->ax);
+        wr8(m, c->es, (uint16_t)(c->di + 0x6700u), 0u);
     }
 
     c->sp = bp;

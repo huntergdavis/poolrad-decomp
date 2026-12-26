@@ -59,11 +59,12 @@ static bool recompute(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + REC_PTR)); /* 0DC1 LES DI, PTR [BP+0A] */
     c->di = add16(c, c->di, c->ax);              /* 0DC4 ADD DI, AX (wrap at 16 bits) */
     set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x6D))); /* 0DC6 MOV AL, byte ptr es:[DI+6D] */
-    sub8(c, get_al(c), rd8(m, c->ds, STATUS_ADDR)); /* 0DCA CMP AL, byte ptr [6816] */
+    uint8_t status = rd8(m, c->ds, STATUS_ADDR);
+    sub8(c, get_al(c), status); /* 0DCA CMP AL, byte ptr [6816] */
 
     /* 0DCE JA 0xDD6: JA means "above": the CMP left no borrow and was not equal,
      * so the local flag is stamped only when the record byte is below the status. */
-    if (!flag_c(c) && !flag_z(c)) {
+    if (get_al(c) > status) {
         wr8(m, c->ss, (uint16_t)(c->bp - LOCAL), 0);  /* 0DD6 */
         return true;
     }

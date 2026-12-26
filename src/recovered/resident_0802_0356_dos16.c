@@ -95,7 +95,7 @@ static bool body(machine *m, cpu *c)
             if (!call_0AF8_0C10(m, c, 0x03E6))
                 return false;
 
-            if (flag_z(c)) {
+            if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
                 push_local_addr(m, c, LOC_BUF1);
                 push_local_u8(m, c, LOC_IDX);
                 push_local_u8(m, c, LOC_LEN2);

@@ -147,8 +147,7 @@ static bool heal_character(machine *m, cpu *c)
     if (!call_0AF8_0DC0(m, c, 0x177A))
         return false;
 
-    /* The membership call returns its answer in ZF, not in a register. */
-    if (!flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
         bool apply;
         if (!check_healing(m, c, &apply))
             return false;

@@ -49,8 +49,9 @@ static bool body(machine *m, cpu *c)
     /* LES DI, PTR [BP+0C] ; LES DI, PTR ES:[DI+0x108] ; CMP BYTE ES:[DI+2], 0 */
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + OFF_ARG));
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
-    cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 2)), 0);
-    if (flag_z(c))          /* JE 0744: flag already clear */
+    uint8_t value = rd8(m, c->es, (uint16_t)(c->di + 2));
+    cmp8(c, value, 0);
+    if (value == 0)          /* JE 0744: flag already clear */
         return true;
 
     /* PUSH [BP+0E] ; PUSH [BP+0C] ; LEA DI, [BP-0C] ; PUSH SS ; PUSH DI

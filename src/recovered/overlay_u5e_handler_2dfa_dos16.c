@@ -533,7 +533,7 @@ static bool body(machine *m, cpu *c)
         push_ptr(m, c, c->cs, 0x2DA7);
         if (!call_0AF8_0DC0(m, c, 0x2E5D))
             return false;
-        if (!flag_z(c))
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
             return true;
 
         if (!move_and_trace(m, c))

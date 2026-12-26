@@ -65,8 +65,9 @@ static void res_0464_0111(machine *m, cpu *c)
     if (!call_0802_0716(m, c, 0x016Cu))
         return;
 
-    if (cmp16(c, rd16(m, c->ss, (uint16_t)(bp - 0x113u)), 0u),
-        (c->flags & 0x40u) == 0u) {
+    uint16_t count = rd16(m, c->ss, (uint16_t)(bp - 0x113u));
+    cmp16(c, count, 0u);
+    if (count != 0u) {
         /* Use the returned pointer/values in the following field and call sequence. */
         static const struct {
             uint16_t src_off;

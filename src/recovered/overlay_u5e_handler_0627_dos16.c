@@ -111,15 +111,17 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - 8), get_al(c));
 
     set_al(c, 1);
-    cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(c->bp - 8)));
-    if (flag_c(c) || flag_z(c)) {
+    uint8_t limit = rd8(m, c->ss, (uint16_t)(c->bp - 8));
+    cmp8(c, get_al(c), limit);
+    if (get_al(c) <= limit) {
         wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
         for (;;) {
             if (!process_entry(m, c))
                 return false;
             set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
-            cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(c->bp - 8)));
-            if (flag_z(c))
+            limit = rd8(m, c->ss, (uint16_t)(c->bp - 8));
+            cmp8(c, get_al(c), limit);
+            if (get_al(c) == limit)
                 break;
             wr8(m, c->ss, (uint16_t)(c->bp - 2), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 2))));
         }

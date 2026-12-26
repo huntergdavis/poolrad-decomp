@@ -36,7 +36,7 @@ static void res_0000_00f6(machine *m, cpu *c) {
     if (!call_0AF8_0C10(m, c, 0x011Bu)) return;
 
     /* 011B je 0x127 */
-    if (!flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0C10 */ !flag_z(c)) {
         /* 011D lcall 0019:0025 */
         if (!call_0019_0025(m, c, 0x0122u)) return;
         /* 0122 lcall 001C:0025 */

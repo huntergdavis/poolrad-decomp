@@ -40,8 +40,9 @@ static bool ask_and_grant(machine *m, cpu *c, uint16_t loc_str, uint16_t src_cs_
         return false;
 
     wr8(m, c->ss, loc_ans, get_al(c));
-    cmp8(c, rd8(m, c->ss, loc_ans), 0x59); /* 'Y' */
-    if (!flag_z(c))
+    uint8_t answer = rd8(m, c->ss, loc_ans);
+    cmp8(c, answer, 0x59); /* 'Y' */
+    if (answer != 0x59)
         return true;
 
     push_al(m, c, dice);
@@ -73,17 +74,17 @@ static bool body(machine *m, cpu *c)
 {
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_TIER)));
     cmp8(c, get_al(c), 1);
-    if (flag_z(c)) /* 040C: jne 0456 */
+    if (get_al(c) == 1) /* 040C: jne 0456 */
         return ask_and_grant(m, c, (uint16_t)(c->bp - 0x15), 0x03C6,
                              0x0064, 1, 0, 0x041D, 0x0425, 0x0439, 0x0450);
 
     cmp8(c, get_al(c), 2);
-    if (flag_z(c)) /* 0458: jne 04A4 */
+    if (get_al(c) == 2) /* 0458: jne 04A4 */
         return ask_and_grant(m, c, (uint16_t)(c->bp - 0x17), 0x03D8,
                              0x015E, 2, 1, 0x0469, 0x0471, 0x0485, 0x049F);
 
     cmp8(c, get_al(c), 3);
-    if (flag_z(c)) /* 04A6: jne 04F2 */
+    if (get_al(c) == 3) /* 04A6: jne 04F2 */
         return ask_and_grant(m, c, (uint16_t)(c->bp - 0x18), 0x03EC,
                              0x0258, 3, 3, 0x04B7, 0x04BF, 0x04D3, 0x04EF);
 

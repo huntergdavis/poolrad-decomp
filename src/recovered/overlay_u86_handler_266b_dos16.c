@@ -27,8 +27,9 @@ static bool body(machine *m, cpu *c)
 {
     /* 2671..269E */
     wr8(m, c->ds, 0x6820, 1);
-    cmp8(c, rd8(m, c->ds, 0x681B), 0x40);
-    if (flag_z(c)) { /* 267B JNE 2692 */
+    uint8_t byte_681b = rd8(m, c->ds, 0x681B);
+    cmp8(c, byte_681b, 0x40);
+    if (byte_681b == 0x40) { /* 267B JNE 2692 */
         push_al(m, c, 1);
         push_al(m, c, 3);
         if (!call_00B0_0048(m, c, 0x2688)) /* 2683 LCALL 00B0:0048 */
@@ -46,8 +47,9 @@ static bool body(machine *m, cpu *c)
 
     /* 269E..26A8 */
     c->di = les(m, c, c->ds, 0x49D2);
-    cmp16(c, rd16(m, c->es, (uint16_t)(c->di + 0x1CC)), 0);
-    if (flag_z(c)) { /* 26A8 JNE 2720 */
+    uint16_t field_1cc = rd16(m, c->es, (uint16_t)(c->di + 0x1CC));
+    cmp16(c, field_1cc, 0);
+    if (field_1cc == 0) { /* 26A8 JNE 2720 */
         /* 26AA..26C9 */
         push_al(m, c, rd8(m, c->ds, 0x6DB9));
         push_al(m, c, rd8(m, c->ds, 0x6DBA));
@@ -64,8 +66,9 @@ static bool body(machine *m, cpu *c)
         set_al(c, rd8(m, c->ds, 0x671A));
         wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_LIMIT), get_al(c));
         set_al(c, 1);
-        cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_LIMIT)));
-        if (flag_c(c) || flag_z(c)) { /* 26D4 JA 271A */
+        uint8_t limit = rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_LIMIT));
+        cmp8(c, get_al(c), limit);
+        if (get_al(c) <= limit) { /* 26D4 JA 271A */
             wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_IDX), get_al(c));
             for (;;) { /* 26DE..2718 */
                 set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_IDX)));
@@ -91,8 +94,9 @@ static bool body(machine *m, cpu *c)
                 wr16(m, c->ds, (uint16_t)(c->di + 0x6C93), c->bx);
 
                 set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_IDX)));
-                cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_LIMIT)));
-                if (flag_z(c)) /* 2718 JNE 26DB */
+                limit = rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_LIMIT));
+                cmp8(c, get_al(c), limit);
+                if (get_al(c) == limit) /* 2718 JNE 26DB */
                     break;
                 wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_IDX),
                     inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_IDX))));

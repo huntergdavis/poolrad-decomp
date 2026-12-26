@@ -1,6 +1,53 @@
 #include "dos16.h"
 DOS16_CALL_FAR(0AF8, 0DC0)
 
+static void update_byte_10c(machine *m, cpu *c, uint16_t bp)
+{
+    uint8_t shortfall = rd8(m, c->ss, (uint16_t)(bp - 1u));
+    cmp8(c, shortfall, 9u);
+    if (shortfall > 9u) {
+        c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
+        wr8(m, c->es, (uint16_t)(c->di + 0x10Cu), 6u);
+        return;
+    }
+
+    uint8_t remaining = rd8(m, c->ss, (uint16_t)(bp - 2u));
+    cmp8(c, remaining, 0u);
+    if (remaining == 0u) {
+        c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
+        uint8_t byte_10c = rd8(m, c->es, (uint16_t)(c->di + 0x10Cu));
+        cmp8(c, byte_10c, 1u);
+        if (byte_10c == 1u) {
+            c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
+            wr8(m, c->es, (uint16_t)(c->di + 0x10Cu), 6u);
+            return;
+        }
+    }
+
+    shortfall = rd8(m, c->ss, (uint16_t)(bp - 1u));
+    cmp8(c, shortfall, 0u);
+    if (shortfall > 0u) {
+        c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
+        wr8(m, c->es, (uint16_t)(c->di + 0x10Cu), 5u);
+        uint8_t byte_49f3 = rd8(m, c->ds, 0x49F3u);
+        cmp8(c, byte_49f3, 5u);
+        if (byte_49f3 == 5u) {
+            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 1u)));
+            c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
+            c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108u));
+            wr8(m, c->es, (uint16_t)(c->di + 0x0Eu), get_al(c));
+        }
+        return;
+    }
+
+    remaining = rd8(m, c->ss, (uint16_t)(bp - 2u));
+    cmp8(c, remaining, 0u);
+    if (remaining == 0u) {
+        c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
+        wr8(m, c->es, (uint16_t)(c->di + 0x10Cu), 4u);
+    }
+}
+
 static void res_00ba_2228(machine *m, cpu *c)
 {
     uint16_t bp;
@@ -18,7 +65,7 @@ static void res_00ba_2228(machine *m, cpu *c)
     target = rd8(m, c->ss, (uint16_t)(bp + 6u));
     set_al(c, cur);
     cmp8(c, cur, target);
-    if ((c->flags & 0x01u) == 0u) {
+    if (cur >= target) {
         c->dx = rd8(m, c->ss, (uint16_t)(bp + 6u));
         c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
         c->ax = rd8(m, c->es, (uint16_t)(c->di + 0x11Bu));
@@ -32,32 +79,7 @@ static void res_00ba_2228(machine *m, cpu *c)
         wr8(m, c->ss, (uint16_t)(bp - 1u), get_al(c));
     }
 
-    if (cmp8(c, rd8(m, c->ss, (uint16_t)(bp - 1u)), 9u),
-        (c->flags & 0x41u) == 0u) {
-        c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
-        wr8(m, c->es, (uint16_t)(c->di + 0x10Cu), 6u);
-    } else if (cmp8(c, rd8(m, c->ss, (uint16_t)(bp - 2u)), 0u),
-               (c->flags & 0x40u) != 0u &&
-               (c->di = les(m, c, c->ss, (uint16_t)(bp + 8u)),
-                cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10Cu)), 1u),
-                (c->flags & 0x40u) != 0u)) {
-        c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
-        wr8(m, c->es, (uint16_t)(c->di + 0x10Cu), 6u);
-    } else if (cmp8(c, rd8(m, c->ss, (uint16_t)(bp - 1u)), 0u),
-               (c->flags & 0x41u) == 0u) {
-        c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
-        wr8(m, c->es, (uint16_t)(c->di + 0x10Cu), 5u);
-        if (cmp8(c, rd8(m, c->ds, 0x49F3u), 5u), (c->flags & 0x40u) != 0u) {
-            set_al(c, rd8(m, c->ss, (uint16_t)(bp - 1u)));
-            c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
-            c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108u));
-            wr8(m, c->es, (uint16_t)(c->di + 0x0Eu), get_al(c));
-        }
-    } else if (cmp8(c, rd8(m, c->ss, (uint16_t)(bp - 2u)), 0u),
-               (c->flags & 0x40u) != 0u) {
-        c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
-        wr8(m, c->es, (uint16_t)(c->di + 0x10Cu), 4u);
-    }
+    update_byte_10c(m, c, bp);
 
     c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
     set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x10Cu)));
@@ -68,12 +90,14 @@ static void res_00ba_2228(machine *m, cpu *c)
     if (!call_0AF8_0DC0(m, c, 0x22DCu))
         return;
 
-    if ((c->flags & 0x40u) != 0u) {
+    if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ flag_z(c)) {
         c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
         wr8(m, c->es, (uint16_t)(c->di + 0x10Du), 0u);
         c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
         wr8(m, c->es, (uint16_t)(c->di + 0x11Bu), 0u);
-        if (cmp8(c, rd8(m, c->ds, 0x49F3u), 5u), (c->flags & 0x40u) != 0u) {
+        uint8_t byte_49f3 = rd8(m, c->ds, 0x49F3u);
+        cmp8(c, byte_49f3, 5u);
+        if (byte_49f3 == 5u) {
             c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
             set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x10Eu)));
             cbw(c);

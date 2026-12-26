@@ -130,8 +130,9 @@ static void ovl_03d2_0004(machine *m, cpu *c)
     push16(m, c, c->ax);                          /* 0018h */
     if (!call_0AF8_0B25(m, c, 0x001E))
         return;                                   /* 0019h */
-    cmp8(c, rd8(m, c->ds, 0x49f7), 0);             /* 001eh */
-    if (!flag_z(c)) {                             /* 0023h, the jne at 0023h */
+    uint8_t value = rd8(m, c->ds, 0x49f7);
+    cmp8(c, value, 0);                            /* 001eh */
+    if (value != 0) {                             /* 0023h, the jne at 0023h */
         if (!body(m, c))
             return;
     }

@@ -26,15 +26,17 @@ static void ovl_005e_2879(machine *m, cpu *c)
     for (;;) {
         c->ax = rd16(m, c->ss, ptr_addr);
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(ptr_addr + 2u)));
-        if (flag_z(c))
+        if (c->ax == 0u)
             break;
 
         c->di = les(m, c, c->ss, ptr_addr);
-        cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10Eu)), 1u);
-        if (flag_z(c)) {
+        uint8_t byte_10e = rd8(m, c->es, (uint16_t)(c->di + 0x10Eu));
+        cmp8(c, byte_10e, 1u);
+        if (byte_10e == 1u) {
             c->di = les(m, c, c->ss, ptr_addr);
-            cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10Du)), 0u);
-            if (!flag_z(c)) {
+            uint8_t byte_10d = rd8(m, c->es, (uint16_t)(c->di + 0x10Du));
+            cmp8(c, byte_10d, 0u);
+            if (byte_10d != 0u) {
                 c->di = les(m, c, c->ss, ptr_addr);
                 set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x11Bu)));
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -55,8 +57,9 @@ static void ovl_005e_2879(machine *m, cpu *c)
         wr16(m, c->ss, (uint16_t)(ptr_addr + 2u), c->dx);
     }
 
-    cmp16(c, rd16(m, c->ss, total_addr), 0u);
-    if (!flag_z(c)) {
+    uint16_t total = rd16(m, c->ss, total_addr);
+    cmp16(c, total, 0u);
+    if (total != 0u) {
         c->ax = 0x14u;
         mul16(c, rd16(m, c->ss, carried_addr));
         c->dx = xor16(c, c->dx, c->dx);

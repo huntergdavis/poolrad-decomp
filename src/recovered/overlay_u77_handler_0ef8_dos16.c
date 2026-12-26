@@ -100,7 +100,7 @@ static int check_can_keep_going(machine *m, cpu *c)
     push_ptr(m, c, c->cs, 0x0E63);
     if (!call_0AF8_0DC0(m, c, 0x0F3E))
         return -1;
-    if (!flag_z(c))
+    if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
         return 0;
 
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_FLAG));

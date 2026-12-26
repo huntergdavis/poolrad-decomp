@@ -89,7 +89,7 @@ static bool part_0230(machine *m, cpu *c)
         return false;
 
     cmp8(c, get_al(c), 0x54);                                 /* 0242h */
-    if (flag_z(c)) {                                       /* JNE 024Ah not taken */
+    if (get_al(c) == 0x54) {                                  /* JNE 024Ah not taken */
         wr8(m, c->ss, (uint16_t)(c->bp + 8),
             add8(c, rd8(m, c->ss, (uint16_t)(c->bp + 8)), 0x40));   /* 0246h */
     }
@@ -171,7 +171,7 @@ static enum block part_02fb(machine *m, cpu *c)
     push16(m, c, c->di);
     if (!call_0AF8_0C10(m, c, 0x030B))
         return STOP;
-    if (flag_z(c))                            /* JE 0322h taken */
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) /* JE 0322h taken */
         return TO_0322;
 
     push_local_pair(m, c, -0x100);                /* 030Dh */
@@ -180,7 +180,7 @@ static enum block part_02fb(machine *m, cpu *c)
     push16(m, c, c->di);
     if (!call_0AF8_0C10(m, c, 0x031D))
         return STOP;
-    if (flag_z(c))                            /* JE 0322h taken */
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) /* JE 0322h taken */
         return TO_0322;
     return TO_0409;                 /* 031Fh: JMP 0409h */
 }
@@ -229,7 +229,7 @@ static bool part_0322(machine *m, cpu *c)
     if (!call_0AF8_0C10(m, c, 0x03B4))
         return false;
 
-    if (!flag_z(c)) {                               /* JNE 0406h taken */
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ !flag_z(c)) { /* JNE 0406h taken */
         c->ip = 0x0406;
     } else {
         if (!table_call(m, c, 0x0CD2, 0x0CF2, 0x5E5C, 0x5E5A, 0x03DE))
@@ -320,13 +320,13 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_0C10(m, c, 0x0206))
         return false;
 
-    if (flag_z(c)) {                                    /* JE 0230h at 0206h */
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) { /* JE 0230h at 0206h */
         if (!part_0230(m, c))
             return false;
     } else {
         if (!part_0208(m, c))                       /* 0208h */
             return false;
-        if (flag_z(c)) {                        /* JE 0230h at 022Bh */
+        if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) { /* JE 0230h at 022Bh */
             if (!part_0230(m, c))
                 return false;
         } else {

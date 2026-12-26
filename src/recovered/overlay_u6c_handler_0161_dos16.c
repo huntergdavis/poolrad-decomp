@@ -260,7 +260,7 @@ static bool body(machine *m, cpu *c)
             push_cs_ptr(m, c, 0x00F6);
             if (!call_0AF8_0DC0(m, c, 0x0319))
                 return false;
-            if (!flag_z(c)) {
+            if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
                 push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FP_LOCAL_02)));
                 if (!call_0085_0052(m, c, 0x0324))
                     return false;
@@ -275,7 +275,7 @@ static bool body(machine *m, cpu *c)
         push_cs_ptr(m, c, 0x0116);
         if (!call_0AF8_0DC0(m, c, 0x0342))
             return false;
-        if (flag_z(c))
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ flag_z(c))
             wr8(m, c->ds, DS_557D, 0);
 
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - FP_LOCAL_02)));
@@ -398,7 +398,7 @@ static bool body(machine *m, cpu *c)
             push_cs_ptr(m, c, 0x0143);
             if (!call_0AF8_0C10(m, c, 0x04CA))
                 return false;
-            if (flag_z(c)) {
+            if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
                 wr8(m, c->ds, DS_470C, 1);
                 if (!call_copy_cs_str(m, c, FP_LOCAL_128, 0x0149, 0x04E1))
                     return false;

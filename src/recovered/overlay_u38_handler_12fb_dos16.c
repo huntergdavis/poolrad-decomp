@@ -31,7 +31,7 @@ static void ovl_0038_12fb(machine *m, cpu *c)
 
     /* OR AL,AL; JE jumps to the epilogue when AL is zero. */
     set_al(c, or8(c, get_al(c), get_al(c)));
-    if (!flag_z(c)) {
+    if (get_al(c) != 0) {
         /* Call 2 (removes 8 bytes): record and two words with AL=1. */
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0E)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0C)));
@@ -44,7 +44,7 @@ static void ovl_0038_12fb(machine *m, cpu *c)
 
         /* OR AL,AL; JE again skips to the epilogue. */
         set_al(c, or8(c, get_al(c), get_al(c)));
-        if (!flag_z(c)) {
+        if (get_al(c) != 0) {
             /* Call 3 (removes 4 bytes): the record far pointer. */
             push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0E)));
             push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0C)));

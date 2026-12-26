@@ -70,13 +70,14 @@ static bool body(machine *m, cpu *c)
         /* 1ABD: stop when node far pointer is NULL. */
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - NODE_OFF));
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - NODE_SEG)));
-        if (flag_z(c))
+        if (c->ax == 0)
             return true;
 
         /* 1AC8: skip if node+0x10D == 0. */
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - NODE_OFF));
-        cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10D)), 0);
-        if (!flag_z(c)) {
+        uint8_t node_flag = rd8(m, c->es, (uint16_t)(c->di + 0x10D));
+        cmp8(c, node_flag, 0);
+        if (node_flag != 0) {
             /* 1AD6: check matching byte via 00BA:23B7. */
             push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR + 2)));
             push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR)));
@@ -84,8 +85,9 @@ static bool body(machine *m, cpu *c)
                 return false;
 
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - NODE_OFF));
-            cmp8(c, get_al(c), rd8(m, c->es, (uint16_t)(c->di + 0x10E)));
-            if (flag_z(c)) {
+            uint8_t match = rd8(m, c->es, (uint16_t)(c->di + 0x10E));
+            cmp8(c, get_al(c), match);
+            if (get_al(c) == match) {
                 /* 1AEE: query flag byte via 00B0:0043. */
                 push_local_ptr(m, c, NODE_SEG, NODE_OFF);
                 push_al(m, c, 4);
@@ -97,11 +99,12 @@ static bool body(machine *m, cpu *c)
                 /* 1B02: dispatch on signed byte at node+0x73. */
                 c->di = les(m, c, c->ss, (uint16_t)(c->bp - NODE_OFF));
                 set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x73)));
+                int8_t kind = (int8_t)get_al(c);
                 cmp8(c, get_al(c), 0);
-                bool in_0_3 = (flag_s(c) == flag_o(c));
+                bool in_0_3 = kind >= 0;
                 if (in_0_3) {
                     cmp8(c, get_al(c), 3);
-                    in_0_3 = flag_z(c) || (flag_s(c) != flag_o(c));
+                    in_0_3 = kind <= 3;
                 }
 
                 if (in_0_3) {
@@ -111,10 +114,10 @@ static bool body(machine *m, cpu *c)
                 } else {
                     /* 1B40: kind 4 or 5 -> action 0x02, string 1A96, buf bp-0x19. */
                     cmp8(c, get_al(c), 4);
-                    bool is_4_5 = flag_z(c);
+                    bool is_4_5 = kind == 4;
                     if (!is_4_5) {
                         cmp8(c, get_al(c), 5);
-                        is_4_5 = flag_z(c);
+                        is_4_5 = kind == 5;
                     }
                     if (is_4_5) {
                         if (!invoke_action(m, c, 0x02, STR_BUF_B, 0x1A96, 0x1B70, 0x1B75))

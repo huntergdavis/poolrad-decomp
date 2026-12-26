@@ -129,8 +129,9 @@ static bool body(machine *m, cpu *c)
     if (!call_near_with_table(m, c, 0x5EB8, 0x5EB6, 0x5E60, 0x5E5E, 0x056D))
         return false;
 
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG)), 0);
-    if (!flag_z(c)) {
+    uint8_t arg_flag = rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG));
+    cmp8(c, arg_flag, 0);
+    if (arg_flag != 0) {
         wr8(m, c->ss, (uint16_t)(c->bp + LOCAL_IDX), 0);
         for (;;) {
             uint8_t idx = rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_IDX));
@@ -149,7 +150,7 @@ static bool body(machine *m, cpu *c)
 
             uint8_t cur = rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_IDX));
             cmp8(c, cur, 0x0F);
-            if (flag_z(c))
+            if (cur == 0x0F)
                 break;
             wr8(m, c->ss, (uint16_t)(c->bp + LOCAL_IDX), inc8(c, cur));
         }
@@ -192,7 +193,7 @@ static bool body(machine *m, cpu *c)
 
             uint8_t cur = rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_IDX));
             cmp8(c, cur, 6);
-            if (flag_z(c))
+            if (cur == 6)
                 break;
             wr8(m, c->ss, (uint16_t)(c->bp + LOCAL_IDX), inc8(c, cur));
         }

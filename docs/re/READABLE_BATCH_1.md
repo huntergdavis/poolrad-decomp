@@ -2,11 +2,13 @@
 
 This batch adds 67 translations in the shared DOS16 form, from the Helium drafts and Astra trials. The old C stays. The strict-credit inputs (evidence documents, identities, and callable count) are unchanged. The derived `credit_evidence_kind.csv` reflects the 67 registrations in `CHECKER_ROWS`: 18 existing rows move from `audit` to `checker`, and 49 existing `checker` rows gain the registration. This does not replace the old C or its credit. No new strict credit or independent approval is claimed.
 
-**Review A:** These seven rows were written by Astra (`gpt-6.3-astra`) and first read by Claude (`claude-opus-5-5`) at `b610d1f5`. The same reviewer read their current bodies at `975a18f7`. `OVL_009E_0E2E`, `OVL_009E_110D`, and `OVL_03B4_00C7` replace the Helium bodies in the first reading. `OVL_0025_1EA6`, `OVL_0033_0221`, `OVL_0038_0679`, and `OVL_007F_0A01` were not in the first reading.
+**Review A:** These seven rows were written by Astra (`gpt-6.3-astra`) and first read by Claude (`claude-opus-5-5`) at `b610d1f5`. For `975a18f7` the same reviewer read reviewer copies of the seven bodies, not the exact files in the commit. Those copies included planted errors; the reviewer found all of them. `OVL_009E_0E2E`, `OVL_009E_110D`, and `OVL_03B4_00C7` replace the Helium bodies in the first reading. `OVL_0025_1EA6`, `OVL_0033_0221`, `OVL_0038_0679`, and `OVL_007F_0A01` were not in the first reading.
 
-**Reading record:** The 30 repaired rows were read at `975a18f7` by `claude-opus-5-6`. A further 24 changed rows were read by `gpt-6.3-astra`. The six rows unchanged since the first reading were read then by `gpt-6.3-astra`.
+**Reading record:** The 30 rows of the first delta reading were read at `975a18f7` by `claude-opus-5-6`. Two of them, `OVL_0033_0810` and `OVL_006F_032F`, had not changed. A further 24 changed rows were read by `gpt-6.3-astra`. The six rows unchanged since the first reading were read then by `gpt-6.3-astra`.
 
-The normal DOS16 checker compares CPU registers, FLAGS, full RAM, and outside-call boundaries with the original instructions under Unicorn. Outside callees are stubbed; the normal DOS16 flag and coverage conventions apply. Directions are measured on cases that run to the end; call refusals are checked separately as stored cases. Open directions are not claimed unreachable.
+The normal DOS16 checker compares CPU registers, FLAGS, full RAM, and outside-call boundaries with the original instructions under Unicorn. Outside callees are stubbed; the normal DOS16 flag and coverage conventions apply. Directions are measured on cases that run to the end; call refusals are checked separately as stored cases. The counts below are for batch 1 as merged. The [batch 1b results](READABLE_BATCH_1B.md) include one additional case each for `OVL_006C_3291` and `RES_00BA_2228`.
+
+**Four impossible directions:** In `OVL_0025_0F53`, the taken edges at `+0F9A`, `+1028`, `+1095` and `+1101` require AL to be strictly greater, unsigned, than the byte at SS:[BP-0104h]. Each comparison starts with AL zero. The low byte of length minus one is in 0..255, even for zero length (it wraps to FFh). Zero sets ZF; a nonzero byte sets CF. JA requires both clear, so none of the four branches can be taken. This does not classify the other coverage gaps.
 
 **Known open point:** `OVL_009E_110D` uses a different convention from `OVL_03B4_00C7` and `OVL_0033_0221` for the RETF word at the end of a stack segment. See [#2431](https://github.com/huntergdavis/poolrad-decomp/issues/2431).
 
@@ -18,7 +20,7 @@ The normal DOS16 checker compares CPU registers, FLAGS, full RAM, and outside-ca
 | `OVL_0025_0341` | `src/recovered/overlay_u25_entry4_0341_cpu.c` | `src/recovered/overlay_u25_handler_0341_dos16.c` | 208 | 14 | 89/89 | 2/2 | — |
 | `OVL_0025_0482` | `src/recovered/overlay_u25_step_probe_0482.c` | `src/recovered/overlay_u25_handler_0482_dos16.c` | 143 | 8 | 52/52 | 16/16 | — |
 | `OVL_0025_0C77` | `src/recovered/overlay_u25_store_word_0c77_cpu.c` | `src/recovered/overlay_u25_handler_0c77_dos16.c` | 405 | 27 | 141/141 | 50/50 | — |
-| `OVL_0025_0F53` | `src/recovered/overlay_u25_store_string_0f53.c` | `src/recovered/overlay_u25_handler_0f53_dos16.c` | 512 | 13 | 181/181 | 22/26 | `+0F9A` taken, `+1028` taken, `+1095` taken, `+1101` taken |
+| `OVL_0025_0F53` | `src/recovered/overlay_u25_store_string_0f53.c` | `src/recovered/overlay_u25_handler_0f53_dos16.c` | 512 | 13 | 181/181 | 22/26 | Impossible: `+0F9A` taken, `+1028` taken, `+1095` taken, `+1101` taken |
 | `OVL_0025_1EA6` | `src/recovered/overlay_u25_skip_1ea6.c` | `src/recovered/overlay_u25_handler_1ea6_dos16.c` | 267 | 96 | 133/133 | 82/82 | — |
 | `OVL_0033_0221` | `src/recovered/overlay_u33_clipped_writer_0221.c` | `src/recovered/overlay_u33_handler_0221_dos16.c` | 153 | 39 | 64/64 | 8/8 | — |
 | `OVL_0033_0810` | `src/recovered/overlay_u33_neighbourhood_0810.c` | `src/recovered/overlay_u33_handler_0810_dos16.c` | 148 | 9 | 71/71 | 4/4 | — |
@@ -81,9 +83,9 @@ The normal DOS16 checker compares CPU registers, FLAGS, full RAM, and outside-ca
 | `RES_0899_0059` | `src/recovered/resident_0899_readkey_0059_cpu.c` | `src/recovered/resident_0899_0059_dos16.c` | 171 | 17 | 61/61 | 18/18 | — |
 
 - Normal original-byte parity: 67 rows, 797 cases; 5516/5516 instruction starts; all 286 distinct outside-call sites have a refusal case (289 stored cases set `stop`, including repeats).
-- Readability under the #2429 rule: 47 readable, 20 borderline, 0 machine. The repository total is 404/771 (was 357/771 before the batch).
+- At the batch 1 merge, the #2429 rule counted 47 readable, 20 borderline, 0 machine in this batch. The repository total rose from 357/771 to 404/771.
 - Access order: all 67 rows and 797 stored cases matched the original ordered data-read addresses and operand widths. The scratch harness decodes memory operands at executed Unicorn instructions using live registers, cross-checks decoded writes with a Unicorn write hook, and traces the C RAM helpers and direct-memory paths. It excludes instruction fetch, synthetic immediate/fixup reads, and fixture and stub accesses. No rows were skipped; this is not a claim about unstored edge cases or callees. The access-order harness is not in the repository, so that comparison cannot be repeated from the PR alone.
 - `RES_0899_0104` is excluded: the normal skipped-block gate did not pass. `RES_08AE_160B` is deferred: the new body did not model an unexpected indirect-jump target, and the readability classifier did not count it. Existing C and evidence for both are unchanged.
 - Astra: eight sets reduced from 7426 to 247 cases before replay, retaining instruction coverage, observed branch directions, call refusals, and recorded edge values. A stored-case cap of 150 was applied per row. The full trial corpora are not included.
-- Borderline (not counted as readable): `OVL_0020_11AC`, `OVL_0025_0000`, `OVL_0025_01B6`, `OVL_0025_0341`, `OVL_0025_0482`, `OVL_0025_0C77`, `OVL_0025_0F53`, `OVL_0033_0810`, `OVL_0038_0000`, `OVL_005E_2879`, `OVL_006C_3291`, `OVL_0086_07D6`, `OVL_009E_115C`, `OVL_03B4_00FB`, `OVL_03B4_012F`, `OVL_03B6_0000`, `OVL_03B9_048F`, `RES_00BA_2228`, `RES_0464_0111`, `RES_0899_0059`.
+- Borderline after [batch 1b](READABLE_BATCH_1B.md): none. All 67 are now readable.
 - Existing synthetic C smoke fixture: 65 added rows. Checker only (the zero-RAM/fixed-call smoke fixture does not cover this ABI or path): `OVL_0025_0341`, `RES_0709_09E3`.

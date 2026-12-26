@@ -17,8 +17,9 @@ static void ovl_03b9_0697(machine *m, cpu *c)
     push16(m, c, c->bp);
     c->bp = c->sp;
 
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp + 6)), 0);
-    if (!flag_z(c)) {
+    uint8_t arg = rd8(m, c->ss, (uint16_t)(c->bp + 6));
+    cmp8(c, arg, 0);
+    if (arg != 0) {
         /* [bp+6] != 0: call near 0x50 then near 0x70. */
         push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0A)));
         push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 8)));

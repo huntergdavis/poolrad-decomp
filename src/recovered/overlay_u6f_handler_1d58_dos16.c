@@ -133,7 +133,7 @@ static bool choose_slot(machine *m, cpu *c, bool *cancelled)
         push_cs_off(m, c, 0x1CEB);
         if (!call_0AF8_0DC0(m, c, 0x1DB4))
             return false;
-        if (!flag_z(c))
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
             break;
     }
 

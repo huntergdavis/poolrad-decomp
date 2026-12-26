@@ -105,7 +105,7 @@ static bool key_in_set(machine *m, cpu *c, uint16_t ret_ip, bool *in_set)
     push16(m, c, c->di);
     if (!call_0AF8_0DC0(m, c, ret_ip))
         return false;
-    *in_set = flag_z(c);
+    *in_set = /* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ flag_z(c);
     return true;
 }
 

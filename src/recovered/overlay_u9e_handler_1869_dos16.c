@@ -77,7 +77,7 @@ static bool body(machine *m, cpu *c)
         return false;
 
     set_al(c, or8(c, get_al(c), get_al(c)));         /* 1895: OR AL,AL */
-    if (flag_z(c)) {                                  /* JNE 189Ch failed */
+    if (get_al(c) == 0) {                             /* JNE 189Ch failed */
         wr8(m, c->ss, (uint16_t)(c->bp + RESULT), 0);/* 1925 */
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + RESULT)));
         return true;                                /* 1929 then the epilogue */
@@ -93,8 +93,9 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->es, (uint16_t)(c->di + 0x11B), get_al(c));
 
     /* 18B9: CMP [49F3h],5 / JNE 18D1 -- only mode 5 runs 03E0:007Fh. */
-    cmp8(c, rd8(m, c->ds, 0x49F3), 5);
-    if (flag_z(c)) {
+    uint8_t mode = rd8(m, c->ds, 0x49F3);
+    cmp8(c, mode, 5);
+    if (mode == 5) {
         push_record_pointer(m, c);
         push_al(m, c, 3);
         push_al(m, c, 0);
@@ -104,8 +105,9 @@ static bool body(machine *m, cpu *c)
 
     /* 18D1: the record byte at 10Eh picks which constant text is used. */
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + REC_OFF));
-    cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10E)), 1);
-    if (flag_z(c)) {
+    uint8_t field = rd8(m, c->es, (uint16_t)(c->di + 0x10E));
+    cmp8(c, field, 1);
+    if (field == 1) {
         if (!load_text(m, c, 0x1848, 0x18EF))
             return false;
     } else {

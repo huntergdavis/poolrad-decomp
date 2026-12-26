@@ -66,7 +66,7 @@ static bool matches_cs_1bf0(machine *m, cpu *c, uint8_t ch, uint16_t ret_ip, boo
         return false;
     }
     *ok = true;
-    return flag_z(c);
+    return /* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ flag_z(c);
 }
 
 /* Copy cs:cs_off into local buffer ss:(bp - 0x2C) with max length 0x28. */

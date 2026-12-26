@@ -49,7 +49,7 @@ static bool body(machine *m, cpu *c)
     /* 1F3E..1F47 */
     c->ax = rd16(m, c->ds, 0x5D92);
     c->ax = or16(c, c->ax, rd16(m, c->ds, 0x5D94));
-    if (flag_z(c)) /* 1F45 JNE 1F4A; 1F47 JMP 202F */
+    if (c->ax == 0) /* 1F45 JNE 1F4A; 1F47 JMP 202F */
         return true;
 
     /* 1F4A..1F54 */
@@ -76,7 +76,7 @@ static bool body(machine *m, cpu *c)
 
     /* 1F86..1F8A */
     cmp8(c, get_al(c), 0x59);
-    if (flag_z(c)) { /* 1F88 JE 1F8D; 1F8A JMP 2010 */
+    if (get_al(c) == 0x59) { /* 1F88 JE 1F8D; 1F8A JMP 2010 */
         /* 1F8D..1FAD */
         push_local_buf(m, c, LOCAL_BUF_114);
         push_cs_off(m, c, 0x1EE3);
@@ -89,10 +89,11 @@ static bool body(machine *m, cpu *c)
             return false;
 
         cmp8(c, get_al(c), 0x59);
-        if (flag_z(c)) { /* 1FAD JNE 2010 */
+        if (get_al(c) == 0x59) { /* 1FAD JNE 2010 */
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_PTR_OFF));
-            cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x10D)), 0);
-            if (flag_z(c)) { /* 1FB8 JNE 1FE5 */
+            uint8_t value = rd8(m, c->es, (uint16_t)(c->di + 0x10D));
+            cmp8(c, value, 0);
+            if (value == 0) { /* 1FB8 JNE 1FE5 */
                 push_local_buf(m, c, LOCAL_BUF_214);
                 push_cs_off(m, c, 0x1EF2);
                 if (!call_0AF8_0B0B(m, c, 0x1FCA)) /* 1FC5 LCALL 0AF8:0B0B */

@@ -126,8 +126,9 @@ static void ovl_0025_0000(machine *m, cpu *c)
 
             i = rd8(m, c->ss, (uint16_t)(bp - 1u));
             set_al(c, i);
-            cmp8(c, i, rd8(m, c->ss, (uint16_t)(bp - 7u)));
-            if (flag_z(c)) {
+            uint8_t last_index = rd8(m, c->ss, (uint16_t)(bp - 7u));
+            cmp8(c, i, last_index);
+            if (i == last_index) {
                 break;
             }
             wr8(m, c->ss, index, inc8(c, rd8(m, c->ss, index)));

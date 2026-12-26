@@ -68,7 +68,7 @@ static bool body(machine *m, cpu *c)
 
     /* 0790: JE 07AEH
      * If AL was zero, skip the second call and the near call. */
-    if (!flag_z(c)) {
+    if (get_al(c) != 0) {
         /* 0792: PUSH WORD PTR [BP + 0E] */
         push_frame_word(m, c, FRAME_E);
 

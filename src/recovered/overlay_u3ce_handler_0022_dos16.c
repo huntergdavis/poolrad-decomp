@@ -58,7 +58,7 @@ static bool body(machine *m, cpu *c)
     /* 003D: CMP byte [bp+8],0x7F; JBE jumps to 0064, skipping the whole block below. */
     uint8_t mode = rd8(m, c->ss, (uint16_t)(c->bp + 8));
     sub8(c, mode, 0x7F);
-    if (!(flag_c(c) || flag_z(c))) {
+    if (mode > 0x7F) {
         if (!call_0464_00FF(m, c, 0x0048))
             return false;
 
@@ -111,7 +111,7 @@ static bool body(machine *m, cpu *c)
     /* 00AF: when the two words at 0x5E52/0x5E54 are not both zero, copy the records. */
     c->ax = rd16(m, c->ds, 0x5E52);
     c->ax = or16(c, c->ax, rd16(m, c->ds, 0x5E54));
-    if (!flag_z(c)) {
+    if (c->ax != 0) {
         /* The offset half of the far pointer stored at bp-0x104; ES keeps its
          * segment from the LES at 00A3, so this pair pushes that pointer +0x17. */
         c->di = rd16(m, c->ss, (uint16_t)(c->bp - 0x104));

@@ -63,7 +63,7 @@ static bool body(machine *m, cpu *c)
     sub8(c, gate, 0);
 
     /* 0B2E: JNE 0xB4C -- execute the calls only when the byte is zero. */
-    if (flag_z(c)) {
+    if (gate == 0) {
         /* Arguments for the later near call, pushed first. */
         push_frame_pointer(m, c, RECORD);
         push_al(m, c, 6);
@@ -141,7 +141,7 @@ static bool body(machine *m, cpu *c)
     sub8(c, marker, 0xB3);
 
     /* 0B92: JNE 0xB9D */
-    if (flag_z(c)) {
+    if (marker == 0xB3) {
         /* 0B94: LES DI, PTR [BP+C] */
         point_to_record(m, c);
 

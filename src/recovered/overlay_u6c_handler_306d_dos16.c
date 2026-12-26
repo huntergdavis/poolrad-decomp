@@ -150,7 +150,7 @@ static bool scan_list(machine *m, cpu *c)
         if (!call_0AF8_0C10(m, c, 0x31BE))
             return false;
 
-        if (flag_z(c)) {
+        if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x10));
             set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0xAB)));
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x0C));

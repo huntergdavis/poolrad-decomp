@@ -218,7 +218,7 @@ static bool menu_step(machine *m, cpu *c)
         push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
         push_cs_off(m, c, 0x0A93);
         if (!call_0AF8_0DC0(m, c, 0x0D00)) return false;
-        if (!flag_z(c)) {
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
             if (!call_near_004A(m, c, 0x0D06)) return false;
         }
     }
@@ -250,7 +250,7 @@ static void ovl_0077_0ab3(machine *m, cpu *c)
         push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
         push_cs_off(m, c, 0x0A4C);
         if (!call_0AF8_0DC0(m, c, 0x0AF1)) return;
-        if (!flag_z(c))
+        if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
             break;
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_FLAG));
         uint8_t flag = rd8(m, c->es, c->di);

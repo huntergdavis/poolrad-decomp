@@ -165,7 +165,7 @@ static bool body(machine *m, cpu *c)
             push16(m, c, c->di);
             if (!call_0AF8_0C10(m, c, 0x013C))
                 return false;
-            if (flag_z(c))
+            if (/* FLAGS: ZF returned by 0AF8:0C10 */ flag_z(c))
                 break;
 
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x0C));

@@ -94,8 +94,9 @@ static void ovl_0025_01b6(machine *m, cpu *c)
     c->di = les(m, c, c->ds, 0x49d2u);
     wr16(m, c->es, (uint16_t)(c->di + 0x1ccu), 1u);
 
-    cmp8(c, rd8(m, c->ds, 0x49f8u), 0u);
-    if (flag_z(c)) {
+    uint8_t byte_49f8 = rd8(m, c->ds, 0x49f8u);
+    cmp8(c, byte_49f8, 0u);
+    if (byte_49f8 == 0u) {
         wr16(m, c->ss, (uint16_t)(bp - 3u), 1u);
         for (;;) {
             c->ax = rd16(m, c->ss, (uint16_t)(bp - 3u));
@@ -105,8 +106,9 @@ static void ovl_0025_01b6(machine *m, cpu *c)
             c->di = add16(c, c->di, c->ax);
             c->ax = xor16(c, c->ax, c->ax);
             wr16(m, c->es, (uint16_t)(c->di + 0x6e00u), c->ax);
-            cmp16(c, rd16(m, c->ss, (uint16_t)(bp - 3u)), 0x20u);
-            if (flag_z(c)) {
+            uint16_t index = rd16(m, c->ss, (uint16_t)(bp - 3u));
+            cmp16(c, index, 0x20u);
+            if (index == 0x20u) {
                 break;
             }
             wr16(m, c->ss, (uint16_t)(bp - 3u), inc16(c, rd16(m, c->ss, (uint16_t)(bp - 3u))));
@@ -122,8 +124,9 @@ static void ovl_0025_01b6(machine *m, cpu *c)
             c->di = add16(c, c->di, c->ax);
             c->ax = xor16(c, c->ax, c->ax);
             wr16(m, c->es, (uint16_t)(c->di + 0x2a00u), c->ax);
-            cmp16(c, rd16(m, c->ss, (uint16_t)(bp - 3u)), 9u);
-            if (flag_z(c)) {
+            uint16_t index = rd16(m, c->ss, (uint16_t)(bp - 3u));
+            cmp16(c, index, 9u);
+            if (index == 9u) {
                 break;
             }
             wr16(m, c->ss, (uint16_t)(bp - 3u), inc16(c, rd16(m, c->ss, (uint16_t)(bp - 3u))));

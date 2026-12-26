@@ -64,8 +64,9 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX), get_al(c));
 
     /* 243D..2458 */
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX)), 0);
-    if (flag_z(c)) { /* 2441 JNE 245B */
+    uint8_t index = rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX));
+    cmp8(c, index, 0);
+    if (index == 0) { /* 2441 JNE 245B */
         push_al(m, c, 0);
         push_al(m, c, 1);
         c->di = (uint16_t)(c->bp - LOCAL_WORD_5);
@@ -80,11 +81,13 @@ static bool body(machine *m, cpu *c)
     }
 
     /* 245B..248B */
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX)), 0);
-    if (!flag_c(c) && !flag_z(c)) { /* 245F JBE 248B */
+    index = rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX));
+    cmp8(c, index, 0);
+    if (index > 0) { /* 245F JBE 248B */
         c->di = index_di(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX)));
-        cmp8(c, rd8(m, c->ds, (uint16_t)(c->di + 0x3205)), 0);
-        if (flag_z(c)) { /* 2471 JNE 248B */
+        uint8_t entry = rd8(m, c->ds, (uint16_t)(c->di + 0x3205));
+        cmp8(c, entry, 0);
+        if (entry == 0) { /* 2471 JNE 248B */
             c->di = (uint16_t)(c->bp - LOCAL_BUF_1A);
             push16(m, c, c->ss);
             push16(m, c, c->di);
@@ -100,8 +103,9 @@ static bool body(machine *m, cpu *c)
     }
 
     /* 248B..24B2 */
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_MODE)), 0);
-    if (flag_z(c)) { /* 248F JNE 24B2 */
+    uint8_t mode = rd8(m, c->ss, (uint16_t)(c->bp + ARG_MODE));
+    cmp8(c, mode, 0);
+    if (mode == 0) { /* 248F JNE 24B2 */
         if (!call_00BA_2B88(m, c, 0x2496)) /* 2491 LCALL 00BA:2B88 */
             return false;
         push_local_ptr(m, c);
@@ -115,8 +119,9 @@ static bool body(machine *m, cpu *c)
     }
 
     /* 24B2..24B8 */
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX)), 0);
-    if (flag_c(c) || flag_z(c)) /* 24B6 JA 24BB; 24B8 JMP 256E */
+    index = rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX));
+    cmp8(c, index, 0);
+    if (index == 0) /* 24B6 JA 24BB; 24B8 JMP 256E */
         return true;
 
     /* 24BB..24D5 */
@@ -129,8 +134,9 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_DIV3), get_al(c));
 
     /* 24D5..2501 */
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_DIV3)), 0);
-    if (flag_z(c)) { /* 24D9 JNE 2503 */
+    uint8_t div3 = rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_DIV3));
+    cmp8(c, div3, 0);
+    if (div3 == 0) { /* 24D9 JNE 2503 */
         push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX)));
         push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_MODE)));
         push_al(m, c, 1);
@@ -177,7 +183,7 @@ static bool body(machine *m, cpu *c)
     set_al(c, rd8(m, c->es, (uint16_t)(c->di + 3)));
     cbw(c);
     cmp16(c, c->ax, c->dx);
-    if (flag_s(c) == flag_o(c) && !flag_z(c)) { /* 254E JLE 2561 */
+    if ((int16_t)c->ax > (int16_t)c->dx) { /* 254E JLE 2561 */
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_DIV3)));
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_PTR_OFF));
         c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));

@@ -127,7 +127,7 @@ static void ovl_03b9_00a2(machine *m, cpu *c)
     c->di = DS_6B0A;
     push_far(m, c, c->ds, c->di);
     if (!call_0AF8_0C10(m, c, 0x00CB)) return;
-    if (flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
         uint8_t b0c = rd8(m, c->ss, bp_p(c, BP_P_0C));
         uint8_t b6b1c = rd8(m, c->ds, DS_6B1C);
         set_al(c, b0c);
@@ -158,11 +158,11 @@ static void ovl_03b9_00a2(machine *m, cpu *c)
 
     /* Set [bp-21h] = 1 if [bp-9] matches CS:93h or CS:97h, else 0 */
     if (!call_cmp_ss_cs(m, c, 0x0093, 0x010A)) return;
-    if (flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
         set_al(c, 1);
     } else {
         if (!call_cmp_ss_cs(m, c, 0x0097, 0x011B)) return;
-        set_al(c, flag_z(c) ? 1 : 0);
+        set_al(c, /* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c) ? 1 : 0);
     }
     wr8(m, c->ss, bp_m(c, BP_M_21), get_al(c));
 
@@ -232,7 +232,7 @@ static void ovl_03b9_00a2(machine *m, cpu *c)
 
     /* Clamp count byte at [bp-27h] to 4 when [bp-9] matches CS:93h and [bp+0Ch] == 1 */
     if (!call_cmp_ss_cs(m, c, 0x0093, 0x01B8)) return;
-    if (flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
         uint8_t b0c = rd8(m, c->ss, bp_p(c, BP_P_0C));
         cmp8(c, b0c, 1);
         if (b0c == 1) {

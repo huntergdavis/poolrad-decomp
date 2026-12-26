@@ -98,12 +98,14 @@ static bool body(machine *m, cpu *c)
 
     /* 1125..1130 */
     bool bad = false;
-    cmp16(c, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_SIZE)), 0);
-    if (flag_z(c)) {
+    uint16_t size = rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_SIZE));
+    cmp16(c, size, 0);
+    if (size == 0) {
         bad = true;
     } else {
-        cmp16(c, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_SIZE)), 0x0402);
-        if (!flag_z(c))
+        size = rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_SIZE));
+        cmp16(c, size, 0x0402);
+        if (size != 0x0402)
             bad = true;
     }
 

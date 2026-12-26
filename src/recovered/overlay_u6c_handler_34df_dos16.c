@@ -71,8 +71,9 @@ static bool call_pair(machine *m, cpu *c, uint8_t value,
 static bool body(machine *m, cpu *c)
 {
     /* 34E2..34E7 */
-    cmp8(c, rd8(m, c->ds, 0x4A1E), 0);
-    if (flag_z(c)) { /* 34E7 JNE 351F */
+    uint8_t value = rd8(m, c->ds, 0x4A1E);
+    cmp8(c, value, 0);
+    if (value == 0) { /* 34E7 JNE 351F */
         if (!call_draw(m, c, 3, 0x351D)) /* 3518 LCALL 0464:2632 */
             return false;
     } else {

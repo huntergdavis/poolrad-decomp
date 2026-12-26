@@ -82,15 +82,17 @@ static bool body(machine *m, cpu *c)
     }
 
     if (is_group1) {
-        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
+        uint8_t v = rd8(m, c->ss, (uint16_t)(c->bp - 3));
+        set_al(c, v);
         set_al(c, shr8(c, get_al(c), 1));
-        if (flag_c(c)) {
-            uint8_t v = rd8(m, c->ss, (uint16_t)(c->bp - 3));
+        if ((v & 1) != 0) {
             bool is_3_or_5 = false;
+            v = rd8(m, c->ss, (uint16_t)(c->bp - 3));
             cmp8(c, v, 3);
             if (v == 3) {
                 is_3_or_5 = true;
             } else {
+                v = rd8(m, c->ss, (uint16_t)(c->bp - 3));
                 cmp8(c, v, 5);
                 if (v == 5)
                     is_3_or_5 = true;
@@ -102,9 +104,10 @@ static bool body(machine *m, cpu *c)
                 push16(m, c, c->ax);
                 push_al(m, c, 1);
                 push_al(m, c, 0);
-                cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 3)), 5);
+                v = rd8(m, c->ss, (uint16_t)(c->bp - 3));
+                cmp8(c, v, 5);
                 set_al(c, 0);
-                if (flag_z(c))
+                if (v == 5)
                     c->ax = inc16(c, c->ax);
                 push16(m, c, c->ax);
                 if (!call_00BA_1892(m, c, 0x273E))
@@ -116,9 +119,10 @@ static bool body(machine *m, cpu *c)
                 push16(m, c, c->ax);
                 push_al(m, c, 0);
                 push_al(m, c, 0);
-                cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - 3)), 7);
+                v = rd8(m, c->ss, (uint16_t)(c->bp - 3));
+                cmp8(c, v, 7);
                 set_al(c, 0);
-                if (flag_z(c))
+                if (v == 7)
                     c->ax = inc16(c, c->ax);
                 push16(m, c, c->ax);
                 if (!call_00BA_1892(m, c, 0x275C))
