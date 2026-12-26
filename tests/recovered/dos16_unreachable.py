@@ -26,8 +26,8 @@ walk does not reach, to the middle of an instruction.
 
 The walk knows very little, on purpose. It follows the values of 8- and 16-bit
 registers and of [bp+d] words and bytes, and only through cmp, a conditional
-jump, jmp, mov al,imm and and al,imm (and, at the two reads of SAME_BYTE, the
-byte read). Any other
+jump, jmp, mov al,imm and and al,imm (and, for SAME_BYTE, through its two les
+and its two reads of a byte). Any other
 instruction, every call and every store included, makes every value unknown
 again. An unknown value is every value. So it proves short guards such as "0 > a
 byte" and "a word cannot be > 0 after it was found <= 0 with no store between",
@@ -44,19 +44,23 @@ finds them by trying without each:
   * and al,imm leaves in AL only the bits of imm;
   * assumption 1: the two bytes of a near jump's or call's 16-bit displacement
     name no address, they say how far the instruction goes from itself
-    (displacements()). Not where walked code could read them as data: through CS
-    at them, at a calculated address or through a copy of CS, or by a word or
-    pushed byte that names them. Assumed: no code calculates their address
+    (displacements()). Only where the unit keeps CS as compiled code does
+    (cs_stays_put()), so that no code can read them through it, and no word or
+    pushed byte names them. Assumed: no code calculates their address
     otherwise;
   * assumption 2: a string constant's bytes form no jump, they are text
     (strings()). Only the literal's length byte and characters, all printable;
     only when walked code passes its address once, straight to 0AF8:0B0B or
-    0AF8:0B98, and does not read DI or SI after the call before writing them;
+    0AF8:0B98, and nothing keeps it after the call, in DI or in SI
+    (kept_nowhere(): after 0B0B, which leaves SI behind the literal, a called
+    routine is taken not to hand SI back);
     and only when nothing decoded leads into the text: it lies behind a return,
-    a jmp or another such text, no walked code runs it or holds a constant that
-    lies in it, and no jump or call goes into it that bytes form which neither
-    walked code nor such a text holds.
+    a jmp or another such text that is kept, no walked code runs it, no word or
+    pushed byte names a position in it, and no jump or call goes into it that
+    bytes form which neither walked code nor such a text holds.
     Assumed: no code calculates a way into it;
+  * none of the three assumptions is used for a unit whose walked code has a 66h
+    or 67h prefix (of_8086()): the program is 8086 code;
   * assumption 3, for OVL_0077_1CEE only: neither the byte nor the argument
     [bp+6] changes between +1D1D and +1D27. The byte es:[di+2Eh] that the cmp
     at +1D1D reads is the one the cmp at +1D27 reads, through the jne at +1D22
@@ -468,68 +472,201 @@ def named_positions(code, but=()):
                     for p in range(len(code) - 1) if code[p] == 0x6A}
 
 
-def displacements(code, walked):
-    """The positions p whose two bytes are the 16-bit displacement of a walked near jump or call, and nothing else:
-    no walked instruction decodes these bytes otherwise, and none can read them as data: no read through CS at
-    them or with a register in the address, and no word or pushed byte that names them."""
+def of_8086(walked):
+    """No walked instruction has a 66h or 67h prefix. The program is 8086 code; with one, the three facts that
+    rest on an assumption are off."""
+    return not any(set(i.prefix) & {0x66, 0x67} for i in walked.values())
+
+
+def procedure(code, walked, start):
+    """{address: instruction} of one procedure from its start: straight on and through its jumps, to its returns."""
+    cs, seen, todo = decoder(), {}, [start]
+    while todo:
+        a = todo.pop()
+        while 0 <= a < len(code) and a not in seen:
+            i = walked.get(a) or next(cs.disasm(code[a:a + 16], a, 1), None)
+            if i is None:
+                break
+            seen[a] = i
+            m = i.mnemonic.split()[-1]
+            if m in RETURNS:
+                break
+            if (m.startswith("j") or m in LOOPS) and (i.op_str.startswith("0x") or i.op_str.isdigit()):
+                todo.append(int(i.op_str, 0) & 0xFFFF)
+            if m in ("jmp", "ljmp"):
+                break
+            a += i.size
+    return seen
+
+
+# What stands between "push cs / push di" and its far call in compiled code: more arguments, nothing that pops.
+ARGUMENTS = {"push", "mov", "lea", "les", "cwde", "cbw", "shl", "add", "xor"}
+
+
+def odd_pop(inside):
+    """Whether a procedure has a pop that compiled code does not have: any pop but "pop bp / ret" and a pop whose
+    register is at once the source of an add or sub, with a push before it in the same straight line."""
+    targets = {int(j.op_str, 0) & 0xFFFF for j in inside.values()
+               if (j.mnemonic.startswith("j") or j.mnemonic in LOOPS) and (j.op_str.startswith("0x") or j.op_str.isdigit())}
+    pushed, last = 0, None
+    for a in sorted(inside):
+        j = inside[a]
+        if a in targets or a != last:
+            pushed = 0
+        m, after = j.mnemonic, inside.get(a + j.size)
+        if m.startswith("push"):
+            pushed += 1
+        elif m.startswith("pop") and not (j.op_str == "bp" and after is not None and after.mnemonic in ("ret", "retf")):
+            used = after is not None and after.mnemonic in ("add", "sub") and after.op_str.endswith(", " + j.op_str)
+            if m != "pop" or pushed < 1 or not used or after.op_str == "%s, %s" % (j.op_str, j.op_str):
+                return True
+            pushed -= 1
+        last = None if m.startswith("j") or m in RETURNS else a + j.size
+    return False
+
+
+def cs_stays_put(code, walked, stub_entries=()):
+    """Whether the unit's code can use CS only as compiled code does, so that no register gets it:
+      * nothing is read or written through CS, and CS is never moved;
+      * "push cs" is either "mov di,imm / push cs / push di / more arguments / lcall", or a near call of a
+        procedure of this unit that has a frame and leaves by retf only; a procedure that bytes anywhere in the
+        unit call that way leaves by retf only too;
+      * every stub leads to a procedure with a frame;
+      * no procedure takes a return segment off the stack: none has a pop that compiled code does not have
+        (odd_pop()) or reads SS:[reg+2..5]; one that leaves by retf does not read [bp+2..5] either, and copies
+        SP and BP nowhere.
+    What a called routine removes from the stack is not followed."""
     from capstone import x86
+    cs = decoder()
+
+    def framed(a):
+        return code[a:a + 3] == PROLOGUE
+
+    for a, i in walked.items():
+        m = i.mnemonic
+        if m == "mov" and i.op_str.endswith(", cs"):
+            return False
+        if 0x2E in i.prefix and m.split()[-1] not in LOOPS + JCC:       # the only way to a CS operand
+            return False
+        if bytes(i.bytes) != b"\x0e":
+            continue
+        if code[a + 1:a + 2] == b"\x57":
+            if a - 3 not in walked or code[a - 3:a - 2] != b"\xbf":
+                return False
+            b = a + 2
+            while True:
+                j = next(cs.disasm(code[b:b + 16], b, 1), None)
+                if j is None or j.mnemonic != "lcall" and (j.mnemonic not in ARGUMENTS or
+                                                           re.search(r"\bsp\b", j.op_str)):
+                    return False
+                if j.mnemonic == "lcall":
+                    if "[" in j.op_str:
+                        return False
+                    break
+                b += j.size
+        elif code[a + 1:a + 2] == b"\xe8":
+            t = (a + 4 + int.from_bytes(code[a + 2:a + 4], "little")) & 0xFFFF
+            if not framed(t):               # that it returns far is asked of every such call, below
+                return False
+        else:
+            return False
+    for at in (m.start() for m in re.finditer(b"\\x0e\\xe8", code)):       # walked or not: nobody else looks at these
+        t = (at + 4 + int.from_bytes(code[at + 2:at + 4], "little")) & 0xFFFF
+        if framed(t) and any(j.mnemonic.split()[-1] in RETURNS and j.mnemonic != "retf"
+                             for j in procedure(code, walked, t).values()):
+            return False
+    if not all(framed(routine_start(code, w)) for w in stub_entries):
+        return False
+    for start in (m.start() for m in re.finditer(re.escape(PROLOGUE), code)):
+        inside = procedure(code, walked, start)
+        if odd_pop(inside):
+            return False
+        far = any(j.mnemonic == "retf" for j in inside.values())
+        for j in inside.values():
+            for op in j.operands:
+                if op.type == x86.X86_OP_MEM and 2 <= op.mem.disp < 6 and (
+                        op.mem.segment == x86.X86_REG_SS or far and op.mem.base == x86.X86_REG_BP):
+                    return False
+            m, text = j.mnemonic, re.sub(r"\[[^]]*\]", "", j.op_str)
+            if far and re.search(r"\b(sp|bp)\b", text) and not (
+                    (m, text) in (("push", "bp"), ("pop", "bp"), ("mov", "bp, sp"), ("mov", "sp, bp"))
+                    or m in ("add", "sub") and text.startswith("sp, ")):
+                return False
+    return True
+
+
+def displacements(code, walked, stub_entries=()):
+    """The positions p whose two bytes are the 16-bit displacement of a walked near jump or call, and nothing else:
+    no walked instruction decodes these bytes otherwise, and none can read them as data: the unit keeps CS where
+    compiled code has it (cs_stays_put), and no word or pushed byte names them."""
+    if not of_8086(walked) or not cs_stays_put(code, walked, stub_entries):
+        return set()
     owners, taken_as, data = {}, {}, named_positions(code)
     for a, i in walked.items():
         raw = bytes(i.bytes)
-        if i.mnemonic == "mov" and i.op_str.endswith(", cs") or raw == b"\x0e" and code[a + 1:a + 2] not in (b"\xe8", b"\x57"):
-            return set()      # CS goes somewhere else than a near call's far frame or a text's far pointer
-        if 0x2E in i.prefix and not any(op.type == x86.X86_OP_MEM and op.mem.segment == x86.X86_REG_CS
-                                        for op in i.operands) and i.mnemonic.split()[-1] not in LOOPS + JCC:
-            return set()      # a read through CS that names no address (xlatb, lods, movs)
         place = (a + 1 if raw[:1] in (b"\xe8", b"\xe9") and len(raw) == 3 else
                  a + 2 if raw[:1] == b"\x0f" and 0x80 <= raw[1] <= 0x8F and len(raw) == 4 else None)
         if place is not None:
             owners[place] = a
         for k in range(i.size):
             taken_as.setdefault(a + k, set()).add(a)
-        for op in i.operands:
-            if op.type == x86.X86_OP_MEM and op.mem.segment == x86.X86_REG_CS and i.mnemonic != "ljmp":
-                if op.mem.base or op.mem.index:
-                    return set()                      # where it reads is not known
-                data.update(range((op.mem.disp & 0xFFFF) - 1, (op.mem.disp & 0xFFFF) + 2))
     return {p for p, a in owners.items()
             if taken_as[p] == taken_as[p + 1] == {a} and not {p - 1, p, p + 1} & data}
 
 
-def kept_nowhere(code, at):
-    """Whether, from `at` on, DI is written before it is read, on every path: nothing keeps the text's address
-    that "mov di" put there. A far call into a resident segment passes (its arguments are on the stack), any
-    other call, an INT or an indirect jump does not. A path may end in a return."""
+# What surely puts something else into DI or SI. "bsf di,ax" counts as a write and leaves DI as it was when AX is 0.
+LOADS = ("mov", "lea", "les", "lds", "pop")
+
+
+def kept_nowhere(code, at, cut_short=True):
+    """Whether nothing keeps the text's address after the call that takes it, on every path from `at`:
+      * DI, where "mov di" put it, is written before it is read;
+      * SI, which the string routine loads from it, is not read before it is written. 0AF8:0B0B copies all of the
+        literal and leaves SI behind it; 0AF8:0B98 (cut_short) can stop inside it, so there SI must be written,
+        by a string routine or otherwise, before any other call or a return.
+    A far call into a resident segment passes (its arguments are on the stack). Any other call, an INT, a far or
+    indirect jump ends the path: refused while DI or a cut-short SI is live."""
     from capstone import x86
+    di_names, si_names = {x86.X86_REG_DI, x86.X86_REG_EDI}, {x86.X86_REG_SI, x86.X86_REG_ESI}
     cs, seen = decoder(), set()
-    todo = [at]
+    todo = [(at, True, True)]
     while todo:
-        a = todo.pop()
-        if a in seen:
+        a, di, si = state = todo.pop()
+        if state in seen or not (di or si):
             continue
-        seen.add(a)
+        seen.add(state)
         i = next(cs.disasm(code[a:a + 16], a, 1), None) if 0 <= a < len(code) else None
         if i is None:
             return False
         m = i.mnemonic.split()[-1]
+        if bytes(i.bytes) in STRING_ROUTINES:           # it loads DI and SI anew
+            continue
         if m in RETURNS:
-            continue
-        read, written = i.regs_access()
-        if x86.X86_REG_DI in read:
-            return False
-        if x86.X86_REG_DI in written:
-            continue
-        if m == "lcall":
-            if "[" in i.op_str or int(re.split("[:,]", i.op_str)[0], 0) not in RESIDENT_SEGMENTS:
+            if m == "iret" or si and cut_short:
                 return False
-        elif m in CALLS:
+            continue
+        if m == "ljmp" or m in LATER:
             return False
+        read, written = i.regs_access()
+        if di and di_names & set(read) or si and si_names & set(read):
+            return False
+        if m in CALLS:
+            resident = m == "lcall" and "[" not in i.op_str and int(re.split("[:,]", i.op_str)[0], 0) in RESIDENT_SEGMENTS
+            if si and cut_short:
+                return False
+            if not resident:
+                if di:
+                    return False
+                continue                                # only an SI that is behind the literal is left
+        if m not in LOADS and (di and di_names & set(written) or si and si_names & set(written)):
+            return False
+        di, si = di and not di_names & set(written), si and not si_names & set(written)
         if m.startswith("j") or m in LOOPS:
             if not (i.op_str.startswith("0x") or i.op_str.isdigit()):
                 return False
-            todo.append(int(i.op_str, 0) & 0xFFFF)
+            todo.append((int(i.op_str, 0) & 0xFFFF, di, si))
         if m != "jmp":
-            todo.append(a + i.size)
+            todo.append((a + i.size, di, si))
     return True
 
 
@@ -537,6 +674,8 @@ def strings(code, start, end, walked):
     """[(from, to)] of the string constants outside the routine that are text and nothing else, as assumption 2
     says in the module's text: length byte and characters of a literal that walked code passes once, straight to a
     string routine ("mov di,x / push cs / push di / lcall"), and that nothing decoded leads into."""
+    if not of_8086(walked):
+        return []
     run = {a + k for a, i in walked.items() for k in range(i.size)}
     takers = [a for a, i in walked.items() if bytes(i.bytes)[:1] == b"\xbf" and i.size == 3
               and code[a + 3:a + 5] == b"\x0e\x57" and code[a + 5:a + 10] in STRING_ROUTINES]
@@ -545,7 +684,7 @@ def strings(code, start, end, walked):
     found = set()
     for a in takers:
         x = taken[a]
-        if x >= len(code) or not kept_nowhere(code, a + 10):
+        if x >= len(code) or not kept_nowhere(code, a + 10, code[a + 5:a + 10] == STRING_ROUTINES[1]):
             continue
         stop = x + 1 + code[x]
         inside = set(range(x, stop))
@@ -554,20 +693,21 @@ def strings(code, start, end, walked):
                 and not (named | {v for b, v in taken.items() if b != a}) & inside
                 and all(0x20 <= c <= 0x7E for c in code[x + 1:stop])):
             found.add((x, stop))
-    # Nothing runs on into a text: it lies behind a return, a jmp or another text that does.
-    shut = {a + i.size for a, i in walked.items() if i.mnemonic.split()[-1] in RETURNS + ("jmp", "ljmp")}
-    behind = set()
-    for x, stop in sorted(found):
-        if x in shut:
-            behind.add((x, stop))
-            shut.add(stop)
-    # Nor does a jump or call formed by bytes that no walked code holds (and no text) go into one.
+    # Nothing leads in: a text lies behind a return, a jmp or another text that does, and no jump or call formed
+    # by bytes that no walked code holds (and no such text) goes into it. A text that is dropped is bytes again,
+    # for the texts behind it and for the jumps, so both are worked out anew until nothing changes.
+    shut_by_code = {a + i.size for a, i in walked.items() if i.mnemonic.split()[-1] in RETURNS + ("jmp", "ljmp")}
     while True:
+        shut, behind = set(shut_by_code), set()
+        for x, stop in sorted(found):
+            if x in shut:
+                behind.add((x, stop))
+                shut.add(stop)
         entered = {t for p, t in jumped_to(code, start, end, behind) if p not in run}
         left = {(x, stop) for x, stop in behind if not entered & set(range(x, stop))}
-        if left == behind:
-            return sorted(behind)
-        behind = left
+        if left == found:
+            return sorted(left)
+        found = left
 
 
 def jumped_to(code, start, end, text=()):
@@ -623,8 +763,10 @@ def prove(entries, start, end, routine_sha256, code, stub_entries):
     @functools.lru_cache(None)
     def proof(routine, assumed):
         """(states, instructions, held starts, texts, displacement positions) under these assumptions."""
+        if not of_8086(walked):
+            assumed = frozenset()           # a prefix the program cannot have: none of the three facts
         text = strings(code, start, end, walked) if 2 in assumed else []
-        jumps = displacements(code, walked) if 1 in assumed else set()
+        jumps = displacements(code, walked, stub_entries) if 1 in assumed else set()
         # A computed return (push X / ret), a table or a jump outside can go to any of these, with anything known.
         held = words_inside(code, start, end, insns, text, jumps)
         states, decoded = walk(body, start, held, SAME_BYTE.get(routine) if 3 in assumed else None)
