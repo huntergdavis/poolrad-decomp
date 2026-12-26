@@ -27,7 +27,9 @@ static void stack_word(machine *m, cpu *c, uint16_t off, uint16_t value)
 
 static party_ptr read_pointer(machine *m, uint16_t seg, uint16_t off)
 {
-    party_ptr p = {word_at(m, seg, off), word_at(m, seg, (uint16_t)(off + 2))};
+    party_ptr p;
+    p.off = word_at(m, seg, off);
+    p.seg = word_at(m, seg, (uint16_t)(off + 2));
     return p;
 }
 
@@ -74,7 +76,7 @@ static void select_previous(machine *m, cpu *c)
             party_ptr next = next_record(m, c, c->ss, local);
             if (!present(c, next))
                 return;
-            select_record(m, c, next);
+            select_record(m, c, next_record(m, c, c->ss, local));
         }
     }
 
@@ -83,7 +85,7 @@ static void select_previous(machine *m, cpu *c)
         party_ptr next = next_record(m, c, c->ss, local);
         if (is_active(m, c, next))
             return;
-        select_record(m, c, next);
+        select_record(m, c, next_record(m, c, c->ss, local));
     }
 }
 
@@ -98,7 +100,7 @@ static void select_by_key(machine *m, cpu *c, uint8_t key)
     if (key == 'O') {
         party_ptr next = next_record(m, c, c->ds, DS_ACTIVE);
         if (present(c, next))
-            select_record(m, c, next);
+            select_record(m, c, next_record(m, c, c->ds, DS_ACTIVE));
     } else {
         select_record(m, c, read_pointer(m, c->ds, DS_HEAD));
     }

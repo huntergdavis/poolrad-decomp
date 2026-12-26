@@ -1,5 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_03B5 0x2345u
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_NEAR(0000)
 
@@ -40,14 +39,16 @@ static void ovl_03c6_03a0(machine *m, cpu *c)
 
     wr8(m, c->ss, local_5, rd8(m, c->ds, 0x5F2Au));
     set_al(c, 1u);
-    cmp8(c, get_al(c), rd8(m, c->ss, local_5));
-    if (get_al(c) <= rd8(m, c->ss, local_5)) {
+    const uint8_t compared_42 = rd8(m, c->ss, local_5);
+    cmp8(c, get_al(c), compared_42);
+    if (get_al(c) <= compared_42) {
         wr8(m, c->ss, local_1, get_al(c));
         for (;;) {
             /* Skip slot when byte at DS:(slot*4 + 0x5F2A) is 0. */
             uint16_t di = slot_stride4(m, c, local_1);
-            cmp8(c, rd8(m, c->ds, (uint16_t)(di + 0x5F2Au)), 0u);
-            if (rd8(m, c->ds, (uint16_t)(di + 0x5F2Au)) > 0u) {
+            const uint8_t compared_48 = rd8(m, c->ds, (uint16_t)(di + 0x5F2Au));
+            cmp8(c, compared_48, 0u);
+            if (compared_48 > 0u) {
                 wr8(m, c->ss, local_2, 0u);
                 for (;;) {
                     /* Push DS:(slot*4+0x5F2A), [bp-2], SS:(bp-3), SS:(bp-4) for call 0000. */
@@ -91,8 +92,9 @@ static void ovl_03c6_03a0(machine *m, cpu *c)
                         wr8(m, c->ds, (uint16_t)(c->di + 0x60DBu), get_bl(c));
                     }
 
-                    cmp8(c, rd8(m, c->ss, local_2), 3u);
-                    if (rd8(m, c->ss, local_2) == 3u)
+                    const uint8_t compared_93 = rd8(m, c->ss, local_2);
+                    cmp8(c, compared_93, 3u);
+                    if (compared_93 == 3u)
                         break;
                     wr8(m, c->ss, local_2, inc8(c, rd8(m, c->ss, local_2)));
                 }
@@ -128,8 +130,9 @@ static void ovl_03c6_03a0(machine *m, cpu *c)
             }
 
             set_al(c, rd8(m, c->ss, local_1));
-            cmp8(c, get_al(c), rd8(m, c->ss, local_5));
-            if (get_al(c) == rd8(m, c->ss, local_5))
+            const uint8_t compared_130 = rd8(m, c->ss, local_5);
+            cmp8(c, get_al(c), compared_130);
+            if (get_al(c) == compared_130)
                 break;
             wr8(m, c->ss, local_1, inc8(c, rd8(m, c->ss, local_1)));
         }

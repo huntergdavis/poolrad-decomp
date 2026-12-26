@@ -1,5 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_11E2 0x2345u
 DOS16_CALL_NEAR(0C5F)
 DOS16_CALL_NEAR(0CB9)
 DOS16_CALL_FAR(0AF8, 16A8)
@@ -53,8 +52,9 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
     loc_count = (uint16_t)(c->bp - 7u);
 
     /* Only run when DS:[49F3h] == 5; otherwise return 1. */
-    cmp8(c, rd8(m, c->ds, 0x49F3u), 5u);
-    if (rd8(m, c->ds, 0x49F3u) != 5u) {
+    const uint8_t compared_55 = rd8(m, c->ds, 0x49F3u);
+    cmp8(c, compared_55, 5u);
+    if (compared_55 != 5u) {
         wr8(m, c->ss, loc_res, 1u);
         set_al(c, rd8(m, c->ss, loc_res));
         c->sp = c->bp;
@@ -103,13 +103,16 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
 
     /* Validate [BP-4] == 0, [BP-5] != 0, and DS:[[BP-5]*4 + 2744h] != FFh. */
     bool valid = false;
-    cmp8(c, rd8(m, c->ss, loc_a), 0u);
-    if (rd8(m, c->ss, loc_a) == 0u) {
-        cmp8(c, rd8(m, c->ss, loc_b), 0u);
-        if (rd8(m, c->ss, loc_b) != 0u) {
+    const uint8_t compared_105 = rd8(m, c->ss, loc_a);
+    cmp8(c, compared_105, 0u);
+    if (compared_105 == 0u) {
+        const uint8_t compared_107 = rd8(m, c->ss, loc_b);
+        cmp8(c, compared_107, 0u);
+        if (compared_107 != 0u) {
             di = shift_idx_4(c, rd8(m, c->ss, loc_b));
-            cmp8(c, rd8(m, c->ds, (uint16_t)(di + 0x2744u)), 0xFFu);
-            valid = rd8(m, c->ds, (uint16_t)(di + 0x2744u)) != 0xFFu;
+            const uint8_t entry = rd8(m, c->ds, (uint16_t)(di + 0x2744u));
+            cmp8(c, entry, 0xFFu);
+            valid = entry != 0xFFu;
         }
     }
 
@@ -125,12 +128,14 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
 
     wr8(m, c->ss, loc_res, 1u);
 
-    cmp8(c, rd8(m, c->ss, arg_flag), 0u);
-    if (rd8(m, c->ss, arg_flag) != 0u) {
+    const uint8_t compared_127 = rd8(m, c->ss, arg_flag);
+    cmp8(c, compared_127, 0u);
+    if (compared_127 != 0u) {
         c->di = les(m, c, c->ss, arg_ptr_lo);
         c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108u));
-        cmp8(c, rd8(m, c->es, (uint16_t)(c->di + 0x13u)), 0u);
-        if (rd8(m, c->es, (uint16_t)(c->di + 0x13u)) == 0u) {
+        const uint8_t compared_131 = rd8(m, c->es, (uint16_t)(c->di + 0x13u));
+        cmp8(c, compared_131, 0u);
+        if (compared_131 == 0u) {
             /* First loop: visit matching entries at DS:66D6h (stride 7) and call the external target; callee effects UNKNOWN here. */
             set_al(c, rd8(m, c->ds, 0x6715u));
             wr8(m, c->ss, loc_count, get_al(c));
@@ -143,13 +148,16 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
                     di = mul_idx_7(c, rd8(m, c->ss, loc_i));
                     c->ax = rd16(m, c->ds, (uint16_t)(di + 0x66D6u));
                     c->dx = rd16(m, c->ds, (uint16_t)(di + 0x66D8u));
-                    cmp16(c, c->dx, rd16(m, c->ss, arg_ptr_hi));
-                    if (c->dx == rd16(m, c->ss, arg_ptr_hi)) {
-                        cmp16(c, c->ax, rd16(m, c->ss, arg_ptr_lo));
-                        if (c->ax == rd16(m, c->ss, arg_ptr_lo)) {
+                    const uint16_t compared_145 = rd16(m, c->ss, arg_ptr_hi);
+                    cmp16(c, c->dx, compared_145);
+                    if (c->dx == compared_145) {
+                        const uint16_t compared_147 = rd16(m, c->ss, arg_ptr_lo);
+                        cmp16(c, c->ax, compared_147);
+                        if (c->ax == compared_147) {
                             di = mul_idx_7(c, rd8(m, c->ss, loc_i));
-                            cmp8(c, rd8(m, c->ds, (uint16_t)(di + 0x66DCu)), 0x1Fu);
-                            if (rd8(m, c->ds, (uint16_t)(di + 0x66DCu)) != 0x1Fu) {
+                            const uint8_t compared_150 = rd8(m, c->ds, (uint16_t)(di + 0x66DCu));
+                            cmp8(c, compared_150, 0x1Fu);
+                            if (compared_150 != 0x1Fu) {
                                 di = mul_idx_7(c, rd8(m, c->ss, loc_i));
                                 set_al(c, rd8(m, c->ds, (uint16_t)(di + 0x66DCu)));
                                 wr8(m, c->ss, loc_b, get_al(c));
@@ -167,8 +175,9 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
                         }
                     }
                     set_al(c, rd8(m, c->ss, loc_i));
-                    cmp8(c, get_al(c), rd8(m, c->ss, loc_count));
-                    if (get_al(c) == rd8(m, c->ss, loc_count))
+                    const uint8_t compared_169 = rd8(m, c->ss, loc_count);
+                    cmp8(c, get_al(c), compared_169);
+                    if (get_al(c) == compared_169)
                         break;
                     wr8(m, c->ss, loc_i, inc8(c, rd8(m, c->ss, loc_i)));
                 }
@@ -185,8 +194,8 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
                 wr8(m, c->ss, loc_i, get_al(c));
                 for (;;) {
                     di = mul_idx_7(c, rd8(m, c->ss, loc_i));
-                    c->ax = or16(c, rd16(m, c->ds, (uint16_t)(di + 0x66D6u)),
-                                 rd16(m, c->ds, (uint16_t)(di + 0x66D8u)));
+                    c->ax = rd16(m, c->ds, (uint16_t)(di + 0x66D6u));
+                    c->ax = or16(c, c->ax, rd16(m, c->ds, (uint16_t)(di + 0x66D8u)));
                     if (c->ax != 0u) {
                         set_al(c, rd8(m, c->ss, arg_x));
                         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -210,16 +219,18 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
                         }
                     }
                     set_al(c, rd8(m, c->ss, loc_i));
-                    cmp8(c, get_al(c), rd8(m, c->ss, loc_count));
-                    if (get_al(c) == rd8(m, c->ss, loc_count))
+                    const uint8_t compared_212 = rd8(m, c->ss, loc_count);
+                    cmp8(c, get_al(c), compared_212);
+                    if (get_al(c) == compared_212)
                         break;
                     wr8(m, c->ss, loc_i, inc8(c, rd8(m, c->ss, loc_i)));
                 }
             }
 
             /* If not found, write [BP-5] to *(DS:6716h) + y*50 + x + 7. */
-            cmp8(c, rd8(m, c->ss, loc_found), 0u);
-            if (rd8(m, c->ss, loc_found) == 0u) {
+            const uint8_t compared_220 = rd8(m, c->ss, loc_found);
+            cmp8(c, compared_220, 0u);
+            if (compared_220 == 0u) {
                 set_bl(c, rd8(m, c->ss, loc_b));
                 set_al(c, rd8(m, c->ss, arg_x));
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));

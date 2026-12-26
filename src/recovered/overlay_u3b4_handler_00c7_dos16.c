@@ -38,7 +38,7 @@ static void ovl_03b4_00c7(machine *m, cpu *c)
     uint8_t value = rd8(m, c->ss, (uint16_t)(c->bp + ARG_BYTE));
     uint8_t result = map_byte(c, value);
     wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_RESULT), result);
-    set_al(c, result);
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_RESULT)));
 
     c->sp = (uint16_t)(c->bp + 2u);
     c->bp = stack_word(m, saved_bp);

@@ -1,15 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_09FB 0x2345u
-#define DOS16_SEG_0A2E 0x369Cu
-#define DOS16_SEG_0A58 0x2345u
-#define DOS16_SEG_0A68 0x2345u
-#define DOS16_SEG_0A6D 0x2345u
-#define DOS16_SEG_0A7C 0x2345u
-#define DOS16_SEG_0A99 0x2345u
-#define DOS16_SEG_0AC7 0x2345u
-#define DOS16_SEG_0AD6 0x2345u
-#define DOS16_SEG_0B34 0x2345u
-#define DOS16_SEG_0B5E 0x2345u
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_NEAR(05EB)
 DOS16_CALL_NEAR(0626)
@@ -113,8 +102,9 @@ static void res_0709_09e3(machine *m, cpu *c)
         if (ch >= 0x20 && ch <= 0x7a) {
             uint8_t cur_len = rd8(m, c->ss, local_str);
             set_al(c, cur_len);
-            cmp8(c, cur_len, rd8(m, c->ss, (uint16_t)(c->bp + ARG_MAXLEN)));
-            if (cur_len < rd8(m, c->ss, (uint16_t)(c->bp + ARG_MAXLEN))) {
+            const uint8_t compared_105 = rd8(m, c->ss, (uint16_t)(c->bp + ARG_MAXLEN));
+            cmp8(c, cur_len, compared_105);
+            if (cur_len < compared_105) {
                 /* Handle input on the non-control path */
                 push_buf(m, c, local_tmp2);
                 push_buf(m, c, local_str);
@@ -197,6 +187,7 @@ static void res_0709_09e3(machine *m, cpu *c)
         cmp8(c, (uint8_t)input_byte, 0xd);
         if ((uint8_t)input_byte == 0xd)
             break;
+        input_byte = rd8(m, c->ss, local_ch);
         cmp8(c, (uint8_t)input_byte, 0x1b);
         if ((uint8_t)input_byte == 0x1b)
             break;
@@ -209,8 +200,9 @@ static void res_0709_09e3(machine *m, cpu *c)
     set_al(c, rd8(m, c->ss, local_str));
     wr8(m, c->ss, local_len, get_al(c));
     set_al(c, 1);
-    cmp8(c, 1, rd8(m, c->ss, local_len));
-    if (1 <= rd8(m, c->ss, local_len)) {
+    const uint8_t compared_202 = rd8(m, c->ss, local_len);
+    cmp8(c, 1, compared_202);
+    if (1 <= compared_202) {
         wr8(m, c->ss, local_pos, 1);
         for (;;) {
             uint8_t idx = rd8(m, c->ss, local_pos);
@@ -231,8 +223,9 @@ static void res_0709_09e3(machine *m, cpu *c)
 
             idx = rd8(m, c->ss, local_pos);
             set_al(c, idx);
-            cmp8(c, idx, rd8(m, c->ss, local_len));
-            if (idx == rd8(m, c->ss, local_len))
+            const uint8_t compared_224 = rd8(m, c->ss, local_len);
+            cmp8(c, idx, compared_224);
+            if (idx == compared_224)
                 break;
             wr8(m, c->ss, local_pos, inc8(c, rd8(m, c->ss, local_pos)));
         }

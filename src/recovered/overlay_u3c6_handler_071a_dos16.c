@@ -37,13 +37,14 @@ static void ovl_03c6_071a(machine *m, cpu *c)
     idx = get_al(c);
     wr8(m, c->ss, (uint16_t)(frame - 3), idx);
 
-    set_al(c, idx);
+    set_al(c, rd8(m, c->ss, (uint16_t)(frame - 3)));
     set_ah(c, 0);
     c->di = c->ax;
     c->di = shl16(c, c->di, 1);
     c->di = shl16(c, c->di, 1);
-    cmp8(c, rd8(m, c->ds, (uint16_t)(c->di + 0x5f2a)), 0);
-    if (rd8(m, c->ds, (uint16_t)(c->di + 0x5f2a)) == 0) {
+    const uint8_t compared_45 = rd8(m, c->ds, (uint16_t)(c->di + 0x5f2a));
+    cmp8(c, compared_45, 0);
+    if (compared_45 == 0) {
         wr8(m, c->ss, (uint16_t)(frame - 1), 0);
     } else {
         i = 0;
@@ -114,13 +115,15 @@ static void ovl_03c6_071a(machine *m, cpu *c)
                 or8(c, get_al(c), get_al(c));
                 if (get_al(c) == 0) {
                     wr8(m, c->ss, (uint16_t)(frame - 1), 0);
-                    cmp8(c, rd8(m, c->ss, (uint16_t)(frame + 6)), 0);
-                    if (rd8(m, c->ss, (uint16_t)(frame + 6)) != 0)
+                    const uint8_t compared_117 = rd8(m, c->ss, (uint16_t)(frame + 6));
+                    cmp8(c, compared_117, 0);
+                    if (compared_117 != 0)
                         break;
                 } else {
                     wr8(m, c->ss, (uint16_t)(frame - 1), 1);
-                    cmp8(c, rd8(m, c->ss, (uint16_t)(frame + 6)), 0);
-                    if (rd8(m, c->ss, (uint16_t)(frame + 6)) == 0)
+                    const uint8_t compared_122 = rd8(m, c->ss, (uint16_t)(frame + 6));
+                    cmp8(c, compared_122, 0);
+                    if (compared_122 == 0)
                         break;
                 }
             }
@@ -130,7 +133,7 @@ static void ovl_03c6_071a(machine *m, cpu *c)
             if (i == 3)
                 break;
 
-            i = inc8(c, i);
+            i = inc8(c, rd8(m, c->ss, (uint16_t)(frame - 2)));
             wr8(m, c->ss, (uint16_t)(frame - 2), i);
         }
     }

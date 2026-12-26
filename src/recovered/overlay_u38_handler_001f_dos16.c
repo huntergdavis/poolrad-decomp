@@ -1,5 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_004D 0x2345u
 DOS16_CALL_FAR(00B0, 0052)
 
 static void ovl_0038_001f(machine *m, cpu *c) {

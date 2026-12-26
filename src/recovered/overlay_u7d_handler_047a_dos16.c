@@ -1,5 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_04F3 0x2345u
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_NEAR(03A3)
 
@@ -58,18 +57,21 @@ static void ovl_007d_047a(machine *m, cpu *c)
             for (;;) {
                 uint8_t scan = rd8(m, c->ss, (uint16_t)(c->bp - LOC_SCAN));
                 di = slot_offset(c, scan);
-                cmp16(c, rd16(m, c->ds, (uint16_t)(di + DS_COUNTS)), 0u);
-                if (rd16(m, c->ds, (uint16_t)(di + DS_COUNTS)) != 0u)
+                const uint16_t compared_60 = rd16(m, c->ds, (uint16_t)(di + DS_COUNTS));
+                cmp16(c, compared_60, 0u);
+                if (compared_60 != 0u)
                     break;
-                cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_SCAN)), 5u);
-                if ((int8_t)rd8(m, c->ss, (uint16_t)(c->bp - LOC_SCAN)) >= 5)
+                const uint8_t compared_63 = rd8(m, c->ss, (uint16_t)(c->bp - LOC_SCAN));
+                cmp8(c, compared_63, 5u);
+                if ((int8_t)compared_63 >= 5)
                     break;
                 wr8(m, c->ss, (uint16_t)(c->bp - LOC_SCAN),
                     inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_SCAN))));
             }
 
-            cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_SCAN)), 5u);
-            if (rd8(m, c->ss, (uint16_t)(c->bp - LOC_SCAN)) == 5u) {
+            const uint8_t compared_70 = rd8(m, c->ss, (uint16_t)(c->bp - LOC_SCAN));
+            cmp8(c, compared_70, 5u);
+            if (compared_70 == 5u) {
                 /* Call 0AF8:16A8 with DS:6DC2, word 0x000E, word AX (AL=0). */
                 c->di = DS_COUNTS;
                 push16(m, c, c->ds);
@@ -87,6 +89,7 @@ static void ovl_007d_047a(machine *m, cpu *c)
                 wr8(m, c->ss, (uint16_t)(c->bp - LOC_START), start);
                 scan = rd8(m, c->ss, (uint16_t)(c->bp - LOC_SCAN));
                 set_al(c, scan);
+                start = rd8(m, c->ss, (uint16_t)(c->bp - LOC_START));
                 cmp8(c, scan, start);
                 if ((int8_t)scan >= (int8_t)start) {
                     wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX), scan);
@@ -108,8 +111,9 @@ static void ovl_007d_047a(machine *m, cpu *c)
 
                         idx = rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX));
                         set_al(c, idx);
-                        cmp8(c, idx, rd8(m, c->ss, (uint16_t)(c->bp - LOC_START)));
-                        if (idx == rd8(m, c->ss, (uint16_t)(c->bp - LOC_START)))
+                        const uint8_t compared_110 = rd8(m, c->ss, (uint16_t)(c->bp - LOC_START));
+                        cmp8(c, idx, compared_110);
+                        if (idx == compared_110)
                             break;
                         wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX),
                             dec8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX))));

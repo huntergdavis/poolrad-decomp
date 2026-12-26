@@ -1,5 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_04CC 0x2345u
 DOS16_CALL_FAR(03D5, 002A)
 
 /* Updates a byte pair along up to two iterations. Selector 0 decrements the first byte; 2 increments the second. Meaning of the pair is UNKNOWN here. */
@@ -53,8 +52,8 @@ static void ovl_0025_0482(machine *m, cpu *c)
                 uint8_t steps = inc8(c, rd8(m, c->ss, steps_addr));
                 uint8_t dir;
                 wr8(m, c->ss, steps_addr, steps);
-                set_al(c, steps);
-                wr8(m, c->ss, result_addr, steps);
+                set_al(c, rd8(m, c->ss, steps_addr));
+                wr8(m, c->ss, result_addr, get_al(c));
                 dir = rd8(m, c->ss, dir_addr);
                 set_al(c, dir);
                 cmp8(c, dir, 0u);

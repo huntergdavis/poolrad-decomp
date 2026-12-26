@@ -1,36 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_0EE3 0x2345u
-#define DOS16_SEG_0EF3 0x2345u
-#define DOS16_SEG_0EFD 0x2345u
-#define DOS16_SEG_0F07 0x2345u
-#define DOS16_SEG_0F17 0x2345u
-#define DOS16_SEG_0F2A 0x369Cu
-#define DOS16_SEG_0F42 0x2345u
-#define DOS16_SEG_0F47 0x49F3u
-#define DOS16_SEG_0F4C 0x5D4Au
-#define DOS16_SEG_0F5F 0x2345u
-#define DOS16_SEG_0FEE 0x70A1u
-#define DOS16_SEG_103B 0x70A1u
-#define DOS16_SEG_1079 0x2345u
-#define DOS16_SEG_108E 0x2345u
-#define DOS16_SEG_1098 0x2345u
-#define DOS16_SEG_10A2 0x2345u
-#define DOS16_SEG_10B2 0x2345u
-#define DOS16_SEG_10C5 0x369Cu
-#define DOS16_SEG_10DC 0x2345u
-#define DOS16_SEG_1112 0x2345u
-#define DOS16_SEG_1134 0x2345u
-#define DOS16_SEG_1166 0x2345u
-#define DOS16_SEG_1176 0x2345u
-#define DOS16_SEG_1180 0x2345u
-#define DOS16_SEG_118A 0x2345u
-#define DOS16_SEG_119A 0x2345u
-#define DOS16_SEG_11AD 0x369Cu
-#define DOS16_SEG_11C4 0x2345u
-#define DOS16_SEG_11FC 0x2345u
-#define DOS16_SEG_121E 0x2345u
-#define DOS16_SEG_1250 0x2345u
-#define DOS16_SEG_125A 0x5D4Au
 DOS16_CALL_FAR(0AF8, 1366)
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(0AF8, 0B98)
@@ -254,6 +222,8 @@ static void ovl_006f_0ec4(machine *m, cpu *c) {
         dst_seg = c->es;
         wr16(m, dst_seg, (uint16_t)(dst_off + 0x7f), c->ax);
         wr16(m, dst_seg, (uint16_t)(dst_off + 0x81), c->dx);
+        dst_off = les(m, c, c->ss, (uint16_t)(bp + 6));
+        dst_seg = c->es;
         uint16_t cur_off = rd16(m, dst_seg, (uint16_t)(dst_off + 0x7f));
         uint16_t cur_seg = rd16(m, dst_seg, (uint16_t)(dst_off + 0x81));
         wr16(m, c->ss, (uint16_t)(bp - 0x10), cur_off);
@@ -281,6 +251,8 @@ static void ovl_006f_0ec4(machine *m, cpu *c) {
             wr16(m, cur_seg, (uint16_t)(cur_off + 7), 0);
             off = add16(c, rd16(m, c->ss, (uint16_t)(bp - 8)), 9);
             wr16(m, c->ss, (uint16_t)(bp - 8), off);
+            c->ax = rd16(m, c->ss, (uint16_t)(bp - 8));
+            off = c->ax;
             size = rd16(m, c->ss, (uint16_t)(bp - 2));
             cmp16(c, off, size);
             if (off < size) {
@@ -291,6 +263,8 @@ static void ovl_006f_0ec4(machine *m, cpu *c) {
                 cur_seg = c->es;
                 wr16(m, cur_seg, (uint16_t)(cur_off + 5), c->ax);
                 wr16(m, cur_seg, (uint16_t)(cur_off + 7), c->dx);
+                cur_off = les(m, c, c->ss, (uint16_t)(bp - 0x10));
+                cur_seg = c->es;
                 uint16_t next_off = rd16(m, cur_seg, (uint16_t)(cur_off + 5));
                 uint16_t next_seg = rd16(m, cur_seg, (uint16_t)(cur_off + 7));
                 wr16(m, c->ss, (uint16_t)(bp - 0x10), next_off);
@@ -322,6 +296,8 @@ static void ovl_006f_0ec4(machine *m, cpu *c) {
         dst_seg = c->es;
         wr16(m, dst_seg, (uint16_t)(dst_off + 0xc8), c->ax);
         wr16(m, dst_seg, (uint16_t)(dst_off + 0xca), c->dx);
+        dst_off = les(m, c, c->ss, (uint16_t)(bp + 6));
+        dst_seg = c->es;
         uint16_t cur_off = rd16(m, dst_seg, (uint16_t)(dst_off + 0xc8));
         uint16_t cur_seg = rd16(m, dst_seg, (uint16_t)(dst_off + 0xca));
         wr16(m, c->ss, (uint16_t)(bp - 0x0c), cur_off);
@@ -349,6 +325,8 @@ static void ovl_006f_0ec4(machine *m, cpu *c) {
             wr16(m, cur_seg, (uint16_t)(cur_off + 0x2c), 0);
             off = add16(c, rd16(m, c->ss, (uint16_t)(bp - 8)), 0x3f);
             wr16(m, c->ss, (uint16_t)(bp - 8), off);
+            c->ax = rd16(m, c->ss, (uint16_t)(bp - 8));
+            off = c->ax;
             size = rd16(m, c->ss, (uint16_t)(bp - 2));
             cmp16(c, off, size);
             if (off < size) {
@@ -359,6 +337,8 @@ static void ovl_006f_0ec4(machine *m, cpu *c) {
                 cur_seg = c->es;
                 wr16(m, cur_seg, (uint16_t)(cur_off + 0x2a), c->ax);
                 wr16(m, cur_seg, (uint16_t)(cur_off + 0x2c), c->dx);
+                cur_off = les(m, c, c->ss, (uint16_t)(bp - 0x0c));
+                cur_seg = c->es;
                 uint16_t next_off = rd16(m, cur_seg, (uint16_t)(cur_off + 0x2a));
                 uint16_t next_seg = rd16(m, cur_seg, (uint16_t)(cur_off + 0x2c));
                 wr16(m, c->ss, (uint16_t)(bp - 0x0c), next_off);

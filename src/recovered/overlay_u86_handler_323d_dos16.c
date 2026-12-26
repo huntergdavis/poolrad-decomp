@@ -27,7 +27,8 @@ static void ovl_0086_323d(machine *m, cpu *c)
     res_off = (uint16_t)(c->bp - 1u);
 
     /* Reject a null far pointer at [BP+6]. */
-    c->ax = or16(c, rd16(m, c->ss, arg_ptr_lo), rd16(m, c->ss, arg_ptr_hi));
+    c->ax = rd16(m, c->ss, arg_ptr_lo);
+    c->ax = or16(c, c->ax, rd16(m, c->ss, arg_ptr_hi));
     if (c->ax != 0u) {
         /* Check that DS:[entry+5582h] is strictly greater than 0Ah and less than 0Eh. */
         val = rd8(m, c->ds, entry_addr(m, c, arg_ptr_lo));

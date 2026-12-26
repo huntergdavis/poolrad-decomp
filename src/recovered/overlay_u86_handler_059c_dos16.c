@@ -56,8 +56,9 @@ static void ovl_0086_059c(machine *m, cpu *c)
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
         c->di = c->ax;
         wr8(m, c->ds, (uint16_t)(c->di + DS_BYTES), 0u);
-        cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)), 0x14u);
-        if (rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)) == 0x14u)
+        const uint8_t compared_59 = rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX));
+        cmp8(c, compared_59, 0x14u);
+        if (compared_59 == 0x14u)
             break;
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX),
             inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX))));
@@ -83,8 +84,9 @@ static void ovl_0086_059c(machine *m, cpu *c)
                         return;
                 }
             }
-            cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)), 0x14u);
-            if (rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)) == 0x14u)
+            const uint8_t compared_86 = rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX));
+            cmp8(c, compared_86, 0x14u);
+            if (compared_86 == 0x14u)
                 break;
             wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX),
                 inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX))));
@@ -101,8 +103,9 @@ static void ovl_0086_059c(machine *m, cpu *c)
                 if (!call_028d_with(m, c, v, 0x064Du))
                     return;
             }
-            cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)), 0x14u);
-            if (rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)) == 0x14u)
+            const uint8_t compared_104 = rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX));
+            cmp8(c, compared_104, 0x14u);
+            if (compared_104 == 0x14u)
                 break;
             wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX),
                 inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX))));
@@ -117,8 +120,9 @@ static void ovl_0086_059c(machine *m, cpu *c)
                 if (!call_028d_with(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)), 0x067Du))
                     return;
             }
-            cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)), 0x37u);
-            if (rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)) == 0x37u)
+            const uint8_t compared_120 = rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX));
+            cmp8(c, compared_120, 0x37u);
+            if (compared_120 == 0x37u)
                 break;
             wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX),
                 inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX))));
@@ -167,18 +171,21 @@ static void ovl_0086_059c(machine *m, cpu *c)
             di = add16(c, di, c->dx);
             c->di = di;
 
-            cmp8(c, rd8(m, c->es, (uint16_t)(di + OFF_BB1)), 0u);
-            if (rd8(m, c->es, (uint16_t)(di + OFF_BB1)) > 0u) {
+            const uint8_t compared_170 = rd8(m, c->es, (uint16_t)(di + OFF_BB1));
+            cmp8(c, compared_170, 0u);
+            if (compared_170 > 0u) {
                 di = load_ptr_plus_idx(m, c);
-                cmp8(c, rd8(m, c->es, (uint16_t)(di + OFF_B32)), 0u);
-                if (rd8(m, c->es, (uint16_t)(di + OFF_B32)) == 0u) {
+                const uint8_t compared_173 = rd8(m, c->es, (uint16_t)(di + OFF_B32));
+                cmp8(c, compared_173, 0u);
+                if (compared_173 == 0u) {
                     if (!call_028d_with(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)), 0x070Du))
                         return;
                 }
             }
 
-            cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)), 0x38u);
-            if (rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)) == 0x38u)
+            const uint8_t compared_180 = rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX));
+            cmp8(c, compared_180, 0x38u);
+            if (compared_180 == 0x38u)
                 break;
             wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX),
                 inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX))));

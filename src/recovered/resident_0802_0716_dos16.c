@@ -1,27 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_072E 0x2345u
-#define DOS16_SEG_0741 0x2345u
-#define DOS16_SEG_0751 0x2345u
-#define DOS16_SEG_075B 0x2345u
-#define DOS16_SEG_07AA 0x2345u
-#define DOS16_SEG_07AF 0x2345u
-#define DOS16_SEG_07C8 0x2345u
-#define DOS16_SEG_07CD 0x2345u
-#define DOS16_SEG_07E6 0x2345u
-#define DOS16_SEG_07EB 0x2345u
-#define DOS16_SEG_0804 0x2345u
-#define DOS16_SEG_0809 0x2345u
-#define DOS16_SEG_0829 0x2345u
-#define DOS16_SEG_083C 0x2345u
-#define DOS16_SEG_0847 0x2345u
-#define DOS16_SEG_0850 0x369Cu
-#define DOS16_SEG_0863 0x2345u
-#define DOS16_SEG_0868 0x2345u
-#define DOS16_SEG_08C8 0x2345u
-#define DOS16_SEG_08EB 0x2345u
-#define DOS16_SEG_08F0 0x2345u
-#define DOS16_SEG_0909 0x2345u
-#define DOS16_SEG_090E 0x2345u
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(0AF8, 0B98)
@@ -187,7 +164,7 @@ static void res_0802_0716(machine *m, cpu *c)
         len = rd16(m, c->ss, local_len);
         cmp16(c, len, 0x8ca0);
         if (len > 0x8ca0) {
-            c->ax = len;
+            c->ax = rd16(m, c->ss, local_len);
             c->dx = xor16(c, c->dx, c->dx);
             push16(m, c, c->dx);
             push16(m, c, c->ax);
@@ -219,8 +196,9 @@ static void res_0802_0716(machine *m, cpu *c)
         }
 
         set_al(c, rd8(m, c->ss, local_tag));
-        cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(c->bp + ARG_TAG)));
-        if (get_al(c) == rd8(m, c->ss, (uint16_t)(c->bp + ARG_TAG)))
+        const uint8_t compared_199 = rd8(m, c->ss, (uint16_t)(c->bp + ARG_TAG));
+        cmp8(c, get_al(c), compared_199);
+        if (get_al(c) == compared_199)
             break;
 
         push_ss_off(m, c, local_hdr);
@@ -244,8 +222,9 @@ static void res_0802_0716(machine *m, cpu *c)
     }
 
     set_al(c, rd8(m, c->ss, local_tag));
-    cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(c->bp + ARG_TAG)));
-    if (get_al(c) != rd8(m, c->ss, (uint16_t)(c->bp + ARG_TAG))) {
+    const uint8_t compared_224 = rd8(m, c->ss, (uint16_t)(c->bp + ARG_TAG));
+    cmp8(c, get_al(c), compared_224);
+    if (get_al(c) != compared_224) {
         clear_outputs(m, c, ARG_OUT_W, ARG_OUT_DW);
         push_ss_off(m, c, local_obj);
         push_ss_off(m, c, local_hdr);

@@ -1,9 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_0303 0x2345u
-#define DOS16_SEG_0313 0x2345u
-#define DOS16_SEG_0322 0x2345u
-#define DOS16_SEG_032D 0x2345u
-#define DOS16_SEG_0332 0x2345u
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 13E2)
 DOS16_CALL_FAR(0AF8, 1410)
@@ -65,10 +60,12 @@ static void res_0802_02eb(machine *m, cpu *c)
         return;
 
     wr16(m, c->ds, 0x49ce, c->ax);
-    cmp16(c, rd16(m, c->ds, 0x49ce), 0);
-    if (rd16(m, c->ds, 0x49ce) == 0) {
-        cmp8(c, rd8(m, c->ss, (uint16_t)(frame - 0x2a)), 0);
-        if (rd8(m, c->ss, (uint16_t)(frame - 0x2a)) != 0)
+    const uint16_t compared_63 = rd16(m, c->ds, 0x49ce);
+    cmp16(c, compared_63, 0);
+    if (compared_63 == 0) {
+        const uint8_t compared_65 = rd8(m, c->ss, (uint16_t)(frame - 0x2a));
+        cmp8(c, compared_65, 0);
+        if (compared_65 != 0)
             ret_val = 1;
         else
             ret_val = 0;

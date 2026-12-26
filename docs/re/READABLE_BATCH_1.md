@@ -1,6 +1,8 @@
 # Readable batch 1
 
-This batch adds 67 translations in the shared DOS16 form, from the Helium drafts and Astra trials. The old C stays. The strict-credit evidence documents, identities, and callable count do not change. No independent review is claimed.
+This batch adds 67 translations in the shared DOS16 form, from the Helium drafts and Astra trials. The old C stays. The strict-credit inputs (evidence documents, identities, and callable count) are unchanged. The derived `credit_evidence_kind.csv` reflects the 67 registrations in `CHECKER_ROWS`: 18 existing rows move from `audit` to `checker`, and 49 existing `checker` rows gain the registration. This does not replace the old C or its credit. No new strict credit or independent approval is claimed.
+
+**Read in review A (Astra):** `OVL_009E_0E2E`, `OVL_009E_110D`, and `OVL_03B4_00C7` replace the Helium bodies in the first reading. `OVL_0025_1EA6`, `OVL_0033_0221`, `OVL_0038_0679`, and `OVL_007F_0A01` were not in the first reading. All seven bodies were written by Astra.
 
 The normal DOS16 checker compares CPU registers, FLAGS, full RAM, and outside-call boundaries with the original instructions under Unicorn. Outside callees are stubbed; the normal DOS16 flag and coverage conventions apply. Directions are measured on cases that run to the end; call refusals are checked separately as stored cases. Open directions are not claimed unreachable.
 
@@ -74,9 +76,10 @@ The normal DOS16 checker compares CPU registers, FLAGS, full RAM, and outside-ca
 | `RES_0899_0000` | `src/recovered/resident_0899_quit_0000_cpu.c` | `src/recovered/resident_0899_0000_dos16.c` | 51 | 4 | 19/19 | 0/0 | — |
 | `RES_0899_0059` | `src/recovered/resident_0899_readkey_0059_cpu.c` | `src/recovered/resident_0899_0059_dos16.c` | 171 | 17 | 61/61 | 18/18 | — |
 
-- Normal original-byte parity: 67 rows, 797 cases; 5516/5516 instruction starts; 286/286 call-site refusals.
-- Readability under the #2429 rule: 45 readable, 22 borderline, 0 machine.
+- Normal original-byte parity: 67 rows, 797 cases; 5516/5516 instruction starts; all 286 distinct outside-call sites have a refusal case (289 stored cases set `stop`, including repeats).
+- Readability under the #2429 rule: 47 readable, 20 borderline, 0 machine. The repository total is 404/771 (was 357/771 before the batch).
+- Access order: all 67 rows and 797 stored cases matched the original ordered data-read addresses and operand widths. The scratch harness decodes memory operands at executed Unicorn instructions using live registers, cross-checks decoded writes with a Unicorn write hook, and traces the C RAM helpers and direct-memory paths. It excludes instruction fetch, synthetic immediate/fixup reads, and fixture and stub accesses. No rows were skipped; this is not a claim about unstored edge cases or callees.
 - `RES_0899_0104` is excluded: the normal skipped-block gate did not pass. `RES_08AE_160B` is deferred: the new body did not model an unexpected indirect-jump target, and the readability classifier did not count it. Existing C and evidence for both are unchanged.
 - Astra: eight sets reduced from 7426 to 247 cases before replay, retaining instruction coverage, observed branch directions, call refusals, and recorded edge values. A stored-case cap of 150 was applied per row. The full trial corpora are not included.
-- Borderline (not counted as readable): `OVL_0020_11AC`, `OVL_0025_0000`, `OVL_0025_01B6`, `OVL_0025_0341`, `OVL_0025_0482`, `OVL_0025_0C77`, `OVL_0025_0F53`, `OVL_0033_0810`, `OVL_0038_0000`, `OVL_0038_0679`, `OVL_005E_2879`, `OVL_006C_3291`, `OVL_006F_1446`, `OVL_0086_07D6`, `OVL_009E_115C`, `OVL_03B4_00FB`, `OVL_03B4_012F`, `OVL_03B6_0000`, `OVL_03B9_048F`, `RES_00BA_2228`, `RES_0464_0111`, `RES_0899_0059`.
+- Borderline (not counted as readable): `OVL_0020_11AC`, `OVL_0025_0000`, `OVL_0025_01B6`, `OVL_0025_0341`, `OVL_0025_0482`, `OVL_0025_0C77`, `OVL_0025_0F53`, `OVL_0033_0810`, `OVL_0038_0000`, `OVL_005E_2879`, `OVL_006C_3291`, `OVL_0086_07D6`, `OVL_009E_115C`, `OVL_03B4_00FB`, `OVL_03B4_012F`, `OVL_03B6_0000`, `OVL_03B9_048F`, `RES_00BA_2228`, `RES_0464_0111`, `RES_0899_0059`.
 - Existing synthetic C smoke fixture: 65 added rows. Checker only (the zero-RAM/fixed-call smoke fixture does not cover this ABI or path): `OVL_0025_0341`, `RES_0709_09E3`.

@@ -16,7 +16,7 @@ static void roll_and_latch(machine *m, cpu *c)
     wr8(m, c->ds, DS_ROLL_LATCH, count);
 
     /* Both arguments retain the incoming AH. The latch may alias the range. */
-    set_al(c, count);
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_COUNT)));
     push16(m, c, c->ax);
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_RANGE)));
     push16(m, c, c->ax);
@@ -24,7 +24,9 @@ static void roll_and_latch(machine *m, cpu *c)
         return;
 
     /* The local copy remains visible in stack memory after the return. */
-    wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));
+    const uint16_t local_result = (uint16_t)(c->bp - 1);
+    wr8(m, c->ss, local_result, get_al(c));
+    set_al(c, rd8(m, c->ss, local_result));
     c->sp = c->bp;
     c->bp = pop16(m, c);
     retf(m, c, 4);

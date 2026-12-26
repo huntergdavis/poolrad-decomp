@@ -1,6 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_3324 0x2345u
-#define DOS16_SEG_337E 0x2345u
 DOS16_CALL_FAR(03E9, 002F)
 DOS16_CALL_NEAR(0000)
 
@@ -18,7 +16,8 @@ static void ovl_006c_3291(machine *m, cpu *c)
     arg_notify = (uint16_t)(bp + 6u);
     arg_keep_count = (uint16_t)(bp + 8u);
 
-    c->ax = or16(c, rd16(m, c->ds, 0x5D96u), rd16(m, c->ds, 0x5D98u));
+    c->ax = rd16(m, c->ds, 0x5D96u);
+    c->ax = or16(c, c->ax, rd16(m, c->ds, 0x5D98u));
     if (!flag_z(c)) {
         c->ax = rd16(m, c->ds, 0x5D96u);
         c->dx = rd16(m, c->ds, 0x5D98u);
@@ -81,8 +80,8 @@ static void ovl_006c_3291(machine *m, cpu *c)
                         break;
                 }
                 c->di = les(m, c, c->ss, cur_off);
-                c->ax = or16(c, rd16(m, c->es, (uint16_t)(c->di + 0x104u)),
-                             rd16(m, c->es, (uint16_t)(c->di + 0x106u)));
+                c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104u));
+                c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0x106u)));
                 if (flag_z(c))
                     break;
                 c->di = les(m, c, c->ss, cur_off);
@@ -93,8 +92,8 @@ static void ovl_006c_3291(machine *m, cpu *c)
             }
 
             c->di = les(m, c, c->ss, cur_off);
-            c->ax = or16(c, rd16(m, c->es, (uint16_t)(c->di + 0x104u)),
-                         rd16(m, c->es, (uint16_t)(c->di + 0x106u)));
+            c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104u));
+            c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0x106u)));
             if (!flag_z(c)) {
                 cmp8(c, rd8(m, c->ss, arg_notify), 0u);
                 if (!flag_z(c)) {

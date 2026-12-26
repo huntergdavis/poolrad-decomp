@@ -1,7 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_130C 0x2345u
-#define DOS16_SEG_1318 0x369Cu
-#define DOS16_SEG_133B 0x369Cu
 DOS16_CALL_FAR(00BA, 0BB8)
 DOS16_CALL_FAR(0AF8, 023F)
 DOS16_CALL_FAR(0AF8, 16A8)
@@ -25,7 +22,8 @@ static void ovl_0033_12e1(machine *m, cpu *c)
     wr8(m, c->ss, count, 0u);
 
     for (;;) {
-        c->ax = or16(c, rd16(m, c->ss, cur_off), rd16(m, c->ss, cur_seg));
+        c->ax = rd16(m, c->ss, cur_off);
+        c->ax = or16(c, c->ax, rd16(m, c->ss, cur_seg));
         if (c->ax == 0u)
             break;
 
@@ -120,6 +118,7 @@ static void ovl_0033_12e1(machine *m, cpu *c)
                 cmp8(c, mval, 0u);
                 update = (mval == 0u);
                 if (!update) {
+                    mval = rd8(m, c->ss, masked);
                     cmp8(c, mval, 0x66u);
                     update = (mval > 0x66u);
                 }

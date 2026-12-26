@@ -24,7 +24,8 @@ static void ovl_005e_2879(machine *m, cpu *c)
     wr16(m, c->ss, (uint16_t)(ptr_addr + 2u), c->dx);
 
     for (;;) {
-        c->ax = or16(c, rd16(m, c->ss, ptr_addr), rd16(m, c->ss, (uint16_t)(ptr_addr + 2u)));
+        c->ax = rd16(m, c->ss, ptr_addr);
+        c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(ptr_addr + 2u)));
         if (flag_z(c))
             break;
 

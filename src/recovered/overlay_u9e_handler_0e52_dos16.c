@@ -1,5 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_0E5F 0x2345u
 DOS16_CALL_FAR(0AF8, 023F)
 
 static void ovl_009e_0e52(machine *m, cpu *c)
@@ -23,7 +22,8 @@ static void ovl_009e_0e52(machine *m, cpu *c)
 
     /* Load the list header pointer and append the new node at the tail. */
     di = les(m, c, c->ss, (uint16_t)(bp + 0x0Eu));
-    c->ax = or16(c, rd16(m, c->es, (uint16_t)(di + 0x7Fu)), rd16(m, c->es, (uint16_t)(di + 0x81u)));
+    c->ax = rd16(m, c->es, (uint16_t)(di + 0x7Fu));
+    c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(di + 0x81u)));
     if (c->ax == 0u) {
         off = rd16(m, c->ss, (uint16_t)(bp - 4u));
         seg = rd16(m, c->ss, (uint16_t)(bp - 2u));
@@ -38,7 +38,8 @@ static void ovl_009e_0e52(machine *m, cpu *c)
         wr16(m, c->ss, (uint16_t)(bp - 6u), seg);
         for (;;) {
             di = les(m, c, c->ss, (uint16_t)(bp - 8u));
-            c->ax = or16(c, rd16(m, c->es, (uint16_t)(di + 5u)), rd16(m, c->es, (uint16_t)(di + 7u)));
+            c->ax = rd16(m, c->es, (uint16_t)(di + 5u));
+            c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(di + 7u)));
             if (c->ax == 0u) {
                 break;
             }

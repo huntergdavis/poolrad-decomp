@@ -123,11 +123,13 @@ static void ovl_03c6_0cb9(machine *m, cpu *c)
 
             /* Clear [bp-3] if it equals [bp-2]; store nonzero result through [bp+0xA]. */
             set_al(c, rd8(m, c->ss, local_3));
-            cmp8(c, get_al(c), rd8(m, c->ss, local_2));
-            if (get_al(c) == rd8(m, c->ss, local_2))
+            const uint8_t compared_126 = rd8(m, c->ss, local_2);
+            cmp8(c, get_al(c), compared_126);
+            if (get_al(c) == compared_126)
                 wr8(m, c->ss, local_3, 0u);
-            cmp8(c, rd8(m, c->ss, local_3), 0u);
-            if (rd8(m, c->ss, local_3) > 0u) {
+            const uint8_t compared_129 = rd8(m, c->ss, local_3);
+            cmp8(c, compared_129, 0u);
+            if (compared_129 > 0u) {
                 set_al(c, rd8(m, c->ss, local_3));
                 c->di = les(m, c, c->ss, arg_a);
                 wr8(m, c->es, c->di, get_al(c));
@@ -135,13 +137,15 @@ static void ovl_03c6_0cb9(machine *m, cpu *c)
 
             /* Update output byte through [bp+6] and [bp-5] from [bp-4]. */
             bool hit_zero = false;
-            cmp8(c, rd8(m, c->ss, local_4), 0u);
-            if (rd8(m, c->ss, local_4) == 0u) {
+            const uint8_t compared_138 = rd8(m, c->ss, local_4);
+            cmp8(c, compared_138, 0u);
+            if (compared_138 == 0u) {
                 hit_zero = true;
             } else {
                 c->di = les(m, c, c->ss, arg_6);
-                cmp8(c, rd8(m, c->es, c->di), 0u);
-                if (rd8(m, c->es, c->di) == 0u)
+                const uint8_t compared_143 = rd8(m, c->es, c->di);
+                cmp8(c, compared_143, 0u);
+                if (compared_143 == 0u)
                     hit_zero = true;
             }
             if (hit_zero) {
@@ -149,13 +153,15 @@ static void ovl_03c6_0cb9(machine *m, cpu *c)
                 wr8(m, c->es, c->di, 0u);
             } else {
                 bool hit_1e = false;
-                cmp8(c, rd8(m, c->ss, local_4), 0x1Eu);
-                if (rd8(m, c->ss, local_4) == 0x1Eu) {
+                const uint8_t compared_152 = rd8(m, c->ss, local_4);
+                cmp8(c, compared_152, 0x1Eu);
+                if (compared_152 == 0x1Eu) {
                     hit_1e = true;
                 } else {
                     c->di = les(m, c, c->ss, arg_6);
-                    cmp8(c, rd8(m, c->es, c->di), 0x1Eu);
-                    if (rd8(m, c->es, c->di) == 0x1Eu)
+                    const uint8_t compared_157 = rd8(m, c->es, c->di);
+                    cmp8(c, compared_157, 0x1Eu);
+                    if (compared_157 == 0x1Eu)
                         hit_1e = true;
                 }
                 if (hit_1e) {
@@ -164,8 +170,9 @@ static void ovl_03c6_0cb9(machine *m, cpu *c)
                 } else {
                     di = slot_stride4(m, c, local_4);
                     set_al(c, rd8(m, c->ds, (uint16_t)(di + 0x2744u)));
-                    cmp8(c, get_al(c), rd8(m, c->ss, local_5));
-                    if (get_al(c) >= rd8(m, c->ss, local_5)) {
+                    const uint8_t compared_167 = rd8(m, c->ss, local_5);
+                    cmp8(c, get_al(c), compared_167);
+                    if (get_al(c) >= compared_167) {
                         di = slot_stride4(m, c, local_4);
                         set_al(c, rd8(m, c->ds, (uint16_t)(di + 0x2744u)));
                         wr8(m, c->ss, local_5, get_al(c));
@@ -177,8 +184,9 @@ static void ovl_03c6_0cb9(machine *m, cpu *c)
             }
         }
 
-        cmp8(c, rd8(m, c->ss, local_1), 3u);
-        if (rd8(m, c->ss, local_1) == 3u)
+        const uint8_t compared_180 = rd8(m, c->ss, local_1);
+        cmp8(c, compared_180, 3u);
+        if (compared_180 == 3u)
             break;
         wr8(m, c->ss, local_1, inc8(c, rd8(m, c->ss, local_1)));
     }

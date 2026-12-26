@@ -1,10 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_24C3 0x2345u
-#define DOS16_SEG_24E4 0x2345u
-#define DOS16_SEG_2534 0x2345u
-#define DOS16_SEG_255E 0x2345u
-#define DOS16_SEG_2568 0x2345u
-#define DOS16_SEG_258D 0x2345u
 DOS16_CALL_FAR(0AF8, 023F)
 DOS16_CALL_FAR(0AF8, 16A8)
 
@@ -39,8 +33,9 @@ static void res_0464_248e(machine *m, cpu *c)
     c->ax = shl16(c, c->ax, 1u);
     wr16(m, c->ss, (uint16_t)(c->bp - FRAME_ROW), c->ax);
 
-    cmp8(c, rd8(m, c->ds, DS_MODE_FLAG), 0u);
-    if (rd8(m, c->ds, DS_MODE_FLAG) != 0u) {
+    const uint8_t compared_36 = rd8(m, c->ds, DS_MODE_FLAG);
+    cmp8(c, compared_36, 0u);
+    if (compared_36 != 0u) {
         c->ax = shl16(c, rd16(m, c->ss, (uint16_t)(c->bp - FRAME_ROW)), 1u);
         wr16(m, c->ss, (uint16_t)(c->bp - FRAME_ROW), c->ax);
     }
@@ -93,8 +88,9 @@ static void res_0464_248e(machine *m, cpu *c)
     set_al(c, and8(c, rd8(m, c->ss, (uint16_t)(c->bp + FRAME_FLAG)), 1u));
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) > 0u) {
-        cmp8(c, rd8(m, c->ds, DS_MODE_FLAG), 1u);
-        if (rd8(m, c->ds, DS_MODE_FLAG) == 1u) {
+        const uint8_t compared_90 = rd8(m, c->ds, DS_MODE_FLAG);
+        cmp8(c, compared_90, 1u);
+        if (compared_90 == 1u) {
             c->ax = shr16(c, rd16(m, c->ss, (uint16_t)(c->bp - FRAME_SIZE)), 1u);
             c->ax = shr16(c, c->ax, 1u);
             push16(m, c, c->ax);

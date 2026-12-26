@@ -1,5 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_1373 0x2345u
 DOS16_CALL_FAR(00BA, 2433)
 
 static void ovl_005e_1351(machine *m, cpu *c)
@@ -42,8 +41,9 @@ static void ovl_005e_1351(machine *m, cpu *c)
 
     /* Loop idx from 1 up to count_copy (unsigned). */
     set_al(c, 1u);
-    cmp8(c, 1u, rd8(m, c->ss, count_copy));
-    if (1u <= rd8(m, c->ss, count_copy)) {
+    const uint8_t compared_44 = rd8(m, c->ss, count_copy);
+    cmp8(c, 1u, compared_44);
+    if (1u <= compared_44) {
         wr8(m, c->ss, idx, 1u);
         for (;;) {
             /* Load far pointer from DS:[DS:[idx + 6DE4h] * 4 + 65B9h]. */
@@ -91,10 +91,11 @@ static void ovl_005e_1351(machine *m, cpu *c)
 
             uint8_t cur_idx = rd8(m, c->ss, idx);
             set_al(c, cur_idx);
-            cmp8(c, cur_idx, rd8(m, c->ss, count_copy));
-            if (cur_idx == rd8(m, c->ss, count_copy))
+            const uint8_t compared_93 = rd8(m, c->ss, count_copy);
+            cmp8(c, cur_idx, compared_93);
+            if (cur_idx == compared_93)
                 break;
-            wr8(m, c->ss, idx, inc8(c, cur_idx));
+            wr8(m, c->ss, idx, inc8(c, rd8(m, c->ss, idx)));
         }
     }
 

@@ -186,7 +186,7 @@ OVL_0038_05D6,readable,src/recovered/overlay_unit38_effects.c,pr_u38_entry13,no 
 OVL_0038_05EB,machine,src/recovered/overlay_u38_handler_05eb.c,pr_u38_handler_05eb,register machine of its own
 OVL_0038_0647,machine,src/recovered/overlay_u38_dispatch_nop_cpu.c,pr_u38_dispatch_nop_cpu,register machine of its own
 OVL_0038_064E,readable,src/recovered/overlay_unit38_effects.c,pr_u38_entry16,no register machine
-OVL_0038_0679,borderline,src/recovered/overlay_u38_handler_0679_dos16.c,pr_ovl_0038_0679,reads FLAGS 1 times without a reason
+OVL_0038_0679,readable,src/recovered/overlay_u38_handler_0679_dos16.c,pr_ovl_0038_0679,"dos16 form, conditions on values"
 OVL_0038_06E4,readable,src/recovered/overlay_unit38_effects.c,pr_u38_entry18,no register machine
 OVL_0038_070F,borderline,src/recovered/overlay_u38_handler_070f_dos16.c,pr_ovl_0038_070f,reads FLAGS 1 times without a reason
 OVL_0038_0775,borderline,src/recovered/overlay_u38_handler_0775_dos16.c,pr_ovl_0038_0775,reads FLAGS 1 times without a reason
@@ -394,7 +394,7 @@ OVL_006F_069E,readable,src/recovered/overlay_u6f_handler_069e_dos16.c,pr_ovl_006
 OVL_006F_0AEC,readable,src/recovered/overlay_u6f_handler_0aec_dos16.c,pr_ovl_006f_0aec,"dos16 form, conditions on values"
 OVL_006F_0EC4,readable,src/recovered/overlay_u6f_handler_0ec4_dos16.c,pr_ovl_006f_0ec4,"dos16 form, conditions on values"
 OVL_006F_1262,borderline,src/recovered/overlay_u6f_handler_1262_dos16.c,pr_ovl_006f_1262,reads FLAGS 1 times without a reason
-OVL_006F_1446,borderline,src/recovered/overlay_u6f_handler_1446_dos16.c,pr_ovl_006f_1446,reads FLAGS 1 times without a reason
+OVL_006F_1446,readable,src/recovered/overlay_u6f_handler_1446_dos16.c,pr_ovl_006f_1446,"dos16 form, conditions on values"
 OVL_006F_1602,borderline,src/recovered/overlay_u6f_handler_1602_dos16.c,pr_ovl_006f_1602,reads FLAGS 1 times without a reason
 OVL_006F_1D58,borderline,src/recovered/overlay_u6f_handler_1d58_dos16.c,pr_ovl_006f_1d58,reads FLAGS 1 times without a reason
 OVL_006F_22D5,readable,src/recovered/overlay_u6f_handler_22d5_dos16.c,pr_ovl_006f_22d5,"dos16 form, conditions on values"

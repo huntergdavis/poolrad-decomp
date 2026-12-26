@@ -1,5 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_123B 0x2345u
 DOS16_CALL_FAR(0AF8, 0254)
 
 enum {
@@ -26,8 +25,8 @@ static void ovl_03b0_11f3(machine *m, cpu *c)
     wr16(m, c->ss, (uint16_t)(c->bp - CUR_SEG), c->dx);
 
     for (;;) {
-        c->ax = or16(c, rd16(m, c->ss, (uint16_t)(c->bp - CUR_OFF)),
-                     rd16(m, c->ss, (uint16_t)(c->bp - CUR_SEG)));
+        c->ax = rd16(m, c->ss, (uint16_t)(c->bp - CUR_OFF));
+        c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - CUR_SEG)));
         if (c->ax == 0u)
             break;
 

@@ -1,7 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_25F3 0x2345u
-#define DOS16_SEG_2608 0x2345u
-#define DOS16_SEG_261E 0x2345u
 DOS16_CALL_FAR(0AF8, 0254)
 
 static uint16_t slot_ptr_off(const cpu *c) { return (uint16_t)(c->bp + 6u); }

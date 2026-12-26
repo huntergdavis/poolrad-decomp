@@ -21,14 +21,14 @@ static void ovl_005e_0e52(machine *m, cpu *c)
     ds_6de3 = rd8(m, c->ds, 0x6DE3u);
     set_al(c, shr8(c, ds_6de3, 1u));
     if ((ds_6de3 & 1u) != 0u)
-        wr8(m, c->ss, tmp_byte, inc8(c, value));
+        wr8(m, c->ss, tmp_byte, inc8(c, rd8(m, c->ss, tmp_byte)));
 
     set_al(c, rd8(m, c->ss, tmp_byte));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = shr16(c, c->ax, 1u);
     result = get_al(c);
     wr8(m, c->ss, out_byte, result);
-    set_al(c, result);
+    set_al(c, rd8(m, c->ss, out_byte));
 
     c->sp = c->bp;
     c->bp = pop16(m, c);

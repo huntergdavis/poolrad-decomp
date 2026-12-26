@@ -1,5 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_22DA 0x2345u
 DOS16_CALL_FAR(0AF8, 0DC0)
 
 static void res_00ba_2228(machine *m, cpu *c)
@@ -20,7 +19,7 @@ static void res_00ba_2228(machine *m, cpu *c)
     set_al(c, cur);
     cmp8(c, cur, target);
     if ((c->flags & 0x01u) == 0u) {
-        c->dx = target;
+        c->dx = rd8(m, c->ss, (uint16_t)(bp + 6u));
         c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
         c->ax = rd8(m, c->es, (uint16_t)(c->di + 0x11Bu));
         c->ax = sub16(c, c->ax, c->dx);
@@ -28,7 +27,7 @@ static void res_00ba_2228(machine *m, cpu *c)
     } else {
         c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
         c->dx = rd8(m, c->es, (uint16_t)(c->di + 0x11Bu));
-        c->ax = target;
+        c->ax = rd8(m, c->ss, (uint16_t)(bp + 6u));
         c->ax = sub16(c, c->ax, c->dx);
         wr8(m, c->ss, (uint16_t)(bp - 1u), get_al(c));
     }

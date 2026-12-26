@@ -11,7 +11,7 @@ static void ovl_0038_0000(machine *m, cpu *c)
     cmp8(c, arg, 0u);
     if (!flag_z(c)) {
         set_al(c, rd8(m, c->ds, 0x6817u));
-        cmp8(c, get_al(c), arg);
+        cmp8(c, get_al(c), rd8(m, c->ss, (uint16_t)(c->bp + 6u)));
     }
     if (flag_z(c)) {
         wr8(m, c->ds, 0x6818u, 0u);

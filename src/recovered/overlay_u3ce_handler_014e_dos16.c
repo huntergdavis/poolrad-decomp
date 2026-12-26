@@ -1,6 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_017D 0x2345u
-#define DOS16_SEG_01A8 0x2345u
 DOS16_CALL_FAR(0464, 2595)
 
 /* Load byte at arg_addr, zero-extend to AX, and shift left by 3 into DI. */

@@ -3,6 +3,13 @@ DOS16_CALL_NEAR(1153)
 DOS16_CALL_NEAR(06AF)
 DOS16_CALL_NEAR(12FB)
 
+static void load_index(machine *m, cpu *c, uint16_t bp)
+{
+    set_al(c, rd8(m, c->ss, (uint16_t)(bp - 1u)));
+    set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+    c->di = c->ax;
+}
+
 static void ovl_0025_0000(machine *m, cpu *c)
 {
     uint16_t bp, di, pos;
@@ -19,66 +26,69 @@ static void ovl_0025_0000(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(bp - 7u), count);
 
     set_al(c, 1u);
+    count = rd8(m, c->ss, (uint16_t)(bp - 7u));
     cmp8(c, 1u, count);
     if (1u <= count) {
-        i = 1u;
+        const uint16_t index = (uint16_t)(bp - 1u);
+        wr8(m, c->ss, index, 1u);
         for (;;) {
-            wr8(m, c->ss, (uint16_t)(bp - 1u), i);
 
             /* Read the first byte through the far pointer stored at DS:49DE plus 6700h + [DS:49EDh] + 1. */
             pos = inc16(c, rd16(m, c->ds, 0x49EDu));
             di = les(m, c, c->ds, 0x49DEu);
             di = add16(c, di, pos);
             set_dl(c, rd8(m, c->es, (uint16_t)(di + 0x6700u)));
-            wr8(m, c->ds, (uint16_t)((uint16_t)i + 0x7005u), get_dl(c));
+            load_index(m, c, bp);
+            wr8(m, c->ds, (uint16_t)(c->di + 0x7005u), get_dl(c));
 
             /* Read the second byte through the far pointer stored at DS:49DE plus 6700h + [DS:49EDh] + 2. */
             pos = inc16(c, inc16(c, rd16(m, c->ds, 0x49EDu)));
             di = les(m, c, c->ds, 0x49DEu);
             di = add16(c, di, pos);
             set_dl(c, rd8(m, c->es, (uint16_t)(di + 0x6700u)));
-            wr8(m, c->ds, (uint16_t)((uint16_t)i + 0x7085u), get_dl(c));
+            load_index(m, c, bp);
+            wr8(m, c->ds, (uint16_t)(c->di + 0x7085u), get_dl(c));
 
             /* Advance stream offset by 2. */
             pos = inc16(c, inc16(c, rd16(m, c->ds, 0x49EDu)));
             wr16(m, c->ds, 0x49EDu, pos);
 
-            set_al(c, i);
-            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-            c->di = c->ax;
+            load_index(m, c, bp);
             kind = rd8(m, c->ds, (uint16_t)(c->di + 0x7005u));
             set_al(c, kind);
             if (kind == 1u || kind == 2u || kind == 3u) {
                 pos = inc16(c, rd16(m, c->ds, 0x49EDu));
                 wr16(m, c->ds, 0x49EDu, pos);
+                pos = rd16(m, c->ds, 0x49EDu);
                 di = les(m, c, c->ds, 0x49DEu);
                 di = add16(c, di, pos);
                 set_dl(c, rd8(m, c->es, (uint16_t)(di + 0x6700u)));
-                wr8(m, c->ds, (uint16_t)((uint16_t)i + 0x7045u), get_dl(c));
-                c->di = (uint16_t)i;
+                load_index(m, c, bp);
+                wr8(m, c->ds, (uint16_t)(c->di + 0x7045u), get_dl(c));
             } else if (kind == 0x80u) {
                 uint8_t slot = inc8(c, rd8(m, c->ss, (uint16_t)(bp - 2u)));
                 uint16_t val;
                 wr8(m, c->ss, (uint16_t)(bp - 2u), slot);
-                c->di = (uint16_t)i;
-                set_al(c, rd8(m, c->ds, (uint16_t)((uint16_t)i + 0x7085u)));
+                load_index(m, c, bp);
+                set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x7085u)));
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                 val = c->ax;
                 wr16(m, c->ss, (uint16_t)(bp - 6u), val);
+                val = rd16(m, c->ss, (uint16_t)(bp - 6u));
                 cmp16(c, val, 0u);
                 if (val > 0u) {
-                    set_al(c, (uint8_t)val);
+                    set_al(c, rd8(m, c->ss, (uint16_t)(bp - 6u)));
                     push16(m, c, c->ax);
-                    set_al(c, slot);
+                    set_al(c, rd8(m, c->ss, (uint16_t)(bp - 2u)));
                     push16(m, c, c->ax);
                     if (!call_near_1153(m, c, 0x00BFu)) {
                         return;
                     }
                 } else {
-                    set_al(c, slot);
+                    set_al(c, rd8(m, c->ss, (uint16_t)(bp - 2u)));
                     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                     set_cl(c, 8u);
-                    di = shl16(c, (uint16_t)slot, 8u);
+                    di = shl16(c, c->ax, 8u);
                     wr8(m, c->ds, (uint16_t)(di + 0x6FC8u), 0u);
                     c->di = di;
                 }
@@ -87,16 +97,19 @@ static void ovl_0025_0000(machine *m, cpu *c)
                 wr8(m, c->ss, (uint16_t)(bp - 2u), slot);
                 pos = inc16(c, rd16(m, c->ds, 0x49EDu));
                 wr16(m, c->ds, 0x49EDu, pos);
+                pos = rd16(m, c->ds, 0x49EDu);
                 di = les(m, c, c->ds, 0x49DEu);
                 di = add16(c, di, pos);
                 set_dl(c, rd8(m, c->es, (uint16_t)(di + 0x6700u)));
-                wr8(m, c->ds, (uint16_t)((uint16_t)i + 0x7045u), get_dl(c));
+                load_index(m, c, bp);
+                wr8(m, c->ds, (uint16_t)(c->di + 0x7045u), get_dl(c));
 
-                c->di = (uint16_t)i;
-                set_al(c, rd8(m, c->ds, (uint16_t)((uint16_t)i + 0x7085u)));
+                load_index(m, c, bp);
+                set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x7085u)));
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                 push16(m, c, c->ax);
-                set_al(c, rd8(m, c->ds, (uint16_t)((uint16_t)i + 0x7045u)));
+                load_index(m, c, bp);
+                set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x7045u)));
                 push16(m, c, c->ax);
                 if (!call_near_06AF(m, c, 0x0113u)) {
                     return;
@@ -117,7 +130,7 @@ static void ovl_0025_0000(machine *m, cpu *c)
             if (flag_z(c)) {
                 break;
             }
-            i = inc8(c, i);
+            wr8(m, c->ss, index, inc8(c, rd8(m, c->ss, index)));
         }
     }
 

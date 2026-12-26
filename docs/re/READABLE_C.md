@@ -3,9 +3,10 @@
 [readable_c.csv](readable_c.csv) says for every credited routine whether its credited C is readable.
 [readable_progress.json](readable_progress.json) holds the count over the locked total. Both are made by
 `tools/readable/readable_count.py --write`; CI runs `--check`. The columns `credited_file` and `credited_symbol`
-are kept by hand; `kind` and `basis` are not. For 383 rows they are those of
-the checker's case file; for 373 of the others the evidence document names the file or the function; for 3 it names them
-only inside the name of a script or test, and for 12 name and address agree.
+are kept by hand; `kind` and `basis` are not. For rows registered in
+[`check_dos16_handlers.py`](../../tests/recovered/check_dos16_handlers.py), use the
+source and symbol in the corresponding case file. Other mappings were established
+from the evidence document, the checker or test it names, or a matching name and address.
 
 ## The rule
 

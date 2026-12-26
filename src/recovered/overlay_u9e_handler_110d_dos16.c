@@ -37,7 +37,8 @@ static void convert_byte(machine *m, cpu *c)
     load_pointer(m, c, ARG_B);
     uint8_t value = rd8(m, c->es, c->di);
     cmp8(c, value, 0x65);
-    set_al(c, value);
+    load_pointer(m, c, ARG_B);
+    set_al(c, rd8(m, c->es, c->di));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     if (value <= 0x65) {
         c->ax = dec16(c, c->ax);

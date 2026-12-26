@@ -1,9 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_2442 0x2345u
-#define DOS16_SEG_244E 0x2345u
-#define DOS16_SEG_2463 0x2345u
-#define DOS16_SEG_2471 0x369Cu
-#define DOS16_SEG_24FD 0x49F3u
 DOS16_CALL_FAR(03E0, 005C)
 DOS16_CALL_FAR(03E0, 0061)
 DOS16_CALL_FAR(03E0, 0066)
@@ -85,14 +80,16 @@ static void res_00ba_2433(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - FRAME_COUNT), get_al(c));
     wr8(m, c->ss, (uint16_t)(c->bp - FRAME_KEPT), 0u);
 
-    cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_COUNT)), 0u);
-    if (rd8(m, c->ss, (uint16_t)(c->bp - FRAME_COUNT)) > 0u) {
+    const uint8_t compared_83 = rd8(m, c->ss, (uint16_t)(c->bp - FRAME_COUNT));
+    cmp8(c, compared_83, 0u);
+    if (compared_83 > 0u) {
         uint8_t limit = rd8(m, c->ss, (uint16_t)(c->bp - FRAME_COUNT));
         set_al(c, limit);
         wr8(m, c->ss, (uint16_t)(c->bp - FRAME_LIMIT), limit);
         set_al(c, 1u);
-        cmp8(c, 1u, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_LIMIT)));
-        if (1u <= rd8(m, c->ss, (uint16_t)(c->bp - FRAME_LIMIT))) {
+        const uint8_t compared_89 = rd8(m, c->ss, (uint16_t)(c->bp - FRAME_LIMIT));
+        cmp8(c, 1u, compared_89);
+        if (1u <= compared_89) {
             wr8(m, c->ss, (uint16_t)(c->bp - FRAME_IDX), 1u);
             for (;;) {
                 /* Call near 23B7h with [bp+0Ah]:[bp+8] and compare AL to es:[di+10Eh]. */
@@ -136,24 +133,27 @@ static void res_00ba_2433(machine *m, cpu *c)
                 cmp8(c, cur, cur_limit);
                 if (cur == cur_limit)
                     break;
-                wr8(m, c->ss, (uint16_t)(c->bp - FRAME_IDX), inc8(c, cur));
+                wr8(m, c->ss, (uint16_t)(c->bp - FRAME_IDX), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_IDX))));
             }
         }
 
         uint8_t kept = rd8(m, c->ss, (uint16_t)(c->bp - FRAME_KEPT));
         set_al(c, kept);
         wr8(m, c->ss, (uint16_t)(c->bp - FRAME_COUNT), kept);
-        wr8(m, c->ds, DS_LIST_COUNT, kept);
+        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_KEPT)));
+        wr8(m, c->ds, DS_LIST_COUNT, get_al(c));
     }
 
     /* Store count as return byte and copy DS:6718h[3*i] into DS:6DE4h[i] for i = 1..count. */
     uint8_t count = rd8(m, c->ss, (uint16_t)(c->bp - FRAME_COUNT));
     set_al(c, count);
     wr8(m, c->ss, (uint16_t)(c->bp - FRAME_RET_VAL), count);
-    wr8(m, c->ss, (uint16_t)(c->bp - FRAME_LIMIT), count);
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_COUNT)));
+    wr8(m, c->ss, (uint16_t)(c->bp - FRAME_LIMIT), get_al(c));
     set_al(c, 1u);
-    cmp8(c, 1u, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_LIMIT)));
-    if (1u <= rd8(m, c->ss, (uint16_t)(c->bp - FRAME_LIMIT))) {
+    const uint8_t compared_150 = rd8(m, c->ss, (uint16_t)(c->bp - FRAME_LIMIT));
+    cmp8(c, 1u, compared_150);
+    if (1u <= compared_150) {
         wr8(m, c->ss, (uint16_t)(c->bp - FRAME_IDX), 1u);
         for (;;) {
             uint16_t off = triple_index(c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_IDX)));
@@ -169,7 +169,7 @@ static void res_00ba_2433(machine *m, cpu *c)
             cmp8(c, cur, cur_limit);
             if (cur == cur_limit)
                 break;
-            wr8(m, c->ss, (uint16_t)(c->bp - FRAME_IDX), inc8(c, cur));
+            wr8(m, c->ss, (uint16_t)(c->bp - FRAME_IDX), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_IDX))));
         }
     }
 

@@ -1,10 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_0E44 0x2345u
-#define DOS16_SEG_0E66 0x2345u
-#define DOS16_SEG_0F1B 0x2345u
-#define DOS16_SEG_0F38 0x2345u
-#define DOS16_SEG_0F55 0x2345u
-#define DOS16_SEG_0F72 0x2345u
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_NEAR(00B7)
 
@@ -112,8 +106,9 @@ static void res_0709_0dd3(machine *m, cpu *c)
 
         wr16(m, c->ss, limit_off, rd16(m, c->ss, end_off));
         c->ax = rd16(m, c->ss, start_off);
-        cmp16(c, c->ax, rd16(m, c->ss, limit_off));
-        if (c->ax <= rd16(m, c->ss, limit_off)) {
+        const uint16_t compared_109 = rd16(m, c->ss, limit_off);
+        cmp16(c, c->ax, compared_109);
+        if (c->ax <= compared_109) {
             wr16(m, c->ss, row_off, c->ax);
             for (;;) {
                 if (!clear_plane_m0(m, c, 0xB800u, row_off, span_off, 0x0E46u))
@@ -121,8 +116,9 @@ static void res_0709_0dd3(machine *m, cpu *c)
                 if (!clear_plane_m0(m, c, 0xBA00u, row_off, span_off, 0x0E68u))
                     return;
                 c->ax = rd16(m, c->ss, row_off);
-                cmp16(c, c->ax, rd16(m, c->ss, limit_off));
-                if (c->ax == rd16(m, c->ss, limit_off))
+                const uint16_t compared_118 = rd16(m, c->ss, limit_off);
+                cmp16(c, c->ax, compared_118);
+                if (c->ax == compared_118)
                     break;
                 wr16(m, c->ss, row_off, inc16(c, rd16(m, c->ss, row_off)));
             }
@@ -169,8 +165,9 @@ static void res_0709_0dd3(machine *m, cpu *c)
 
                 wr16(m, c->ss, limit_off, rd16(m, c->ss, end_off));
                 c->ax = rd16(m, c->ss, start_off);
-                cmp16(c, c->ax, rd16(m, c->ss, limit_off));
-                if (c->ax <= rd16(m, c->ss, limit_off)) {
+                const uint16_t compared_166 = rd16(m, c->ss, limit_off);
+                cmp16(c, c->ax, compared_166);
+                if (c->ax <= compared_166) {
                     wr16(m, c->ss, row_off, c->ax);
                     for (;;) {
                         if (!clear_plane_m2(m, c, 0xB800u, x_off, row_off, span_off, 0x0F1Du))
@@ -182,8 +179,9 @@ static void res_0709_0dd3(machine *m, cpu *c)
                         if (!clear_plane_m2(m, c, 0xBE00u, x_off, row_off, span_off, 0x0F74u))
                             return;
                         c->ax = rd16(m, c->ss, row_off);
-                        cmp16(c, c->ax, rd16(m, c->ss, limit_off));
-                        if (c->ax == rd16(m, c->ss, limit_off))
+                        const uint16_t compared_179 = rd16(m, c->ss, limit_off);
+                        cmp16(c, c->ax, compared_179);
+                        if (c->ax == compared_179)
                             break;
                         wr16(m, c->ss, row_off, inc16(c, rd16(m, c->ss, row_off)));
                     }

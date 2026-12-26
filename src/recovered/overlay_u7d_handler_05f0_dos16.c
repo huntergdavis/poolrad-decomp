@@ -1,16 +1,9 @@
 #include "dos16.h"
-#define DOS16_SEG_0636 0x2345u
-#define DOS16_SEG_063B 0x369Cu
-#define DOS16_SEG_067A 0x369Cu
-#define DOS16_SEG_0698 0x2345u
-#define DOS16_SEG_069D 0x369Cu
-#define DOS16_SEG_06D0 0x369Cu
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(0709, 0626)
 DOS16_CALL_NEAR(0565)
 
 static void ovl_007d_05f0(machine *m, cpu *c) {
-  int8_t i;
   uint8_t sel;
   uint8_t row;
 
@@ -18,10 +11,18 @@ static void ovl_007d_05f0(machine *m, cpu *c) {
   c->bp = c->sp;
   c->sp = sub16(c, c->sp, 0x0110);
 
-  for (i = 0; i <= 6; i++) {
-    wr8(m, c->ss, (uint16_t)(c->bp - 1), (uint8_t)i);
-    c->di = (uint16_t)((int16_t)i * 2);
+  const uint16_t index = (uint16_t)(c->bp - 1u);
+  const uint16_t row_slot = (uint16_t)(c->bp - 0x10u);
+  wr8(m, c->ss, index, 0u);
+  for (;;) {
+    set_al(c, rd8(m, c->ss, index));
+    cbw(c);
+    c->di = shl16(c, c->ax, 1u);
     wr16(m, c->ss, (uint16_t)(c->bp + c->di - 0x000F), 0x000A);
+    const uint8_t current = rd8(m, c->ss, index);
+    cmp8(c, current, 6u);
+    if (current == 6u) break;
+    wr8(m, c->ss, index, inc8(c, rd8(m, c->ss, index)));
   }
 
   sel = rd8(m, c->ss, (uint16_t)(c->bp + 6));
@@ -49,20 +50,17 @@ static void ovl_007d_05f0(machine *m, cpu *c) {
     return;
   }
 
-  row = 0x0B;
-  wr8(m, c->ss, (uint16_t)(c->bp - 0x0010), row);
-
-  for (i = 4; i >= 3; i--) {
-    wr8(m, c->ss, (uint16_t)(c->bp - 1), (uint8_t)i);
-
-    row = rd8(m, c->ss, (uint16_t)(c->bp - 0x0010));
+  wr8(m, c->ss, row_slot, 0x0Bu);
+  wr8(m, c->ss, index, 4u);
+  for (;;) {
+    row = rd8(m, c->ss, row_slot);
     set_al(c, row);
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = inc16(c, c->ax);
     push16(m, c, c->ax);
     set_al(c, 0x11);
     push16(m, c, c->ax);
-    set_al(c, (uint8_t)i);
+    set_al(c, rd8(m, c->ss, index));
     cbw(c);
     c->di = shl16(c, c->ax, 1);
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + c->di - 0x000F)));
@@ -70,7 +68,7 @@ static void ovl_007d_05f0(machine *m, cpu *c) {
     c->di = (uint16_t)(c->bp - 0x0110);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    set_al(c, (uint8_t)i);
+    set_al(c, rd8(m, c->ss, index));
     cbw(c);
     c->di = shl16(c, c->ax, 1);
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x6DC2)));
@@ -106,8 +104,11 @@ static void ovl_007d_05f0(machine *m, cpu *c) {
       return;
     }
 
-    row = (uint8_t)(rd8(m, c->ss, (uint16_t)(c->bp - 0x0010)) + 3u);
-    wr8(m, c->ss, (uint16_t)(c->bp - 0x0010), row);
+    wr8(m, c->ss, row_slot, add8(c, rd8(m, c->ss, row_slot), 3u));
+    const uint8_t current = rd8(m, c->ss, index);
+    cmp8(c, current, 3u);
+    if (current == 3u) break;
+    wr8(m, c->ss, index, dec8(c, rd8(m, c->ss, index)));
   }
 
   row = rd8(m, c->ss, (uint16_t)(c->bp - 0x0010));

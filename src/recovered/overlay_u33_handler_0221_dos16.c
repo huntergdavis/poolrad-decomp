@@ -22,22 +22,25 @@ static int inherited_byte(machine *m, cpu *c, uint16_t distance)
     return value < 128 ? value : value - 256;
 }
 
-static bool in_bounds(cpu *c, uint8_t coordinate, uint8_t last)
+static bool in_bounds(machine *m, cpu *c, uint16_t local, uint8_t last)
 {
     /* The first failing comparison supplies the return FLAGS. */
+    uint8_t coordinate = rd8(m, c->ss, local);
     cmp8(c, coordinate, 0);
     if (coordinate >= 0x80)
         return false;
+    coordinate = rd8(m, c->ss, local);
     cmp8(c, coordinate, last);
     return coordinate <= last;
 }
 
-static void write_glyph(machine *m, cpu *c, uint8_t column, uint8_t row)
+static void write_glyph(machine *m, cpu *c, uint16_t column_slot, uint16_t row_slot)
 {
     uint8_t glyph = rd8(m, c->ss, (uint16_t)(c->bp + ARG_GLYPH));
     set_bl(c, (uint8_t)(glyph + 1u));
+    uint8_t column = rd8(m, c->ss, column_slot);
     c->cx = column;
-    c->ax = row;
+    c->ax = rd8(m, c->ss, row_slot);
     mul16(c, GRID_WIDTH);
 
     c->di = les(m, c, c->ds, GRID_PTR);
@@ -63,8 +66,11 @@ static void plot_clipped(machine *m, cpu *c)
     uint8_t row = get_al(c);
     wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_ROW), row);
 
-    if (in_bounds(c, column, GRID_WIDTH - 1) && in_bounds(c, row, GRID_HEIGHT - 1))
-        write_glyph(m, c, column, row);
+    const uint16_t column_slot = (uint16_t)(c->bp - LOCAL_COLUMN);
+    const uint16_t row_slot = (uint16_t)(c->bp - LOCAL_ROW);
+    if (in_bounds(m, c, column_slot, GRID_WIDTH - 1) &&
+        in_bounds(m, c, row_slot, GRID_HEIGHT - 1))
+        write_glyph(m, c, column_slot, row_slot);
 }
 
 static void ovl_0033_0221(machine *m, cpu *c)

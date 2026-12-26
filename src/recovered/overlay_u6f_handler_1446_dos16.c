@@ -1,7 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_14CD 0x2345u
-#define DOS16_SEG_14F5 0x2345u
-#define DOS16_SEG_1577 0x369Cu
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_FAR(0AF8, 0DC0)
 DOS16_CALL_FAR(00AC, 0025)
@@ -76,7 +73,7 @@ static void ovl_006f_1446(machine *m, cpu *c)
         push16(m, c, c->cs);
         push16(m, c, c->di);
         if (!call_0AF8_0DC0(m, c, 0x14f7u)) return;
-        if (/* FLAGS: +14F7 uses the zero flag returned by 0AF8:0DC0. */ (c->flags & 0x40u) == 0u) {
+        if (/* FLAGS: Call at +14F2 returns the zero flag tested at +14F7. */ (c->flags & 0x40u) == 0u) {
             c->di = les(m, c, c->ss, cursor);
             set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0xbfu)));
             set_ah(c, xor8(c, get_ah(c), get_ah(c)));

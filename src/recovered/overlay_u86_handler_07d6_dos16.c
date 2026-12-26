@@ -1,10 +1,4 @@
 #include "dos16.h"
-#define DOS16_SEG_07EC 0x2345u
-#define DOS16_SEG_080C 0x2345u
-#define DOS16_SEG_0823 0x2345u
-#define DOS16_SEG_0849 0x2345u
-#define DOS16_SEG_0860 0x2345u
-#define DOS16_SEG_0883 0x369Cu
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(00BA, 26C2)
 
@@ -82,6 +76,7 @@ static void ovl_0086_07d6(machine *m, cpu *c) {
   } else if ((cmp8(c, mode, 0x43), flag_z(c))) {
     res = 0x05A0;
   } else {
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 6)));
     push16(m, c, c->ax);
     if (!call_00BA_26C2(m, c, 0x0885)) {
       return;
@@ -100,8 +95,9 @@ static void ovl_0086_07d6(machine *m, cpu *c) {
   }
 
   wr16(m, c->ss, (uint16_t)(c->bp - 4), res);
-  wr16(m, c->ss, (uint16_t)(c->bp - 2), res);
-  c->ax = res;
+  c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 4));
+  wr16(m, c->ss, (uint16_t)(c->bp - 2), c->ax);
+  c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 2));
   c->sp = c->bp;
   c->bp = pop16(m, c);
   retf(m, c, 2);
