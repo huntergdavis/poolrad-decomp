@@ -8,13 +8,19 @@ when prove() below succeeds on the original bytes in the same run:
   * walking every path from the routine's start and from the return of every call,
     no path gets to the address (walk());
   * the same holds when the walk also starts, with every value and flag unknown,
-    at each instruction of the routine whose address stands as a word anywhere in
-    the unit (words_inside()): a push / ret or a table could go there. Not
-    followed: a computed jump into the middle of an instruction, or to a target
-    that is calculated and stands nowhere as a word;
+    at each instruction of the routine that the unit names (words_inside()): its
+    address stands as a word or as the byte of a push imm8, where a push / ret or
+    a table could go, or bytes outside the routine, walked or not, form a near
+    jump or call to it (jumped_to());
   * nothing found in the rest of the unit leads into it (outside_references()).
     Where that cannot follow a path it refuses; it does not model more.
     docs/re/RES_00BA_2B5E_CPU.md lists what is checked and what is assumed.
+
+The proof is made for the pinned file (GAME.OVR SHA-256 872964a3...; the checker
+refuses any other). It leaves open: jumps into the middle of an instruction;
+targets that are calculated and stand as a word nowhere in the unit (words in
+the data segment or in other units are not looked at); and jumps in bytes that
+the walk does not reach, to the middle of an instruction.
 
 The walk knows very little, on purpose. It follows the values of 8- and 16-bit
 registers and of [bp+d] words and bytes, and only through cmp, a conditional
@@ -38,6 +44,7 @@ LOOPS = ("loop", "loope", "loopne", "jcxz")
 RETURNS = ("ret", "retf", "iret")
 CALLS = ("call", "lcall", "int", "int1", "int3", "into")
 LATER = ("iretd", "syscall", "sysenter", "sysret", "sysexit", "xbegin")     # they leave; the walk knows no way how
+PREFIXES = bytes.fromhex("262e363e64656667f0f2f3")
 MOST_PAIRS = 1 << 16          # more combinations than this and a jump may go either way
 
 
@@ -307,7 +314,8 @@ def outside_references(code, start, end, address, stub_entries, insns):
     seen = set()
     while work:                                  # follow the code from every start outside
         a = work.pop()
-        while 0 <= a < len(code) and a not in seen and not start <= a < end:
+        while a not in seen and not start <= a < end:
+            need(0 <= a < len(code), "a path outside the routine leaves the unit", hex(a))
             seen.add(a)
             i = next(cs.disasm(code[a:a + 16], a, 1), None)
             need(i is not None, "code outside the routine does not decode", hex(a))
@@ -330,36 +338,50 @@ def outside_references(code, start, end, address, stub_entries, insns):
 
     # Without trusting the decode above: no bytes outside the routine form a near
     # jump or call to the address, and no word in the unit holds it (a table).
+    for p, t in jumped_to(code, start, end):
+        need(t != address, "bytes outside the routine may jump to the address", hex(p))
+    at = code.find(address.to_bytes(2, "little"))
+    need(at < 0, "a word in the unit holds the address", hex(at))
+
+
+def jumped_to(code, start, end):
+    """(position, target) of every near jump or call that bytes outside the routine form, walked or not."""
     for p in range(len(code)):
         if start <= p < end:
             continue
         op, size = code[p], None
-        following = code[p + 1:p + 3]
-        if op == 0x66 and following[:1] in (b"\xe8", b"\xe9"):       # 32-bit displacement
-            size, width = 6, 4
-        elif op == 0x66 and len(following) == 2 and following[0] == 0x0F and 0x80 <= following[1] <= 0x8F:
-            size, width = 7, 4
+        following = code[p + 1:p + 2]
+        if op == 0x66:                               # 32-bit displacement, perhaps with more prefixes behind
+            q = p + 1
+            while q < min(p + 14, len(code)) and code[q] in PREFIXES:
+                q += 1
+            if code[q:q + 1] in (b"\xe8", b"\xe9"):
+                size, width = q - p + 5, 4
+            elif q + 1 < len(code) and code[q] == 0x0F and 0x80 <= code[q + 1] <= 0x8F:
+                size, width = q - p + 6, 4
         elif op in (0xE8, 0xE9):
             size, width = 3, 2
-        elif op == 0x0F and p + 1 < len(code) and 0x80 <= code[p + 1] <= 0x8F:
+        elif op == 0x0F and following and 0x80 <= following[0] <= 0x8F:
             size, width = 4, 2
         elif 0x70 <= op <= 0x7F or op == 0xEB or 0xE0 <= op <= 0xE3:
             size, width = 2, 1
         if size is None or p + size > len(code):
             continue
         rel = int.from_bytes(code[p + size - width:p + size], "little", signed=True)
-        need((p + size + rel) & 0xFFFF != address, "bytes outside the routine may jump to the address", hex(p))
-    at = code.find(address.to_bytes(2, "little"))
-    need(at < 0, "a word in the unit holds the address", hex(at))
+        yield p, (p + size + rel) & 0xFFFF
 
 
 def words_inside(code, start, end, insns):
-    """Every instruction address of the routine, past its first, that stands as a word anywhere in the unit.
+    """Every instruction of the routine, past its first, that the unit names: the walk starts there too.
 
-    The routine's own bytes count: code outside can read a word there.
+    Named by a word anywhere in the unit, by the sign-extended byte behind a 6A (push imm8), or as the target
+    of a near jump or call that bytes outside the routine form. The routine's own words and bytes count: code
+    outside can read them there.
     """
-    words = {int.from_bytes(code[p:p + 2], "little") for p in range(len(code) - 1)}
-    return sorted(w for w in words if start < w < end and w in insns)
+    named = {int.from_bytes(code[p:p + 2], "little") for p in range(len(code) - 1)}
+    named |= {(code[p + 1] - ((code[p + 1] & 0x80) << 1)) & 0xFFFF for p in range(len(code) - 1) if code[p] == 0x6A}
+    named |= {t for _, t in jumped_to(code, start, end)}
+    return sorted(w for w in named if start < w < end and w in insns)
 
 
 def prove(entries, start, end, routine_sha256, code, stub_entries):
@@ -367,13 +389,13 @@ def prove(entries, start, end, routine_sha256, code, stub_entries):
     body = code[start:end]
     need(sha256(body).hexdigest() == routine_sha256, "the routine is not the one in its case file")
     _, insns = walk(body, start)
-    # A computed return (push X / ret) or a table can go to any of these, with anything in the registers.
+    # A computed return (push X / ret), a table or a jump outside can go to any of these, with anything known.
     held = words_inside(code, start, end, insns)
     states, insns = walk(body, start, held)
     out, lines = set(), []
     if held:
-        lines.append("also walked, with every value unknown, from the addresses that stand as words in the unit: %s"
-                     % " ".join("%#x" % w for w in held))
+        lines.append("also walked, with every value unknown, from the addresses that the unit names (a word, a "
+                     "pushed byte, a near jump or call outside the routine): %s" % " ".join("%#x" % w for w in held))
     for e in entries:
         address = int(e["address"], 16)
         where = e["routine"], hex(address)

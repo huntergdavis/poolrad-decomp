@@ -224,11 +224,11 @@ class ReviewFindings(unittest.TestCase):
 
     def test_helper_without_prologue_jumps_back_to_the_compare(self):
         body, at, code = calls_a_helper("cmp")
-        self.refused("leads into it", code=code, body=body, dead=at["dead"])
+        self.refused("a path reaches it", code=code, body=body, dead=at["dead"])
 
     def test_helper_without_prologue_jumps_back_to_the_jump(self):
         body, at, code = calls_a_helper("jbe")
-        self.refused("leads into it", code=code, body=body, dead=at["dead"])
+        self.refused("a path reaches it", code=code, body=body, dead=at["dead"])
 
     def test_helper_without_prologue_that_only_returns_is_accepted(self):
         body, at, code = calls_a_helper(None)
@@ -263,7 +263,7 @@ class ReviewFindings(unittest.TestCase):
             with self.subTest(opcode):
                 start = self.behind() + 1                                 # behind a ret
                 rel = (self.at["dead"] - (start + size)).to_bytes(4, "little", signed=True)
-                self.refused("may jump", code=self.after("c3" + opcode + rel.hex()))
+                self.refused("a path reaches it", code=self.after("c3" + opcode + rel.hex()))
 
 
 class WordsThatNameTheRoutine(unittest.TestCase):
@@ -314,6 +314,93 @@ class WordsThatNameTheRoutine(unittest.TestCase):
         prove(self.body, [entry(self.body, self.at["dead"])], code=self.pushed(self.where["the compare"] + 1))
 
 
+def jump_to(at, hexed, width, target):
+    """The bytes of a near jump or call that stand at `at` and go to target."""
+    head = bytes.fromhex(hexed)
+    return head + (target - (at + len(head) + width)).to_bytes(width, "little", signed=True)
+
+
+FORMS = (("e9", 2), ("e8", 2), ("0f86", 2), ("eb", 1), ("76", 1), ("e2", 1),
+         ("66e9", 4), ("66e8", 4), ("660f86", 4), ("662ee9", 4), ("6667e9", 4), ("66f3e9", 4), ("66672ee8", 4))
+
+
+class JumpsThatOutsideBytesForm(unittest.TestCase):
+    """A near jump or call in any bytes outside the routine names its target, walked or not."""
+
+    def setUp(self):
+        self.body, self.at = byte_guard()
+        dead = self.at["dead"]
+        self.move, self.compare, self.jump, self.on = dead - 7, dead - 5, dead - 2, self.at["on"]
+
+    def behind_a_return(self, hexed, width, target):
+        made = unit(self.body)[0]
+        return made + b"\xc3" + jump_to(len(made) + 1, hexed, width, target)
+
+    def refused(self, code, stubs=None):
+        with self.assertRaisesRegex(AssertionError, "a path reaches it"):
+            prove(self.body, [entry(self.body, self.at["dead"])], code=code, stubs=stubs)
+
+    def accepted(self, code):
+        self.assertEqual(prove(self.body, [entry(self.body, self.at["dead"])], code=code)[0], {self.at["dead"]})
+
+    def test_refused_for_the_guards_compare_or_jump(self):
+        for hexed, width in FORMS:
+            for name, target in (("compare", self.compare), ("jump", self.jump)):
+                with self.subTest(hexed, to=name):
+                    self.refused(self.behind_a_return(hexed, width, target))
+
+    def test_accepted_where_the_guard_still_holds_from_there(self):
+        for hexed, width in FORMS:
+            for name, target in (("mov al,0", self.move), ("past the guard", self.on)):
+                with self.subTest(hexed, to=name):
+                    self.accepted(self.behind_a_return(hexed, width, target))
+
+    def test_code_that_runs_but_is_not_walked(self):
+        """A neighbour returns to a place with no prologue, which sets al and jumps to the guard's jump."""
+        head = len(unit(self.body)[0]) - 2                            # the neighbour's first instruction
+        for name, way, size in (("push / ret", lambda h: b"\x68" + h + b"\xc3", 4),
+                                ("push cs / push / retf", lambda h: b"\x0e\x68" + h + b"\xcb", 5),
+                                ("mov ax / push ax / ret", lambda h: b"\xb8" + h + b"\x50\xc3", 5)):
+            with self.subTest(name):
+                there = head + size + 2                               # behind pop bp / retf
+                ran = bytes.fromhex("b0053c00") + jump_to(there + 4, "e9", 2, self.jump)
+                self.refused(unit(self.body, after=way(there.to_bytes(2, "little")))[0] + ran)
+
+    def test_the_middle_of_an_instruction_stays_open(self):
+        self.accepted(self.behind_a_return("e9", 2, self.compare + 1))
+
+
+class PathsThatLeaveTheUnit(unittest.TestCase):
+    def setUp(self):
+        self.body, self.at = byte_guard()
+
+    def refused(self, code):
+        with self.assertRaisesRegex(AssertionError, "leaves the unit"):
+            prove(self.body, [entry(self.body, self.at["dead"])], code=code)
+
+    def test_a_jump_beyond_the_unit(self):
+        self.refused(unit(self.body, after=bytes.fromhex("e90010"))[0])
+
+    def test_running_off_the_end(self):
+        self.refused(unit(self.body)[0][:-2])                        # the neighbour has no pop bp / retf
+
+
+class PushedBytes(unittest.TestCase):
+    """push imm8 pushes the sign-extended byte: push / ret goes there without the address standing as a word."""
+
+    def test_the_guards_compare_as_a_pushed_byte(self):
+        body, at = byte_guard()
+        compare = at["dead"] - 5
+        self.assertLess(compare, 0x80)
+        code = unit(body, after=bytes((0x6A, compare, 0xC3)))[0]
+        with self.assertRaisesRegex(AssertionError, "a path reaches it"):
+            prove(body, [entry(body, at["dead"])], code=code)
+
+    def test_a_negative_byte_names_an_address_near_the_top(self):
+        code = bytes.fromhex("6a90c3") + bytes(0x10)
+        self.assertEqual(U.words_inside(code, 0xFF80, 0xFFA0, {0xFF90: None}), [0xFF90])
+
+
 class OtherWaysIn(unittest.TestCase):
     def setUp(self):
         self.body, self.at = byte_guard()
@@ -339,12 +426,12 @@ class OtherWaysIn(unittest.TestCase):
         for opcode in ("e9", "e8", "eb", "74"):
             for label in ("dead", "on"):
                 with self.subTest(opcode=opcode, label=label):
-                    self.refused("leads into it|may jump to the address", code=self.after(opcode, self.at[label]))
+                    self.refused("a path reaches it" if label == "dead" else "leads into it", code=self.after(opcode, self.at[label]))
 
     def test_bytes_the_decode_skips(self):
         hidden = bytes.fromhex("c3") + b"\xe9" + ((self.at["dead"] - (START + len(self.body) + 7))).to_bytes(
             2, "little", signed=True)
-        self.refused("may jump to the address", code=unit(self.body, after=hidden)[0])
+        self.refused("a path reaches it", code=unit(self.body, after=hidden)[0])
 
     def test_table_holds_the_address(self):
         table = bytes.fromhex("c3") + self.at["dead"].to_bytes(2, "little")
