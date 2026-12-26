@@ -823,6 +823,8 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
         for row_ in rows_:
             name = row_["id"]
             require_not_driver_internal(name, ready_helpers, table, "ready_helper")
+            require(not identity or name not in start_unit_rows.OFFSETS,
+                    f"{name}: credited by name only, never with an identity")
             resident_names = resident_addresses.get(owner_countable.image_start(name), ())
             owner_countable.check([name, *sorted(resident_names)], reasons.get(name),
                                   identity=identity, listed=countable, members=members)

@@ -418,7 +418,8 @@ def main():
     if args.apply:
         tests = subprocess.run([sys.executable, "-m", "unittest", "tools/overlay/test_function_queue.py",
             "tools/overlay/test_classify_overlay.py", "tools/overlay/test_function_alias_audit.py",
-            "tools/overlay/test_function_accounting_refresh.py", "tools/overlay/test_credited_without_identity.py"], cwd=root, capture_output=True, text=True)
+            "tools/overlay/test_function_accounting_refresh.py", "tools/overlay/test_credited_without_identity.py",
+            "tools/overlay/test_start_unit_rows.py"], cwd=root, capture_output=True, text=True)
         (out / "tests.log").write_text(tests.stdout + tests.stderr)
         require(tests.returncode == 0, "synthetic tests failed; published accounting unchanged")
         checks = (["git", "diff", "--check"], ["bash", "-n", "tools/oracle/prepare_run.sh", "tools/oracle/launch.sh"])

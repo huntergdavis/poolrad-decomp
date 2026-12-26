@@ -52,6 +52,14 @@ def export(credits=(), listed=(), resident=None):
                            [entry(n) for n in listed])
 
 
+class TableTest(unittest.TestCase):
+    def test_the_table_is_these_two_and_no_other(self):
+        self.assertEqual(su.OFFSETS, {HOOK: 0x42, INIT: 0xAC})
+        self.assertEqual(su.SLOTS, {INIT: 0, HOOK: 1})
+        self.assertEqual((su.UNIT, su.CODE), (0x16, (8, 190)))
+        self.assertEqual((su.PROGRAM_ENTRY, su.PROGRAM_ENTRY_ROW), ("RES_0000_00F6", "RES_IMAGE_000F6"))
+
+
 class QueueTest(unittest.TestCase):
     def test_nothing_changes_while_neither_is_listed(self):
         before = export(["OVL_0019_0010"])
@@ -213,6 +221,14 @@ class ReaderTest(unittest.TestCase):
             call([HOOK], [])
         with self.assertRaisesRegex(ValueError, "absent from the overlay queue"):
             call(["OVL_0016_0100"], ["OVL_0016_0100"])
+        with self.assertRaisesRegex(ValueError, "OVL_0016_0100: in the list without identity, absent"):
+            call([], ["OVL_0016_0100"])
+
+    def test_strict_candidate_queue_takes_no_identity_for_the_two(self):
+        for name in (HOOK, INIT):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "never with an identity"):
+                scq.load_queue(*scq_tests.fixture(), [credit("OVL_0019_0010"), credit(name)], None,
+                               identity_rows=[dict(id=name)], without_identity=[entry(name)])
 
 
 class TotalTest(unittest.TestCase):
@@ -236,17 +252,19 @@ class TotalTest(unittest.TestCase):
         return path
 
     def count(self, credits, listed, identities=()):
-        published = {r["id"] for r in csv.DictReader((DOCS / "strict_full_c_addresses.csv").read_text().splitlines())}
+        """The published tables with the two rows as given here, whether the tables hold their credits or not."""
+        two = set(su.OFFSETS)
         return progress.compute_strict_count(
             strict_csv=self.table("strict.csv", DOCS / "strict_full_c_addresses.csv",
-                                  [credit(n) for n in credits if n not in published]),
-            without_csv=self.table("without.csv", DOCS / "credited_without_identity.csv", [entry(n) for n in listed]),
+                                  [credit(n) for n in credits], drop=two),
+            without_csv=self.table("without.csv", DOCS / "credited_without_identity.csv",
+                                   [entry(n) for n in listed], drop=two),
             identity_csvs=(self.table("identities.csv", DOCS / "reviewed_function_identities.csv",
-                                      [dict(id=n) for n in identities]),))
+                                      [dict(id=n) for n in identities], drop=two),))
 
     def test_the_two_count_by_name_through_the_census_table(self):
-        published = self.count([], [])
-        self.assertEqual(self.count([HOOK, INIT], [HOOK, INIT]), published + 2)
+        without_them = self.count([], [])
+        self.assertEqual(self.count([HOOK, INIT], [HOOK, INIT]), without_them + 2)
         with self.assertRaisesRegex(ValueError, "does not resolve"):
             self.count([HOOK], [])
         with self.assertRaisesRegex(ValueError, "never with an identity"):
@@ -255,15 +273,21 @@ class TotalTest(unittest.TestCase):
             self.count(["OVL_0016_0100"], ["OVL_0016_0100"])
 
     def test_the_total_stays_771_when_the_rows_move_from_the_census_to_the_backlog(self):
+        """Both states are built here, so it does not matter which of them the published tables are in."""
+        two = set(su.OFFSETS)
         backlog = DOCS / "function_backlog_reconciliation.csv"
         census = DOCS / "function_backlog_census_only.csv"
         self.assertEqual(len(progress.named_routines()), 771)
-        rows = [dict(id=name, kind="callable", aliases=su.address(name)) for name in (HOOK, INIT)]
-        grown = self.table("backlog.csv", backlog, rows)
-        shrunk = self.table("census.csv", census, drop=(HOOK, INIT))
+        as_census = [dict(id=name, kind="callable") for name in (HOOK, INIT)]
+        as_backlog = [dict(id=name, kind="callable", aliases=su.address(name)) for name in (HOOK, INIT)]
+        without = self.table("backlog-without.csv", backlog, drop=two)
+        listed = self.table("census-with.csv", census, as_census, drop=two)
+        self.assertEqual(len(progress.named_routines(backlog_csv=without, census_csv=listed)), 771)
+        grown = self.table("backlog-with.csv", backlog, as_backlog, drop=two)
+        shrunk = self.table("census-without.csv", census, drop=two)
         self.assertEqual(len(progress.named_routines(backlog_csv=grown, census_csv=shrunk)), 771)
         with self.assertRaisesRegex(ValueError, "named twice"):
-            progress.named_routines(backlog_csv=grown, census_csv=census)
+            progress.named_routines(backlog_csv=grown, census_csv=listed)
 
 
 class UnitCodeTest(unittest.TestCase):
