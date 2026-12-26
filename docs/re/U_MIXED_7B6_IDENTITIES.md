@@ -29,13 +29,13 @@ The direct sites below are reached instructions in the caller's body; far sites 
 | Function | Caller or installer and site | Caller status |
 |---|---|---|
 | `OVL_001C_19B0` | near, `OVL_001C_2F2D` +3098h | game_verified |
-| `OVL_001E_0510` | near, `OVL_001E_09D7` +0BD7h | game_evidenced |
+| `OVL_001E_0510` | near, `OVL_001E_09D7` +0BD7h | game_evidenced, strict credit without a game identity |
 | `OVL_0020_0ECD` | near, `OVL_0020_1527` +1569h | game_evidenced, strict credit |
 | `OVL_002F_09DF` | near, `OVL_002F_031A` +03AAh | game_evidenced |
 | `OVL_0031_0B3C` | near, `OVL_0031_000F` +01E6h | game_evidenced, strict credit |
 | `OVL_0038_2122` | near, `OVL_0038_23A4` +23BBh; near, `OVL_0038_23C2` +23D9h | game_or_other_library_unresolved, strict credit; game_or_other_library_unresolved, strict credit |
 | `OVL_005E_2908` | far (stub `0068:0084`), `OVL_0031_10D7` +11F6h; near, `OVL_005E_0C6A` +0CA4h | game_evidenced, strict credit; game_evidenced, strict credit without a game identity |
-| `OVL_0077_0AB3` | far (stub `0085:0039`), `OVL_001E_0D09` +0DCAh; far (stub `0085:0039`), `OVL_0020_0ECD` +1036h; far (stub `0085:0039`), `OVL_0023_053E` +0639h; far (stub `0085:0039`), `OVL_002F_031A` +03B9h; far (stub `0085:0039`), `OVL_0068_0989` +0A4Dh, +0C65h; far (stub `0085:0039`), `OVL_006A_1E6F` +1F82h; far (stub `0085:0039`), `OVL_006C_0161` +03A4h | game_evidenced, strict credit; game_evidenced; game_evidenced, strict credit; game_evidenced; game_evidenced; game_evidenced, strict credit; game_evidenced |
+| `OVL_0077_0AB3` | far (stub `0085:0039`), `OVL_001E_0D09` +0DCAh; far (stub `0085:0039`), `OVL_0020_0ECD` +1036h; far (stub `0085:0039`), `OVL_0023_053E` +0639h; far (stub `0085:0039`), `OVL_002F_031A` +03B9h; far (stub `0085:0039`), `OVL_0068_0989` +0A4Dh, +0C65h; far (stub `0085:0039`), `OVL_006A_1E6F` +1F82h; far (stub `0085:0039`), `OVL_006C_0161` +03A4h | game_evidenced, strict credit; game_evidenced; game_evidenced, strict credit; game_evidenced; game_evidenced, strict credit; game_evidenced, strict credit; game_evidenced, strict credit |
 | `OVL_0086_2C43` | `OVL_0086_3413` `+3705h` stores stub `0096:0124` into `DS:6C64h` | game_verified, strict credit |
 
 ## Factor 2: operates on documented game state
