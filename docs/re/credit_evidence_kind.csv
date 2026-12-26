@@ -318,6 +318,7 @@ OVL_005E_2908,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_005E_2998,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_005E_2AA0,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_005E_2C3D,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
+OVL_005E_2DFA,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_005E_32E6,checker,u5e_caller_32e6_audit.py
 OVL_005E_3389,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_005E_3558,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
@@ -442,6 +443,7 @@ OVL_007F_0CEB,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
 OVL_007F_0F7E,audit,tools/overlay/u7f_state_flags_0f7e_audit.py
 OVL_007F_0FD2,checker,u7f_roll_class_0fd2_cpu_audit.py
 OVL_007F_1010,checker,u7f_caller_1010_audit.py
+OVL_007F_19B2,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
 OVL_0086_008A,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
 OVL_0086_028D,checker,u86_string_node_028d_audit.py
 OVL_0086_044E,checker,u86_sidecar_list_044e_audit.py
@@ -585,6 +587,7 @@ OVL_03BD_0350,checker,u33_cell_lookup_012b_audit.py
 OVL_03BD_047B,checker,u33_cell_lookup_012b_audit.py
 OVL_03BD_057A,checker,ovl_03bd_057a_cpu_audit.py
 OVL_03BD_05F3,checker,check_dos16_handlers.py;batch4a_vm_cpu_audit.py
+OVL_03BD_05FD,checker,check_dos16_handlers.py;batch16d_vm_insn_audit.py
 OVL_03BD_0E08,checker,ovl03bd_0e08_cpu_audit.py
 OVL_03BD_10C7,checker,check_dos16_handlers.py;batch16d_vm_insn_audit.py
 OVL_03C2_0000,checker,check_overlay_u3c2_sign_entry1_0000.py
@@ -690,6 +693,7 @@ RES_0464_1596,checker,check_dos16_handlers.py;batch5a_vm_cpu_audit.py
 RES_0464_15C7,checker,res0464_mirror_15c7_cpu_audit.py
 RES_0464_1951,checker,res0464_blit_1951_cpu_audit.py
 RES_0464_1B52,checker,res0464_flush_1b52_cpu_audit.py
+RES_0464_1E5C,checker,check_dos16_handlers.py
 RES_0464_248E,checker,res0464_ctor_248e_cpu_audit.py
 RES_0464_2595,checker,res0464_bitmap_release_2595_audit.py
 RES_0464_2A0D,checker,check_dos16_handlers.py
