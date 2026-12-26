@@ -79,7 +79,7 @@ if not __debug__:
     raise SystemExit("check_dos16_handlers.py needs assertions: run Python without -O")     # -O strips every assert, and so every check
 
 CHECKER_ROWS = ("OVL_0016_0042", "OVL_0016_00AC", "OVL_0017_0000", "OVL_0017_0206",
-                "OVL_0017_0627", "OVL_001C_0001", "OVL_001C_02E0", "OVL_001C_03B4",
+                "OVL_0017_0627", "OVL_0019_00FD", "OVL_001C_0001", "OVL_001C_02E0", "OVL_001C_03B4",
                 "OVL_001C_0450", "OVL_001C_0817", "OVL_001C_0856", "OVL_001C_0951",
                 "OVL_001C_0994", "OVL_001C_0BD1", "OVL_001C_0C74", "OVL_001C_0F08",
                 "OVL_001C_10D1", "OVL_001C_179B", "OVL_001C_19B0", "OVL_001C_1DB1",
