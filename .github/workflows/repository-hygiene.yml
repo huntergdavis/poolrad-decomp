@@ -67,6 +67,7 @@ jobs:
           python3 -m unittest discover -s tools/overlay -p 'test_function_queue.py'
           python3 -m unittest discover -s tools/overlay -p 'test_function_accounting_refresh.py'
           python3 -m unittest discover -s tools/overlay -p 'test_owner_countable.py'
+          python3 -m unittest discover -s tools/overlay -p 'test_start_unit_rows.py'
       - name: Test callable progress topline updater
         run: python3 -m unittest discover -s tools -p 'test_update_c_callable_progress.py'
       - name: Verify callable progress topline matches strict CSV
