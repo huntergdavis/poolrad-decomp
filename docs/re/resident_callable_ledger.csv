@@ -133,7 +133,7 @@ RPRO_08CB2,other_prologue,0x08CB2,0x08CC9,raw_pascal_prologue,0,1,0,0,unresolved
 RPRO_0A310,other_prologue,0x0A310,0x0A00D,raw_pascal_prologue,0,1,0,0,unresolved,candidate
 RPRO_0A400,other_prologue,0x0A400,0x0A0F9,raw_pascal_prologue,0,1,0,0,linked_crt_inferred,high_inference
 RPRO_0AA20,other_prologue,0x0AA20,0x0A716,raw_pascal_prologue,0,0,0,0,unresolved,candidate
-RNEAR_09E5C,near_only_start,0x09E5C,0x09B59,direct_near_target,0,0,3,0,unresolved,candidate
+RES_08AE_137C,near_only_start,0x09E5C,0x09B59,direct_near_target,0,0,3,0,unresolved,candidate
 RNEAR_09E91,near_only_start,0x09E91,0x09B8E,direct_near_target,0,0,3,0,unresolved,candidate
 RNEAR_0A222,near_only_start,0x0A222,0x09F1F,direct_near_target,0,0,5,0,unresolved,candidate
 RNEAR_0A28E,near_only_start,0x0A28E,0x09F8B,direct_near_target,0,0,5,0,unresolved,candidate

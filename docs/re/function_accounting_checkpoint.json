@@ -1,34 +1,34 @@
 {
   "artifacts_sha256": {
     "classification": "f6f1fc7fc01d5ce14082597e1ca27126b02d659bb4a66ba7e8c16dd4a935833d",
-    "credited_without_identity": "076556be6e43b7e5d8509163f5f65ab073c25a34205cf6d0e48e48ea83dc8b34",
-    "full_c_map": "5ac45b095b25c2365007f7f5f1d927920f3a629f1e6a998ffeed7b5527fcc79a",
+    "credited_without_identity": "fd6ae12526f95dce159af87c8725366ebb2de326f8268d379d48ba224056c737",
+    "full_c_map": "6130704963d3f7110b6207457220d064520495476866cdb62dc708fa76557c34",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "8ef5dc36978f4ba90f2fe4528a366351846e087dbd9732b98b0d1d404183a8d6",
+    "resident_audit": "7213f0acb76e6966a5823c1b543309920a01919ebde32645f4addd2639b6c91a",
     "reviewed_identities": "da5ceda08cc111bb0baeb141c179f6770a29964ef5ab4f40af8a454e7058ef3b",
     "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
   },
-  "credited_without_identity": 67,
+  "credited_without_identity": 68,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "3cba6d88341c2170f2d4af891b26c47e837891cecc333b035e75f6ee6a759246",
+  "queue_sha256": "e37bf82584d88b14d184d317bf8972cae9c7933ab2f32b570401c9bccbcb90f6",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; owner, 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\"; on the five interrupt routines, 2026-12-26T06:52Z: they count as reached, a closed exception; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md:1-235",
-    "body_bytes": 45,
-    "body_sha256": "7307263a3cf75d350b4ac4c02226dc74790e437194fb31922620ef24074e0c2f",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_01A5: 11 cases against the original instructions",
+    "body_bytes": 53,
+    "body_sha256": "2dbbe197d8c276b5cb7dc04dc19e0156b06d1772f880396de147fc244470696d",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_08AE_137C: 7 cases against the original instructions",
     "code_added_in_commit": "73c787305a44ecdc1f32d000e1e10d58b55c005c",
     "evidence_doc": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "RES_IMAGE_08C85",
+    "original_id": "RES_IMAGE_09E5C",
     "packet_pr_merge": "fac5dfd9e62b89a5f9dcadb6430501d8997bfd98",
     "review_pr": 2401,
     "reviewed_commit": "9fffba5c18b8e0624dee94918f3ea92ce32d5897",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "driver: change active state. OVL_0036_002D calls at +0464h; checks mode and can install or remove the timer hook before storing the argument in DS:5374h.",
+      "reason": "driver: timer-vector installation. RES_08AE_00DC calls near at +00F1h. Saves the old INT 08h vector, installs the handler and programs the PIT.",
       "ruling": "Owner 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\""
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 591,
-    "resident": 113
+    "resident": 114
   },
-  "strict_full_c_originals": 704,
+  "strict_full_c_originals": 705,
   "unknown_ownership": 166,
   "verified_game_by_domain": {
     "overlay": 554,
