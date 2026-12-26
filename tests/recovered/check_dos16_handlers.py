@@ -339,6 +339,9 @@ def never_run(row, entries):
     if "segment" in row:
         from dos16_resident_unreachable import prove
         addresses, lines = prove(row, entries, DOS, ROOT)
+    elif row["id"] == "OVL_001C_1EF8":
+        from dos16_1ef8_unreachable import prove
+        addresses, lines = prove(row, entries, DOS, ROOT)
     else:
         code, _, stub_entries = program(row)
         assert stub_entries is not None, (row["id"], "no overlay stub entries")
