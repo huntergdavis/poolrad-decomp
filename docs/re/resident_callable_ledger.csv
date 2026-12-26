@@ -15,7 +15,7 @@ RES_00BA_148B,overlay_called,0x0202B,0x02107,exact_pascal_prologue,5,0,0,0,game_
 RES_00BA_1509,overlay_called,0x020A9,0x02185,exact_pascal_prologue,10,0,0,0,game_verified,verified
 RES_00BA_15F7,overlay_called,0x02197,0x02273,exact_pascal_prologue,2,0,0,0,game_verified,verified
 RES_00BA_1693,overlay_called,0x02233,0x0230F,exact_pascal_prologue,42,0,1,0,game_verified,verified
-RES_00BA_16EC,overlay_called,0x0228C,0x02368,exact_pascal_prologue,63,0,4,0,unresolved,unresolved
+RES_00BA_16EC,overlay_called,0x0228C,0x02368,exact_pascal_prologue,63,0,4,0,game_verified,verified
 RES_00BA_17E3,overlay_called,0x02383,0x0245F,exact_pascal_prologue,19,0,1,0,game_verified,verified
 RES_00BA_1816,overlay_called,0x023B6,0x02492,exact_pascal_prologue,8,0,3,0,game_verified,verified
 RES_00BA_1892,overlay_called,0x02432,0x0250E,exact_pascal_prologue,8,0,4,0,game_verified,verified
@@ -52,7 +52,7 @@ RES_0464_0D71,overlay_called,0x053B1,0x053EA,exact_pascal_prologue,10,6,0,0,game
 RES_0464_15C7,overlay_called,0x05C07,0x05C40,exact_pascal_prologue,1,1,0,0,game_verified,verified
 RES_0464_1951,overlay_called,0x05F91,0x05FCA,exact_pascal_prologue,4,0,0,0,game_verified,verified
 RES_0464_1B52,overlay_called,0x06192,0x061CB,exact_pascal_prologue,13,5,0,0,game_verified,verified
-RES_0464_1E5C,overlay_called,0x0649C,0x064D5,exact_pascal_prologue,17,0,0,0,unresolved,unresolved
+RES_0464_1E5C,overlay_called,0x0649C,0x064D5,exact_pascal_prologue,17,0,0,0,game_verified,verified
 RES_0464_248E,overlay_called,0x06ACE,0x06B07,exact_pascal_prologue,6,1,2,0,game_verified,verified
 RES_0464_2595,overlay_called,0x06BD5,0x06C0E,exact_pascal_prologue,11,1,2,0,game_verified,verified
 RES_0464_2632,overlay_called,0x06C72,0x06CAB,exact_pascal_prologue,6,0,0,0,unresolved,unresolved
@@ -103,7 +103,7 @@ RES_042B_00A4,other_prologue,0x04354,0x0438D,raw_pascal_prologue,0,1,0,0,game_ve
 RES_0464_0000,other_prologue,0x04640,0x04679,raw_pascal_prologue,0,0,2,0,unresolved,candidate
 RES_0464_007B,other_prologue,0x046BB,0x046F4,raw_pascal_prologue,0,0,7,0,unresolved,candidate
 RES_0464_00CF,other_prologue,0x0470F,0x04748,raw_pascal_prologue,0,3,1,0,game_verified,verified
-RPRO_05AC4,other_prologue,0x05AC4,0x05AFD,raw_pascal_prologue,0,0,2,0,unresolved,candidate
+RES_0464_1484,other_prologue,0x05AC4,0x05AFD,raw_pascal_prologue,0,0,2,0,unresolved,candidate
 RES_0464_1509,other_prologue,0x05B49,0x05B82,raw_pascal_prologue,0,0,2,0,unresolved,candidate
 RES_0464_1596,other_prologue,0x05BD6,0x05C0F,raw_pascal_prologue,0,0,2,0,unresolved,candidate
 RPRO_0708A,other_prologue,0x0708A,0x070C3,raw_pascal_prologue,0,1,0,0,unresolved,candidate

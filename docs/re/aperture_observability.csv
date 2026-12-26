@@ -437,6 +437,7 @@ overlay_u3bd_first_wall.c,flat,no,no
 overlay_u3bd_handler_0000_dos16.c,flat,no,no
 overlay_u3bd_handler_0174_dos16.c,flat,no,no
 overlay_u3bd_handler_05f3_dos16.c,flat,no,no
+overlay_u3bd_handler_05fd_dos16.c,flat,no,no
 overlay_u3bd_handler_10c7_dos16.c,flat,no,no
 overlay_u3bd_in_grid_031f.c,flat,no,no
 overlay_u3bd_jne_080a.c,flat,no,no
@@ -557,6 +558,7 @@ overlay_u5e_handler_2908_dos16.c,flat,no,no
 overlay_u5e_handler_2998_dos16.c,flat,no,no
 overlay_u5e_handler_2aa0_dos16.c,flat,no,no
 overlay_u5e_handler_2c3d_dos16.c,flat,no,no
+overlay_u5e_handler_2dfa_dos16.c,flat,no,no
 overlay_u5e_handler_3389_dos16.c,flat,no,no
 overlay_u5e_handler_3558_dos16.c,flat,no,no
 overlay_u5e_handler_37e4_dos16.c,flat,no,no
@@ -620,6 +622,7 @@ overlay_u6c_handler_306d_dos16.c,flat,no,no
 overlay_u6c_handler_33e7_dos16.c,flat,no,no
 overlay_u6c_handler_34df_dos16.c,flat,no,no
 overlay_u6c_handler_35be_dos16.c,flat,no,no
+overlay_u6c_handler_382d_dos16.c,flat,no,no
 overlay_u6c_handler_42ed_dos16.c,flat,no,no
 overlay_u6c_record_release_0000_cpu.c,flat,no,no
 overlay_u6c_record_roll_sum_4235.c,flat,no,no
@@ -715,6 +718,7 @@ overlay_u7f_div5_leaves_cpu.c,bus,yes-with-ega-oracle,no
 overlay_u7f_entry0_0000_cpu.c,flat,no,yes
 overlay_u7f_entry0_2256.c,bus,yes-with-ega-oracle,no
 overlay_u7f_handler_0ceb_dos16.c,flat,no,no
+overlay_u7f_handler_19b2_dos16.c,flat,no,no
 overlay_u7f_number_0294_cpu.c,bus,yes-with-ega-oracle,no
 overlay_u7f_party_count_05e0.c,flat,no,no
 overlay_u7f_record_subtract_0020.c,flat,no,no
@@ -884,7 +888,9 @@ resident_00ba_0767_dos16.c,flat,no,no
 resident_00ba_08ef_dos16.c,flat,no,no
 resident_00ba_0973_cpu.c,bus,yes-with-ega-oracle,yes
 resident_00ba_09e3_dos16.c,flat,no,no
+resident_00ba_1073_dos16.c,flat,no,no
 resident_00ba_10ad_dos16.c,flat,no,no
+resident_00ba_16ec_dos16.c,flat,no,no
 resident_00ba_1892_dos16.c,flat,no,no
 resident_00ba_19de_dos16.c,flat,no,no
 resident_00ba_1feb_dos16.c,flat,no,no
@@ -928,8 +934,10 @@ resident_0464_0000_dos16.c,flat,no,no
 resident_0464_007b_dos16.c,flat,no,no
 resident_0464_00cf_dos16.c,flat,no,no
 resident_0464_00ff_dos16.c,flat,no,no
+resident_0464_1484_dos16.c,flat,no,no
 resident_0464_1509_dos16.c,flat,no,no
 resident_0464_1596_dos16.c,flat,no,no
+resident_0464_1e5c_dos16.c,flat,no,no
 resident_0464_2a0d_dos16.c,flat,no,no
 resident_0464_bitmap_release_2595_cpu.c,flat,no,no
 resident_0464_blit_1951_cpu.c,bus,yes-with-ega-oracle,yes
