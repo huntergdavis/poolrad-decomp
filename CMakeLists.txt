@@ -489,6 +489,28 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_handler_331a_dos16.c
                                     src/recovered/overlay_u31_handler_0fc1_dos16.c
                                     src/recovered/overlay_u6c_handler_1f37_dos16.c
+                                    src/recovered/overlay_u17_handler_0627_dos16.c
+                                    src/recovered/overlay_u1c_handler_0450_dos16.c
+                                    src/recovered/overlay_u1c_handler_2775_dos16.c
+                                    src/recovered/overlay_u1c_handler_32f8_dos16.c
+                                    src/recovered/overlay_u20_handler_04c9_dos16.c
+                                    src/recovered/overlay_u2f_handler_031a_dos16.c
+                                    src/recovered/overlay_u5e_handler_0712_dos16.c
+                                    src/recovered/overlay_u5e_handler_08b2_dos16.c
+                                    src/recovered/overlay_u5e_handler_1406_dos16.c
+                                    src/recovered/overlay_u5e_handler_1e16_dos16.c
+                                    src/recovered/overlay_u68_handler_0294_dos16.c
+                                    src/recovered/overlay_u68_handler_0d6d_dos16.c
+                                    src/recovered/overlay_u6c_handler_42ed_dos16.c
+                                    src/recovered/overlay_u7f_handler_0ceb_dos16.c
+                                    src/recovered/overlay_u3b0_handler_03bd_dos16.c
+                                    src/recovered/overlay_u3c6_handler_0e11_dos16.c
+                                    src/recovered/overlay_u31_handler_13ca_dos16.c
+                                    src/recovered/overlay_u6f_handler_069e_dos16.c
+                                    src/recovered/overlay_u77_handler_004a_dos16.c
+                                    src/recovered/overlay_u77_handler_0ef8_dos16.c
+                                    src/recovered/overlay_u86_handler_1b11_dos16.c
+                                    src/recovered/overlay_u1c_handler_2f2d_dos16.c
                                     src/recovered/overlay_u1c_handler_19b0_dos16.c
                                     src/recovered/overlay_u1e_handler_0510_dos16.c
                                     src/recovered/overlay_u31_handler_0b3c_dos16.c

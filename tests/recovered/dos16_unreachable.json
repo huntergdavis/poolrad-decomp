@@ -1,1 +1,18 @@
-[]
+[
+ {
+  "routine": "OVL_0017_0627",
+  "address": "0x075a",
+  "bytes": "e97f00",
+  "routine_sha256": "02adf3ddfc09a9cf558fe9735f53e78858bb4ec57471672d33be6082677f137d",
+  "proof": "guard-values",
+  "reason": "The jbe before it is always taken, because AL is 0 and no unsigned byte is below 0."
+ },
+ {
+  "routine": "OVL_006C_42ED",
+  "address": "0x43c0",
+  "bytes": "e98b00",
+  "routine_sha256": "c6e6d64b5bc9585934ecdd62ce2f7b5289a9401b74f4abc6d8c4fbd8dd7d3627",
+  "proof": "guard-values",
+  "reason": "It is entered only with [bp+0Ch] <= 0 signed, with no store between the compares, so jle is always taken."
+ }
+]
