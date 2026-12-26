@@ -2,7 +2,7 @@
 
 Zero credit. One pinned readable-C body and its fixtures. This packet installs only the twenty VP-authorized, proved never-run entries for this row. It changes no credit or accounting rows.
 
-Initial assembly base: `debdb98450eb8ca7e1e2df380accb43e2e5a83a2`; this packet is based on the reviewed proof head `fe44ac9398d3fff838ac6f2b1749b8a191e91f77`. The checker pins START.EXE and GAME.OVR; private media and listings are not included.
+Initial assembly base: `debdb98450eb8ca7e1e2df380accb43e2e5a83a2`; this packet includes the reviewed proof from `fe44ac9398d3fff838ac6f2b1749b8a191e91f77`, merged in main `8dbd659cc04f4aee7552e16e9cf527ea61921486`. The checker pins START.EXE and GAME.OVR; private media and listings are not included.
 
 ## Body
 
@@ -30,7 +30,7 @@ The twenty entries are exactly the +22CBh taken-edge block: +22F4h, +22F6h, +22F
 
 Starting at +2200h does not need assumption 1: it sets choice to 4 at `SS:[BP-1]`, and the later scratch store at +220Eh writes `SS:[BP-043Ah]`, a distinct byte 0439h away in the same segment. The later choice reload at +225Fh therefore cannot pass the choice-3 test at +22BDh, regardless of the far pointer.
 
-The proof also shares the [general never-run premises](RES_00BA_2B5E_CPU.md): original instructions and return frames remain intact, external overlay calls enter through the loader stubs, no calculated target that stands nowhere as a word supplies an alternate entry, and control does not enter the middle of an instruction. Assumption 2 also excludes corruption by the CPU's interrupt-entry pushes of FLAGS, CS and IP: the word and its pointer must not lie in the part of the stack those pushes write below SP.
+The proof also shares the [general never-run premises](RES_00BA_2B5E_CPU.md): original instructions and return frames remain intact, external overlay calls enter through the loader stubs, no calculated target that stands nowhere as a word supplies an alternate entry, and control does not enter the middle of an instruction. Assumption 2 also excludes corruption by the CPU's interrupt-entry pushes of FLAGS, CS and IP: the word and its pointer must not lie in the part of the stack those pushes write below SP. As the general walk does for every routine, this proof also assumes nothing asynchronously writes the frame bytes `[BP-1]` and `[BP-43Ah]`.
 
 ## Access observations
 

@@ -152,6 +152,42 @@ class Pinned(unittest.TestCase):
     def audit_pinned_files(self):
         return P.audit((C.DOS/'START.EXE').read_bytes(),(C.DOS/'GAME.OVR').read_bytes(),C.ROOT)
 
+    def test_pinned_word_scan_checks_expanded_image(self):
+        C.program(row())  # use the checker's overlay-tool search path
+        from resident_loader_map import unpack
+        image, *rest = unpack((C.DOS/'START.EXE').read_bytes())
+        changed = bytes(image) + P.PAIR.to_bytes(2,'little')
+        with patch('resident_loader_map.unpack',return_value=(changed,*rest)):
+            with self.assertRaisesRegex(AssertionError,r'pinned file word names \+25A7'):
+                self.audit_pinned_files()
+
+    def test_second_cross_boundary_root_refused(self):
+        finditer = P.re.finditer
+        def duplicate_pair(pattern,code,*args):
+            hits = finditer(pattern,code,*args)
+            if pattern==b'\xcb\x22':
+                return iter([*hits,SimpleNamespace(start=lambda: P.PAIR+1)])
+            return hits
+        with patch.object(P.re,'finditer',side_effect=duplicate_pair):
+            with self.assertRaisesRegex(AssertionError,r'another raw source names \+22CB'):
+                self.audit_pinned_files()
+
+    def test_incoming_edge_that_bypasses_cut_start_refused(self):
+        code=C.program(row())[0]
+        body={i.address:i for i in U.decoder().disasm(code[P.START:P.END],P.START)}
+        edges={a:P.next_ips(i,body) for a,i in body.items()}
+        edges[P.START] += (0x2204,)
+        with self.assertRaisesRegex(AssertionError,'decoded path bypasses the cut start'):
+            P.verify_cut(body,edges)
+
+    def test_resident_far_collision_without_fixup_refused(self):
+        code,fixups,stubs=C.program(row())
+        _,body=U.walk(code[P.START:P.END],P.START)
+        missing=P.RESIDENT_COLLISION[0]+3
+        self.assertIn(missing,fixups)
+        with self.assertRaisesRegex(AssertionError,'outside far offset enters the row'):
+            P.decode_outside(code,stubs,set(fixups)-{missing},body)
+
     def test_additional_store_or_call_refused_even_with_matching_cut_digest(self):
         code=C.program(row())[0]
         # A same-size store, and a direct call outside the row whose fallthrough
