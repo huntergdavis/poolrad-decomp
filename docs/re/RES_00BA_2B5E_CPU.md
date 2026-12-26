@@ -37,7 +37,7 @@ The proof is made for the pinned file (`GAME.OVR` SHA-256 `872964a32cef0fc32bbf8
 
 ### Forms that a case file declares
 
-A routine that is not plain far code with far calls says so in its case file, key by key, and each key is refused when the bytes do not call for it. The forms cover what the routines that need them use; the rest is refused, not modelled. An unknown key in a case file is refused too; `note` and `max_calls` are known and not read, and so is the `load` of a near call without `near_true`; the `load` of a `near_true` call is checked to be 0. Every number of a case file is a JSON integer (not a decimal, a boolean or text), and an `al` or `int` key is a plain decimal integer; the file is refused when it is read.
+A routine that is not plain far code with far calls says so in its case file, key by key, and each key is refused when the bytes do not call for it. The forms cover what the routines that need them use; the rest is refused, not modelled. An unknown key in a case file is refused too; `note` and `max_calls` are known and not used, and so is the `load` of a near call without `near_true`; the `load` of a `near_true` call is checked to be 0. Every number of a case file is a JSON integer (not a decimal, a boolean or text), and an `al` or `int` key is a plain decimal integer; the file is refused when it is read.
 
 | Key | What is accepted |
 | --- | --- |

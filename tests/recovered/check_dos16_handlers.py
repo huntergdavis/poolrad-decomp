@@ -53,7 +53,7 @@ poke at an IN, OUT or INT that the original reaches, the event a case stops at a
 INT that ends the program included; a "load" other than 0 on a near_true call; a
 key of a case file that is not known; and a number that is not a JSON integer, or an
 "al" or "int" key that is not a plain decimal integer (check_numbers()). Known and not
-read: "note", "max_calls" and the "load" of a near call without "near_true". "al" and
+used: "note", "max_calls" and the "load" of a near call without "near_true". "al" and
 pokes for events that never happen are ignored, as for calls.
 
 AF after a shift is undefined. The library sets it to 1. This checker builds the
@@ -74,6 +74,9 @@ import tempfile
 
 import dos16_targets
 import dos16_unreachable
+
+if not __debug__:
+    raise SystemExit("check_dos16_handlers.py needs assertions: run Python without -O")     # -O strips every assert, and so every check
 
 CHECKER_ROWS = ("OVL_0017_0000", "OVL_0017_0206", "OVL_001C_0001", "OVL_001C_02E0",
                 "OVL_001C_03B4", "OVL_001C_0817", "OVL_001C_0856", "OVL_001C_0951",

@@ -22,6 +22,9 @@ rests on the case file.
 import re
 import struct
 
+if not __debug__:
+    raise SystemExit("dos16_targets.py needs assertions: run Python without -O")     # -O strips every assert, and so every check
+
 STORE = re.compile(rb"\xb8(..)\xba(..)\xa3(..)\x89\x16(..)", re.S)
 PROLOGUE = b"\x55\x89\xe5"
 HALT = (0x0AF8, 0x00E9)

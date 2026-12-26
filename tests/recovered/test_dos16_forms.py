@@ -14,6 +14,7 @@ import io
 import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
 import types
@@ -1006,6 +1007,17 @@ class CaseNumbers(unittest.TestCase):
                     else:
                         with self.assertRaisesRegex(AssertionError, "must be an integer"):
                             C.load(data["id"])
+
+
+class Optimized(unittest.TestCase):
+    def test_python_without_assertions_is_refused(self):
+        """python -O strips every assert, so all checks would pass."""
+        for module in (C, T, C.dos16_unreachable):
+            with self.subTest(module=module.__name__):
+                done = subprocess.run([sys.executable, "-O", "-B", "-c", "import " + module.__name__],
+                                      cwd=Path(C.__file__).parent, capture_output=True, text=True)
+                self.assertNotEqual(done.returncode, 0)
+                self.assertIn("needs assertions: run Python without -O", done.stderr)
 
 
 class Every(unittest.TestCase):
