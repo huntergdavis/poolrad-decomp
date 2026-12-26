@@ -36,6 +36,9 @@ import json
 from pathlib import Path
 import re
 
+if not __debug__:
+    raise SystemExit("dos16_unreachable.py needs assertions: run Python without -O")     # -O strips every assert, and so every check
+
 LIST = Path(__file__).with_name("dos16_unreachable.json")
 KEYS = {"routine", "address", "bytes", "routine_sha256", "proof", "reason"}
 KIND = "guard-values"

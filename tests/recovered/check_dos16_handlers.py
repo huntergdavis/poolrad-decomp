@@ -50,10 +50,11 @@ is not the next address it names. A case may set what an INT returns: "int":
 {"<event number>": {"ax": .., "flags": ..}}, for AX, BX, CX, ES and FLAGS. Refused:
 a reply for an INT that does not return before the case's stop; "al" for an OUT and a
 poke at an IN, OUT or INT that the original reaches, the event a case stops at and the
-INT that ends the program included; a "load" other than 0 on a near_true call; and a
-key of a case file that is not known. Known and not read: "note", "max_calls" and the
-"load" of a near call. "al" and pokes for events that never happen are ignored, as for
-calls.
+INT that ends the program included; a "load" other than 0 on a near_true call; a
+key of a case file that is not known; and a number that is not a JSON integer, or an
+"al" or "int" key that is not a plain decimal integer (check_numbers()). Known and not
+used: "note", "max_calls" and the "load" of a near call without "near_true". "al" and
+pokes for events that never happen are ignored, as for calls.
 
 AF after a shift is undefined. The library sets it to 1. This checker builds the
 C with 0, as Unicorn leaves it, so it says nothing about AF after a shift.
@@ -74,6 +75,9 @@ import tempfile
 import dos16_targets
 import dos16_unreachable
 
+if not __debug__:
+    raise SystemExit("check_dos16_handlers.py needs assertions: run Python without -O")     # -O strips every assert, and so every check
+
 CHECKER_ROWS = ("OVL_0017_0000", "OVL_0017_0206", "OVL_001C_0001", "OVL_001C_02E0",
                 "OVL_001C_03B4", "OVL_001C_0817", "OVL_001C_0856", "OVL_001C_0951",
                 "OVL_001C_0994", "OVL_001C_0BD1", "OVL_001C_0C74", "OVL_001C_0F08",
@@ -82,47 +86,51 @@ CHECKER_ROWS = ("OVL_0017_0000", "OVL_0017_0206", "OVL_001C_0001", "OVL_001C_02E
                 "OVL_001C_2CCF", "OVL_001C_2DD3", "OVL_001C_2E10", "OVL_001C_3171",
                 "OVL_001C_31B4", "OVL_001E_0013", "OVL_001E_00BF", "OVL_001E_0249",
                 "OVL_001E_02ED", "OVL_001E_0401", "OVL_001E_0751", "OVL_001E_083A",
-                "OVL_001E_0928", "OVL_001E_0D09", "OVL_0020_0916", "OVL_0020_0B14",
-                "OVL_0020_0C06", "OVL_0020_0D38", "OVL_0020_12E8", "OVL_0020_1527",
-                "OVL_0023_0361", "OVL_0023_053E", "OVL_0025_0511", "OVL_0025_156D",
-                "OVL_0025_1684", "OVL_0025_1788", "OVL_0025_20CC", "OVL_002F_01F6",
-                "OVL_002F_0666", "OVL_002F_0880", "OVL_002F_0D45", "OVL_002F_0E45",
-                "OVL_002F_0FFF", "OVL_002F_10F6", "OVL_0031_000F", "OVL_0031_0203",
-                "OVL_0031_03E4", "OVL_0031_0545", "OVL_0031_0FC1", "OVL_0031_10D7",
-                "OVL_0033_1244", "OVL_0033_1E31", "OVL_0038_0058", "OVL_0038_017F",
-                "OVL_0038_0233", "OVL_0038_070F", "OVL_0038_0775", "OVL_0038_09C0",
-                "OVL_0038_0A65", "OVL_0038_0B1B", "OVL_0038_0BCF", "OVL_0038_0C4B",
-                "OVL_0038_0FAC", "OVL_0038_10DE", "OVL_0038_1168", "OVL_0038_12FB",
-                "OVL_0038_1399", "OVL_0038_1545", "OVL_0038_15EB", "OVL_0038_165D",
-                "OVL_0038_1671", "OVL_0038_1685", "OVL_0038_1699", "OVL_0038_16E6",
-                "OVL_0038_170B", "OVL_0038_176F", "OVL_0038_18B5", "OVL_0038_19D9",
-                "OVL_0038_1A19", "OVL_0038_1A4C", "OVL_0038_1AAA", "OVL_0038_1CAD",
-                "OVL_0038_1E77", "OVL_0038_23A4", "OVL_0038_23C2", "OVL_0038_2610",
-                "OVL_0038_2730", "OVL_0038_2866", "OVL_0038_28BF", "OVL_0038_2901",
-                "OVL_0038_2C1C", "OVL_0038_2EDA", "OVL_0038_2F57", "OVL_0038_317A",
-                "OVL_005E_0000", "OVL_005E_0123", "OVL_005E_02F9", "OVL_005E_0627",
-                "OVL_005E_0C6A", "OVL_005E_0D23", "OVL_005E_1085", "OVL_005E_1884",
-                "OVL_005E_1B1E", "OVL_005E_2414", "OVL_005E_26B0", "OVL_005E_2998",
-                "OVL_005E_2AA0", "OVL_005E_2C3D", "OVL_005E_3389", "OVL_005E_3558",
-                "OVL_005E_39D2", "OVL_005E_3A86", "OVL_005E_3B93", "OVL_0068_073B",
-                "OVL_0068_0818", "OVL_006A_036C", "OVL_006A_04A1", "OVL_006A_077A",
-                "OVL_006A_090A", "OVL_006A_13F1", "OVL_006A_1780", "OVL_006A_18E5",
-                "OVL_006A_1A97", "OVL_006A_1C59", "OVL_006A_1E6F", "OVL_006C_1F37",
-                "OVL_006C_306D", "OVL_006C_33E7", "OVL_006C_34DF", "OVL_006C_35BE",
-                "OVL_006F_0010", "OVL_006F_0482", "OVL_006F_0AEC", "OVL_006F_1262",
-                "OVL_006F_22D5", "OVL_0075_0006", "OVL_0075_02A4", "OVL_0075_06B3",
-                "OVL_0077_0608", "OVL_0077_0D70", "OVL_0077_1734", "OVL_0077_1A8A",
-                "OVL_0077_1F52", "OVL_0077_299C", "OVL_007D_03D5", "OVL_007D_0721",
-                "OVL_007D_0871", "OVL_007D_0925", "OVL_007D_09E7", "OVL_007D_0B0A",
-                "OVL_007D_0BB2", "OVL_007D_0C9A", "OVL_0086_08C3", "OVL_0086_0A91",
-                "OVL_0086_0F4F", "OVL_0086_100F", "OVL_0086_1040", "OVL_0086_106B",
-                "OVL_0086_10A7", "OVL_0086_1190", "OVL_0086_11DD", "OVL_0086_12A5",
-                "OVL_0086_136E", "OVL_0086_13D8", "OVL_0086_1439", "OVL_0086_14C7",
-                "OVL_0086_151B", "OVL_0086_1658", "OVL_0086_185B", "OVL_0086_190F",
-                "OVL_0086_19C3", "OVL_0086_1A8A", "OVL_0086_1F41", "OVL_0086_206F",
-                "OVL_0086_2217", "OVL_0086_228A", "OVL_0086_232F", "OVL_0086_2385",
-                "OVL_0086_24D6", "OVL_0086_2540", "OVL_0086_266B", "OVL_0086_2764",
-                "OVL_0086_2892", "OVL_0086_28BC", "OVL_0086_2BB7", "OVL_0086_2C09",
+                "OVL_001E_0928", "OVL_001E_09D7", "OVL_001E_0D09", "OVL_0020_0916",
+                "OVL_0020_0B14", "OVL_0020_0C06", "OVL_0020_0D38", "OVL_0020_12E8",
+                "OVL_0020_1527", "OVL_0023_0030", "OVL_0023_0361", "OVL_0023_053E",
+                "OVL_0025_0511", "OVL_0025_156D", "OVL_0025_1684", "OVL_0025_1788",
+                "OVL_0025_20CC", "OVL_002F_01F6", "OVL_002F_0666", "OVL_002F_0880",
+                "OVL_002F_0D45", "OVL_002F_0E45", "OVL_002F_0FFF", "OVL_002F_10F6",
+                "OVL_0031_000F", "OVL_0031_0203", "OVL_0031_03E4", "OVL_0031_0545",
+                "OVL_0031_07F2", "OVL_0031_0FC1", "OVL_0031_10D7", "OVL_0033_1244",
+                "OVL_0033_1E31", "OVL_0038_0058", "OVL_0038_017F", "OVL_0038_0233",
+                "OVL_0038_070F", "OVL_0038_0775", "OVL_0038_09C0", "OVL_0038_0A65",
+                "OVL_0038_0B1B", "OVL_0038_0BCF", "OVL_0038_0C4B", "OVL_0038_0FAC",
+                "OVL_0038_10DE", "OVL_0038_1168", "OVL_0038_12FB", "OVL_0038_1399",
+                "OVL_0038_1545", "OVL_0038_15EB", "OVL_0038_165D", "OVL_0038_1671",
+                "OVL_0038_1685", "OVL_0038_1699", "OVL_0038_16E6", "OVL_0038_170B",
+                "OVL_0038_176F", "OVL_0038_18B5", "OVL_0038_19D9", "OVL_0038_1A19",
+                "OVL_0038_1A4C", "OVL_0038_1AAA", "OVL_0038_1CAD", "OVL_0038_1E77",
+                "OVL_0038_23A4", "OVL_0038_23C2", "OVL_0038_2610", "OVL_0038_2730",
+                "OVL_0038_2866", "OVL_0038_28BF", "OVL_0038_2901", "OVL_0038_2C1C",
+                "OVL_0038_2EDA", "OVL_0038_2F57", "OVL_0038_317A", "OVL_005E_0000",
+                "OVL_005E_0123", "OVL_005E_02F9", "OVL_005E_0627", "OVL_005E_0C6A",
+                "OVL_005E_0D23", "OVL_005E_0E82", "OVL_005E_1085", "OVL_005E_116A",
+                "OVL_005E_1884", "OVL_005E_1B1E", "OVL_005E_2414", "OVL_005E_26B0",
+                "OVL_005E_2998", "OVL_005E_2AA0", "OVL_005E_2C3D", "OVL_005E_3389",
+                "OVL_005E_3558", "OVL_005E_37E4", "OVL_005E_39D2", "OVL_005E_3A86",
+                "OVL_005E_3B93", "OVL_0068_073B", "OVL_0068_0818", "OVL_0068_0989",
+                "OVL_006A_036C", "OVL_006A_04A1", "OVL_006A_05A4", "OVL_006A_077A",
+                "OVL_006A_090A", "OVL_006A_0B5B", "OVL_006A_13F1", "OVL_006A_1780",
+                "OVL_006A_18E5", "OVL_006A_1A97", "OVL_006A_1C59", "OVL_006A_1E6F",
+                "OVL_006C_0161", "OVL_006C_1F37", "OVL_006C_306D", "OVL_006C_33E7",
+                "OVL_006C_34DF", "OVL_006C_35BE", "OVL_006F_0010", "OVL_006F_0482",
+                "OVL_006F_0AEC", "OVL_006F_1262", "OVL_006F_1D58", "OVL_006F_22D5",
+                "OVL_0075_0006", "OVL_0075_02A4", "OVL_0075_06B3", "OVL_0077_0608",
+                "OVL_0077_0D70", "OVL_0077_14D0", "OVL_0077_1734", "OVL_0077_1A8A",
+                "OVL_0077_1F52", "OVL_0077_2156", "OVL_0077_24A7", "OVL_0077_299C",
+                "OVL_007D_03D5", "OVL_007D_0721", "OVL_007D_0871", "OVL_007D_0925",
+                "OVL_007D_09E7", "OVL_007D_0B0A", "OVL_007D_0BB2", "OVL_007D_0C9A",
+                "OVL_0086_008A", "OVL_0086_08C3", "OVL_0086_0A91", "OVL_0086_0F4F",
+                "OVL_0086_100F", "OVL_0086_1040", "OVL_0086_106B", "OVL_0086_10A7",
+                "OVL_0086_1190", "OVL_0086_11DD", "OVL_0086_12A5", "OVL_0086_136E",
+                "OVL_0086_13D8", "OVL_0086_1439", "OVL_0086_14C7", "OVL_0086_151B",
+                "OVL_0086_1658", "OVL_0086_185B", "OVL_0086_190F", "OVL_0086_19C3",
+                "OVL_0086_1A8A", "OVL_0086_1F41", "OVL_0086_206F", "OVL_0086_2217",
+                "OVL_0086_228A", "OVL_0086_232F", "OVL_0086_2385", "OVL_0086_24D6",
+                "OVL_0086_2540", "OVL_0086_266B", "OVL_0086_2764", "OVL_0086_2892",
+                "OVL_0086_28BC", "OVL_0086_295B", "OVL_0086_2BB7", "OVL_0086_2C09",
                 "OVL_0086_2E02", "OVL_0086_2E4D", "OVL_0086_2EE5", "OVL_0086_2F4D",
                 "OVL_0086_2FD0", "OVL_0086_3058", "OVL_0086_328A", "OVL_0086_331A",
                 "OVL_009E_0026", "OVL_009E_0160", "OVL_009E_0AE7", "OVL_009E_0C4F",
@@ -133,16 +141,17 @@ CHECKER_ROWS = ("OVL_0017_0000", "OVL_0017_0206", "OVL_001C_0001", "OVL_001C_02E
                 "OVL_03B9_0000", "OVL_03B9_0050", "OVL_03B9_0070", "OVL_03B9_0697",
                 "OVL_03BD_0000", "OVL_03BD_0174", "OVL_03BD_05F3", "OVL_03BD_10C7",
                 "OVL_03C6_00E3", "OVL_03C6_0105", "OVL_03C6_0127", "OVL_03C6_02D5",
-                "OVL_03C6_052B", "OVL_03C6_0996", "OVL_03C6_0AF8", "OVL_03C6_1298",
-                "OVL_03CE_0022", "OVL_03CE_01C8", "OVL_03D2_0004", "RES_00BA_0767",
-                "RES_00BA_08EF", "RES_00BA_09E3", "RES_00BA_10AD", "RES_00BA_1892",
-                "RES_00BA_19DE", "RES_00BA_1FEB", "RES_00BA_234A", "RES_00BA_255B",
-                "RES_00BA_272A", "RES_00BA_27D9", "RES_00BA_290B", "RES_00BA_2B5E",
-                "RES_00BA_2B88", "RES_00BA_2C48", "RES_03F1_0000", "RES_03F1_02E8",
-                "RES_042B_00A4", "RES_0464_0000", "RES_0464_007B", "RES_0464_00CF",
-                "RES_0464_00FF", "RES_0464_1509", "RES_0464_1596", "RES_0464_2A0D",
-                "RES_0709_0071", "RES_0709_017C", "RES_0709_0B66", "RES_0709_0C3F",
-                "RES_0802_0212", "RES_0802_0356", "RES_0802_0425", "RES_0899_0122")
+                "OVL_03C6_052B", "OVL_03C6_07D4", "OVL_03C6_0996", "OVL_03C6_0AF8",
+                "OVL_03C6_1298", "OVL_03CE_0022", "OVL_03CE_01C8", "OVL_03D2_0004",
+                "RES_00BA_0442", "RES_00BA_0767", "RES_00BA_08EF", "RES_00BA_09E3",
+                "RES_00BA_10AD", "RES_00BA_1892", "RES_00BA_19DE", "RES_00BA_1FEB",
+                "RES_00BA_234A", "RES_00BA_255B", "RES_00BA_272A", "RES_00BA_27D9",
+                "RES_00BA_290B", "RES_00BA_2B5E", "RES_00BA_2B88", "RES_00BA_2C48",
+                "RES_03F1_0000", "RES_03F1_02E8", "RES_042B_00A4", "RES_0464_0000",
+                "RES_0464_007B", "RES_0464_00CF", "RES_0464_00FF", "RES_0464_1509",
+                "RES_0464_1596", "RES_0464_2A0D", "RES_0709_0071", "RES_0709_017C",
+                "RES_0709_0B66", "RES_0709_0C3F", "RES_0802_0212", "RES_0802_0356",
+                "RES_0802_0425", "RES_0899_0122")
 
 ROOT = Path(__file__).resolve().parents[2]
 DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
@@ -204,7 +213,66 @@ def poke(ram, case, call):
 def load(row):
     data = json.loads((Path(__file__).parent / "dos16_cases" / (row + ".json")).read_text())
     assert data["id"] == row and data["cases"]
+    check_numbers(data)
     return data
+
+
+def check_numbers(row):
+    """Every number of a case file is a JSON integer: not a decimal, a boolean or text. 1.0 and True are equal
+    to 1 and would pass a comparison, but read otherwise where a number is looked up as text.
+
+    Hexadecimal text by design: "sha256", unit_header's "exe_sha256" and the bytes of a poke (its third
+    element). The one field that may be null: a case's "stop". The keys of a case's "al" and "int" count
+    events and are plain decimal integers. Texts that are not numbers ("id", "source", "symbol", "ret",
+    "events", "long_run", "note") are checked where they are used.
+    """
+    def number(value, *where):
+        assert type(value) is int, (row["id"], "a number of a case file must be an integer", where, value)
+
+    def hexadecimal(value, pattern, *where):
+        assert isinstance(value, str) and re.fullmatch(pattern, value), (
+            row["id"], "not the hexadecimal text of this field", where, value)
+
+    def numbers(holder, keys, *where):
+        for key in keys:
+            if key in holder:
+                number(holder[key], *where, key)
+
+    def tables(holder, *where):
+        for site, table, count, targets in holder.get("jtabs", ()):
+            for value in (site, table, count, *targets):
+                number(value, *where, "jtabs")
+
+    digest = "[0-9a-f]{64}"
+    numbers(row, ("unit", "segment", "start", "end"))
+    hexadecimal(row["sha256"], digest, "sha256")
+    for site, value in row["fixups"]:
+        number(site, "fixups")
+        number(value, "fixups")
+    tables(row)
+    if "unit_header" in row:
+        numbers(row["unit_header"], ("offset",), "unit_header")
+        hexadecimal(row["unit_header"]["exe_sha256"], digest, "unit_header", "exe_sha256")
+    for c in row["calls"]:
+        numbers(c, ("seg", "off", "far", "load", "args", "indirect", "near_true"), "call")
+        tables(c, "call")
+    for case in row["cases"]:
+        numbers(case, ("seed", "layout", "max_calls"), "case")
+        if case.get("stop") is not None:
+            number(case["stop"], "case", "stop")
+        for when, address, data in case.get("pokes", ()):
+            number(when, "poke", "event")
+            number(address, "poke", "address")
+            hexadecimal(data, "(?:[0-9a-fA-F]{2})*", "poke", "bytes")
+        for name in ("al", "int"):
+            for key in case.get(name, {}):
+                assert re.fullmatch("0|[1-9][0-9]*", key), (
+                    row["id"], "an event number must be a plain decimal integer", name, key)
+        for value in case.get("al", {}).values():
+            number(value, "case", "al")
+        for values in case.get("int", {}).values():
+            for value in values.values():
+                number(value, "case", "int")
 
 
 def resident_unit(image, ovr, unit):
@@ -411,7 +479,7 @@ def check_near_returns(row, code, ins):
             continue
         assert c["near_true"] == 1 and not c["far"], (row["id"], "near_true is for a near call", c["off"])
         assert c["args"] == 0, (row["id"], "near_true is only for a callee that ends in plain RET", c["off"])
-        assert c["load"] == 0, (row["id"], "a near_true call has load 0: a near call's load is not read", c["off"])
+        assert c["load"] == 0, (row["id"], "a near_true call has load 0", c["off"])
         for i in ins:
             if i.mnemonic == "call" and int(i.op_str, 16) == c["off"]:
                 before = ends.get(i.address)
@@ -476,6 +544,7 @@ def check_keys(row):
 def original(row):
     """The body from GAME.OVR or START.EXE with its call segments loaded, and the stub addresses."""
     check_keys(row)
+    check_numbers(row)          # also for a row that did not come through load()
     start, end = row["start"], row["end"]
     code, sites, _ = program(row)
     body = code[start:end]
