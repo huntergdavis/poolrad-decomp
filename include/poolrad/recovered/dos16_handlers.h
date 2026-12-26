@@ -60,6 +60,7 @@ pr_dos16_handler pr_ovl_005e_2414;
 pr_dos16_handler pr_ovl_005e_3b93;
 pr_dos16_handler pr_ovl_0068_073b;
 pr_dos16_handler pr_ovl_006c_1f37;
+pr_dos16_handler pr_ovl_001c_1ef8;
 pr_dos16_handler pr_ovl_006c_382d;
 pr_dos16_handler pr_res_0464_1484;
 pr_dos16_handler pr_res_00ba_1073;

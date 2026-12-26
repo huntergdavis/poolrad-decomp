@@ -14,5 +14,165 @@
   "routine_sha256": "c6e6d64b5bc9585934ecdd62ce2f7b5289a9401b74f4abc6d8c4fbd8dd7d3627",
   "proof": "guard-values",
   "reason": "The high word is nonpositive at +43B8h. JL at +43BCh takes the negative case, so JLE at +43BEh uses the same comparison on the zero case and skips +43C0h."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x22f4",
+  "bytes": "b001",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x22f6",
+  "bytes": "50",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x22f7",
+  "bytes": "b011",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x22f9",
+  "bytes": "50",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x22fa",
+  "bytes": "b026",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x22fc",
+  "bytes": "50",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x22fd",
+  "bytes": "b016",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x22ff",
+  "bytes": "50",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x2300",
+  "bytes": "b00a",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x2302",
+  "bytes": "50",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x2303",
+  "bytes": "b001",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x2305",
+  "bytes": "50",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x2306",
+  "bytes": "8dbeb2fb",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x230a",
+  "bytes": "16",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x230b",
+  "bytes": "57",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x230c",
+  "bytes": "bfd41e",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x230f",
+  "bytes": "0e",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x2310",
+  "bytes": "57",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x2311",
+  "bytes": "9a0b0bf80a",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
+ },
+ {
+  "routine": "OVL_001C_1EF8",
+  "address": "0x2316",
+  "bytes": "9a68070907",
+  "routine_sha256": "60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6",
+  "proof": "guard-values",
+  "reason": "Assumption 1: DS=load+0C7Ch and SS=load+14F2h keep the pointer DS:49D6h outside the stack. Assumption 2: no interrupt handler or device writes the word ES:[DI+582h] or its pointer between the two reads. Assumption 3: no code reads the cross-boundary pair at CS:25A7h as a target word."
  }
 ]
