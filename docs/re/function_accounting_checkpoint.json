@@ -1,34 +1,34 @@
 {
   "artifacts_sha256": {
     "classification": "f6f1fc7fc01d5ce14082597e1ca27126b02d659bb4a66ba7e8c16dd4a935833d",
-    "credited_without_identity": "8348ac36d80102f8c7e9be2f0d39aa03f4036ef9822b59a265cf7083f63dcf73",
-    "full_c_map": "0f8c1039c231d6a62175e4d994d31a6b70bd7f2bb696aa465ab423b39ab0a532",
+    "credited_without_identity": "02d6ee6cb1e16fac1bbcce550d90c8f8f6c885c59a48f5a58b4c65eef4951214",
+    "full_c_map": "8756f1e384dfe63c6be84b91ac89991a007e61fd05dfffbcc03ffabc0bd137f0",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "eb539a2e565387aeb2c0c06796dc0afc403d15675d3c15a818d9e2a706ef5be5",
+    "resident_audit": "b42b0796a37e15dbbce8679e391641b88376d9daf1c66101855d502d9fd83815",
     "reviewed_identities": "da5ceda08cc111bb0baeb141c179f6770a29964ef5ab4f40af8a454e7058ef3b",
     "reviewed_resident_identities": "c2a97b82cf0e6d46f1e342bdc2b766433c147c4da9238add81d2a36d17669eb2"
   },
-  "credited_without_identity": 59,
+  "credited_without_identity": 60,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 898,
-  "queue_sha256": "02bfc9d8c099757467d9d04f9783007d87ca15635939298422162c4b9f911b14",
+  "queue_sha256": "1b3e7a1f4ebc75b1728b59f941f6c7b15e6a8578f701e168921b05ee678bcc88",
   "reviewed_change": {
     "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; owner, 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\"; on the five interrupt routines, 2026-12-26T06:52Z: they count as reached, a closed exception; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
     "argument": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md:1-235",
-    "body_bytes": 113,
-    "body_sha256": "5a5fd5c3e982c984f5fb659dfc6f1a47e673ddcfebbbeebd4ecb8c40c0380de5",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_0709_0000: 20 cases against the original instructions",
-    "code_added_in_commit": "d0054ca8fd889c8059efecef7a843c625ebd9256",
+    "body_bytes": 32,
+    "body_sha256": "a88fd0caa6f04a9c644a895914c4fe187d2880def44d34c07ba28cd0300b3458",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_0802_0000: 7 cases against the original instructions",
+    "code_added_in_commit": "73c787305a44ecdc1f32d000e1e10d58b55c005c",
     "evidence_doc": "docs/re/U_MIXED_PACKET_9_IDENTITIES.md",
     "game_identity": false,
     "identity_delta": 0,
-    "original_id": "RES_IMAGE_07090",
+    "original_id": "RES_IMAGE_08020",
     "packet_pr_merge": "fac5dfd9e62b89a5f9dcadb6430501d8997bfd98",
     "review_pr": 2401,
     "reviewed_commit": "9fffba5c18b8e0624dee94918f3ea92ce32d5897",
@@ -37,16 +37,16 @@
     "strict_credit_delta": 1,
     "strict_full_c": true,
     "without_identity": {
-      "reason": "Sends constants to the EGA ports (register reset). Reads no DS address and no argument.",
-      "ruling": "VP 2026-12-25 (proposal for the 72 rows), by name"
+      "reason": "runtime helper: aligned FreeMem wrapper. RES_0802_0716 calls near at +0941h; the wrapper rounds the requested size up to an 8-byte boundary and calls SYSTEM FreeMem.",
+      "ruling": "Owner 2026-12-25: \"Yes.\" to \"Should the 18 driver and helper functions count toward the 771?\""
     }
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
     "overlay": 591,
-    "resident": 105
+    "resident": 106
   },
-  "strict_full_c_originals": 696,
+  "strict_full_c_originals": 697,
   "unknown_ownership": 166,
   "verified_game_by_domain": {
     "overlay": 554,
