@@ -38,5 +38,125 @@
   "routine_sha256": "ee35f98f513d5144e92e55e2afafbe176bba9ab65acc905ea151c19c5a9d713a",
   "proof": "guard-values",
   "reason": "Assumption: no calculated jump target. The resident ingress audit closes alternate entries to XOR AX,AX; CMP AX,[BP-23h]; JBE. Zero is never above an unsigned word, so its JMP fallthrough is unreachable."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x010a",
+  "bytes": "fe46d5",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: the step of the loop counter; only the jmp at +034Dh, one of the 15, goes there, and +0108h jumps over it."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x0330",
+  "bytes": "8d7ebc",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x0333",
+  "bytes": "16",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x0334",
+  "bytes": "57",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x0335",
+  "bytes": "bfe400",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x0338",
+  "bytes": "0e",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x0339",
+  "bytes": "57",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x033a",
+  "bytes": "9a0b0bf80a",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x033f",
+  "bytes": "b00e",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x0341",
+  "bytes": "50",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x0342",
+  "bytes": "9a680d0907",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x0347",
+  "bytes": "807ed503",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x034b",
+  "bytes": "7403",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x034d",
+  "bytes": "e9bafd",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; no way in from outside the group."
+ },
+ {
+  "routine": "OVL_0019_00FD",
+  "address": "0x0350",
+  "bytes": "9a00009908",
+  "routine_sha256": "d961c3c9737da5094851c50ce15bf7ac3b9bc0a63b8941c91e60816d7e19758d",
+  "proof": "guard-values",
+  "reason": "One of the 15 never-run instructions of this routine that are proved as one group: behind the jmp at +032Eh to the routine's end; only the je at +034Bh, one of the 15, goes there."
  }
 ]
