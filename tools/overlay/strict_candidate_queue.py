@@ -857,8 +857,11 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
     for credit in strict_rows:
         target = aliases.get(credit["id"])
         if target is None and credit["id"] in start_unit_rows.OFFSETS:
-            # Unit 16h is not in this overlay view; its credit is by name only, so there is nothing to rank.
+            # Unit 16h is not in this overlay view, so there is nothing to rank; the credit is checked all the same.
             require(credit["id"] in reasons, "strict full-C credit lacks verified game identity")
+            require(credit["evidence_doc"].startswith("docs/re/")
+                    and ".." not in credit["evidence_doc"].split("/"),
+                    "missing strict full-C provenance")
             continue
         if target is None:
             require(credit["id"].startswith("RES_"),
@@ -870,6 +873,9 @@ def load_queue(inventory, ledger_rows, classification_rows, strict_rows, near,
                 and ".." not in credit["evidence_doc"].split("/"),
                 "missing strict full-C provenance")
         strict_overlay.add(target["id"])
+    for name in sorted(set(reasons) & set(start_unit_rows.OFFSETS)):
+        require(any(credit["id"] == name for credit in strict_rows),
+                f"{name}: in the list without identity but not credited")
     full_models, partial_models = {}, set()
     resident_full, resident_callback = set(), set()
     for entry in partial_rows or []:

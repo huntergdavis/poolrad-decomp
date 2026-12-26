@@ -229,6 +229,8 @@ def export_queue(inventory, ledger, classifications, credits, resident=None, nea
             aliases[name] = entry_row
         require(credit["id"] in aliases, "strict full-C address is absent from queue")
         target = aliases[credit["id"]]
+        require(target["id"] not in start_unit_rows.OFFSETS or credit["id"] == target["id"],
+                f"{credit['id']}: {target['id']} is credited only under its canonical id")
         require(target["id"] not in credited, "strict full-C aliases double-credit an original")
         require(credit_allowed(target), "strict full-C credit lacks verified game identity and is not in the list without identity")
         require(credit.get("evidence_doc", "").startswith("docs/re/")

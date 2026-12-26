@@ -35,9 +35,7 @@ LOCKED_TOTAL = 771
 APPROVERS = ("PM", "Owner", "VP", "Poolrad Coordinator")
 # Segments of START.EXE that no queue row names yet, with the instruction that names them in the unpacked image.
 # 042Bh: relocated far call at image 0002Eh (0000:002E) to 042B:00A4.
-# 0000h: the main program's own segment. The loader jumps to 0000:0006 (resident_callable_coverage.py), where the
-# initialization calls run and fall into the entry at 000F6h. It names a routine below the next known segment only.
-RESIDENT_SEGMENTS = {0x0000, 0x042B}
+RESIDENT_SEGMENTS = {0x042B}
 
 
 def require(condition, message):
@@ -77,8 +75,13 @@ def resident_target(queue, name):
     rows = {row["original_address"]: row for row in queue["rows"] if row["domain"] == "resident"}
     start = credited_without_identity.resident_start(name)
     segments = {int(m[1], 16) for row in rows.values() for alias in row["aliases"]
-                for m in [re.fullmatch(r"(?:RES|SYS)_([0-9A-F]{4})_[0-9A-F]{4}", alias)] if m}
+                for m in [re.fullmatch(r"(?:RES|SYS)_([0-9A-F]{4})_[0-9A-F]{4}", alias)]
+                if m and alias != start_unit_rows.PROGRAM_ENTRY}
     segments |= RESIDENT_SEGMENTS
+    # Segment 0000 is the main program's own: the loader jumps to 0000:0006 (resident_callable_coverage.py), where
+    # the initialization calls run and fall into the entry. It is known for the entry's name alone.
+    if name == start_unit_rows.PROGRAM_ENTRY:
+        segments.add(0)
     require(int(match[2], 16) == max((s for s in segments if 16 * s <= start), default=None),
             "resident name does not use the segment of the routine")
     return rows.get(f"image:0x{start:05X}")

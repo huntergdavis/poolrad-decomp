@@ -288,7 +288,7 @@ def reconcile(queue, root):
         identifier = row["id"]
         kind, tier, kind_evidence = census_kind(row)
         decoded = ""
-        if identifier in start_unit_rows.OFFSETS:
+        if identifier in start_unit_rows.OFFSETS and row["strict_full_c"]:
             pass                                    # unit 16h has no ledger line
         elif row["domain"] == "overlay":
             require(identifier in ledger, "overlay missing ledger row")

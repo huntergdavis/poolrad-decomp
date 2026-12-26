@@ -75,6 +75,11 @@ class QueueTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "absent from queue"):
             export(["OVL_0019_0010", HOOK])
 
+    def test_the_credit_of_a_row_counts_only_under_its_canonical_id(self):
+        for name, alias in ((HOOK, "0x16:0x0042"), (INIT, "0x16:0x00ac")):
+            with self.subTest(alias), self.assertRaisesRegex(ValueError, "only under its canonical id"):
+                export(["OVL_0019_0010", alias], [name])
+
     def test_the_list_takes_no_alias(self):
         for name in ("0x16:0x0042", "STUB_0016_0025"):
             row = entry(name)
@@ -131,6 +136,16 @@ class ApprovalTest(unittest.TestCase):
                           first["credits"], first["without_identity"])
 
 
+    def test_listed_without_credit_and_credit_without_provenance_are_refused_by_the_strict_queue(self):
+        def call(strict):
+            return scq.load_queue(*scq_tests.fixture(), strict, None, without_identity=[entry(HOOK)])
+        with self.assertRaisesRegex(ValueError, "but not credited"):
+            call([])
+        for doc in ("bogus", "docs/re/../x.md"):
+            with self.subTest(doc), self.assertRaisesRegex(ValueError, "missing strict full-C provenance"):
+                call([dict(id=HOOK, evidence_doc=doc)])
+
+
 class ReaderTest(unittest.TestCase):
     """Each other tool that reads the queue takes the two rows, and no third one of the kind."""
 
@@ -156,6 +171,23 @@ class ReaderTest(unittest.TestCase):
 
     def classification(self):
         return [dict(row, bound="8", decoded="8", calls="0") for row in fixture()[2]]
+
+    def uncredited(self):
+        """One of the two rows as if it stood in the queue without its credit and its row without identity."""
+        queue = copy.deepcopy(self.queue)
+        row = next(r for r in queue["rows"] if r["id"] == HOOK)
+        row["strict_full_c"] = 0
+        del row["credited_without_identity"], row["strict_full_c_evidence"]
+        return queue
+
+    def test_a_row_without_its_credit_is_accepted_nowhere(self):
+        inventory, resident = fixture()[0], residents()
+        queue = self.uncredited()
+        with self.assertRaisesRegex(ValueError, "absent from independent registry"):
+            aa.audit_aliases(queue, inventory, resident)
+        queue["summary"].update(strict_full_c_originals=2)
+        with self.assertRaisesRegex(ValueError, "candidate sets differ"):
+            cq.rank_candidates(queue, [credit("OVL_0019_0010"), credit(INIT)], self.classification())
 
     def test_candidate_queue(self):
         credits = [credit(c) for c in self.credits]
@@ -301,9 +333,31 @@ class ProgramEntryTest(unittest.TestCase):
             with self.subTest(name), self.assertRaisesRegex(ValueError, "segment of the routine"):
                 self.plan(name)
 
+    def test_segment_0000_is_known_for_the_main_entry_alone(self):
+        """A verified routine with no name below the next known segment, before and after the entry has credit."""
+        resident = residents(resident_row("RPRO_000F0", 0xF0, "game_verified"),
+                             *self.resident["rows"])
+        before = export(["OVL_0019_0010"], resident=resident)
+        credited = export(["OVL_0019_0010", su.PROGRAM_ENTRY], resident=resident)
+        for queue, credits in ((before, self.credits), (credited, self.credits + [credit(su.PROGRAM_ENTRY)])):
+            for name in ("RES_0000_00F0", "RES_0000_0108"):
+                with self.subTest(name, credited=len(credits)), self.assertRaisesRegex(
+                        ValueError, "segment of the routine"):
+                    ar.plan_change(queue, credits, [], approval(name, without=False))
+
     def test_no_other_name_of_segment_0000_is_given_to_a_row(self):
         with self.assertRaisesRegex(ValueError, "absent from queue"):
             export(["RES_0000_0108"], resident=self.resident)
+
+
+class AuditedAliasTest(unittest.TestCase):
+    def test_the_entry_name_on_a_row_without_credit_is_refused(self):
+        resident = residents(resident_row("RPRO_000F6", 0xF6, "game_verified"))
+        queue = export(["OVL_0019_0010", su.PROGRAM_ENTRY], resident=resident)
+        row = next(r for r in queue["rows"] if r["id"] == su.PROGRAM_ENTRY_ROW)
+        row["strict_full_c"] = 0
+        with self.assertRaisesRegex(ValueError, "queue alias resolves to another original"):
+            aa.audit_aliases(queue, fixture()[0], copy.deepcopy(resident))
 
 
 @unittest.skipUnless(EXE.is_file() and OVR.is_file(), "needs the owner media")

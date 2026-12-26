@@ -85,7 +85,9 @@ def address_registry(inventory, resident):
 def audit_aliases(queue, inventory, resident):
     registry, expected = address_registry(inventory, resident)
     for row in queue["rows"]:                   # what neither the inventory nor the loader map can name
-        if row["id"] in start_unit_rows.OFFSETS:
+        if row.get("strict_full_c") != 1:      # without its credit neither exists
+            continue
+        if row["id"] in start_unit_rows.OFFSETS and row.get("credited_without_identity"):
             registry[row["id"]] = registry[start_unit_rows.address(row["id"])] = row["id"]
             expected.add(row["id"])
         elif row["id"] == start_unit_rows.PROGRAM_ENTRY_ROW and row["id"] in registry:
@@ -189,7 +191,8 @@ def rank_leaves(queue, features, claims, inventory, overlay):
     units = {u["stub_para"]: u for u in inventory["units"]}
     ranked, excluded, hash_groups = [], [], defaultdict(list)
     overlay_rows = [r for r in queue["rows"]           # the classifier has no line for unit 16h
-                    if r["domain"] == "overlay" and r["id"] not in start_unit_rows.OFFSETS]
+                    if r["domain"] == "overlay"
+                    and not (r["id"] in start_unit_rows.OFFSETS and r["strict_full_c"])]
     require(set(feature_map) == {r["original_address"] for r in overlay_rows}, "classifier IDs differ from queue")
     for row in overlay_rows:
         feature = feature_map[row["original_address"]]

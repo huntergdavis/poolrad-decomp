@@ -125,7 +125,8 @@ def rank_candidates(queue, credits, classification, domain="all", limit=None):
         require(span > 0 and decoded <= span, "invalid bounded-decode span")
         features[target["id"]] = dict(span_upper_bound=span, decoded_bytes=decoded, outgoing_calls=calls)
     require(set(features) == {key for key, row in rows.items() if row["domain"] == "overlay"}
-            - set(start_unit_rows.OFFSETS),                 # the classifier has no line for unit 16h
+            # the classifier has no line for unit 16h, whose rows exist only with their credit
+            - (set(start_unit_rows.OFFSETS) & credited),
             "classifier and overlay candidate sets differ")
     ranked = []
     for key, source in rows.items():
