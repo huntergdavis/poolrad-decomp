@@ -31,6 +31,12 @@ flag tests are tolerated.
 
 - It judges form, not correctness. Which credits are compared with the original bytes is a separate question
   ([CREDIT_EVIDENCE_KIND.md](CREDIT_EVIDENCE_KIND.md)).
+- It is no proof against disguise. CI sees that the table is fresh and applies the patterns above; it does not recognise,
+  for example, instruction dispatch through a table of functions or through decimal or enum labels, a FLAGS helper in
+  another C file, or a register machine written inside a `dos16.h` file. New C therefore still needs a reader. The two
+  reviews of the first version searched for such rows on 2026-12-26 and found none beyond those that are fixed.
+- It covers the credited version only. An older machine-level twin of the same routine may still be in the tree.
+- `borderline` is a pattern as well: the reader below called 15 of those rows machine level.
 - It does not judge names or comments, and it reads C by patterns, not with a compiler. On 2026-12-26 an independent
   reader judged 170 rows (all 87 that the first version of the script called borderline, all 64 without registers and
   19 of the machine-level ones): of these, no row that this script calls readable was rejected; three that it calls
@@ -45,4 +51,4 @@ since as readable. That list covered 359 rows. 30 of the 412 newer rows are mach
 line for it (2026-12-23) and before the shared `dos16.h` form was in use for them; reviews compared their results with
 the original and asked about readability only in general words. No tool checked the form, and the count of
 2026-12-26 was a subtraction, not a look at the code. The other one, `RES_08AE_160B`, has the shared form, but
-the script finds one case per address in it. From now on the form is checked here, on every pull request.
+the script finds one case per address in it. Since then CI refuses a pull request whose table or count is stale.
