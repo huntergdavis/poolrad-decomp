@@ -34,7 +34,7 @@ The applicable VP approvals are `RULING-IDENTITY-72.md` for `identity-72/PROPOSA
 | --- | --- | --- |
 | `OVL_007D_0000` | With identity (packet 7b): counts effects down | `OVL_007D_03D5 +0471h` near-calls `+0000h`. `+00ADh/+00B0h` take the party head from `DS:5D96h/5D98h`, defined by [RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md). `+00E5h/+00E9h` read the character's [effect list](EFFECT_LIST_NODE.md) at `C+7Fh/81h`. `+01A9h` compares the zero-extended amount in AX with the node word at `ES:[DI+1]`; `+01ADh JAE +01DAh` skips the subtraction path when the amount reaches or exceeds the word. On the other path, `+01B7h` subtracts AX from that word. `+01CAh/+01CEh` load the node's next pointer at `+5h/+7h`. The list document defines the structure; the countdown role comes from this body's subtraction. |
 | `OVL_0036_002D` | With (c): startup initialization | The program body `0000:00F6` far-calls loader stub `003E:0025` at image `+00FDh`. [GAMEPLAY_PATH.md](GAMEPLAY_PATH.md) maps it to unit `36h` entry 1, the `+082Dh` alias of `+002Dh`. `+003Dh` stores AX into `DS:49D2h`, the window-0 pointer offset ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)); `+03BAh/+03BDh` clear the active-character far pointer `DS:5D92h/5D94h` with AX=0 from `+03B8h`, and `+03D0h` writes byte 1 to the initial ECL file cell `DS:5376h` (same two documents). |
-| `OVL_006C_209F` | With (c): modify character | `OVL_006C_0161 +037Ch` near-calls `+209Fh`. `+21B8h` compares the unsigned key index with 6; `+21BCh JB +21C1h` enters the six-slot path. `+21C7h/+21CAh` load and sign-extend the saved index, `+21CBh/+21CEh` load the current record pointer from the frame and offset DI by the index, and `+21D0h` decrements `ES:[DI+10h]`. [DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv) describes the ability display bytes at `C+10h` and following; no broader equivalence under pointer aliasing is claimed. |
+| `OVL_006C_209F` | With (c): modify character | `OVL_006C_0161 +037Ch` near-calls `+209Fh`. `+21B8h` compares the unsigned selected row with 6; `+21BCh JB +21C1h` enters the six-slot path. `+21C7h/+21CAh` load and sign-extend the saved row, `+21CBh/+21CEh` load the current record pointer from the frame and offset DI by it, and `+21D0h` decrements `ES:[DI+10h]`. [DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv) describes the ability display bytes at `C+10h` and following; no broader equivalence under pointer aliasing is claimed. |
 | `RES_00BA_1A29` | With (a): flight drawing | `OVL_0038_1CAD +1D2Ch/+1DFEh` and `OVL_005E_3389 +3507h` far-call `00BA:1A29`. `+1B12h/+1B24h` load the map far pointer `DS:6716h/6718h`; `+1B16h/+1B28h` read its origin bytes `+2h/+3h`. At `+1B21h/+1B33h` the origin values in DX are subtracted from the respective coordinates in AX. [U3C6_REBUILD_03A0.md](U3C6_REBUILD_03A0.md) defines the pointer and its origin fields. |
 | `OVL_006C_29AE` | With (a, c): training | `OVL_006C_0161 +038Eh` near-calls `+29AEh`. `+29B5h` loads the active-character pointer from `DS:5D92h`; `+29B9h` compares its byte `C+10Ch` with 0 and `+29BFh JE +29E2h` takes the training arm on zero. The identity rests on the documented level-display slots starting at `C+96h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)): `+2EF3h` reads and compares the indexed byte with 0, `+2EF9h JLE +2F4Ch` skips nonpositive values, and on the eligible path `+2F18h` increments the byte in the record. |
 
@@ -87,7 +87,7 @@ The width observer compares whole-case access sets. The order observer compares 
 | `RES_00BA_1A29` | 78 | 0 | 0 | 0 |
 | `OVL_006C_29AE` | 106 | 56 | 57 | 87 |
 
-No write-set differences were reported. On 29AE, both extra and omitted C reads were measured. One trace example of a missing read is the original comparison of `SS:[BP−13h]` against 7 at `+2C7Dh`; another is a word read of `SS:[BP−19h]` at `+2F89h`. An example of an extra C read is of bytes in `SS:[BP−9]`, a word the original writes at `+2C2Ch`. These are trace examples, not an explanation for every read or every iteration.
+No write-set differences were reported. On 29AE, both extra and omitted C reads were measured. One trace example of a missing read is the original comparison of `SS:[BP−13h]` against 7 at `+2C7Dh`; another is the byte comparison of `SS:[BP−19h]` with 0 at `+2F89h`. An example of an extra C read is of bytes in `SS:[BP−9]`, a word the original writes at `+2C2Ch`. These are trace examples, not an explanation for every read or every iteration.
 
 
 The evaluation-order scan reports inspection sites in the packet bodies; those static matches are not failed comparisons. The complete production, GCC and Clang case receipts remain separate.
@@ -199,14 +199,14 @@ C line numbers refer to the pinned bodies. The repaired/late claim packs are `cl
 | 309/L326 | const+1 | case | Stored case 33: unchanged C passed and the exact mutation failed. (`cl-rrb/made.jsonl:1; mine case 1`) |
 | 410/L41, 412/L43, 461/L160, 559/L284, 568/L293, 583/L318 | remove | same-code | Matching optimized code and data directives. (`equiv/rr1.jsonl`) |
 | 446/L123 | remove | claim-read | 123: 4EC0+2*y and its high byte cannot touch 465C for any byte y. (`cl-rrb`) |
-| 447/L124 | remove | claim-read | 124: the unchanged y gives the identical doubled index at 125 and 136 on all rounds. (`cl-rrb`) |
+| 447/L124 | remove | claim-read | 124: the unchanged y gives the identical doubled index at 125 and 138 on all rounds. (`cl-rrb`) |
 | 449/L127 | remove | claim-read | 127: 5050+2*y and its high byte cannot touch 465C. (`cl-rrb`) |
 | 454/L135 | remove | claim-read | 135: DI already equals 2*y at 124; 125 cannot alias the counter. (`cl-rrb`) |
 | 457/L141 | remove | claim-read | 141: 51E0+2*y and its high byte cannot touch 465C; skipping the write cannot change it either. (`cl-rrb`) |
 | 459/L145, 470/L172, 487/L201 | remove | endless | Original sweep reached its CPU limit; the follow-up limit probe reported `endless`. (`reasons7b/auto.jsonl`) |
 | 463/L163 | remove | claim-read | 163: 6AFB+5*i cannot touch 465C. (`cl-rrb`) |
 | 464/L164 | remove | claim-read | 164: the unchanged i gives the same index; no counter alias. (`cl-rrb`) |
-| 465/L165 | remove | claim-read | 165: SI is assigned at 169 before any observer, including the exit round. (`cl-rrb`) |
+| 465/L165 | remove | claim-read | 165: SI already equals i from L160; the byte written at L161 (6AFB+5*i) cannot touch 465C for any byte i, so L163 reads the same i. Reason corrected after the PR review. (`cl-rrb`) |
 | 468/L168 | remove | claim-read | 168: neither word at 6AFC/6AFE+5*i can touch 465C. (`cl-rrb`) |
 | 480/L188 | remove | case | Stored case 34: unchanged C passed and the exact mutation failed. (`cl-rrb/made.jsonl:2; mine case 2`) |
 | 482/L194 | remove | claim-read | 194: the word at 6AAE+4*i cannot touch 465C. (`cl-rrb`) |
@@ -258,12 +258,12 @@ C line numbers refer to the pinned bodies. The repaired/late claim packs are `cl
 | 382/L191, 426/L293, 428/L298, 434/L310, 436/L315, 450/L354, 452/L359, 458/L371, 460/L376 | remove | flags-safe | Flag-rule check: no use before complete replacement of the changed arithmetic flags. (`flagrule/flagsafe.py`) |
 | 383/L193 | remove | claim-read | 193: stat is 0 on the right-stat-0 path, so 189 already sets DI to base; no intervening write. (`cl-rrb`) |
 | 384/L195 | remove | claim-read | line 195 FLAGS only; both branches reach load_class_sub_tbl, whose shl16 (CL=4) sets all six FLAGS before any outside call or return; b98 test uses the C value (`cl-l14`) |
-| 385/L198 | remove | claim-read | AL=cap is not read (cmp uses the C variable); next AX write is set_al+cbw in load_class_sub_tbl (line 205 path) before any outside call (`cl-l14`) |
+| 385/L198 | remove | claim-read | AL=cap is not read (cmp uses the C variable); next AX write is set_al+cbw in load_class_sub_tbl (called at line 209 on both paths) before any outside call (`cl-l14`) |
 | 387/L201 | remove | claim-read | 201: C uses values directly; carry through optional INC is overwritten by the later address/table arithmetic. (`cl-rrb`) |
 | 388/L203 | remove | claim-read | 203: same pointer as 199, no intervening RAM write. (`cl-rrb`) |
 | 390/L209 | remove | case | Stored case 129: unchanged C passed and the exact mutation failed. (`reasons7b/proof-20261226p.log:3; mine case 21`) |
 | 397/L224 | remove | claim-read | 224: no intervening write can change max; CL already set, and DL assignment/address computation replace other effects. (`cl-rrb`) |
-| 398/L225 | remove | claim-read | 225: the first comparison already set DL to the same max at 217; intervening class reload, comparisons and address calculation do not modify DL. (`cl-rrb`) |
+| 398/L225 | remove | claim-read | 225: the first comparison already set DL to the same max at 218; intervening class reload, comparisons and address calculation do not modify DL. (`cl-rrb`) |
 | 405/L244 | remove | case | Stored case 133: unchanged C passed and the exact mutation failed. (`cl-rrb/made.jsonl:19; mine case 14`) |
 | 407/L246 | remove | claim-read | 246: 244 already loaded the post-write pointer; only an AL load intervenes. (`cl-rrb`) |
 | 413/L264 | remove | case | Stored case 134: unchanged C passed and the exact mutation failed. (`reasons7b/proof-20261226p.log:4; mine case 22`) |
@@ -304,7 +304,7 @@ C line numbers refer to the pinned bodies. The repaired/late claim packs are `cl
 | 113/L360 | const+1 | claim-read | C360/+1D87: this changes flags only, not the STOP predicate. STOP=0 reaches C362 CMP before any update/call; STOP!=0 skips updates and reaches C401 CMP. (`cl-1a29`) |
 | 125/L402 | const+1 | claim-read | C402/+1E14: break predicate remains identical. A break reaches C407 CMP; an inner back-edge reaches C295 CMP. Neither uses the old flags before replacing all six. (`cl-1a29`) |
 | 147/L461 | const+1 | case | Stored case 89: unchanged C passed and the exact mutation failed. (`cl-1a29/made.jsonl:6; mine case 6`) |
-| 233/L103 | remove | layout | coordinator (the tool refuses a push): between the loads of DS:6716h at L95/L96 and L103 the only write is the push at L101, into the stack segment SS; it can change DS:6716h only if the stack overlaps it, excluded by the pinned layout (DS 0C7Ch, linear 12ED6h, below SS 14F2h = 14F20h). Open outside. (`layout ruling / hand check n233`) |
+| 233/L103 | remove | layout | coordinator (the tool refuses a push): between the loads of DS:6716h at L94 and L103 the only write is the push at L101, into the stack segment SS; it can change DS:6716h only if the stack overlaps it, excluded by the pinned layout (DS 0C7Ch, linear 12ED6h, below SS 14F2h = 14F20h). Open outside. (`layout ruling / hand check n233`) |
 | 269/L153 | remove | claim-read | C153/+1ABA: OR preserves AL; its flags can affect only the intermediate INC flags, not either branch's value or control flow. C159 XOR then C166 CMP kill all six before loop-back/exit. (`cl-1a29`) |
 | 282/L178 | remove | claim-read | C178/+1AF5: only the high byte of the X subtrahend may differ. The stored DX byte is identical; subsequent Y setup and C94–109 replace both AX/DX and all affected flags before the first view call. (`cl-1a29`) |
 | 285/L179 | remove | claim-read | C179/+1AFB: only the high byte of the X minuend may differ; low-byte DX store is identical. Y setup and the C94–109 view preparation kill the temporary register/flag differences. (`cl-1a29`) |
@@ -378,7 +378,7 @@ C line numbers refer to the pinned bodies. The repaired/late claim packs are `cl
 | 384/L189 | remove | claim-read | AL=race is overwritten before any call/return: class_xp_ptr set_al (not capped), next read_class_level, or set_al at 576/guild_mask_and after pass 1 (`cl-rra`) |
 | 385/L191, 386/L193, 393/L217, 394/L219, 402/L247, 403/L249, 408/L268, 409/L270, 419/L303, 644/L838, 655/L850 | remove | same-code | Matching optimized code and data directives. (`equiv/rr1.jsonl`) |
 | 387/L195, 389/L199, 390/L204, 392/L208, 395/L221, 396/L225, 398/L229, 399/L234, 401/L238, 404/L251, 405/L255, 410/L272, 411/L275, 412/L277, 413/L281, 415/L285, 416/L290, 418/L294, 420/L305, 421/L307, 422/L311, 424/L315, 425/L320, 427/L324 | remove | claim-read | flags only; is_class_capped is always followed by cmp8(capped,0) at line 479 before any call/return (`cl-rra`) |
-| 388/L197, 391/L206, 397/L227, 400/L236, 406/L257, 414/L283, 417/L292, 423/L313, 426/L322 | remove | claim-read | redundant reload: ES:DI already loaded from [bp-21h] by the earlier load in is_class_capped (line 186), no write in between (`cl-rra`) |
+| 388/L197, 391/L206, 397/L227, 400/L236, 406/L257, 414/L283, 417/L292, 423/L313, 426/L322 | remove | claim-read | redundant reload: ES:DI already loaded from [bp-21h] by the earlier load in is_class_capped (line 187), no write in between (`cl-rra`) |
 | 407/L259 | remove | claim-read | line 259 cmp only sets FLAGS; both returns go to caller, which writes [bp-1] or not and then `cmp8(capped,0)` (after is_class_capped) overwrites all six FLAGS before any outside call (`cl-l14`) |
 | 435/L349 | remove | case | Stored case 132: unchanged C passed and the exact mutation failed. (`cl-rra/made.jsonl:3; mine case 3`) |
 | 447/L379, 448/L386, 449/L393, 450/L400, 451/L407, 452/L414, 620/L803, 636/L827 | remove | flags-safe | Flag-rule check: no use before complete replacement of the changed arithmetic flags. (`flagrule/flagsafe.py`) |
@@ -388,7 +388,7 @@ C line numbers refer to the pinned bodies. The repaired/late claim packs are `cl
 | 495/L524 | remove | claim-read | AX already = [bp-9] from line 518; no write in between (`cl-rra`) |
 | 496/L525 | remove | claim-read | DX already = [bp-7] from line 519; no write in between (`cl-rra`) |
 | 498/L527 | remove | case | Stored case 133: unchanged C passed and the exact mutation failed. (`cl-rra/made.jsonl:4; mine case 4`) |
-| 501/L537 | remove | claim-read | flags only; cmp16 in cmp_i32_gt after loop (line 540) or add16 in read_class_level next round (`cl-rra`) |
+| 501/L537 | remove | claim-read | flags only; cmp16 in cmp_i32_gt_unsigned_lo after the loop (line 543) or add16 in read_class_level (line 465) next round (`cl-rra`) |
 | 507/L554 | remove | claim-read | flags only; same as n179 (`cl-rra`) |
 | 509/L557 | remove | claim-read | or8 after and16 with AH=0: AL==0 gives identical FLAGS for show_error call; AL!=0 -> guild_mask_and at 561 overwrites (`cl-rra`) |
 | 511/L562 | remove | claim-read | same as n509; AL!=0 -> cmp8 line 571 overwrites (`cl-rra`) |
