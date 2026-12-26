@@ -14,5 +14,21 @@
   "routine_sha256": "c6e6d64b5bc9585934ecdd62ce2f7b5289a9401b74f4abc6d8c4fbd8dd7d3627",
   "proof": "guard-values",
   "reason": "The high word is nonpositive at +43B8h. JL at +43BCh takes the negative case, so JLE at +43BEh uses the same comparison on the zero case and skips +43C0h."
+ },
+ {
+  "routine": "RES_0464_2632",
+  "address": "0x280a",
+  "bytes": "e9c900",
+  "routine_sha256": "ee35f98f513d5144e92e55e2afafbe176bba9ab65acc905ea151c19c5a9d713a",
+  "proof": "guard-values",
+  "reason": "Assumption: no calculated jump target. The resident ingress audit closes alternate entries to XOR AX,AX; CMP AX,[BP-23h]; JBE. Zero is never above an unsigned word, so its JMP fallthrough is unreachable."
+ },
+ {
+  "routine": "RES_0464_2632",
+  "address": "0x295a",
+  "bytes": "e9aa00",
+  "routine_sha256": "ee35f98f513d5144e92e55e2afafbe176bba9ab65acc905ea151c19c5a9d713a",
+  "proof": "guard-values",
+  "reason": "Assumption: no calculated jump target. The resident ingress audit closes alternate entries to XOR AX,AX; CMP AX,[BP-23h]; JBE. Zero is never above an unsigned word, so its JMP fallthrough is unreachable."
  }
 ]
