@@ -185,16 +185,16 @@ The checker reports no difference in registers, whole FLAGS, or RAM contents at 
 
 The pinned sweeps record 7,524 changes: 6,514 detected, 141 that did not compile, and 869 accounted for here.
 
-`case` identifies a stored case that passes unchanged C and detects the exact change on local replay. `same-code` compares optimized GCC output with opaque memory operations; neither a table declaration nor an initializer is included. `flags-safe` requires original flags to be replaced before observation. `endless` is a repeated loop state, not a time limit. `claim-read` is a reader’s reason, not a proof. `layout` applies only to the disjoint placement stated for that change and is open outside it. Review moved `OVL_005E_0712` n140, `OVL_007F_0CEB` n297 and `OVL_0086_1B11` n190 from `claim-read` to `layout`.
+`case` identifies a stored case that passes unchanged C and detects the exact change on local replay. `same-code` compares optimized GCC output with opaque memory operations; neither a table declaration nor an initializer is included. `flags-safe` requires original flags to be replaced before observation. `endless` is a repeated loop state, not a time limit. `claim-read` is a reader’s reason, not a proof. `layout` applies only to the disjoint placement stated for that change and is open outside it. Review moved `OVL_0020_04C9` n238, `OVL_005E_0712` n140, `OVL_007F_0CEB` n297 and `OVL_0086_1B11` n190 from `claim-read` to `layout`.
 
 | Ground | Changes |
 | --- | ---: |
 | case | 205 |
-| claim-read | 300 |
+| claim-read | 299 |
 | coordinator-read | 6 |
 | endless | 149 |
 | flags-safe | 85 |
-| layout | 12 |
+| layout | 13 |
 | same-code | 111 |
 | unused-element | 1 |
 
@@ -384,7 +384,7 @@ The pinned sweeps record 7,524 changes: 6,514 detected, 141 that did not compile
 | `OVL_0020_04C9` | 235 | 138 | claim-read | reader: DI/ES identical to l134 |
 | `OVL_0020_04C9` | 236 | 140 | flags-safe |  |
 | `OVL_0020_04C9` | 237 | 146 | case | Case 75 |
-| `OVL_0020_04C9` | 238 | 147 | claim-read | reader: only write between l112..l147 is DS:49FF=0 (l142); alias needs old v=1 -> new 0, both take v==1\|\|v==0 at l154; l164 re-reads; flags overwritten l161 |
+| `OVL_0020_04C9` | 238 | 147 | layout | If the record byte itself aliases the zero store at C line 142, reusing a cached 1 at line 147 still takes the same branch as a reloaded 0; any other cached value triggers the second reload. This needs DS:49FFh to miss the saved pointer at SS:BP-4 through BP-1, as it does in the pinned layouts. If the store changes the pointer, an old 1 can suppress a reload of a different record byte. Open outside the pinned layouts. |
 | `OVL_0020_04C9` | 239 | 148 | claim-read | reader: flags: v!=1 -> cmp l152; v==1 -> overwritten l161 |
 | `OVL_0020_04C9` | 240 | 150 | claim-read | reader: DI/ES identical to l146 |
 | `OVL_0020_04C9` | 241 | 151 | claim-read | reader: v identical to l147 |
@@ -1078,7 +1078,7 @@ Plant counts are for entire packs. The last column counts only claims used in th
 | `a-c13` | Claude Opus 5.5 | 11/11 | 7 |
 | `a-c27` | Claude Opus 5.5 | 4/4 | 11 |
 | `a-c3` | Claude Opus 5.5 | 5/5 | 7 |
-| `a2-c26` | Claude Opus 5.5 | 11/11 | 47 |
+| `a2-c26` | Claude Opus 5.5 | 11/11 | 46 |
 | `a2-c4` | Claude Opus 5.5 | 10/10 | 7 |
 | `a2-c5` | Claude Opus 5.5 | 11/11 | 8 |
 | `a2-c7` | Claude Opus 5.5 | 12/12 | 1 |
