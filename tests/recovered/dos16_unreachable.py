@@ -94,8 +94,8 @@ RETURNS = ("ret", "retf", "iret")
 CALLS = ("call", "lcall", "int", "int1", "int3", "into")
 LATER = ("iretd", "syscall", "sysenter", "sysret", "sysexit", "xbegin")     # they leave; the walk knows no way how
 PREFIXES = bytes.fromhex("262e363e64656667f0f2f3")
-# Paragraphs of the unpacked START.EXE that hold resident code and that the rows proved here call: none holds an
-# overlay stub (test_dos16_unreachable.py checks that on the owner's files).
+# Paragraphs of the unpacked START.EXE that hold resident code and that the rows proved here call. No far transfer
+# that the unit's walked code makes into one lands on an overlay stub (test_dos16_unreachable.py, owner's files).
 RESIDENT_SEGMENTS = (0x00BA, 0x08AE, 0x0AF8)
 # lcall 0AF8:0B0B and 0AF8:0B98, the runtime's string routines that the texts of the rows proved here are passed to.
 STRING_ROUTINES = (bytes.fromhex("9a0b0bf80a"), bytes.fromhex("9a980bf80a"))

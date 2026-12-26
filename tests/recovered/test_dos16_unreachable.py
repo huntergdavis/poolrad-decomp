@@ -649,6 +649,18 @@ class DisplacementWords(Fact):
                 self.refused(body, dead, code=code)
 
 
+    def test_bytes_that_are_also_decoded_as_an_instruction_are_no_displacement(self):
+        """A further neighbour jumps into the displacement: then the two bytes are code of their own too."""
+        body, at = byte_guard()
+        dead = at["dead"]
+        jump = bytes.fromhex("e9" + word16(dead)) + b"\x90" * dead + bytes.fromhex("5dcb")
+        displacement = START + len(body) + 3 + 1
+        into = START + len(body) + 3 + len(jump) + 3                  # behind the second prologue
+        back = bytes.fromhex("5589e5" "e9") + (displacement - (into + 3)).to_bytes(2, "little", signed=True)
+        code = unit(body, after=jump + back)[0]
+        self.refused(body, dead, code=code)
+
+
 class StringConstants(Fact):
     """Bytes of a string that code hands to a string routine form no jump. The last two bytes of TEXT are
     "u;", which reads as the jne into the guard's compare."""
@@ -729,6 +741,18 @@ class MaskedAl(Fact):
                 self.assertIn(labels["dead"], runs(code, START, arguments=(0x1F,)))
                 self.refused(body, labels["dead"])
 
+    def test_and_leaves_no_flags_of_an_older_compare(self):
+        body, labels = assemble(PUSH, FRAME, "b001", "3c03", "2400", ("74", "dead"), ("eb", "out"),
+                                "dead:", "90", "out:", POP, RETF)
+        self.assertIn(labels["dead"], runs(unit(body)[0], START))
+        self.refused(body, labels["dead"])
+
+    def test_and_changes_ax_with_al(self):
+        body, labels = assemble(PUSH, FRAME, "8b4606", "3d0501", ("75", "out"), "2400", "3d0001", ("74", "dead"),
+                                ("eb", "out"), "dead:", "90", "out:", POP, RETF)
+        self.assertIn(labels["dead"], runs(unit(body)[0], START, arguments=(0x105,)))
+        self.refused(body, labels["dead"])
+
 
 class StringAddressUsedOnce(StringConstants):
     """The address goes to the string routine and nowhere else, and nothing decoded leads into the text."""
@@ -770,6 +794,28 @@ class StringAddressUsedOnce(StringConstants):
         body, dead, code, take = self.behind_a_nop(bytes.fromhex("68" "0500" "c3"))     # push the nop / ret
         self.assertIn(dead, runs(code, START + len(body) + 3, memory=self.at_b98()))
         self.refused(body, dead, code=code)
+
+    def test_a_text_that_a_routine_without_a_stub_runs(self):
+        """A neighbour with a prologue that only a push / ret reaches, and it jumps into the literal."""
+        body, at = byte_guard()
+        text = b"@@@@u" + bytes((at["dead"] - 5 - (5 + 1 + 4 + 2),))
+        take = bytes.fromhex("bf0500" "0e57") + U.STRING_ROUTINES[1]
+        behind = START + len(body) + 3
+        q = behind + len(take) + 4                                    # past "push q / ret"
+        jump = bytes.fromhex("5589e5" "e9") + (5 - (q + 6)).to_bytes(2, "little", signed=True)
+        code = unit(body, before=bytes((len(text),)) + text,
+                    after=take + bytes.fromhex("68" + word16(q) + "c3") + jump)[0]
+        self.assertIn(at["dead"], runs(code, behind, memory=self.at_b98()))
+        self.refused(body, at["dead"], code=code)
+
+    def test_a_jump_that_starts_in_the_text_and_ends_behind_it_counts(self):
+        """The last character is "u", a jne whose displacement is the byte behind the literal."""
+        body, at = byte_guard()
+        text = b"Pay me or u"
+        opcode_at = self.BEHIND + len(text)
+        rel = (at["dead"] - 5 - (opcode_at + 2)).to_bytes(1, "little", signed=True)
+        code = unit(body, before=bytes((len(text),)) + text + rel, after=self.TAKE)[0]
+        self.refused(body, at["dead"], code=code)
 
     def test_a_jump_that_no_walk_reaches_goes_into_the_text(self):
         for opcode, size in (("eb", 2), ("e9", 3)):
@@ -916,15 +962,17 @@ class OwnersFilesForTheFacts(unittest.TestCase):
         from resident_loader_map import unpack
         exe, ovr = (C.DOS / "START.EXE").read_bytes(), (C.DOS / "GAME.OVR").read_bytes()
         image = bytes(unpack(exe)[0])
-        for segment in U.RESIDENT_SEGMENTS:
-            self.assertNotEqual(image[segment * 16:segment * 16 + 2], b"\xcd\x3f", hex(segment))
         found = 0
         for u in find_units(exe[parse_mz(exe)["header_bytes"]:], ovr):
             code = ovr[u["ovr_offset"]:u["ovr_offset"] + u["code_size"]]
             for a, i in U.code_outside(code, 0, 0, u["entries"], {}).items():
                 if i.mnemonic in ("lcall", "ljmp") and "[" not in i.op_str:
-                    if int(i.op_str.replace(":", ",").split(",")[0], 0) in U.RESIDENT_SEGMENTS:
+                    segment, offset = (int(x, 0) for x in i.op_str.replace(":", ",").split(",")[:2])
+                    if segment in U.RESIDENT_SEGMENTS:
                         found += 1
+                        target = segment * 16 + offset
+                        self.assertLess(target + 1, len(image), (u["stub_para"], hex(a)))
+                        self.assertNotEqual(image[target:target + 2], b"\xcd\x3f", (u["stub_para"], hex(a)))
                         self.assertIn(a + 3, u["fixups"], (u["stub_para"], hex(a)))
         self.assertGreater(found, 100)
 
