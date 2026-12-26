@@ -1,5 +1,22 @@
 # OVL_0068_0294 (unit `0x68` `+0x0294`): final disposition
 
+> **Superseded on 2026-12-26.** The verdict below was given on 2026-10-19 for the bounded model of that time. The credit
+> is for another C, `src/recovered/overlay_u68_handler_0294_dos16.c` (#2403), under the rule that all rows of packet 7b
+> follow. The three gaps, and what the new record has for each
+> ([U_MIXED_7B7_IDENTITIES.md](U_MIXED_7B7_IDENTITIES.md)):
+>
+> 1. *Callees as hooks.* All 15 call sites are outside calls. The checker compares registers, whole FLAGS and RAM with
+>    the original at each of them, and refuses each once. It does not run the callees; that holds for every row checked
+>    this way. The map updater `OVL_0068_0109` has its own credit.
+> 2. *AF.* The C no longer clears AF at a stop. FLAGS, with AF, are compared whole at every call and at the return, in
+>    143 cases. Where the processor leaves AF undefined, the value is the emulator's; no real processor was measured.
+> 3. *Unmeasured closure.* All 247 instructions run in cases that return, and every single change of the C that no case
+>    notices has a ground. The comparison is of the whole RAM of the model. Two directions of jumps cannot be taken
+>    (`+0419h`, `+0436h`). Still not covered, as for every such row: interrupts, device memory, self-modifying code,
+>    stack and data that overlap in other ways than in the layouts of the checker, and real play.
+>
+> The VP approved the identity on 2026-12-25 (packet 7b, batches 2 to 5). The text below is kept as it was written.
+
 **Verdict: bounded model, no identity, no strict credit.** This is the last
 row held back from the pool, and it is recorded here as a disposition rather
 than an acceptance. Queue classification stays `game_evidenced` (grade B, not
