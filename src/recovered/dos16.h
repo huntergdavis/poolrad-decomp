@@ -61,10 +61,12 @@ static inline uint8_t get_al(const cpu *c) { return (uint8_t)c->ax; }
 static inline uint8_t get_ah(const cpu *c) { return (uint8_t)(c->ax >> 8); }
 static inline uint8_t get_cl(const cpu *c) { return (uint8_t)c->cx; }
 static inline uint8_t get_dl(const cpu *c) { return (uint8_t)c->dx; }
+static inline uint8_t get_bl(const cpu *c) { return (uint8_t)c->bx; }
 static inline void set_al(cpu *c, uint8_t v) { c->ax = (uint16_t)((c->ax & 0xFF00u) | v); }
 static inline void set_ah(cpu *c, uint8_t v) { c->ax = (uint16_t)((c->ax & 0x00FFu) | v << 8); }
 static inline void set_cl(cpu *c, uint8_t v) { c->cx = (uint16_t)((c->cx & 0xFF00u) | v); }
 static inline void set_dl(cpu *c, uint8_t v) { c->dx = (uint16_t)((c->dx & 0xFF00u) | v); }
+static inline void set_bl(cpu *c, uint8_t v) { c->bx = (uint16_t)((c->bx & 0xFF00u) | v); }
 /* CBW: AX = AL sign-extended; FLAGS kept */
 static inline void cbw(cpu *c) { c->ax = (uint16_t)((c->ax & 0xFFu) | ((c->ax & 0x80u) ? 0xFF00u : 0u)); }
 /* CWD: DX = 0 or FFFFh from the sign of AX; FLAGS kept */
