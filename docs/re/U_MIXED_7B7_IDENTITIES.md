@@ -152,7 +152,7 @@ Original bytes run in Unicorn, with outside calls stubbed. The checker compares 
 
 Fixture numbers: `integer-case audit: files=23, cases=2153, integers=115311, errors=0`. JSON object keys and hex poke bytes are text by schema; null is the no-stop sentinel.
 
-C smoke test: 27617 checks, zero failures.
+Pre-merge C smoke test: 27,617 checks, zero failures.
 The zero-filled C smoke fixture uses row-specific stub answers for the main-loop exit (`32F8`), ordinary attack path (`1406`), zero conversion (`42ED`), and Escape (`03BD`). These are synthetic harness choices, not changes to the supplied C bodies.
 
 ### Named instructions proved never run
@@ -185,7 +185,7 @@ The checker reports no difference in registers, whole FLAGS, or RAM contents at 
 
 The pinned sweeps record 7,524 changes: 6,514 detected, 141 that did not compile, and 869 accounted for here.
 
-`case` identifies a stored case that passes unchanged C and detects the exact change on local replay. `same-code` compares optimized GCC output with opaque memory operations; neither a table declaration nor an initializer is included. `flags-safe` requires original flags to be replaced before observation. `endless` is a repeated loop state, not a time limit. `claim-read` is a reader’s reason, not a proof. `layout` applies only to the disjoint placement stated for that change and is open outside it. Review moved `OVL_0020_04C9` n238, `OVL_005E_0712` n140, `OVL_007F_0CEB` n297 and `OVL_0086_1B11` n190 from `claim-read` to `layout`.
+`case` identifies a stored case that passes unchanged C and detects the exact change on local replay. `same-code` compares optimized GCC output with opaque memory operations; neither a table declaration nor an initializer is included. `flags-safe` requires original flags to be replaced before observation. The sweep recorded only a CPU limit for the 149 `endless` entries. A second run with `reasons7b/auto.py` or its `autolimit.py` / `autolimit7c.py` variants probed every loop head and recorded identical CPU and RAM state twice with no outside call between. The results are in `reasons7b/auto.jsonl`; repeated state on the probed case is not equivalence. `claim-read` is a reader’s reason, not a proof. `layout` applies only to the disjoint placement stated for that change and is open outside it. Review moved `OVL_0020_04C9` n238, `OVL_005E_0712` n140, `OVL_007F_0CEB` n297 and `OVL_0086_1B11` n190 from `claim-read` to `layout`.
 
 | Ground | Changes |
 | --- | ---: |
@@ -679,7 +679,7 @@ The pinned sweeps record 7,524 changes: 6,514 detected, 141 that did not compile
 | `OVL_0068_0D6D` | 287 | 291 | flags-safe |  |
 | `OVL_0068_0D6D` | 292 | 309 | claim-read | reader: 300–311: reset arm has no intervening write or call; other arm bypasses reload. |
 | `OVL_006C_42ED` | 14 | 39 | case | Case 59 |
-| `OVL_006C_42ED` | 27 | 76 | claim-read | reader: L76 DX dead: L84/L88 shl16 in load_entry overwrites flags; DX=xor16 before call at 0x4394 (L92) |
+| `OVL_006C_42ED` | 27 | 76 | claim-read | reader: DX from C line 76 is dead: the unconditional load_entry call at line 79 overwrites its flags (shl16 at line 29, add16 at line 31); DX is set by xor16 at line 91 before the outside call at line 92 (return IP 4394h). |
 | `OVL_006C_42ED` | 31 | 113 | claim-read | reader: Loop exit means hi<0 or (hi==0 and lo==0); hi==1 never happens and cmp16(0,0)==cmp16(hi=0,0). |
 | `OVL_006C_42ED` | 47 | 113 | claim-read | reader: At the else, hi==0 and lo==0, so the FLAGS and is_neg are the same. |
 | `OVL_006C_42ED` | 67 | 44 | claim-read | reader: lo>0 path: load_divisor shl16 (L18) overwrites; lo==0 path: cmp16(hi=0,0) is the same as cmp16(0,0). |
