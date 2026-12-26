@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 import re
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'overlay'))
+import start_unit_rows  # noqa: E402
 from emulator_provenance import MissingProvenance, read_receipt
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -111,7 +113,7 @@ def main():
                        dispatch=rows, targets=candidates)
         result[name] = current
     if 'route' in result:
-        credits = {r['id'] for r in csv.DictReader((ROOT / 'docs/re/strict_full_c_addresses.csv').open())}
+        credits = {r['id'] for r in start_unit_rows.check_spelling(list(csv.DictReader((ROOT / 'docs/re/strict_full_c_addresses.csv').open())), "strict_full_c_addresses.csv")}
         route = result['route']
         require(credits <= a['counters'].keys() and credits <= route['counters'].keys(), 'credit registry incomplete')
         result['original_executions'] = dict(

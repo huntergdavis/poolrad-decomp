@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/overlay"))
 from overlay_inventory import find_units, parse_mz          # noqa: E402
 from resident_loader_map import unpack                      # noqa: E402
+import start_unit_rows                                      # noqa: E402
 
 DOS = Path(os.environ.get("POOLRAD_DOS_DIR", ROOT / "resources/DOS/POOLRAD"))
 PORT = ("in", "out", "insb", "insw", "insd", "outsb", "outsw", "outsd")
@@ -86,7 +87,7 @@ def main(arguments):
     from capstone import Cs, CS_ARCH_X86, CS_MODE_16
     cs = Cs(CS_ARCH_X86, CS_MODE_16)
     with (ROOT / "docs/re/strict_full_c_addresses.csv").open() as handle:
-        rows = [r["id"] for r in csv.DictReader(handle)]
+        rows = [r["id"] for r in start_unit_rows.check_spelling(list(csv.DictReader(handle)), "strict_full_c_addresses.csv")]
     credited = len(rows)
     for name in arguments:
         rows += json.loads(Path(name).read_text())

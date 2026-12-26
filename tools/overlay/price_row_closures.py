@@ -32,6 +32,7 @@ from pathlib import Path
 from capstone import Cs, CS_ARCH_X86, CS_MODE_16
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import start_unit_rows  # noqa: E402
 import strict_candidate_queue as sq  # noqa: E402
 from resident_loader_map import unpack  # noqa: E402
 
@@ -66,7 +67,7 @@ class Pricer:
         self.rows = {r["id"]: r for r in queue["rows"]}
         self.image = bytes(unpack(exe)[0])
         self.md = Cs(CS_ARCH_X86, CS_MODE_16)
-        self.strict = {r["id"] for r in csv.DictReader(open(ROOT / "docs/re/strict_full_c_addresses.csv"))}
+        self.strict = {r["id"] for r in start_unit_rows.check_spelling(list(csv.DictReader(open(ROOT / "docs/re/strict_full_c_addresses.csv"))), "strict_full_c_addresses.csv")}
         self.covered = set(sq.RUNTIME_COVERED_ENDPOINTS)
         self.runtime_residents = load_runtime_residents()
         self.driver_members = load_driver_members()
