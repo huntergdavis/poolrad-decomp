@@ -1,57 +1,53 @@
 {
   "artifacts_sha256": {
-    "classification": "598f1abc87aca9677e656573791196615e2635c18190eaf720c3168399189270",
-    "credited_without_identity": "628f9fb974c1c0e5fc0456dcef880e84c75f29b11f0fba7a3151b4be7ecf5bc9",
-    "full_c_map": "c493bdda9fb6126dbac11f9951d3c529a6ed2a37553e304ab8522e61c2f43f0d",
+    "classification": "ccdeded6f71eb50d4e6bedff445e5eadadc9e86b126a6b6925b91749cec63963",
+    "credited_without_identity": "b49cbe6c11aabbf652c39b339ac0bbeb18bea9ca74c2145d6234bbbb7f85cb51",
+    "full_c_map": "17b89ca805bf6d002558536767891054ec821a967045339e81d82755c6d05783",
     "inventory": "6de7664f10eb51dd33b98b5b7e27cde76a3fa3a5f52546b3c09bdcde69eca7f8",
     "ledger": "6a4bd0a5029a2ee2d674d5dcc974e30d7da1a8af0edc918966c6f150690968eb",
     "near_calls": "a40ba4f2b8115f66e5fcb4e66aaca70e18bd17593d450ef010e1198e720cbd2c",
-    "resident_audit": "52de3b4f93948ec4a8f30e5d03858831c26b5060fc26ac9b001c8dc978471fec",
-    "reviewed_identities": "cd74012a0c4aed578eb996d27c7dabf9492a248ab42706e1e335e14f64666f3b",
-    "reviewed_resident_identities": "2dbe99a774ebe53cee8203bb277dc3563670579bea0a20fab58b6ddcf7640234"
+    "resident_audit": "77f47c4b2bbeca2e736041c00d012b74223ba917ca5f0676731b9380565c019d",
+    "reviewed_identities": "caf31cd503e90922787b14c69c4935dc832489a0bf5b89c29dd440e06d934526",
+    "reviewed_resident_identities": "469caf5e6a62aeb11429662c46891e43bb5ebcd8ba383ce767e5740f2e515f37"
   },
-  "credited_without_identity": 84,
+  "credited_without_identity": 85,
   "inputs": {
     "game_ovr_sha256": "872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614",
     "start_exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd"
   },
   "queue_originals": 905,
-  "queue_sha256": "a2ea89698b2800b477f74694df54924748176607f99cec2a1198fadb423f8004",
+  "queue_sha256": "ed0b2794679b0a4b0388a4c8239e07f91d3f5a9879b9d65d89311648d24dc34e",
   "reviewed_change": {
-    "approval_reference": "VP rulings to the Poolrad coordinator: on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z: 42 with an identity, 30 by name; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
+    "approval_reference": "VP rulings to the Poolrad coordinator: packet 7b, identities (OVL_0020_0000, RES_0464_2632); on the proposal for the 72 rows without a ruling, 2026-12-25 about 19:35Z (OVL_0019_00FD, by name); 2026-12-26T14:08Z: 15 never-run entries of OVL_0019_00FD; 2026-12-26T14:17Z: two never-run entries of RES_0464_2632, under the assumption that no calculated jump target leads in; on packets, 2026-12-26T05:35Z: start the accounting run right after the merge.",
     "approved_by": "VP",
-    "argument": "docs/re/U_MIXED_PACKET_12_IDENTITIES.md:1-277",
-    "body_bytes": 133,
-    "body_sha256": "4f836924c0aff281cbe052049608847347095686294ada955e435357e552fc88",
-    "checker": "tests/recovered/check_dos16_handlers.py RES_0464_1484: 19 cases against the original instructions",
-    "code_added_in_commit": "11684b7118706caada9c96b9b3ca7df3f9480d12",
-    "evidence_doc": "docs/re/U_MIXED_PACKET_12_IDENTITIES.md",
-    "game_identity": false,
-    "identity_delta": 0,
-    "original_id": "RES_IMAGE_05AC4",
-    "packet_pr_merge": "6d5170a47c314dcda0a688c4932c756713b4619c",
-    "review_pr": 2412,
-    "reviewed_commit": "7769483605fad6543d60d7566f05ceffefe9596e",
-    "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since the readers read the C (2026-12-25 to 2026-12-26 UTC)",
+    "argument": "docs/re/U_MIXED_PACKET_16_IDENTITIES.md:1-254",
+    "body_bytes": 987,
+    "body_sha256": "ee35f98f513d5144e92e55e2afafbe176bba9ab65acc905ea151c19c5a9d713a",
+    "checker": "tests/recovered/check_dos16_handlers.py RES_0464_2632: 80 cases against the original instructions",
+    "code_added_in_commit": "875a3d29baeecaed043df02ac008643a35980f66",
+    "evidence_doc": "docs/re/U_MIXED_PACKET_16_IDENTITIES.md",
+    "game_identity": true,
+    "identity_delta": 1,
+    "original_id": "RES_IMAGE_06C72",
+    "packet_pr_merge": "413ea33bbd08cd09cf87e2fa633a7258e7ba82c9",
+    "review_pr": 2419,
+    "reviewed_commit": "b66a51314eea03ba28a03489c868ed07f904f204",
+    "reviewed_commit_form": "Reviewed head of the packet PR; its statements are unchanged since the readers read the C (2026-12-24 to 2026-12-26 UTC)",
     "status": "approved",
     "strict_credit_delta": 1,
-    "strict_full_c": true,
-    "without_identity": {
-      "reason": "Reverses the bits of its byte argument. RES_0464_15C7 calls it at +17ABh and +183Dh. It touches no DS cell; NEAR_ONLY_GAME_SEGMENT_IDENTITY.md records factor 2 as failed.",
-      "ruling": "VP 2026-12-25 (proposal for the 72 rows), by name"
-    }
+    "strict_full_c": true
   },
   "schema_version": 1,
   "strict_full_c_by_domain": {
-    "overlay": 629,
-    "resident": 128
+    "overlay": 635,
+    "resident": 130
   },
-  "strict_full_c_originals": 757,
-  "unknown_ownership": 141,
+  "strict_full_c_originals": 765,
+  "unknown_ownership": 135,
   "verified_game_by_domain": {
-    "overlay": 584,
-    "resident": 91
+    "overlay": 588,
+    "resident": 93
   },
-  "verified_game_identities": 675,
+  "verified_game_identities": 681,
   "whole_game_denominator": "unknown"
 }
