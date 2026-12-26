@@ -61,6 +61,9 @@ def check(hexed, body, *, cases=None, calls=(), fixups=(), decls="", resident=Fa
         code[at:at + len(data)] = data
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / "row.c"
+        # The synthetic checker has its own row registry and no unreachable entries.
+        unreachable = source.with_name("dos16_unreachable.json")
+        unreachable.write_text("[]\n")
         source.write_text('#include "dos16.h"\n%s\nstatic void t(machine *m, cpu *c)\n{\n%s\n}\n'
                           "DOS16_HANDLER(pr_t, 0x0040u, t)\n" % (decls, body))
         row = dict(id=ROW, start=START, end=START + len(machine), sha256=sha256(machine).hexdigest(),
@@ -71,6 +74,7 @@ def check(hexed, body, *, cases=None, calls=(), fixups=(), decls="", resident=Fa
         out = io.StringIO()
         with mock.patch.multiple(C, CHECKER_ROWS=(ROW,), load=lambda _: row, program=lambda _: program,
                                  whole_program=lambda: image or program_image()), \
+                mock.patch.object(C.dos16_unreachable, "LIST", unreachable), \
                 mock.patch.object(sys, "argv", ["check", ROW]), contextlib.redirect_stdout(out):
             C.main()
     return out.getvalue()
