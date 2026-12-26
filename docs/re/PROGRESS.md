@@ -1,6 +1,6 @@
 # Callable Progress Topline
 
-**Topline: 658 of 771, 53 of them without a game identity.**
+**Topline: 680 of 771, 57 of them without a game identity.**
 
 ## Read again: 7 credited rows
 
