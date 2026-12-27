@@ -2,7 +2,8 @@
 """How many of the credited routines have READABLE C (rule and limits: docs/re/READABLE_C.md).
 
 docs/re/readable_c.csv has one row per credited routine. The columns id, credited_file and credited_symbol are
-kept by hand; kind and basis are computed here from the C itself, never from a label:
+kept by hand; kind and the classification basis are computed from the C itself. Validated batch gate matrices
+can annotate that basis with A-LIMITED test scope; this never determines the classification:
 
   machine     one case per instruction, or a register machine of its own: C outside the shared dos16.h form
               that keeps CPU registers, return addresses and flags by hand (also when the credited function
@@ -169,6 +170,23 @@ def classify(root, row_id, rel, symbol, seen=()):
     return "readable", "dos16 form, conditions on values" if dos16 else "no register machine"
 
 
+def limited_directions(root):
+    """Read exact open directions; these are test limits, not a proof of unreachability."""
+    result = {}
+    for path in sorted((root / "docs/re").glob("readable_batch_*_gates.csv")):
+        with path.open(newline="") as f:
+            for row in csv.DictReader(f):
+                if row["disposition"] != "A-LIMITED":
+                    continue
+                rid = row["id"]
+                directions = row["exact_open_directions"].split()
+                if (rid in result or not directions or directions != sorted(set(directions))
+                        or any(not re.fullmatch(r"[0-9A-F]{4}:(?:taken|fallthrough)", d) for d in directions)):
+                    raise ValueError(f"{path.name}: invalid or duplicate A-LIMITED scope for {rid}")
+                result[rid] = " ".join(directions)
+    return result
+
+
 def build(root):
     """(table text, progress text, counts) as they should be; ValueError when the hand-kept columns are wrong."""
     root = Path(root)
@@ -180,8 +198,15 @@ def build(root):
     if ids != sorted(set(ids)) or set(ids) != set(credited):
         raise ValueError(f"{TABLE} must list every credited routine once, sorted; "
                          f"wrong: {sorted(set(ids) ^ set(credited))[:5]}")
+    limited = limited_directions(root)
+    if limited.keys() - set(ids):
+        raise ValueError(f"A-LIMITED scope for uncredited rows: {sorted(limited.keys() - set(ids))}")
     for r in rows:
         r["kind"], r["basis"] = classify(root, r["id"], r["credited_file"], r["credited_symbol"])
+        if r["id"] in limited:
+            if r["kind"] != "readable":
+                raise ValueError(f"A-LIMITED scope for a non-readable row: {r['id']}")
+            r["basis"] += "; A-LIMITED open directions: " + limited[r["id"]]
     out = io.StringIO()
     w = csv.DictWriter(out, FIELDS, lineterminator="\n")
     w.writeheader()

@@ -74,6 +74,7 @@ def check(hexed, body, *, cases=None, calls=(), fixups=(), decls="", resident=Fa
         out = io.StringIO()
         with mock.patch.multiple(C, CHECKER_ROWS=(ROW,), load=lambda _: row, program=lambda _: program,
                                  whole_program=lambda: image or program_image()), \
+                mock.patch.object(C, "load_batch_unrun", return_value={}), \
                 mock.patch.object(C.dos16_unreachable, "LIST", unreachable), \
                 mock.patch.object(sys, "argv", ["check", ROW]), contextlib.redirect_stdout(out):
             C.main()

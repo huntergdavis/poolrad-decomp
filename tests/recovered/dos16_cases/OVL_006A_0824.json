@@ -1,0 +1,49 @@
+{
+  "calls": [],
+  "cases": [
+    {
+      "al": {
+        "1": 0,
+        "2": 1,
+        "3": 255,
+        "4": 5,
+        "5": 0
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 3,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [
+        [
+          0,
+          220562,
+          "d27f00e0"
+        ],
+        [
+          0,
+          950249,
+          "f8050505050505050505050505050505050505"
+        ],
+        [
+          0,
+          950498,
+          "85050505050505"
+        ]
+      ],
+      "seed": 1,
+      "stop": null
+    }
+  ],
+  "end": 2239,
+  "fixups": [],
+  "id": "OVL_006A_0824",
+  "sha256": "c77f6aa238e6d9f11bf01decb9084b02ac0a6cd4a5742611adae6848b0d927d7",
+  "source": "src/recovered/overlay_u6a_handler_0824_dos16.c",
+  "start": 2084,
+  "symbol": "pr_ovl_006a_0824",
+  "unit": 106
+}

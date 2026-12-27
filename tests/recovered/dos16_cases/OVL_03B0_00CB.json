@@ -1,0 +1,156 @@
+{
+  "calls": [
+    {
+      "args": 10,
+      "far": 1,
+      "load": 9029,
+      "off": 2853,
+      "seg": 2808
+    },
+    {
+      "args": 8,
+      "far": 1,
+      "load": 9029,
+      "off": 5800,
+      "seg": 2808
+    },
+    {
+      "args": 6,
+      "far": 1,
+      "load": 9029,
+      "off": 3520,
+      "seg": 2808
+    }
+  ],
+  "cases": [
+    {
+      "al": {
+        "1": 0,
+        "2": 1,
+        "3": 255,
+        "4": 5,
+        "5": 0
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 3,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 8,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 0,
+        "2": 1,
+        "3": 255,
+        "4": 5,
+        "5": 0
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 11,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 12,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 0,
+        "2": 1,
+        "3": 255,
+        "4": 5,
+        "5": 0
+      },
+      "layout": 1,
+      "pokes": [
+        [
+          2,
+          225237,
+          "00"
+        ]
+      ],
+      "seed": 3,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 3,
+      "stop": 1
+    },
+    {
+      "al": {
+        "1": 0
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 3,
+      "stop": 2
+    },
+    {
+      "al": {
+        "1": 0,
+        "2": 1
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 3,
+      "stop": 3
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [
+        [
+          0,
+          950276,
+          "0061"
+        ],
+        [
+          0,
+          950229,
+          "01"
+        ],
+        [
+          0,
+          942195,
+          "00"
+        ]
+      ],
+      "seed": 1,
+      "stop": null
+    }
+  ],
+  "end": 442,
+  "fixups": [
+    [
+      226,
+      9029
+    ],
+    [
+      247,
+      9029
+    ],
+    [
+      302,
+      9029
+    ]
+  ],
+  "id": "OVL_03B0_00CB",
+  "sha256": "2103d70c0e552cd675212dd86eef4abea2af24d7d4573bb6dc7618a2af403c5a",
+  "source": "src/recovered/overlay_u3b0_handler_00cb_dos16.c",
+  "start": 203,
+  "symbol": "pr_ovl_03b0_00cb",
+  "unit": 944
+}

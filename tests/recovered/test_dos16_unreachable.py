@@ -1321,9 +1321,11 @@ class Checker(unittest.TestCase):
             path = Path(folder) / "list.json"
             path.write_text(json.dumps([entry(body, dead, **dict(changed))]))
             out = io.StringIO()
+            # The synthetic one-row registry has no A-LIMITED entries.
             with mock.patch.multiple(C, CHECKER_ROWS=(ROW,), load=lambda _: row, build=lambda *_: {ROW: None},
                                      original=lambda _: (body, {}), compare=compare,
                                      program=lambda _: (code, [], stubs)), \
+                    mock.patch.object(C, "load_batch_unrun", return_value={}), \
                     mock.patch.object(U, "LIST", path), mock.patch.object(sys, "argv", ["check", ROW]), \
                     contextlib.redirect_stdout(out):
                 C.main()
@@ -1341,6 +1343,45 @@ class Checker(unittest.TestCase):
     def test_wrong_entry_stops_the_row(self):
         with self.assertRaisesRegex(AssertionError, "routine hash changed"):
             self.run_main(changed=(("routine_sha256", "0" * 64),))
+
+
+class BatchUnrun(unittest.TestCase):
+    instructions = frozenset({0x100, 0x101, 0x102})
+    unrun = frozenset({0x102})
+
+    def check_scope(self, reached, *, unrun=unrun, never=frozenset(), stopped=frozenset(), returned=1):
+        C.require_registered_coverage(ROW, self.instructions, returned, reached, never, stopped, unrun)
+
+    def test_real_manifest_uses_real_registration(self):
+        rid = "OVL_0033_1577"
+        self.assertEqual(C.load_batch_unrun(C.CHECKER_ROWS)[rid], frozenset({0x17B6, 0x1823}))
+        with self.assertRaises(AssertionError):
+            C.load_batch_unrun(tuple(row for row in C.CHECKER_ROWS if row != rid))
+
+    def test_exact_returning_gap_passes_even_if_a_stopped_case_runs_it(self):
+        for stopped in (frozenset(), self.unrun):
+            with self.subTest(stopped=stopped):
+                self.check_scope({0x100, 0x101}, stopped=stopped)
+
+    def test_stale_gap_is_rejected_if_now_reached(self):
+        with self.assertRaisesRegex(AssertionError, "returning-path gap changed"):
+            self.check_scope(self.instructions)
+
+    def test_named_start_missing_from_routine_is_rejected(self):
+        with self.assertRaisesRegex(AssertionError, "returning-path gap changed"):
+            self.check_scope({0x100, 0x101}, unrun={0x103})
+
+    def test_extra_unnamed_gap_is_rejected(self):
+        with self.assertRaisesRegex(AssertionError, "returning-path gap changed"):
+            self.check_scope({0x100})
+
+    def test_named_gap_cannot_overlap_proved_unreachable(self):
+        with self.assertRaisesRegex(AssertionError, "do not mix unrun test scope and proved unreachable"):
+            self.check_scope({0x100, 0x101}, never=self.unrun)
+
+    def test_exact_gap_still_requires_a_returning_case(self):
+        with self.assertRaisesRegex(AssertionError, "no case runs to the end"):
+            self.check_scope(set(), unrun=self.instructions, returned=0)
 
 
 class Jumps(unittest.TestCase):

@@ -80,55 +80,63 @@ if not __debug__:
 
 CHECKER_ROWS = ("OVL_0016_0042", "OVL_0016_00AC", "OVL_0017_0000", "OVL_0017_0206",
                 "OVL_0017_0627", "OVL_0019_00FD", "OVL_001C_0001", "OVL_001C_00F4",
-                "OVL_001C_0111", "OVL_001C_0126", "OVL_001C_0234", "OVL_001C_0292", "OVL_001C_02E0",
+                "OVL_001C_0111", "OVL_001C_0126", "OVL_001C_01A3", "OVL_001C_0234",
+                "OVL_001C_0292", "OVL_001C_02E0",
                 "OVL_001C_03B4", "OVL_001C_0450", "OVL_001C_0817", "OVL_001C_0856",
                 "OVL_001C_0951", "OVL_001C_0994", "OVL_001C_0A09", "OVL_001C_0A9F",
                 "OVL_001C_0AED", "OVL_001C_0B52", "OVL_001C_0BD1", "OVL_001C_0C74",
                 "OVL_001C_0DEF", "OVL_001C_0E5E", "OVL_001C_0EBC", "OVL_001C_0F08", "OVL_001C_10D1",
-                "OVL_001C_13D7", "OVL_001C_16C9", "OVL_001C_179B", "OVL_001C_18F8",
+                "OVL_001C_125D", "OVL_001C_13D7", "OVL_001C_16C9", "OVL_001C_179B", "OVL_001C_18F8",
                 "OVL_001C_19B0",
                 "OVL_001C_1DB1", "OVL_001C_1EF8", "OVL_001C_25CB", "OVL_001C_266A",
                 "OVL_001C_271F", "OVL_001C_2775",
                 "OVL_001C_2AA2", "OVL_001C_2AC1", "OVL_001C_2B14", "OVL_001C_2B33", "OVL_001C_2B7E",
-                "OVL_001C_2CCF", "OVL_001C_2DD3", "OVL_001C_2E10", "OVL_001C_2E7D", "OVL_001C_2F2D",
+                "OVL_001C_2C03", "OVL_001C_2CCF", "OVL_001C_2DD3", "OVL_001C_2E10",
+                "OVL_001C_2E7D", "OVL_001C_2F2D",
                 "OVL_001C_3171", "OVL_001C_31B4", "OVL_001C_32F8", "OVL_001E_0013",
                 "OVL_001E_00BF", "OVL_001E_0249", "OVL_001E_02ED", "OVL_001E_0401",
                 "OVL_001E_0510", "OVL_001E_0751", "OVL_001E_083A", "OVL_001E_0928",
-                "OVL_001E_09D7", "OVL_001E_0D09", "OVL_0020_0000", "OVL_0020_04C9",
+                "OVL_001E_09D7", "OVL_001E_0D09", "OVL_0020_0000", "OVL_0020_0355", "OVL_0020_04C9",
                 "OVL_0020_0916", "OVL_0020_0B14", "OVL_0020_0C06", "OVL_0020_0D38",
                 "OVL_0020_0ECD", "OVL_0020_11AC", "OVL_0020_12E8", "OVL_0020_1527", "OVL_0023_0030",
-                "OVL_0023_0361", "OVL_0023_053E", "OVL_0025_0000", "OVL_0025_0136", "OVL_0025_01B6",
+                "OVL_0023_0239", "OVL_0023_0361", "OVL_0023_053E", "OVL_0025_0000",
+                "OVL_0025_0136", "OVL_0025_01B6",
                 "OVL_0025_0341", "OVL_0025_0411", "OVL_0025_0482", "OVL_0025_0511", "OVL_0025_054E",
-                "OVL_0025_0756", "OVL_0025_0A74", "OVL_0025_0C77", "OVL_0025_0E0C", "OVL_0025_0F53",
-                "OVL_0025_12FB", "OVL_0025_156D", "OVL_0025_1684", "OVL_0025_1788",
+                "OVL_0025_0756", "OVL_0025_07BC", "OVL_0025_0A74", "OVL_0025_0C77",
+                "OVL_0025_0E0C", "OVL_0025_0F53",
+                "OVL_0025_1153", "OVL_0025_12FB", "OVL_0025_156D", "OVL_0025_1684", "OVL_0025_1788",
                 "OVL_0025_1951", "OVL_0025_1A6F",
-                "OVL_0025_1CC3", "OVL_0025_1EA6", "OVL_0025_20CC", "OVL_002F_0000",
+                "OVL_0025_1CC3", "OVL_0025_1DF0", "OVL_0025_1EA6", "OVL_0025_20CC", "OVL_002F_0000",
                 "OVL_002F_007A", "OVL_002F_01F6", "OVL_002F_031A",
                 "OVL_002F_0666", "OVL_002F_0880", "OVL_002F_09DF", "OVL_002F_0D45",
                 "OVL_002F_0E45", "OVL_002F_0FFF", "OVL_002F_10F6", "OVL_002F_122B", "OVL_0031_000F",
-                "OVL_0031_0203", "OVL_0031_0255", "OVL_0031_03E4", "OVL_0031_0545",
+                "OVL_0031_0203", "OVL_0031_0255", "OVL_0031_02EB", "OVL_0031_03E4", "OVL_0031_0545",
                 "OVL_0031_0675", "OVL_0031_07F2",
-                "OVL_0031_0B3C", "OVL_0031_0F4F", "OVL_0031_0FC1", "OVL_0031_10D7", "OVL_0031_13CA",
-                "OVL_0033_01AD", "OVL_0033_0221", "OVL_0033_0377", "OVL_0033_0810",
-                "OVL_0033_0B97", "OVL_0033_11B4", "OVL_0033_1244",
-                "OVL_0033_12E1", "OVL_0033_1403", "OVL_0033_1434", "OVL_0033_19F5",
+                "OVL_0031_0B3C", "OVL_0031_0F4F", "OVL_0031_0FC1", "OVL_0031_10D7",
+                "OVL_0031_128D", "OVL_0031_13CA",
+                "OVL_0033_012B", "OVL_0033_01AD", "OVL_0033_0221", "OVL_0033_02BA",
+                "OVL_0033_0377", "OVL_0033_040F", "OVL_0033_0615", "OVL_0033_0810",
+                "OVL_0033_08A4", "OVL_0033_0B97", "OVL_0033_0BDE", "OVL_0033_11B4", "OVL_0033_1244",
+                "OVL_0033_12E1", "OVL_0033_1403", "OVL_0033_1434", "OVL_0033_1577", "OVL_0033_19F5",
                 "OVL_0033_1E31", "OVL_0036_002D",
                 "OVL_0038_0000", "OVL_0038_001F", "OVL_0038_0058", "OVL_0038_017F",
-                "OVL_0038_0233", "OVL_0038_0400", "OVL_0038_05EB", "OVL_0038_0647", "OVL_0038_0679",
+                "OVL_0038_0233", "OVL_0038_0400", "OVL_0038_04BA", "OVL_0038_05EB",
+                "OVL_0038_0647", "OVL_0038_0679",
                 "OVL_0038_070F",
                 "OVL_0038_0775", "OVL_0038_07E0", "OVL_0038_0918", "OVL_0038_0947",
                 "OVL_0038_09C0", "OVL_0038_0A65", "OVL_0038_0B1B",
                 "OVL_0038_0BCF", "OVL_0038_0C4B", "OVL_0038_0FAC", "OVL_0038_101D",
                 "OVL_0038_1086", "OVL_0038_10DE",
                 "OVL_0038_1168", "OVL_0038_11F9", "OVL_0038_1276", "OVL_0038_12FB",
-                "OVL_0038_1355", "OVL_0038_135C", "OVL_0038_1363", "OVL_0038_1399",
+                "OVL_0038_133F", "OVL_0038_1355", "OVL_0038_135C", "OVL_0038_1363", "OVL_0038_1399",
                 "OVL_0038_1472", "OVL_0038_1490",
                 "OVL_0038_14EB", "OVL_0038_1545",
                 "OVL_0038_15EB", "OVL_0038_165D", "OVL_0038_1671", "OVL_0038_1685",
                 "OVL_0038_1699", "OVL_0038_16BB", "OVL_0038_16E6", "OVL_0038_170B",
                 "OVL_0038_1730", "OVL_0038_176F",
                 "OVL_0038_18B5", "OVL_0038_1935", "OVL_0038_19D9", "OVL_0038_1A19", "OVL_0038_1A4C",
-                "OVL_0038_1AAA", "OVL_0038_1BA8", "OVL_0038_1CAD", "OVL_0038_1E77", "OVL_0038_2122",
+                "OVL_0038_1AAA", "OVL_0038_1BA8", "OVL_0038_1CAD", "OVL_0038_1E77",
+                "OVL_0038_2002", "OVL_0038_2122",
                 "OVL_0038_23A4", "OVL_0038_23C2", "OVL_0038_23EC", "OVL_0038_2556",
                 "OVL_0038_25BC", "OVL_0038_2610", "OVL_0038_264B", "OVL_0038_2730",
                 "OVL_0038_27D9", "OVL_0038_2814", "OVL_0038_2866", "OVL_0038_28BF", "OVL_0038_2901",
@@ -147,13 +155,14 @@ CHECKER_ROWS = ("OVL_0016_0042", "OVL_0016_00AC", "OVL_0017_0000", "OVL_0017_020
                 "OVL_005E_17F6", "OVL_005E_1884", "OVL_005E_1B1E", "OVL_005E_1E16", "OVL_005E_20C3",
                 "OVL_005E_2414", "OVL_005E_263D", "OVL_005E_26B0", "OVL_005E_2879",
                 "OVL_005E_2908", "OVL_005E_2998",
-                "OVL_005E_2AA0", "OVL_005E_2C3D", "OVL_005E_2DFA", "OVL_005E_3389",
+                "OVL_005E_2AA0", "OVL_005E_2C3D", "OVL_005E_2DFA", "OVL_005E_32E6", "OVL_005E_3389",
                 "OVL_005E_3558", "OVL_005E_37E4", "OVL_005E_39D2", "OVL_005E_3A86",
                 "OVL_005E_3B93", "OVL_0068_0294", "OVL_0068_04DF", "OVL_0068_073B", "OVL_0068_0818",
-                "OVL_0068_0989", "OVL_0068_0D6D", "OVL_006A_0159", "OVL_006A_0214",
+                "OVL_0068_0989", "OVL_0068_0D6D", "OVL_006A_0159", "OVL_006A_019C", "OVL_006A_0214",
                 "OVL_006A_025C", "OVL_006A_036C", "OVL_006A_04A1",
-                "OVL_006A_05A4", "OVL_006A_077A", "OVL_006A_090A", "OVL_006A_0B5B",
-                "OVL_006A_0E37", "OVL_006A_0FBC", "OVL_006A_13F1", "OVL_006A_1780", "OVL_006A_18E5",
+                "OVL_006A_05A4", "OVL_006A_077A", "OVL_006A_0824", "OVL_006A_090A", "OVL_006A_0B5B",
+                "OVL_006A_0E37", "OVL_006A_0FBC", "OVL_006A_13F1", "OVL_006A_14A9",
+                "OVL_006A_1780", "OVL_006A_18E5",
                 "OVL_006A_1A97", "OVL_006A_1C59", "OVL_006A_1E6F", "OVL_006C_0161",
                 "OVL_006C_056C", "OVL_006C_1F37", "OVL_006C_2033", "OVL_006C_209F", "OVL_006C_29AE",
                 "OVL_006C_306D", "OVL_006C_3291", "OVL_006C_33E7", "OVL_006C_34DF", "OVL_006C_35BE",
@@ -163,19 +172,20 @@ CHECKER_ROWS = ("OVL_0016_0042", "OVL_0016_00AC", "OVL_0017_0000", "OVL_0017_020
                 "OVL_006F_0EC4", "OVL_006F_1262", "OVL_006F_1446", "OVL_006F_1602",
                 "OVL_006F_1D58", "OVL_006F_22D5",
                 "OVL_0075_0006", "OVL_0075_02A4", "OVL_0075_06B3", "OVL_0077_004A",
-                "OVL_0077_0608", "OVL_0077_0901", "OVL_0077_0AB3", "OVL_0077_0D70", "OVL_0077_0EF8",
+                "OVL_0077_050D", "OVL_0077_0608", "OVL_0077_0901", "OVL_0077_0AB3",
+                "OVL_0077_0D70", "OVL_0077_0EF8",
                 "OVL_0077_14D0", "OVL_0077_1734", "OVL_0077_17ED", "OVL_0077_1A8A", "OVL_0077_1CEE",
                 "OVL_0077_1F52", "OVL_0077_2156", "OVL_0077_24A7", "OVL_0077_27DF",
                 "OVL_0077_28BE", "OVL_0077_299C",
-                "OVL_007D_0000", "OVL_007D_03A3", "OVL_007D_03D5", "OVL_007D_047A",
+                "OVL_007D_0000", "OVL_007D_02F2", "OVL_007D_03A3", "OVL_007D_03D5", "OVL_007D_047A",
                 "OVL_007D_0565", "OVL_007D_05F0", "OVL_007D_0721", "OVL_007D_0871",
                 "OVL_007D_0925", "OVL_007D_09E7", "OVL_007D_0B0A", "OVL_007D_0BB2",
                 "OVL_007D_0C9A", "OVL_007F_0000", "OVL_007F_0020", "OVL_007F_003A",
                 "OVL_007F_0054", "OVL_007F_00A8", "OVL_007F_0203", "OVL_007F_044C",
-                "OVL_007F_0508", "OVL_007F_05E0", "OVL_007F_0A01",
+                "OVL_007F_0508", "OVL_007F_05E0", "OVL_007F_063A", "OVL_007F_0A01",
                 "OVL_007F_0A88", "OVL_007F_0B93", "OVL_007F_0CEB", "OVL_007F_0F7E",
-                "OVL_007F_0FD2", "OVL_007F_19B2", "OVL_0086_008A",
-                "OVL_0086_051C", "OVL_0086_059C", "OVL_0086_0729", "OVL_0086_07D6",
+                "OVL_007F_0FD2", "OVL_007F_1010", "OVL_007F_19B2", "OVL_0086_008A",
+                "OVL_0086_044E", "OVL_0086_051C", "OVL_0086_059C", "OVL_0086_0729", "OVL_0086_07D6",
                 "OVL_0086_08C3", "OVL_0086_0A91", "OVL_0086_0C20", "OVL_0086_0F4F",
                 "OVL_0086_100F", "OVL_0086_1040", "OVL_0086_106B", "OVL_0086_10A7",
                 "OVL_0086_10E9", "OVL_0086_1123", "OVL_0086_1162", "OVL_0086_1190",
@@ -202,7 +212,8 @@ CHECKER_ROWS = ("OVL_0016_0042", "OVL_0016_00AC", "OVL_0017_0000", "OVL_0017_020
                 "OVL_009E_100A", "OVL_009E_1041",
                 "OVL_009E_1081", "OVL_009E_10E4", "OVL_009E_110D", "OVL_009E_115C",
                 "OVL_009E_1344", "OVL_009E_1656", "OVL_009E_175D",
-                "OVL_009E_1869", "OVL_03B0_0067", "OVL_03B0_03BD", "OVL_03B0_06FB",
+                "OVL_009E_1869", "OVL_03B0_0000", "OVL_03B0_0067", "OVL_03B0_00CB",
+                "OVL_03B0_03BD", "OVL_03B0_06FB",
                 "OVL_03B0_0711", "OVL_03B0_07A4", "OVL_03B0_08D7", "OVL_03B0_0923",
                 "OVL_03B0_0969", "OVL_03B0_0A08", "OVL_03B0_0B03", "OVL_03B0_0C33",
                 "OVL_03B0_0CC5", "OVL_03B0_0D9A", "OVL_03B0_10D1",
@@ -211,8 +222,9 @@ CHECKER_ROWS = ("OVL_0016_0042", "OVL_0016_00AC", "OVL_0017_0000", "OVL_0017_020
                 "OVL_03B6_0207",
                 "OVL_03B9_0000", "OVL_03B9_0050", "OVL_03B9_0070", "OVL_03B9_00A2",
                 "OVL_03B9_048F", "OVL_03B9_04F9", "OVL_03B9_05D9", "OVL_03B9_0697",
-                "OVL_03BD_0000", "OVL_03BD_0174", "OVL_03BD_0211", "OVL_03BD_031F", "OVL_03BD_05F3",
-                "OVL_03BD_05FD", "OVL_03BD_10C7", "OVL_03C2_0000", "OVL_03C2_01A0",
+                "OVL_03B9_0708", "OVL_03BD_0000", "OVL_03BD_0174", "OVL_03BD_0211",
+                "OVL_03BD_031F", "OVL_03BD_05F3",
+                "OVL_03BD_05FD", "OVL_03BD_0E08", "OVL_03BD_10C7", "OVL_03C2_0000", "OVL_03C2_01A0",
                 "OVL_03C2_02CC", "OVL_03C2_0422", "OVL_03C2_057B", "OVL_03C2_0909",
                 "OVL_03C6_0000", "OVL_03C6_0068",
                 "OVL_03C6_00E3", "OVL_03C6_0105",
@@ -222,26 +234,27 @@ CHECKER_ROWS = ("OVL_0016_0042", "OVL_0016_00AC", "OVL_0017_0000", "OVL_0017_020
                 "OVL_03C6_10A7", "OVL_03C6_1298",
                 "OVL_03CE_0022", "OVL_03CE_00F1", "OVL_03CE_014E", "OVL_03CE_01C8",
                 "OVL_03CE_04FC", "OVL_03D2_0004", "OVL_040C_003B", "RES_0000_00F6",
-                "RES_00BA_0000", "RES_00BA_0442", "RES_00BA_0767", "RES_00BA_08EF",
+                "RES_00BA_0000", "RES_00BA_0282", "RES_00BA_0442", "RES_00BA_0767", "RES_00BA_08EF",
                 "RES_00BA_0973", "RES_00BA_09E3",
-                "RES_00BA_0B73", "RES_00BA_1037", "RES_00BA_1073", "RES_00BA_10AD",
+                "RES_00BA_0B73", "RES_00BA_0BB8", "RES_00BA_1037", "RES_00BA_1073", "RES_00BA_10AD",
                 "RES_00BA_10E6", "RES_00BA_1282", "RES_00BA_1325", "RES_00BA_13AB",
                 "RES_00BA_148B", "RES_00BA_1693", "RES_00BA_16EC", "RES_00BA_17E3",
                 "RES_00BA_1816", "RES_00BA_1892",
                 "RES_00BA_19DE", "RES_00BA_1A29", "RES_00BA_1FEB", "RES_00BA_2228", "RES_00BA_234A",
                 "RES_00BA_2433", "RES_00BA_255B", "RES_00BA_2686", "RES_00BA_26C2",
                 "RES_00BA_272A", "RES_00BA_27D9", "RES_00BA_290B",
-                "RES_00BA_2B5E", "RES_00BA_2B88", "RES_00BA_2C48", "RES_03F1_0000",
+                "RES_00BA_2B5E", "RES_00BA_2B88", "RES_00BA_2C48", "RES_00BA_2F57", "RES_03F1_0000",
                 "RES_03F1_0137", "RES_03F1_02E8", "RES_042B_00A4", "RES_0464_0000", "RES_0464_007B",
-                "RES_0464_00CF", "RES_0464_00FF", "RES_0464_0111", "RES_0464_1484", "RES_0464_1509",
-                "RES_0464_1596", "RES_0464_1E5C", "RES_0464_248E", "RES_0464_2595",
+                "RES_0464_00CF", "RES_0464_00FF", "RES_0464_0111", "RES_0464_0D71",
+                "RES_0464_1484", "RES_0464_1509",
+                "RES_0464_1596", "RES_0464_15C7", "RES_0464_1E5C", "RES_0464_248E", "RES_0464_2595",
                 "RES_0464_2632", "RES_0464_2A0D",
                 "RES_0709_0000", "RES_0709_0071", "RES_0709_00A0", "RES_0709_017C",
                 "RES_0709_0626", "RES_0709_06A7", "RES_0709_0714", "RES_0709_09E3",
                 "RES_0709_0B66",
                 "RES_0709_0BF5", "RES_0709_0C3F", "RES_0709_0CAB", "RES_0709_0D68",
                 "RES_0709_0DBE", "RES_0709_0DD3",
-                "RES_0802_0000", "RES_0802_0020", "RES_0802_0105", "RES_0802_0175",
+                "RES_0802_0000", "RES_0802_0020", "RES_0802_0040", "RES_0802_0105", "RES_0802_0175",
                 "RES_0802_0193", "RES_0802_0212", "RES_0802_025D", "RES_0802_02EB",
                 "RES_0802_0356", "RES_0802_0425",
                 "RES_0802_05CD", "RES_0802_06E7", "RES_0802_0716", "RES_0802_094A",
@@ -728,6 +741,26 @@ def require_coverage(name, instructions, returned, reached, never=frozenset(), s
     assert not missing, (name, "not reached by a case that runs to the end", [hex(a) for a in missing])
 
 
+def load_batch_unrun(rows):
+    """Exact returning-path gaps for the separately named Batch 5 limited group."""
+    named = json.loads(Path(__file__).with_name("dos16_batch_5_unrun.json").read_text())
+    assert isinstance(named, dict) and named.keys() <= set(rows)
+    for rid, addresses in named.items():
+        assert isinstance(addresses, list) and addresses, (rid, "empty unrun scope")
+        assert all(isinstance(a, str) and a == f"{int(a, 16):04X}" and len(a) == 4
+                   for a in addresses), (rid, "invalid unrun addresses")
+        assert addresses == sorted(set(addresses)), (rid, "unsorted or repeated unrun addresses")
+    return {rid: frozenset(int(a, 16) for a in addresses) for rid, addresses in named.items()}
+
+
+def require_registered_coverage(name, instructions, returned, reached, never, stopped, unrun):
+    if unrun:
+        assert not never, (name, "do not mix unrun test scope and proved unreachable instructions")
+        missing = instructions - reached
+        assert missing == unrun, (name, "returning-path gap changed", sorted(missing), sorted(unrun))
+    require_coverage(name, instructions - unrun, returned, reached, never, stopped)
+
+
 def entry(row, image, case):
     rng = random.Random("e%d" % case["seed"])
     ram = bytearray(random_ram(case["seed"]))
@@ -974,6 +1007,7 @@ def main():
 
     rows = [load(row) for row in (CHECKER_ROWS if sys.argv[1] in ("all", "--compile-only") else sys.argv[1:])]
     listed = dos16_unreachable.load_list(CHECKER_ROWS)
+    named_unrun = load_batch_unrun(CHECKER_ROWS)
     with tempfile.TemporaryDirectory(prefix="poolrad-dos16-") as folder:
         models = build(rows, folder)
         if sys.argv[1] == "--compile-only":
@@ -992,10 +1026,14 @@ def main():
                 returned += not case["stop"]
             assert "long_run" not in row or max(lengths) > INSTRUCTION_LIMIT, (
                 row["id"], "long_run is not called for: the longest case runs", max(lengths))
-            require_coverage(row["id"], instruction_starts(row, image), returned, reached, never, stopped)
-            print("%s original-byte full-state parity: %d cases, %d instructions reached%s%s" % (
+            unrun = named_unrun.get(row["id"], frozenset())
+            require_registered_coverage(row["id"], instruction_starts(row, image), returned, reached,
+                                        never, stopped, unrun)
+            print("%s original-byte full-state parity: %d cases, %d instructions reached%s%s%s" % (
                 row["id"], len(row["cases"]), len(reached),
-                ", %d listed as never run" % len(never) if never else "", synthetic_note(synthetic)))
+                ", %d listed as never run" % len(never) if never else "",
+                ", A-LIMITED unrun starts " + " ".join(f"{a:04X}" for a in sorted(unrun)) if unrun else "",
+                synthetic_note(synthetic)))
 
 
 if __name__ == "__main__":

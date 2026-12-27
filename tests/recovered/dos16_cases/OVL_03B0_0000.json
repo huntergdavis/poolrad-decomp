@@ -1,0 +1,52 @@
+{
+  "calls": [],
+  "cases": [
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [
+        [
+          0,
+          950280,
+          "0000"
+        ]
+      ],
+      "seed": 22,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [
+        [
+          0,
+          950280,
+          "0100"
+        ]
+      ],
+      "seed": 22,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [
+        [
+          0,
+          950276,
+          "000000000100"
+        ]
+      ],
+      "seed": 1,
+      "stop": null
+    }
+  ],
+  "end": 103,
+  "fixups": [],
+  "id": "OVL_03B0_0000",
+  "sha256": "a7d25485edf131a638e320475f22544c82fe81967478369e17556db2509b2a3c",
+  "source": "src/recovered/overlay_u3b0_handler_0000_dos16.c",
+  "start": 0,
+  "symbol": "pr_ovl_03b0_0000",
+  "unit": 944
+}
