@@ -1,0 +1,534 @@
+{
+  "calls": [
+    {
+      "args": 10,
+      "far": 0,
+      "load": 0,
+      "off": 3078,
+      "seg": 0
+    }
+  ],
+  "cases": [
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 1,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 2,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 2
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 3,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 4,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 5,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 255
+      },
+      "layout": 0,
+      "pokes": [],
+      "seed": 6,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 7,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 8,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 10,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 11,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 0
+      },
+      "layout": 0,
+      "pokes": [],
+      "seed": 12,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 13,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 14,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 2
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 15,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 16,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 17,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 255
+      },
+      "layout": 0,
+      "pokes": [],
+      "seed": 18,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 20,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 1
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 21,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 22,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 23,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 0
+      },
+      "layout": 0,
+      "pokes": [],
+      "seed": 24,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 25,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 26,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 2
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 27,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 28,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 255
+      },
+      "layout": 0,
+      "pokes": [],
+      "seed": 30,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 31,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 32,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 1
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 33,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 34,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 35,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 0
+      },
+      "layout": 0,
+      "pokes": [],
+      "seed": 36,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 37,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 38,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 41,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 255
+      },
+      "layout": 0,
+      "pokes": [],
+      "seed": 42,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 43,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 44,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 1
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 45,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 46,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 47,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 0
+      },
+      "layout": 0,
+      "pokes": [],
+      "seed": 48,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 50,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 2
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 51,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 52,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 53,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 255
+      },
+      "layout": 0,
+      "pokes": [],
+      "seed": 54,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 55,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 56,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 1
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 57,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 58,
+      "stop": null
+    },
+    {
+      "al": {
+        "1": 0
+      },
+      "layout": 0,
+      "pokes": [],
+      "seed": 60,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [
+        [
+          0,
+          798231,
+          "ff"
+        ]
+      ],
+      "seed": 1,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [
+        [
+          0,
+          798231,
+          "80"
+        ]
+      ],
+      "seed": 1,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [
+        [
+          0,
+          631063,
+          "01"
+        ]
+      ],
+      "seed": 1,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [
+        [
+          0,
+          631063,
+          "01"
+        ],
+        [
+          0,
+          798231,
+          "0f"
+        ]
+      ],
+      "seed": 1,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [
+        [
+          0,
+          631063,
+          "01"
+        ],
+        [
+          0,
+          798231,
+          "10"
+        ]
+      ],
+      "seed": 1,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [
+        [
+          0,
+          631063,
+          "01"
+        ],
+        [
+          0,
+          798231,
+          "7f"
+        ]
+      ],
+      "seed": 1,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [
+        [
+          0,
+          631063,
+          "01"
+        ]
+      ],
+      "seed": 1,
+      "stop": 1
+    }
+  ],
+  "end": 4859,
+  "fixups": [],
+  "id": "OVL_0038_12B2",
+  "sha256": "fdc58872484dc92452c0eb042ec51727f3543e989c6fed48c30876899ddc061b",
+  "source": "src/recovered/overlay_u38_handler_12b2_dos16.c",
+  "start": 4786,
+  "symbol": "pr_ovl_0038_12b2",
+  "unit": 56
+}

@@ -1,0 +1,40 @@
+{
+  "calls": [
+    {
+      "args": 0,
+      "far": 1,
+      "load": 9029,
+      "off": 765,
+      "seg": 2624
+    },
+    {
+      "args": 0,
+      "far": 0,
+      "load": 0,
+      "off": 89,
+      "seg": 0
+    }
+  ],
+  "cases": [
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 1,
+      "stop": null
+    }
+  ],
+  "end": 290,
+  "fixups": [
+    [
+      271,
+      9029
+    ]
+  ],
+  "id": "RES_0899_0104",
+  "segment": 2201,
+  "sha256": "1a9b687c96c69b4b791be00bd72730f6df05513ce522a18d53041f8846ce4d93",
+  "source": "src/recovered/resident_0899_0104_dos16.c",
+  "start": 260,
+  "symbol": "pr_res_0899_0104"
+}
