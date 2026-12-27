@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 import checker_execution as execution
+import model_sources
 import check_checker_builds as gate
 
 
@@ -108,6 +109,31 @@ class SourceSelectionTest(unittest.TestCase):
         (self.root / 'tools/overlay').mkdir(parents=True)
         (self.root / 'CMakeLists.txt').write_text('add_library(model src/recovered/a.c src/recovered/b.c)\n# src/recovered/not_real.c\n')
         self.a, self.b = Path('tools/overlay/a.py'), Path('tools/overlay/b.py')
+
+    def test_whole_model_build_does_not_link_area_experiments(self):
+        area = "src/game/sub/area/named.c"
+        legacy = "src/recovered/a.c"
+        trial = "src/game/sub/area/unregistered.c"
+        evidence = "src/recovered/batch/vm.c"
+        for name in (area, legacy, trial, evidence):
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).touch()
+        with (self.root / "CMakeLists.txt").open("a") as cmake:
+            cmake.write(f"add_library(another {area})\n")
+        self.assertEqual(set(model_sources.model_files(self.root)),
+                         {self.root / p for p in (legacy, area, trial)})
+        self.assertEqual(set(model_sources.build_files(self.root)),
+                         {self.root / p for p in (legacy, area)})
+
+    def test_recursive_area_and_ambiguous_leaf(self):
+        area = "src/game/a/b/a.c"
+        with (self.root / "CMakeLists.txt").open("a") as cmake:
+            cmake.write(f"add_library(another {area})\n")
+        (self.root / self.a).write_text('SOURCES=["a"]\n')
+        (self.root / self.b).write_text(f'SOURCES=["{area}"]\n')
+        result = execution.source_map(self.root, [self.a, self.b], gate._cc_commands)
+        self.assertEqual(result[self.a]["sources"], [area, "src/recovered/a.c"])
+        self.assertEqual(result[self.b]["sources"], [area])
 
     def test_declared_lists_and_cyclic_imports_keep_both_sources(self):
         (self.root / self.a).write_text('import b\nSOURCES=["a"]\n')

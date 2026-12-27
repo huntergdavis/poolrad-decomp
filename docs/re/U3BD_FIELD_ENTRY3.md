@@ -1,6 +1,6 @@
 # Unit 0x3bd entry 3 (+0x0350, stub 0x3D5:0x002F): full translation (2-bit field lookup)
 
-`src/recovered/overlay_u3bd_field.c` translates DOS v1.3 `GAME.OVR` unit
+`src/game/map/map_effective_door_state.c` translates DOS v1.3 `GAME.OVR` unit
 `0x3bd` public entry 3, the routine four fixup-confirmed callers invoke
 (three with the party x/y bytes `[0x6AAD]`/`[0x6AAE]` and the facing byte
 `[0x6AAF]`) to read one 2-bit field of the fourth 256-byte quarter of the

@@ -1,6 +1,6 @@
 # Unit 0x68 internal +0x0000: clear one 2-bit field of the cell byte (full translation)
 
-`src/recovered/overlay_u68_field_clear_0000.c` translates DOS v1.3 `GAME.OVR`
+`src/game/map/clear_door_direction_field.c` translates DOS v1.3 `GAME.OVR`
 unit `0x68` internal routine `+0x0000..+0x0108`, the call entry 1 makes when its
 message compare is equal ([U68_ENTRY1.md](U68_ENTRY1.md)). It clears one 2-bit
 field of the byte at `far[0x6A5C] + 0x300 + 16 * y + x`: the fourth quarter of

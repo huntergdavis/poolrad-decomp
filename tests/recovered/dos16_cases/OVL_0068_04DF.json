@@ -1,6 +1,6 @@
 {
  "id": "OVL_0068_04DF",
- "source": "src/recovered/overlay_u68_handler_04df_dos16.c",
+ "source": "src/game/map/try_door_p_action.c",
  "symbol": "pr_ovl_0068_04df",
  "unit": 104,
  "start": 1247,

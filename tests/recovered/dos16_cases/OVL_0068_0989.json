@@ -1,6 +1,6 @@
 {
  "id": "OVL_0068_0989",
- "source": "src/recovered/overlay_u68_handler_0989_dos16.c",
+ "source": "src/game/map/dispatch_exploration_map_keys.c",
  "symbol": "pr_ovl_0068_0989",
  "unit": 104,
  "start": 2441,

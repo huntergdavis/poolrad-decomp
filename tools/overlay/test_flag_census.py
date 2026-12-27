@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The flag census gate: detection on synthetic sources, and the committed table covers every helper in src/recovered."""
+"""The flag census gate: detection on synthetic sources, and the committed table covers every helper in the model roots."""
 import sys
 import tempfile
 import unittest

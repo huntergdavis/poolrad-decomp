@@ -116,7 +116,7 @@ No original save or executable bytes enter the test or repository.
 | Field | Finding |
 | --- | --- |
 | `target_function` | `GAME.OVR` unit `0x25:+0x19DB`, code file `0x8EAE..0x8F37` |
-| `source_candidates` | `src/recovered/overlay_u25_move.c:pr_u25_entry19` |
+| `source_candidates` | `src/game/map/step_party_and_refresh_geo_cache.c:pr_u25_entry19` |
 | `signals` | Exact entry and `retf` extent; four facing constants and signed boundary branches; byte stores to x/y; ordered fixup-confirmed calls to unit `0x3BD` entries 4 and 2; AL stores to `[0x6AB1]` and `[0x6AB0]`; synthetic boundary and lookup checks |
 | `score` | 9/10 for the isolated routine on defined map-buffer inputs; no CPU-level differential oracle yet |
 | `verdict` | `match` for the isolated function's defined path; `unclear` for the full Up-to-time route |

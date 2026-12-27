@@ -12,6 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import readable_count as R
+from model_sources import cmake_sources
 
 DOS16 = '#include "dos16.h"\nstatic void row(machine *m, cpu *c)\n{\n%s\n}\nDOS16_HANDLER(pr_ovl_0001_0010, 0x0010u, row)\n'
 OWN = ("int pr_u1_row_0010(uint8_t *ram, cpu *cpu)\n{\n    cpu->sp -= 2; cpu->bp = cpu->sp;\n"
@@ -282,10 +283,38 @@ class Count(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate A-LIMITED scope"):
             R.limited_scopes(self.root)
 
+    def test_one_actual_definition_across_roots(self):
+        area = self.root / "src/game/a/b"
+        area.mkdir(parents=True)
+        target = area / "named.c"
+        original = self.root / "src/recovered/a.c"
+        rows = [dict(id="OVL_0001_0010", credited_symbol="pr_ovl_0001_0010",
+                     credited_file="src/game/a/b/named.c")]
+        unrelated = ("/* " + DOS16 % "" + " */\nvoid pr_ovl_0001_0010(void);\n"
+                     'const char *s = "DOS16_HANDLER(pr_ovl_0001_0010, 1, body)";\n'
+                     "int typed_copy(void) {return 0;}\n")
+        target.write_text(unrelated)
+        with self.assertRaisesRegex(ValueError, "found \\[\\]"):
+            R.check_locations(self.root, rows)
+        target.write_text(DOS16 % "")
+        R.check_locations(self.root, rows)
+        original.write_text("void pr_ovl_0001_0010(void) {}\n")
+        with self.assertRaisesRegex(ValueError, "named.c.*a.c"):
+            R.check_locations(self.root, rows)
+        target.write_text(unrelated)
+        with self.assertRaisesRegex(ValueError, "found .*src/recovered/a.c"):
+            R.check_locations(self.root, rows)
+        original.write_text("")
+        target.write_text(2 * "void pr_ovl_0001_0010(void) {}\n")
+        with self.assertRaisesRegex(ValueError, "named.c.*named.c.*named.c"):
+            R.check_locations(self.root, rows)
+
     def test_the_committed_table(self):
         self.assertEqual(R.main.__globals__["ROOT"], R.ROOT)
         table, progress, counts = R.build(R.ROOT)
         self.assertEqual((R.ROOT / R.TABLE).read_text(), table)
+        credited = {Path(row["credited_file"]) for row in csv.DictReader(io.StringIO(table))}
+        self.assertFalse(credited - cmake_sources(R.ROOT))
         self.assertEqual((R.ROOT / R.PROGRESS).read_text(), progress)
         self.assertEqual(sum(counts.values()), json.loads((R.ROOT / R.TOPLINE).read_text())["merged_c_callables"])
 

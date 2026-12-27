@@ -1,4 +1,5 @@
 address_or_field,unit,file,line,observed,guess,reason
+FIELD_78,0068,src/game/map/try_door_p_action.c,19,unsigned member byte used as the inclusive upper bound for the roll,,
 002B:0070,001C,src/recovered/overlay_u1c_handler_0def_dos16.c,93,takes zero then the widened result; no return value used,,
 002B:0057,001C,src/recovered/overlay_u1c_handler_0e5e_dos16.c,76,takes the indexed address and returns AX.,reads an ECL word,GETTABLE passes its result to the word store.
 DS:67F4,001C,src/recovered/overlay_u1c_handler_125d_dos16.c,22,start of the 28-byte block cleared by FillChar,,
@@ -261,7 +262,6 @@ FIELD_9C,005E,src/recovered/overlay_u5e_handler_2574_dos16.c,23,signed byte in t
 FIELD_108,005E,src/recovered/overlay_u5e_handler_2574_dos16.c,24,far link in the second slot used before and after +263D.,,
 FIELD_F,005E,src/recovered/overlay_u5e_handler_2574_dos16.c,25,linked byte required to exceed 1 unsigned.,,
 FIELD_9,005E,src/recovered/overlay_u5e_handler_2574_dos16.c,26,linked byte compared with the returned direction.,,
-FIELD_78,0068,src/recovered/overlay_u68_handler_04df_dos16.c,21,unsigned member byte used as the inclusive upper bound for the roll,,
 FIELD_17,006A,src/recovered/overlay_u6a_handler_0000_dos16.c,17,start of the record's tagged byte list,,
 FIELD_2C,006A,src/recovered/overlay_u6a_handler_0000_dos16.c,18,record byte holding the weight tier computed by +0000,,
 FIELD_3B,006A,src/recovered/overlay_u6a_handler_0000_dos16.c,21,base for one-based tagged bytes on a node,,

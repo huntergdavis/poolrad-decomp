@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The load-base census: detection on synthetic sources, and the committed tree under the site policy.
 
-Every policy control starts from a FULL VALID FIXTURE (the real `src/recovered` tree, symlinked) and applies exactly one
+Every policy control starts from a FULL VALID FIXTURE (the real model trees, symlinked) and applies exactly one
 mutation, so a red result is caused by the mutation and not by an incomplete fixture.
 """
 import sys
@@ -27,10 +27,10 @@ class CensusTest(unittest.TestCase):
         """A complete, valid tree: every committed source symlinked, so only the mutation can make it red."""
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        target = Path(folder.name) / "src/recovered"
-        target.mkdir(parents=True)
-        for path in (census.ROOT / "src/recovered").glob("*.c"):
-            (target / path.name).symlink_to(path)
+        for path in census.model_files(census.ROOT):
+            dest = Path(folder.name) / path.relative_to(census.ROOT)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.symlink_to(path)
         return Path(folder.name)
 
     def mutate(self, root, name, old, new, count=1):

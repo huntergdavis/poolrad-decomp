@@ -23,6 +23,7 @@ import time
 
 from capstone import CS_ARCH_X86, CS_MODE_16, Cs
 
+from model_sources import build_files
 from overlay_inventory import find_units, parse_mz
 from resident_loader_map import unpack
 import u38_effects_install_31a2_audit as I
@@ -107,11 +108,11 @@ def source():
 
 
 def library(directory, override=None):
-    """All of src/recovered in one shared object (the same set CMake builds); `override` maps a source stem to a replacement path (the mutants)."""
+    """Build the recovered and registered area models together; `override` maps a source stem to a replacement path (the mutants)."""
     directory = Path(directory)
     objs = []
     jobs = []
-    for path in sorted((ROOT / "src/recovered").glob("*.c")):
+    for path in build_files(ROOT):
         stem = path.stem
         use = Path(override[stem]) if override and stem in override else path
         obj = directory / f"{stem}.o"
@@ -122,7 +123,7 @@ def library(directory, override=None):
 
     def compile_one(job):
         use, obj = job
-        subprocess.run(["cc", "-std=c11", "-O1", "-fPIC", "-w", "-I", str(ROOT / "include"), "-c", str(use), "-o", str(obj)], check=True, capture_output=True, text=True)
+        subprocess.run(["cc", "-std=c11", "-O1", "-fPIC", "-w", "-I", str(ROOT / "include"), "-I", str(ROOT / "src/recovered"), "-c", str(use), "-o", str(obj)], check=True, capture_output=True, text=True)
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(compile_one, jobs))
     so = directory / "u9e0000.so"
@@ -933,9 +934,9 @@ MUTANT_CASES_EXTRA = ('adapt', 'transfer-133f-', 'refused-', 'gap001-', 'gap004-
 
 def c_test_verdict(tmp, mutant_path):
     exe = Path(tmp) / 'ctest'
-    srcs = [str(mutant_path if p.stem == 'overlay_u9e_dispatch_0000_cpu' else p) for p in sorted((ROOT / 'src/recovered').glob('*.c'))]
+    srcs = [str(mutant_path if p.stem == 'overlay_u9e_dispatch_0000_cpu' else p) for p in build_files(ROOT)]
     try:
-        subprocess.run(['cc', '-std=c11', '-O1', '-fsanitize=address,undefined', '-w', '-I', str(ROOT / 'include'), str(ROOT / 'tests/recovered/test_overlay_u9e_dispatch_0000_cpu.c')] + srcs + ['-o', str(exe)],
+        subprocess.run(['cc', '-std=c11', '-O1', '-fsanitize=address,undefined', '-w', '-I', str(ROOT / 'include'), '-I', str(ROOT / 'src/recovered'), str(ROOT / 'tests/recovered/test_overlay_u9e_dispatch_0000_cpu.c')] + srcs + ['-o', str(exe)],
                        check=True, capture_output=True)
     except subprocess.CalledProcessError:
         return ' (the C test did not build with it)'

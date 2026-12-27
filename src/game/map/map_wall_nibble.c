@@ -1,7 +1,7 @@
 /* Portable C translation of GAME.OVR unit 0x3bd entry 2 (+0x047B); see
  * docs/re/U3BD_NIBBLE_ENTRY2.md. Every instruction path is reproduced in
  * the original's order; the two data-segment reads are explicit state. */
-#include "poolrad/recovered/overlay_u3bd_nibble.h"
+#include "poolrad/game/map.h"
 
 #include <string.h>
 

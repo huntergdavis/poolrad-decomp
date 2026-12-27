@@ -1,9 +1,6 @@
 /* OVL_0068_0294, GAME.OVR unit 68h [0294h,04DFh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
-#include "dos16.h"
-#include "ds_names.h"
-#include "door_map_names.h"
-#include "poolrad/readable/dos_helpers.h"
+#include "internal.h"
 
 DOS16_CALL_FAR(03D5, 002F)
 DOS16_CALL_FAR(00B0, 0048)

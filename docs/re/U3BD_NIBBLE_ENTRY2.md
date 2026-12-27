@@ -1,6 +1,6 @@
 # Unit 0x3bd entry 2 (+0x047B, stub 0x3D5:0x002A): full translation (nibble lookup)
 
-`src/recovered/overlay_u3bd_nibble.c` translates DOS v1.3 `GAME.OVR` unit
+`src/game/map/map_wall_nibble.c` translates DOS v1.3 `GAME.OVR` unit
 `0x3bd` public entry 2, the routine eight fixup-confirmed callers invoke
 with the party x/y bytes `[0x6AAD]`/`[0x6AAE]` and the facing byte
 `[0x6AAF]` to read one nibble of the first two 256-byte quarters of the

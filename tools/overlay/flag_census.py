@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerable flag-semantics census: every static helper in src/recovered that writes a FLAGS value has a row.
+"""Regenerable flag-semantics census: every static model helper that writes a FLAGS value has a row.
 
 A helper is a `static` function whose body assigns to `flags` (`flags &=`, `flags |=`, `flags =`, also a local `flags`).
 Helpers that are identical modulo struct type names, the `cpu->`/`c->`-style accessor name, comments and whitespace share one row, keyed by the md5 of the normalized body,
@@ -20,6 +20,8 @@ import hashlib
 import re
 import sys
 from pathlib import Path
+
+from model_sources import SOURCE_ROOTS, model_files
 
 ROOT = Path(__file__).resolve().parents[2]
 TSV = ROOT / "docs/re/FLAG_SEMANTICS_CENSUS.tsv"
@@ -61,7 +63,7 @@ def macro_env(path, root=ROOT):
     root = Path(root)
     texts = [path.read_text()]
     for name in INCLUDE.findall(texts[0]):
-        for base in (path.parent, root / "include"):
+        for base in (path.parent, root / "include", root / "src/recovered"):
             candidate = base / name
             if candidate.is_file():
                 texts.append(candidate.read_text())
@@ -86,7 +88,7 @@ def digest_of(body, env):
 
 def helpers(root=ROOT):
     """Yield (file name, function name, body, hash) for every flag-writing function (static or not)."""
-    for path in sorted((Path(root) / "src/recovered").glob("*.c")):
+    for path in model_files(root):
         text = path.read_text()
         env = macro_env(path, root)
         for m in sorted(list(FUNCTION.finditer(text)) + list(PUBLIC.finditer(text)), key=lambda x: x.start()):
@@ -149,14 +151,18 @@ def regen(root=ROOT, path=TSV):
 def rev_digests(rev, root=ROOT):
     """{(file, function): hash} for every flag-writing helper as of `rev`.
 
-    The archive must include `include/` as well as `src/recovered`: since the hash covers the #defines a body names,
+    The archive must include `include/` as well as the model roots: since the hash covers the #defines a body names,
     from its file and its direct includes, an old tree without the headers gives bodies that name a header macro a
     different hash, and `--carry-from` silently skipped their rows (four non-static rows were carried by hand)."""
     import subprocess
     import tarfile
     import io
     import tempfile
-    blob = subprocess.run(["git", "-C", str(root), "archive", rev, "src/recovered", "include"], check=True,
+    # Older revisions predate some roots. Only pass existing trees to archive.
+    git = ["git", "-C", str(root)]
+    folders = subprocess.check_output(git + ["ls-tree", "-d", "--name-only", rev, "--", *SOURCE_ROOTS],
+                                      text=True).splitlines()
+    blob = subprocess.run(git + ["archive", rev, *folders, "include"], check=True,
                           capture_output=True).stdout
     with tempfile.TemporaryDirectory() as tmp:
         tarfile.open(fileobj=io.BytesIO(blob)).extractall(tmp)

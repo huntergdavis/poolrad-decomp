@@ -1,6 +1,6 @@
 {
  "id": "OVL_0068_0D6D",
- "source": "src/recovered/overlay_u68_handler_0d6d_dos16.c",
+ "source": "src/game/map/dispatch_map_move_and_obstacle.c",
  "symbol": "pr_ovl_0068_0d6d",
  "unit": 104,
  "start": 3437,

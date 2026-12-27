@@ -31,6 +31,7 @@ import subprocess
 import sys
 
 import credited_without_identity
+from model_sources import HEADER_ROOTS, SOURCE_ROOTS, is_source
 from credited_without_identity import credit_allowed
 import owner_countable
 import start_unit_rows
@@ -61,6 +62,8 @@ FRESHNESS_INPUTS = {
     "owner_countable_rules": "tools/overlay/owner_countable.py",
     "without_identity": "docs/re/credited_without_identity.csv",
     "ready_helper_rules": "tools/overlay/strict_candidate_queue.py",
+    "model_source_rules": "tools/overlay/model_sources.py",
+    "readable_locations": "docs/re/readable_c.csv",
     "resident_ledger": "docs/re/resident_callable_ledger.csv",
 }
 STALE_EXIT = 2
@@ -69,11 +72,9 @@ REGENERATE = ("  python3 tools/overlay/strict_candidate_queue.py \\\n"
               "      --callgraph resources/function-accounting-current/callgraph.json \\\n"
               "      --near-calls resources/function-accounting-current/near.json \\\n"
               "      --ovr resources/DOS/POOLRAD/GAME.OVR --repo . --json {json}")
-SOURCE_DIRS = ("src/recovered", "include/poolrad/recovered", "tests/recovered",
-               "tools/overlay", "docs/re")
-BRANCH_DIRS = ("src/recovered", "include/poolrad/recovered", "tests/recovered",
-               "docs/re", "tools/overlay")
-MODEL_DIRS = ("src/recovered", "include/poolrad/recovered", "tests/recovered")
+MODEL_DIRS = SOURCE_ROOTS + HEADER_ROOTS + ("tests/recovered",)
+SOURCE_DIRS = MODEL_DIRS + ("tools/overlay", "docs/re")
+BRANCH_DIRS = MODEL_DIRS + ("docs/re", "tools/overlay")
 MENTION_LIMIT = 8
 BRANCH_LIMIT = 10
 COMMIT_LIMIT = 6
@@ -276,6 +277,14 @@ def offset_index(candidates):
 def scan_main_files(root, known_ids):
     """Map overlay IDs to their merged per-routine files under model directories."""
     result = defaultdict(list)
+    ledger = root / "docs/re/readable_c.csv"
+    if ledger.is_file():
+        with ledger.open(newline="") as stream:
+            for row in csv.DictReader(stream):
+                rel = row["credited_file"]
+                if (row["id"] in known_ids and is_source(rel) and (root / rel).is_file()
+                        and (root / rel).resolve() == root.resolve() / rel):
+                    result[row["id"]].append(rel)
     for base in MODEL_DIRS:
         for path in sorted((root / base).rglob("*")):
             if not path.is_file():
@@ -1389,7 +1398,8 @@ def main():
              "ready_helper_rules": Path(__file__),
              "resident_ledger": Path(args.repo) / RESIDENT_LEDGER}
     for name, relative in FRESHNESS_INPUTS.items():
-        if name.startswith("ready_helper_") and name != "ready_helper_rules":
+        if (name in ("readable_locations", "model_source_rules")
+                or name.startswith("ready_helper_") and name != "ready_helper_rules"):
             paths[name] = Path(args.repo) / relative
     if args.near_calls:
         paths["near_calls"] = Path(args.near_calls)

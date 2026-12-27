@@ -45,8 +45,8 @@ def phys(seg, off):
 def library(directory):
     so = Path(directory) / 'u25move.so'
     subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared', '-I', str(ROOT / 'include'),
-                    str(ROOT / 'tools/overlay/u25_move_original_shim.c'), str(ROOT / 'src/recovered/overlay_u25_move.c'),
-                    str(ROOT / 'src/recovered/overlay_u3bd_cell.c'), str(ROOT / 'src/recovered/overlay_u3bd_nibble.c'), '-o', str(so)], check=True)
+                    str(ROOT / 'tools/overlay/u25_move_original_shim.c'), str(ROOT / 'src/game/map/step_party_and_refresh_geo_cache.c'),
+                    str(ROOT / 'src/game/map/lookup_geo_quarter2_cell_byte.c'), str(ROOT / 'src/game/map/map_wall_nibble.c'), '-o', str(so)], check=True)
     lib = ctypes.CDLL(str(so))
     lib.shim_u25_entry19.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_uint8, ctypes.POINTER(ctypes.c_uint8), ctypes.c_uint8]
     lib.shim_u25_entry19.restype = ctypes.c_int

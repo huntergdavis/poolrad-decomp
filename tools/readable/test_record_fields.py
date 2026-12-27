@@ -106,6 +106,19 @@ class Records(unittest.TestCase):
         table(n.CSV, n.COLUMNS, [self.basic])
         self.sites = n.CSV.with_name("record_sites.csv")
 
+    def test_recursive_area_proof_must_be_local_and_match_the_ledger(self):
+        source = "src/game/a/b/named.c"
+        path = self.root / source
+        path.parent.mkdir(parents=True)
+        path.write_bytes((self.root / C).read_bytes())
+        p = proof(source=source)
+        self.assertTrue(n.problems([entry(p)], [p]))
+        self.ledger.write_text(self.ledger.read_text().replace(C, source))
+        self.assertEqual(n.problems([entry(p)], [p]), [])
+        path.with_name("other.c").symlink_to(path)
+        for name in ("../b/named.c", "./named.c", "other.c", "/named.c"):
+            self.assertTrue(n.check_source("src/game/a/b/" + name, READ, {}), name)
+
     def test_legacy_unchanged(self):
         self.ledger.unlink()  # No new input required.
         self.assertEqual(capture(n.main, []), (0, "names OK: 1 rows, 1 names\n", ""))

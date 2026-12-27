@@ -2,8 +2,7 @@
  * docs/re/U3BD_FIELD_ENTRY3.md. Every instruction path is reproduced in
  * the original's order; the nested call to entry 2 goes through the merged
  * translation in overlay_u3bd_nibble.c. */
-#include "poolrad/recovered/overlay_u3bd_field.h"
-#include "poolrad/recovered/overlay_u3bd_nibble.h"
+#include "poolrad/game/map.h"
 
 #include <string.h>
 

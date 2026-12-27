@@ -37,6 +37,13 @@ class PairingGateTest(unittest.TestCase):
             code = gate.main(["--root", str(self.root), "--changed", *changed])
         return code, buffer.getvalue()
 
+    def test_nested_area_body_needs_evidence_too(self):
+        body = "src/game/area/subarea/named.c"
+        self.write(body)
+        self.assertEqual(self.run_gate([body])[0], 1)
+        self.write(DOC, "# evidence")
+        self.assertEqual(self.run_gate([body, DOC])[0], 0)
+
     def test_body_without_document_is_refused(self):
         self.write(BODY)
         code, output = self.run_gate([BODY])
