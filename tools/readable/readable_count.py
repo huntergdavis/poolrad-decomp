@@ -184,17 +184,23 @@ def limited_directions(root):
                         or any(not re.fullmatch(r"[0-9A-F]{4}:(?:taken|fallthrough)", d) for d in directions)):
                     raise ValueError(f"{path.name}: invalid or duplicate A-LIMITED scope for {rid}")
                 scope = " ".join(directions)
-                # Older batches keep their existing directions-only ledger
-                # text. A new named-unrun group can explicitly carry starts
-                # and the both-outcome reading citation alongside directions.
-                unrun = row.get("ledger_unrun_starts", "").split()
-                reading = row.get("ledger_unrun_reading", "")
-                if unrun or reading:
-                    if (not unrun or not reading or unrun != sorted(set(unrun))
-                            or unrun != row["exact_unrun_starts"].split()
-                            or any(not re.fullmatch(r"[0-9A-F]{4}", a) for a in unrun)):
+                # Batch 5 published directions-only ledger text even for its
+                # named-unrun rows. Later rows declaring starts must retain
+                # both annotations, independently of the annotation columns.
+                exact = row.get("exact_unrun_starts") or ""
+                named = path.name != "readable_batch_5_gates.csv" and (
+                    row.get("group") == "unrun-instruction A-LIMITED" or exact.strip() not in ("", "none"))
+                starts = row.get("ledger_unrun_starts") or ""
+                reading = row.get("ledger_unrun_reading") or ""
+                if named or starts or reading:
+                    unrun = starts.split()
+                    if (not unrun or starts != exact or starts != " ".join(unrun)
+                            or unrun != sorted(set(unrun))
+                            or any(not re.fullmatch(r"[0-9A-F]{4}", a) for a in unrun)
+                            or not reading.strip() or reading != " ".join(reading.split())
+                            or reading != row.get("reader_ref")):
                         raise ValueError(f"{path.name}: invalid named-unrun ledger scope for {rid}")
-                    scope += "; unrun instruction starts: " + " ".join(unrun) + "; both outcomes: " + reading
+                    scope += "; unrun instruction starts: " + starts + "; both outcomes: " + reading
                 result[rid] = scope
     return result
 

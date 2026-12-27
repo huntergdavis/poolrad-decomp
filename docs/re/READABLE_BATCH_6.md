@@ -28,7 +28,7 @@ None.
 | `OVL_0077_189D` | `19AF:fallthrough 19CF:fallthrough 19E2:taken` | `19B1 19D1` | V2-24 line 26 |
 | `OVL_03B0_01DA` | `01FC:fallthrough` | `01FE` | V2-14-second plus accepted 01FC supplement lines 15–20 |
 | `OVL_03C2_002E` | `004C:fallthrough` | `004E` | V2-25 lines 12–13 |
-| `RES_0464_08D4` | `09F4:fallthrough 0AD0:fallthrough 0BDE:fallthrough 0CCA:fallthrough` | `09F6 0AD2 0BE0 0CCC` | V2-30 lines 10, 14–20 |
+| `RES_0464_08D4` | `09F4:fallthrough 0AD0:fallthrough 0BDE:fallthrough 0CCA:fallthrough` | `09F6 0AD2 0BE0 0CCC` | V2-30 lines 10, 14–21 |
 
 Open directions and exact unrun instruction starts stay open. The readability
 ledger records both address lists and the corresponding reading citation for

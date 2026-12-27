@@ -702,7 +702,7 @@ RES_0464_00CF,readable,src/recovered/resident_0464_00cf_dos16.c,pr_res_0464_00cf
 RES_0464_00FF,readable,src/recovered/resident_0464_00ff_dos16.c,pr_res_0464_00ff,"dos16 form, conditions on values"
 RES_0464_0111,readable,src/recovered/resident_0464_0111_dos16.c,pr_res_0464_0111,"dos16 form, conditions on values"
 RES_0464_02A5,machine,src/recovered/resident_0464_postprocess_02a5_cpu.c,pr_r0464_postprocess_02a5_cpu,one case per instruction
-RES_0464_08D4,readable,src/recovered/resident_0464_08d4_dos16.c,pr_res_0464_08d4,"dos16 form, conditions on values; A-LIMITED open directions: 09F4:fallthrough 0AD0:fallthrough 0BDE:fallthrough 0CCA:fallthrough; unrun instruction starts: 09F6 0AD2 0BE0 0CCC; both outcomes: V2-30 lines 10, 14–20"
+RES_0464_08D4,readable,src/recovered/resident_0464_08d4_dos16.c,pr_res_0464_08d4,"dos16 form, conditions on values; A-LIMITED open directions: 09F4:fallthrough 0AD0:fallthrough 0BDE:fallthrough 0CCA:fallthrough; unrun instruction starts: 09F6 0AD2 0BE0 0CCC; both outcomes: V2-30 lines 10, 14–21"
 RES_0464_0D71,readable,src/recovered/resident_0464_0d71_dos16.c,pr_res_0464_0d71,"dos16 form, conditions on values; A-LIMITED open directions: 0E29:taken 0E62:fallthrough 0EA6:fallthrough 0FAA:taken 111F:fallthrough 1313:fallthrough"
 RES_0464_1484,readable,src/recovered/resident_0464_1484_dos16.c,pr_res_0464_1484,"dos16 form, conditions on values"
 RES_0464_1509,readable,src/recovered/resident_0464_1509_dos16.c,pr_res_0464_1509,"dos16 form, conditions on values"
