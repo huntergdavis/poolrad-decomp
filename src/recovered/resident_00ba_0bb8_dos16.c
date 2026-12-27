@@ -1,0 +1,515 @@
+/* RES_00BA_0BB8: rebuild a character's node slots and derived fields.
+ * BP+6 points to the character (far). The first list walk counts nodes,
+ * totals their values and indexes selected nodes. The second applies the
+ * selected nodes to the character and five local terms. Results in memory. */
+#include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
+
+DOS16_CALL_NEAR(10E6)
+DOS16_CALL_NEAR(1282)
+DOS16_CALL_NEAR(1325)
+DOS16_CALL_NEAR(0000)
+DOS16_CALL_NEAR(01FB)
+DOS16_CALL_NEAR(0282)
+DOS16_CALL_NEAR(03A0)
+
+enum {
+    CHARACTER = 6,
+    COPY_INDEX = -1,
+    TERM_INDEX = -2,
+    NODE_SEGMENT = -4,
+    NODE = -6,
+    SUPPRESS_SLOT_9 = -7,
+    SAW_BA = -8,
+
+    /* The five-byte array passed to 0282 starts at BP-0Dh. */
+    TERMS = -0xD,
+    SUM_TERM = TERMS + 2,
+    SLOT_9_MAX = TERMS + 3,
+    BEST_TERM = TERMS + 4,
+    SLOT_INDEX = -0xE,
+    WORD_INDEX = -0x10,
+    NODE_VALUE = -0x12,
+    SLOT_CODE = -0x13,
+
+    /* List node fields. */
+    NEXT_NODE = 0x2A,
+    NODE_TABLE_INDEX = 0x2E,
+    FIELD_2F = 0x2F, /* UNKNOWN: FIELD_2F - byte BA triggers the final total reduction */
+    FIELD_34 = 0x34, /* UNKNOWN: FIELD_34 - nonzero byte selects the node on both walks */
+    FIELD_37 = 0x37, /* UNKNOWN: FIELD_37 - node word added to the total after optional scaling */
+    FIELD_39 = 0x39, /* UNKNOWN: FIELD_39 - unsigned multiplier byte, ignored when zero */
+
+    /* Character fields. */
+    FIELD_2D = 0x2D, /* UNKNOWN: FIELD_2D - initial byte for +110h */
+    FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - signed byte tested before copying +98h */
+    FIELD_6B = 0x6B, /* UNKNOWN: FIELD_6B - byte set to +98h or 1 */
+    FIELD_72 = 0x72, /* UNKNOWN: FIELD_72 - initial byte for +11Ch */
+    FIELD_88 = 0x88, /* UNKNOWN: FIELD_88 - indexed words added to +102h */
+    FIELD_98 = 0x98, /* UNKNOWN: FIELD_98 - signed byte copied to +6Bh if both tests pass */
+    FIELD_A2 = 0xA2, /* UNKNOWN: FIELD_A2 - one-based byte source for +114h plus index */
+    FIELD_A4 = 0xA4, /* UNKNOWN: FIELD_A4 - one-based byte source for +116h plus index */
+    FIELD_A6 = 0xA6, /* UNKNOWN: FIELD_A6 - one-based byte source for +118h plus index */
+    FIELD_A9 = 0xA9, /* UNKNOWN: FIELD_A9 - initial byte for +111h */
+    NODE_COUNT = 0xC7,
+    LIST_HEAD = 0xC8,
+    SLOT_ZERO = 0xCC,
+    SLOT_9_FIRST = 0xF0,
+    SLOT_9_SECOND = 0xF4,
+    INDEX_49_PTR = 0xF8,
+    INDEX_1C_PTR = 0xFC,
+    FIELD_100 = 0x100, /* UNKNOWN: FIELD_100 - byte sum of selected nodes' table bytes */
+    FIELD_101 = 0x101, /* UNKNOWN: FIELD_101 - byte cleared here and updated by 0282 */
+    FIELD_102 = 0x102, /* UNKNOWN: FIELD_102 - word total of scaled node values and indexed words */
+    FIELD_110 = 0x110, /* UNKNOWN: FIELD_110 - adjusted byte initialized from +2Dh */
+    FIELD_111 = 0x111, /* UNKNOWN: FIELD_111 - byte used as a lower bound, then replaced by the term sum */
+    FIELD_112 = 0x112, /* UNKNOWN: FIELD_112 - low byte of the last three terms' sum minus two */
+    FIELD_114 = 0x114, /* UNKNOWN: FIELD_114 - one-based byte destination for +A2h plus index */
+    FIELD_116 = 0x116, /* UNKNOWN: FIELD_116 - one-based byte destination for +A4h plus index */
+    FIELD_118 = 0x118, /* UNKNOWN: FIELD_118 - one-based byte destination for +A6h plus index */
+    FIELD_119 = 0x119, /* UNKNOWN: FIELD_119 - signed byte adjusted using 1325 */
+    FIELD_11C = 0x11C, /* UNKNOWN: FIELD_11C - byte initialized from +72h and updated by 01FB */
+
+    DS_4846 = 0x4846, /* UNKNOWN: DS_4846 - selected nodes' word subtotal, a floor for the reduction */
+    SLOT_CODE_TABLE = 0x5582,
+    DS_5583 = 0x5583, /* UNKNOWN: DS_5583 - byte column added to character +100h */
+};
+
+/* Test the frame byte after the loop body; increment a fresh read unless done. */
+static bool advance_index(machine *m, cpu *c, int slot, uint8_t last)
+{
+    uint8_t index = frame_byte(m, c, slot);
+    cmp8(c, index, last);
+    if (index == last)
+        return false;
+    frame_store8(m, c, slot, inc8(c, frame_byte(m, c, slot)));
+    return true;
+}
+
+static void address_character_slot(machine *m, cpu *c, int index_slot)
+{
+    set_al(c, frame_byte(m, c, index_slot));
+    cbw(c);
+    c->ax = shl16(c, c->ax, 1);
+    c->ax = shl16(c, c->ax, 1);
+    c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+    c->di = add16(c, c->di, c->ax);
+}
+
+static void clear_slots(machine *m, cpu *c)
+{
+    frame_store8(m, c, SLOT_INDEX, 0);
+    do {
+        address_character_slot(m, c, SLOT_INDEX);
+        c->ax = xor16(c, c->ax, c->ax);
+        wr16(m, c->es, (uint16_t)(c->di + SLOT_ZERO), c->ax);
+        wr16(m, c->es, (uint16_t)(c->di + SLOT_ZERO + 2), c->ax);
+    } while (advance_index(m, c, SLOT_INDEX, 12));
+}
+
+static void load_node(machine *m, cpu *c, int owner_ptr, uint16_t link)
+{
+    dos16_les_di_read_ax_dx(m, c, c->ss, frame_address(c, owner_ptr), link, link + 2);
+    frame_store16(m, c, NODE, c->ax);
+    frame_store16(m, c, NODE_SEGMENT, c->dx);
+}
+
+static bool node_present(machine *m, cpu *c)
+{
+    c->ax = frame_word(m, c, NODE);
+    c->ax = or16(c, c->ax, frame_word(m, c, NODE_SEGMENT));
+    return c->ax != 0;
+}
+
+static bool node_byte_equals(machine *m, cpu *c, uint16_t field, uint8_t expected)
+{
+    c->di = les(m, c, c->ss, frame_address(c, NODE));
+    uint8_t value = rd8(m, c->es, (uint16_t)(c->di + field));
+    cmp8(c, value, expected);
+    return value == expected;
+}
+
+static void count_and_total_node(machine *m, cpu *c)
+{
+    c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+    uint16_t count_at = (uint16_t)(c->di + NODE_COUNT);
+    wr8(m, c->es, count_at, inc8(c, rd8(m, c->es, count_at)));
+
+    /* A zero multiplier leaves the node word unchanged. Keep only the low product word. */
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, NODE), FIELD_37);
+    frame_store16(m, c, NODE_VALUE, c->ax);
+    if (!node_byte_equals(m, c, FIELD_39, 0)) {
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), FIELD_39);
+        clear_ah(c);
+        mul16(c, frame_word(m, c, NODE_VALUE));
+        frame_store16(m, c, NODE_VALUE, c->ax);
+    }
+
+    c->ax = frame_word(m, c, NODE_VALUE);
+    c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+    uint16_t total_at = (uint16_t)(c->di + FIELD_102);
+    wr16(m, c->es, total_at, add16(c, rd16(m, c->es, total_at), c->ax));
+}
+
+/* The node's unsigned index selects a 16-byte row in DS. */
+static void index_node_table(machine *m, cpu *c, int node_slot)
+{
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, node_slot), NODE_TABLE_INDEX);
+    clear_ah(c);
+    c->di = c->ax;
+    set_cl(c, 4);
+    c->di = shl16(c, c->di, get_cl(c));
+}
+
+static bool slot_present(machine *m, cpu *c, uint16_t slot)
+{
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, CHARACTER), slot);
+    c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + slot + 2)));
+    return c->ax != 0;
+}
+
+static void store_node_pointer(machine *m, cpu *c, uint16_t slot)
+{
+    c->ax = frame_word(m, c, NODE);
+    c->dx = frame_word(m, c, NODE_SEGMENT);
+    dos16_les_di_write_ax(m, c, c->ss, frame_address(c, CHARACTER), slot);
+    wr16(m, c->es, (uint16_t)(c->di + slot + 2), c->dx);
+}
+
+static void assign_node_slot(machine *m, cpu *c)
+{
+    index_node_table(m, c, NODE);
+    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + SLOT_CODE_TABLE)));
+    frame_store8(m, c, SLOT_CODE, get_al(c));
+
+    /* Codes 0 through 8 replace the pointer at the corresponding index. */
+    set_al(c, frame_byte(m, c, SLOT_CODE));
+    cmp8(c, get_al(c), 0); /* An unsigned byte cannot be below zero. */
+    cmp8(c, get_al(c), 8);
+    if (get_al(c) <= 8) {
+        c->cx = frame_word(m, c, NODE);
+        c->bx = frame_word(m, c, NODE_SEGMENT);
+        address_character_slot(m, c, SLOT_CODE);
+        wr16(m, c->es, (uint16_t)(c->di + SLOT_ZERO), c->cx);
+        wr16(m, c->es, (uint16_t)(c->di + SLOT_ZERO + 2), c->bx);
+        return;
+    }
+
+    /* Code 9 fills the first vacant pointer of a pair. */
+    cmp8(c, get_al(c), 9);
+    if (get_al(c) != 9)
+        return;
+    if (!slot_present(m, c, SLOT_9_FIRST))
+        store_node_pointer(m, c, SLOT_9_FIRST);
+    else if (!slot_present(m, c, SLOT_9_SECOND))
+        store_node_pointer(m, c, SLOT_9_SECOND);
+}
+
+static void index_selected_node(machine *m, cpu *c)
+{
+    c->ax = frame_word(m, c, NODE_VALUE);
+    wr16(m, c->ds, DS_4846, add16(c, rd16(m, c->ds, DS_4846), c->ax));
+    assign_node_slot(m, c);
+
+    /* These extra pointers are independent of the slot code. */
+    if (node_byte_equals(m, c, NODE_TABLE_INDEX, 0x49))
+        store_node_pointer(m, c, INDEX_49_PTR);
+    if (node_byte_equals(m, c, NODE_TABLE_INDEX, 0x1C))
+        store_node_pointer(m, c, INDEX_1C_PTR);
+    if (node_byte_equals(m, c, FIELD_2F, 0xBA))
+        frame_store8(m, c, SAW_BA, 1);
+
+    index_node_table(m, c, NODE);
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, (uint16_t)(c->di + DS_5583)));
+    c->dx = c->ax;
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_100);
+    clear_ah(c);
+    c->ax = add16(c, c->ax, c->dx);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_100);
+}
+
+static void store_character_byte(machine *m, cpu *c, uint16_t field, uint8_t value)
+{
+    c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+    wr8(m, c->es, (uint16_t)(c->di + field), value);
+}
+
+static void build_node_index(machine *m, cpu *c)
+{
+    clear_slots(m, c);
+    frame_store8(m, c, SAW_BA, 0);
+    store_character_byte(m, c, NODE_COUNT, 0);
+    load_node(m, c, CHARACTER, LIST_HEAD);
+    store_character_byte(m, c, FIELD_100, 0);
+    c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+    c->ax = xor16(c, c->ax, c->ax);
+    wr16(m, c->es, (uint16_t)(c->di + FIELD_102), c->ax);
+    c->ax = xor16(c, c->ax, c->ax);
+    wr16(m, c->ds, DS_4846, c->ax);
+
+    while (node_present(m, c)) {
+        count_and_total_node(m, c);
+        if (!node_byte_equals(m, c, FIELD_34, 0))
+            index_selected_node(m, c);
+        load_node(m, c, NODE, NEXT_NODE);
+    }
+}
+
+static void add_character_words(machine *m, cpu *c)
+{
+    frame_store8(m, c, WORD_INDEX, 0);
+    do {
+        set_al(c, frame_byte(m, c, WORD_INDEX));
+        cbw(c);
+        c->ax = shl16(c, c->ax, 1);
+        c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+        c->di = add16(c, c->di, c->ax);
+        c->ax = rd16(m, c->es, (uint16_t)(c->di + FIELD_88));
+        c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+        c->ax = add16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + FIELD_102)));
+        dos16_les_di_write_ax(m, c, c->ss, frame_address(c, CHARACTER), FIELD_102);
+    } while (advance_index(m, c, WORD_INDEX, 6));
+}
+
+static void address_copy_byte(machine *m, cpu *c)
+{
+    dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, COPY_INDEX));
+    c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+    c->di = add16(c, c->di, c->ax);
+}
+
+static void copy_indexed_byte(machine *m, cpu *c, uint16_t source, uint16_t destination)
+{
+    address_copy_byte(m, c);
+    set_dl(c, rd8(m, c->es, (uint16_t)(c->di + source)));
+    address_copy_byte(m, c);
+    wr8(m, c->es, (uint16_t)(c->di + destination), get_dl(c));
+}
+
+static void copy_character_byte(machine *m, cpu *c, uint16_t source, uint16_t destination)
+{
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), source);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), destination);
+}
+
+static uint16_t term_address(machine *m, cpu *c)
+{
+    set_al(c, frame_byte(m, c, TERM_INDEX));
+    cbw(c);
+    c->di = c->ax;
+    return (uint16_t)(c->bp + c->di + TERMS);
+}
+
+static void initialize_terms_and_fields(machine *m, cpu *c)
+{
+    frame_store8(m, c, COPY_INDEX, 1);
+    do {
+        copy_indexed_byte(m, c, FIELD_A2, FIELD_114);
+        copy_indexed_byte(m, c, FIELD_A4, FIELD_116);
+        copy_indexed_byte(m, c, FIELD_A6, FIELD_118);
+    } while (advance_index(m, c, COPY_INDEX, 2));
+
+    frame_store8(m, c, TERM_INDEX, 0);
+    do {
+        wr8(m, c->ss, term_address(m, c), 0);
+    } while (advance_index(m, c, TERM_INDEX, 4));
+    frame_store8(m, c, SUPPRESS_SLOT_9, 0);
+    store_character_byte(m, c, FIELD_101, 0);
+    copy_character_byte(m, c, FIELD_A9, FIELD_111);
+    copy_character_byte(m, c, FIELD_72, FIELD_11C);
+    copy_character_byte(m, c, FIELD_2D, FIELD_110);
+}
+
+/* Add signed AL to the zero-extended character byte. */
+static void add_al_to_110(machine *m, cpu *c)
+{
+    cbw(c);
+    c->dx = c->ax;
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_110);
+    clear_ah(c);
+    c->ax = add16(c, c->ax, c->dx);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_110);
+}
+
+/* Here both bytes are sign-extended before the addition. */
+static void add_al_to_119(machine *m, cpu *c)
+{
+    cbw(c);
+    c->dx = c->ax;
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_119);
+    cbw(c);
+    c->ax = add16(c, c->ax, c->dx);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_119);
+}
+
+static bool apply_pair_adjustments(machine *m, cpu *c, uint16_t ret_1282, uint16_t ret_1325)
+{
+    push_frame_far_pointer(m, c, CHARACTER);
+    /* UNKNOWN: call_near_1282 - takes the far character pointer; AL adjusts +110h */
+    if (!call_near_1282(m, c, ret_1282))
+        return false;
+    add_al_to_110(m, c);
+
+    /* 1325 maps the result of 11EA when the character's +AAh byte allows it. */
+    push_frame_far_pointer(m, c, CHARACTER);
+    if (!call_near_1325(m, c, ret_1325))
+        return false;
+    add_al_to_119(m, c);
+    return true;
+}
+
+static bool apply_slot_zero_or_defaults(machine *m, cpu *c)
+{
+    push_frame_far_pointer(m, c, CHARACTER);
+    /* UNKNOWN: call_near_10E6 - takes the far character pointer; AL supplies the first term */
+    if (!call_near_10E6(m, c, 0x0E7A))
+        return false;
+    frame_store8(m, c, TERMS, get_al(c));
+
+    if (!slot_present(m, c, SLOT_ZERO) && !apply_pair_adjustments(m, c, 0x0E96, 0x0EB7))
+        return false;
+
+    /* 0000 checks slot zero again and applies its table row when present. */
+    push_frame_far_pointer(m, c, CHARACTER);
+    return call_near_0000(m, c, 0x0ED7);
+}
+
+static void push_character_and_node(machine *m, cpu *c)
+{
+    push_frame_far_pointer(m, c, CHARACTER);
+    push_far_pointer_at_ss(m, c, frame_address(c, NODE));
+}
+
+static bool apply_selected_nodes(machine *m, cpu *c)
+{
+    load_node(m, c, CHARACTER, LIST_HEAD);
+    while (node_present(m, c)) {
+        if (!node_byte_equals(m, c, FIELD_34, 0)) {
+            /* 01FB updates +11Ch; 0282 receives the term array and the suppression flag. */
+            push_character_and_node(m, c);
+            if (!call_near_01FB(m, c, 0x0F0C))
+                return false;
+            push_character_and_node(m, c);
+            dos16_push_ss_di_offset(m, c, frame_address(c, TERMS));
+            dos16_push_ss_di_offset(m, c, frame_address(c, SUPPRESS_SLOT_9));
+            if (!call_near_0282(m, c, 0x0F26))
+                return false;
+        }
+        load_node(m, c, NODE, NEXT_NODE);
+    }
+
+    uint8_t suppress = frame_byte(m, c, SUPPRESS_SLOT_9);
+    cmp8(c, suppress, 0);
+    if (suppress != 0)
+        frame_store8(m, c, SLOT_9_MAX, 0);
+    return true;
+}
+
+static void reduce_total_if_ba_seen(machine *m, cpu *c)
+{
+    uint8_t saw_ba = frame_byte(m, c, SAW_BA);
+    cmp8(c, saw_ba, 0);
+    if (saw_ba == 0)
+        return;
+
+    /* Subtract 5000 without unsigned underflow, then enforce the selected subtotal. */
+    c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+    uint16_t total = rd16(m, c->es, (uint16_t)(c->di + FIELD_102));
+    cmp16(c, total, 5000);
+    c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+    uint16_t total_at = (uint16_t)(c->di + FIELD_102);
+    if (total < 5000) {
+        c->ax = xor16(c, c->ax, c->ax);
+        wr16(m, c->es, total_at, c->ax);
+    } else {
+        wr16(m, c->es, total_at, sub16(c, rd16(m, c->es, total_at), 5000));
+    }
+
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, CHARACTER), FIELD_102);
+    uint16_t subtotal = rd16(m, c->ds, DS_4846);
+    cmp16(c, c->ax, subtotal);
+    if (c->ax < subtotal) {
+        c->ax = rd16(m, c->ds, DS_4846);
+        dos16_les_di_write_ax(m, c, c->ss, frame_address(c, CHARACTER), FIELD_102);
+    }
+}
+
+static void sum_terms(machine *m, cpu *c)
+{
+    /* Compare the sign-extended best term with the zero-extended character byte. */
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_111);
+    clear_ah(c);
+    c->dx = c->ax;
+    set_al(c, frame_byte(m, c, BEST_TERM));
+    cbw(c);
+    cmp16(c, c->ax, c->dx);
+    if ((int16_t)c->ax < (int16_t)c->dx) {
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_111);
+        frame_store8(m, c, BEST_TERM, get_al(c));
+    }
+
+    store_character_byte(m, c, FIELD_111, 0);
+    frame_store8(m, c, TERM_INDEX, 0);
+    do {
+        set_al(c, rd8(m, c->ss, term_address(m, c)));
+        cbw(c);
+        c->dx = c->ax;
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_111);
+        clear_ah(c);
+        c->ax = add16(c, c->ax, c->dx);
+        dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_111);
+    } while (advance_index(m, c, TERM_INDEX, 4));
+}
+
+static void sum_last_three_minus_two(machine *m, cpu *c)
+{
+    set_al(c, frame_byte(m, c, SLOT_9_MAX));
+    cbw(c);
+    c->cx = c->ax;
+    set_al(c, frame_byte(m, c, SUM_TERM));
+    cbw(c);
+    c->dx = c->ax;
+    set_al(c, frame_byte(m, c, BEST_TERM));
+    cbw(c);
+    c->ax = add16(c, c->ax, c->dx);
+    c->ax = add16(c, c->ax, c->cx);
+    c->ax = dec16(c, c->ax);
+    c->ax = dec16(c, c->ax);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_112);
+}
+
+static bool character_byte_positive(machine *m, cpu *c, uint16_t field)
+{
+    c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
+    uint8_t value = rd8(m, c->es, (uint16_t)(c->di + field));
+    cmp8(c, value, 0);
+    return (int8_t)value > 0;
+}
+
+static void res_00ba_0bb8(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 0x14);
+    build_node_index(m, c);
+    add_character_words(m, c);
+    initialize_terms_and_fields(m, c);
+    if (!apply_slot_zero_or_defaults(m, c))
+        return;
+    if (!apply_selected_nodes(m, c))
+        return;
+    reduce_total_if_ba_seen(m, c);
+
+    push_frame_far_pointer(m, c, CHARACTER);
+    /* UNKNOWN: call_near_03A0 - takes the far character pointer; no register result consumed */
+    if (!call_near_03A0(m, c, 0x0F8E))
+        return;
+    sum_terms(m, c);
+    sum_last_three_minus_two(m, c);
+
+    if (character_byte_positive(m, c, FIELD_98) && character_byte_positive(m, c, FIELD_2E))
+        copy_character_byte(m, c, FIELD_98, FIELD_6B);
+    else
+        store_character_byte(m, c, FIELD_6B, 1);
+    LEAVE_FRAME(m, c, 4);
+}
+
+DOS16_HANDLER(pr_res_00ba_0bb8, 0x0BB8u, res_00ba_0bb8)
