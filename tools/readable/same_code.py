@@ -4,11 +4,13 @@
     same_code.py OLD.c NEW.c [--cc gcc] [--json] [--no-o0] [-I DIR ...]
 
 Both sources are compiled with ONE compiler and ONE fixed set of flags and their object
-files are compared as follows (everything that does not change the program is ignored):
+files are compared as follows (not a general linker equivalence check):
 
-  compared   every allocated section: .text, .rodata*, .data*, .eh_frame, ... byte for byte,
-             the size of .bss; every relocation (offset, type, target, addend); the exported
-             (global) symbols with section, value, size and type; the undefined symbols.
+  compared   allocated section attributes and contents (.text, .rodata*, .data*, ...),
+             using size instead of contents for NOBITS sections such as .bss; RELA
+             relocations (offset, type, target, addend); defined non-local and undefined
+             symbols with section, value, size, type, binding and visibility.
+  rejected   duplicate or grouped allocated sections (identity by name is insufficient).
   ignored    debug information (-g0), the compiler ident string (.comment), file names, the
              names of local symbols (a rename of a static function or variable) and the
              order of the symbol table.
@@ -23,6 +25,7 @@ The result for -std=c11 -O2 is the proof. -O0 is run as well and reported as inf
 Exit status: 0 SAME, 1 DIFFERENT, 2 a source did not compile or the tool failed.
 """
 import argparse
+from collections import namedtuple
 import hashlib
 import json
 import os
@@ -41,9 +44,10 @@ DEFAULT_INCLUDES = [os.path.join(ROOT, "include"), os.path.join(ROOT, "src", "re
 BASE_FLAGS = ["-std=c11", "-g0", "-fno-ident", "-fno-pic", "-fno-pie", "-fno-lto", "-w",
               "-fno-asynchronous-unwind-tables", "-fno-stack-protector", "-fcf-protection=none",
               "-fno-stack-clash-protection", "-U_FORTIFY_SOURCE", "-c"]
-SHF_ALLOC = 2
+SHF_ALLOC, SHF_INFO_LINK, SHF_GROUP = 0x2, 0x40, 0x200
 SHT_NOBITS, SHT_RELA, SHT_SYMTAB = 8, 4, 2
-IGNORED_SECTIONS = {".comment"}
+SectionAttrs = namedtuple("SectionAttrs", "type flags alignment entsize link info")
+Symbol = namedtuple("Symbol", "name section value size type binding visibility other")
 
 
 def _read(path):
@@ -105,7 +109,7 @@ class Elf:
             name, typ, flags, addr, off, size, link, info, align, entsize = struct.unpack_from(
                 "<IIQQQQIIQQ", data, shoff + i * shentsize)
             self.sections.append(dict(index=i, name_off=name, type=typ, flags=flags, off=off, size=size,
-                                      link=link, info=info, entsize=entsize))
+                                      link=link, info=info, align=align, entsize=entsize))
         strtab = self.sections[shstrndx]
         for s in self.sections:
             s["name"] = self.cstr(strtab["off"], s["name_off"])
@@ -116,7 +120,7 @@ class Elf:
                 for k in range(s["size"] // 24):
                     n, info, other, shndx, value, size = struct.unpack_from("<IBBHQQ", data, s["off"] + k * 24)
                     self.symbols.append(dict(name=self.cstr(names["off"], n), bind=info >> 4, type=info & 15,
-                                             shndx=shndx, value=value, size=size))
+                                             shndx=shndx, value=value, size=size, other=other))
 
     def cstr(self, base, off):
         start = base + off
@@ -125,8 +129,8 @@ class Elf:
     def section_name(self, shndx):
         if shndx == 0:
             return "UND"
-        if shndx >= 0xFF00:
-            return "ABS"
+        if shndx >= 0xFF00:  # Keep special indices such as ABS and COMMON distinct.
+            return "SHN_%04X" % shndx
         return self.sections[shndx]["name"]
 
     def symbol_key(self, index):
@@ -143,12 +147,17 @@ def normalise(path):
     elf = Elf(path)
     model = {"sections": {}, "relocations": {}, "exports": [], "undefined": []}
     for s in elf.sections:
-        if not (s["flags"] & SHF_ALLOC) or s["name"] in IGNORED_SECTIONS or s["type"] == SHT_RELA:
+        if not (s["flags"] & SHF_ALLOC) or s["type"] == SHT_RELA:
             continue
-        if s["type"] == SHT_NOBITS:
-            model["sections"][s["name"]] = ("size", s["size"])
-        else:
-            model["sections"][s["name"]] = ("bytes", elf.data[s["off"]:s["off"] + s["size"]])
+        # Section names are our identities. Do not overwrite a duplicate or lose a
+        # group's signature (stored outside the allocated section in SHT_GROUP).
+        if s["name"] in model["sections"] or s["flags"] & SHF_GROUP:
+            raise ToolError("duplicate or grouped allocated section: %s" % s["name"])
+        link = elf.section_name(s["link"]) if s["link"] else None
+        info = elf.section_name(s["info"]) if s["flags"] & SHF_INFO_LINK else s["info"]
+        attrs = SectionAttrs(s["type"], s["flags"], s["align"], s["entsize"], link, info)
+        payload = s["size"] if s["type"] == SHT_NOBITS else elf.data[s["off"]:s["off"] + s["size"]]
+        model["sections"][s["name"]] = (attrs, payload)
     for s in elf.sections:
         if s["type"] != SHT_RELA:
             continue
@@ -161,10 +170,15 @@ def normalise(path):
             rows.append((off, info & 0xFFFFFFFF, elf.symbol_key(info >> 32), addend))
         model["relocations"][target["name"]] = rows
     for sym in elf.symbols:
-        if sym["bind"] in (1, 2) and sym["shndx"] != 0:
-            model["exports"].append((sym["name"], elf.section_name(sym["shndx"]), sym["value"], sym["size"], sym["type"]))
-        elif sym["shndx"] == 0 and sym["name"]:
-            model["undefined"].append(sym["name"])
+        if sym["shndx"] == 0 and sym["name"]:
+            group = "undefined"
+        elif sym["shndx"] != 0 and sym["bind"] != 0:
+            group = "exports"
+        else:
+            continue  # Null symbol and local definitions; local targets use symbol_key.
+        # st_other includes processor-specific bits in addition to visibility.
+        model[group].append(Symbol(sym["name"], elf.section_name(sym["shndx"]), sym["value"], sym["size"],
+                                   sym["type"], sym["bind"], sym["other"] & 3, sym["other"] & ~3))
     model["exports"].sort()
     model["undefined"].sort()
     return model
@@ -188,10 +202,12 @@ def disassembly(path):
 
 def first_difference(old, new, old_obj, new_obj):
     """Returns a short text for the first difference, or None."""
-    if [e[0] for e in old["exports"]] != [e[0] for e in new["exports"]]:
-        return "exported names differ: old %s, new %s" % ([e[0] for e in old["exports"]], [e[0] for e in new["exports"]])
-    if old["undefined"] != new["undefined"]:
-        return "called or referenced external names differ: old %s, new %s" % (old["undefined"], new["undefined"])
+    symbols = (("exports", "exported"), ("undefined", "undefined"))
+    for group, label in symbols:
+        before = [sym.name for sym in old[group]]
+        after = [sym.name for sym in new[group]]
+        if before != after:
+            return "%s names differ: old %s, new %s" % (label, before, after)
     names = sorted(set(old["sections"]) | set(new["sections"]), key=lambda n: (n != ".text", n))
     for name in names:
         a, b = old["sections"].get(name), new["sections"].get(name)
@@ -199,9 +215,11 @@ def first_difference(old, new, old_obj, new_obj):
             return "section %s exists only in the %s object" % (name, "new" if a is None else "old")
         if a == b:
             continue
-        if a[0] == "size" or b[0] == "size":
-            return "section %s differs: old %s, new %s" % (name, a[1] if a[0] == "size" else len(a[1]),
-                                                            b[1] if b[0] == "size" else len(b[1]))
+        for field, x, y in zip(SectionAttrs._fields, a[0], b[0]):
+            if x != y:
+                return "section %s %s differs: old %s, new %s" % (name, field, x, y)
+        if a[0].type == SHT_NOBITS:
+            return "section %s size differs: old %s, new %s" % (name, a[1], b[1])
         ba, bb = a[1], b[1]
         at = next((i for i in range(min(len(ba), len(bb))) if ba[i] != bb[i]), min(len(ba), len(bb)))
         text = "section %s differs at offset 0x%X (old %d bytes, new %d bytes)" % (name, at, len(ba), len(bb))
@@ -214,10 +232,11 @@ def first_difference(old, new, old_obj, new_obj):
                 if len(da) != len(db):
                     return text + "; the instruction streams have different lengths (old %d, new %d)" % (len(da), len(db))
         return text
-    if old["exports"] != new["exports"]:
-        for x, y in zip(old["exports"], new["exports"]):
-            if x != y:
-                return "exported symbol differs: old %s, new %s (name, section, value, size, type)" % (x, y)
+    for group, label in symbols:
+        for before, after in zip(old[group], new[group]):
+            for field, x, y in zip(Symbol._fields, before, after):
+                if x != y:
+                    return "%s symbol %s differs for %s: old %s, new %s" % (label, field, before.name, x, y)
     for name in sorted(set(old["relocations"]) | set(new["relocations"])):
         a, b = old["relocations"].get(name, []), new["relocations"].get(name, [])
         if a != b:
@@ -235,10 +254,10 @@ def compare_at(cc, old_src, new_src, opt, includes, keep=None):
         new_obj, _ = compile_one(cc, new_src, os.path.join(tmp, "new"), opt, includes)
         old, new = normalise(old_obj), normalise(new_obj)
         diff = first_difference(old, new, old_obj, new_obj)
-        text = new["sections"].get(".text", ("bytes", b""))[1]
+        text = new["sections"].get(".text", (None, b""))[1]
         return {"opt": opt, "result": "SAME" if diff is None else "DIFFERENT", "first_difference": diff,
                 "text_bytes": len(text), "text_sha256": hashlib.sha256(text).hexdigest(),
-                "exports": [e[0] for e in new["exports"]],
+                "exports": [sym.name for sym in new["exports"]],
                 "flags": " ".join(c if c != "-ffile-prefix-map=%s=." % os.path.join(tmp, "old") else "-ffile-prefix-map=DIR=." for c in cmd[1:-3]
                                   if not c.startswith("-I") and not c.startswith("/"))}
     finally:

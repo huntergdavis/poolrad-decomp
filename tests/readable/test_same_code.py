@@ -29,11 +29,11 @@ int32_t pr_sample(int16_t a, int16_t b, uint8_t *out)
 
 
 class SameCodeControls(unittest.TestCase):
-    def run_pair(self, new_text, also_o0=False):
+    def run_pair(self, new_text, also_o0=False, *, old_text=BASE):
         with tempfile.TemporaryDirectory() as d:
             old, new = os.path.join(d, "old.c"), os.path.join(d, "new.c")
             with open(old, "w") as fh:
-                fh.write(BASE)
+                fh.write(old_text)
             with open(new, "w") as fh:
                 fh.write(new_text)
             return same_code.compare("gcc", old, new, also_o0=also_o0)
@@ -51,6 +51,44 @@ class SameCodeControls(unittest.TestCase):
         text = BASE.replace("static const", "\n\n\n/* a comment that moves __LINE__ */\nstatic const")
         r = self.run_pair(text)
         self.assertEqual(r["result"], "SAME", r["first_difference"])  # assert must not see the line
+
+    def test_rename_of_address_taken_helper_and_static_storage_is_same(self):
+        old = """_Alignas(64) static int count;
+                 static int next(void) { return ++count; }
+                 int (*entry)(void) = next;"""
+        new = old.replace("count", "visits").replace("next", "increment")
+        r = self.run_pair(new, old_text=old)
+        self.assertEqual(r["result"], "SAME", r["first_difference"])
+
+    def assert_metadata_difference(self, old, new, detail):
+        r = self.run_pair(new, old_text=old)
+        self.assertEqual(r["result"], "DIFFERENT")
+        self.assertIn(detail, r["first_difference"])
+
+    def test_export_binding(self):
+        old = "int demo(void) { return 7; }"
+        self.assert_metadata_difference(old, "__attribute__((weak)) " + old, "binding")
+
+    def test_export_visibility(self):
+        old = "int demo(void) { return 7; }"
+        self.assert_metadata_difference(old, '__attribute__((visibility("hidden"))) ' + old, "visibility")
+
+    def test_undefined_symbol_metadata(self):
+        old = "extern int demo(void); int (*entry)(void) = demo;"
+        for attribute, detail in [("weak", "binding"), ('visibility("hidden")', "visibility")]:
+            with self.subTest(attribute=attribute):
+                new = old.replace("extern", f"extern __attribute__(({attribute}))")
+                self.assert_metadata_difference(old, new, "undefined symbol " + detail)
+
+    def test_nobits_alignment(self):
+        self.assert_metadata_difference("int demo;", "_Alignas(64) int demo;", ".bss alignment")
+
+    def test_initialized_data_alignment(self):
+        self.assert_metadata_difference("int demo = 7;", "_Alignas(64) int demo = 7;", ".data alignment")
+
+    def test_allocated_section_flags(self):
+        old = 'int demo __attribute__((section(".sample"))) = 7;'
+        self.assert_metadata_difference(old, "const " + old, ".sample flags")
 
     def test_early_return_same_shape_is_same(self):
         text = BASE.replace("if (a < b)\n        total += 100;\n    else\n        total -= 7;",
