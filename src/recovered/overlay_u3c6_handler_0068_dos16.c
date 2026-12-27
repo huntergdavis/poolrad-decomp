@@ -5,15 +5,17 @@
  * Store the low byte of each sign-extended table byte minus its sign-extended
  * record header byte in the corresponding offset array. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:5F27 - first table byte at four times the slot index. */
+/* DS:5F28 - second table byte at four times the slot index. */
 
 enum {
     SLOT_INDEX = -1,
     COUNT_COPY = -2,
     FIELD_2 = 2,       /* UNKNOWN: FIELD_2 - first header byte subtracted from slot data. */
     FIELD_3 = 3,       /* UNKNOWN: FIELD_3 - second header byte subtracted from slot data. */
-    DS_5F27 = 0x5F27,  /* UNKNOWN: DS_5F27 - first table byte at four times the slot index. */
-    DS_5F28 = 0x5F28,  /* UNKNOWN: DS_5F28 - second table byte at four times the slot index. */
     SLOT_COUNT = 0x5F2A,
     FIRST_SLOT_OFFSETS = 0x604A,
     SECOND_SLOT_OFFSETS = 0x6092,
@@ -53,8 +55,8 @@ static void compute_slot_offsets(machine *m, cpu *c)
 
     frame_store8(m, c, SLOT_INDEX, get_al(c));
     for (;;) {
-        store_slot_offset(m, c, FIELD_2, DS_5F27, FIRST_SLOT_OFFSETS);
-        store_slot_offset(m, c, FIELD_3, DS_5F28, SECOND_SLOT_OFFSETS);
+        store_slot_offset(m, c, FIELD_2, PR_COMBAT_SLOT_X, FIRST_SLOT_OFFSETS);
+        store_slot_offset(m, c, FIELD_3, PR_COMBAT_SLOT_Y, SECOND_SLOT_OFFSETS);
 
         /* Either offset store can overlap the frame's index or count. */
         set_al(c, frame_byte(m, c, SLOT_INDEX));

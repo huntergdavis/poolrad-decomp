@@ -1,6 +1,7 @@
 /* OVL_03C6_052B, GAME.OVR unit 3C6h [052Bh,06E9h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(04BE)
@@ -17,7 +18,6 @@ enum {
 
 /* Data-segment addresses and constants. */
 enum {
-    DS_TBL_2747 = 0x2747,
     DS_TBL_5F2A = 0x5F2A,
     DS_TBL_604A = 0x604A,
     DS_TBL_6092 = 0x6092,
@@ -81,7 +81,7 @@ static bool draw_cell(machine *m, cpu *c, uint16_t gx, uint16_t gy,
     c->di = c->ax;
     c->di = shl16(c, c->di, 1);
     c->di = shl16(c, c->di, 1);
-    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_TBL_2747)));
+    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + PR_COMBAT_TILE_CODE)));
     push_byte_arg(m, c, 0);
     return call_03E9_002A(m, c, ret_ip);
 }

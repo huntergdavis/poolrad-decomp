@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_FAR(00BA, 0BB8)
 DOS16_CALL_FAR(0AF8, 023F)
 DOS16_CALL_FAR(0AF8, 16A8)
@@ -69,7 +70,7 @@ static void ovl_0033_12e1(machine *m, cpu *c)
         }
 
         /* Load sub+9 from DS:[(DS:6AAFh >> 1) + 2F2h]. */
-        set_al(c, rd8(m, c->ds, 0x6AAFu));
+        set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
         c->ax = shr16(c, c->ax, 1u);
         c->di = c->ax;

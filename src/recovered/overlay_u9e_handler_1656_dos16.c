@@ -1,6 +1,7 @@
 /* OVL_009E_1656, GAME.OVR unit 9Eh [1656h,173Dh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -28,7 +29,6 @@ enum {
 /* Code-segment text address, data-segment byte, and local buffer sizes. */
 enum {
     CS_TEXT_1648 = 0x1648,
-    DS_KEY_6817  = 0x6817,
     FRAME_SZ     = 0x3C,
     COPY_LEN     = 0x28
 };
@@ -39,7 +39,7 @@ enum {
 /* Decide whether to show the text at CS:1648 instead of modifying the list. */
 static bool should_show_only(machine *m, cpu *c)
 {
-    uint8_t cur_key = rd8(m, c->ds, DS_KEY_6817);
+    uint8_t cur_key = rd8(m, c->ds, PR_PENDING_EFFECT_ID);
     cmp8(c, cur_key, 0);
     if (cur_key == 0)
         return true;
@@ -147,7 +147,7 @@ static bool body(machine *m, cpu *c)
 
     /* Store the key byte at DS:6817 and call near 02FA. */
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
-    wr8(m, c->ds, DS_KEY_6817, get_al(c));
+    wr8(m, c->ds, PR_PENDING_EFFECT_ID, get_al(c));
     push_byte_arg(m, c, 9);
     push_frame_far_pointer(m, c, ARG_PTR_16);
     if (!call_near_02FA(m, c, 0x1682))

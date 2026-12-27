@@ -3,7 +3,11 @@
  * totals their values and indexes selected nodes. The second applies the
  * selected nodes to the character and five local terms. Results in memory. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:4846 - selected nodes' word subtotal, a floor for the reduction */
+/* DS:5583 - byte column added to character +100h */
 
 DOS16_CALL_NEAR(10E6)
 DOS16_CALL_NEAR(1282)
@@ -70,9 +74,7 @@ enum {
     FIELD_119 = 0x119, /* UNKNOWN: FIELD_119 - signed byte adjusted using 1325 */
     FIELD_11C = 0x11C, /* UNKNOWN: FIELD_11C - byte initialized from +72h and updated by 01FB */
 
-    DS_4846 = 0x4846, /* UNKNOWN: DS_4846 - selected nodes' word subtotal, a floor for the reduction */
     SLOT_CODE_TABLE = 0x5582,
-    DS_5583 = 0x5583, /* UNKNOWN: DS_5583 - byte column added to character +100h */
 };
 
 /* Test the frame byte after the loop body; increment a fresh read unless done. */
@@ -208,7 +210,7 @@ static void assign_node_slot(machine *m, cpu *c)
 static void index_selected_node(machine *m, cpu *c)
 {
     c->ax = frame_word(m, c, NODE_VALUE);
-    wr16(m, c->ds, DS_4846, add16(c, rd16(m, c->ds, DS_4846), c->ax));
+    wr16(m, c->ds, PR_READIED_ITEM_WEIGHT, add16(c, rd16(m, c->ds, PR_READIED_ITEM_WEIGHT), c->ax));
     assign_node_slot(m, c);
 
     /* These extra pointers are independent of the slot code. */
@@ -220,7 +222,7 @@ static void index_selected_node(machine *m, cpu *c)
         frame_store8(m, c, SAW_BA, 1);
 
     index_node_table(m, c, NODE);
-    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, (uint16_t)(c->di + DS_5583)));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, (uint16_t)(c->di + PR_ITEM_HANDS_REQUIRED)));
     c->dx = c->ax;
     dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_100);
     clear_ah(c);
@@ -245,7 +247,7 @@ static void build_node_index(machine *m, cpu *c)
     c->ax = xor16(c, c->ax, c->ax);
     wr16(m, c->es, (uint16_t)(c->di + FIELD_102), c->ax);
     c->ax = xor16(c, c->ax, c->ax);
-    wr16(m, c->ds, DS_4846, c->ax);
+    wr16(m, c->ds, PR_READIED_ITEM_WEIGHT, c->ax);
 
     while (node_present(m, c)) {
         count_and_total_node(m, c);
@@ -426,10 +428,10 @@ static void reduce_total_if_ba_seen(machine *m, cpu *c)
     }
 
     dos16_les_di_read_ax(m, c, c->ss, frame_address(c, CHARACTER), FIELD_102);
-    uint16_t subtotal = rd16(m, c->ds, DS_4846);
+    uint16_t subtotal = rd16(m, c->ds, PR_READIED_ITEM_WEIGHT);
     cmp16(c, c->ax, subtotal);
     if (c->ax < subtotal) {
-        c->ax = rd16(m, c->ds, DS_4846);
+        c->ax = rd16(m, c->ds, PR_READIED_ITEM_WEIGHT);
         dos16_les_di_write_ax(m, c, c->ss, frame_address(c, CHARACTER), FIELD_102);
     }
 }

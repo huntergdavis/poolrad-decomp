@@ -1,6 +1,7 @@
 /* OVL_001C_2AA2, GAME.OVR unit 1Ch [2AA2h,2AC1h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(03CA, 0025)
 
@@ -25,7 +26,7 @@ DOS16_CALL_FAR(03CA, 0025)
  */
 
 /* Global slots touched by this routine. */
-enum { COUNTER = 0x49ED, DIRTY = 0x84E3, CLEARED = 0x84E0 };
+enum { COUNTER = 0x49ED, DIRTY = 0x84E3 };
 
 static void ovl_001c_2aa2(machine *m, cpu *c)
 {
@@ -46,7 +47,7 @@ static void ovl_001c_2aa2(machine *m, cpu *c)
 
         /* MOV BYTE PTR [0x84E3], 0 ; MOV BYTE PTR [0x84E0], 0 */
         wr8(m, c->ds, DIRTY, 0);
-        wr8(m, c->ds, CLEARED, 0);
+        wr8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST, 0);
     }
 
     /* Shared epilogue: POP BP ; RETF (no argument bytes removed). */

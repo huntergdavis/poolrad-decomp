@@ -1,6 +1,7 @@
 /* OVL_001C_179B, GAME.OVR unit 1Ch [179Bh,18F8h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0028, 0025)
@@ -41,7 +42,7 @@ static bool body(machine *m, cpu *c)
 {
     /* 17A1..17B1 */
     wr16(m, c->ds, 0x49ED, inc16(c, rd16(m, c->ds, 0x49ED)));
-    uint8_t gate = rd8(m, c->ds, 0x84E7);
+    uint8_t gate = rd8(m, c->ds, PR_HAS_MONSTER_LOAD_SINCE_RESET);
     cmp8(c, gate, 0);
     bool take_else = gate != 0;
     if (!take_else) { /* 17AA JNE 17F7 */
@@ -78,9 +79,9 @@ static bool body(machine *m, cpu *c)
         }
     } else {
         /* 17F7..1831 */
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
         if (!call_002B_003E(m, c, 0x1808)) /* 1803 LCALL 002B:003E */
             return false;
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -138,9 +139,9 @@ static bool body(machine *m, cpu *c)
     uint8_t mode = rd8(m, c->ds, 0x49FA);
     cmp8(c, mode, 1);
     if (mode == 1) /* 18B6 JNE 18BF */
-        wr8(m, c->ds, 0x49F3, 4);
+        wr8(m, c->ds, PR_GAME_MODE, 4);
     else
-        wr8(m, c->ds, 0x49F3, 3);
+        wr8(m, c->ds, PR_GAME_MODE, 3);
 
     c->di = les(m, c, c->ds, 0x49D6);
     c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x594));
@@ -156,7 +157,7 @@ static bool body(machine *m, cpu *c)
     push_byte_arg(m, c, 0);
     if (!call_0AF8_16A8(m, c, 0x18EA)) /* 18E5 LCALL 0AF8:16A8 */
         return false;
-    wr8(m, c->ds, 0x84E0, 0);
+    wr8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST, 0);
     return call_00BA_27D9(m, c, 0x18F4); /* 18EF LCALL 00BA:27D9 */
 }
 

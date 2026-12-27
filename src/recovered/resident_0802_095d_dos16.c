@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 
 static void res_0802_095d(machine *m, cpu *c)
 {
@@ -7,7 +8,7 @@ static void res_0802_095d(machine *m, cpu *c)
 
     /* Copy the byte at DS:5377h to DS:5376h via AL. */
     set_al(c, rd8(m, c->ds, 0x5377u));
-    wr8(m, c->ds, 0x5376u, get_al(c));
+    wr8(m, c->ds, PR_RESOURCE_FILE_NUMBER, get_al(c));
 
     c->bp = pop16(m, c);
     retf(m, c, 0u);

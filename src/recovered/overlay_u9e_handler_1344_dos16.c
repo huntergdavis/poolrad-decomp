@@ -1,6 +1,7 @@
 /* OVL_009E_1344, GAME.OVR unit 9Eh [1344h,1648h).
  * Written by Gemini Helium (a rewrite of Qwen3.8-Flash-Next Coder's C) from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(02FA)
@@ -33,10 +34,7 @@ enum {
 
 /* Global addresses in DS. */
 enum {
-    DS_49F3 = 0x49F3,
     DS_5E25 = 0x5E25,
-    DS_6818 = 0x6818,
-    DS_6819 = 0x6819
 };
 
 static void push_fp(machine *m, cpu *c, uint16_t off)
@@ -77,7 +75,7 @@ static bool copy_cs_to_msg(machine *m, cpu *c, uint16_t cs_off, uint16_t ret_ip)
 
 static bool build_damage_message(machine *m, cpu *c)
 {
-    uint8_t dmg = rd8(m, c->ds, DS_6818);
+    uint8_t dmg = rd8(m, c->ds, PR_PENDING_DAMAGE);
     cmp8(c, dmg, 1);
     if (dmg == 1) {
         if (!copy_cs_to_msg(m, c, 0x12A1, 0x13E4)) return false;
@@ -86,7 +84,7 @@ static bool build_damage_message(machine *m, cpu *c)
         push_ptr(m, c, c->cs, 0x1287);
         if (!call_0AF8_0B0B(m, c, 0x13A1)) return false;
         push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_BUF_200));
-        push_byte_arg(m, c, rd8(m, c->ds, DS_6818));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PENDING_DAMAGE));
         if (!call_00BA_1037(m, c, 0x13B0)) return false;
         if (!call_0AF8_0B98(m, c, 0x13B5)) return false;
         push_ptr(m, c, c->cs, 0x128E);
@@ -97,7 +95,7 @@ static bool build_damage_message(machine *m, cpu *c)
         if (!call_0AF8_0B25(m, c, 0x13CE)) return false;
     }
 
-    set_al(c, and8(c, rd8(m, c->ds, DS_6819), 0xF7));
+    set_al(c, and8(c, rd8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS), 0xF7));
     cmp8(c, get_al(c), 1);
     if (get_al(c) == 1) {
         if (!append_cs_to_msg(m, c, 0x12BA, 0x13FE, 0x1408, 0x1417)) return false;
@@ -109,8 +107,8 @@ static bool build_damage_message(machine *m, cpu *c)
         if (!append_cs_to_msg(m, c, 0x12DF, 0x148F, 0x1499, 0x14A8)) return false;
     }
 
-    set_al(c, and8(c, rd8(m, c->ds, DS_6819), 8));
-    uint8_t f = rd8(m, c->ds, DS_6819);
+    set_al(c, and8(c, rd8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS), 8));
+    uint8_t f = rd8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS);
     cmp8(c, get_al(c), f);
     if (get_al(c) == f) {
         if (!append_cs_to_msg(m, c, 0x12E9, 0x14C4, 0x14CE, 0x14DD)) return false;
@@ -146,7 +144,7 @@ static bool handle_death(machine *m, cpu *c)
     push_byte_arg(m, c, 0);
     if (!call_00BA_16EC(m, c, 0x15FB)) return false;
 
-    uint8_t mode = rd8(m, c->ds, DS_49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode != 5)
         return call_0709_0DBE(m, c, 0x1607);
@@ -170,7 +168,7 @@ static bool handle_death(machine *m, cpu *c)
 static bool body(machine *m, cpu *c)
 {
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_VAL_0A)));
-    wr8(m, c->ds, DS_6818, get_al(c));
+    wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
     push_byte_arg(m, c, 6);
     push_fp(m, c, (uint16_t)(c->bp + ARG_TGT));
     if (!call_near_02FA(m, c, 0x135E)) return false;
@@ -181,19 +179,19 @@ static bool body(machine *m, cpu *c)
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_MODE_08)));
         cmp8(c, get_al(c), 1);
         if (get_al(c) == 1) {
-            wr8(m, c->ds, DS_6818, 0);
+            wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
         } else {
             cmp8(c, get_al(c), 2);
             if (get_al(c) == 2) {
-                set_al(c, rd8(m, c->ds, DS_6818));
+                set_al(c, rd8(m, c->ds, PR_PENDING_DAMAGE));
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                 c->ax = shr16(c, c->ax, 1);
-                wr8(m, c->ds, DS_6818, get_al(c));
+                wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
             }
         }
     }
 
-    uint8_t dmg = rd8(m, c->ds, DS_6818);
+    uint8_t dmg = rd8(m, c->ds, PR_PENDING_DAMAGE);
     cmp8(c, dmg, 0);
     if (dmg == 0)
         return true;
@@ -207,10 +205,10 @@ static bool body(machine *m, cpu *c)
     if (!call_00BA_1FEB(m, c, 0x14F1)) return false;
 
     push_fp(m, c, (uint16_t)(c->bp + ARG_TGT));
-    push_byte_arg(m, c, rd8(m, c->ds, DS_6818));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PENDING_DAMAGE));
     if (!call_00BA_2228(m, c, 0x1500)) return false;
 
-    uint8_t mode = rd8(m, c->ds, DS_49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode == 5) {
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_TGT));

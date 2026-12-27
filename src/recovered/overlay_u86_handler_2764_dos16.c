@@ -1,6 +1,7 @@
 /* OVL_0086_2764, GAME.OVR unit 86h [2764h,2888h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -14,7 +15,6 @@ enum {
     ARG_PTR_6   = 0x06,
     ARG_BYTE_A  = 0x0A,
     ARG_BYTE_C  = 0x0C,
-    DS_BYTE_681B = 0x681B,
     DS_BYTE_6820 = 0x6820,
     DS_TABLE_6C91 = 0x6C91,
     DS_BYTE_6C94 = 0x6C94
@@ -57,7 +57,7 @@ static bool body(machine *m, cpu *c)
 
     /* Set ds:0x6820 to 1 and call 00BA:26C2 with byte ds:0x681b. */
     wr8(m, c->ds, DS_BYTE_6820, 1);
-    set_al(c, rd8(m, c->ds, DS_BYTE_681B));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
     if (!call_00BA_26C2(m, c, 0x278B))
         return false;
@@ -113,7 +113,7 @@ static bool body(machine *m, cpu *c)
     }
 
     /* Call near 08C3 with ds:0x681b, four zero bytes, and ss:[bp-0x29]. */
-    set_al(c, rd8(m, c->ds, DS_BYTE_681B));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
     for (int i = 0; i < 4; i++) {
         set_al(c, 0);

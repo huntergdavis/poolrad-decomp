@@ -1,6 +1,7 @@
 /* OVL_006F_1D58, GAME.OVR unit 6Fh [1D58h,22B7h).
  * Written by Gemini Helium (a rewrite of Qwen3.8-Flash-Next Coder's C) from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -99,7 +100,7 @@ static bool choose_slot(machine *m, cpu *c, bool *cancelled)
         push_byte_arg(m, c, 0x0A);
         push_byte_arg(m, c, 0x0F);
         push_byte_arg(m, c, 0);
-        uint8_t mode = rd8(m, c->ds, 0x49F3);
+        uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
         cmp8(c, mode, 2);
         set_al(c, 0);
         if (mode == 2)
@@ -252,7 +253,7 @@ static bool save_header_and_blocks(machine *m, cpu *c)
     c->di = les(m, c, c->ds, 0x49D2);
     wr16(m, c->es, (uint16_t)(c->di + 0x1FE), c->ax);
 
-    set_al(c, rd8(m, c->ds, 0x5376));
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = les(m, c, c->ds, 0x49D6);
     wr16(m, c->es, (uint16_t)(c->di + 0x624), c->ax);

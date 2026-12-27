@@ -3,7 +3,10 @@
  * the 1d6 result in AL, increment AX and store its low byte at DS:6818.
  * Otherwise leave DS:6818 unchanged. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6818 - byte set from the incremented roll and halved conditionally by +2A87. */
 
 DOS16_CALL_FAR(00B0, 004D)
 
@@ -11,7 +14,6 @@ enum {
     LINK_OFF = -4, LINK_SEG = -2,
     MEMBER_LINK_OFF = 0xCC, MEMBER_LINK_SEG = 0xCE,
     FIELD_2E = 0x2E,  /* UNKNOWN: FIELD_2E - byte of the linked object compared with 55h. */
-    DS_6818 = 0x6818  /* UNKNOWN: DS_6818 - byte set from the incremented roll and halved conditionally by +2A87. */
 };
 
 static bool link_matches(machine *m, cpu *c)
@@ -43,7 +45,7 @@ static void ovl_0038_2b20(machine *m, cpu *c)
             return;
         clear_ah(c);
         c->ax = inc16(c, c->ax);
-        wr8(m, c->ds, DS_6818, get_al(c));
+        wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
     }
     LEAVE_FRAME(m, c, 0xA);
 }

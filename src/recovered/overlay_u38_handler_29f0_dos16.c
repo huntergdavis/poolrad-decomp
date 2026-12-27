@@ -2,14 +2,13 @@
  * All five argument words are unused. After both calls, set DS:6816 to 100
  * only if the byte at DS:682A is zero. No separate result. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
-DOS16_CALL_NEAR(0000)
+/* DS:6816 - byte set to 100 when DS:682A is zero. */
+/* DS:682A - byte tested after the second call. */
 
-enum {
-    DS_6816 = 0x6816,  /* UNKNOWN: DS_6816 - byte set to 100 when DS_682A is zero. */
-    DS_682A = 0x682A   /* UNKNOWN: DS_682A - byte tested after the second call. */
-};
+DOS16_CALL_NEAR(0000)
 
 static void ovl_0038_29f0(machine *m, cpu *c)
 {
@@ -25,10 +24,10 @@ static void ovl_0038_29f0(machine *m, cpu *c)
     if (!call_near_0000(m, c, 0x2A01))
         return;
 
-    uint8_t gate = rd8(m, c->ds, DS_682A);
+    uint8_t gate = rd8(m, c->ds, PR_SAVING_THROW_CATEGORY);
     cmp8(c, gate, 0);
     if (gate == 0)
-        wr8(m, c->ds, DS_6816, 100);
+        wr8(m, c->ds, PR_SAVING_THROW_ROLL, 100);
 
     c->bp = pop16(m, c);
     retf(m, c, 0xA);

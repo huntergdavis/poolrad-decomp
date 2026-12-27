@@ -1,6 +1,7 @@
 /* OVL_0033_19F5, GAME.OVR unit 33h [19F5h,1E1Eh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(00BA, 23DB)
 DOS16_CALL_FAR(03E0, 0039)
@@ -31,7 +32,7 @@ static bool call_and_add_byte(machine *m, cpu *c, uint16_t tbl_off,
     c->dx = xor16(c, c->dx, c->dx);
     c->cx = c->ax;
     c->bx = c->dx;
-    set_al(c, rd8(m, c->ds, 0x6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + tbl_off)));
@@ -151,7 +152,7 @@ static void ovl_0033_19f5(machine *m, cpu *c)
 
     wr8(m, c->ds, 0x4650, 0);
     wr8(m, c->ds, 0x4652, 0);
-    set_al(c, rd8(m, c->ds, 0x6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = shr16(c, c->ax, 1);
     wr8(m, c->ds, 0x4656, get_al(c));
@@ -162,7 +163,7 @@ static void ovl_0033_19f5(machine *m, cpu *c)
         return;
 
     /* DS:[0x4657] = ((DS:[0x6AAF] + 4) % 8) >> 1 (signed idiv, dividend non-negative). */
-    set_al(c, rd8(m, c->ds, 0x6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = add16(c, c->ax, 4);
     cwd(c);
@@ -179,7 +180,7 @@ static void ovl_0033_19f5(machine *m, cpu *c)
         set_al(c, rd8(m, c->ds, 0x4658));
         cbw(c);
         c->di = c->ax;
-        set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x6814)));
+        set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_SIDE_ACTIVE_CHARACTER_COUNT)));
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
         c->ax = inc16(c, c->ax);
         c->ax = shr16(c, c->ax, 1);
@@ -324,10 +325,10 @@ static void ovl_0033_19f5(machine *m, cpu *c)
                     if (b13 == 0) {
                         /* Record saved byte and write 0x1F at DS:[0x6716] offset + 7. */
                         c->di = slot_off(m, c, bp);
-                        set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x5F27)));
+                        set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_COMBAT_SLOT_X)));
                         wr8(m, c->ss, (uint16_t)(bp - 0x01), get_al(c));
                         c->di = slot_off(m, c, bp);
-                        set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x5F28)));
+                        set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_COMBAT_SLOT_Y)));
                         wr8(m, c->ss, (uint16_t)(bp - 0x02), get_al(c));
 
                         wr8(m, c->ds, 0x6715, inc8(c, rd8(m, c->ds, 0x6715)));
@@ -343,8 +344,8 @@ static void ovl_0033_19f5(machine *m, cpu *c)
                         c->cx = rd16(m, c->ss, (uint16_t)(bp - 0x0A));
                         c->bx = rd16(m, c->ss, (uint16_t)(bp - 0x08));
                         c->di = rec7_off(m, c);
-                        wr16(m, c->ds, (uint16_t)(c->di + 0x66D6), c->cx);
-                        wr16(m, c->ds, (uint16_t)(c->di + 0x66D8), c->bx);
+                        wr16(m, c->ds, (uint16_t)(c->di + PR_MARKER_CHARACTER_OFF), c->cx);
+                        wr16(m, c->ds, (uint16_t)(c->di + PR_MARKER_CHARACTER_SEG), c->bx);
 
                         set_cl(c, rd8(m, c->ss, (uint16_t)(bp - 0x01)));
                         c->di = rec7_off(m, c);

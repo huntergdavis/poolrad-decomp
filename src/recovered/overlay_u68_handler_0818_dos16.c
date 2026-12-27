@@ -1,6 +1,7 @@
 /* OVL_0068_0818, GAME.OVR unit 68h [0818h,097Ah).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -39,7 +40,7 @@ static bool is_water_tile(cpu *c, uint8_t t)
 
 static bool body(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ds, 0x6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x2736)));
@@ -54,7 +55,7 @@ static bool body(machine *m, cpu *c)
     c->dx = adc16(c, c->dx, c->bx);
     wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
 
-    set_al(c, rd8(m, c->ds, 0x6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x273F)));

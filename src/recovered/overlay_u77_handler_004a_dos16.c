@@ -1,6 +1,7 @@
 /* OVL_0077_004A, GAME.OVR unit 77h [004Ah,050Dh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0709, 0CAB)
@@ -378,7 +379,7 @@ static bool body(machine *m, cpu *c)
     uint8_t f = rd8(m, c->ds, 0x49F5);
     cmp8(c, f, 0);
     if (f != 0) {
-        uint8_t b = rd8(m, c->ds, 0x5376);
+        uint8_t b = rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER);
         cmp8(c, b, 3);
         if (b == 3)
             return call_03D0_0034(m, c, 0x0509);

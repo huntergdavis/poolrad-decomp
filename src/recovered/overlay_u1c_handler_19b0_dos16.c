@@ -1,6 +1,7 @@
 /* OVL_001C_19B0, GAME.OVR unit 1Ch [19B0h,1DB1h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
@@ -111,7 +112,7 @@ static bool append_buf59_to_list(machine *m, cpu *c, uint16_t r_alloc_empty, uin
 
 static bool load_fixed_loot(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ds, 0x5376));
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     set_ah(c, 0);
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);

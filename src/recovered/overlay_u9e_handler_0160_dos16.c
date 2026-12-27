@@ -1,6 +1,7 @@
 /* OVL_009E_0160, GAME.OVR unit 9Eh [0160h,02FAh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 2199)
@@ -21,7 +22,6 @@ enum {
 
 /* Data-segment and code-segment addresses. */
 enum {
-    DS_BYTE_49F3 = 0x49F3,
     DS_PTR_5D96  = 0x5D96,
     DS_PTR_6716  = 0x6716,
     DS_TBL_6718  = 0x6718,
@@ -156,7 +156,7 @@ static bool search_list(machine *m, cpu *c)
 
         set_al(c, or8(c, get_al(c), get_al(c)));
         if (get_al(c) != 0) {
-            uint8_t mode = rd8(m, c->ds, DS_BYTE_49F3);
+            uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
             cmp8(c, mode, 5);
             if (mode == 5) {
                 if (!check_mode_5_match(m, c))

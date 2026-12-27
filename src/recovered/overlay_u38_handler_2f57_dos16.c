@@ -1,6 +1,7 @@
 /* OVL_0038_2F57, GAME.OVR unit 38h [2F57h,30A5h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0075)
@@ -115,10 +116,10 @@ static bool body(machine *m, cpu *c)
 
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) != 0) {
-        uint8_t mode = rd8(m, c->ds, 0x49F3);
+        uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
         cmp8(c, mode, 5);
         if (mode == 5) {
-            wr8(m, c->ds, 0x49F3, 2);
+            wr8(m, c->ds, PR_GAME_MODE, 2);
             push_frame_far_pointer(m, c, 0x0C);
             c->di = (uint16_t)(c->bp - 0x15);
             push16(m, c, c->ss);
@@ -132,7 +133,7 @@ static bool body(machine *m, cpu *c)
             push_byte_arg(m, c, 1);
             if (!call_00BA_16EC(m, c, 0x305B))
                 return false;
-            wr8(m, c->ds, 0x49F3, 5);
+            wr8(m, c->ds, PR_GAME_MODE, 5);
         } else {
             push_frame_far_pointer(m, c, 0x0C);
             c->di = (uint16_t)(c->bp - 0x15);
@@ -150,7 +151,7 @@ static bool body(machine *m, cpu *c)
         }
     }
 
-    wr8(m, c->ds, 0x6821, 1);
+    wr8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING, 1);
     push_frame_far_pointer(m, c, 0x0C);
     push_byte_arg(m, c, 0x26);
     c->ax = xor16(c, c->ax, c->ax);

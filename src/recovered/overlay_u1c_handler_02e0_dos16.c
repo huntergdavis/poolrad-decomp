@@ -2,6 +2,7 @@
  * Written by Gemini Helium from the disassembly; structured rewrite by Poolrad Researcher.
  * Checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
@@ -17,8 +18,6 @@ enum {
     DS_SELECTED_CHAR_SEG = 0x5D94,
     DS_PARTY_HEAD = 0x5D96,
     DS_PARTY_HEAD_SEG = 0x5D98,
-    DS_REFRESH_GATE_A = 0x84D2,
-    DS_REFRESH_GATE_B = 0x84D3,
     CHAR_NEXT = 0x104,
     CHAR_NEXT_SEG = 0x106
 };
@@ -68,12 +67,12 @@ static bool refresh_selection(machine *m, cpu *c, uint16_t option_at)
     if (option == 0)
         return true;
 
-    uint8_t enabled = rd8(m, c->ds, DS_REFRESH_GATE_A);
+    uint8_t enabled = rd8(m, c->ds, PR_HAS_CHARACTER_REFRESH_ZERO_STORE);
     cmp8(c, enabled, 0);
     if (enabled == 0)
         return true;
 
-    enabled = rd8(m, c->ds, DS_REFRESH_GATE_B);
+    enabled = rd8(m, c->ds, PR_HAS_PARTY_REFRESH_ZERO_STORE);
     cmp8(c, enabled, 0);
     if (enabled == 0)
         return true;
@@ -99,8 +98,8 @@ static bool refresh_selection(machine *m, cpu *c, uint16_t option_at)
     if (!call_00BA_0767(m, c, 0x03A6))
         return false;
 
-    wr8(m, c->ds, DS_REFRESH_GATE_A, 0);
-    wr8(m, c->ds, DS_REFRESH_GATE_B, 0);
+    wr8(m, c->ds, PR_HAS_CHARACTER_REFRESH_ZERO_STORE, 0);
+    wr8(m, c->ds, PR_HAS_PARTY_REFRESH_ZERO_STORE, 0);
     return true;
 }
 

@@ -2,7 +2,10 @@
  * Otherwise clear DS:6818 if the live member's signed byte +2Eh is
  * positive or its signed byte +73h is below four. No caller words are read. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6818 - byte conditionally cleared after target selection */
 
 DOS16_CALL_NEAR(101D)
 
@@ -12,7 +15,6 @@ enum {
     FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - live member byte compared as signed with zero */
     FIELD_32 = 0x32, /* UNKNOWN: FIELD_32 - nonzero target byte prevents clearing DS:6818 */
     FIELD_73 = 0x73, /* UNKNOWN: FIELD_73 - live member byte compared as signed with four */
-    DS_6818 = 0x6818, /* UNKNOWN: DS_6818 - byte conditionally cleared after target selection */
 };
 
 /* Save the selected DX:AX, then test the two words read back from the frame.
@@ -60,7 +62,7 @@ static void ovl_0038_2b7d(machine *m, cpu *c)
         return;
 
     if (should_clear_6818(m, c))
-        wr8(m, c->ds, DS_6818, 0);
+        wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
     LEAVE_FRAME(m, c, 0xA);
 }
 

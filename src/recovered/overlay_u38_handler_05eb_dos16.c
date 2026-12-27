@@ -3,7 +3,10 @@
  * byte +11Bh exceeds 1, clear DS:6819 and call 007F. Only modes
  * other than 5 also pass the live member to 0767. BP+6 is unused. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6819 - byte cleared before 007F */
 
 DOS16_CALL_NEAR(001F)
 DOS16_CALL_FAR(00B0, 007F)
@@ -14,8 +17,6 @@ enum {
     ARG_RECORD = 0xC,
     FIELD_3 = 3,     /* UNKNOWN: FIELD_3 - payload byte at ARG_8 + 3, passed in AL with AH retained */
     FIELD_11B = 0x11B, /* UNKNOWN: FIELD_11B - unsigned byte compared with 1; sources disagree on meaning */
-    SAVED_GAME_MODE = 0x49F3,
-    DS_6819 = 0x6819, /* UNKNOWN: DS_6819 - byte cleared before 007F */
 };
 
 static bool call_with_payload(machine *m, cpu *c, uint8_t slot,
@@ -43,14 +44,14 @@ static bool handle_slot_15(machine *m, cpu *c)
     if (record_11b <= 1)
         return true;
 
-    wr8(m, c->ds, DS_6819, 0);
+    wr8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS, 0);
     push_frame_far_pointer(m, c, ARG_RECORD);
     PUSH_BYTE_ARGS(m, c, 1, 0, 0);
     /* UNKNOWN: call_00B0_007F - record and three AX words with AL = 1, 0, 0; no result tested */
     if (!call_00B0_007F(m, c, 0x062F))
         return false;
 
-    uint8_t mode = rd8(m, c->ds, SAVED_GAME_MODE);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode == 5)
         return true;

@@ -1,6 +1,7 @@
 /* OVL_0086_185B, GAME.OVR unit 86h [185Bh,1904h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 2199)
@@ -63,7 +64,7 @@ static bool body(machine *m, cpu *c)
 
     /* 18AE: the spell ID, words with AL = 0FFh, 1, 0, 0 and the address bp-14h stay for 08C3;
      * the address CS:184Fh of the text is for 0AF8:0B0B */
-    set_al(c, rd8(m, c->ds, 0x681B));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
     push_byte_arg(m, c, 0xFF);
     push_byte_arg(m, c, 0x01);

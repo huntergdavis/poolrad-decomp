@@ -3,7 +3,11 @@
  * A match sets DS:6F78 and clears DS:6F79; a miss leaves them at 0 and 1.
  */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6F78 - compare flag byte set on an item match */
+/* DS:6F79 - compare flag byte cleared on an item match */
 
 DOS16_CALL_FAR(002B, 002A)
 DOS16_CALL_FAR(002B, 0025)
@@ -19,8 +23,7 @@ enum {
     NEXT_ITEM_OFF = 0x2A,
     NEXT_ITEM_SEG = 0x2C,
     FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - item byte compared with the search key */
-    DS_6F78 = 0x6F78, /* UNKNOWN: DS_6F78 - compare flag byte set on an item match */
-    DS_6F79 = 0x6F79, /* UNKNOWN: DS_6F79 - compare flag byte cleared on an item match */
+    DS_6F78 = 0x6F78,
     SEARCH_KEY = -1,
     MEMBER = -6,
     ITEM = -0xA,
@@ -98,8 +101,8 @@ static void search_member_items(machine *m, cpu *c)
         uint8_t item_byte = rd8(m, c->es, (uint16_t)(c->di + FIELD_2E));
         cmp8(c, get_al(c), item_byte);
         if (get_al(c) == item_byte) {
-            wr8(m, c->ds, DS_6F78, 1);
-            wr8(m, c->ds, DS_6F79, 0);
+            wr8(m, c->ds, PR_IS_COMPARISON_EQUAL, 1);
+            wr8(m, c->ds, PR_IS_COMPARISON_UNEQUAL, 0);
             frame_store8(m, c, MATCH_FOUND, 1);
         }
         /* Both lists advance before their next test, even on a match. */
@@ -119,7 +122,7 @@ static void ovl_001c_266a(machine *m, cpu *c)
 
     if (!clear_compare_flags(m, c, 0x2698))
         return;
-    wr8(m, c->ds, DS_6F79, 1);
+    wr8(m, c->ds, PR_IS_COMPARISON_UNEQUAL, 1);
 
     start_party_scan(m, c, MEMBER);
     while (search_continues(m, c, MEMBER)) {

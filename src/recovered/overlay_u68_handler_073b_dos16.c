@@ -1,6 +1,7 @@
 /* OVL_0068_073B, GAME.OVR unit 68h [073Bh,07F4h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "door_map_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
@@ -31,9 +32,7 @@ DOS16_CALL_FAR(008C, 0025)
  */
 
 /* Global data slots used by this routine (all DS-relative). */
-enum { PARTY_X = 0x6AAD, PARTY_Y = 0x6AAE, FACING = 0x6AAF,
-       OUT_A = 0x6AB0, OUT_B = 0x6AB1,
-       WORD_ARG = 0x2628, STR_BUFFER = 0x6DDE, PTR_SLOT = 0x49D6 };
+enum { WORD_ARG = 0x2628, STR_BUFFER = 0x6DDE, PTR_SLOT = 0x49D6 };
 
 /* Step tables, indexed by the facing. */
 enum { STEP_X = 0x2736, STEP_Y = 0x273F };
@@ -47,7 +46,7 @@ enum { STEP_X = 0x2736, STEP_Y = 0x273F };
  */
 static void add_step(machine *m, cpu *c, uint16_t target, uint16_t off)
 {
-    set_al(c, rd8(m, c->ds, FACING));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));   /* XOR AH,AH: 8-bit, flags too */
     c->di = c->ax;                              /* MOV DI,AX */
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + off)));
@@ -78,19 +77,19 @@ static bool body(machine *m, cpu *c)
     if (!call_08AE_00DC(m, c, 0x0747))
         return false;
 
-    add_step(m, c, PARTY_X, STEP_X);
-    add_step(m, c, PARTY_Y, STEP_Y);
+    add_step(m, c, PR_PARTY_MAP_X, STEP_X);
+    add_step(m, c, PR_PARTY_MAP_Y, STEP_Y);
 
-    wrap_coordinate(m, c, PARTY_X);
-    wrap_coordinate(m, c, PARTY_Y);
+    wrap_coordinate(m, c, PR_PARTY_MAP_X);
+    wrap_coordinate(m, c, PR_PARTY_MAP_Y);
 
-    push_byte_arg(m, c, rd8(m, c->ds, PARTY_X));
-    push_byte_arg(m, c, rd8(m, c->ds, PARTY_Y));
-    push_byte_arg(m, c, rd8(m, c->ds, FACING));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
     if (!call_map_wall_nibble(m, c, 0x07A6))
         return false;
 
-    wr8(m, c->ds, OUT_A, get_al(c));              /* MOV BYTE [6AB0h],AL */
+    wr8(m, c->ds, PR_FACING_MAP_NIBBLE, get_al(c));              /* MOV BYTE [6AB0h],AL */
 
     c->di = STR_BUFFER;                             /* MOV DI,6DDEh */
     push16(m, c, c->ds);
@@ -102,12 +101,12 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_16A8(m, c, 0x07BA))
         return false;
 
-    push_byte_arg(m, c, rd8(m, c->ds, PARTY_X));
-    push_byte_arg(m, c, rd8(m, c->ds, PARTY_Y));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
     if (!call_03D5_0034(m, c, 0x07C7))
         return false;
 
-    wr8(m, c->ds, OUT_B, get_al(c));              /* MOV BYTE [6AB1h],AL */
+    wr8(m, c->ds, PR_PARTY_MAP_CELL_BYTE, get_al(c));              /* MOV BYTE [6AB1h],AL */
 
     c->di = les(m, c, c->ds, PTR_SLOT);           /* LES DI,PTR [49D6h] */
     c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x594));

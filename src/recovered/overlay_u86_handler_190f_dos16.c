@@ -1,6 +1,7 @@
 /* OVL_0086_190F, GAME.OVR unit 86h [190Fh,19C2h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -17,7 +18,6 @@ enum {
 enum {
     D_LEAF = 0x4844,      /* byte */
     D_TALLY = 0x6c94,     /* byte */
-    D_CHOICE = 0x681b,    /* byte */
     D_TABSEG = 0x6c91,    /* word slots written in pairs */
     D_TABOFF = 0x6c93,
     D_PSEGTAB = 0x5d96,   /* word */
@@ -116,7 +116,7 @@ static void scan_records(machine *m, cpu *c)
  * come back. */
 static bool finish(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ds, D_CHOICE));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
     push_byte_arg(m, c, 0);
     push_byte_arg(m, c, 0);

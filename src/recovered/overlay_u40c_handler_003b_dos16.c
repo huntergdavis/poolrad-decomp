@@ -2,7 +2,10 @@
  * using the disk byte at BP+8. Slots outside the CS set are ignored.
  * The loaded far pointer goes in the slot; a nil pointer leads to QUIT. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:5376 - byte formatted with width 1 for the file name */
 
 DOS16_CALL_FAR(0AF8, 0DC0)
 DOS16_CALL_FAR(0AF8, 1366)
@@ -28,7 +31,6 @@ enum {
     NAME_PREFIX = 0x20,
     LOAD_ERROR = 0x25,
     DISK_PREFIX = 0x39,
-    DS_5376 = 0x5376,  /* UNKNOWN: DS_5376 - byte formatted with width 1 for the file name */
     TILE_SETS = 0x5E3A,
     OUTPUT = 0x8608
 };
@@ -97,7 +99,7 @@ static bool format_ax(machine *m, cpu *c, int destination, uint16_t width, uint1
 
 static bool prepare_name(machine *m, cpu *c)
 {
-    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, DS_5376));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     if (!format_ax(m, c, NUMBER_TEXT, 1, 0x006F))
         return false;
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, DISK));

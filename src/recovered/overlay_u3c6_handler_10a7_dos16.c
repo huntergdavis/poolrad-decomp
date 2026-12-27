@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_NEAR(0C5F)
 DOS16_CALL_NEAR(0CB9)
 DOS16_CALL_FAR(0AF8, 16A8)
@@ -52,7 +53,7 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
     loc_count = (uint16_t)(c->bp - 7u);
 
     /* Only run when DS:[49F3h] == 5; otherwise return 1. */
-    const uint8_t compared_55 = rd8(m, c->ds, 0x49F3u);
+    const uint8_t compared_55 = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, compared_55, 5u);
     if (compared_55 != 5u) {
         wr8(m, c->ss, loc_res, 1u);
@@ -81,11 +82,11 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
 
     set_dl(c, rd8(m, c->ss, arg_x));
     di = shift_idx_4(c, rd8(m, c->ss, loc_idx));
-    wr8(m, c->ds, (uint16_t)(di + 0x5F27u), get_dl(c));
+    wr8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_X), get_dl(c));
 
     set_dl(c, rd8(m, c->ss, arg_y));
     di = shift_idx_4(c, rd8(m, c->ss, loc_idx));
-    wr8(m, c->ds, (uint16_t)(di + 0x5F28u), get_dl(c));
+    wr8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_Y), get_dl(c));
 
     /* Call near 0CB9h with ([BP+0Ch], 8, SS:[BP-4], SS:[BP-5]). */
     push16(m, c, rd16(m, c->ss, arg_ptr_hi));
@@ -146,8 +147,8 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
                 wr8(m, c->ss, loc_i, get_al(c));
                 for (;;) {
                     di = mul_idx_7(c, rd8(m, c->ss, loc_i));
-                    c->ax = rd16(m, c->ds, (uint16_t)(di + 0x66D6u));
-                    c->dx = rd16(m, c->ds, (uint16_t)(di + 0x66D8u));
+                    c->ax = rd16(m, c->ds, (uint16_t)(di + (unsigned)PR_MARKER_CHARACTER_OFF));
+                    c->dx = rd16(m, c->ds, (uint16_t)(di + (unsigned)PR_MARKER_CHARACTER_SEG));
                     const uint16_t compared_145 = rd16(m, c->ss, arg_ptr_hi);
                     cmp16(c, c->dx, compared_145);
                     if (c->dx == compared_145) {
@@ -194,8 +195,8 @@ static void ovl_03c6_10a7(machine *m, cpu *c)
                 wr8(m, c->ss, loc_i, get_al(c));
                 for (;;) {
                     di = mul_idx_7(c, rd8(m, c->ss, loc_i));
-                    c->ax = rd16(m, c->ds, (uint16_t)(di + 0x66D6u));
-                    c->ax = or16(c, c->ax, rd16(m, c->ds, (uint16_t)(di + 0x66D8u)));
+                    c->ax = rd16(m, c->ds, (uint16_t)(di + (unsigned)PR_MARKER_CHARACTER_OFF));
+                    c->ax = or16(c, c->ax, rd16(m, c->ds, (uint16_t)(di + (unsigned)PR_MARKER_CHARACTER_SEG)));
                     if (c->ax != 0u) {
                         set_al(c, rd8(m, c->ss, arg_x));
                         set_ah(c, xor8(c, get_ah(c), get_ah(c)));

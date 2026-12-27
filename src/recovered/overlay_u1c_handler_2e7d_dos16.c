@@ -4,7 +4,12 @@
  * draw that byte as a glyph and advance X and the index. Advance Y when
  * the live stop flag is nonzero at the end of an iteration. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:84DE - byte set by 2B14 after clearing; nonzero enables the cursor Y test */
+/* DS:84E0 - byte cleared after FillChar */
+/* DS:84E2 - byte set to 1 when the cursor is reset to (2,5) */
 
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_FAR(002B, 002A)
@@ -24,14 +29,8 @@ enum {
     SLOT_1_HIGH = 0x7086,
     /* UNKNOWN: DS_84C8 - start of two bytes cleared by FillChar before loading the operand */
     DS_84C8 = 0x84C8,
-    /* UNKNOWN: DS_84DE - byte set by 2B14 after clearing; nonzero enables the cursor Y test */
-    DS_84DE = 0x84DE,
     /* UNKNOWN: DS_84DF - byte set to 1 before the first word load */
     DS_84DF = 0x84DF,
-    /* UNKNOWN: DS_84E0 - byte cleared after FillChar */
-    DS_84E0 = 0x84E0,
-    /* UNKNOWN: DS_84E2 - byte set to 1 when the cursor is reset to (2,5) */
-    DS_84E2 = 0x84E2
 };
 
 static void push_ds_address(machine *m, cpu *c, uint16_t offset)
@@ -68,7 +67,7 @@ static bool initialize_and_keep_cursor(machine *m, cpu *c)
 {
     if (!clear_ds_bytes(m, c, DS_84C8, 2, 0x2E94))
         return false;
-    wr8(m, c->ds, DS_84E0, 0);
+    wr8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST, 0);
 
     if (!load_ecl_operands(m, c, 1, 0x2EA1))
         return false;
@@ -78,7 +77,7 @@ static bool initialize_and_keep_cursor(machine *m, cpu *c)
     frame_store8(m, c, BYTE_INDEX, 0);
     frame_store8(m, c, STOP_TEXT, 0);
 
-    uint8_t test_y = rd8(m, c->ds, DS_84DE);
+    uint8_t test_y = rd8(m, c->ds, PR_IS_SCRIPT_BOX_CLEARED);
     cmp8(c, test_y, 0);
     if (test_y == 0)
         return true;
@@ -126,7 +125,7 @@ static void ovl_001c_2e7d(machine *m, cpu *c)
     if (!keep_cursor) {
         wr8(m, c->ds, CURSOR_Y, 5);
         wr8(m, c->ds, CURSOR_X, 2);
-        wr8(m, c->ds, DS_84E2, 1);
+        wr8(m, c->ds, PR_IS_EXIT_BOX_REDRAW_PENDING, 1);
     }
     wr8(m, c->ds, DS_84DF, 1);
 

@@ -1,6 +1,7 @@
 /* OVL_0031_03E4, GAME.OVR unit 31h [03E4h,0545h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
@@ -220,7 +221,7 @@ static bool body(machine *m, cpu *c)
 
     cbw(c);
     c->di = c->ax;
-    uint8_t stop = rd8(m, c->ds, (uint16_t)(c->di + 0x6814));
+    uint8_t stop = rd8(m, c->ds, (uint16_t)(c->di + PR_SIDE_ACTIVE_CHARACTER_COUNT));
     cmp8(c, stop, 0);
     if (stop == 0)
         return finish(m, c);

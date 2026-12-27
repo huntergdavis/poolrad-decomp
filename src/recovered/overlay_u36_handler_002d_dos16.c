@@ -1,6 +1,7 @@
 /* OVL_0036_002D, GAME.OVR unit 36h [002Dh,0615h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(0AF8, 023F)
 DOS16_CALL_FAR(0464, 248E)
@@ -177,9 +178,9 @@ static void ovl_0036_002d(machine *m, cpu *c)
     wr16(m, c->ds, 0x6810, c->ax);
     wr16(m, c->ds, 0x6812, c->ax);
     if (!memset_ds(m, c, 0x6AAD, 0x0005, 0x00, 0x0333)) return;
-    wr8(m, c->ds, 0x6AAD, 0x0F);
-    wr8(m, c->ds, 0x6AAE, 0x01);
-    wr8(m, c->ds, 0x6AAF, 0x06);
+    wr8(m, c->ds, PR_PARTY_MAP_X, 0x0F);
+    wr8(m, c->ds, PR_PARTY_MAP_Y, 0x01);
+    wr8(m, c->ds, PR_PARTY_FACING, 0x06);
     if (!memset_ds(m, c, 0x6DDE, 0x0003, 0x01, 0x0353)) return;
     c->ax = xor16(c, c->ax, c->ax);
     wr16(m, c->ds, 0x6AB2, c->ax);
@@ -204,7 +205,7 @@ static void ovl_0036_002d(machine *m, cpu *c)
     wr8(m, c->ds, 0x49F5, 1);
     wr8(m, c->ds, 0x49F6, 1);
     wr8(m, c->ds, 0x49F7, 0);
-    wr8(m, c->ds, 0x4A00, 1);
+    wr8(m, c->ds, PR_IS_GLYPH_DELAY_ENABLED, 1);
     wr8(m, c->ds, 0x49F8, 0);
     wr16(m, c->ds, 0x49FB, 0);
     wr16(m, c->ds, 0x5D96, 0);
@@ -214,7 +215,7 @@ static void ovl_0036_002d(machine *m, cpu *c)
     wr16(m, c->ds, 0x49ED, 0x9900);
     wr8(m, c->ds, 0x49E2, 1);
     wr8(m, c->ds, 0x49F4, 0);
-    wr8(m, c->ds, 0x5376, 1);
+    wr8(m, c->ds, PR_RESOURCE_FILE_NUMBER, 1);
     wr8(m, c->ds, 0x5377, 1);
     wr16(m, c->ds, 0x547A, 1);
     wr16(m, c->ds, 0x5378, 1);
@@ -230,9 +231,9 @@ static void ovl_0036_002d(machine *m, cpu *c)
     wr8(m, c->ds, 0x84D4, 0);
     wr8(m, c->ds, 0x6DDA, 0);
     wr8(m, c->ds, 0x84DD, 0);
-    wr8(m, c->ds, 0x84DE, 0);
+    wr8(m, c->ds, PR_IS_SCRIPT_BOX_CLEARED, 0);
     wr8(m, c->ds, 0x84DF, 0);
-    wr8(m, c->ds, 0x84E0, 0);
+    wr8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST, 0);
     wr8(m, c->ds, 0x49FF, 0);
     wr8(m, c->ds, 0x5370, 1);
     wr8(m, c->ds, 0x84E3, 0);
@@ -324,7 +325,7 @@ static void ovl_0036_002d(machine *m, cpu *c)
     c->di = (uint16_t)(c->bp - 0x0206);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    c->ax = rd8(m, c->ds, 0x5376);
+    c->ax = rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER);
     c->dx = 0x1E;
     mul16(c, c->dx);
     c->di = add16(c, c->ax, 0x2614u);

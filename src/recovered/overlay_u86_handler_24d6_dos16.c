@@ -1,13 +1,14 @@
 /* OVL_0086_24D6, GAME.OVR unit 86h [24D6h,251Eh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(00BA, 26C2)
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(08C3)
 
 /* Constant string used by the runtime-library call near the end. */
-enum { CONST_STRING = 0x24CB, FLAG_BYTE = 0x681B, RECORD_TABLE = 0x5D92 };
+enum { CONST_STRING = 0x24CB, RECORD_TABLE = 0x5D92 };
 
 /* MOV AL,value; PUSH AX (AX is pushed whole, AH untouched). */
 static void push_al(machine *m, cpu *c, uint8_t value)
@@ -25,8 +26,8 @@ static void clear_ah(cpu *c)
 static bool body(machine *m, cpu *c)
 {
     /* Two arguments, each read fresh from the current spell ID. */
-    push_al(m, c, rd8(m, c->ds, FLAG_BYTE));
-    push_al(m, c, rd8(m, c->ds, FLAG_BYTE));
+    push_al(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
+    push_al(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     if (!call_00BA_26C2(m, c, 0x24E9))
         return false;
 

@@ -1,6 +1,7 @@
 /* OVL_0086_1439, GAME.OVR unit 86h [1439h,148Dh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 26C2)
@@ -36,14 +37,14 @@ static void ovl_0086_1439(machine *m, cpu *c)
     c->sp = sub16(c, c->sp, 2);   /* SUB SP,2 sets FLAGS that reach the first call */
 
     /* Ask 0BA:26C2 for one byte from 0x681B, then keep the answer in the frame. */
-    set_al(c, rd8(m, c->ds, 0x681B));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
     if (!call_00BA_26C2(m, c, 0x1448))
         return;
     wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));
 
     /* 0B0:004D: takes the halved local byte and 4; the spell ID and two words with AL 0 stay for 08C3. */
-    push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push_byte_arg(m, c, 0);
     push_byte_arg(m, c, 0);
     set_al(c, local_byte(m, c));

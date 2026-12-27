@@ -1,6 +1,7 @@
 /* RES_00BA_27D9, START.EXE segment BAh [27D9h,28F2h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -168,7 +169,7 @@ static void res_00ba_27d9(machine *m, cpu *c)
     push16(m, c, c->bp);
     c->bp = c->sp;
     c->sp = sub16(c, c->sp, 4);
-    set_al(c, rd8(m, c->ds, 0x49f3));
+    set_al(c, rd8(m, c->ds, PR_GAME_MODE));
     if (!dispatch(m, c))
         return;
     c->sp = c->bp;

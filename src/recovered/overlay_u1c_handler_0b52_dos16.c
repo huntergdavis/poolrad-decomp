@@ -2,13 +2,12 @@
  * then use the latched opcode to select a comparison byte. A zero byte
  * skips the following statement. Nonzero and unmatched opcodes fall through. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(002B, 008E)
 
 enum {
     ECL_PC = 0x49ED,
-    COMPARE_EQUAL = 0x6F78,
-    COMPARE_NOT_EQUAL = 0x6F79,
     COMPARE_LESS = 0x6F7A,
     COMPARE_GREATER = 0x6F7B,
     COMPARE_LESS_EQUAL = 0x6F7C,
@@ -23,8 +22,8 @@ static bool skip_if_false(machine *m, cpu *c)
         uint16_t comparison_offset;
         uint16_t skip_return_ip;
     } predicates[] = {
-        { 0x16, COMPARE_EQUAL,         0x0B6C },
-        { 0x17, COMPARE_NOT_EQUAL,     0x0B7E },
+        { 0x16, PR_IS_COMPARISON_EQUAL,         0x0B6C },
+        { 0x17, PR_IS_COMPARISON_UNEQUAL,     0x0B7E },
         { 0x18, COMPARE_LESS,          0x0B90 },
         { 0x19, COMPARE_GREATER,       0x0BA2 },
         { 0x1A, COMPARE_LESS_EQUAL,    0x0BB4 },

@@ -1,6 +1,7 @@
 /* OVL_006C_0161, GAME.OVR unit 6Ch [0161h,04F1h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -47,7 +48,6 @@ enum {
 /* DS offsets referenced more than once. */
 enum {
     DS_470C = 0x470C,
-    DS_49F3 = 0x49F3,
     DS_557D = 0x557D,
     DS_5D92 = 0x5D92,
     DS_5D94 = 0x5D94,
@@ -202,11 +202,11 @@ static bool refresh_screen(machine *m, cpu *c)
 /* Main loop body. Returns false if a callee did not return. */
 static bool body(machine *m, cpu *c)
 {
-    wr8(m, c->ds, 0x5376, 3);
+    wr8(m, c->ds, PR_RESOURCE_FILE_NUMBER, 3);
     wr8(m, c->ss, (uint16_t)(c->bp - FP_LOCAL_10), 4);
     wr8(m, c->ss, (uint16_t)(c->bp - FP_LOCAL_0F), 1);
     wr8(m, c->ds, DS_470C, 0);
-    wr8(m, c->ds, DS_49F3, 0);
+    wr8(m, c->ds, PR_GAME_MODE, 0);
 
     for (;;) {
         uint8_t redraw = rd8(m, c->ss, (uint16_t)(c->bp - FP_LOCAL_0F));
@@ -316,7 +316,7 @@ static bool body(machine *m, cpu *c)
             if (en != 0) {
                 if (!call_007C_0048(m, c, 0x040B))
                     return false;
-                uint8_t r = rd8(m, c->ds, DS_49F3);
+                uint8_t r = rd8(m, c->ds, PR_GAME_MODE);
                 cmp8(c, r, 0);
                 if (r != 0) {
                     wr8(m, c->ds, 0x49F8, 1);
@@ -336,7 +336,7 @@ static bool body(machine *m, cpu *c)
             if (en != 0 && test_ds_pair_nz(m, c, DS_5D96)) {
                 uint8_t v = rd8(m, c->ss, (uint16_t)(c->bp - FP_LOCAL_10));
                 set_al(c, v);
-                wr8(m, c->ds, DS_49F3, v);
+                wr8(m, c->ds, PR_GAME_MODE, v);
                 if (!call_03C5_002F(m, c, 0x0458))
                     return false;
                 return true;

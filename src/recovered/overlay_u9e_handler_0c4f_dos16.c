@@ -1,6 +1,7 @@
 /* OVL_009E_0C4F, GAME.OVR unit 9Eh [0C4Fh,0CB7h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_NEAR(0DE3)
 DOS16_CALL_NEAR(02FA)
@@ -11,7 +12,6 @@ DOS16_CALL_NEAR(02FA)
  * tests use the byte at 6822 again where the original re-reads it. */
 
 enum {
-    STATUS  = 0x6822,     /* the shared status byte */
     LOCAL   = 0x01,       /* the local byte lives at BP - 1 */
     ITEM    = 0x06,       /* frame slot: item index */
     REC_PTR = 0x08,       /* frame slot: far pointer to the record */
@@ -32,17 +32,17 @@ static bool body(machine *m, cpu *c)
     if (!call_near_0DE3(m, c, 0x0C63))
         return false;
 
-    wr8(m, c->ds, STATUS, get_al(c));             /* 0C63: store the returned status */
+    wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, get_al(c));             /* 0C63: store the returned status */
 
-    uint8_t status = rd8(m, c->ds, STATUS);
+    uint8_t status = rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL);
     sub8(c, status, 1);                             /* 0C66 CMP byte ptr [6822], 1 */
     if ((int8_t)status <= 1)                      /* 0C6B JLE 0xCAE (signed test) */
         return true;
 
-    status = rd8(m, c->ds, STATUS);                 /* 0C6D reads the byte again */
+    status = rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL);                 /* 0C6D reads the byte again */
     sub8(c, status, 0x14);
     if (status == 0x14)                         /* 0C72 JNE 0xC79: otherwise skip */
-        wr8(m, c->ds, STATUS, 0x64);              /* 0C74 */
+        wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, 0x64);              /* 0C74 */
 
     /* 0C79..0C83: call the 02FA helper with 0x10, [BP+0A] and [BP+8]. */
     set_al(c, 0x10);
@@ -52,7 +52,7 @@ static bool body(machine *m, cpu *c)
     if (!call_near_02FA(m, c, 0x0C86))
         return false;
 
-    status = rd8(m, c->ds, STATUS);                 /* 0C86 CMP byte ptr [6822], 0 */
+    status = rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL);                 /* 0C86 CMP byte ptr [6822], 0 */
     sub8(c, status, 0);
     if ((int8_t)status < 0)                     /* 0C8B JL 0xCAE (signed test) */
         return true;
@@ -69,7 +69,7 @@ static bool body(machine *m, cpu *c)
     set_ah(c, 0);
     c->dx = c->ax;                                /* 0C9E MOV DX, AX */
 
-    set_al(c, rd8(m, c->ds, STATUS));               /* 0CA0 */
+    set_al(c, rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL));               /* 0CA0 */
     cbw(c);                                       /* 0CA3 CBW */
     c->ax = add16(c, c->ax, c->dx);                /* 0CA4 ADD AX, DX */
     sub16(c, c->ax, c->cx);                         /* 0CA6 CMP AX, CX */

@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_FAR(0AF8, 1366)
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(0AF8, 0B98)
@@ -77,7 +78,7 @@ static void ovl_03b9_05d9(machine *m, cpu *c)
     arg_hi_off = (uint16_t)(c->bp + 8u);
 
     /* Call 0AF8:1366 with the pushed operands; its effect is UNKNOWN here. */
-    set_al(c, rd8(m, c->ds, 0x5376u));
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);

@@ -1,6 +1,7 @@
 /* OVL_0086_1A8A, GAME.OVR unit 86h [1A8Ah,1AC0h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
@@ -17,7 +18,7 @@ static void ovl_0086_1a8a(machine *m, cpu *c)
     c->sp = sub16(c, c->sp, 0xE);
 
     /* First far call: three words pushed, the callee removes only its two. */
-    set_al(c, rd8(m, c->ds, 0x681B));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
     push_byte_arg(m, c, 1);
     push_byte_arg(m, c, 4);

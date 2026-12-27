@@ -1,6 +1,7 @@
 /* OVL_0077_1CEE, GAME.OVR unit 77h [1CEEh,1EC8h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 0442)
@@ -138,8 +139,8 @@ static bool sell_item(machine *m, cpu *c)
             c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOC_PART1));
             c->ax = sub16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - LOC_OUT)));
             c->dx = xor16(c, c->dx, c->dx);
-            wr16(m, c->ds, 0x6804, add16(c, rd16(m, c->ds, 0x6804), c->ax));
-            wr16(m, c->ds, 0x6806, adc16(c, rd16(m, c->ds, 0x6806), c->dx));
+            wr16(m, c->ds, PR_POOLED_COINS_PLATINUM_LOW, add16(c, rd16(m, c->ds, PR_POOLED_COINS_PLATINUM_LOW), c->ax));
+            wr16(m, c->ds, PR_POOLED_COINS_PLATINUM_HIGH, adc16(c, rd16(m, c->ds, PR_POOLED_COINS_PLATINUM_HIGH), c->dx));
         }
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOC_PART2));
         c->di = les(m, c, c->ds, 0x5D92);

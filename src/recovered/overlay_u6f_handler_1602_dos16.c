@@ -1,6 +1,7 @@
 /* OVL_006F_1602, GAME.OVR unit 6Fh [1602h,1CC5h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(02AE)
@@ -461,7 +462,7 @@ static bool finalize_load(machine *m, cpu *c)
 
     c->di = les(m, c, c->ds, DS_49D6);
     set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x624)));
-    wr8(m, c->ds, DS_5376, get_al(c));
+    wr8(m, c->ds, PR_RESOURCE_FILE_NUMBER, get_al(c));
 
     uint8_t n = rd8(m, c->ds, DS_49FA);
     cmp8(c, n, 2);

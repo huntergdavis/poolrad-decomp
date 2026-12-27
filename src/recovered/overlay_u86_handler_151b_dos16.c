@@ -1,6 +1,7 @@
 /* OVL_0086_151B, GAME.OVR unit 86h [151Bh,1650h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
@@ -140,7 +141,7 @@ static void ovl_0086_151b(machine *m, cpu *c)
 
     if (!process_entries(m, c)) return;
 
-    push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push_byte_arg(m, c, 0);
     push_byte_arg(m, c, 0);
     push_byte_arg(m, c, 0);

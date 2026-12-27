@@ -1,6 +1,7 @@
 /* OVL_0038_1168, GAME.OVR unit 38h [1168h,11F9h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_NEAR(001F)
 DOS16_CALL_FAR(00B0, 007F)
@@ -58,14 +59,14 @@ static bool body(machine *m, cpu *c)
     cmp8(c, field, 1);
     if (field > 1) {
         /* flag 6819h off; 00B0:007F with 1,0,0; if 49F3h isn't 5, 00BA:0767 */
-        wr8(m, c->ds, 0x6819, 0);
+        wr8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS, 0);
         push_caller_pointer(m, c);
         push_al(m, c, 1);
         push_al(m, c, 0);
         push_al(m, c, 0);
         if (!call_00B0_007F(m, c, 0x11AF))
             return false;
-        uint8_t mode = rd8(m, c->ds, 0x49F3);
+        uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
         cmp8(c, mode, 5);
         if (mode != 5) {
             push16(m, c, rd16(m, c->ds, 0x5D94));

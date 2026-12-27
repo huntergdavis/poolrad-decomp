@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_NEAR(06FB)
 DOS16_CALL_NEAR(0A74)
 
@@ -49,14 +50,14 @@ static void write_mode_4(machine *m, cpu *c)
     if (c->ax == 0xe3) {
         wr8(m, c->ds, 0x84e6, 1);
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 6)));
-        wr8(m, c->ds, 0x6aad, get_al(c));
+        wr8(m, c->ds, PR_PARTY_MAP_X, get_al(c));
         return;
     }
 
     cmp16(c, c->ax, 0xe4);
     if (c->ax == 0xe4) {
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 6)));
-        wr8(m, c->ds, 0x6aae, get_al(c));
+        wr8(m, c->ds, PR_PARTY_MAP_Y, get_al(c));
         wr8(m, c->ds, 0x84e6, 1);
         return;
     }
@@ -69,13 +70,13 @@ static void write_mode_4(machine *m, cpu *c)
             c->ax = rd16(m, c->ss, (uint16_t)(c->bp + 6));
             cmp16(c, c->ax, 0);
             if (c->ax == 0) {
-                wr8(m, c->ds, 0x6aaf, 0);
+                wr8(m, c->ds, PR_PARTY_FACING, 0);
             } else if ((cmp16(c, c->ax, 1), c->ax == 1)) {
-                wr8(m, c->ds, 0x6aaf, 2);
+                wr8(m, c->ds, PR_PARTY_FACING, 2);
             } else if ((cmp16(c, c->ax, 2), c->ax == 2)) {
-                wr8(m, c->ds, 0x6aaf, 4);
+                wr8(m, c->ds, PR_PARTY_FACING, 4);
             } else if ((cmp16(c, c->ax, 3), c->ax == 3)) {
-                wr8(m, c->ds, 0x6aaf, 6);
+                wr8(m, c->ds, PR_PARTY_FACING, 6);
             } else {
                 wr8(m, c->ss, (uint16_t)(c->bp - 2), 0);
                 wr16(m, c->ss, (uint16_t)(c->bp + 6), sub16(c, rd16(m, c->ss, (uint16_t)(c->bp + 6)), 4));

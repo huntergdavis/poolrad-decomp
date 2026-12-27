@@ -2,7 +2,10 @@
  * a nil link. On success, mark the current facing and the opposite facing
  * in the adjacent cell. No arguments; AL returns the success byte. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6DDF - byte cleared after the scan, even for an empty list */
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_NEAR(0109)
@@ -24,10 +27,6 @@ enum {
     Y_STEPS = 0x273F,
     FIRST_MEMBER_OFF = 0x5D96,
     FIRST_MEMBER_SEG = 0x5D98,
-    MAP_X = 0x6AAD,
-    MAP_Y = 0x6AAE,
-    FACING = 0x6AAF,
-    DS_6DDF = 0x6DDF     /* UNKNOWN: DS_6DDF - byte cleared after the scan, even for an empty list */
 };
 
 #define call_near_set_door_state_to_one call_near_0109
@@ -93,7 +92,7 @@ static bool scan_party(machine *m, cpu *c)
 static void push_adjacent_coordinate(machine *m, cpu *c, uint16_t coordinate, uint16_t steps)
 {
     /* The table index is unsigned; both terms of the sum are signed bytes. */
-    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, FACING));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PARTY_FACING));
     c->di = c->ax;
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + steps)));
     cbw(c);
@@ -106,17 +105,17 @@ static void push_adjacent_coordinate(machine *m, cpu *c, uint16_t coordinate, ui
 
 static bool mark_both_cells(machine *m, cpu *c)
 {
-    push_byte_arg(m, c, rd8(m, c->ds, MAP_X));
-    push_byte_arg(m, c, rd8(m, c->ds, MAP_Y));
-    push_byte_arg(m, c, rd8(m, c->ds, FACING));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
     if (!call_near_set_door_state_to_one(m, c, 0x0560))
         return false;
 
-    push_adjacent_coordinate(m, c, MAP_X, X_STEPS);
-    push_adjacent_coordinate(m, c, MAP_Y, Y_STEPS);
+    push_adjacent_coordinate(m, c, PR_PARTY_MAP_X, X_STEPS);
+    push_adjacent_coordinate(m, c, PR_PARTY_MAP_Y, Y_STEPS);
 
     /* The opposite facing is the remainder of (unsigned facing + 4) / 8. */
-    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, FACING));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PARTY_FACING));
     c->ax = add16(c, c->ax, 4);
     cwd(c);
     c->cx = 8;
@@ -134,7 +133,7 @@ static void ovl_0068_04df(machine *m, cpu *c)
     if (!scan_party(m, c))
         return;
 
-    wr8(m, c->ds, DS_6DDF, 0);
+    wr8(m, c->ds, PR_IS_LOCK_PICKING_AVAILABLE, 0);
     uint8_t success = frame_byte(m, c, SUCCESS);
     cmp8(c, success, 0);
     if (success != 0 && !mark_both_cells(m, c))

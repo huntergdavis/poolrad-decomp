@@ -2,7 +2,10 @@
  * Start at slot zero and stop when the live slot byte equals seven. Apply
  * +0255, then +0329 only for a positive signed byte at +9C. Results in memory. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:3C7C - byte table at slot * 11 + class */
 
 DOS16_CALL_NEAR(01AF)
 DOS16_CALL_NEAR(0255)
@@ -26,7 +29,6 @@ enum {
     FIELD_B1 = 0xB1, /* UNKNOWN: FIELD_B1 - base for slot-zero stores and signed scan offsets */
     FIELD_B4 = 0xB4, /* UNKNOWN: FIELD_B4 - base for one-based slot-five stores */
 
-    DS_3C7C = 0x3C7C, /* UNKNOWN: DS_3C7C - byte table at slot * 11 + class */
     DS_40BC = 0x40BC, /* UNKNOWN: DS_40BC - slot-zero byte table at class * 3 + column */
     DS_41D4 = 0x41D4, /* UNKNOWN: DS_41D4 - slot-five byte table at class * 3 + column */
     DS_31FA = 0x31FA, /* UNKNOWN: DS_31FA - scan table with 16-byte stride */
@@ -45,7 +47,7 @@ static void read_slot_table_byte(machine *m, cpu *c)
     mul16(c, c->dx);
     c->di = c->ax;
     c->di = add16(c, c->di, c->cx);
-    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + DS_3C7C)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_CLASS_LEVEL_ATTACK_RATINGS)));
 }
 
 static void update_slot_maxima(machine *m, cpu *c)

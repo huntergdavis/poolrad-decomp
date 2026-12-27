@@ -1,6 +1,7 @@
 /* OVL_03C6_0127, GAME.OVR unit 3C6h [0127h,02D5h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(0000)
@@ -141,7 +142,7 @@ static bool one_pass(machine *m, cpu *c)
     c->di = shl16(c, c->di, 1);
 
     /* The call at 0206h takes that byte and a zero. */
-    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x2747)));
+    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + PR_COMBAT_TILE_CODE)));
     push_byte_arg(m, c, 0);
     if (!call_03E9_002A(m, c, 0x020B))
         return false;

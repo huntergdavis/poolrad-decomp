@@ -3,7 +3,12 @@
  * as unsigned. Call +0000 with zero in AL on a roll at or below the threshold.
  * No separate result is produced. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6817 - a nonzero byte enables the roll. */
+/* DS:6819 - bit 3 enables the roll if DS:6817 is zero. */
+/* DS:681B - byte passed to 00BA:26C2 before either gate. */
 
 DOS16_CALL_FAR(00BA, 26C2)
 DOS16_CALL_FAR(00B0, 0048)
@@ -13,9 +18,6 @@ enum {
     BASE_THRESHOLD = 6,
     ADJUSTMENT_INPUT = -1,
     ROLL_THRESHOLD = -2,
-    DS_6817 = 0x6817,  /* UNKNOWN: DS_6817 - a nonzero byte enables the roll. */
-    DS_6819 = 0x6819,  /* UNKNOWN: DS_6819 - bit 3 enables the roll if DS_6817 is zero. */
-    DS_681B = 0x681B   /* UNKNOWN: DS_681B - byte passed to 00BA:26C2 before either gate. */
 };
 
 static void store_adjusted_threshold(machine *m, cpu *c)
@@ -38,17 +40,17 @@ static void store_adjusted_threshold(machine *m, cpu *c)
 
 static bool prepare_roll(machine *m, cpu *c)
 {
-    push_byte_arg(m, c, rd8(m, c->ds, DS_681B));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     /* UNKNOWN: call_00BA_26C2 - receives AX with DS_681B in AL; its returned AL adjusts the threshold. */
     if (!call_00BA_26C2(m, c, 0x2924))
         return false;
     store_adjusted_threshold(m, c);
 
-    uint8_t first_gate = rd8(m, c->ds, DS_6817);
+    uint8_t first_gate = rd8(m, c->ds, PR_PENDING_EFFECT_ID);
     cmp8(c, first_gate, 0);
     if (first_gate != 0)
         return true;
-    set_al(c, rd8(m, c->ds, DS_6819));
+    set_al(c, rd8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS));
     set_al(c, and8(c, get_al(c), 8));
     return test_al(m, c) != 0;
 }

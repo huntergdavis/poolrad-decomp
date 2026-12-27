@@ -2,7 +2,10 @@
  * literals when byte +9Fh is 1. Either match subtracts four from DS:6822
  * once. All five caller words are unused and discarded on return. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6822 - byte decreased by four on a match. */
 
 DOS16_CALL_FAR(0AF8, 0C10)
 
@@ -10,7 +13,6 @@ DOS16_CALL_FAR(0AF8, 0C10)
 
 enum {
     FIELD_9F = 0x9F, /* UNKNOWN: FIELD_9F - live member byte required to equal 1. */
-    DS_6822 = 0x6822, /* UNKNOWN: DS_6822 - byte decreased by four on a match. */
     FIRST_LITERAL = 0x1268,
     SECOND_LITERAL = 0x1270
 };
@@ -52,7 +54,7 @@ static void ovl_0038_1276(machine *m, cpu *c)
     if (m->status != PR_DOS16_OK)
         return;
     if (matched)
-        wr8(m, c->ds, DS_6822, sub8(c, rd8(m, c->ds, DS_6822), 4));
+        wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, sub8(c, rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL), 4));
 
     c->bp = pop16(m, c);
     retf(m, c, 0x0A);

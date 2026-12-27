@@ -1,10 +1,11 @@
 /* GAME.OVR 9Eh [0E2Eh,0E52h). Count, range and roll latch:
  * docs/re/U9E_ENTRY9_ROLL_LATCH_0E2E.md. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_NEAR(0DE3)
 
-enum { ARG_RANGE = 6, ARG_COUNT = 8, DS_ROLL_LATCH = 0x681C };
+enum { ARG_RANGE = 6, ARG_COUNT = 8 };
 
 static void roll_and_latch(machine *m, cpu *c)
 {
@@ -13,7 +14,7 @@ static void roll_and_latch(machine *m, cpu *c)
     c->sp = sub16(c, c->sp, 2);
 
     uint8_t count = rd8(m, c->ss, (uint16_t)(c->bp + ARG_COUNT));
-    wr8(m, c->ds, DS_ROLL_LATCH, count);
+    wr8(m, c->ds, PR_DAMAGE_DICE_COUNT, count);
 
     /* Both arguments retain the incoming AH. The latch may alias the range. */
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_COUNT)));

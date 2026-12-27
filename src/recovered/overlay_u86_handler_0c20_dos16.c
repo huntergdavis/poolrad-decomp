@@ -1,6 +1,7 @@
 /* OVL_0086_0C20, GAME.OVR unit 86h [0C20h,0F4Fh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0709, 0626)
@@ -143,8 +144,8 @@ static void ovl_0086_0c20(machine *m, cpu *c)
     wr16(m, c->ss, (uint16_t)(c->bp - 7u), c->dx);
     wr8(m, c->ss, (uint16_t)(c->bp - 1u), 1u);
 
-    cmp8(c, rd8(m, c->ds, 0x49F3u), 5u);
-    if (rd8(m, c->ds, 0x49F3u) != 5u) {
+    cmp8(c, rd8(m, c->ds, PR_GAME_MODE), 5u);
+    if (rd8(m, c->ds, PR_GAME_MODE) != 5u) {
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0Eu)));
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
         c->di = c->ax;
@@ -190,8 +191,8 @@ static void ovl_0086_0c20(machine *m, cpu *c)
         cmp8(c, rd8(m, c->es, c->di), 0u);
         if (rd8(m, c->es, c->di) != 0u) {
             wr8(m, c->ss, (uint16_t)(c->bp - 1u), 0u);
-            cmp8(c, rd8(m, c->ds, 0x49F3u), 5u);
-            if (rd8(m, c->ds, 0x49F3u) == 5u) {
+            cmp8(c, rd8(m, c->ds, PR_GAME_MODE), 5u);
+            if (rd8(m, c->ds, PR_GAME_MODE) == 5u) {
                 push_byte_arg(m, c, 0x12u);
                 if (!call_00BA_19DE(m, c, 0x0D96u))
                     return;
@@ -286,8 +287,8 @@ static void ovl_0086_0c20(machine *m, cpu *c)
                     return;
             }
             set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0Eu)));
-            wr8(m, c->ds, 0x681Bu, get_al(c));
-            set_al(c, rd8(m, c->ds, 0x681Bu));
+            wr8(m, c->ds, PR_CURRENT_SPELL_ID, get_al(c));
+            set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
             set_ah(c, xor8(c, get_ah(c), get_ah(c)));
             c->di = c->ax;
             c->di = shl16(c, c->di, 1u);
@@ -296,11 +297,11 @@ static void ovl_0086_0c20(machine *m, cpu *c)
                                rd16(m, c->ds, (uint16_t)(c->di + 0x6B86u)),
                                rd16(m, c->ds, (uint16_t)(c->di + 0x6B84u))))
                 return;
-            wr8(m, c->ds, 0x681Bu, 0u);
+            wr8(m, c->ds, PR_CURRENT_SPELL_ID, 0u);
             wr8(m, c->ds, 0x6820u, 0u);
         } else {
-            cmp8(c, rd8(m, c->ds, 0x49F3u), 5u);
-            if (rd8(m, c->ds, 0x49F3u) != 5u) {
+            cmp8(c, rd8(m, c->ds, PR_GAME_MODE), 5u);
+            if (rd8(m, c->ds, PR_GAME_MODE) != 5u) {
                 wr8(m, c->ss, (uint16_t)(c->bp - 1u), 0u);
             } else {
                 cmp8(c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0Cu)), 0u);
@@ -333,8 +334,8 @@ static void ovl_0086_0c20(machine *m, cpu *c)
 
     if (!call_00BA_17E3(m, c, 0x0F31u))
         return;
-    cmp8(c, rd8(m, c->ds, 0x49F3u), 5u);
-    if (rd8(m, c->ds, 0x49F3u) == 5u) {
+    cmp8(c, rd8(m, c->ds, PR_GAME_MODE), 5u);
+    if (rd8(m, c->ds, PR_GAME_MODE) == 5u) {
         push_byte_arg(m, c, 0u);
         push_byte_arg(m, c, 0x17u);
         push_byte_arg(m, c, 0x27u);

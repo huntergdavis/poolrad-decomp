@@ -1,6 +1,7 @@
 /* OVL_001E_0D09, GAME.OVR unit 1Eh [0D09h,0F32h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 27D9)
@@ -39,7 +40,6 @@ enum {
 
 /* Global addresses in DS. */
 enum {
-    DS_49F3 = 0x49F3,
     DS_5D92 = 0x5D92,
     DS_5D94 = 0x5D94,
     DS_67F4 = 0x67F4,
@@ -180,7 +180,7 @@ static bool handle_menu_key(machine *m, cpu *c)
 
 static bool body(machine *m, cpu *c)
 {
-    wr8(m, c->ds, DS_49F3, 1);
+    wr8(m, c->ds, PR_GAME_MODE, 1);
     if (!call_00BA_27D9(m, c, 0x0D19)) return false;
     push16(m, c, rd16(m, c->ds, DS_5D94));
     push16(m, c, rd16(m, c->ds, DS_5D92));

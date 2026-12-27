@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_NEAR(0000)
 DOS16_CALL_NEAR(06AF)
@@ -19,10 +20,10 @@ static void ovl_0025_01b6(machine *m, cpu *c)
     c->bp = bp;
     c->sp = sub16(c, c->sp, 4u);
 
-    wr8(m, c->ds, 0x84e0u, 0u);
-    wr8(m, c->ds, 0x84e2u, 0u);
-    wr8(m, c->ds, 0x84d2u, 0u);
-    wr8(m, c->ds, 0x84d3u, 0u);
+    wr8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST, 0u);
+    wr8(m, c->ds, PR_IS_EXIT_BOX_REDRAW_PENDING, 0u);
+    wr8(m, c->ds, PR_HAS_CHARACTER_REFRESH_ZERO_STORE, 0u);
+    wr8(m, c->ds, PR_HAS_PARTY_REFRESH_ZERO_STORE, 0u);
     wr8(m, c->ds, 0x6f68u, 0x41u);
     wr8(m, c->ds, 0x6f69u, 9u);
     wr8(m, c->ds, 0x84e5u, 1u);
@@ -38,7 +39,7 @@ static void ovl_0025_01b6(machine *m, cpu *c)
         return;
     }
 
-    wr8(m, c->ds, 0x6f83u, 8u);
+    wr8(m, c->ds, PR_MONSTER_PICTURE_SLOT, 8u);
     wr16(m, c->ds, 0x49edu, 0x9900u);
     wr8(m, c->ds, 0x70c6u, 0u);
     c->ax = xor16(c, c->ax, c->ax);

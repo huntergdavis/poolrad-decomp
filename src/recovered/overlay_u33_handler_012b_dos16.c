@@ -2,6 +2,7 @@
  * The fourth word (caller's BP) is unused. Returns 0, 1 or 3 in AL;
  * outside the 16 by 16 grid the result depends on party y and facing. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "door_map_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
@@ -11,7 +12,6 @@ DOS16_CALL_FAR(03D5, 002A)
 enum {
     FACING = 8, CELL_Y = 0xA, CELL_X = 0xC,
     RESULT = -1,
-    PARTY_Y = 0x6AAE,
 };
 
 static bool coordinate_in_grid(machine *m, cpu *c, int slot)
@@ -28,7 +28,7 @@ static bool coordinate_in_grid(machine *m, cpu *c, int slot)
 static uint8_t outside_grid_result(machine *m, cpu *c)
 {
     set_al(c, frame_byte(m, c, CELL_Y));
-    uint8_t party_y = rd8(m, c->ds, PARTY_Y);
+    uint8_t party_y = rd8(m, c->ds, PR_PARTY_MAP_Y);
     cmp8(c, get_al(c), party_y);
     if (get_al(c) != party_y)
         return 1;

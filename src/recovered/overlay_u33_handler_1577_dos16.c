@@ -2,6 +2,7 @@
  * Walk until FOUND or EXHAUSTED is nonzero. Return AL = 0 if exhausted, else 1.
  * An outside position can leave FOUND at its incoming stack value. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(1403)
@@ -28,7 +29,7 @@ enum {
     STEP_X_TABLE = 0x2736, STEP_Y_TABLE = 0x273F,
     MAP_ORIGIN_X = 0x4650, MAP_ORIGIN_Y = 0x4652,
     MAP_STEP_LIMIT = 0x4654, MAP_ROW = 0x4656, PLACEMENT_MAP = 0x4658,
-    MODE_BYTE = 0x49FA, PARTY_X = 0x6AAD, PARTY_Y = 0x6AAE,
+    MODE_BYTE = 0x49FA,
 };
 
 enum { START_RING = 1, FIRST_SIDE = 2, SECOND_SIDE = 3 };
@@ -251,9 +252,9 @@ static void add_map_origin(machine *m, cpu *c, uint16_t table, int destination)
 
 static void locate_party_cell(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ds, PARTY_X));
+    set_al(c, rd8(m, c->ds, PR_PARTY_MAP_X));
     add_map_origin(m, c, MAP_ORIGIN_X, CELL_X);
-    set_al(c, rd8(m, c->ds, PARTY_Y));
+    set_al(c, rd8(m, c->ds, PR_PARTY_MAP_Y));
     add_map_origin(m, c, MAP_ORIGIN_Y, CELL_Y);
 }
 

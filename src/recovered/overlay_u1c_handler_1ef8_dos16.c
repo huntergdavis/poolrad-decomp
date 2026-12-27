@@ -1,6 +1,7 @@
 /* OVL_001C_1EF8, GAME.OVR unit 1Ch [1EF8h,25A8h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 0093)
@@ -43,21 +44,15 @@ enum {
 enum {
     DS_49D2 = 0x49D2,
     DS_49D6 = 0x49D6,
-    DS_4A00 = 0x4A00,
     DS_5E24 = 0x5E24,
     DS_5E25 = 0x5E25,
-    DS_6AAD = 0x6AAD,
-    DS_6AAE = 0x6AAE,
-    DS_6AAF = 0x6AAF,
     DS_6F81 = 0x6F81,
     DS_6F82 = 0x6F82,
     DS_6FC8 = 0x6FC8,
     DS_7049 = 0x7049,
     DS_7089 = 0x7089,
     DS_84C8 = 0x84C8,
-    DS_84E0 = 0x84E0,
     DS_84E1 = 0x84E1,
-    DS_84E4 = 0x84E4,
     DS_84E9 = 0x84E9
 };
 
@@ -123,8 +118,8 @@ static bool dec_and_update(machine *m, cpu *c, uint16_t ret_ip)
 static bool init_state(machine *m, cpu *c)
 {
     wr8(m, c->ds, DS_84E9, 1);
-    wr8(m, c->ds, DS_84E4, 0);
-    wr8(m, c->ds, DS_4A00, 1);
+    wr8(m, c->ds, PR_IS_MESSAGE_AREA_CLEARED, 0);
+    wr8(m, c->ds, PR_IS_GLYPH_DELAY_ENABLED, 1);
 
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_VAL_40A));
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_VAL_40B));
@@ -222,9 +217,9 @@ static bool init_state(machine *m, cpu *c)
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_VAL_408), get_al(c));
 
-    push_byte_arg(m, c, rd8(m, c->ds, DS_6AAD));
-    push_byte_arg(m, c, rd8(m, c->ds, DS_6AAE));
-    push_byte_arg(m, c, rd8(m, c->ds, DS_6AAF));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
     if (!call_002B_003E(m, c, 0x1FFA))
         return false;
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -351,7 +346,7 @@ static bool has_valid_target(machine *m, cpu *c)
 
 static bool prompt_choice(machine *m, cpu *c)
 {
-    uint8_t b84e0 = rd8(m, c->ds, DS_84E0);
+    uint8_t b84e0 = rd8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST);
     cmp8(c, b84e0, 0);
     if (b84e0 == 0) {
         set_al(c, 0);
@@ -638,7 +633,7 @@ static bool body(machine *m, cpu *c)
     if (!call_0709_0DD3(m, c, 0x259A))
         return false;
 
-    wr8(m, c->ds, DS_4A00, 0);
+    wr8(m, c->ds, PR_IS_GLYPH_DELAY_ENABLED, 0);
     wr8(m, c->ds, DS_84E9, 0);
     return true;
 }

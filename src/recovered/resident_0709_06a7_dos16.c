@@ -3,6 +3,7 @@
  * <= the inclusive end byte, advancing both index and column after each
  * glyph. With an unchanged end of 255 the index wraps. No scalar result. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(01DF)
@@ -18,7 +19,6 @@ enum {
     WORD_END = -0x104,
 
     DELAY_SCALE = 0x49E2,
-    GLYPH_DELAY_ENABLED = 0x4A00,
     CURSOR_COLUMN = 0x5E24,
     CURSOR_ROW = 0x5E25,
 };
@@ -82,7 +82,7 @@ static void res_0709_06a7(machine *m, cpu *c)
         if (!draw_current_glyph(m, c))
             return;
 
-        uint8_t delay_enabled = rd8(m, c->ds, GLYPH_DELAY_ENABLED);
+        uint8_t delay_enabled = rd8(m, c->ds, PR_IS_GLYPH_DELAY_ENABLED);
         cmp8(c, delay_enabled, 0);
         if (delay_enabled != 0 && !delay_scaled(m, c, 10, 0x0702))
             return;

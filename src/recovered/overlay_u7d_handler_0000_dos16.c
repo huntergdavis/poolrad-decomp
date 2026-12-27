@@ -1,6 +1,7 @@
 /* OVL_007D_0000, GAME.OVR unit 7Dh [0000h,02F2h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 16A8)
@@ -76,7 +77,7 @@ static void load_far_field(machine *m, cpu *c, uint16_t ptr_neg, uint16_t field_
 /* Check DS:49F3; if not 2, fill DS:471E (0x48 bytes) with 1, else scan DS:471D+i. */
 static int check_or_fill_table(machine *m, cpu *c)
 {
-    uint8_t mode = rd8(m, c->ds, 0x49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 2);
     if (mode != 2) {
         c->di = 0x471E;

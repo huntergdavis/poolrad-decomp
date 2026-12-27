@@ -1,6 +1,7 @@
 /* RES_00BA_234A, START.EXE segment BAh [234Ah,23B7h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -20,7 +21,6 @@ enum {
 enum {
     CS_STR_EQ   = 0x2326,
     CS_STR_NE   = 0x2336,
-    DS_MODE     = 0x49F3,
     DS_WIN_OFF  = 0x5D92,
     DS_WIN_SEG  = 0x5D94,
     FRAME_SZ    = 0x2A,
@@ -70,7 +70,7 @@ static bool body(machine *m, cpu *c)
     if (!call_near_16EC(m, c, 0x239E))
         return false;
 
-    uint8_t mode = rd8(m, c->ds, DS_MODE);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode == 5)
         return true;

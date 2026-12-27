@@ -3,15 +3,17 @@
  * if the table byte indexed by target +2Eh is zero or its reread is odd.
  * Otherwise leave DS:6818 unchanged. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:5589 - base of the byte test at 16-byte intervals. */
+/* DS:6818 - byte halved here and written by +2B20. */
 
 DOS16_CALL_NEAR(101D)
 
 enum {
     TARGET_OFF = -4, TARGET_SEG = -2,
     TARGET_INDEX = 0x2E,
-    DS_5589 = 0x5589,  /* UNKNOWN: DS_5589 - base of the byte test at 16-byte intervals. */
-    DS_6818 = 0x6818   /* UNKNOWN: DS_6818 - byte halved here and written by +2B20. */
 };
 
 static uint8_t read_target_table_byte(machine *m, cpu *c)
@@ -21,7 +23,7 @@ static uint8_t read_target_table_byte(machine *m, cpu *c)
     c->di = c->ax;
     set_cl(c, 4);
     c->di = shl16(c, c->di, get_cl(c));
-    return rd8(m, c->ds, (uint16_t)(c->di + DS_5589));
+    return rd8(m, c->ds, (uint16_t)(c->di + PR_ITEM_EFFECT_HALVING_FLAGS));
 }
 
 static bool should_halve(machine *m, cpu *c)
@@ -56,9 +58,9 @@ static void ovl_0038_2a87(machine *m, cpu *c)
     if (m->status != PR_DOS16_OK)
         return;
     if (halve) {
-        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, DS_6818));
+        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PENDING_DAMAGE));
         c->ax = shr16(c, c->ax, 1);
-        wr8(m, c->ds, DS_6818, get_al(c));
+        wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
     }
     LEAVE_FRAME(m, c, 0xA);
 }

@@ -1,6 +1,7 @@
 /* OVL_0077_14D0, GAME.OVR unit 77h [14D0h,1718h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -82,7 +83,7 @@ static void check_restrictions(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_REASON), 0);
 
     uint16_t tbl = item_table_offset(m, c);
-    set_al(c, rd8(m, c->ds, (uint16_t)(tbl + 0x5583)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(tbl + PR_ITEM_HANDS_REQUIRED)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->dx = c->ax;
     c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_REC));
@@ -224,7 +225,7 @@ static bool handle_reason(machine *m, cpu *c)
 
     cmp8(c, reason, 3);
     if (reason == 3) {
-        uint8_t mode = rd8(m, c->ds, 0x49F3);
+        uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
         cmp8(c, mode, 5);
         if (mode == 5) {
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_REC));

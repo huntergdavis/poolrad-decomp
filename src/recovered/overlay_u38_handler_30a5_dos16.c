@@ -3,7 +3,12 @@
  * nibble mismatch, clear item +34h and pass the new high nibble to
  * 007F with the actor. Set DS:6821 only after that call returns. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:49F3 - byte compared with 5 before calling 00BA:2B88 */
+/* DS:6819 - byte set to 8 before the DS:49F3 test */
+/* DS:6821 - byte set to 1 after 007F */
 
 DOS16_CALL_FAR(00BA, 2B88)
 DOS16_CALL_FAR(00B0, 007F)
@@ -19,9 +24,6 @@ enum {
     FIELD_34 = 0x34,   /* UNKNOWN: FIELD_34 - item byte cleared on mismatch */
     FIELD_3D = 0x3D,   /* UNKNOWN: FIELD_3D - item byte supplying the comparison and call nibbles */
     FIELD_A0 = 0xA0,   /* UNKNOWN: FIELD_A0 - actor byte compared with the item's low nibble */
-    DS_49F3 = 0x49F3,  /* UNKNOWN: DS_49F3 - byte compared with 5 before calling 00BA:2B88 */
-    DS_6819 = 0x6819,  /* UNKNOWN: DS_6819 - byte set to 8 before the DS:49F3 test */
-    DS_6821 = 0x6821,  /* UNKNOWN: DS_6821 - byte set to 1 after 007F */
 };
 
 static bool item_needs_update(machine *m, cpu *c)
@@ -56,8 +58,8 @@ static bool update_item_and_actor(machine *m, cpu *c)
     c->ax = shr16(c, c->ax, get_cl(c));
     frame_store8(m, c, HIGH_NIBBLE, get_al(c));
 
-    wr8(m, c->ds, DS_6819, 8);
-    uint8_t byte_49f3 = rd8(m, c->ds, DS_49F3);
+    wr8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS, 8);
+    uint8_t byte_49f3 = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, byte_49f3, 5);
     /* UNKNOWN: call_00BA_2B88 - no stack arguments, only called when DS:49F3 is 5; no result tested */
     if (byte_49f3 == 5 && !call_00BA_2B88(m, c, 0x30FB))
@@ -69,7 +71,7 @@ static bool update_item_and_actor(machine *m, cpu *c)
     /* UNKNOWN: call_00B0_007F - actor and three AX words with AL = saved nibble, 0, 0; no result tested */
     if (!call_00B0_007F(m, c, 0x3110))
         return false;
-    wr8(m, c->ds, DS_6821, 1);
+    wr8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING, 1);
     return true;
 }
 

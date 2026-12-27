@@ -1,6 +1,7 @@
 /* OVL_001C_0450, GAME.OVR unit 1Ch [0450h,0817h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
@@ -117,7 +118,7 @@ static bool spawn_copies(machine *m, cpu *c)
         cmp8(c, idx, count);
         if (idx > count)
             return true;
-        uint8_t g4435 = rd8(m, c->ds, 0x4435);
+        uint8_t g4435 = rd8(m, c->ds, PR_LOADED_MONSTER_COUNT);
         cmp8(c, g4435, 0x3F);
         if (g4435 >= 0x3F)
             return true;
@@ -149,7 +150,7 @@ static bool spawn_copies(machine *m, cpu *c)
         if (!call_0AF8_0A3F(m, c, 0x0600))
             return false;
 
-        set_al(c, rd8(m, c->ds, 0x6F83));
+        set_al(c, rd8(m, c->ds, PR_MONSTER_PICTURE_SLOT));
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_TAIL));
         wr8(m, c->es, (uint16_t)(c->di + 0xBF), get_al(c));
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_TAIL));
@@ -166,7 +167,7 @@ static bool spawn_copies(machine *m, cpu *c)
         wr16(m, c->es, (uint16_t)(c->di + 0xCA), c->ax);
 
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX))));
-        wr8(m, c->ds, 0x4435, inc8(c, rd8(m, c->ds, 0x4435)));
+        wr8(m, c->ds, PR_LOADED_MONSTER_COUNT, inc8(c, rd8(m, c->ds, PR_LOADED_MONSTER_COUNT)));
 
         if (!clone_list(m, c, LOC_LIST_C8, LOC_PREV_C8, 0xC8, 0x2A, 0x3F,
                         0x0663, 0x0689, 0x06BB, 0x06E1))
@@ -201,7 +202,7 @@ static void ovl_001c_0450(machine *m, cpu *c)
     if (!call_002B_002A(m, c, 0x0470))
         return;
 
-    uint8_t g4435 = rd8(m, c->ds, 0x4435);
+    uint8_t g4435 = rd8(m, c->ds, PR_LOADED_MONSTER_COUNT);
     cmp8(c, g4435, 0x3F);
     if (g4435 < 0x3F) {
         c->ax = xor16(c, c->ax, c->ax);
@@ -268,7 +269,7 @@ static void ovl_001c_0450(machine *m, cpu *c)
 
         push_local_address(m, c, LOC_NAME);
         push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_B3)));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6F83));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_MONSTER_PICTURE_SLOT));
         if (!call_03E9_0034(m, c, 0x0537))
             return;
 
@@ -296,7 +297,7 @@ static void ovl_001c_0450(machine *m, cpu *c)
         wr16(m, c->ss, (uint16_t)(c->bp - LOC_TAIL), c->ax);
         wr16(m, c->ss, (uint16_t)(c->bp - (LOC_TAIL - 2)), c->dx);
 
-        set_al(c, rd8(m, c->ds, 0x6F83));
+        set_al(c, rd8(m, c->ds, PR_MONSTER_PICTURE_SLOT));
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_TAIL));
         wr8(m, c->es, (uint16_t)(c->di + 0xBF), get_al(c));
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_TAIL));
@@ -304,14 +305,14 @@ static void ovl_001c_0450(machine *m, cpu *c)
         wr16(m, c->es, (uint16_t)(c->di + 0x104), c->ax);
         wr16(m, c->es, (uint16_t)(c->di + 0x106), c->ax);
 
-        wr8(m, c->ds, 0x4435, inc8(c, rd8(m, c->ds, 0x4435)));
+        wr8(m, c->ds, PR_LOADED_MONSTER_COUNT, inc8(c, rd8(m, c->ds, PR_LOADED_MONSTER_COUNT)));
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX))));
 
         if (!spawn_copies(m, c))
             return;
 
-        wr8(m, c->ds, 0x6F83, inc8(c, rd8(m, c->ds, 0x6F83)));
-        wr8(m, c->ds, 0x84E7, 1);
+        wr8(m, c->ds, PR_MONSTER_PICTURE_SLOT, inc8(c, rd8(m, c->ds, PR_MONSTER_PICTURE_SLOT)));
+        wr8(m, c->ds, PR_HAS_MONSTER_LOAD_SINCE_RESET, 1);
         c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOC_SAVED_REC));
         c->dx = rd16(m, c->ss, (uint16_t)(c->bp - (LOC_SAVED_REC - 2)));
         wr16(m, c->ds, 0x5D92, c->ax);

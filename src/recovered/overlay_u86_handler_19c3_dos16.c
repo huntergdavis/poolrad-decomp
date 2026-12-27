@@ -1,6 +1,7 @@
 /* OVL_0086_19C3, GAME.OVR unit 86h [19C3h,1A09h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(08C3)
@@ -15,7 +16,7 @@ enum { CONST_STRING = 0x19C2 };
 static bool body(machine *m, cpu *c)
 {
     /* Push the five argument words built with MOV AL / PUSH AX. */
-    set_al(c, rd8(m, c->ds, 0x681B));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
     set_al(c, 0);
     push16(m, c, c->ax);

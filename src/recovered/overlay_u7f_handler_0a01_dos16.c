@@ -1,12 +1,13 @@
 /* GAME.OVR 7Fh [0A01h,0A7Dh). Ordered writes, signed index and modes:
  * docs/re/U7F_RESOURCE_SUBTRACT_0A01.md. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_NEAR(0020)
 
 enum {
     ARG_INDEX = 6, ARG_AMOUNT = 8, ARG_RECORD = 10,
-    RECORD_VALUES = 0x88, DS_MODE = 0x49F3, DS_TOTALS = 0x67F4
+    RECORD_VALUES = 0x88, DS_TOTALS = 0x67F4
 };
 
 static uint16_t signed_index(machine *m, cpu *c)
@@ -43,11 +44,11 @@ static void subtract_indexed_value(machine *m, cpu *c)
 
 static bool should_update_total(machine *m, cpu *c)
 {
-    uint8_t mode = rd8(m, c->ds, DS_MODE);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 6);
     if (mode == 6)
         return true;
-    mode = rd8(m, c->ds, DS_MODE);
+    mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 1);
     return mode == 1;
 }

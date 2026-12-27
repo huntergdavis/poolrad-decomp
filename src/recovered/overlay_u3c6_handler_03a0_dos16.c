@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_NEAR(0000)
 
@@ -74,7 +75,7 @@ static void ovl_03c6_03a0(machine *m, cpu *c)
                         cbw(c);
                         c->dx = c->ax;
                         di = slot_stride4(m, c, local_1);
-                        set_al(c, rd8(m, c->ds, (uint16_t)(di + 0x5F27u)));
+                        set_al(c, rd8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_X)));
                         cbw(c);
                         c->ax = add16(c, c->ax, c->dx);
                         c->cx = c->ax;
@@ -82,7 +83,7 @@ static void ovl_03c6_03a0(machine *m, cpu *c)
                         cbw(c);
                         c->dx = c->ax;
                         di = slot_stride4(m, c, local_1);
-                        set_al(c, rd8(m, c->ds, (uint16_t)(di + 0x5F28u)));
+                        set_al(c, rd8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_Y)));
                         cbw(c);
                         c->ax = add16(c, c->ax, c->dx);
                         c->dx = 0x32u;
@@ -105,7 +106,7 @@ static void ovl_03c6_03a0(machine *m, cpu *c)
                 cbw(c);
                 c->dx = c->ax;
                 di = slot_stride4(m, c, local_1);
-                set_al(c, rd8(m, c->ds, (uint16_t)(di + 0x5F27u)));
+                set_al(c, rd8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_X)));
                 cbw(c);
                 c->ax = sub16(c, c->ax, c->dx);
                 set_dl(c, get_al(c));
@@ -119,7 +120,7 @@ static void ovl_03c6_03a0(machine *m, cpu *c)
                 cbw(c);
                 c->dx = c->ax;
                 di = slot_stride4(m, c, local_1);
-                set_al(c, rd8(m, c->ds, (uint16_t)(di + 0x5F28u)));
+                set_al(c, rd8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_Y)));
                 cbw(c);
                 c->ax = sub16(c, c->ax, c->dx);
                 set_dl(c, get_al(c));

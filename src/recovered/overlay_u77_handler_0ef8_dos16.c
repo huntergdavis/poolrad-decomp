@@ -1,6 +1,7 @@
 /* OVL_0077_0EF8, GAME.OVR unit 77h [0EF8h,1494h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0DC0)
@@ -54,10 +55,8 @@ enum {
 /* Global addresses in DS. */
 enum {
     DS_49D2 = 0x49D2,
-    DS_49F3 = 0x49F3,
     DS_5D92 = 0x5D92,
     DS_5D94 = 0x5D94,
-    DS_6821 = 0x6821
 };
 
 static void push_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
@@ -124,7 +123,7 @@ static bool cond_10d_mode(machine *m, cpu *c)
     if (w1ca != 0)
         return false;
 
-    uint8_t mode = rd8(m, c->ds, DS_49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 2);
     if (mode == 2) return true;
     cmp8(c, mode, 3);
@@ -176,7 +175,7 @@ static bool build_menu_string(machine *m, cpu *c)
     }
 
     if (cond_84_or_10c(m, c)) {
-        uint8_t mode = rd8(m, c->ds, DS_49F3);
+        uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
         cmp8(c, mode, 5);
         if (mode != 5) {
             if (!append_menu_word(m, c, 0x0E8E, 0x102F, 0x1039, 0x1047))
@@ -199,7 +198,7 @@ static bool build_menu_string(machine *m, cpu *c)
         return false;
 
     if (cond_84_or_10c(m, c)) {
-        uint8_t mode = rd8(m, c->ds, DS_49F3);
+        uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
         cmp8(c, mode, 1);
         if (mode == 1) {
             if (!append_menu_word(m, c, 0x0EA8, 0x1102, 0x110C, 0x111A))
@@ -207,7 +206,7 @@ static bool build_menu_string(machine *m, cpu *c)
         }
     }
 
-    uint8_t mode = rd8(m, c->ds, DS_49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 1);
     if (mode == 1) {
         if (!append_menu_word(m, c, 0x0EAE, 0x1131, 0x113B, 0x1149))
@@ -306,7 +305,7 @@ static bool redraw_screen(machine *m, cpu *c)
 
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_DIRTY_2D), 1);
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_REDRAW_2C), 0);
-    wr8(m, c->ds, DS_6821, 0);
+    wr8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING, 0);
     return true;
 }
 
@@ -350,7 +349,7 @@ static bool handle_key_u(machine *m, cpu *c)
     if (!call_near_1A8A(m, c, 0x1310))
         return false;
 
-    uint8_t mode = rd8(m, c->ds, DS_49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode != 5) {
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_FLAG));
@@ -546,7 +545,9 @@ static bool body(machine *m, cpu *c)
 
             uint8_t r2c = rd8(m, c->ss, (uint16_t)(c->bp - LOC_REDRAW_2C));
             cmp8(c, r2c, 0);
-            if (r2c != 0 || (cmp8(c, rd8(m, c->ds, DS_6821), 0), rd8(m, c->ds, DS_6821) != 0)) {
+            if (r2c != 0 ||
+                (cmp8(c, rd8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING), 0),
+                 rd8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING) != 0)) {
                 if (!redraw_screen(m, c)) return false;
             }
 

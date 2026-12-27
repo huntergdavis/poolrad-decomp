@@ -1,6 +1,7 @@
 /* OVL_0086_14C7, GAME.OVR unit 86h [14C7h,150Eh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(00BA, 26C2)
 DOS16_CALL_FAR(00B0, 004D)
@@ -26,10 +27,10 @@ static void clear_ah(cpu *c)
 static bool body(machine *m, cpu *c)
 {
     /* The spell ID at 681Bh, AL 0 twice, the spell ID again; 26C2 takes only the last. */
-    push_al(m, c, rd8(m, c->ds, 0x681B));
+    push_al(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push_al(m, c, 0);
     push_al(m, c, 0);
-    push_al(m, c, rd8(m, c->ds, 0x681B));
+    push_al(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     if (!call_00BA_26C2(m, c, 0x14E0))
         return false;
 

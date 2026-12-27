@@ -1,6 +1,7 @@
 /* OVL_0086_13D8, GAME.OVR unit 86h [13D8h,1438h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
@@ -51,7 +52,7 @@ static bool body(machine *m, cpu *c)
     /* Push the six arguments for the nested calls:
      * byte [681Bh], the local byte, 1, 0, 0, then the far pointer
      * ss:(bp-0xD), and finally the far pointer CS:13CC. */
-    push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
     push_byte_arg(m, c, 1);
     push_byte_arg(m, c, 0);

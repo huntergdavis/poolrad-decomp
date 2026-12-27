@@ -1,6 +1,7 @@
 /* OVL_0086_2E02, GAME.OVR unit 86h [2E02h,2E43h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 006B)
@@ -12,7 +13,7 @@ DOS16_CALL_NEAR(08C3)
  * used: the far pointer at DS:6C95h (offset word at 6C95h, segment word at 6C97h) and
  * the byte at DS:681Bh. */
 
-enum { LOCALS = 0x0A, PTR_OFF = 0x6C95, PTR_SEG = 0x6C97, BYTE681B = 0x681B };
+enum { LOCALS = 0x0A, PTR_OFF = 0x6C95, PTR_SEG = 0x6C97 };
 
 /* Push the far pointer kept in the data segment: segment word first, then offset. */
 static void push_global_pointer(machine *m, cpu *c)
@@ -35,7 +36,7 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) != 0)
         return true;                                   /* JNE 2E3Fh skips the rest */
 
-    push_byte_arg(m, c, rd8(m, c->ds, BYTE681B));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push_byte_arg(m, c, 0);
     push_byte_arg(m, c, 0);
     push_byte_arg(m, c, 0);

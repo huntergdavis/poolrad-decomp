@@ -1,6 +1,7 @@
 /* OVL_0023_053E, GAME.OVR unit 23h [053Eh,0798h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 27D9)
@@ -67,7 +68,7 @@ static bool show_box_text(machine *m, cpu *c, uint8_t attr1, uint8_t attr2,
 
 static bool init_screen(machine *m, cpu *c)
 {
-    wr8(m, c->ds, 0x49F3, 1);
+    wr8(m, c->ds, PR_GAME_MODE, 1);
     if (!call_00BA_27D9(m, c, 0x054F))
         return false;
 

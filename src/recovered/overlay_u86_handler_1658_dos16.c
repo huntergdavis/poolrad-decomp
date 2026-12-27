@@ -1,6 +1,7 @@
 /* OVL_0086_1658, GAME.OVR unit 86h [1658h,17D7h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(08AE, 01A5)
@@ -27,7 +28,6 @@ enum {
 
 /* DS offsets referenced more than once. */
 enum {
-    DS_SEL      = 0x681B,
     DS_TAB_OFF  = 0x6C91,
     DS_TAB_SEG  = 0x6C93,
     DS_COUNT    = 0x6C94,
@@ -47,7 +47,7 @@ static void push_local_ptr(machine *m, cpu *c)
 /* Load AL from [DS_SEL], zero-extend into DI, and shift left by 4. */
 static void load_sel_shifted(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ds, DS_SEL));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
     set_cl(c, 4);
@@ -61,7 +61,7 @@ static bool body(machine *m, cpu *c)
     set_al(c, rd8(m, c->ds, DS_COUNT));
     cmp8(c, get_al(c), 1);
     if (get_al(c) == 1) {
-        uint8_t sel = rd8(m, c->ds, DS_SEL);
+        uint8_t sel = rd8(m, c->ds, PR_CURRENT_SPELL_ID);
         cmp8(c, sel, 0x17);
         wr8(m, c->ss, (uint16_t)(c->bp - SLOT_KIND), (sel == 0x17) ? 0xFE : 0xFD);
     } else {
@@ -186,12 +186,12 @@ static bool body(machine *m, cpu *c)
             push_local_ptr(m, c);
             load_sel_shifted(m, c);
             push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_BASE + 4)));
-            push_byte_arg(m, c, rd8(m, c->ds, DS_SEL));
+            push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
             if (!call_near_07D6(m, c, 0x1794))
                 return false;
             push16(m, c, c->ax);
 
-            push_byte_arg(m, c, rd8(m, c->ds, DS_SEL));
+            push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
             if (!call_00BA_26C2(m, c, 0x179E))
                 return false;
             push16(m, c, c->ax);

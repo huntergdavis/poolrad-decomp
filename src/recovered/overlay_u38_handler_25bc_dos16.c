@@ -2,7 +2,11 @@
  * table byte has bit 7 or bit 0 set. The selector takes the live
  * member, not the five caller words. A null target leaves the byte alone. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:5589 - byte tested at a stride of 16 */
+/* DS:6818 - byte halved on a mask hit */
 
 DOS16_CALL_NEAR(101D)
 
@@ -10,8 +14,6 @@ enum {
     TARGET_OFF = -4,
     TARGET_SEG = -2,
     FIELD_2E = 0x2E,   /* UNKNOWN: FIELD_2E - target byte used as an unsigned table index */
-    DS_5589 = 0x5589,  /* UNKNOWN: DS_5589 - byte tested at a stride of 16 */
-    DS_6818 = 0x6818,  /* UNKNOWN: DS_6818 - byte halved on a mask hit */
 };
 
 /* Save the selected DX:AX, then test the two words read back from the frame.
@@ -39,7 +41,7 @@ static bool target_matches_mask(machine *m, cpu *c)
     c->di = c->ax;
     set_cl(c, 4);
     c->di = shl16(c, c->di, get_cl(c));
-    set_al(c, rd8(m, c->ds, (uint16_t)(DS_5589 + c->di)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(PR_ITEM_EFFECT_HALVING_FLAGS + c->di)));
     set_al(c, and8(c, get_al(c), 0x81));
     return test_al(m, c) != 0;
 }
@@ -51,9 +53,9 @@ static void ovl_0038_25bc(machine *m, cpu *c)
         return;
 
     if (target_matches_mask(m, c)) {
-        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, DS_6818));
+        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PENDING_DAMAGE));
         c->ax = shr16(c, c->ax, 1);
-        wr8(m, c->ds, DS_6818, get_al(c));
+        wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
     }
     LEAVE_FRAME(m, c, 0xA);
 }

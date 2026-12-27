@@ -1,6 +1,7 @@
 /* OVL_006A_1E6F, GAME.OVR unit 6Ah [1E6Fh,1FD9h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 16A8)
@@ -26,9 +27,9 @@ DOS16_CALL_FAR(03C5, 002F)
 
 static bool body(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ds, 0x49F3));
+    set_al(c, rd8(m, c->ds, PR_GAME_MODE));
     wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));
-    wr8(m, c->ds, 0x49F3, 2);
+    wr8(m, c->ds, PR_GAME_MODE, 2);
 
     c->ax = xor16(c, c->ax, c->ax);
     wr16(m, c->ds, 0x6DD8, c->ax);
@@ -194,10 +195,10 @@ static bool body(machine *m, cpu *c)
         return false;
 
     c->ax = xor16(c, c->ax, c->ax);
-    wr16(m, c->ds, 0x6DB5, c->ax);
-    wr16(m, c->ds, 0x6DB7, c->ax);
+    wr16(m, c->ds, PR_SPELL_TARGET_OFF, c->ax);
+    wr16(m, c->ds, PR_SPELL_TARGET_SEG, c->ax);
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
-    wr8(m, c->ds, 0x49F3, get_al(c));
+    wr8(m, c->ds, PR_GAME_MODE, get_al(c));
 
     if (!call_00BA_290B(m, c, 0x1FC9))
         return false;

@@ -2,6 +2,7 @@
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; comments and names corrected
  * by the coordinator; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(1073)
@@ -65,9 +66,9 @@ static void open_frame(machine *m, cpu *c)
     c->bp = c->sp;
     c->sp = sub16(c, c->sp, 0x232);
     wr8(m, c->ss, fr(c, -0x31), 0);
-    set_al(c, rd8(m, c->ds, 0x6aad));
+    set_al(c, rd8(m, c->ds, PR_PARTY_MAP_X));
     wr8(m, c->ss, fr(c, -1), get_al(c));
-    set_al(c, rd8(m, c->ds, 0x6aae));
+    set_al(c, rd8(m, c->ds, PR_PARTY_MAP_Y));
     wr8(m, c->ss, fr(c, -2), get_al(c));
 }
 
@@ -208,7 +209,7 @@ static bool copy_line(machine *m, cpu *c, uint16_t ret_ip)
 /* Append string number DS:6AAFh of a table of 3-byte strings at DS:25A8h, and " ". */
 static bool append_table_text(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ds, 0x6aaf));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));      /* XOR AH,AH clears AH */
     c->di = c->ax;
     c->si = c->di;
@@ -246,7 +247,7 @@ static bool append_digits(machine *m, cpu *c)
  * appends " search". */
 static bool append_state(machine *m, cpu *c)
 {
-    uint8_t mode = rd8(m, c->ds, 0x49f3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 2);
     if (mode == 2) {
         if (!copy_line(m, c, 0x2AE4))
