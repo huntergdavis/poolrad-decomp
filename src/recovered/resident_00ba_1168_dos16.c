@@ -7,7 +7,7 @@ enum {
     ARG_RECORD = 6,
     LOCAL_RESULT = -1,
     LOCAL_INPUT = -2,
-    FIELD_13 = 0x13, /* UNKNOWN: FIELD_13 - byte tested against the six input ranges */
+    PR_CHARACTER_DEXTERITY = 0x13, /* byte tested against the six input ranges */
 };
 
 /* Compare the upper bound only when the unsigned lower-bound test passes. */
@@ -48,7 +48,7 @@ static uint8_t map_input_byte(machine *m, cpu *c)
 static void res_00ba_1168(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 2);
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), FIELD_13);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), PR_CHARACTER_DEXTERITY);
     frame_store8(m, c, LOCAL_INPUT, get_al(c));
     frame_store8(m, c, LOCAL_RESULT, map_input_byte(m, c));
     set_al(c, frame_byte(m, c, LOCAL_RESULT));

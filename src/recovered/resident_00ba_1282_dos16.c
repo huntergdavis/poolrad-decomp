@@ -10,7 +10,7 @@ enum {
     ARG_RECORD = 6,
     LOCAL_RESULT = -1,
     LOCAL_MAPPED_BYTE = -2,
-    FIELD_AA = 0xAA, /* UNKNOWN: FIELD_AA - byte that enables the second mapping when nonzero */
+    PR_IS_CHARACTER_STRENGTH_ADJUSTMENT_ENABLED = 0xAA, /* byte that enables the second mapping when nonzero */
 };
 
 /* Compare the upper bound only when the unsigned lower-bound test passes. */
@@ -59,7 +59,7 @@ static void res_00ba_1282(machine *m, cpu *c)
     frame_store8(m, c, LOCAL_MAPPED_BYTE, get_al(c));
 
     c->di = les(m, c, c->ss, frame_address(c, ARG_RECORD));
-    uint8_t enabled = rd8(m, c->es, (uint16_t)(c->di + FIELD_AA));
+    uint8_t enabled = rd8(m, c->es, (uint16_t)(c->di + PR_IS_CHARACTER_STRENGTH_ADJUSTMENT_ENABLED));
     cmp8(c, enabled, 0);
     if (enabled != 0)
         remap_byte(m, c);

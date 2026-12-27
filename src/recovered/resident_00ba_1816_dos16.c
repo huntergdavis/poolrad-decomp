@@ -16,20 +16,20 @@ enum {
     LOCAL_SUFFIX = -4,
     CS_SUFFIX = 0x1813,
     STRING_LENGTH = 0,
-    FIELD_10D = 0x10D, /* UNKNOWN: FIELD_10D - zero selects style 0C */
-    FIELD_10E = 0x10E, /* UNKNOWN: FIELD_10E - when +10D is nonzero, 1 selects 0E, else 0B */
+    PR_IS_CHARACTER_ACTIVE_IN_COMBAT = 0x10D, /* zero selects style 0C */
+    PR_CHARACTER_COMBAT_SIDE = 0x10E, /* when +10D is nonzero, 1 selects 0E, else 0B */
 };
 
 static uint8_t node_print_style(machine *m, cpu *c)
 {
     c->di = les(m, c, c->ss, frame_address(c, ARG_NODE));
-    uint8_t field_10d = rd8(m, c->es, (uint16_t)(c->di + FIELD_10D));
+    uint8_t field_10d = rd8(m, c->es, (uint16_t)(c->di + PR_IS_CHARACTER_ACTIVE_IN_COMBAT));
     cmp8(c, field_10d, 0);
     if (field_10d == 0)
         return 0x0C;
 
     c->di = les(m, c, c->ss, frame_address(c, ARG_NODE));
-    uint8_t field_10e = rd8(m, c->es, (uint16_t)(c->di + FIELD_10E));
+    uint8_t field_10e = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_COMBAT_SIDE));
     cmp8(c, field_10e, 1);
     return field_10e == 1 ? 0x0E : 0x0B;
 }

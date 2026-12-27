@@ -18,7 +18,7 @@ enum {
     SAVED_TABLE_INDEX = -5,
     ADJUSTMENT = -6,
 
-    FIELD_2D = 0x2D,   /* UNKNOWN: FIELD_2D - character byte copied to +110h */
+    PR_CHARACTER_BASE_ATTACK_RATING = 0x2D,   /* character byte copied to +110h */
     FIELD_2E = 0x2E,   /* UNKNOWN: FIELD_2E - character byte tested for 2 before the extra increment */
     NODE_TABLE_INDEX = 0x2E,
     FIELD_32 = 0x32,   /* UNKNOWN: FIELD_32 - signed byte contributed by each selected node */
@@ -27,7 +27,7 @@ enum {
     INDEX_1C_PTR = 0xFC,
     FIELD_110 = 0x110, /* UNKNOWN: FIELD_110 - byte adjusted from +2Dh, calls and node bytes */
     FIELD_115 = 0x115, /* UNKNOWN: FIELD_115 - copy of the table byte at 558Bh plus row offset */
-    FIELD_117 = 0x117, /* UNKNOWN: FIELD_117 - copy of the table byte at 558Ch plus row offset */
+    PR_CHARACTER_DAMAGE_DIE_SIDES = 0x117, /* copy of the table byte at 558Ch plus row offset */
     FIELD_119 = 0x119, /* UNKNOWN: FIELD_119 - signed byte adjusted from the table and node bytes */
 
     DS_558B = 0x558B, /* UNKNOWN: DS_558B - byte column copied to +115h */
@@ -97,7 +97,7 @@ static bool apply_pair_adjustments(machine *m, cpu *c, uint16_t ret_1282, uint16
 
 static bool initialize_adjusted_bytes(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_2D);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_BASE_ATTACK_RATING);
     dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_110);
     if (table_flag(m, c, 2)) {
         push_frame_far_pointer(m, c, CHARACTER);
@@ -195,7 +195,7 @@ static bool update_from_slot_zero(machine *m, cpu *c)
     add_al_to_110(m, c);
 
     copy_table_byte(m, c, DS_558B, FIELD_115);
-    copy_table_byte(m, c, DS_558C, FIELD_117);
+    copy_table_byte(m, c, DS_558C, PR_CHARACTER_DAMAGE_DIE_SIDES);
     return true;
 }
 

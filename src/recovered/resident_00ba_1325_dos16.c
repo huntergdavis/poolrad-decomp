@@ -10,7 +10,7 @@ enum {
     CHARACTER = 6,
     ADJUSTMENT = -1,
     RANGE_INPUT = -2,
-    FIELD_AA = 0xAA, /* UNKNOWN: FIELD_AA - byte enabling the adjustment when nonzero */
+    PR_IS_CHARACTER_STRENGTH_ADJUSTMENT_ENABLED = 0xAA, /* byte enabling the adjustment when nonzero */
 };
 
 /* The upper comparison only runs if the unsigned byte reaches the lower bound. */
@@ -63,7 +63,7 @@ static void res_00ba_1325(machine *m, cpu *c)
     frame_store8(m, c, RANGE_INPUT, get_al(c));
 
     c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
-    uint8_t enabled = rd8(m, c->es, (uint16_t)(c->di + FIELD_AA));
+    uint8_t enabled = rd8(m, c->es, (uint16_t)(c->di + PR_IS_CHARACTER_STRENGTH_ADJUSTMENT_ENABLED));
     cmp8(c, enabled, 0);
     if (enabled != 0)
         map_adjustment(m, c);

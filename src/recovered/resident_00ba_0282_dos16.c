@@ -20,7 +20,7 @@ enum {
 
     NODE_TABLE_INDEX = 0x2E,
     FIELD_32 = 0x32,   /* UNKNOWN: FIELD_32 - signed node byte combined with the table base or a term */
-    FIELD_33 = 0x33,   /* UNKNOWN: FIELD_33 - signed node byte added to character +101h */
+    PR_ITEM_SAVING_THROW_MODIFIER = 0x33,   /* signed node byte added to character +101h */
     FIELD_101 = 0x101, /* UNKNOWN: FIELD_101 - character byte accumulating node +33h values */
     SLOT_CODE_TABLE = 0x5582,
     DS_5588 = 0x5588,  /* UNKNOWN: DS_5588 - bit 7 enables processing; low seven bits give the base */
@@ -137,7 +137,7 @@ static void apply_node(machine *m, cpu *c)
         update_slot_9_max(m, c);
     else
         add_signed_node_byte(m, c, FIELD_32, TERMS_PTR, SUM_TERM);
-    add_signed_node_byte(m, c, FIELD_33, CHARACTER, FIELD_101);
+    add_signed_node_byte(m, c, PR_ITEM_SAVING_THROW_MODIFIER, CHARACTER, FIELD_101);
 }
 
 static void res_00ba_0282(machine *m, cpu *c)

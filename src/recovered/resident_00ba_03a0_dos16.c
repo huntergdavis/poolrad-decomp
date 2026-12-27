@@ -10,7 +10,7 @@ enum {
     ARG_RECORD = 6,
     LOCAL_DIFFERENCE = -2,
     LOCAL_CANDIDATE = -3,
-    FIELD_102 = 0x102, /* UNKNOWN: FIELD_102 - word, zero-extended before subtraction */
+    PR_CHARACTER_ENCUMBRANCE = 0x102, /* word, zero-extended before subtraction */
     FIELD_11C = 0x11C, /* UNKNOWN: FIELD_11C - byte subject to caps of 9, 6 or 3 */
 };
 
@@ -29,7 +29,7 @@ static void store_clamped_difference(machine *m, cpu *c)
     cwd(c);
     c->cx = c->ax;
     c->bx = c->dx;
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_RECORD), FIELD_102);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_RECORD), PR_CHARACTER_ENCUMBRANCE);
     c->dx = xor16(c, c->dx, c->dx);
     c->ax = sub16(c, c->ax, c->cx);
     c->dx = sbb16(c, c->dx, c->bx);
