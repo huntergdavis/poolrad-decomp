@@ -1,0 +1,33 @@
+{
+ "id": "OVL_0038_29D9",
+ "source": "src/recovered/overlay_u38_handler_29d9_dos16.c",
+ "symbol": "pr_ovl_0038_29d9",
+ "unit": 56,
+ "start": 10713,
+ "end": 10736,
+ "sha256": "4428de57a40652837b6b3337f968b56d6fd797c613cc2ff99ec6ab92af12b636",
+ "calls": [
+  {
+   "seg": 0,
+   "off": 0,
+   "far": 0,
+   "load": 0,
+   "args": 2
+  }
+ ],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 3, "layout": 1, "pokes": [], "al": {"1": 0, "2": 1, "3": 255, "4": 5, "5": 0}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 8, "layout": 0, "pokes": [[0, 223257, "01"]], "al": {}, "stop": null},
+  {"seed": 8, "layout": 0, "pokes": [[0, 223257, "02"]], "al": {}, "stop": null},
+  {"seed": 8, "layout": 0, "pokes": [[0, 223257, "03"]], "al": {}, "stop": null},
+  {"seed": 8, "layout": 0, "pokes": [[0, 223257, "00"]], "al": {}, "stop": null},
+  {"seed": 8, "layout": 0, "pokes": [[0, 223257, "7f"]], "al": {}, "stop": null},
+  {"seed": 8, "layout": 0, "pokes": [[0, 223257, "80"]], "al": {}, "stop": null},
+  {"seed": 8, "layout": 0, "pokes": [[0, 223257, "ff"]], "al": {}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {}, "stop": 1}
+ ]
+}

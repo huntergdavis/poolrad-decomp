@@ -489,6 +489,57 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_handler_331a_dos16.c
                                     src/recovered/overlay_u31_handler_0fc1_dos16.c
                                     src/recovered/overlay_u6c_handler_1f37_dos16.c
+                                    src/recovered/overlay_u86_handler_10e9_dos16.c
+                                    src/recovered/overlay_u86_handler_1123_dos16.c
+                                    src/recovered/overlay_u86_handler_1162_dos16.c
+                                    src/recovered/overlay_u86_handler_1499_dos16.c
+                                    src/recovered/overlay_u86_handler_17e9_dos16.c
+                                    src/recovered/overlay_u86_handler_1822_dos16.c
+                                    src/recovered/overlay_u86_handler_1a16_dos16.c
+                                    src/recovered/overlay_u86_handler_1a4f_dos16.c
+                                    src/recovered/overlay_u86_handler_1acc_dos16.c
+                                    src/recovered/overlay_u86_handler_225d_dos16.c
+                                    src/recovered/overlay_u86_handler_234c_dos16.c
+                                    src/recovered/overlay_u86_handler_2604_dos16.c
+                                    src/recovered/overlay_u86_handler_263d_dos16.c
+                                    src/recovered/overlay_u86_handler_2f99_dos16.c
+                                    src/recovered/overlay_u86_handler_302a_dos16.c
+                                    src/recovered/overlay_u86_handler_30a2_dos16.c
+                                    src/recovered/overlay_u1c_handler_00f4_dos16.c
+                                    src/recovered/overlay_u1c_handler_0111_dos16.c
+                                    src/recovered/overlay_u1c_handler_0292_dos16.c
+                                    src/recovered/overlay_u1c_handler_0aed_dos16.c
+                                    src/recovered/overlay_u1c_handler_0def_dos16.c
+                                    src/recovered/overlay_u1c_handler_0e5e_dos16.c
+                                    src/recovered/overlay_u1c_handler_13d7_dos16.c
+                                    src/recovered/overlay_u1c_handler_16c9_dos16.c
+                                    src/recovered/overlay_u1c_handler_18f8_dos16.c
+                                    src/recovered/overlay_u1c_handler_266a_dos16.c
+                                    src/recovered/overlay_u38_handler_0400_dos16.c
+                                    src/recovered/overlay_u38_handler_05eb_dos16.c
+                                    src/recovered/overlay_u38_handler_07e0_dos16.c
+                                    src/recovered/overlay_u38_handler_0918_dos16.c
+                                    src/recovered/overlay_u38_handler_0947_dos16.c
+                                    src/recovered/overlay_u38_handler_11f9_dos16.c
+                                    src/recovered/overlay_u38_handler_1276_dos16.c
+                                    src/recovered/overlay_u38_handler_1363_dos16.c
+                                    src/recovered/overlay_u38_handler_1472_dos16.c
+                                    src/recovered/overlay_u38_handler_1490_dos16.c
+                                    src/recovered/overlay_u38_handler_14eb_dos16.c
+                                    src/recovered/overlay_u38_handler_1730_dos16.c
+                                    src/recovered/overlay_u38_handler_1935_dos16.c
+                                    src/recovered/overlay_u38_handler_25bc_dos16.c
+                                    src/recovered/overlay_u38_handler_264b_dos16.c
+                                    src/recovered/overlay_u38_handler_27d9_dos16.c
+                                    src/recovered/overlay_u38_handler_29b6_dos16.c
+                                    src/recovered/overlay_u38_handler_29d9_dos16.c
+                                    src/recovered/overlay_u38_handler_2a11_dos16.c
+                                    src/recovered/overlay_u38_handler_2ae6_dos16.c
+                                    src/recovered/overlay_u38_handler_2b7d_dos16.c
+                                    src/recovered/overlay_u38_handler_2d38_dos16.c
+                                    src/recovered/overlay_u38_handler_2d88_dos16.c
+                                    src/recovered/overlay_u38_handler_30a5_dos16.c
+                                    src/recovered/overlay_u38_handler_3134_dos16.c
                                     src/recovered/overlay_u25_handler_1ea6_dos16.c
                                     src/recovered/overlay_u33_handler_0221_dos16.c
                                     src/recovered/overlay_u38_handler_0679_dos16.c
@@ -1434,7 +1485,9 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_time_caller_composed_08ae_001f.c
                                     src/recovered/resident_time_caller_08ae_0033.c
                                     src/recovered/resident_time_caller_08ae_0036.c)
-target_include_directories(poolrad_recovered PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(poolrad_recovered
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/recovered)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(poolrad_formats PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(poolrad_recovered PRIVATE -Wall -Wextra -Wpedantic)

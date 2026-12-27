@@ -78,8 +78,9 @@ jobs:
         run: python3 tools/update_c_callable_progress.py --check
       - name: Check the count of readable C
         run: |
-          python3 -m unittest discover -s tools/readable -p 'test_readable_count.py'
+          python3 -m unittest discover -s tools/readable -p 'test_*.py'
           python3 tools/readable/readable_count.py --check
+          python3 tools/readable/unknown_names.py --check
       - name: Report stale base (blocking on push)
         run: |
           base=$(git rev-parse --verify 'origin/main^{commit}') || {
