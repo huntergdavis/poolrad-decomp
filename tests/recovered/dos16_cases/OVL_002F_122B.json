@@ -1,0 +1,19 @@
+{
+ "id": "OVL_002F_122B",
+ "source": "src/recovered/overlay_u2f_handler_122b_dos16.c",
+ "symbol": "pr_ovl_002f_122b",
+ "unit": 47,
+ "start": 4651,
+ "end": 4730,
+ "sha256": "ef58c3eedf096f21b9b923c9c303dfc629e5f0935d2673dabf93e1bc9749de9a",
+ "calls": [],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 3, "layout": 1, "pokes": [], "al": {"1": 0, "2": 1, "3": 255, "4": 5, "5": 0}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [[0, 744706, "00000000"]], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 8, "layout": 0, "pokes": [[0, 514687, "ae"]], "al": {}, "stop": null}
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "id": "RES_0709_0DBE",
+ "source": "src/recovered/resident_0709_0dbe_dos16.c",
+ "symbol": "pr_res_0709_0dbe",
+ "segment": 1801,
+ "start": 3518,
+ "end": 3539,
+ "sha256": "a7b0396a671f47e30f7123716ac21bce6271d5508b6f4acbe9e7fad20aae861d",
+ "calls": [
+  {
+   "seg": 2624,
+   "off": 668,
+   "far": 1,
+   "load": 9029,
+   "args": 2
+  }
+ ],
+ "fixups": [
+  [
+   3535,
+   9029
+  ]
+ ],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 3, "layout": 1, "pokes": [], "al": {"1": 0, "2": 1, "3": 255, "4": 5, "5": 0}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {}, "stop": 1}
+ ]
+}

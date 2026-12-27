@@ -1,0 +1,81 @@
+{
+ "id": "OVL_0025_0A74",
+ "source": "src/recovered/overlay_u25_handler_0a74_dos16.c",
+ "symbol": "pr_ovl_0025_0a74",
+ "unit": 37,
+ "start": 2676,
+ "end": 3191,
+ "sha256": "258b587e214213205991b5eb810131948000e266d244bf086a7b427bb8bf0938",
+ "calls": [
+  {
+   "seg": 2050,
+   "off": 2378,
+   "far": 1,
+   "load": 9029,
+   "args": 2
+  },
+  {
+   "seg": 981,
+   "off": 62,
+   "far": 1,
+   "load": 13980,
+   "args": 4
+  }
+ ],
+ "fixups": [
+  [
+   3078,
+   9029
+  ],
+  [
+   3113,
+   13980
+  ],
+  [
+   3148,
+   13980
+  ],
+  [
+   3183,
+   13980
+  ]
+ ],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 3, "layout": 1, "pokes": [], "al": {"1": 0, "2": 1, "3": 255, "4": 5, "5": 0}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925964, "126e"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925964, "006c"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925964, "006c"], [0, 925962, "0a00"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925964, "006c"], [0, 925962, "0000"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925964, "006c"], [0, 925962, "8700"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "0a6b"]], "al": {}, "stop": null},
+  {"seed": 18, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "0c6c"]], "al": {}, "stop": null},
+  {"seed": 18, "layout": 3, "pokes": [[0, 925964, "0c6c"], [0, 925962, "0000"]], "al": {}, "stop": null},
+  {"seed": 18, "layout": 3, "pokes": [[0, 925964, "0c6c"], [0, 925962, "8100"]], "al": {}, "stop": null},
+  {"seed": 18, "layout": 3, "pokes": [[0, 925964, "0c6c"], [0, 925962, "8000"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "006b"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925964, "006b"], [0, 925962, "0000"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "c16b"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "206b"]], "al": {}, "stop": null},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925964, "226e"]], "al": {}, "stop": null},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925964, "226e"], [0, 925962, "0a00"]], "al": {}, "stop": null},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925964, "246e"]], "al": {}, "stop": null},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925964, "246e"], [0, 925962, "0000"]], "al": {}, "stop": null},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925962, "0000"], [0, 925964, "266e"]], "al": {}, "stop": null},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925964, "266e"], [0, 925962, "ff00"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "f96b"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "f76b"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "bf6b"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "bd6b"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "bb6b"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "b86b"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925964, "b86b"], [0, 925962, "881f"]], "al": {}, "stop": null},
+  {"seed": 21, "layout": 3, "pokes": [[0, 925962, "8700"], [0, 925964, "c36b"]], "al": {}, "stop": null},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925964, "126e"]], "al": {}, "stop": 1},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925964, "226e"]], "al": {}, "stop": 1},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925964, "246e"]], "al": {}, "stop": 1},
+  {"seed": 13, "layout": 3, "pokes": [[0, 925964, "266e"], [0, 925962, "ff00"]], "al": {}, "stop": 1}
+ ]
+}

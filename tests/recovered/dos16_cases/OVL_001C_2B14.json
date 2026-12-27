@@ -1,0 +1,31 @@
+{
+ "id": "OVL_001C_2B14",
+ "source": "src/recovered/overlay_u1c_handler_2b14_dos16.c",
+ "symbol": "pr_ovl_001c_2b14",
+ "unit": 28,
+ "start": 11028,
+ "end": 11059,
+ "sha256": "69641d023ee5478d48a8dd54832eda981a2d9cb1c87aeff0d08435e27ae3c0bf",
+ "calls": [
+  {
+   "seg": 1801,
+   "off": 3539,
+   "far": 1,
+   "load": 9029,
+   "args": 8
+  }
+ ],
+ "fixups": [
+  [
+   11050,
+   9029
+  ]
+ ],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 3, "layout": 1, "pokes": [], "al": {"1": 0, "2": 1, "3": 255, "4": 5, "5": 0}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {}, "stop": 1}
+ ]
+}

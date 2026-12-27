@@ -1,0 +1,17 @@
+{
+ "id": "OVL_007F_0020",
+ "source": "src/recovered/overlay_u7f_handler_0020_dos16.c",
+ "symbol": "pr_ovl_007f_0020",
+ "unit": 127,
+ "start": 32,
+ "end": 58,
+ "sha256": "f1e091b372c0401a7b90dac9e6a32f12c64b898c8f0039a69df380669e24e13a",
+ "calls": [],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 3, "layout": 1, "pokes": [], "al": {"1": 0, "2": 1, "3": 255, "4": 5, "5": 0}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": null}
+ ]
+}

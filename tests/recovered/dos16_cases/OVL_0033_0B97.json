@@ -1,0 +1,17 @@
+{
+ "id": "OVL_0033_0B97",
+ "source": "src/recovered/overlay_u33_handler_0b97_dos16.c",
+ "symbol": "pr_ovl_0033_0b97",
+ "unit": 51,
+ "start": 2967,
+ "end": 3038,
+ "sha256": "75c464f3df7839fc6a44ab167138b0addb4a329758a775b3255c50a35108b52a",
+ "calls": [],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 3, "layout": 1, "pokes": [], "al": {"1": 0, "2": 1, "3": 255, "4": 5, "5": 0}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": null}
+ ]
+}
