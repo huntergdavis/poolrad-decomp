@@ -22,4 +22,40 @@ typedef enum {
     MAP_ARGUMENT
 } MapStatus;
 
+/* Contiguous ordinary RAM, starting at the map, with four 256-byte pages.
+ * A missing/short view fails only when the selected byte is needed. */
+typedef struct {
+    const uint8_t *bytes;
+    size_t size;
+    uint8_t gate;
+} MapData;
+
+typedef enum {
+    MAP_FETCHED,
+    MAP_GATED,
+    MAP_MISSING,
+    MAP_RESIDUE,
+    MAP_DEFAULTED
+} MapSource;
+
+typedef struct {
+    MapSource source;
+    uint8_t cell;       /* normalized row * 16 + column, zero if gated */
+    unsigned offset;    /* attempted byte, including page, zero if none */
+    uint8_t value;      /* not valid for MAP_MISSING */
+} MapSample;
+
+MapSample map_lookup_geo_quarter2_cell_byte(MapData map, MapPoint point);
+
+/* The residue byte is supplied by the caller; an unknown selector need
+ * not yield zero. Preserve its origin even if the field defaults to one. */
+typedef struct {
+    MapSample wall;
+    MapSample state;
+} MapDoor;
+
+MapSample map_wall_nibble(MapData map, MapPoint point, uint8_t selector, uint8_t residue);
+MapDoor map_effective_door_state(MapData map, MapPoint point, uint8_t selector,
+                                  uint8_t residue);
+
 #endif

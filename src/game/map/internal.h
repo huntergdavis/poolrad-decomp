@@ -37,5 +37,6 @@ MapStatus map_clear_door_direction_field(MapSegment map, MapPoint point, uint8_t
 MapStatus map_set_door_state_to_one(MapSegment map, MapPoint point, uint8_t selector);
 
 bool map_is_in_map_grid(MapPoint point);
+bool map_locate(MapPoint point, uint8_t gate, uint8_t *cell);
 
 #endif

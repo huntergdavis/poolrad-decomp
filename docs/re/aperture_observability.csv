@@ -13,6 +13,7 @@ lookup_geo_quarter2_cell_byte.c,flat,no,no
 map_effective_door_state.c,flat,no,no
 map_wall_nibble.c,flat,no,no
 preflight_up_grid_boundary.c,flat,no,no
+queries.c,flat,no,no
 set_door_state_to_one.c,flat,no,no
 step_party_and_refresh_geo_cache.c,flat,no,no
 try_door_p_action.c,flat,no,no
