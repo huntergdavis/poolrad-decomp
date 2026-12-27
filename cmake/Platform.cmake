@@ -45,3 +45,66 @@ if(BUILD_TESTING)
     target_compile_options(poolrad_platform_headless_tests PRIVATE ${_poolrad_platform_warnings})
     add_test(NAME poolrad_platform_headless_tests COMMAND poolrad_platform_headless_tests)
 endif()
+
+# SDL3 is the desktop/browser path. Keep SDL2 for Switch and desktop fallback.
+# No SDL dependency is installed or fetched by the default build.
+option(POOLRAD_PLATFORM_SDL3 "Build the SDL3 desktop/web adapter demo" OFF)
+option(POOLRAD_PLATFORM_SDL "Build the SDL2 compatibility adapter demo" OFF)
+option(POOLRAD_SDL3_EMSCRIPTEN_PORT "Opt in to Emscripten's SDL3 port" OFF)
+
+function(poolrad_add_sdl_demo target)
+    add_executable(${target} src/platform/sdl/sdl_main.c src/platform/sdl/sdl_pad.c
+        src/platform/sdl/sdl_audio.c)
+    target_link_libraries(${target} PRIVATE poolrad_platform_headless poolrad_platform_demo_core)
+    target_compile_options(${target} PRIVATE ${_poolrad_platform_warnings})
+
+    if(BUILD_TESTING AND UNIX AND NOT APPLE AND NOT CMAKE_CROSSCOMPILING)
+        find_program(POOLRAD_XVFB_RUN xvfb-run)
+        add_test(NAME ${target}_headless_parity
+            COMMAND ${CMAKE_COMMAND} -DXVFB_RUN=${POOLRAD_XVFB_RUN}
+                -DSDL_DEMO=$<TARGET_FILE:${target}>
+                -DHEADLESS_DEMO=$<TARGET_FILE:poolrad_headless_demo>
+                -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/${target}_parity
+                -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/tests/platform/parity.script
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/platform/sdl_parity.cmake)
+    endif()
+endfunction()
+
+function(poolrad_add_sdl_pad_test target library)
+    if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
+        add_executable(${target} tests/platform/test_sdl_pads.c src/platform/sdl/sdl_pad.c)
+        target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/sdl)
+        target_link_libraries(${target} PRIVATE ${library})
+        target_compile_options(${target} PRIVATE ${_poolrad_platform_warnings})
+        if("${library}" STREQUAL "SDL3::SDL3")
+            target_compile_definitions(${target} PRIVATE PR_USE_SDL3=1)
+        endif()
+        add_test(NAME ${target} COMMAND ${target})
+        set_tests_properties(${target} PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
+endfunction()
+
+if(POOLRAD_PLATFORM_SDL3)
+    poolrad_add_sdl_demo(poolrad_sdl3_demo)
+    target_compile_definitions(poolrad_sdl3_demo PRIVATE PR_USE_SDL3=1)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten" AND POOLRAD_SDL3_EMSCRIPTEN_PORT)
+        target_compile_options(poolrad_sdl3_demo PRIVATE --use-port=sdl3)
+        target_link_options(poolrad_sdl3_demo PRIVATE --use-port=sdl3)
+    else()
+        find_package(SDL3 3.2 CONFIG REQUIRED)
+        target_link_libraries(poolrad_sdl3_demo PRIVATE SDL3::SDL3)
+        poolrad_add_sdl_pad_test(poolrad_sdl3_pad_tests SDL3::SDL3)
+    endif()
+    if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+        set_target_properties(poolrad_sdl3_demo PROPERTIES SUFFIX ".html")
+    endif()
+endif()
+
+if(POOLRAD_PLATFORM_SDL)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(POOLRAD_SDL2 REQUIRED IMPORTED_TARGET sdl2>=2.0.12)
+    poolrad_add_sdl_demo(poolrad_sdl_demo)
+    target_link_libraries(poolrad_sdl_demo PRIVATE PkgConfig::POOLRAD_SDL2)
+    poolrad_add_sdl_pad_test(poolrad_sdl2_pad_tests PkgConfig::POOLRAD_SDL2)
+endif()
