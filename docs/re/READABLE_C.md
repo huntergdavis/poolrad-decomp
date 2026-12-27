@@ -26,8 +26,8 @@ Register-level helpers of `dos16.h` (`cpu->di`, `push16`, `cmp8`) are allowed.
 The copies replaced by the shared-helper change on 2026-12-26 use the shared header without changing register, flag, or memory-access behavior.
 
 **Reads of FLAGS** (in a condition, an assignment, a `?:`, a macro or one of the repository's own headers) are allowed only where the original really uses a flag that no plain comparison of values
-expresses: the carry of a multi-word addition, an overflow, a flag that a call returns. The reason stands in a comment
-in front of the read, in the same statement:
+expresses: the carry of a multi-word addition, an overflow, a flag that a call returns. Put the reason in a comment
+before the read, either in the statement or on its own line immediately before the statement:
 
 ```c
 if (/* FLAGS: carry of the 32-bit sum */ flag_c(c))

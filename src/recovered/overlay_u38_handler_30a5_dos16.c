@@ -19,8 +19,8 @@ enum {
     FIELD_34 = 0x34,   /* UNKNOWN: FIELD_34 - item byte cleared on mismatch */
     FIELD_3D = 0x3D,   /* UNKNOWN: FIELD_3D - item byte supplying the comparison and call nibbles */
     FIELD_A0 = 0xA0,   /* UNKNOWN: FIELD_A0 - actor byte compared with the item's low nibble */
-    SAVED_GAME_MODE = 0x49F3,
-    DS_6819 = 0x6819,  /* UNKNOWN: DS_6819 - byte set to 8 before the saved-game mode test */
+    DS_49F3 = 0x49F3,  /* UNKNOWN: DS_49F3 - byte compared with 5 before calling 00BA:2B88 */
+    DS_6819 = 0x6819,  /* UNKNOWN: DS_6819 - byte set to 8 before the DS:49F3 test */
     DS_6821 = 0x6821,  /* UNKNOWN: DS_6821 - byte set to 1 after 007F */
 };
 
@@ -57,10 +57,10 @@ static bool update_item_and_actor(machine *m, cpu *c)
     frame_store8(m, c, HIGH_NIBBLE, get_al(c));
 
     wr8(m, c->ds, DS_6819, 8);
-    uint8_t saved_mode = rd8(m, c->ds, SAVED_GAME_MODE);
-    cmp8(c, saved_mode, 5);
-    /* UNKNOWN: call_00BA_2B88 - no stack arguments, only called in mode 5; no result tested */
-    if (saved_mode == 5 && !call_00BA_2B88(m, c, 0x30FB))
+    uint8_t byte_49f3 = rd8(m, c->ds, DS_49F3);
+    cmp8(c, byte_49f3, 5);
+    /* UNKNOWN: call_00BA_2B88 - no stack arguments, only called when DS:49F3 is 5; no result tested */
+    if (byte_49f3 == 5 && !call_00BA_2B88(m, c, 0x30FB))
         return false;
 
     push_frame_far_pointer(m, c, ARG_ACTOR);

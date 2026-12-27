@@ -1,0 +1,169 @@
+# Readable C, batch 3
+
+On 2026-12-26, 100 previously credited routines were integrated as
+separate readable DOS16 implementations. The old implementations, strict-credit
+records, identities and denominator are unchanged. The readable count rises from
+562 to 662 of 771; strict credit added: zero.
+
+## Authorship and reading
+
+The converter script produced the starting C; `gpt-6.3-astra` wrote the readable
+bodies. Independent `gpt-6.2-sol` sessions read each included body against the
+original instruction listing. The valid readings found the planted errors;
+readings that missed one were repeated by a different reader, and only the
+valid readings count. `gpt-6.2-sol` integrated the bodies and checked the final
+sources and cases against the bytes. Remaining unproved names are recorded in
+[the generated unknown-name index](unknown_names.csv).
+
+The PR reviews are separate: two Codex sessions, `gpt-6.3-astra` and
+`gpt-6.2-sol`, will review the draft. Neither session wrote or previously read
+these rows.
+
+## Original-byte checks
+
+- 1311 synthetic cases passed the stock DOS16 full-state checker. Complete
+  runs covered 5805 instruction starts and 644 conditional directions;
+  refusal runs stopped at all 286 outside call sites. The 98 additional
+  search cases were retained only when they added an instruction, direction,
+  call site, or refusal on the original.
+- The ordered-access audit matched those cases for address, operand width,
+  direction and order for reads and writes, including stack traffic. It
+  decoded executed original operands (and checked decoded writes against
+  Unicorn), instrumented the C RAM helpers and excluded instruction fetch,
+  encoded call/fixup operand reads and callback bookkeeping.
+- The zero-RAM C smoke fixture registered 100 of these routines.
+  Its artificial input and callee ABI are not a branch-coverage proof.
+
+The checker verifies the body SHA-256 in each [case file](../../tests/recovered/dos16_cases/)
+and the source media hashes:
+
+- `GAME.OVR`: `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`
+- `START.EXE`: `d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd`
+
+| Row | Group | Bytes | Cases | Instruction starts | Conditional directions | Call sites refused | Ordered accesses |
+|---|---|---:|---:|---:|---:|---:|---|
+| [`OVL_001C_0126`](../../src/recovered/overlay_u1c_handler_0126_dos16.c) | V2-02 | 125 | 21 | 50/50 | 4/4 | 7/7 | match |
+| [`OVL_001C_0234`](../../src/recovered/overlay_u1c_handler_0234_dos16.c) | V2-02 | 94 | 16 | 35/35 | 2/2 | 7/7 | match |
+| [`OVL_001C_0A09`](../../src/recovered/overlay_u1c_handler_0a09_dos16.c) | V2-02 | 150 | 22 | 65/65 | 4/4 | 6/6 | match |
+| [`OVL_001C_0A9F`](../../src/recovered/overlay_u1c_handler_0a9f_dos16.c) | V2-02 | 78 | 6 | 25/25 | 2/2 | 1/1 | match |
+| [`OVL_001C_0B52`](../../src/recovered/overlay_u1c_handler_0b52_dos16.c) | V2-02 | 118 | 51 | 41/41 | 24/24 | 6/6 | match |
+| [`OVL_001C_0EBC`](../../src/recovered/overlay_u1c_handler_0ebc_dos16.c) | V2-02 | 76 | 9 | 29/29 | 0/0 | 5/5 | match |
+| [`OVL_001C_271F`](../../src/recovered/overlay_u1c_handler_271f_dos16.c) | V2-02 | 14 | 5 | 6/6 | 0/0 | 1/1 | match |
+| [`OVL_001C_2B14`](../../src/recovered/overlay_u1c_handler_2b14_dos16.c) | V2-02 | 31 | 5 | 15/15 | 0/0 | 1/1 | match |
+| [`OVL_001C_2E7D`](../../src/recovered/overlay_u1c_handler_2e7d_dos16.c) | V2-02 | 176 | 9 | 64/64 | 8/8 | 5/5 | match |
+| [`OVL_0025_0136`](../../src/recovered/overlay_u25_handler_0136_dos16.c) | V2-21 | 128 | 9 | 57/57 | 12/12 | 2/2 | match |
+| [`OVL_0025_0411`](../../src/recovered/overlay_u25_handler_0411_dos16.c) | V2-21 | 113 | 6 | 36/36 | 0/0 | 2/2 | match |
+| [`OVL_0025_0A74`](../../src/recovered/overlay_u25_handler_0a74_dos16.c) | V2-22 | 515 | 36 | 163/163 | 56/56 | 4/4 | match |
+| [`OVL_0025_0E0C`](../../src/recovered/overlay_u25_handler_0e0c_dos16.c) | V2-22 | 327 | 44 | 125/125 | 32/32 | 2/2 | match |
+| [`OVL_0025_12FB`](../../src/recovered/overlay_u25_handler_12fb_dos16.c) | V2-22 | 594 | 32 | 229/229 | 18/18 | 18/18 | match |
+| [`OVL_0025_1951`](../../src/recovered/overlay_u25_handler_1951_dos16.c) | V2-22 | 138 | 8 | 47/47 | 2/2 | 3/3 | match |
+| [`OVL_0025_1CC3`](../../src/recovered/overlay_u25_handler_1cc3_dos16.c) | V2-21 | 301 | 25 | 81/81 | 0/0 | 21/21 | match |
+| [`OVL_002F_0000`](../../src/recovered/overlay_u2f_handler_0000_dos16.c) | V2-07 | 122 | 8 | 41/41 | 2/2 | 4/4 | match |
+| [`OVL_002F_122B`](../../src/recovered/overlay_u2f_handler_122b_dos16.c) | V2-07 | 79 | 6 | 23/23 | 4/4 | 0/0 | match |
+| [`OVL_0033_0B97`](../../src/recovered/overlay_u33_handler_0b97_dos16.c) | V2-17 | 71 | 4 | 29/29 | 0/0 | 0/0 | match |
+| [`OVL_0038_0647`](../../src/recovered/overlay_u38_handler_0647_dos16.c) | V2-05 | 7 | 4 | 4/4 | 0/0 | 0/0 | match |
+| [`OVL_0038_1086`](../../src/recovered/overlay_u38_handler_1086_dos16.c) | V2-05 | 59 | 13 | 24/24 | 4/4 | 3/3 | match |
+| [`OVL_0038_1355`](../../src/recovered/overlay_u38_handler_1355_dos16.c) | V2-05 | 7 | 4 | 4/4 | 0/0 | 0/0 | match |
+| [`OVL_0038_135C`](../../src/recovered/overlay_u38_handler_135c_dos16.c) | V2-05 | 7 | 4 | 4/4 | 0/0 | 0/0 | match |
+| [`OVL_0038_16BB`](../../src/recovered/overlay_u38_handler_16bb_dos16.c) | V2-04 | 43 | 12 | 17/17 | 2/2 | 1/1 | match |
+| [`OVL_0038_1BA8`](../../src/recovered/overlay_u38_handler_1ba8_dos16.c) | V2-06 | 229 | 11 | 86/86 | 10/10 | 6/6 | match |
+| [`OVL_0038_23EC`](../../src/recovered/overlay_u38_handler_23ec_dos16.c) | V2-04 | 164 | 11 | 66/66 | 2/2 | 6/6 | match |
+| [`OVL_0038_2556`](../../src/recovered/overlay_u38_handler_2556_dos16.c) | V2-05 | 76 | 22 | 35/35 | 4/4 | 4/4 | match |
+| [`OVL_0038_2814`](../../src/recovered/overlay_u38_handler_2814_dos16.c) | V2-04 | 82 | 8 | 37/37 | 4/4 | 3/3 | match |
+| [`OVL_0038_2915`](../../src/recovered/overlay_u38_handler_2915_dos16.c) | V2-04 | 97 | 20 | 42/42 | 6/6 | 3/3 | match |
+| [`OVL_0038_2976`](../../src/recovered/overlay_u38_handler_2976_dos16.c) | V2-04 | 14 | 5 | 8/8 | 0/0 | 1/1 | match |
+| [`OVL_0038_2984`](../../src/recovered/overlay_u38_handler_2984_dos16.c) | V2-04 | 14 | 5 | 8/8 | 0/0 | 1/1 | match |
+| [`OVL_0038_2992`](../../src/recovered/overlay_u38_handler_2992_dos16.c) | V2-05 | 36 | 12 | 19/19 | 2/2 | 3/3 | match |
+| [`OVL_0038_29CB`](../../src/recovered/overlay_u38_handler_29cb_dos16.c) | V2-04 | 14 | 5 | 8/8 | 0/0 | 1/1 | match |
+| [`OVL_0038_29F0`](../../src/recovered/overlay_u38_handler_29f0_dos16.c) | V2-04 | 33 | 11 | 15/15 | 2/2 | 2/2 | match |
+| [`OVL_0038_2A87`](../../src/recovered/overlay_u38_handler_2a87_dos16.c) | V2-04 | 95 | 13 | 37/37 | 6/6 | 1/1 | match |
+| [`OVL_0038_2B20`](../../src/recovered/overlay_u38_handler_2b20_dos16.c) | V2-04 | 67 | 13 | 25/25 | 4/4 | 1/1 | match |
+| [`OVL_0038_2BC8`](../../src/recovered/overlay_u38_handler_2bc8_dos16.c) | V2-05 | 73 | 14 | 26/26 | 6/6 | 1/1 | match |
+| [`OVL_0038_2DE4`](../../src/recovered/overlay_u38_handler_2de4_dos16.c) | V2-05 | 36 | 12 | 19/19 | 2/2 | 3/3 | match |
+| [`OVL_0038_2E08`](../../src/recovered/overlay_u38_handler_2e08_dos16.c) | V2-05 | 47 | 13 | 23/23 | 2/2 | 4/4 | match |
+| [`OVL_0038_319B`](../../src/recovered/overlay_u38_handler_319b_dos16.c) | V2-05 | 7 | 4 | 4/4 | 0/0 | 0/0 | match |
+| [`OVL_0038_31A2`](../../src/recovered/overlay_u38_handler_31a2_dos16.c) | V2-05 | 1799 | 4 | 556/556 | 0/0 | 0/0 | match |
+| [`OVL_007D_03A3`](../../src/recovered/overlay_u7d_handler_03a3_dos16.c) | V2-14 | 50 | 16 | 19/19 | 4/4 | 1/1 | match |
+| [`OVL_007D_0565`](../../src/recovered/overlay_u7d_handler_0565_dos16.c) | V2-14 | 126 | 18 | 54/54 | 2/2 | 7/7 | match |
+| [`OVL_007F_0000`](../../src/recovered/overlay_u7f_handler_0000_dos16.c) | V2-11 | 32 | 5 | 12/12 | 0/0 | 1/1 | match |
+| [`OVL_007F_0020`](../../src/recovered/overlay_u7f_handler_0020_dos16.c) | V2-12 | 26 | 4 | 9/9 | 0/0 | 0/0 | match |
+| [`OVL_007F_003A`](../../src/recovered/overlay_u7f_handler_003a_dos16.c) | V2-11 | 26 | 4 | 9/9 | 0/0 | 0/0 | match |
+| [`OVL_007F_0054`](../../src/recovered/overlay_u7f_handler_0054_dos16.c) | V2-12 | 84 | 6 | 31/31 | 2/2 | 2/2 | match |
+| [`OVL_007F_00A8`](../../src/recovered/overlay_u7f_handler_00a8_dos16.c) | V2-11 | 136 | 8 | 51/51 | 2/2 | 3/3 | match |
+| [`OVL_007F_0203`](../../src/recovered/overlay_u7f_handler_0203_dos16.c) | V2-12 | 145 | 9 | 53/53 | 2/2 | 5/5 | match |
+| [`OVL_007F_0A88`](../../src/recovered/overlay_u7f_handler_0a88_dos16.c) | V2-12 | 210 | 11 | 87/87 | 8/8 | 4/4 | match |
+| [`OVL_007F_0B93`](../../src/recovered/overlay_u7f_handler_0b93_dos16.c) | V2-12 | 295 | 37 | 125/125 | 16/16 | 9/9 | match |
+| [`OVL_007F_0F7E`](../../src/recovered/overlay_u7f_handler_0f7e_dos16.c) | V2-11 | 84 | 6 | 30/30 | 6/6 | 0/0 | match |
+| [`OVL_007F_0FD2`](../../src/recovered/overlay_u7f_handler_0fd2_dos16.c) | V2-12 | 62 | 16 | 27/27 | 8/8 | 1/1 | match |
+| [`OVL_0086_051C`](../../src/recovered/overlay_u86_handler_051c_dos16.c) | V2-07 | 128 | 5 | 44/44 | 6/6 | 2/2 | match |
+| [`OVL_0086_0729`](../../src/recovered/overlay_u86_handler_0729_dos16.c) | V2-07 | 173 | 14 | 69/69 | 8/8 | 1/1 | match |
+| [`OVL_0086_3413`](../../src/recovered/overlay_u86_handler_3413_dos16.c) | V2-07 | 925 | 4 | 286/286 | 0/0 | 0/0 | match |
+| [`OVL_009B_0000`](../../src/recovered/overlay_u9b_handler_0000_dos16.c) | V2-15 | 431 | 17 | 159/159 | 30/30 | 3/3 | match |
+| [`OVL_009B_0255`](../../src/recovered/overlay_u9b_handler_0255_dos16.c) | V2-15 | 212 | 1 | 86/86 | 8/8 | 0/0 | match |
+| [`OVL_009B_0329`](../../src/recovered/overlay_u9b_handler_0329_dos16.c) | V2-15 | 309 | 7 | 125/125 | 8/8 | 0/0 | match |
+| [`OVL_009E_10E4`](../../src/recovered/overlay_u9e_handler_10e4_dos16.c) | V2-07 | 41 | 11 | 17/17 | 2/2 | 0/0 | match |
+| [`OVL_03B0_0067`](../../src/recovered/overlay_u3b0_handler_0067_dos16.c) | V2-15 | 68 | 4 | 25/25 | 2/2 | 0/0 | match |
+| [`OVL_03B0_0711`](../../src/recovered/overlay_u3b0_handler_0711_dos16.c) | V2-14 | 147 | 11 | 52/52 | 10/10 | 0/0 | match |
+| [`OVL_03B0_07A4`](../../src/recovered/overlay_u3b0_handler_07a4_dos16.c) | V2-15 | 307 | 13 | 115/115 | 8/8 | 6/6 | match |
+| [`OVL_03B0_08D7`](../../src/recovered/overlay_u3b0_handler_08d7_dos16.c) | V2-15 | 76 | 13 | 31/31 | 4/4 | 1/1 | match |
+| [`OVL_03B0_0923`](../../src/recovered/overlay_u3b0_handler_0923_dos16.c) | V2-14 | 70 | 17 | 29/29 | 4/4 | 1/1 | match |
+| [`OVL_03B0_0969`](../../src/recovered/overlay_u3b0_handler_0969_dos16.c) | V2-15 | 159 | 9 | 69/69 | 0/0 | 5/5 | match |
+| [`OVL_03B0_0A08`](../../src/recovered/overlay_u3b0_handler_0a08_dos16.c) | V2-15 | 251 | 11 | 107/107 | 2/2 | 7/7 | match |
+| [`OVL_03B0_0B03`](../../src/recovered/overlay_u3b0_handler_0b03_dos16.c) | V2-15 | 304 | 15 | 103/103 | 18/18 | 2/2 | match |
+| [`OVL_03B0_0C33`](../../src/recovered/overlay_u3b0_handler_0c33_dos16.c) | V2-15 | 146 | 11 | 49/49 | 6/6 | 2/2 | match |
+| [`OVL_03B0_0CC5`](../../src/recovered/overlay_u3b0_handler_0cc5_dos16.c) | V2-14 | 195 | 12 | 68/68 | 10/10 | 1/1 | match |
+| [`OVL_03B9_04F9`](../../src/recovered/overlay_u3b9_handler_04f9_dos16.c) | V2-14 | 214 | 16 | 92/92 | 4/4 | 6/6 | match |
+| [`OVL_03C6_0000`](../../src/recovered/overlay_u3c6_handler_0000_dos16.c) | V2-11 | 104 | 13 | 41/41 | 4/4 | 0/0 | match |
+| [`OVL_03C6_0068`](../../src/recovered/overlay_u3c6_handler_0068_dos16.c) | V2-11 | 123 | 4 | 51/51 | 4/4 | 0/0 | match |
+| [`OVL_03C6_04BE`](../../src/recovered/overlay_u3c6_handler_04be_dos16.c) | V2-11 | 109 | 20 | 42/42 | 8/8 | 0/0 | match |
+| [`OVL_03C6_06E9`](../../src/recovered/overlay_u3c6_handler_06e9_dos16.c) | V2-11 | 49 | 21 | 18/18 | 8/8 | 0/0 | match |
+| [`OVL_03CE_00F1`](../../src/recovered/overlay_u3ce_handler_00f1_dos16.c) | V2-11 | 93 | 12 | 38/38 | 2/2 | 2/2 | match |
+| [`RES_00BA_0000`](../../src/recovered/resident_00ba_0000_dos16.c) | V2-09 | 507 | 21 | 179/179 | 24/24 | 3/3 | match |
+| [`RES_00BA_0973`](../../src/recovered/resident_00ba_0973_dos16.c) | V2-10 | 86 | 11 | 32/32 | 4/4 | 2/2 | match |
+| [`RES_00BA_0B73`](../../src/recovered/resident_00ba_0b73_dos16.c) | V2-10 | 69 | 7 | 28/28 | 4/4 | 1/1 | match |
+| [`RES_00BA_1037`](../../src/recovered/resident_00ba_1037_dos16.c) | V2-10 | 60 | 6 | 28/28 | 0/0 | 2/2 | match |
+| [`RES_00BA_10E6`](../../src/recovered/resident_00ba_10e6_dos16.c) | V2-10 | 130 | 28 | 54/54 | 24/24 | 0/0 | match |
+| [`RES_00BA_1282`](../../src/recovered/resident_00ba_1282_dos16.c) | V2-10 | 163 | 33 | 67/67 | 34/34 | 1/1 | match |
+| [`RES_00BA_1325`](../../src/recovered/resident_00ba_1325_dos16.c) | V2-09 | 134 | 29 | 54/54 | 22/22 | 1/1 | match |
+| [`RES_00BA_13AB`](../../src/recovered/resident_00ba_13ab_dos16.c) | V2-09 | 224 | 33 | 89/89 | 36/36 | 1/1 | match |
+| [`RES_00BA_148B`](../../src/recovered/resident_00ba_148b_dos16.c) | V2-10 | 67 | 4 | 24/24 | 4/4 | 0/0 | match |
+| [`RES_00BA_17E3`](../../src/recovered/resident_00ba_17e3_dos16.c) | V2-07 | 48 | 13 | 25/25 | 2/2 | 2/2 | match |
+| [`RES_00BA_1816`](../../src/recovered/resident_00ba_1816_dos16.c) | V2-10 | 124 | 23 | 49/49 | 6/6 | 3/3 | match |
+| [`RES_00BA_2686`](../../src/recovered/resident_00ba_2686_dos16.c) | V2-10 | 60 | 7 | 24/24 | 0/0 | 3/3 | match |
+| [`RES_03F1_0137`](../../src/recovered/resident_03f1_0137_dos16.c) | V2-17 | 433 | 21 | 188/188 | 14/14 | 8/8 | match |
+| [`RES_0709_00A0`](../../src/recovered/resident_0709_00a0_dos16.c) | V2-20 | 23 | 4 | 10/10 | 0/0 | 0/0 | match |
+| [`RES_0709_0626`](../../src/recovered/resident_0709_0626_dos16.c) | V2-20 | 129 | 22 | 51/51 | 8/8 | 2/2 | match |
+| [`RES_0709_06A7`](../../src/recovered/resident_0709_06a7_dos16.c) | V2-20 | 109 | 10 | 41/41 | 4/4 | 2/2 | match |
+| [`RES_0709_0714`](../../src/recovered/resident_0709_0714_dos16.c) | V2-20 | 58 | 11 | 19/19 | 4/4 | 0/0 | match |
+| [`RES_0709_0CAB`](../../src/recovered/resident_0709_0cab_dos16.c) | V2-20 | 189 | 15 | 95/95 | 6/6 | 8/8 | match |
+| [`RES_0709_0DBE`](../../src/recovered/resident_0709_0dbe_dos16.c) | V2-20 | 21 | 5 | 10/10 | 0/0 | 1/1 | match |
+| [`RES_0802_0105`](../../src/recovered/resident_0802_0105_dos16.c) | V2-12 | 112 | 7 | 44/44 | 4/4 | 2/2 | match |
+| [`RES_0802_0193`](../../src/recovered/resident_0802_0193_dos16.c) | V2-12 | 90 | 9 | 48/48 | 0/0 | 5/5 | match |
+| [`RES_0802_025D`](../../src/recovered/resident_0802_025d_dos16.c) | V2-12 | 142 | 18 | 63/63 | 10/10 | 6/6 | match |
+| [`RES_0802_05CD`](../../src/recovered/resident_0802_05cd_dos16.c) | V2-12 | 282 | 23 | 118/118 | 2/2 | 18/18 | match |
+| [`RES_0802_06E7`](../../src/recovered/resident_0802_06e7_dos16.c) | V2-12 | 37 | 8 | 14/14 | 0/0 | 4/4 | match |
+
+## Follow-ups from batch 2
+
+- `0038:30A5` now records `DS:49F3` as unknown; the original compares
+  that byte with 5. The C change is a rename and comment correction.
+- Added `0038:1490` with the decremented byte equal to its live floor:
+  the original skips the floor rewrite. Confirmed the existing `0038:3134`
+  cases really load `12h` and `13h` from the far record at `+10h`: only
+  `12h` reaches the clear and both call sites.
+- The original-byte probes for `0025:1153` (one byte in phase 1) and
+  `0025:1DF0` (roll equals chance) reached one append sequence without
+  another input byte, and the removal call, respectively. Neither
+  readable body is in this batch. `03B0:00CB` also remains out; its
+  ordinary count on an empty scan assumes outputs do not alias locals.
+
+## Limits
+
+- Outside calls are stubs, not executions of the callees or of live gameplay.
+  Call binding and return frames follow the DOS16 fixture contract.
+- The generic DOS16 model does not model guest divide exceptions (see
+  `001C:1435` with an empty party), and segment-end words retain the
+  limitation in [#2431](https://github.com/huntergdavis/poolrad-decomp/issues/2431).
+- Flat RAM comparisons do not establish equivalence through a video-aperture
+  bus. In particular, `0038:3134` still has the limit documented in
+  [batch 2](READABLE_BATCH_2.md).
