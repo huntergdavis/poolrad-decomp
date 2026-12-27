@@ -6,7 +6,7 @@ by access, not by publication. The four columns describe adapters, not dependenc
 
 | v1 function | SDL3 desktop / web [S] | Direct BlocksDS / libnds [N] | DOS: DJGPP + Allegro [D] / Open Watcom plan [W] | libretro [R] |
 | --- | --- | --- | --- | --- |
-| `video.present` | Upload a streaming texture, expand INDEX8 through current palette, `SDL_RenderTexture` / `SDL_RenderPresent`; optional native XRGB8888. | `bgInit`/`bgGetGfxPtr`, 512×256 `BgType_Bmp8`, `BG_PALETTE` to RGB555, copy at VBlank and apply backend transforms. DS screen is 256×192; VRAM mapping/enum use is unverified on target and palette precision differs. | `set_color_depth(8)` / `set_gfx_mode(GFX_VGA,320,200,0,0)`, `set_palette` (6-bit channels), `blit` a memory bitmap. Mode X/VESA availability varies; don't promise enhanced sizes/truecolour. **Watcom plan [W]:** BIOS mode 13h, map A000h through DPMI, copy INDEX8, write 6-bit VGA DAC. VESA later if hardware warrants it. | Convert INDEX8 to a frontend-negotiated XRGB8888, RGB565 or default 0RGB1555. Own the retained converted frame; call video refresh each `retro_run`, duplicate via NULL only when frontend permits it. |
+| `video.present` | Upload a streaming texture, expand INDEX8 through current palette, `SDL_RenderTexture` / `SDL_RenderPresent`; optional native XRGB8888. | `bgInit`/`bgGetGfxPtr`, 512×256 `BgType_Bmp8`, `BG_PALETTE` to RGB555, copy at VBlank and apply backend transforms. DS screen is 256×192; VRAM mapping/enum use is unverified on target and palette precision differs. | `set_color_depth(8)` / `set_gfx_mode(GFX_VGA,320,200,0,0)`, `set_palette` (6-bit channels), `blit` a memory bitmap. Mode X/VESA availability varies; don't promise enhanced sizes/truecolour. **Watcom plan [W]:** BIOS mode 13h, map A000h through DPMI, copy INDEX8, write 6-bit VGA DAC. VESA later if hardware warrants it. | The demo negotiates XRGB8888 and converts INDEX8 or copies XRGB8888. Retain a frame for each `retro_run`; send NULL for a duplicate only when allowed. See [R] for XRGB2101010 and the other upstream formats. |
 | `input.poll_event` | `SDL_PollEvent`, `SDL_GetGamepads`/`SDL_GetJoysticks`, device events, remapped buttons; suppress joystick duplicates for mapped pads. Reverse logical presentation for mouse/touch. | `scanKeys`/`keysHeld`/`keysDown`/`keysUp`, `touchRead`; sample once per host tick then drain edges. One built-in pad connects at startup. No equivalent DS hotplug or mouse. | `install_keyboard`/`key[]` and buffered keys, mouse polling, `install_joystick`/`poll_joystick`/`joy[]`. Snapshot and diff. Legacy joystick hardware lacks dependable hotplug; report only detectable connections/loss, not invented probes. **Watcom:** BIOS keyboard status/read, INT 33h mouse if installed, BIOS/gameport joystick if supported; normalize transitions. BIOS keyboard queues presses, not full key-up/hotplug; do not pretend snapshot polling reports physical device loss. | `input_poll` + `input_state` per `retro_run`; diff snapshots, use keyboard callback if available. RETROPAD, mouse and pointer are separate. Frontend port configuration is not proof of physical attach/removal. |
 | `input.text_input` | `SDL_StartTextInput(window)` / `SDL_StopTextInput`; split committed UTF-8 into scalars. IME, soft keyboard and browser behavior depend on host. | No system IME required; core glyph picker works with buttons or touch. | `readkey`/`ureadkey` can supply typed text; no required system IME or soft keyboard. Core glyph picker is the fallback. **Watcom:** BIOS/console translated characters to scalars while capturing; picker if no keyboard/IME. | Optional `RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK` supplies code points; no required frontend text UI. Core glyph picker. |
 | `audio.tones` | Command queue with shared clock epoch; synthesize in adapter mix, not in core. | Hardware PSG/noise via libnds sound (or synth into maxmod mix); reserve channels explicitly. | Synthesize to Allegro digital PCM if a driver works; direct speaker fallback is not guaranteed by Allegro. **Watcom:** optional PC speaker square wave; no claim of PSG/noise fidelity. Mix in a digital driver only if added. | Synthesize into adapter’s per-frame mix. No frontend tone callback. |
@@ -31,6 +31,10 @@ by access, not by publication. The four columns describe adapters, not dependenc
   storage or read-only storage) are explicit. A complete frame is always transferable even
   when a frontend repeats it without repainting from core state. No mandatory software RGB
   expansion on VGA/DS and no promise that every backend accepts every art scale.
+- Libretro needs no changes to platform v1: `retro_run` samples input, calls `pr_core_step`
+  once, submits retained video and stereo audio, and returns. Its local storage service
+  uses the frontend save directory. `time.wait` stays absent; a non-resumable real core
+  would need a coroutine such as libco around `pr_core_run`, not included here.
 - `pr_wake` carries input and deadline flags separately. A stepped core can wait for input
   only without polling a fabricated deadline. A frame frontend still pumps input and may
   repeat the latest video/audio submission on its own cadence; a missing `wait` is valid.
@@ -66,11 +70,15 @@ by access, not by publication. The four columns describe adapters, not dependenc
   See its [manual source](https://github.com/liballeg/allegro5/blob/4.4.3.1/docs/src/allegro._tx)
   for VGA, timers, joysticks and streams, and its [legacy DJGPP notes](https://github.com/liballeg/allegro5/blob/4.4.3.1/docs/src/build/obsolete/djgpp._tx). Giftware
   permits use, modification and redistribution; the runtime components below have separate conditions.
-- **[R]** Libretro [core guide](https://docs.libretro.com/development/cores/developing-cores/)
-  and [official `libretro.h`](https://github.com/libretro/libretro-common/blob/master/include/libretro.h)
-  (accessed 2026-12-26; use the VFS, pixel, keyboard, log and audio contracts in the header).
-  The permissively licensed API header is distinct from [RetroArch](https://github.com/libretro/RetroArch/blob/v1.22.2/COPYING), a separate GPL frontend;
-  no frontend code is proposed for this tree or for our builds.
+- **[R]** Libretro [core guide](https://docs.libretro.com/development/cores/developing-cores/) and
+  [upstream `libretro.h`](https://github.com/libretro/libretro-common/blob/0dba3604873f41c37cd166dfb700a335743cc343/include/libretro.h) at `0dba3604873f41c37cd166dfb700a335743cc343`
+  (2026-12-16, accessed 2026-12-26; vendored verbatim with the MIT notice). The [video enum](https://github.com/libretro/libretro-common/blob/0dba3604873f41c37cd166dfb700a335743cc343/include/libretro.h#L8981)
+  lists XRGB2101010 as native-endian packed 10-bit **SDR**, distinct from PQ HDR10 and FP16 scRGB.
+  The enum documents conversion and negotiation for supporting frontends, not compatibility with
+  older builds. This adapter requests only XRGB8888 and checks `SET_PIXEL_FORMAT`'s return value.
+  [RetroArch](https://github.com/libretro/RetroArch/releases/tag/v1.22.2) v1.22.2 (2025-11-20) is
+  [GPL-3.0](https://github.com/libretro/RetroArch/blob/v1.22.2/COPYING): a separate frontend; none
+  of its frontend code or executables are included or required to build/test the adapter.
 
 **DJGPP terms are not Allegro’s terms.** DJGPP 2.05’s
 [`COPYING.DJ`](https://www.delorie.com/djgpp/dl/ofc/current/v2/copying.dj)
