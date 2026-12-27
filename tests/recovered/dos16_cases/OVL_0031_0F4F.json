@@ -1,0 +1,84 @@
+{
+ "id": "OVL_0031_0F4F",
+ "source": "src/recovered/overlay_u31_handler_0f4f_dos16.c",
+ "symbol": "pr_ovl_0031_0f4f",
+ "unit": 49,
+ "start": 3919,
+ "end": 4014,
+ "sha256": "7b0ef9368366772a1226a45b22e166649d7313ad7918fca76400b4ab3d35c846",
+ "calls": [
+  {
+   "seg": 186,
+   "off": 6115,
+   "far": 1,
+   "load": 9029,
+   "args": 0
+  },
+  {
+   "seg": 186,
+   "off": 2931,
+   "far": 1,
+   "load": 9029,
+   "args": 4
+  },
+  {
+   "seg": 186,
+   "off": 11779,
+   "far": 1,
+   "load": 9029,
+   "args": 4
+  },
+  {
+   "seg": 186,
+   "off": 9783,
+   "far": 1,
+   "load": 9029,
+   "args": 4
+  },
+  {
+   "seg": 186,
+   "off": 9862,
+   "far": 1,
+   "load": 9029,
+   "args": 4
+  }
+ ],
+ "fixups": [
+  [
+   3928,
+   9029
+  ],
+  [
+   3939,
+   9029
+  ],
+  [
+   3954,
+   9029
+  ],
+  [
+   3984,
+   9029
+  ],
+  [
+   4000,
+   9029
+  ]
+ ],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 3, "layout": 1, "pokes": [], "al": {"1": 0, "2": 1, "3": 255, "4": 5, "5": 0}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 8, "layout": 0, "pokes": [], "al": {"2": 0}, "stop": null},
+  {"seed": 5, "layout": 1, "pokes": [], "al": {"1": 255, "2": 0, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 5, "layout": 1, "pokes": [[3, 225286, "0001"]], "al": {"1": 255, "2": 0, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 5, "layout": 1, "pokes": [[3, 282985, "00"]], "al": {"1": 255, "2": 0, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 5, "layout": 1, "pokes": [[3, 282985, "ff"]], "al": {"1": 255, "2": 0, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {}, "stop": 1},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255}, "stop": 2},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5}, "stop": 3},
+  {"seed": 8, "layout": 0, "pokes": [], "al": {"2": 0}, "stop": 3},
+  {"seed": 5, "layout": 1, "pokes": [], "al": {"1": 255, "2": 0, "3": 0}, "stop": 4}
+ ]
+}

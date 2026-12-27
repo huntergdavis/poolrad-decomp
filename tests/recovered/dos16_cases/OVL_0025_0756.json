@@ -1,0 +1,15 @@
+{
+ "id": "OVL_0025_0756",
+ "source": "src/recovered/overlay_u25_handler_0756_dos16.c",
+ "symbol": "pr_ovl_0025_0756",
+ "unit": 37,
+ "start": 1878,
+ "end": 1980,
+ "sha256": "b307e1dd310b369eeb068ef1e0fd7b84667e59382144bec02e5295b974c3fcb9",
+ "calls": [],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 0, "pokes": [[0, 950276, "00000041"], [0, 220566, "00000042"], [0, 270596, "00020041"], [0, 267012, "00000041"]], "al": {}, "stop": null},
+  {"seed": 1, "layout": 0, "pokes": [[0, 220566, "00000000"]], "al": {}, "stop": null}
+ ]
+}

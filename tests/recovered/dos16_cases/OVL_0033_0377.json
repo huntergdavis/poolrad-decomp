@@ -1,0 +1,39 @@
+{
+ "id": "OVL_0033_0377",
+ "source": "src/recovered/overlay_u33_handler_0377_dos16.c",
+ "symbol": "pr_ovl_0033_0377",
+ "unit": 51,
+ "start": 887,
+ "end": 1039,
+ "sha256": "aa813423109dca49427278a990c14f33e65a2a320fa1089a6e29680c2ca866a3",
+ "calls": [
+  {
+   "seg": 0,
+   "off": 545,
+   "far": 0,
+   "load": 0,
+   "args": 8
+  }
+ ],
+ "fixups": [],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 3, "layout": 1, "pokes": [], "al": {"1": 0, "2": 1, "3": 255, "4": 5, "5": 0}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 6, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [[0, 226916, "00"]], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [[0, 226916, "01"]], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [[0, 226916, "ff"]], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [[0, 226916, "80"]], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [[0, 226916, "80"], [0, 226916, "7f"]], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {}, "stop": 1},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255}, "stop": 2},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5}, "stop": 3},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0}, "stop": 4},
+  {"seed": 1, "layout": 1, "pokes": [[0, 226916, "01"]], "al": {}, "stop": 1},
+  {"seed": 1, "layout": 1, "pokes": [[0, 226916, "01"]], "al": {"1": 255}, "stop": 2},
+  {"seed": 1, "layout": 1, "pokes": [[0, 226916, "01"]], "al": {"1": 255, "2": 5}, "stop": 3},
+  {"seed": 1, "layout": 1, "pokes": [[0, 226916, "01"]], "al": {"1": 255, "2": 5, "3": 0}, "stop": 4}
+ ]
+}
