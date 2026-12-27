@@ -7,6 +7,7 @@ DOS16_CALL_NEAR(0000)
 DOS16_CALL_NEAR(0174)
 DOS16_CALL_NEAR(047B)
 DOS16_CALL_NEAR(031F)
+#define call_near_is_in_map_grid call_near_031F
 DOS16_CALL_NEAR(0211)
 DOS16_CALL_NEAR(05F3)
 
@@ -115,7 +116,7 @@ static bool draw_layer2_sweep(machine *m, cpu *c, uint16_t dir_disp, uint16_t ot
 
         push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0D)));
         push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0F)));
-        if (!call_near_031F(m, c, r2))
+        if (!call_near_is_in_map_grid(m, c, r2))
             return false;
         set_al(c, or8(c, get_al(c), get_al(c)));
         if (get_al(c) == 0) {

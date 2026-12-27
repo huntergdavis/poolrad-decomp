@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "door_map_names.h"
 DOS16_CALL_FAR(03D5, 002A)
 
 /* Updates a byte pair up to twice. Selectors 0 and 4 decrement and
@@ -47,7 +48,7 @@ static void ovl_0025_0482(machine *m, cpu *c)
             push16(m, c, c->ax);
             set_al(c, rd8(m, c->ss, dir_addr));
             push16(m, c, c->ax);
-            if (!call_03D5_002A(m, c, 0x04CEu))
+            if (!call_map_wall_nibble(m, c, 0x04CEu))
                 return;
 
             or8(c, get_al(c), get_al(c));

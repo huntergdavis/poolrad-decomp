@@ -30,8 +30,7 @@ enum {
     DS_6DDF = 0x6DDF     /* UNKNOWN: DS_6DDF - byte cleared after the scan, even for an empty list */
 };
 
-#define roll_dice call_00B0_0048
-#define update_map call_near_0109
+#define call_near_set_door_state_to_one call_near_0109
 
 static bool scan_finished(machine *m, cpu *c)
 {
@@ -53,7 +52,7 @@ static bool member_failed(machine *m, cpu *c)
 
     /* Both argument words keep AH from the pointer test. AL returns the roll. */
     PUSH_BYTE_ARGS(m, c, 1, 100);
-    if (!roll_dice(m, c, 0x0518))
+    if (!call_roll_dice(m, c, 0x0518))
         return false;
 
     c->di = les(m, c, c->ss, frame_address(c, SAVED_MEMBER_OFF));
@@ -110,7 +109,7 @@ static bool mark_both_cells(machine *m, cpu *c)
     push_byte_arg(m, c, rd8(m, c->ds, MAP_X));
     push_byte_arg(m, c, rd8(m, c->ds, MAP_Y));
     push_byte_arg(m, c, rd8(m, c->ds, FACING));
-    if (!update_map(m, c, 0x0560))
+    if (!call_near_set_door_state_to_one(m, c, 0x0560))
         return false;
 
     push_adjacent_coordinate(m, c, MAP_X, X_STEPS);
@@ -126,7 +125,7 @@ static bool mark_both_cells(machine *m, cpu *c)
     c->ax = c->dx;
     c->dx = quotient;
     push16(m, c, c->ax);
-    return update_map(m, c, 0x059E);
+    return call_near_set_door_state_to_one(m, c, 0x059E);
 }
 
 static void ovl_0068_04df(machine *m, cpu *c)
