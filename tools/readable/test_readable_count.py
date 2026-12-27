@@ -171,10 +171,10 @@ class Count(unittest.TestCase):
         (docs / "readable_batch_7_gates.csv").write_text(
             "id,disposition,exact_open_directions\nOVL_0001_0030,A-LIMITED,0030:taken\n")
         self.write_named_scope()
-        self.assertEqual(R.limited_directions(self.root), {
-            "OVL_0001_0010": "0010:taken",
-            "OVL_0001_0020": "0020:fallthrough; unrun instruction starts: 0022; both outcomes: reading lines 8–9",
-            "OVL_0001_0030": "0030:taken",
+        self.assertEqual(R.limited_scopes(self.root), {
+            "OVL_0001_0010": "open directions: 0010:taken",
+            "OVL_0001_0020": "open directions: 0020:fallthrough; unrun instruction starts: 0022; both outcomes: reading lines 8–9",
+            "OVL_0001_0030": "open directions: 0030:taken",
         })
 
     def test_named_unrun_scope_cannot_disappear_or_lose_its_reading(self):
@@ -195,7 +195,92 @@ class Count(unittest.TestCase):
             with self.subTest(changes=changes, omit=omit):
                 self.write_named_scope(changes=changes, omit=omit)
                 with self.assertRaisesRegex(ValueError, "invalid named-unrun ledger scope"):
-                    R.limited_directions(self.root)
+                    R.limited_scopes(self.root)
+
+    domain = ("15A1 161B: CX=0 (empty party or byte-count wrap); original raises the divide error, "
+              "C continues to write the mean and attempts 13D7; not modelled, see dos16.h; #2449.")
+
+    def write_candidate_scope(self, **changes):
+        row = dict(id="OVL_0001_0010", disposition="A-LIMITED", exact_open_directions="none",
+                   exact_unrun_starts="none", exact_open_refusals="none", domain_exclusion=self.domain,
+                   reader_ref="independent reading lines 15–17")
+        row.update(changes)
+        path = self.root / "docs/re/readable_batch_9_gates.csv"
+        with path.open("w", newline="") as f:
+            writer = csv.DictWriter(f, row)
+            writer.writeheader()
+            writer.writerow(row)
+        return path
+
+    def test_domain_only_scope_is_retained_in_both_ledgers(self):
+        self.tree()
+        (self.root / "src/recovered/a.c").write_text(DOS16 % "    push16(m, c, c->ax);")
+        ledger = self.root / R.TABLE
+        ledger.write_text(ledger.read_text().replace("pr_u1_row_0010", "pr_ovl_0001_0010"))
+        scope = self.write_candidate_scope()
+        original = scope.read_bytes()
+        self.assertEqual(self.run_main("--write"), 0)
+        self.assertEqual(self.run_main("--check"), 0)
+        self.assertEqual(scope.read_bytes(), original)
+        with scope.open(newline="") as f:
+            audit = next(csv.DictReader(f))
+            self.assertEqual(audit["domain_exclusion"], self.domain)
+            self.assertEqual(audit["exact_open_directions"], "none")
+        with ledger.open(newline="") as f:
+            generated = next(csv.DictReader(f))
+            self.assertEqual(generated["basis"], "dos16 form, conditions on values; A-LIMITED domain exclusion: " + self.domain)
+        self.assertEqual(json.loads((self.root / R.PROGRESS).read_text()), {"readable_c_callables": 1, "locked_denominator": 1})
+
+    def test_a_limited_with_no_real_scope_fails(self):
+        for changes in (dict(domain_exclusion=""), dict(exact_open_directions="", exact_unrun_starts="",
+                        exact_open_refusals="", domain_exclusion=""), dict(domain_exclusion="   ")):
+            with self.subTest(changes=changes):
+                self.write_candidate_scope(**changes)
+                with self.assertRaisesRegex(ValueError, "open gap or domain exclusion|invalid domain_exclusion"):
+                    R.limited_scopes(self.root)
+
+    def test_a_with_domain_exclusion_fails(self):
+        self.write_candidate_scope(disposition="A")
+        with self.assertRaisesRegex(ValueError, "domain_exclusion requires A-LIMITED"):
+            R.limited_scopes(self.root)
+
+    def test_domain_requires_ordered_addresses_condition_and_reader(self):
+        for changes in (dict(domain_exclusion="CX=0"), dict(domain_exclusion="15A1 161B: "),
+                        dict(domain_exclusion="15A1 15A1: CX=0"), dict(domain_exclusion="161B 15A1: CX=0"),
+                        dict(domain_exclusion="15A1: ..."), dict(reader_ref="")):
+            with self.subTest(changes=changes):
+                self.write_candidate_scope(**changes)
+                with self.assertRaisesRegex(ValueError, "invalid domain_exclusion"):
+                    R.limited_scopes(self.root)
+
+    def test_domain_does_not_hide_invalid_supplied_gaps(self):
+        for changes in (dict(exact_open_directions="0010:sideways"), dict(exact_unrun_starts="not-an-ip"),
+                        dict(exact_unrun_starts="0012"), dict(exact_open_refusals="0010 0010")):
+            with self.subTest(changes=changes):
+                self.write_candidate_scope(**changes)
+                with self.assertRaisesRegex(ValueError, "invalid"):
+                    R.limited_scopes(self.root)
+
+    def test_refusal_only_and_start_only_scopes(self):
+        self.write_candidate_scope(domain_exclusion="", exact_open_refusals="0010")
+        self.assertEqual(R.limited_scopes(self.root), {"OVL_0001_0010": "unrun refusal sites: 0010"})
+        self.write_candidate_scope(domain_exclusion="", exact_unrun_starts="0012", ledger_unrun_starts="0012",
+                                   ledger_unrun_reading="independent reading lines 15–17")
+        self.assertEqual(R.limited_scopes(self.root), {
+            "OVL_0001_0010": "unrun instruction starts: 0012; both outcomes: independent reading lines 15–17",
+        })
+
+    def test_combined_scope_and_duplicate_rejection(self):
+        p = self.write_candidate_scope(exact_open_directions="0010:taken", exact_unrun_starts="0012",
+                                       ledger_unrun_starts="0012", ledger_unrun_reading="independent reading lines 15–17",
+                                       exact_open_refusals="0014")
+        self.assertEqual(R.limited_scopes(self.root), {"OVL_0001_0010":
+            "open directions: 0010:taken; unrun instruction starts: 0012; both outcomes: independent reading lines 15–17; "
+            "unrun refusal sites: 0014; domain exclusion: " + self.domain,
+        })
+        (p.parent / "readable_batch_10_gates.csv").write_bytes(p.read_bytes())
+        with self.assertRaisesRegex(ValueError, "duplicate A-LIMITED scope"):
+            R.limited_scopes(self.root)
 
     def test_the_committed_table(self):
         self.assertEqual(R.main.__globals__["ROOT"], R.ROOT)

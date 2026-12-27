@@ -170,38 +170,65 @@ def classify(root, row_id, rel, symbol, seen=()):
     return "readable", "dos16 form, conditions on values" if dos16 else "no register machine"
 
 
-def limited_directions(root):
-    """Read exact open directions; these are test limits, not a proof of unreachability."""
+def scope_items(text, pattern, field, path, rid):
+    """Normalize an empty/none field, otherwise require unique ordered addresses."""
+    values = [] if text.strip() in ("", "none") else text.split()
+    if values != sorted(set(values)) or any(not re.fullmatch(pattern, a) for a in values):
+        raise ValueError(f"{path.name}: invalid {field} for {rid}")
+    return values
+
+
+def limited_scopes(root):
+    """Read measured gaps and explicit domain exclusions, not unreachable proofs.
+
+    A domain_exclusion is ``ADDR [ADDR...]: condition and limit``. The
+    independent reading binds the meaning; this parser checks its shape.
+    """
+    address = r"[0-9A-F]{4}"
     result = {}
     for path in sorted((root / "docs/re").glob("readable_batch_*_gates.csv")):
         with path.open(newline="") as f:
             for row in csv.DictReader(f):
-                if row["disposition"] != "A-LIMITED":
-                    continue
                 rid = row["id"]
-                directions = row["exact_open_directions"].split()
-                if (rid in result or not directions or directions != sorted(set(directions))
-                        or any(not re.fullmatch(r"[0-9A-F]{4}:(?:taken|fallthrough)", d) for d in directions)):
-                    raise ValueError(f"{path.name}: invalid or duplicate A-LIMITED scope for {rid}")
-                scope = " ".join(directions)
-                # Batch 5 published directions-only ledger text even for its
-                # named-unrun rows. Later rows declaring starts must retain
-                # both annotations, independently of the annotation columns.
+                domain = row.get("domain_exclusion") or ""
+                if row["disposition"] != "A-LIMITED":
+                    if domain:
+                        raise ValueError(f"{path.name}: domain_exclusion requires A-LIMITED for {rid}")
+                    continue
+                if rid in result:
+                    raise ValueError(f"{path.name}: duplicate A-LIMITED scope for {rid}")
+                directions = scope_items(row.get("exact_open_directions") or "", address + r":(?:taken|fallthrough)",
+                                         "open directions", path, rid)
+                refusals = scope_items(row.get("exact_open_refusals") or "", address, "open refusals", path, rid)
                 exact = row.get("exact_unrun_starts") or ""
-                named = path.name != "readable_batch_5_gates.csv" and (
-                    row.get("group") == "unrun-instruction A-LIMITED" or exact.strip() not in ("", "none"))
+                unrun = scope_items(exact, address, "named-unrun ledger scope", path, rid)
+                # Batch 5's existing annotation is directions-only, even for
+                # its named-unrun rows. Never hide a new start-only scope.
+                legacy = path.name == "readable_batch_5_gates.csv" and directions
+                named = not legacy and (row.get("group") == "unrun-instruction A-LIMITED" or unrun)
                 starts = row.get("ledger_unrun_starts") or ""
                 reading = row.get("ledger_unrun_reading") or ""
+                ref = row.get("reader_ref") or ""
+                bound_reader = bool(ref.strip()) and ref == " ".join(ref.split())
+                parts = ["open directions: " + " ".join(directions)] if directions else []
                 if named or starts or reading:
-                    unrun = starts.split()
                     if (not unrun or starts != exact or starts != " ".join(unrun)
-                            or unrun != sorted(set(unrun))
-                            or any(not re.fullmatch(r"[0-9A-F]{4}", a) for a in unrun)
-                            or not reading.strip() or reading != " ".join(reading.split())
-                            or reading != row.get("reader_ref")):
+                            or not bound_reader or reading != ref):
                         raise ValueError(f"{path.name}: invalid named-unrun ledger scope for {rid}")
-                    scope += "; unrun instruction starts: " + starts + "; both outcomes: " + reading
-                result[rid] = scope
+                    parts.extend(("unrun instruction starts: " + starts, "both outcomes: " + reading))
+                if refusals:
+                    if not bound_reader:
+                        raise ValueError(f"{path.name}: open refusals need a reader binding for {rid}")
+                    parts.append("unrun refusal sites: " + " ".join(refusals))
+                if domain:
+                    m = re.fullmatch(rf"({address}(?: {address})*): (.+)", domain)
+                    if (not m or domain != " ".join(domain.split()) or not re.search(r"\w", m[2])
+                            or m[1].split() != sorted(set(m[1].split())) or not bound_reader):
+                        raise ValueError(f"{path.name}: invalid domain_exclusion for {rid}")
+                    parts.append("domain exclusion: " + domain)
+                if not parts:
+                    raise ValueError(f"{path.name}: A-LIMITED requires an open gap or domain exclusion for {rid}")
+                result[rid] = "; ".join(parts)
     return result
 
 
@@ -216,7 +243,7 @@ def build(root):
     if ids != sorted(set(ids)) or set(ids) != set(credited):
         raise ValueError(f"{TABLE} must list every credited routine once, sorted; "
                          f"wrong: {sorted(set(ids) ^ set(credited))[:5]}")
-    limited = limited_directions(root)
+    limited = limited_scopes(root)
     if limited.keys() - set(ids):
         raise ValueError(f"A-LIMITED scope for uncredited rows: {sorted(limited.keys() - set(ids))}")
     for r in rows:
@@ -224,7 +251,7 @@ def build(root):
         if r["id"] in limited:
             if r["kind"] != "readable":
                 raise ValueError(f"A-LIMITED scope for a non-readable row: {r['id']}")
-            r["basis"] += "; A-LIMITED open directions: " + limited[r["id"]]
+            r["basis"] += "; A-LIMITED " + limited[r["id"]]
     out = io.StringIO()
     w = csv.DictWriter(out, FIELDS, lineterminator="\n")
     w.writeheader()

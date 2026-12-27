@@ -31,10 +31,10 @@ OVL_001C_0EBC,checker,check_dos16_handlers.py;ovl001c_0ebc_cpu_audit.py;u1c_save
 OVL_001C_0F08,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_001C_10D1,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_001C_125D,checker,check_dos16_handlers.py;u1c_clearmonsters_125d_cpu_audit.py
-OVL_001C_12C6,checker,ovl001c_12c6_cpu_audit.py
+OVL_001C_12C6,checker,check_dos16_handlers.py;ovl001c_12c6_cpu_audit.py
 OVL_001C_13D7,checker,check_dos16_handlers.py;ovl001c_13d7_cpu_audit.py
-OVL_001C_1435,checker,ovl001c_1435_cpu_audit.py
-OVL_001C_1629,checker,ovl001c_1629_cpu_audit.py
+OVL_001C_1435,checker,check_dos16_handlers.py;ovl001c_1435_cpu_audit.py
+OVL_001C_1629,checker,check_dos16_handlers.py;ovl001c_1629_cpu_audit.py
 OVL_001C_16C9,checker,check_dos16_handlers.py;ovl001c_16c9_cpu_audit.py
 OVL_001C_179B,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_001C_18F8,checker,check_dos16_handlers.py;u1c_on_goto_18f8_cpu_audit.py
@@ -116,11 +116,11 @@ OVL_0025_1A6F,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py;ovl0025_
 OVL_0025_1CC3,checker,check_dos16_handlers.py;u25_entry20_1cc3_cpu_audit.py
 OVL_0025_1DF0,checker,check_dos16_handlers.py;ovl_0025_1df0_cpu_audit.py
 OVL_0025_1EA6,checker,check_dos16_handlers.py
-OVL_0025_1FB1,checker,u25_1fb1_composed_audit.py
+OVL_0025_1FB1,checker,check_dos16_handlers.py;u25_1fb1_composed_audit.py
 OVL_0025_20CC,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py;ovl0025_20cc_readable_audit.py
 OVL_002F_0000,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_002F_007A,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
-OVL_002F_0131,audit,tools/overlay/u33_grid_roll_0000_audit.py
+OVL_002F_0131,checker,check_dos16_handlers.py
 OVL_002F_01F6,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_002F_031A,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_002F_0666,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
@@ -145,7 +145,7 @@ OVL_0031_0FC1,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_0031_10D7,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_0031_128D,checker,check_dos16_handlers.py;u31_table_value_128d_audit.py
 OVL_0031_13CA,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
-OVL_0033_0000,audit,tools/overlay/u33_grid_roll_0000_audit.py
+OVL_0033_0000,checker,check_dos16_handlers.py
 OVL_0033_012B,checker,check_dos16_handlers.py;u33_cell_lookup_012b_audit.py
 OVL_0033_01AD,checker,check_dos16_handlers.py;u33_cell_lookup_012b_audit.py
 OVL_0033_0221,checker,check_dos16_handlers.py
@@ -157,8 +157,8 @@ OVL_0033_0810,checker,check_dos16_handlers.py;u33_neighbourhood_0810_audit.py
 OVL_0033_08A4,checker,check_dos16_handlers.py;u33_byte_flags_08a4_audit.py
 OVL_0033_0B97,checker,check_dos16_handlers.py;ovl_0033_0b97_cpu_audit.py
 OVL_0033_0BDE,checker,check_dos16_handlers.py
-OVL_0033_0D13,checker,u33_grid_pair_0d13_audit.py
-OVL_0033_0E9E,checker,u33_grid_pair_0d13_audit.py
+OVL_0033_0D13,checker,check_dos16_handlers.py;u33_grid_pair_0d13_audit.py
+OVL_0033_0E9E,checker,check_dos16_handlers.py;u33_grid_pair_0d13_audit.py
 OVL_0033_11B4,checker,check_dos16_handlers.py;u33_grid_driver_11b4_audit.py
 OVL_0033_1244,checker,check_dos16_handlers.py;batch16a_vm_insn_audit.py
 OVL_0033_12E1,checker,check_dos16_handlers.py;u33_party_attach_12e1_audit.py
@@ -203,7 +203,7 @@ OVL_0038_0C06,checker,ecl_helpers_original_audit.py
 OVL_0038_0C15,checker,ecl_helpers_original_audit.py
 OVL_0038_0C26,unit-test,poolrad_overlay_unit38_effects_tests
 OVL_0038_0C4B,checker,check_dos16_handlers.py;ovl038_0c4b_cpu_audit.py
-OVL_0038_0CC3,checker,ovl_0038_0cc3_cpu_audit.py
+OVL_0038_0CC3,checker,check_dos16_handlers.py;ovl_0038_0cc3_cpu_audit.py
 OVL_0038_0FAC,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_0038_101D,checker,check_dos16_handlers.py;u38_target_selector_cpu_audit.py
 OVL_0038_1086,checker,check_dos16_handlers.py;check_overlay_u38_handler_1086.py;batch16b_vm_insn_audit.py
@@ -212,7 +212,7 @@ OVL_0038_10DE,checker,check_dos16_handlers.py;ovl038_10de_cpu_audit.py
 OVL_0038_1168,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_0038_11F9,checker,check_dos16_handlers.py;u38_character_loop_11f9_audit.py
 OVL_0038_1276,checker,check_dos16_handlers.py;u38_character_compare_1276_audit.py
-OVL_0038_12B2,checker,check_overlay_u38_effect_match_12b2.py;native_overlay_u38_effect_match_12b2.py
+OVL_0038_12B2,checker,check_dos16_handlers.py;check_overlay_u38_effect_match_12b2.py;native_overlay_u38_effect_match_12b2.py
 OVL_0038_12FB,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_0038_133F,checker,check_dos16_handlers.py;u38_target_reset_133f_audit.py
 OVL_0038_1355,checker,check_dos16_handlers.py
@@ -345,7 +345,7 @@ OVL_0068_073B,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_0068_0818,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_0068_0989,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_0068_0D6D,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
-OVL_006A_0000,checker,u6a_record_weight_0000_audit.py
+OVL_006A_0000,checker,check_dos16_handlers.py;u6a_record_weight_0000_audit.py
 OVL_006A_0159,checker,check_dos16_handlers.py;u6a_record_clear_high_0159_audit.py
 OVL_006A_019C,checker,check_dos16_handlers.py;u6a_record_weight_0000_audit.py
 OVL_006A_0214,checker,check_dos16_handlers.py;u6a_record_walk_0214_audit.py
@@ -361,7 +361,7 @@ OVL_006A_0E37,checker,check_dos16_handlers.py;u6a_string_node_0e37_audit.py
 OVL_006A_0FBC,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006A_13F1,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006A_14A9,checker,check_dos16_handlers.py
-OVL_006A_1601,audit,tools/overlay/u6a_party_after_1601_audit.py
+OVL_006A_1601,checker,check_dos16_handlers.py
 OVL_006A_1780,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006A_18E5,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
 OVL_006A_1A97,checker,check_dos16_handlers.py;batch16b_vm_insn_audit.py
@@ -443,7 +443,7 @@ OVL_007F_00A8,checker,check_dos16_handlers.py;u7f_weighted_00a8_audit.py
 OVL_007F_0130,checker,ovl_007f_div5_leaves_cpu_audit.py
 OVL_007F_0185,checker,ovl_007f_div5_leaves_cpu_audit.py
 OVL_007F_0203,checker,check_dos16_handlers.py;ovl_007f_0203_cpu_audit.py
-OVL_007F_0294,checker,u7f_number_0294_cpu_audit.py
+OVL_007F_0294,checker,check_dos16_handlers.py;u7f_number_0294_cpu_audit.py
 OVL_007F_044C,checker,check_dos16_handlers.py;ovl_007f_044c_cpu_audit.py
 OVL_007F_0508,checker,check_dos16_handlers.py;u7f_clear_0508_audit.py
 OVL_007F_05E0,checker,check_dos16_handlers.py;u7f_party_count_05e0_audit.py
@@ -457,7 +457,7 @@ OVL_007F_0FD2,checker,check_dos16_handlers.py;u7f_roll_class_0fd2_cpu_audit.py
 OVL_007F_1010,checker,check_dos16_handlers.py;u7f_caller_1010_audit.py
 OVL_007F_19B2,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
 OVL_0086_008A,checker,check_dos16_handlers.py;batch16c_vm_insn_audit.py
-OVL_0086_028D,checker,u86_string_node_028d_audit.py
+OVL_0086_028D,checker,check_dos16_handlers.py;u86_string_node_028d_audit.py
 OVL_0086_044E,checker,check_dos16_handlers.py;u86_sidecar_list_044e_audit.py
 OVL_0086_051C,checker,check_dos16_handlers.py;u86_sidecar_gate_051c_audit.py
 OVL_0086_059C,checker,check_dos16_handlers.py;u86_list_build_059c_audit.py
@@ -701,7 +701,7 @@ RES_0464_007B,checker,check_dos16_handlers.py;batch5a_vm_cpu_audit.py
 RES_0464_00CF,checker,check_dos16_handlers.py;res0464_video_mode_cpu_audit.py
 RES_0464_00FF,checker,check_dos16_handlers.py;res0464_video_mode_cpu_audit.py
 RES_0464_0111,checker,check_dos16_handlers.py;res0464_load_0111_cpu_audit.py
-RES_0464_02A5,checker,res0464_postprocess_02a5_cpu_audit.py
+RES_0464_02A5,checker,check_dos16_handlers.py;res0464_postprocess_02a5_cpu_audit.py
 RES_0464_08D4,checker,check_dos16_handlers.py;res0464_compose_08d4_cpu_audit.py
 RES_0464_0D71,checker,check_dos16_handlers.py;res0464_sprite_0d71_cpu_audit.py
 RES_0464_1484,checker,check_dos16_handlers.py;check_resident_464_reverse_1484_x86.py;batch5a_vm_cpu_audit.py
@@ -718,14 +718,14 @@ RES_0464_2A0D,checker,check_dos16_handlers.py
 RES_0709_0000,checker,check_dos16_handlers.py;batch5a_vm_cpu_audit.py;res0709_ega_reset_0000_cpu_audit.py
 RES_0709_0071,checker,check_dos16_handlers.py
 RES_0709_00A0,checker,check_dos16_handlers.py;res0709_page_select_00a0_cpu_audit.py
-RES_0709_00B7,checker,res0709_rect_fill_00b7_cpu_audit.py
+RES_0709_00B7,checker,check_dos16_handlers.py;res0709_rect_fill_00b7_cpu_audit.py
 RES_0709_017C,checker,check_dos16_handlers.py
-RES_0709_01DF,checker,res0709_glyph_01df_cpu_audit.py
+RES_0709_01DF,checker,check_dos16_handlers.py;res0709_glyph_01df_cpu_audit.py
 RES_0709_05EB,checker,check_dos16_handlers.py;res0709_space_05eb_cpu_audit.py
 RES_0709_0626,checker,check_dos16_handlers.py;res0709_printer_0626_cpu_audit.py
 RES_0709_06A7,checker,check_dos16_handlers.py;res0709_text_06a7_cpu_audit.py
 RES_0709_0714,checker,check_dos16_handlers.py;res0709_skip_spaces_0714_cpu_audit.py
-RES_0709_0768,checker,res0709_printer_0768_cpu_audit.py
+RES_0709_0768,checker,check_dos16_handlers.py;res0709_printer_0768_cpu_audit.py
 RES_0709_09E3,checker,check_dos16_handlers.py;res0709_line_editor_09e3_cpu_audit.py
 RES_0709_0B66,checker,check_dos16_handlers.py
 RES_0709_0BF5,checker,check_dos16_handlers.py;res0709_msgbox_0bf5_cpu_audit.py
@@ -753,7 +753,7 @@ RES_0802_094A,checker,check_dos16_handlers.py;res0802_selector_094a_cpu_audit.py
 RES_0802_095D,checker,check_dos16_handlers.py;res0802_selector_restore_095d_cpu_audit.py
 RES_0899_0000,checker,check_dos16_handlers.py;res0899_quit_0000_cpu_audit.py
 RES_0899_0059,checker,check_dos16_handlers.py;res0899_readkey_0059_cpu_audit.py
-RES_0899_0104,audit,tools/overlay/res0768_pure_callees_cpu_audit.py
+RES_0899_0104,checker,check_dos16_handlers.py
 RES_0899_0122,checker,check_dos16_handlers.py
 RES_08AE_0000,checker,check_dos16_handlers.py;res08ae_time_0000_cpu_audit.py
 RES_08AE_006C,checker,check_dos16_handlers.py;res08ae_delay_006c_cpu_audit.py

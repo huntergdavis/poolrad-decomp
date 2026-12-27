@@ -31,10 +31,10 @@ OVL_001C_0EBC,readable,src/recovered/overlay_u1c_handler_0ebc_dos16.c,pr_ovl_001
 OVL_001C_0F08,readable,src/recovered/overlay_u1c_handler_0f08_dos16.c,pr_ovl_001c_0f08,"dos16 form, conditions on values"
 OVL_001C_10D1,readable,src/recovered/overlay_u1c_handler_10d1_dos16.c,pr_ovl_001c_10d1,"dos16 form, conditions on values"
 OVL_001C_125D,readable,src/recovered/overlay_u1c_handler_125d_dos16.c,pr_ovl_001c_125d,"dos16 form, conditions on values"
-OVL_001C_12C6,machine,src/recovered/overlay_u1c_party_strength_12c6_cpu.c,pr_u1c_party_strength_12c6_cpu,one case per instruction
+OVL_001C_12C6,readable,src/recovered/overlay_u1c_handler_12c6_dos16.c,pr_ovl_001c_12c6,"dos16 form, conditions on values"
 OVL_001C_13D7,readable,src/recovered/overlay_u1c_handler_13d7_dos16.c,pr_ovl_001c_13d7,"dos16 form, conditions on values"
-OVL_001C_1435,machine,src/recovered/overlay_u1c_party_stats_1435_cpu.c,pr_u1c_party_stats_1435_cpu,one case per instruction
-OVL_001C_1629,machine,src/recovered/overlay_u1c_party_surprise_1629_cpu.c,pr_u1c_party_surprise_1629_cpu,one case per instruction
+OVL_001C_1435,readable,src/recovered/overlay_u1c_handler_1435_dos16.c,pr_ovl_001c_1435,"dos16 form, conditions on values; A-LIMITED domain exclusion: 15A1 161B: CX=0 (empty party or byte-count wrap) excluded at both DIV CX instructions; selector 6BA7 reaches 15A1 and selector 6C1B reaches 161B. Original raises the divide error; C continues to write MEAN and attempts 13D7 at 15A8 and 1622 respectively; not modelled, see dos16.h; #2449."
+OVL_001C_1629,readable,src/recovered/overlay_u1c_handler_1629_dos16.c,pr_ovl_001c_1629,"dos16 form, conditions on values"
 OVL_001C_16C9,readable,src/recovered/overlay_u1c_handler_16c9_dos16.c,pr_ovl_001c_16c9,"dos16 form, conditions on values"
 OVL_001C_179B,readable,src/recovered/overlay_u1c_handler_179b_dos16.c,pr_ovl_001c_179b,"dos16 form, conditions on values"
 OVL_001C_18F8,readable,src/recovered/overlay_u1c_handler_18f8_dos16.c,pr_ovl_001c_18f8,"dos16 form, conditions on values"
@@ -116,11 +116,11 @@ OVL_0025_1A6F,readable,src/recovered/overlay_u25_handler_1a6f_dos16.c,pr_ovl_002
 OVL_0025_1CC3,readable,src/recovered/overlay_u25_handler_1cc3_dos16.c,pr_ovl_0025_1cc3,"dos16 form, conditions on values"
 OVL_0025_1DF0,readable,src/recovered/overlay_u25_handler_1df0_dos16.c,pr_ovl_0025_1df0,"dos16 form, conditions on values"
 OVL_0025_1EA6,readable,src/recovered/overlay_u25_handler_1ea6_dos16.c,pr_ovl_0025_1ea6,"dos16 form, conditions on values"
-OVL_0025_1FB1,machine,src/recovered/overlay_u25_entry23_1fb1.c,pr_u25_entry23_1fb1_composed,register machine of its own
+OVL_0025_1FB1,readable,src/recovered/overlay_u25_handler_1fb1_dos16.c,pr_ovl_0025_1fb1,"dos16 form, conditions on values"
 OVL_0025_20CC,readable,src/recovered/overlay_u25_handler_20cc_dos16.c,pr_ovl_0025_20cc,"dos16 form, conditions on values"
 OVL_002F_0000,readable,src/recovered/overlay_u2f_handler_0000_dos16.c,pr_ovl_002f_0000,"dos16 form, conditions on values"
 OVL_002F_007A,readable,src/recovered/overlay_u2f_handler_007a_dos16.c,pr_ovl_002f_007a,"dos16 form, conditions on values"
-OVL_002F_0131,machine,src/recovered/overlay_u2f_party_pick_0131.c,pr_u2f_party_pick_0131,register machine of its own
+OVL_002F_0131,readable,src/recovered/overlay_u2f_handler_0131_dos16.c,pr_ovl_002f_0131,"dos16 form, conditions on values"
 OVL_002F_01F6,readable,src/recovered/overlay_u2f_handler_01f6_dos16.c,pr_ovl_002f_01f6,"dos16 form, conditions on values"
 OVL_002F_031A,readable,src/recovered/overlay_u2f_handler_031a_dos16.c,pr_ovl_002f_031a,"dos16 form, conditions on values"
 OVL_002F_0666,readable,src/recovered/overlay_u2f_handler_0666_dos16.c,pr_ovl_002f_0666,"dos16 form, conditions on values"
@@ -145,7 +145,7 @@ OVL_0031_0FC1,readable,src/recovered/overlay_u31_handler_0fc1_dos16.c,pr_ovl_003
 OVL_0031_10D7,readable,src/recovered/overlay_u31_handler_10d7_dos16.c,pr_ovl_0031_10d7,"dos16 form, conditions on values"
 OVL_0031_128D,readable,src/recovered/overlay_u31_handler_128d_dos16.c,pr_ovl_0031_128d,"dos16 form, conditions on values"
 OVL_0031_13CA,readable,src/recovered/overlay_u31_handler_13ca_dos16.c,pr_ovl_0031_13ca,"dos16 form, conditions on values"
-OVL_0033_0000,machine,src/recovered/overlay_u33_grid_roll_0000.c,pr_u33_grid_roll_0000,register machine of its own
+OVL_0033_0000,readable,src/recovered/overlay_u33_handler_0000_dos16.c,pr_ovl_0033_0000,"dos16 form, conditions on values"
 OVL_0033_012B,readable,src/recovered/overlay_u33_handler_012b_dos16.c,pr_ovl_0033_012b,"dos16 form, conditions on values"
 OVL_0033_01AD,readable,src/recovered/overlay_u33_handler_01ad_dos16.c,pr_ovl_0033_01ad,"dos16 form, conditions on values"
 OVL_0033_0221,readable,src/recovered/overlay_u33_handler_0221_dos16.c,pr_ovl_0033_0221,"dos16 form, conditions on values"
@@ -157,8 +157,8 @@ OVL_0033_0810,readable,src/recovered/overlay_u33_handler_0810_dos16.c,pr_ovl_003
 OVL_0033_08A4,readable,src/recovered/overlay_u33_handler_08a4_dos16.c,pr_ovl_0033_08a4,"dos16 form, conditions on values; A-LIMITED open directions: 0933:taken 0937:taken 0ABF:taken"
 OVL_0033_0B97,readable,src/recovered/overlay_u33_handler_0b97_dos16.c,pr_ovl_0033_0b97,"dos16 form, conditions on values"
 OVL_0033_0BDE,readable,src/recovered/overlay_u33_handler_0bde_dos16.c,pr_ovl_0033_0bde,"dos16 form, conditions on values"
-OVL_0033_0D13,machine,src/recovered/overlay_u33_grid_pair_0d13.c,pr_u33_grid_pair_0d13,register machine of its own
-OVL_0033_0E9E,machine,src/recovered/overlay_u33_grid_bands_0e9e.c,pr_u33_grid_bands_0e9e,register machine of its own
+OVL_0033_0D13,readable,src/recovered/overlay_u33_handler_0d13_dos16.c,pr_ovl_0033_0d13,"dos16 form, conditions on values"
+OVL_0033_0E9E,readable,src/recovered/overlay_u33_handler_0e9e_dos16.c,pr_ovl_0033_0e9e,"dos16 form, conditions on values"
 OVL_0033_11B4,readable,src/recovered/overlay_u33_handler_11b4_dos16.c,pr_ovl_0033_11b4,"dos16 form, conditions on values"
 OVL_0033_1244,readable,src/recovered/overlay_u33_handler_1244_dos16.c,pr_ovl_0033_1244,"dos16 form, conditions on values"
 OVL_0033_12E1,readable,src/recovered/overlay_u33_handler_12e1_dos16.c,pr_ovl_0033_12e1,"dos16 form, conditions on values"
@@ -203,7 +203,7 @@ OVL_0038_0C06,readable,src/recovered/ecl_helpers.c,pr_rec_u38_entry30,no registe
 OVL_0038_0C15,readable,src/recovered/ecl_helpers.c,pr_rec_u38_entry31,no register machine
 OVL_0038_0C26,readable,src/recovered/overlay_unit38_effects.c,pr_u38_entry32,no register machine
 OVL_0038_0C4B,readable,src/recovered/overlay_u38_handler_0c4b_dos16.c,pr_ovl_0038_0c4b,"dos16 form, conditions on values"
-OVL_0038_0CC3,machine,src/recovered/overlay_u38_0cc3_cpu.c,pr_u38_0cc3_cpu,register machine of its own
+OVL_0038_0CC3,readable,src/recovered/overlay_u38_handler_0cc3_dos16.c,pr_ovl_0038_0cc3,"dos16 form, conditions on values"
 OVL_0038_0FAC,readable,src/recovered/overlay_u38_handler_0fac_dos16.c,pr_ovl_0038_0fac,"dos16 form, conditions on values"
 OVL_0038_101D,readable,src/recovered/overlay_u38_handler_101d_dos16.c,pr_ovl_0038_101d,"dos16 form, conditions on values"
 OVL_0038_1086,readable,src/recovered/overlay_u38_handler_1086_dos16.c,pr_ovl_0038_1086,"dos16 form, conditions on values"
@@ -212,7 +212,7 @@ OVL_0038_10DE,readable,src/recovered/overlay_u38_handler_10de_dos16.c,pr_ovl_003
 OVL_0038_1168,readable,src/recovered/overlay_u38_handler_1168_dos16.c,pr_ovl_0038_1168,"dos16 form, conditions on values"
 OVL_0038_11F9,readable,src/recovered/overlay_u38_handler_11f9_dos16.c,pr_ovl_0038_11f9,"dos16 form, conditions on values"
 OVL_0038_1276,readable,src/recovered/overlay_u38_handler_1276_dos16.c,pr_ovl_0038_1276,"dos16 form, conditions on values"
-OVL_0038_12B2,machine,src/recovered/overlay_u38_effect_match_12b2.c,pr_u38_effect_match_12b2,register machine of its own
+OVL_0038_12B2,readable,src/recovered/overlay_u38_handler_12b2_dos16.c,pr_ovl_0038_12b2,"dos16 form, conditions on values"
 OVL_0038_12FB,readable,src/recovered/overlay_u38_handler_12fb_dos16.c,pr_ovl_0038_12fb,"dos16 form, conditions on values"
 OVL_0038_133F,readable,src/recovered/overlay_u38_handler_133f_dos16.c,pr_ovl_0038_133f,"dos16 form, conditions on values"
 OVL_0038_1355,readable,src/recovered/overlay_u38_handler_1355_dos16.c,pr_ovl_0038_1355,"dos16 form, conditions on values"
@@ -345,7 +345,7 @@ OVL_0068_073B,readable,src/recovered/overlay_u68_handler_073b_dos16.c,pr_ovl_006
 OVL_0068_0818,readable,src/recovered/overlay_u68_handler_0818_dos16.c,pr_ovl_0068_0818,"dos16 form, conditions on values"
 OVL_0068_0989,readable,src/recovered/overlay_u68_handler_0989_dos16.c,pr_ovl_0068_0989,"dos16 form, conditions on values"
 OVL_0068_0D6D,readable,src/recovered/overlay_u68_handler_0d6d_dos16.c,pr_ovl_0068_0d6d,"dos16 form, conditions on values"
-OVL_006A_0000,machine,src/recovered/overlay_u6a_record_weight_0000.c,pr_u6a_record_weight_0000,register machine of its own
+OVL_006A_0000,readable,src/recovered/overlay_u6a_handler_0000_dos16.c,pr_ovl_006a_0000,"dos16 form, conditions on values"
 OVL_006A_0159,readable,src/recovered/overlay_u6a_handler_0159_dos16.c,pr_ovl_006a_0159,"dos16 form, conditions on values"
 OVL_006A_019C,readable,src/recovered/overlay_u6a_handler_019c_dos16.c,pr_ovl_006a_019c,"dos16 form, conditions on values"
 OVL_006A_0214,readable,src/recovered/overlay_u6a_handler_0214_dos16.c,pr_ovl_006a_0214,"dos16 form, conditions on values"
@@ -361,7 +361,7 @@ OVL_006A_0E37,readable,src/recovered/overlay_u6a_handler_0e37_dos16.c,pr_ovl_006
 OVL_006A_0FBC,readable,src/recovered/overlay_u6a_handler_0fbc_dos16.c,pr_ovl_006a_0fbc,"dos16 form, conditions on values"
 OVL_006A_13F1,readable,src/recovered/overlay_u6a_handler_13f1_dos16.c,pr_ovl_006a_13f1,"dos16 form, conditions on values"
 OVL_006A_14A9,readable,src/recovered/overlay_u6a_handler_14a9_dos16.c,pr_ovl_006a_14a9,"dos16 form, conditions on values; A-LIMITED open directions: 15C9:fallthrough 15CF:fallthrough 15CF:taken 15D7:fallthrough"
-OVL_006A_1601,machine,src/recovered/overlay_u6a_party_after_1601.c,pr_u6a_party_after_1601,register machine of its own
+OVL_006A_1601,readable,src/recovered/overlay_u6a_handler_1601_dos16.c,pr_ovl_006a_1601,"dos16 form, conditions on values"
 OVL_006A_1780,readable,src/recovered/overlay_u6a_handler_1780_dos16.c,pr_ovl_006a_1780,"dos16 form, conditions on values"
 OVL_006A_18E5,readable,src/recovered/overlay_u6a_handler_18e5_dos16.c,pr_ovl_006a_18e5,"dos16 form, conditions on values"
 OVL_006A_1A97,readable,src/recovered/overlay_u6a_handler_1a97_dos16.c,pr_ovl_006a_1a97,"dos16 form, conditions on values"
@@ -443,7 +443,7 @@ OVL_007F_00A8,readable,src/recovered/overlay_u7f_handler_00a8_dos16.c,pr_ovl_007
 OVL_007F_0130,readable,src/recovered/overlay_u7f_div5.c,pr_u7f_entry10,no register machine
 OVL_007F_0185,readable,src/recovered/overlay_u7f_div5_dwords.c,pr_u7f_entry11,no register machine
 OVL_007F_0203,readable,src/recovered/overlay_u7f_handler_0203_dos16.c,pr_ovl_007f_0203,"dos16 form, conditions on values"
-OVL_007F_0294,machine,src/recovered/overlay_u7f_number_0294_cpu.c,pr_u7f_number_0294_cpu,register machine of its own
+OVL_007F_0294,readable,src/recovered/overlay_u7f_handler_0294_dos16.c,pr_ovl_007f_0294,"dos16 form, conditions on values"
 OVL_007F_044C,readable,src/recovered/overlay_u7f_handler_044c_dos16.c,pr_ovl_007f_044c,"dos16 form, conditions on values"
 OVL_007F_0508,readable,src/recovered/overlay_u7f_handler_0508_dos16.c,pr_ovl_007f_0508,"dos16 form, conditions on values"
 OVL_007F_05E0,readable,src/recovered/overlay_u7f_handler_05e0_dos16.c,pr_ovl_007f_05e0,"dos16 form, conditions on values"
@@ -457,7 +457,7 @@ OVL_007F_0FD2,readable,src/recovered/overlay_u7f_handler_0fd2_dos16.c,pr_ovl_007
 OVL_007F_1010,readable,src/recovered/overlay_u7f_handler_1010_dos16.c,pr_ovl_007f_1010,"dos16 form, conditions on values; A-LIMITED open directions: 1480:taken"
 OVL_007F_19B2,readable,src/recovered/overlay_u7f_handler_19b2_dos16.c,pr_ovl_007f_19b2,"dos16 form, conditions on values"
 OVL_0086_008A,readable,src/recovered/overlay_u86_handler_008a_dos16.c,pr_ovl_0086_008a,"dos16 form, conditions on values"
-OVL_0086_028D,machine,src/recovered/overlay_u86_string_node_028d.c,pr_u86_string_node_028d,one case per instruction
+OVL_0086_028D,readable,src/recovered/overlay_u86_handler_028d_dos16.c,pr_ovl_0086_028d,"dos16 form, conditions on values"
 OVL_0086_044E,readable,src/recovered/overlay_u86_handler_044e_dos16.c,pr_ovl_0086_044e,"dos16 form, conditions on values"
 OVL_0086_051C,readable,src/recovered/overlay_u86_handler_051c_dos16.c,pr_ovl_0086_051c,"dos16 form, conditions on values"
 OVL_0086_059C,readable,src/recovered/overlay_u86_handler_059c_dos16.c,pr_ovl_0086_059c,"dos16 form, conditions on values"
@@ -701,7 +701,7 @@ RES_0464_007B,readable,src/recovered/resident_0464_007b_dos16.c,pr_res_0464_007b
 RES_0464_00CF,readable,src/recovered/resident_0464_00cf_dos16.c,pr_res_0464_00cf,"dos16 form, conditions on values"
 RES_0464_00FF,readable,src/recovered/resident_0464_00ff_dos16.c,pr_res_0464_00ff,"dos16 form, conditions on values"
 RES_0464_0111,readable,src/recovered/resident_0464_0111_dos16.c,pr_res_0464_0111,"dos16 form, conditions on values"
-RES_0464_02A5,machine,src/recovered/resident_0464_postprocess_02a5_cpu.c,pr_r0464_postprocess_02a5_cpu,one case per instruction
+RES_0464_02A5,readable,src/recovered/resident_0464_02a5_dos16.c,pr_res_0464_02a5,"dos16 form, conditions on values; A-LIMITED open directions: 02FE:fallthrough 031B:fallthrough 0621:fallthrough 063E:fallthrough; unrun instruction starts: 0300 031D 0623 0640; both outcomes: limits27 independent report, RES_0464_02A5 sole predecessors and appendix"
 RES_0464_08D4,readable,src/recovered/resident_0464_08d4_dos16.c,pr_res_0464_08d4,"dos16 form, conditions on values; A-LIMITED open directions: 09F4:fallthrough 0AD0:fallthrough 0BDE:fallthrough 0CCA:fallthrough; unrun instruction starts: 09F6 0AD2 0BE0 0CCC; both outcomes: V2-30 lines 10, 14–21"
 RES_0464_0D71,readable,src/recovered/resident_0464_0d71_dos16.c,pr_res_0464_0d71,"dos16 form, conditions on values; A-LIMITED open directions: 0E29:taken 0E62:fallthrough 0EA6:fallthrough 0FAA:taken 111F:fallthrough 1313:fallthrough"
 RES_0464_1484,readable,src/recovered/resident_0464_1484_dos16.c,pr_res_0464_1484,"dos16 form, conditions on values"
@@ -718,14 +718,14 @@ RES_0464_2A0D,readable,src/recovered/resident_0464_2a0d_dos16.c,pr_res_0464_2a0d
 RES_0709_0000,readable,src/recovered/resident_0709_0000_dos16.c,pr_res_0709_0000,"dos16 form, conditions on values"
 RES_0709_0071,readable,src/recovered/resident_0709_0071_dos16.c,pr_res_0709_0071,"dos16 form, conditions on values"
 RES_0709_00A0,readable,src/recovered/resident_0709_00a0_dos16.c,pr_res_0709_00a0,"dos16 form, conditions on values"
-RES_0709_00B7,machine,src/recovered/resident_0709_rect_fill_00b7_cpu.c,pr_r0709_rect_fill_00b7_cpu,one case per instruction
+RES_0709_00B7,readable,src/recovered/resident_0709_00b7_dos16.c,pr_res_0709_00b7,"dos16 form, conditions on values; A-LIMITED open directions: 011A:taken"
 RES_0709_017C,readable,src/recovered/resident_0709_017c_dos16.c,pr_res_0709_017c,"dos16 form, conditions on values"
-RES_0709_01DF,machine,src/recovered/resident_0709_glyph_01df_cpu.c,pr_r0709_glyph_01df_cpu,one case per instruction
+RES_0709_01DF,readable,src/recovered/resident_0709_01df_dos16.c,pr_res_0709_01df,"dos16 form, conditions on values; A-LIMITED open directions: 0595:taken"
 RES_0709_05EB,readable,src/recovered/resident_0709_05eb_dos16.c,pr_res_0709_05eb,"dos16 form, conditions on values; A-LIMITED open directions: 05F2:taken 05FE:taken"
 RES_0709_0626,readable,src/recovered/resident_0709_0626_dos16.c,pr_res_0709_0626,"dos16 form, conditions on values"
 RES_0709_06A7,readable,src/recovered/resident_0709_06a7_dos16.c,pr_res_0709_06a7,"dos16 form, conditions on values"
 RES_0709_0714,readable,src/recovered/resident_0709_0714_dos16.c,pr_res_0709_0714,"dos16 form, conditions on values"
-RES_0709_0768,machine,src/recovered/resident_0709_printer_0768_cpu.c,pr_r0709_printer_0768_cpu,register machine of its own
+RES_0709_0768,readable,src/recovered/resident_0709_0768_dos16.c,pr_res_0709_0768,"dos16 form, conditions on values; A-LIMITED open directions: 093B:fallthrough 094A:fallthrough 094A:taken; unrun instruction starts: 093D 0941 0943 0945 094A 094C 0950 0951 0952; both outcomes: limits27 independent report, RES_0709_0768 all ingress/unrun paths and appendix; unrun refusal sites: 0952"
 RES_0709_09E3,readable,src/recovered/resident_0709_09e3_dos16.c,pr_res_0709_09e3,"dos16 form, conditions on values"
 RES_0709_0B66,readable,src/recovered/resident_0709_0b66_dos16.c,pr_res_0709_0b66,"dos16 form, conditions on values"
 RES_0709_0BF5,readable,src/recovered/resident_0709_0bf5_dos16.c,pr_res_0709_0bf5,"dos16 form, conditions on values"
@@ -753,7 +753,7 @@ RES_0802_094A,readable,src/recovered/resident_0802_094a_dos16.c,pr_res_0802_094a
 RES_0802_095D,readable,src/recovered/resident_0802_095d_dos16.c,pr_res_0802_095d,"dos16 form, conditions on values"
 RES_0899_0000,readable,src/recovered/resident_0899_0000_dos16.c,pr_res_0899_0000,"dos16 form, conditions on values"
 RES_0899_0059,readable,src/recovered/resident_0899_0059_dos16.c,pr_res_0899_0059,"dos16 form, conditions on values"
-RES_0899_0104,machine,src/recovered/resident_0899_idle_0104_cpu.c,pr_r0899_idle_0104_cpu,register machine of its own
+RES_0899_0104,readable,src/recovered/resident_0899_0104_dos16.c,pr_res_0899_0104,"dos16 form, conditions on values; A-LIMITED open directions: 0113:fallthrough 0113:taken; unrun instruction starts: 010C 0111 0113 0115 0116 0119 011C; both outcomes: Sol 4 r26 independent report, All 14 starts and C/stack and both static successors; unrun refusal sites: 010C 0116"
 RES_0899_0122,readable,src/recovered/resident_0899_0122_dos16.c,pr_res_0899_0122,"dos16 form, conditions on values"
 RES_08AE_0000,readable,src/recovered/resident_08ae_0000_dos16.c,pr_res_08ae_0000,"dos16 form, conditions on values"
 RES_08AE_006C,readable,src/recovered/resident_08ae_006c_dos16.c,pr_res_08ae_006c,"dos16 form, conditions on values"
