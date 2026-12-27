@@ -1,8 +1,6 @@
 /* OVL_03BD_10C7, GAME.OVR unit 3BDh [10C7h,1206h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
-#include "dos16.h"
-#include "ds_names.h"
-#include "poolrad/readable/dos_helpers.h"
+#include "internal.h"
 
 DOS16_CALL_FAR(0AF8, 1366)
 DOS16_CALL_FAR(0AF8, 0B0B)

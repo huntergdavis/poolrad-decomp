@@ -1,9 +1,6 @@
 /* OVL_0068_073B, GAME.OVR unit 68h [073Bh,07F4h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
-#include "dos16.h"
-#include "ds_names.h"
-#include "door_map_names.h"
-#include "poolrad/readable/dos_helpers.h"
+#include "internal.h"
 
 DOS16_CALL_FAR(08AE, 00DC)
 DOS16_CALL_FAR(03D5, 002A)

@@ -1,6 +1,6 @@
 {
  "id": "OVL_0068_0294",
- "source": "src/recovered/overlay_u68_handler_0294_dos16.c",
+ "source": "src/game/map/bash_door.c",
  "symbol": "pr_ovl_0068_0294",
  "unit": 104,
  "start": 660,

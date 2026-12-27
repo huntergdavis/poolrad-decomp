@@ -1,6 +1,6 @@
 # Unit 0x3bd entry 4 (+0x057A, stub 0x3D5:0x0034): full translation (cell lookup)
 
-`src/recovered/overlay_u3bd_cell.c` translates DOS v1.3 `GAME.OVR` unit
+`src/game/map/lookup_geo_quarter2_cell_byte.c` translates DOS v1.3 `GAME.OVR` unit
 `0x3bd` public entry 4, the routine five fixup-confirmed callers invoke
 with the party x/y bytes `[0x6AAD]`/`[0x6AAE]` to read one byte of the
 1,024-byte buffer at far `[0x6A5C]` that entry 7 fills

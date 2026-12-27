@@ -2,7 +2,7 @@
  * docs/re/U68_UP_PREFLIGHT_068D.md. Every instruction path is reproduced in
  * the original's order; the far call goes through the merged unit 0x3bd
  * entry 3 translation. */
-#include "poolrad/recovered/overlay_u68_up_preflight.h"
+#include "poolrad/game/map.h"
 
 #include <string.h>
 

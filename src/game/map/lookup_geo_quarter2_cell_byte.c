@@ -2,7 +2,7 @@
  * local leaf it near-calls (+0x031F); see docs/re/U3BD_CELL_ENTRY4.md.
  * Every instruction path is reproduced in the original's order; the two
  * data-segment reads are explicit state. */
-#include "poolrad/recovered/overlay_u3bd_cell.h"
+#include "poolrad/game/map.h"
 
 #include <string.h>
 

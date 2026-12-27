@@ -1,6 +1,6 @@
 {
  "id": "OVL_03BD_031F",
- "source": "src/recovered/overlay_u3bd_handler_031f_dos16.c",
+ "source": "src/game/map/is_in_map_grid.c",
  "symbol": "pr_ovl_03bd_031f",
  "unit": 957,
  "start": 799,

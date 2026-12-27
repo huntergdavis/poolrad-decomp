@@ -21,6 +21,9 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/overlay"))
+from model_sources import SOURCE_PREFIXES, is_source  # noqa: E402
+
 CSV = ROOT / "docs/readable/names.csv"
 COLUMNS = ("name kind id value confidence source quote source2 quote2 far_call "
            "near_call note type site same_as").split()
@@ -97,7 +100,7 @@ def check_source(source, quote, cache):
     if not source or not fold(quote):
         return "missing source or quote"
     path = ROOT / source
-    if (not source.startswith(("docs/re/", "docs/formats/", "src/recovered/"))
+    if (not source.startswith(("docs/re/", "docs/formats/") + SOURCE_PREFIXES)
             or Path(source).as_posix() != source or ".." in path.parts
             or path.resolve() != path or not path.is_file()):
         return f"not a local evidence file: {source}"
@@ -171,7 +174,7 @@ def check_operand(p, key, files, cache):
                 (":ARG:" in origin and origin.split(":")[1] != routine)):
             raise ValueError("origin does not match this operand")
 
-    if files.get(routine) != p["source"] or not p["source"].startswith("src/recovered/"):
+    if files.get(routine) != p["source"] or not is_source(p["source"]):
         raise ValueError("primary witness is not the credited file")
     if p["source"] == p["source2"] or not p["note"].strip():
         raise ValueError("need two distinct witnesses and a note")

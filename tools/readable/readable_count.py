@@ -30,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/overlay"))
+from model_sources import SOURCE_ROOTS  # noqa: E402
 import start_unit_rows  # noqa: E402  (the one spelling of the two unit 16h routines)
 
 TABLE, PROGRESS = "docs/re/readable_c.csv", "docs/re/readable_progress.json"
@@ -56,14 +57,12 @@ def strip(text):
     return re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"', one, text, flags=re.S).replace("\\\n", " ")
 
 
-@lru_cache(maxsize=None)
-def parse(root, rel):
-    """(functions, function-like and other macros, dos16 handler names, is dos16 form) of one C file."""
-    text = (Path(root) / rel).read_text(errors="replace")
-    code = strip(text)
-    macros = {m[1]: m[2] for m in re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)(?:\([^)]*\))?[ \t]*(.*)$", code)}
-    code = re.sub(r"(?m)^[ \t]*#.*$", "", code)
-    functions, depth, start, opened = {}, 0, 0, 0
+HANDLER = re.compile(r"\bDOS16_HANDLER\w*\s*\(\s*(\w+)\s*,[^,]*,\s*(\w+)")
+
+
+def definitions(code):
+    """Yield top-level bodies before combining helpers or indexing by name."""
+    depth, start, opened = 0, 0, 0
     for i, ch in enumerate(code):
         if ch == "{":
             if depth == 0:
@@ -81,14 +80,59 @@ def parse(root, rel):
                             break
                     name = re.search(r"(\w+)\s*$", head[max(0, q - 120):q])
                     if name:
-                        functions[name[1]] = code[opened:i + 1]
+                        yield name[1], code[opened:i + 1]
                 start = i + 1
         elif ch == ";" and depth == 0:
             start = i + 1
-    handlers = {m[1]: m[2] for m in re.finditer(r"DOS16_HANDLER\w*\(\s*(\w+)\s*,[^,]*,\s*(\w+)", code)}
+
+
+def check_locations(root, rows):
+    """Each stable ID must have exactly one definition of its credited symbol.
+
+    Look in both trees, including unlisted files. A declaration, header helper,
+    address in a comment or differently named trial is not a definition.
+    """
+    root = Path(root).resolve()
+    found = {r["credited_symbol"]: [] for r in rows}
+    if len(found) != len(rows):
+        raise ValueError("multiple IDs claim the same credited symbol")
+    for folder in SOURCE_ROOTS:
+        for path in sorted((root / folder).rglob("*.c")):
+            rel = path.relative_to(root).as_posix()
+            if path.resolve() != path:
+                raise ValueError(f"non-local model source: {rel}")
+            text = path.read_text(errors="replace")
+            if not any(m[0] in found for m in re.finditer(r"\b\w+", text)):
+                continue
+            code = re.sub(r"(?m)^[ \t]*#.*$", "", strip(text))
+            bodies = [name for name, _ in definitions(code)]
+            for name in bodies:
+                if name in found:
+                    found[name].append(rel)
+            for match in HANDLER.finditer(code):
+                if match[1] in found:
+                    if match[2] not in bodies:
+                        raise ValueError(f"{rel}: no body for {match[1]} ({match[2]})")
+                    found[match[1]].append(rel)
+    for row in rows:
+        symbol = row["credited_symbol"]
+        if found[symbol] != [row["credited_file"]]:
+            raise ValueError(f"{row['id']}: expected one definition of {symbol} in "
+                             f"{row['credited_file']}, found {found[symbol]}")
+
+
+@lru_cache(maxsize=None)
+def parse(root, rel):
+    """(functions, function-like and other macros, dos16 handler names, is dos16 form) of one C file."""
+    text = (Path(root) / rel).read_text(errors="replace")
+    code = strip(text)
+    macros = {m[1]: m[2] for m in re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)(?:\([^)]*\))?[ \t]*(.*)$", code)}
+    code = re.sub(r"(?m)^[ \t]*#.*$", "", code)
+    functions = dict(definitions(code))
+    handlers = {m[1]: m[2] for m in HANDLER.finditer(code)}
     # helpers and macros of the repository's own headers belong to the row; dos16.h is the shared form itself
     for name in INCLUDE.findall(text):
-        for folder in (str(Path(rel).parent), "include"):
+        for folder in (str(Path(rel).parent), "include", "src/recovered"):
             header = Path(folder) / name
             if Path(name).name != "dos16.h" and (Path(root) / header).is_file():
                 more = parse(root, header.as_posix())
@@ -243,6 +287,7 @@ def build(root):
     if ids != sorted(set(ids)) or set(ids) != set(credited):
         raise ValueError(f"{TABLE} must list every credited routine once, sorted; "
                          f"wrong: {sorted(set(ids) ^ set(credited))[:5]}")
+    check_locations(root, rows)
     limited = limited_scopes(root)
     if limited.keys() - set(ids):
         raise ValueError(f"A-LIMITED scope for uncredited rows: {sorted(limited.keys() - set(ids))}")

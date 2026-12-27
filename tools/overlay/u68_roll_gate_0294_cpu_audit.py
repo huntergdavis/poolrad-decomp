@@ -15,7 +15,7 @@ ENTRY, END = 0x0294, 0x04DF
 ROLLS = (0x300,0x319,0x33D,0x35A,0x373,0x38C,0x3C2,0x3E0,0x3FD,0x425,0x442,0x45B)
 MARKS = (0x491,0x4CF)
 SOURCES = ("overlay_u68_roll_gate_0294", "overlay_u68_map_update_0109_cpu",
-           "overlay_u3bd_field", "overlay_u3bd_nibble", "overlay_u3bd_lookup_fullstate",
+           "overlay_u3bd_lookup_fullstate",
            "overlay_u3bd_in_grid_031f", "overlay_u9e_entry8_fullstate_compose_0de3",
            "overlay_u9e_entry8_fullstate_prefix_0de3", "overlay_u9e_entry8_fullstate_loop_0e05",
            "overlay_u9e_entry8_fullstate_postcall_0e13", "overlay_u9e_entry8_fullstate_tail_0e1f",
@@ -68,6 +68,8 @@ def source():
 def library(directory):
     path=directory/'roll.so'
     subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Wpedantic','-Werror','-O2','-fPIC','-shared','-I',str(ROOT/'include'),
+                    str(ROOT / 'src/game/map/map_effective_door_state.c'),
+                    str(ROOT / 'src/game/map/map_wall_nibble.c'),
                     *[str(ROOT/'src/recovered'/(s+'.c')) for s in SOURCES],'-o',str(path)],check=True)
     lib=ctypes.CDLL(str(path));fn=lib.pr_u68_roll_gate_0294_cpu
     fn.argtypes=[ctypes.POINTER(ctypes.c_uint8),ctypes.c_size_t,ctypes.POINTER(Cpu),ctypes.c_uint,ctypes.c_uint,ctypes.POINTER(Diagnostic)]

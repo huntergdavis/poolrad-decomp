@@ -17,6 +17,7 @@ import re
 
 import check_checker_builds as checker_contracts
 import checker_execution
+from model_sources import is_source, SOURCE_PATTERN
 from credited_without_identity import credit_allowed
 import owner_countable
 import start_unit_rows
@@ -193,10 +194,10 @@ def reconcile(queue, root):
                 continue
             doc = record["evidence_doc"]
             text = read(doc).decode()
-            sources = sorted(set(re.findall(r"src/recovered/[A-Za-z0-9_./-]+\.c\b", text)) |
+            sources = sorted(set(SOURCE_PATTERN.findall(text)) |
                              {"src/recovered/" + name for name in
                               re.findall(r"\b([A-Za-z0-9_]+\.c)\b", text)})
-            sources = [source for source in sources if (root / source).is_file()]
+            sources = [source for source in sources if is_source(source) and (root / source).is_file()]
             if record["id"] in DOCUMENTED_SOURCES:
                 source, symbol = DOCUMENTED_SOURCES[record["id"]]
                 source_text = read(source).decode()
@@ -227,7 +228,7 @@ def reconcile(queue, root):
                     if not source.is_relative_to(root):
                         continue
                     source = source.relative_to(root)
-                if source.as_posix().startswith("src/recovered/") and (root / source).is_file():
+                if is_source(source.as_posix()) and (root / source).is_file():
                     sources.add(source.as_posix())
         direct_sources[path] = sorted(sources)
     missing_paths = [path for path in selected_paths if not direct_sources[path]]

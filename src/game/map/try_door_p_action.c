@@ -1,9 +1,7 @@
 /* OVL_0068_04DF: Roll 1d100 for successive party members until success or
  * a nil link. On success, mark the current facing and the opposite facing
  * in the adjacent cell. No arguments; AL returns the success byte. */
-#include "dos16.h"
-#include "ds_names.h"
-#include "poolrad/readable/dos_helpers.h"
+#include "internal.h"
 
 /* DS:6DDF - byte cleared after the scan, even for an empty list */
 

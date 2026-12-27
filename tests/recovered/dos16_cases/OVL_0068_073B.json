@@ -1,6 +1,6 @@
 {
  "id": "OVL_0068_073B",
- "source": "src/recovered/overlay_u68_handler_073b_dos16.c",
+ "source": "src/game/map/commit_wrapped_party_step.c",
  "symbol": "pr_ovl_0068_073b",
  "unit": 104,
  "start": 1851,

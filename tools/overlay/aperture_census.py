@@ -18,8 +18,9 @@ import re
 import sys
 from pathlib import Path
 
+from model_sources import HEADER_ROOTS, model_files
+
 ROOT = Path(__file__).resolve().parents[2]
-SRC, INC = ROOT / "src/recovered", ROOT / "include/poolrad/recovered"
 OBSERVABILITY = ROOT / "docs/re/aperture_observability.csv"
 PAIRS = ROOT / "docs/re/aperture_pairs.csv"
 DECLARES = re.compile(r"A0000|AFFFF|aperture", re.I)
@@ -157,7 +158,7 @@ def flat_callees(code, flat_functions, uses_bus):
 
 
 def models():
-    headers = {p.name: read(p) for p in INC.glob("*.h")}
+    headers = {p.name: read(p) for folder in HEADER_ROOTS for p in (ROOT / folder).rglob("*.h")}
     bus_headers = {n for n, t in headers.items() if re.search(r"\bpr_bus\b", t) and n != "memory_bus.h"}
     flat_functions = {}
     for name, text in headers.items():
@@ -167,7 +168,7 @@ def models():
     # CALLEE_SCAN above can stand in for every per-name search below.
     assert all(re.fullmatch(r"pr_[a-z0-9_]+", name) for name in flat_functions)
     rows = []
-    for path in sorted(SRC.glob("*.c")):
+    for path in model_files(ROOT):
         text = read(path)
         code = strip(text)
         header = headers.get(path.stem + ".h", "")

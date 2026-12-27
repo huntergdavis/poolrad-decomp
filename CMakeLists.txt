@@ -574,7 +574,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u33_handler_1403_dos16.c
                                     src/recovered/overlay_u33_handler_1434_dos16.c
                                     src/recovered/overlay_u5e_handler_263d_dos16.c
-                                    src/recovered/overlay_u68_handler_04df_dos16.c
+                                    src/game/map/try_door_p_action.c
                                     src/recovered/overlay_u6a_handler_0159_dos16.c
                                     src/recovered/overlay_u6a_handler_025c_dos16.c
                                     src/recovered/overlay_u6a_handler_0e37_dos16.c
@@ -589,7 +589,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u7f_handler_0508_dos16.c
                                     src/recovered/overlay_u7f_handler_05e0_dos16.c
                                     src/recovered/overlay_u3bd_handler_0211_dos16.c
-                                    src/recovered/overlay_u3bd_handler_031f_dos16.c
+                                    src/game/map/is_in_map_grid.c
                                     src/recovered/overlay_u3c2_handler_0000_dos16.c
                                     src/recovered/overlay_u3c2_handler_01a0_dos16.c
                                     src/recovered/overlay_u3c2_handler_02cc_dos16.c
@@ -857,8 +857,8 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u5e_handler_08b2_dos16.c
                                     src/recovered/overlay_u5e_handler_1406_dos16.c
                                     src/recovered/overlay_u5e_handler_1e16_dos16.c
-                                    src/recovered/overlay_u68_handler_0294_dos16.c
-                                    src/recovered/overlay_u68_handler_0d6d_dos16.c
+                                    src/game/map/bash_door.c
+                                    src/game/map/dispatch_map_move_and_obstacle.c
                                     src/recovered/overlay_u6c_handler_42ed_dos16.c
                                     src/recovered/overlay_u7f_handler_0ceb_dos16.c
                                     src/recovered/overlay_u3b0_handler_03bd_dos16.c
@@ -918,7 +918,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u86_handler_008a_dos16.c
                                     src/recovered/overlay_u86_handler_295b_dos16.c
                                     src/recovered/overlay_u5e_handler_37e4_dos16.c
-                                    src/recovered/overlay_u68_handler_0989_dos16.c
+                                    src/game/map/dispatch_exploration_map_keys.c
                                     src/recovered/overlay_u77_handler_14d0_dos16.c
                                     src/recovered/resident_00ba_0442_dos16.c
                                     src/recovered/overlay_u3c6_handler_07d4_dos16.c
@@ -1111,7 +1111,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u38_handler_1aaa_dos16.c
                                     src/recovered/overlay_u38_handler_2f57_dos16.c
                                     src/recovered/overlay_u5e_handler_0123_dos16.c
-                                    src/recovered/overlay_u68_handler_0818_dos16.c
+                                    src/game/map/try_tile_map_step.c
                                     src/recovered/overlay_u6a_handler_1e6f_dos16.c
                                     src/recovered/overlay_u6f_handler_0010_dos16.c
                                     src/recovered/overlay_u6f_handler_22d5_dos16.c
@@ -1170,14 +1170,14 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u9e_handler_1656_dos16.c
                                     src/recovered/overlay_u3c6_handler_02d5_dos16.c
                                     src/recovered/overlay_u86_handler_0a91_dos16.c
-                                    src/recovered/overlay_u3bd_handler_10c7_dos16.c
+                                    src/game/map/load_3d_map_geometry.c
                                     src/recovered/overlay_u9e_handler_175d_dos16.c
                                     src/recovered/overlay_u86_handler_266b_dos16.c
                                     src/recovered/overlay_u33_handler_1e31_dos16.c
                                     src/recovered/overlay_u1c_handler_179b_dos16.c
                                     src/recovered/overlay_u5e_handler_2414_dos16.c
                                     src/recovered/overlay_u38_handler_0058_dos16.c
-                                    src/recovered/overlay_u68_handler_073b_dos16.c
+                                    src/game/map/commit_wrapped_party_step.c
                                     src/recovered/overlay_u9e_handler_1869_dos16.c
                                     src/recovered/overlay_u3ce_handler_0022_dos16.c
                                     src/recovered/overlay_u1c_handler_0bd1_dos16.c
@@ -1215,8 +1215,8 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_03f1_clear_0137_cpu.c
                                     src/recovered/slot_a_glyph_plane_byte.c
                                     src/recovered/u19_row14_cpu_sources.c
-                                    src/recovered/overlay_u3bd_cell.c
-                                    src/recovered/overlay_u3bd_nibble.c
+                                    src/game/map/lookup_geo_quarter2_cell_byte.c
+                                    src/game/map/map_wall_nibble.c
                                     src/recovered/overlay_u3bd_first_wall.c
                                     src/recovered/overlay_u3bd_view9_wall.c
                                     src/recovered/overlay_u3bd_loop_reset_07c7.c
@@ -1239,8 +1239,8 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u40c_tile_plane.c
                                     src/recovered/overlay_u40c_group3_tile_plane.c
                                     src/recovered/resident_464_group3_dirty_metadata.c
-                                    src/recovered/overlay_u3bd_field.c
-                                    src/recovered/overlay_u25_move.c
+                                    src/game/map/map_effective_door_state.c
+                                    src/game/map/step_party_and_refresh_geo_cache.c
                                     src/recovered/overlay_u25_entry1_0136.c
                                     src/recovered/overlay_u25_tilde_caps_156d.c
                                     src/recovered/overlay_u25_entry14_1788.c
@@ -1428,13 +1428,13 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u38_effects_install_31a2.c
                                     src/recovered/overlay_u77_stack_189d.c
                                     src/recovered/overlay_u77_stack_189d_cpu.c
-                                    src/recovered/overlay_u68_up_preflight.c
+                                    src/game/map/preflight_up_grid_boundary.c
                                     src/recovered/overlay_u77_spell_299c.c
                                     src/recovered/overlay_u68_coordinate_writer.c
                                     src/recovered/overlay_u68_entry1.c
                                     src/recovered/overlay_u68_entry1_prefix.c
                                     src/recovered/overlay_u68_party_byte_0236.c
-                                    src/recovered/overlay_u68_field_clear_0000.c
+                                    src/game/map/clear_door_direction_field.c
                                     src/recovered/overlay_u68_roll_gate_0294.c
                                     src/recovered/overlay_u68_tile_step_0818.c
                                     src/recovered/overlay_u1c_loop_3387.c
@@ -1550,9 +1550,9 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u1c_exit_0001.c
                                     src/recovered/overlay_u68_record_scan.c
                                     src/recovered/overlay_u68_list_search.c
-                                    src/recovered/overlay_u68_record_clear.c
+                                    src/game/map/consume_knock_slot_for_door_k_action.c
                                     src/recovered/overlay_u68_movement_flag.c
-                                    src/recovered/overlay_u68_map_update.c
+                                    src/game/map/set_door_state_to_one.c
                                     src/recovered/overlay_u68_map_update_0109_cpu.c
                                     src/recovered/overlay_u68_movement_flag_04df_cpu.c
                                     src/recovered/overlay_u68_entry2_up.c

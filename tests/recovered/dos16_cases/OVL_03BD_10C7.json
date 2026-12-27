@@ -1,6 +1,6 @@
 {
  "id": "OVL_03BD_10C7",
- "source": "src/recovered/overlay_u3bd_handler_10c7_dos16.c",
+ "source": "src/game/map/load_3d_map_geometry.c",
  "symbol": "pr_ovl_03bd_10c7",
  "unit": 957,
  "start": 4295,

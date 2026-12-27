@@ -4,23 +4,17 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import signal
 import subprocess
 import sys
+
+from model_sources import cmake_sources
 
 CANNOT_RUN = 4
 NOT_COVERED = 5
 HEAVY = Path(__file__).resolve().parents[3] / 'poolrad-heavy.sh'
 PROFILES = 'tools/overlay/checker_execution_profiles.json'
 MEDIA = ('resources/DOS/POOLRAD/START.EXE', 'resources/DOS/POOLRAD/GAME.OVR')
-
-
-def cmake_sources(root):
-    """The tracked C source universe, from CMake rather than a maintained row map."""
-    text = (root / 'CMakeLists.txt').read_text()
-    text = re.sub(r'#[^\n]*', '', text)
-    return {Path(s) for s in re.findall(r'(?<![\w/])src/recovered/[\w./-]+\.c\b', text)}
 
 
 def source_map(root, paths, compiler_commands):
@@ -31,14 +25,14 @@ def source_map(root, paths, compiler_commands):
     """
     universe = cmake_sources(root)
     if not universe:
-        raise ValueError('CMake recovered-source universe is empty')
-    by_stem = {p.stem: p for p in universe}
+        raise ValueError('CMake model-source universe is empty')
     cache = {}
     directories = (root / 'tools/overlay', root / 'tests/recovered')
 
-    literal_paths = {str(p): p for p in universe}
-    literal_paths.update({p.name: p for p in universe})
-    literal_paths.update(by_stem)
+    literal_paths = {}
+    for path in universe:
+        for alias in (str(path), path.name, path.stem):
+            literal_paths.setdefault(alias, set()).add(path)
 
     def node(path):
         path = path.resolve()
@@ -47,7 +41,7 @@ def source_map(root, paths, compiler_commands):
         source = path.read_text()
         tree = ast.parse(source, filename=str(path))
         values = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
-        direct = {literal_paths[v] for v in values if v in literal_paths}
+        direct = {path for v in values for path in literal_paths.get(v, ())}
         opaque = False
         try:
             commands = compiler_commands(tree, root, strict=True)
@@ -65,7 +59,7 @@ def source_map(root, paths, compiler_commands):
                     if candidate in universe:
                         direct.add(candidate)
         reasons = set()
-        if '.glob(' in source and '*.c' in values:
+        if (('.glob(' in source or '.rglob(' in source) and '*.c' in values) or 'build_files(' in source:
             direct |= universe
             reasons.add(str(path.relative_to(root)) + ': recovered-source glob')
         assignments = {t.id: n.value for n in ast.walk(tree) if isinstance(n, ast.Assign)

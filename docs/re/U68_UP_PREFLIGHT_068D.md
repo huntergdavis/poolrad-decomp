@@ -1,6 +1,6 @@
 # Unit 0x68 internal +0x068D (Up preflight): path-complete model with the entry 3 lookup merged
 
-`src/recovered/overlay_u68_up_preflight.c` models DOS v1.3 `GAME.OVR` unit
+`src/game/map/preflight_up_grid_boundary.c` models DOS v1.3 `GAME.OVR` unit
 `0x68` internal routine `+0x068D..+0x073A`, the routine entry 2 (`+0x0989`,
 the exploration input loop's key handler of
 [GAMEPLAY_PATH.md](GAMEPLAY_PATH.md)) reaches by `push cs; call +0x068D`

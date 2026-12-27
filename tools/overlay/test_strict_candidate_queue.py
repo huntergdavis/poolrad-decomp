@@ -83,6 +83,20 @@ def queue(data=None, graph=None, prior=None) -> dict:
                            dict(ovr=bytes(overlay)))
 
 
+class AreaFilesTest(unittest.TestCase):
+    def test_lookup_joins_ledger_instead_of_guessing_an_address(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "docs/re").mkdir(parents=True)
+            body = "src/game/area/nested/named.c"
+            (root / body).parent.mkdir(parents=True)
+            (root / body).touch()
+            (root / "docs/re/readable_c.csv").write_text(
+                f"id,credited_file\nOVL_0019_0010,{body}\nOVL_0019_0020,src/game/absent.c\n")
+            self.assertEqual(scq.scan_main_files(root, {"OVL_0019_0010", "OVL_0019_0020"}),
+                             {"OVL_0019_0010": [body]})
+
+
 class DeclaredBoundaryTest(unittest.TestCase):
     """A declared boundary endpoint composes but is never credited."""
 

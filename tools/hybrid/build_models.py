@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the hybrid executor's models object (VP i20767: glue every credited body).
 
-Links exactly the C the requested entry symbols need: each src/recovered/*.c is compiled once into a cache keyed by
+Links exactly the C the requested entry symbols need: each registered area or recovered model is compiled once into a cache keyed by
 its content hash (gcc -std=c11 -O2 -I include -c), `nm` maps the global symbols, and the closure of undefined `pr_*`
 symbols from the entries is followed to the objects that define them. memory_bus.c and ega_hw.c are never linked: the
 DOSBox-X patch defines the pr_bus_* entry points (replay or route). A needed symbol that no object defines, or that two
@@ -10,6 +10,8 @@ Usage: build_models.py --entries SYM[,SYM...] [--out PATH] [--cache DIR]"""
 import argparse, hashlib, os, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools/overlay'))
+from model_sources import build_files  # noqa: E402
 HOST = {'memory_bus.c', 'ega_hw.c'}      # pr_bus_* come from the dispatch patch
 
 
@@ -25,13 +27,13 @@ def main():
     p.add_argument('--out', type=Path, default=ROOT / 'resources/hybrid/pr_models.o')
     p.add_argument('--cache', type=Path, default=ROOT / 'resources/hybrid/objs'); a = p.parse_args()
     a.cache.mkdir(parents=True, exist_ok=True)
-    sources = sorted(s for s in (ROOT / 'src/recovered').glob('*.c') if s.name not in HOST)
+    sources = [s for s in build_files(ROOT) if s.name not in HOST]
     defines, needs, objs = {}, {}, {}
     for n, src in enumerate(sources, 1):        # bounded: one compile per source
         digest = hashlib.sha256(src.read_bytes()).hexdigest()[:16]
         obj = a.cache / f'{src.stem}.{digest}.o'
         if not obj.exists():
-            r = subprocess.run(['gcc', '-std=c11', '-O2', '-I', str(ROOT / 'include'), '-c', str(src), '-o', str(obj)],
+            r = subprocess.run(['gcc', '-std=c11', '-O2', '-I', str(ROOT / 'include'), '-I', str(ROOT / 'src/recovered'), '-c', str(src), '-o', str(obj)],
                                capture_output=True, text=True)
             if r.returncode:
                 print(f'COMPILE FAILED {src.name}: {r.stderr.strip()[:300]}', file=sys.stderr); continue

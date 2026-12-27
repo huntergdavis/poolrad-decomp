@@ -111,7 +111,7 @@ OVL_0025_1788,readable,src/recovered/overlay_u25_handler_1788_dos16.c,pr_ovl_002
 OVL_0025_1815,readable,src/recovered/ecl_helpers.c,pr_rec_ecl_compare_strings,no register machine
 OVL_0025_18EB,readable,src/recovered/ecl_helpers.c,pr_rec_ecl_compare_words,no register machine
 OVL_0025_1951,readable,src/recovered/overlay_u25_handler_1951_dos16.c,pr_ovl_0025_1951,"dos16 form, conditions on values"
-OVL_0025_19DB,readable,src/recovered/overlay_u25_move.c,pr_u25_entry19,no register machine
+OVL_0025_19DB,readable,src/game/map/step_party_and_refresh_geo_cache.c,pr_u25_entry19,no register machine
 OVL_0025_1A6F,readable,src/recovered/overlay_u25_handler_1a6f_dos16.c,pr_ovl_0025_1a6f,"dos16 form, conditions on values"
 OVL_0025_1CC3,readable,src/recovered/overlay_u25_handler_1cc3_dos16.c,pr_ovl_0025_1cc3,"dos16 form, conditions on values"
 OVL_0025_1DF0,readable,src/recovered/overlay_u25_handler_1df0_dos16.c,pr_ovl_0025_1df0,"dos16 form, conditions on values"
@@ -332,19 +332,19 @@ OVL_005E_37E4,readable,src/recovered/overlay_u5e_handler_37e4_dos16.c,pr_ovl_005
 OVL_005E_39D2,readable,src/recovered/overlay_u5e_handler_39d2_dos16.c,pr_ovl_005e_39d2,"dos16 form, conditions on values"
 OVL_005E_3A86,readable,src/recovered/overlay_u5e_handler_3a86_dos16.c,pr_ovl_005e_3a86,"dos16 form, conditions on values"
 OVL_005E_3B93,readable,src/recovered/overlay_u5e_handler_3b93_dos16.c,pr_ovl_005e_3b93,"dos16 form, conditions on values"
-OVL_0068_0000,readable,src/recovered/overlay_u68_field_clear_0000.c,pr_u68_0000,no register machine
-OVL_0068_0109,readable,src/recovered/overlay_u68_map_update.c,pr_u68_map_update,no register machine
+OVL_0068_0000,readable,src/game/map/clear_door_direction_field.c,pr_u68_0000,no register machine
+OVL_0068_0109,readable,src/game/map/set_door_state_to_one.c,pr_u68_map_update,no register machine
 OVL_0068_0236,readable,src/recovered/overlay_u68_party_byte_0236.c,pr_u68_0236,no register machine
-OVL_0068_0294,readable,src/recovered/overlay_u68_handler_0294_dos16.c,pr_ovl_0068_0294,"dos16 form, conditions on values"
-OVL_0068_04DF,readable,src/recovered/overlay_u68_handler_04df_dos16.c,pr_ovl_0068_04df,"dos16 form, conditions on values"
+OVL_0068_0294,readable,src/game/map/bash_door.c,pr_ovl_0068_0294,"dos16 form, conditions on values"
+OVL_0068_04DF,readable,src/game/map/try_door_p_action.c,pr_ovl_0068_04df,"dos16 form, conditions on values"
 OVL_0068_05AB,readable,src/recovered/overlay_u68_record_scan.c,pr_u68_record_scan,no register machine
 OVL_0068_05EE,readable,src/recovered/overlay_u68_list_search.c,pr_u68_list_search,no register machine
-OVL_0068_0648,readable,src/recovered/overlay_u68_record_clear.c,pr_u68_record_clear,no register machine
-OVL_0068_068D,readable,src/recovered/overlay_u68_up_preflight.c,pr_u68_up_preflight,no register machine
-OVL_0068_073B,readable,src/recovered/overlay_u68_handler_073b_dos16.c,pr_ovl_0068_073b,"dos16 form, conditions on values"
-OVL_0068_0818,readable,src/recovered/overlay_u68_handler_0818_dos16.c,pr_ovl_0068_0818,"dos16 form, conditions on values"
-OVL_0068_0989,readable,src/recovered/overlay_u68_handler_0989_dos16.c,pr_ovl_0068_0989,"dos16 form, conditions on values"
-OVL_0068_0D6D,readable,src/recovered/overlay_u68_handler_0d6d_dos16.c,pr_ovl_0068_0d6d,"dos16 form, conditions on values"
+OVL_0068_0648,readable,src/game/map/consume_knock_slot_for_door_k_action.c,pr_u68_record_clear,no register machine
+OVL_0068_068D,readable,src/game/map/preflight_up_grid_boundary.c,pr_u68_up_preflight,no register machine
+OVL_0068_073B,readable,src/game/map/commit_wrapped_party_step.c,pr_ovl_0068_073b,"dos16 form, conditions on values"
+OVL_0068_0818,readable,src/game/map/try_tile_map_step.c,pr_ovl_0068_0818,"dos16 form, conditions on values"
+OVL_0068_0989,readable,src/game/map/dispatch_exploration_map_keys.c,pr_ovl_0068_0989,"dos16 form, conditions on values"
+OVL_0068_0D6D,readable,src/game/map/dispatch_map_move_and_obstacle.c,pr_ovl_0068_0d6d,"dos16 form, conditions on values"
 OVL_006A_0000,readable,src/recovered/overlay_u6a_handler_0000_dos16.c,pr_ovl_006a_0000,"dos16 form, conditions on values"
 OVL_006A_0159,readable,src/recovered/overlay_u6a_handler_0159_dos16.c,pr_ovl_006a_0159,"dos16 form, conditions on values"
 OVL_006A_019C,readable,src/recovered/overlay_u6a_handler_019c_dos16.c,pr_ovl_006a_019c,"dos16 form, conditions on values"
@@ -595,14 +595,14 @@ OVL_03BD_0000,readable,src/recovered/overlay_u3bd_handler_0000_dos16.c,pr_ovl_03
 OVL_03BD_0155,readable,src/recovered/ecl_helpers.c,pr_rec_u3bd_entry1,no register machine
 OVL_03BD_0174,readable,src/recovered/overlay_u3bd_handler_0174_dos16.c,pr_ovl_03bd_0174,"dos16 form, conditions on values"
 OVL_03BD_0211,readable,src/recovered/overlay_u3bd_handler_0211_dos16.c,pr_ovl_03bd_0211,"dos16 form, conditions on values"
-OVL_03BD_031F,readable,src/recovered/overlay_u3bd_handler_031f_dos16.c,pr_ovl_03bd_031f,"dos16 form, conditions on values"
-OVL_03BD_0350,readable,src/recovered/overlay_u3bd_field.c,pr_u3bd_entry3,no register machine
-OVL_03BD_047B,readable,src/recovered/overlay_u3bd_nibble.c,pr_u3bd_entry2,no register machine
-OVL_03BD_057A,readable,src/recovered/overlay_u3bd_cell.c,pr_u3bd_entry4,no register machine
+OVL_03BD_031F,readable,src/game/map/is_in_map_grid.c,pr_ovl_03bd_031f,"dos16 form, conditions on values"
+OVL_03BD_0350,readable,src/game/map/map_effective_door_state.c,pr_u3bd_entry3,no register machine
+OVL_03BD_047B,readable,src/game/map/map_wall_nibble.c,pr_u3bd_entry2,no register machine
+OVL_03BD_057A,readable,src/game/map/lookup_geo_quarter2_cell_byte.c,pr_u3bd_entry4,no register machine
 OVL_03BD_05F3,readable,src/recovered/overlay_u3bd_handler_05f3_dos16.c,pr_ovl_03bd_05f3,"dos16 form, conditions on values"
 OVL_03BD_05FD,readable,src/recovered/overlay_u3bd_handler_05fd_dos16.c,pr_ovl_03bd_05fd,"dos16 form, conditions on values"
 OVL_03BD_0E08,readable,src/recovered/overlay_u3bd_handler_0e08_dos16.c,pr_ovl_03bd_0e08,"dos16 form, conditions on values; A-LIMITED open directions: 0F3F:fallthrough"
-OVL_03BD_10C7,readable,src/recovered/overlay_u3bd_handler_10c7_dos16.c,pr_ovl_03bd_10c7,"dos16 form, conditions on values"
+OVL_03BD_10C7,readable,src/game/map/load_3d_map_geometry.c,pr_ovl_03bd_10c7,"dos16 form, conditions on values"
 OVL_03C2_0000,readable,src/recovered/overlay_u3c2_handler_0000_dos16.c,pr_ovl_03c2_0000,"dos16 form, conditions on values"
 OVL_03C2_002E,readable,src/recovered/overlay_u3c2_handler_002e_dos16.c,pr_ovl_03c2_002e,"dos16 form, conditions on values; A-LIMITED open directions: 004C:fallthrough; unrun instruction starts: 004E; both outcomes: V2-25 lines 12–13"
 OVL_03C2_01A0,readable,src/recovered/overlay_u3c2_handler_01a0_dos16.c,pr_ovl_03c2_01a0,"dos16 form, conditions on values"

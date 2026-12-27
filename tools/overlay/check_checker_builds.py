@@ -19,6 +19,8 @@ import subprocess
 import tempfile
 import sys
 
+from model_sources import SOURCE_ROOTS
+
 ROOT = Path(__file__).resolve().parents[2]
 ROW_ID = re.compile(r"(?:OVL|RES)_[0-9A-F]{4}_[0-9A-F]{4}\Z")
 MANIFEST = "docs/re/partial_callee_models.csv"
@@ -228,7 +230,7 @@ def sweep(root, timeout=120):
     for folder in ("tests/recovered", "tools/overlay"):
         for path in sorted((root / folder).glob("*.py")):
             text = path.read_text()
-            if "src/recovered" not in text:
+            if not any(prefix in text for prefix in SOURCE_ROOTS) and "build_files(" not in text:
                 continue
             try:
                 tree = ast.parse(text, filename=str(path))
@@ -412,7 +414,7 @@ def main(argv=None):
                 else:
                     source = Path(os.path.normpath(source))
                 if source not in execution.cmake_sources(ROOT) or not (ROOT / source).is_file():
-                    raise ValueError("source is not a current recovered CMake source: " + str(source))
+                    raise ValueError("source is not a current model CMake source: " + str(source))
                 source_receipt = execution.source_map(ROOT, sorted({p for ps in registry.values() for p in ps}), _cc_commands)
                 paths = sorted(p for p, receipt in source_receipt.items() if str(source) in receipt['sources'])
                 if not paths:

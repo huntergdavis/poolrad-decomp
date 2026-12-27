@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refuse a change that adds a body or checker without its evidence and registration.
 
-A body model under `src/recovered/` and a checker under `tools/overlay/` are
+A body model under `src/recovered/` or `src/game/` and a checker under `tools/overlay/` are
 claims about original code. They are only reviewable if the same change carries
 the evidence document and, for a checker, a `CHECKER_ROWS` registration — the
 contract the handoff gate relies on. Relying on a human to notice a stray body in
@@ -10,7 +10,7 @@ turns "someone noticed" into "the branch cannot land".
 
 Rules, deliberately narrow:
 
-* a changed `src/recovered/*.c` requires at least one changed `docs/re/*.md`;
+* a changed recovered or game C source requires at least one changed `docs/re/*.md`;
 * a changed `tools/overlay/*_audit.py` or `*_native.py` (a checker by house
   convention) requires a changed `docs/re/*.md` **and** a `CHECKER_ROWS` line in
   one of the changed checker files;
@@ -55,6 +55,8 @@ import ast
 import re
 import subprocess
 import sys
+
+from model_sources import is_source
 
 CHECKER_SUFFIXES = ("_audit.py", "_native.py")
 EXEMPTION = re.compile(r"^# NOT_A_ROW_CHECKER: (?P<reason>\S.{9,})$", re.MULTILINE)
@@ -267,7 +269,7 @@ def exempt_generators(paths, root="."):
 def problems(paths, root=".", base=None):
     """Why this change set is not reviewable, or an empty list. With `base` (the
     merge-base side), an edit without a new document may pass on Evidence-notes."""
-    bodies = [p for p in paths if p.startswith("src/recovered/") and p.endswith(".c")]
+    bodies = [p for p in paths if is_source(p)]
     exempt = exempt_generators(paths, root)
     checkers = [p for p in paths
                 if p.startswith("tools/overlay/") and p.endswith(CHECKER_SUFFIXES)
@@ -358,7 +360,7 @@ def path_origin(path, root, base):
 def report_origins(paths, root, base):
     """Context for refused changes; does not influence any gate decision."""
     for path in sorted(set(paths)):
-        if not ((path.startswith("src/recovered/") and path.endswith(".c")) or
+        if not (is_source(path) or
                 (path.startswith("tools/overlay/") and path.endswith(CHECKER_SUFFIXES))):
             continue
         try:
@@ -381,7 +383,7 @@ def report(paths, root=".", base=None):
         print(f"EXEMPT (not a row checker): {path} - {reason}")
     if base is not None and not [p for p in paths if p.startswith("docs/re/") and p.endswith(".md")]:
         exempt = exempt_generators(paths, root)
-        bodies = [p for p in paths if p.startswith("src/recovered/") and p.endswith(".c")]
+        bodies = [p for p in paths if is_source(p)]
         checkers = [p for p in paths if p.startswith("tools/overlay/") and p.endswith(CHECKER_SUFFIXES) and p not in exempt]
         for path, ident, why in accepted_notes(bodies, checkers, base):
             print(f"EVIDENCE-NOTE: {path} - {ident}: {why}")

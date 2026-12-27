@@ -26,6 +26,8 @@ import re
 import sys
 from pathlib import Path
 
+from model_sources import model_files
+
 ROOT = Path(__file__).resolve().parents[2]
 ASSIGN = re.compile(
     r"((?:[A-Za-z_][A-Za-z0-9_]*)(?:\[[^\]]*\])?"
@@ -91,7 +93,7 @@ def included_macro_names(path, text, root, cache):
 
     This is conservative discovery, not preprocessing: do not evaluate header
     values, #if branches, #undef or include ordering. Follow quoted includes
-    beside their includer, then project include/; angle includes use include/.
+    beside their includer, then project include/ and the private recovered include directory.
     Missing/external headers and computed includes are outside this scan.
     """
     root = Path(root).resolve()
@@ -101,7 +103,8 @@ def included_macro_names(path, text, root, cache):
         origin, contents = pending.pop()
         clean = header_directives(contents)
         for delimiter, name in INCLUDE.findall(clean):
-            candidates = ([origin.parent / name] if delimiter == '"' else []) + [root / "include" / name]
+            candidates = ([origin.parent / name] if delimiter == '"' else []) + [
+                root / "include" / name, root / "src/recovered" / name]
             for candidate in candidates:
                 header = candidate.resolve()
                 if not header.is_relative_to(root) or not header.is_file():
@@ -175,7 +178,7 @@ def census(root=ROOT):
     """(file, line, statement, resolved value or None, enclosing function) for every constant-cs assignment."""
     sites = []
     header_cache = {}
-    for path in sorted((Path(root) / "src/recovered").glob("*.c")):
+    for path in model_files(root):
         text = path.read_text(errors="replace")
         cleaned = strip_noise(text)
         macros = {name: int(value, 16) for name, value in DEFINE.findall(cleaned)}
@@ -208,7 +211,7 @@ def classify(root=ROOT):
     parameter of the enclosing function: the host chooses the segment and the model ignores the code word), OTHER (not decided).
     PARAM is the load-base class one step removed: it is right whenever the host passes what the loader put in the word."""
     counts = {"LIVE": [], "PARAM": [], "OTHER": []}
-    for path in sorted((Path(root) / "src/recovered").glob("*.c")):
+    for path in model_files(root):
         lines = path.read_text(errors="replace").splitlines()
         for i, line in enumerate(lines):
             code = re.sub(r"/\*.*?\*/", "", line.split("//")[0])

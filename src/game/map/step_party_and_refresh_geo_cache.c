@@ -1,6 +1,4 @@
-#include "poolrad/recovered/overlay_u25_move.h"
-#include "poolrad/recovered/overlay_u3bd_cell.h"
-#include "poolrad/recovered/overlay_u3bd_nibble.h"
+#include "poolrad/game/map.h"
 
 static int signed_byte(uint8_t b)
 {

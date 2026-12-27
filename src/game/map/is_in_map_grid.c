@@ -1,7 +1,6 @@
 /* OVL_03BD_031F: test the signed low bytes of the x and y argument words
  * against the 16-by-16 grid. AL is 1 inside, 0 outside; AH is unchanged. */
-#include "dos16.h"
-#include "poolrad/readable/dos_helpers.h"
+#include "internal.h"
 
 enum { GRID_X = 8, GRID_Y = 6, IN_GRID = -1, LAST_COORDINATE = 15 };
 
