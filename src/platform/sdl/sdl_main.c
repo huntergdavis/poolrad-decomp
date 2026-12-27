@@ -441,6 +441,23 @@ static void local_time(void *user, pr_clock *out)
 }
 
 #if !defined(__EMSCRIPTEN__)
+#if defined(PR_SDL_TEST_NATIVE)
+/* Native test targets run the same main and core with a real SDL queue. The
+ * fixture observes lifecycle and injects a quit at a timed-wait boundary. */
+int pr_sdl_test_wait_timeout(SDL_Event *event, int ms);
+void pr_sdl_test_ready(const pr_plat *plat);
+void pr_sdl_test_finished(pr_core_status status);
+#endif
+
+static int wait_timeout(SDL_Event *event, int ms)
+{
+#if defined(PR_SDL_TEST_NATIVE)
+    return pr_sdl_test_wait_timeout(event, ms);
+#else
+    return SDL_WaitEventTimeout(event, ms);
+#endif
+}
+
 static void wait_event(void *user, uint32_t deadline, unsigned flags)
 {
     sdl_app *s = user;
@@ -453,7 +470,7 @@ static void wait_event(void *user, uint32_t deadline, unsigned flags)
             return;
     }
     if (flags & PR_WAIT_INPUT) {
-        s->have_pending = left < 0 ? SDL_WaitEvent(&s->pending) : SDL_WaitEventTimeout(&s->pending, left);
+        s->have_pending = left < 0 ? SDL_WaitEvent(&s->pending) : wait_timeout(&s->pending, left);
         if (left < 0 && !s->have_pending)
             fail(s, "wait for input");
     } else if (left > 0) {
@@ -647,6 +664,9 @@ int main(int argc, char **argv)
         return 0;
     }
 #endif
+#if defined(PR_SDL_TEST_NATIVE)
+    pr_sdl_test_ready(&recorder.plat);
+#endif
     status = pr_core_run(s->core);
     if (s->scripted) {
         printf("status %d, %u frames, %llu ms virtual, %u errors\n", (int)status,
@@ -661,6 +681,9 @@ int main(int argc, char **argv)
             s->failed = 1;
     }
     shutdown_app(s);
+#if defined(PR_SDL_TEST_NATIVE)
+    pr_sdl_test_finished(status);
+#endif
     return s->failed || recorder.errors || s->mismatches ||
            (status != PR_CORE_EXIT && status != PR_CORE_QUIT) ? 1 : 0;
 }

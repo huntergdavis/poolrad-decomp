@@ -19,9 +19,11 @@ drawings and sound only. No recovered code or game data is linked. See the
 - **SDL3** is the desktop and browser path. **SDL2** is retained for Switch and as a desktop
   fallback. Both share window/texture logic, neutral SDL device translation and a small
   original audio mix; their calls into SDL are version-specific. Both advertise PCM and
-  tones only when audio opens. No SDL cue decoder is included. Tones are applied on the
-  next pull; the demo is not a sample-accurate PSG emulator. See the API doc for queue
-  and latency semantics. Text capture emits committed text separately from key edges.
+  tones only when audio opens. The PCM queue accepts a bounded prefix and returns zero
+  when full or busy, without waiting for the SDL device. Tones are applied on the next
+  pull; the demo is not a sample-accurate PSG emulator. No SDL cue decoder is included.
+  See the API doc for queue and latency semantics. Text capture emits committed text
+  separately from key edges.
   The primary stick/hat/D-pad uses an eight-way direction with a fixed dead zone;
   touch is a single primary contact. Out-of-frame pointer positions remain outside.
 
@@ -67,8 +69,12 @@ registered when Python 3 is available. Both Linux SDL parity tests run
 the same fixture against headless, compare all logical hashes and an expected save, and
 read back the SDL **render target before presentation**. This is not a post-present
 display or audio measurement. The virtual joystick test exercises the real SDL event
-queue and pad translator; SDL2 older than 2.0.14 skips that test. Neither verifies
-physical joystick hardware or a Switch build.
+queue and pad translator; SDL2 older than 2.0.14 skips that test. For native Linux,
+build `poolrad_sdl2_pcm_tests` and `poolrad_sdl2_native_tests` or the corresponding
+`poolrad_sdl3_*` targets. PCM tests cover lock contention, prefix copies, wrap, and drain
+on a dummy SDL device. The non-scripted host tests run the real SDL timed wait, deliver
+an SDL queue event through the pending-event path, and exit with both dummy audio and
+unavailable audio. These tests do not verify physical input, output audio, or a Switch build.
 
 ## DOS and Nintendo DS skeletons — not compiled
 

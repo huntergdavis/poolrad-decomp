@@ -25,12 +25,15 @@ void pr_sdl_pad_close_all(pr_sdl_pad **pads);
 typedef struct {
 #if defined(PR_USE_SDL3)
     SDL_AudioStream *device;
+    SDL_Mutex *pcm_mutex;
 #else
     SDL_AudioDeviceID device;
+    SDL_mutex *pcm_mutex;
 #endif
     uint32_t freq[PR_VOICE_COUNT], phase[PR_VOICE_COUNT];
     uint8_t volume[PR_VOICE_COUNT];
     uint16_t lfsr;
+    /* Only the PCM ring is protected by pcm_mutex; tones use the SDL device lock. */
     int16_t pcm[PR_SDL_AUDIO_QUEUE];
     unsigned read_at, queued;
 } pr_sdl_sound;

@@ -2,20 +2,42 @@
 
 #include <string.h>
 
+static int try_pcm(pr_sdl_sound *s)
+{
+#if defined(PR_USE_SDL3)
+    return SDL_TryLockMutex(s->pcm_mutex);
+#else
+    return SDL_TryLockMutex(s->pcm_mutex) == 0;
+#endif
+}
+
+/* Keep PCM independent of SDL's blocking device/stream lock. Neither ring
+ * endpoint waits: a busy writer accepts zero, and a busy reader leaves the
+ * queue alone for the next pull. Only ring metadata and samples are locked. */
+static size_t pcm_read(pr_sdl_sound *s, int16_t *samples, size_t count)
+{
+    size_t i;
+    if (!count || !try_pcm(s))
+        return 0;
+    if (count > s->queued)
+        count = s->queued;
+    for (i = 0; i < count; ++i)
+        samples[i] = s->pcm[(s->read_at + (unsigned)i) % PR_SDL_AUDIO_QUEUE];
+    s->read_at = (s->read_at + (unsigned)count) % PR_SDL_AUDIO_QUEUE;
+    s->queued -= (unsigned)count;
+    SDL_UnlockMutex(s->pcm_mutex);
+    return count;
+}
+
 /* The device callback owns synthesis and mixing; it never calls the core.
  * Immediate demo tone changes take effect at the next pull. */
 static void render_audio(pr_sdl_sound *s, int16_t *samples, size_t count)
 {
     const uint32_t period = (uint32_t)PR_SDL_AUDIO_RATE << 8;
-    size_t i;
+    size_t i, pcm_count = pcm_read(s, samples, count);
     for (i = 0; i < count; ++i) {
-        int32_t mix = 0;
+        int32_t mix = i < pcm_count ? samples[i] : 0;
         unsigned v;
-        if (s->queued) {
-            mix = s->pcm[s->read_at];
-            s->read_at = (s->read_at + 1u) % PR_SDL_AUDIO_QUEUE;
-            --s->queued;
-        }
         for (v = 0; v < PR_VOICE_COUNT; ++v) {
             int32_t amp = (int32_t)s->volume[v] * 300;
             if (!amp || !s->freq[v])
@@ -88,14 +110,14 @@ static size_t pcm_write(void *user, const int16_t *samples, size_t count)
 {
     pr_sdl_sound *s = user;
     size_t i;
-    if (!lock_sound(s))
+    if (!count || !try_pcm(s))
         return 0;
     if (count > PR_SDL_AUDIO_QUEUE - s->queued)
         count = PR_SDL_AUDIO_QUEUE - s->queued;
     for (i = 0; i < count; ++i)
         s->pcm[(s->read_at + s->queued + (unsigned)i) % PR_SDL_AUDIO_QUEUE] = samples[i];
     s->queued += (unsigned)count;
-    unlock_sound(s);
+    SDL_UnlockMutex(s->pcm_mutex);
     return count;
 }
 
@@ -104,6 +126,9 @@ int pr_sdl_audio_open(pr_sdl_sound *s, pr_audio *service)
     SDL_AudioSpec spec;
     memset(s, 0, sizeof *s);
     memset(&spec, 0, sizeof spec);
+    s->pcm_mutex = SDL_CreateMutex();
+    if (!s->pcm_mutex)
+        return 0;
     s->lfsr = 0xace1u;
     spec.freq = PR_SDL_AUDIO_RATE;
     spec.channels = 1;
@@ -111,7 +136,7 @@ int pr_sdl_audio_open(pr_sdl_sound *s, pr_audio *service)
     spec.format = SDL_AUDIO_S16;
     s->device = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, fill_stream, s);
     if (s->device && !SDL_ResumeAudioStreamDevice(s->device))
-        pr_sdl_audio_close(s);
+        goto fail;
 #else
     spec.format = AUDIO_S16SYS;
     spec.samples = PR_SDL_AUDIO_CHUNK;
@@ -122,10 +147,13 @@ int pr_sdl_audio_open(pr_sdl_sound *s, pr_audio *service)
         SDL_PauseAudioDevice(s->device, 0);
 #endif
     if (!s->device)
-        return 0;
+        goto fail;
     *service = (pr_audio){.user = s, .pcm_rate = PR_SDL_AUDIO_RATE, .pcm_chunk = PR_SDL_AUDIO_CHUNK,
                           .pcm_queue = PR_SDL_AUDIO_QUEUE, .tones = tones, .pcm_write = pcm_write};
     return 1;
+fail:
+    pr_sdl_audio_close(s);
+    return 0;
 }
 
 void pr_sdl_audio_close(pr_sdl_sound *s)
@@ -137,5 +165,9 @@ void pr_sdl_audio_close(pr_sdl_sound *s)
         SDL_CloseAudioDevice(s->device);
 #endif
         s->device = 0;
+    }
+    if (s->pcm_mutex) {
+        SDL_DestroyMutex(s->pcm_mutex);
+        s->pcm_mutex = NULL;
     }
 }
