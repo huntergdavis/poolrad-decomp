@@ -1,0 +1,96 @@
+/* OVL_0077_275B: Check capacity for two far pointers at BP+6 and BP+0A.
+ * Return AL = 1 if the second record's +C7 byte exceeds 15 or its +102
+ * word plus the first record's contribution (wrapped to a word) exceeds
+ * the adjusted limit. Otherwise return AL = 0. */
+#include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
+
+DOS16_CALL_FAR(00BA, 0BB8)
+DOS16_CALL_FAR(00BA, 13AB)
+
+enum {
+    ARG_6 = 6,     /* UNKNOWN: ARG_6 - far pointer supplying the contribution. GUESS: inventory node; because +37 and +39 are paired as in Join (189D) on the Items route. */
+    ARG_A = 0xA,   /* UNKNOWN: ARG_A - far pointer passed to both calls and tested for capacity. */
+    RESULT = -1,
+    OVER_CAPACITY = -2,
+    CONTRIBUTION = -4,
+    FIELD_37 = 0x37,   /* UNKNOWN: FIELD_37 - unsigned word used alone or multiplied by +39. */
+    FIELD_39 = 0x39,   /* UNKNOWN: FIELD_39 - nonzero byte selects scaling. GUESS: stack count; because Split and Join use +39 as a count and zero here leaves one unit. */
+    FIELD_C7 = 0xC7,   /* UNKNOWN: FIELD_C7 - unsigned byte tested against 15. */
+    FIELD_102 = 0x102, /* UNKNOWN: FIELD_102 - word added to the contribution. */
+    BASE_CAPACITY = 1500,
+};
+
+static void compute_contribution(machine *m, cpu *c)
+{
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_6), FIELD_37);
+    frame_store16(m, c, CONTRIBUTION, c->ax);
+
+    c->di = les(m, c, c->ss, frame_address(c, ARG_6));
+    uint8_t multiplier = rd8(m, c->es, (uint16_t)(c->di + FIELD_39));
+    cmp8(c, multiplier, 0);
+    if (multiplier == 0)
+        return;
+
+    /* Reread the byte, zero-extend it and keep the low word of the product. */
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_6), FIELD_39);
+    clear_ah(c);
+    mul16(c, frame_word(m, c, CONTRIBUTION));
+    frame_store16(m, c, CONTRIBUTION, c->ax);
+}
+
+static bool within_adjusted_limit(machine *m, cpu *c)
+{
+    /* U77_CAPACITY_CHECK_275B_CPU.md: 13AB supplies the signed AX adjustment. */
+    push_frame_far_pointer(m, c, ARG_A);
+    if (!call_00BA_13AB(m, c, 0x27AD))
+        return false;
+    c->ax = add16(c, c->ax, BASE_CAPACITY);
+    cwd(c);
+    c->cx = c->ax;
+    c->bx = c->dx;
+
+    /* The limit is sign-extended, but the wrapped sum is zero-extended. */
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_A), FIELD_102);
+    c->ax = add16(c, c->ax, frame_word(m, c, CONTRIBUTION));
+    c->dx = xor16(c, c->dx, c->dx);
+    cmp16(c, c->dx, c->bx);
+    if ((int16_t)c->dx > (int16_t)c->bx)
+        return false;
+    if ((int16_t)c->dx < (int16_t)c->bx)
+        return true;
+
+    cmp16(c, c->ax, c->cx);
+    return c->ax <= c->cx;
+}
+
+static void ovl_0077_275b(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 4);
+    push_frame_far_pointer(m, c, ARG_A);
+    /* UNKNOWN: call_00BA_0BB8 - takes the second far pointer; no result register is tested. */
+    if (!call_00BA_0BB8(m, c, 0x276C))
+        return;
+
+    frame_store8(m, c, OVER_CAPACITY, 0);
+    c->di = les(m, c, c->ss, frame_address(c, ARG_A));
+    uint8_t value = rd8(m, c->es, (uint16_t)(c->di + FIELD_C7));
+    cmp8(c, value, 15);
+    if (value > 15)
+        frame_store8(m, c, OVER_CAPACITY, 1);
+
+    /* The second test still runs when the first has set the flag. */
+    compute_contribution(m, c);
+    bool within_limit = within_adjusted_limit(m, c);
+    if (m->status != PR_DOS16_OK)
+        return;
+    if (!within_limit)
+        frame_store8(m, c, OVER_CAPACITY, 1);
+
+    set_al(c, frame_byte(m, c, OVER_CAPACITY));
+    frame_store8(m, c, RESULT, get_al(c));
+    set_al(c, frame_byte(m, c, RESULT));
+    LEAVE_FRAME(m, c, 8);
+}
+
+DOS16_HANDLER(pr_ovl_0077_275b, 0x275Bu, ovl_0077_275b)
