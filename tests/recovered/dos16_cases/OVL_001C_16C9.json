@@ -1,0 +1,72 @@
+{
+ "id": "OVL_001C_16C9",
+ "source": "src/recovered/overlay_u1c_handler_16c9_dos16.c",
+ "symbol": "pr_ovl_001c_16c9",
+ "unit": 28,
+ "start": 5833,
+ "end": 6031,
+ "sha256": "85c9d34635ee54fac2bcf25953df145e1ba558d9531a88da6375f0f1c1e1b6d8",
+ "calls": [
+  {
+   "seg": 43,
+   "off": 42,
+   "far": 1,
+   "load": 9029,
+   "args": 2
+  },
+  {
+   "seg": 43,
+   "off": 37,
+   "far": 1,
+   "load": 9029,
+   "args": 2
+  },
+  {
+   "seg": 176,
+   "off": 72,
+   "far": 1,
+   "load": 13980,
+   "args": 4
+  },
+  {
+   "seg": 43,
+   "off": 82,
+   "far": 1,
+   "load": 9029,
+   "args": 4
+  }
+ ],
+ "fixups": [
+  [
+   5845,
+   9029
+  ],
+  [
+   5867,
+   9029
+  ],
+  [
+   5934,
+   13980
+  ],
+  [
+   5948,
+   13980
+  ],
+  [
+   6025,
+   9029
+  ]
+ ],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {}, "stop": 1},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255}, "stop": 2},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": 6},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": 7},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {"1": 255, "2": 5, "3": 0, "4": 1, "5": 255}, "stop": 8},
+  {"seed": 1, "layout": 0, "pokes": [], "al": {"2": 0, "3": 0, "4": 0, "5": 0, "6": 1, "7": 1}, "stop": null},
+  {"seed": 1, "layout": 0, "pokes": [], "al": {"2": 0, "3": 0, "4": 0, "5": 0, "6": 1, "7": 3}, "stop": null}
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "id": "OVL_001C_0AED",
+ "source": "src/recovered/overlay_u1c_handler_0aed_dos16.c",
+ "symbol": "pr_ovl_001c_0aed",
+ "unit": 28,
+ "start": 2797,
+ "end": 2898,
+ "sha256": "c45465b78fc299d0f7e52d7bab18c58568e7c5c87759ae9f231561c35c24161f",
+ "calls": [
+  {
+   "seg": 2808,
+   "off": 5800,
+   "far": 1,
+   "load": 9029,
+   "args": 8
+  },
+  {
+   "seg": 43,
+   "off": 42,
+   "far": 1,
+   "load": 13980,
+   "args": 2
+  },
+  {
+   "seg": 43,
+   "off": 37,
+   "far": 1,
+   "load": 13980,
+   "args": 2
+  }
+ ],
+ "fixups": [
+  [
+   2818,
+   9029
+  ],
+  [
+   2826,
+   13980
+  ],
+  [
+   2844,
+   13980
+  ]
+ ],
+ "cases": [
+  {"seed": 1, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 3, "layout": 1, "pokes": [], "al": {"1": 2}, "stop": null},
+  {"seed": 4, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 5, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 6, "layout": 0, "pokes": [], "al": {"1": 255}, "stop": null},
+  {"seed": 7, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 8, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 9, "layout": 1, "pokes": [], "al": {"1": 1}, "stop": 1},
+  {"seed": 10, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 11, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 12, "layout": 0, "pokes": [], "al": {"1": 0}, "stop": null},
+  {"seed": 13, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 14, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 15, "layout": 1, "pokes": [], "al": {"1": 2}, "stop": null},
+  {"seed": 16, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 17, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 18, "layout": 0, "pokes": [], "al": {"1": 255}, "stop": null},
+  {"seed": 19, "layout": 1, "pokes": [], "al": {}, "stop": 1},
+  {"seed": 20, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 21, "layout": 1, "pokes": [], "al": {"1": 1}, "stop": null},
+  {"seed": 22, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 23, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 24, "layout": 0, "pokes": [], "al": {"1": 0}, "stop": null},
+  {"seed": 25, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 26, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 27, "layout": 1, "pokes": [], "al": {"1": 2}, "stop": null},
+  {"seed": 28, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 29, "layout": 1, "pokes": [], "al": {}, "stop": 1},
+  {"seed": 30, "layout": 0, "pokes": [], "al": {"1": 255}, "stop": null},
+  {"seed": 31, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 32, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 33, "layout": 1, "pokes": [], "al": {"1": 1}, "stop": null},
+  {"seed": 34, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 35, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 36, "layout": 0, "pokes": [], "al": {"1": 0}, "stop": null},
+  {"seed": 37, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 38, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 39, "layout": 1, "pokes": [], "al": {"1": 2}, "stop": 1},
+  {"seed": 40, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 41, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 42, "layout": 0, "pokes": [], "al": {"1": 255}, "stop": null},
+  {"seed": 43, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 44, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 45, "layout": 1, "pokes": [], "al": {"1": 1}, "stop": null},
+  {"seed": 46, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 47, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 48, "layout": 0, "pokes": [], "al": {"1": 0}, "stop": null},
+  {"seed": 49, "layout": 1, "pokes": [], "al": {}, "stop": 1},
+  {"seed": 50, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 51, "layout": 1, "pokes": [], "al": {"1": 2}, "stop": null},
+  {"seed": 52, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 53, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 54, "layout": 0, "pokes": [], "al": {"1": 255}, "stop": null},
+  {"seed": 55, "layout": 1, "pokes": [], "al": {}, "stop": null},
+  {"seed": 56, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 57, "layout": 1, "pokes": [], "al": {"1": 1}, "stop": null},
+  {"seed": 58, "layout": 0, "pokes": [], "al": {}, "stop": null},
+  {"seed": 59, "layout": 1, "pokes": [], "al": {}, "stop": 1},
+  {"seed": 60, "layout": 0, "pokes": [], "al": {"1": 0}, "stop": null},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {}, "stop": 2},
+  {"seed": 1, "layout": 1, "pokes": [], "al": {}, "stop": 3},
+  {"seed": 14, "layout": 0, "pokes": [], "al": {"3": 3, "4": 3}, "stop": null},
+  {"seed": 14, "layout": 0, "pokes": [], "al": {"3": 3, "4": 3, "6": 64252}, "stop": null}
+ ]
+}

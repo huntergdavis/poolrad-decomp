@@ -8,6 +8,12 @@ are kept by hand; `kind` and `basis` are not. For rows registered in
 source and symbol in the corresponding case file. Other mappings were established
 from the evidence document, the checker or test it names, or a matching name and address.
 
+[unknown_names.csv](unknown_names.csv) collects explicit `UNKNOWN: label - observation`
+comments in the ledger's readable sources. A tentative interpretation can follow in
+that same comment as `GUESS: interpretation; because evidence`. Leave those fields
+empty when the evidence does not support a guess. Regenerate with
+`python3 tools/readable/unknown_names.py --write`; CI runs `--check`.
+
 ## The rule
 
 | Kind | Meaning | Counted as readable |

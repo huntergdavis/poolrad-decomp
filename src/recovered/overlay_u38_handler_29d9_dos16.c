@@ -1,0 +1,32 @@
+/* OVL_0038_29D9: five unused argument words, discarded on return.
+ * UNKNOWN: purpose - if bit 1 of DS:6819 is set, call +0000 with AL zero.
+ * The caller tests no return value. */
+#include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
+
+DOS16_CALL_NEAR(0000)
+
+enum {
+    DS_6819 = 0x6819, /* UNKNOWN: DS_6819 - byte whose bit 1 enables the call. */
+    CALL_MASK = 0x02
+};
+
+static void ovl_0038_29d9(machine *m, cpu *c)
+{
+    push16(m, c, c->bp);
+    c->bp = c->sp;
+
+    set_al(c, rd8(m, c->ds, DS_6819));
+    set_al(c, and8(c, get_al(c), CALL_MASK));
+    if (test_al(m, c) != 0) {
+        push_byte_arg(m, c, 0);
+        /* UNKNOWN: call_near_0000 - takes the AX word with AH preserved; no result tested. */
+        if (!call_near_0000(m, c, 0x29EC))
+            return;
+    }
+
+    c->bp = pop16(m, c);
+    retf(m, c, 0x0A);
+}
+
+DOS16_HANDLER(pr_ovl_0038_29d9, 0x29D9u, ovl_0038_29d9)
