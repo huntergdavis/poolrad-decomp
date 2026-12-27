@@ -98,6 +98,7 @@ static void baseline(const char *script, const char *save)
 static struct {
     void (*set_environment)(retro_environment_t);
     void (*set_video_refresh)(retro_video_refresh_t);
+    void (*set_audio_sample)(retro_audio_sample_t);
     void (*set_audio_sample_batch)(retro_audio_sample_batch_t);
     void (*set_input_poll)(retro_input_poll_t);
     void (*set_input_state)(retro_input_state_t);
@@ -126,6 +127,7 @@ static void *load_module(const char *name)
 } while (0)
     LOAD(set_environment);
     LOAD(set_video_refresh);
+    LOAD(set_audio_sample);
     LOAD(set_audio_sample_batch);
     LOAD(set_input_poll);
     LOAD(set_input_state);
@@ -206,6 +208,13 @@ static void RETRO_CALLCONV video_callback(const void *data, unsigned w, unsigned
     mock.have_frame = true;
 }
 
+static void RETRO_CALLCONV single_sample(int16_t left, int16_t right)
+{
+    (void)left;
+    (void)right;
+    assert(0 && "the demo is batch-only");
+}
+
 static size_t RETRO_CALLCONV audio_callback(const int16_t *data, size_t frames)
 {
     static const int16_t pulse[] = {1234, -2345, 32767, -32768};
@@ -272,16 +281,26 @@ static void content_marker(const char *file, const char *folder)
     assert(f && fprintf(f, "%s\n", folder) > 0 && fclose(f) == 0);
 }
 
-static void run_content(const char *content, const char *save, bool naming, bool audio, bool dupe)
+enum batch_order { BATCH_NONE, BATCH_EARLY, BATCH_LATE };
+
+static void run_content(const char *content, const char *save, bool naming,
+                        enum batch_order batch, bool dupe)
 {
     const struct retro_game_info game = {.path = content};
     const unsigned limit = naming ? 6u : 55u;
+    const char *order = batch == BATCH_EARLY ? "early" : batch == BATCH_LATE ? "late" : "none";
+    struct retro_system_av_info av;
     memset(&mock, 0, sizeof mock);
     mock.save = save;
     mock.naming = naming;
     mock.dupe = dupe;
-    api.set_audio_sample_batch(audio ? audio_callback : NULL);
+    api.set_audio_sample_batch(batch == BATCH_EARLY ? audio_callback : NULL);
     assert(api.load_game(&game) && mock.keyboard_requests == 1u);
+    api.get_system_av_info(&av);
+    assert(av.geometry.base_width == WIDTH && av.geometry.base_height == HEIGHT &&
+           av.timing.fps == 60.0 && av.timing.sample_rate == 48000.0);
+    if (batch == BATCH_LATE)
+        api.set_audio_sample_batch(audio_callback);
     for (mock.frame = 0; mock.frame < limit; ++mock.frame) {
         if (!naming && mock.frame == 2u)
             api.set_controller_port_device(0, RETRO_DEVICE_NONE);
@@ -291,21 +310,29 @@ static void run_content(const char *content, const char *save, bool naming, bool
         assert(mock.videos == mock.frame + 1u && mock.polls == mock.frame + 1u);
         assert(mock.shutdowns == (mock.frame + 1u == limit ? 1u : 0u));
     }
-    assert(audio ? mock.batches == limit && mock.pcm_ok && mock.tone_high && mock.tone_low : !mock.batches);
+    assert(batch == BATCH_NONE ? !mock.batches :
+           mock.batches == limit && mock.pcm_ok && mock.tone_high && mock.tone_low);
     assert(dupe ? mock.duplicates != 0u : !mock.duplicates);
-    if (naming)
+    if (naming) {
         assert(mock.selected_glyph);
-    else
+    } else {
+        if (mock.num_hashes != FRAMES)
+            fprintf(stderr, "libretro: %u/%u changed RGB hashes, dupe=%d, batch=%s\n",
+                    mock.num_hashes, FRAMES, dupe, order);
+        assert(mock.num_hashes == FRAMES);
         cursor_save(save);
+        printf("libretro: %u/%u changed RGB hashes, dupe=%d, batch=%s; last RGB %016llx; save 0403\n",
+               mock.num_hashes, FRAMES, dupe, order, (unsigned long long)mock.last_hash);
+    }
     api.unload_game();
 }
 
 int main(int argc, char **argv)
 {
     char root[PATH_SPACE], good[PATH_SPACE], bad[PATH_SPACE], game_dir[PATH_SPACE];
-    char expected[PATH_SPACE], first[PATH_SPACE], again[PATH_SPACE], names[PATH_SPACE], save[PATH_SPACE];
+    char expected[PATH_SPACE], first[PATH_SPACE], late[PATH_SPACE], again[PATH_SPACE];
+    char names[PATH_SPACE], save[PATH_SPACE];
     struct retro_system_info info;
-    struct retro_system_av_info av;
     struct retro_game_info wrong;
     void *library;
     assert(argc == 4);
@@ -316,10 +343,11 @@ int main(int argc, char **argv)
     path(game_dir, root, "game-folder");
     path(expected, root, "headless-save");
     path(first, root, "libretro-save");
+    path(late, root, "libretro-late-audio");
     path(again, root, "libretro-reload");
     path(names, root, "name-preview");
     assert(mkdir(game_dir, 0700) == 0 && mkdir(expected, 0700) == 0 && mkdir(first, 0700) == 0 &&
-           mkdir(again, 0700) == 0 && mkdir(names, 0700) == 0);
+           mkdir(late, 0700) == 0 && mkdir(again, 0700) == 0 && mkdir(names, 0700) == 0);
     content_marker(good, "game-folder");
     content_marker(bad, "missing-folder");
     baseline(argv[2], expected);
@@ -328,14 +356,12 @@ int main(int argc, char **argv)
     api.set_environment(environment);
     api.init();
     api.set_video_refresh(video_callback);
+    api.set_audio_sample(single_sample);
     api.set_input_poll(poll_callback);
     api.set_input_state(state);
     assert(api.api_version() == RETRO_API_VERSION);
     api.get_system_info(&info);
     assert(info.need_fullpath && !strcmp(info.valid_extensions, "poolrad"));
-    api.get_system_av_info(&av);
-    assert(av.geometry.base_width == WIDTH && av.geometry.base_height == HEIGHT &&
-           av.timing.fps == 60.0 && av.timing.sample_rate == 48000.0);
     assert(!api.load_game(NULL) && strstr(mock.notice, "No content"));
     api.run();
     assert(mock.videos == 0u);
@@ -344,19 +370,21 @@ int main(int argc, char **argv)
     api.run();
     assert(mock.videos == 0u);
 
-    run_content(good, first, false, true, true);
-    run_content(good, again, false, false, false);
-    run_content(good, names, true, false, true);
+    run_content(good, first, false, BATCH_EARLY, true);
+    run_content(good, late, false, BATCH_LATE, true);
+    run_content(good, again, false, BATCH_NONE, false);
+    run_content(good, names, true, BATCH_NONE, true);
     api.deinit();
     assert(dlclose(library) == 0);
     path(save, expected, "DEMO.SAV"); assert(remove(save) == 0);
     path(save, first, "DEMO.SAV"); assert(remove(save) == 0);
+    path(save, late, "DEMO.SAV"); assert(remove(save) == 0);
     path(save, again, "DEMO.SAV"); assert(remove(save) == 0);
     assert(remove(good) == 0 && remove(bad) == 0);
-    assert(rmdir(names) == 0 && rmdir(again) == 0 && rmdir(first) == 0 &&
+    assert(rmdir(names) == 0 && rmdir(again) == 0 && rmdir(late) == 0 && rmdir(first) == 0 &&
            rmdir(expected) == 0 && rmdir(game_dir) == 0 && rmdir(root) == 0);
-    printf("libretro: all %u changed RGB hashes match the headless conversion; logical last %016llx; save 0403\n",
-           FRAMES, (unsigned long long)indexed_hashes[FRAMES - 1u]);
-    puts("libretro: stereo PCM/tones and partial batch, pad mapping, rejected content, reload, glyph picker passed");
+    printf("libretro: headless last logical INDEX8 hash %016llx\n",
+           (unsigned long long)indexed_hashes[FRAMES - 1u]);
+    puts("libretro: early/late PCM and tones, no-batch reload, pad mapping, rejected content, glyph picker passed");
     return 0;
 }

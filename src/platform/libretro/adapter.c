@@ -101,7 +101,13 @@ static void RETRO_CALLCONV keyboard(bool down, unsigned key, uint32_t text, uint
 void retro_set_environment(retro_environment_t cb) { host.env = cb; }
 void retro_set_video_refresh(retro_video_refresh_t cb) { host.video = cb; }
 void retro_set_audio_sample(retro_audio_sample_t cb) { (void)cb; } /* batch only */
-void retro_set_audio_sample_batch(retro_audio_sample_batch_t cb) { host.audio = cb; }
+void retro_set_audio_sample_batch(retro_audio_sample_batch_t cb)
+{
+    host.audio = cb;
+    /* A frontend may register after load, up until the first retro_run. */
+    if (app.core)
+        app.plat.audio = cb ? &app.audio.service : NULL;
+}
 void retro_set_input_poll(retro_input_poll_t cb) { host.poll = cb; }
 void retro_set_input_state(retro_input_state_t cb) { host.state = cb; }
 unsigned retro_api_version(void) { return RETRO_API_VERSION; }
