@@ -2,6 +2,7 @@
  * The fourth word (caller's BP) is unused. Returns 0, 1 or 3 in AL;
  * outside the 16 by 16 grid the result depends on party y and facing. */
 #include "dos16.h"
+#include "door_map_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03D5, 002F)
@@ -53,7 +54,7 @@ static bool lookup_in_grid(machine *m, cpu *c)
 {
     push_cell_and_facing(m, c);
     /* UNKNOWN: call_03D5_002F - entry 3 takes x, y, facing; zero in AL selects 1 */
-    if (!call_03D5_002F(m, c, 0x015A))
+    if (!call_map_effective_door_state(m, c, 0x015A))
         return false;
     if (test_al(m, c) == 0) {
         frame_store8(m, c, RESULT, 1);
@@ -62,7 +63,7 @@ static bool lookup_in_grid(machine *m, cpu *c)
 
     push_cell_and_facing(m, c);
     /* UNKNOWN: call_03D5_002A - entry 2 takes x, y, facing; nonzero AL selects 3 */
-    if (!call_03D5_002A(m, c, 0x0175))
+    if (!call_map_wall_nibble(m, c, 0x0175))
         return false;
     frame_store8(m, c, RESULT, test_al(m, c) == 0 ? 0 : 3);
     return true;

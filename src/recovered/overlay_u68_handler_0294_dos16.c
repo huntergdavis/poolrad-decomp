@@ -1,11 +1,13 @@
 /* OVL_0068_0294, GAME.OVR unit 68h [0294h,04DFh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "door_map_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03D5, 002F)
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_NEAR(0109)
+#define call_near_set_door_state_to_one call_near_0109
 
 /* Negative stack-frame local offsets, used as (uint16_t)(c->bp - LOC_*). */
 enum {
@@ -22,7 +24,7 @@ static bool roll_and_check(machine *m, cpu *c, uint8_t max_val, uint8_t limit,
 {
     push_byte_arg(m, c, 1);
     push_byte_arg(m, c, max_val);
-    if (!call_00B0_0048(m, c, ret_ip))
+    if (!call_roll_dice(m, c, ret_ip))
         return false;
     uint8_t r = get_al(c);
     cmp8(c, r, limit);
@@ -47,7 +49,7 @@ static bool check_node_mode3(machine *m, cpu *c)
         cmp8(c, sub, 0x64);
         if (sub == 0x64)
             return roll_and_check(m, c, 6, 2, false, 0x031E);
-        wr8(m, c->ds, 0x6DDE, 0);
+        wr8(m, c->ds, PR_IS_BASH_MENU_OPTION_ENABLED, 0);
         return true;
     }
 
@@ -66,7 +68,7 @@ static bool check_node_mode3(machine *m, cpu *c)
         wr8(m, c->ss, frame_below(c, LOC_FOUND), 1);
         return true;
     }
-    wr8(m, c->ds, 0x6DDE, 0);
+    wr8(m, c->ds, PR_IS_BASH_MENU_OPTION_ENABLED, 0);
     return true;
 }
 
@@ -125,7 +127,7 @@ static bool body(machine *m, cpu *c)
         push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
         push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
         push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
-        if (!call_03D5_002F(m, c, 0x02D9))
+        if (!call_map_effective_door_state(m, c, 0x02D9))
             return false;
 
         cmp8(c, get_al(c), 3);
@@ -150,7 +152,7 @@ static bool body(machine *m, cpu *c)
         push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
         push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
         push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
-        if (!call_near_0109(m, c, 0x0494))
+        if (!call_near_set_door_state_to_one(m, c, 0x0494))
             return false;
 
         set_al(c, rd8(m, c->ds, 0x6AAF));
@@ -185,7 +187,7 @@ static bool body(machine *m, cpu *c)
         c->dx = c->ax;
         c->ax = tmp;
         push16(m, c, c->ax);
-        if (!call_near_0109(m, c, 0x04D2))
+        if (!call_near_set_door_state_to_one(m, c, 0x04D2))
             return false;
     }
 

@@ -1,6 +1,7 @@
 /* OVL_0068_0D6D, GAME.OVR unit 68h [0D6Dh,10A7h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "door_map_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03D5, 002F)
@@ -13,6 +14,7 @@ DOS16_CALL_FAR(0AF8, 0C10)
 DOS16_CALL_NEAR(0000)
 DOS16_CALL_FAR(03C5, 002A)
 DOS16_CALL_NEAR(0294)
+#define call_near_bash_door call_near_0294
 DOS16_CALL_NEAR(04DF)
 DOS16_CALL_NEAR(0648)
 DOS16_CALL_NEAR(073B)
@@ -51,7 +53,7 @@ static bool append_cs_to_menu(machine *m, cpu *c, uint16_t cs_off,
 static bool init_menu_prefix(machine *m, cpu *c, uint16_t r_b25)
 {
     wr8(m, c->ss, frame_below(c, LOC_STR_2B), 0);
-    uint8_t flag = rd8(m, c->ds, 0x6DDE);
+    uint8_t flag = rd8(m, c->ds, PR_IS_BASH_MENU_OPTION_ENABLED);
     cmp8(c, flag, 0);
     if (flag == 0)
         return true;
@@ -132,7 +134,7 @@ static bool handle_case_2(machine *m, cpu *c)
     set_al(c, key);
     cmp8(c, key, 'B');
     if (key == 'B') {
-        if (!call_near_0294(m, c, 0x0ECD))
+        if (!call_near_bash_door(m, c, 0x0ECD))
             return false;
         wr8(m, c->ss, frame_below(c, LOC_RESULT), get_al(c));
     } else if (cmp8(c, key, 'P'), key == 'P') {
@@ -197,7 +199,7 @@ static bool handle_case_3(machine *m, cpu *c)
     set_al(c, key);
     cmp8(c, key, 'B');
     if (key == 'B') {
-        if (!call_near_0294(m, c, 0x100C))
+        if (!call_near_bash_door(m, c, 0x100C))
             return false;
         wr8(m, c->ss, frame_below(c, LOC_RESULT), get_al(c));
     } else if (cmp8(c, key, 'P'), key == 'P') {
@@ -225,7 +227,7 @@ static bool handle_mode_1(machine *m, cpu *c)
     push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
     push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
     push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
-    if (!call_03D5_002F(m, c, 0x0DA3))
+    if (!call_map_effective_door_state(m, c, 0x0DA3))
         return false;
 
     uint8_t res = get_al(c);

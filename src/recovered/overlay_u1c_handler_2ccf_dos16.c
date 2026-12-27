@@ -1,6 +1,7 @@
 /* OVL_001C_2CCF, GAME.OVR unit 1Ch [2CCFh,2DD3h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "door_map_names.h"
 
 DOS16_CALL_FAR(002B, 002A)
 DOS16_CALL_FAR(002B, 004D)
@@ -117,7 +118,7 @@ static bool dispatch(machine *m, cpu *c)
     push16(m, c, c->ax);
     set_al(c, rd8(m, c->ds, 0x6aaf));
     push16(m, c, c->ax);
-    if (!call_03D5_002A(m, c, 0x2dcc))
+    if (!call_map_wall_nibble(m, c, 0x2dcc))
         return false;
 
     /* AL comes back as the byte kept at 6AB0h. */

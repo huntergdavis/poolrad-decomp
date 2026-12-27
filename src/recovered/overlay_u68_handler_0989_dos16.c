@@ -1,6 +1,7 @@
 /* OVL_0068_0989, GAME.OVR unit 68h [0989h,0D4Ch).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "door_map_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -106,7 +107,7 @@ static bool rotate_dir(machine *m, cpu *c, uint16_t delta, bool call_8ae,
     push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
     push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
     push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
-    if (!call_03D5_002A(m, c, r_2a))
+    if (!call_map_wall_nibble(m, c, r_2a))
         return false;
     wr8(m, c->ds, 0x6AB0, get_al(c));
 

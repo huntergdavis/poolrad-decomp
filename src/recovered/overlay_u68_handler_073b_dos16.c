@@ -1,6 +1,7 @@
 /* OVL_0068_073B, GAME.OVR unit 68h [073Bh,07F4h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "door_map_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(08AE, 00DC)
@@ -86,7 +87,7 @@ static bool body(machine *m, cpu *c)
     push_byte_arg(m, c, rd8(m, c->ds, PARTY_X));
     push_byte_arg(m, c, rd8(m, c->ds, PARTY_Y));
     push_byte_arg(m, c, rd8(m, c->ds, FACING));
-    if (!call_03D5_002A(m, c, 0x07A6))
+    if (!call_map_wall_nibble(m, c, 0x07A6))
         return false;
 
     wr8(m, c->ds, OUT_A, get_al(c));              /* MOV BYTE [6AB0h],AL */
