@@ -81,8 +81,9 @@ Controls changing only those loads or their order in main matched all traces
 of the two rows. Two known differences from the original **already exist on
 main and are not changed here**: OVL_006C_056C reuses the byte from 0661 at
 066C, and OVL_0036_002D reuses the compared DS:465Ch byte for the increments
-in the first three loops (0137, 02D1, 0365). Before batch 1b on 2026-12-26, main already reread the byte separately
-for INC 0509 on the continuing path after 052E/0533; batch 1b did not repair that read.
+in the first three loops (0137, 02D1, 0365). Pre-batch main [deaad93c](https://github.com/huntergdavis/poolrad-decomp/blob/deaad93cdfb328a6ebc0938d9ae6097b6701c10c/src/recovered/overlay_u36_handler_002d_dos16.c#L309-L313)
+already reread DS:465C separately for INC 0509 on the continuing path after 052E/0533.
+Batch 1b did not repair that read.
 
 ## Earlier routines (87)
 

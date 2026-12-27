@@ -1,19 +1,10 @@
-/* The small helpers that the readable routines share. The recovered routines wrote them
- * again and again (docs/readable/HELPERS.md has the census: 642 local helpers, 373 different
- * bodies, 138 copies of push_al alone); here there is ONE version of each repeated one.
- *
- * Two kinds, and the difference matters for the machine code (found with same_code.py):
- *   - FUNCTIONS, lower case, plain `static` (not `inline`): for routines whose original has
- *     a local helper function. The body is the original's text, so GCC makes the same
- *     choice about outlining or inlining it. A static function that is not used costs nothing.
- *   - MACROS, UPPER CASE: for routines whose original repeats the push group inline. A macro
- *     expands to exactly the original's text; an inline function would let GCC schedule the
- *     routine differently (OVL_001E_0249, OVL_005E_0123).
- * Rule of thumb: if the original has a helper, use the function; if it repeats the group, use
- * the macro. same_code.py has the last word.
- *
- * Needs "dos16.h" (the include path needs src/recovered) and names.h. Every helper that
- * pushes does exactly the pushes of the instruction group it is named after, in that order. */
+/* Shared DOS helpers based on #2382 on 2026-12-26, maintained by hand.
+ * The static functions preserve the operations of routine-local helpers.
+ * Push-group macros preserve the order of inline statements. The Astra
+ * extensions add argument runs, literal calls, pointer and field access,
+ * and byte extension. Reuse requires matching access width, order, and
+ * register and flag effects.
+ * Include requires dos16.h and the recovered name/address catalogue. */
 #ifndef POOLRAD_READABLE_DOS_HELPERS_H
 #define POOLRAD_READABLE_DOS_HELPERS_H
 
@@ -135,7 +126,7 @@ PR_HELPER void clear_ah_after_xor(cpu *c)
     set_ah(c, 0);
 }
 
-/* The two far pointers that nearly every routine pushes (docs/readable/NAMES.md). */
+/* Push either shared DS far pointer, segment word before offset word. */
 PR_HELPER void push_live_member(machine *m, cpu *c)
 {
     push16(m, c, rd16(m, c->ds, PR_LIVE_MEMBER_PTR + 2));

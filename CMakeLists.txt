@@ -5509,6 +5509,12 @@ if(BUILD_TESTING)
              COMMAND poolrad_res0464_flush_1b52_cpu_tests)
 endif()
 
+if(BUILD_TESTING)
+    add_executable(poolrad_test_readable_dos_helpers tests/readable/test_dos_helpers.c)
+    target_include_directories(poolrad_test_readable_dos_helpers PRIVATE include src/recovered)
+    add_test(NAME readable_dos_helpers COMMAND poolrad_test_readable_dos_helpers)
+endif()
+
 # ---------------------------------------------------------------------------
 # C tests always run with assert() live (par-d2, 2026-10-23). A Release build
 # defines NDEBUG, which compiled away the assert() of 211 test files and let the
@@ -5532,8 +5538,3 @@ foreach(_poolrad_target IN LISTS _poolrad_all_targets)
         endforeach()
     endif()
 endforeach()
-
-# Exact shared readable DOS helper copies (2026-12-26).
-add_executable(poolrad_test_readable_dos_helpers tests/readable/test_dos_helpers.c)
-target_include_directories(poolrad_test_readable_dos_helpers PRIVATE include src/recovered)
-add_test(NAME readable_dos_helpers COMMAND poolrad_test_readable_dos_helpers)
