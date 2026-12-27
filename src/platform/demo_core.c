@@ -19,6 +19,8 @@
 #define DEMO_CELL_H 25u
 #define DEMO_BLINK_MS 500u
 #define DEMO_MAX_DIRTY 8u
+#define DEMO_NAME_X 14u
+#define DEMO_NAME_COLUMNS ((PR_FRAME_ORIGINAL_WIDTH - DEMO_NAME_X) / 4u)
 
 struct pr_core {
     const pr_plat *plat;
@@ -37,6 +39,9 @@ struct pr_core {
     uint8_t cursor_x, cursor_y;
     uint8_t cursor_on;
     uint8_t tone_on;
+    uint8_t name_mode;
+    size_t name_pick, name_length;
+    char name[DEMO_NAME_COLUMNS]; /* one synthetic preview row, not a game name limit */
     uint8_t started;
     uint8_t finished;
     pr_core_status result;
@@ -138,6 +143,44 @@ static void draw_cell(pr_core *c, unsigned cx, unsigned cy)
         fill(c, x + DEMO_CELL_W - 2u, y, 2u, DEMO_CELL_H, ink);
     }
     mark_dirty(c, x, y, DEMO_CELL_W, DEMO_CELL_H);
+}
+
+static const uint32_t name_glyphs[] = {
+    'A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z',' '
+};
+#define NAME_GLYPHS (sizeof name_glyphs / sizeof name_glyphs[0])
+
+static void draw_glyph(pr_core *c, unsigned x, unsigned char glyph, uint8_t ink)
+{
+#define G(a,b,d,e,f) ((a) << 12 | (b) << 9 | (d) << 6 | (e) << 3 | (f))
+    static const uint16_t bits[] = {
+        G(2,5,7,5,5), G(6,5,6,5,6), G(3,4,4,4,3), G(6,5,5,5,6), G(7,4,6,4,7),
+        G(7,4,6,4,4), G(3,4,5,5,3), G(5,5,7,5,5), G(7,2,2,2,7), G(1,1,1,5,2),
+        G(5,5,6,5,5), G(4,4,4,4,7), G(5,7,7,5,5), G(5,7,7,7,5), G(2,5,5,5,2),
+        G(6,5,6,4,4), G(2,5,5,7,3), G(6,5,6,5,5), G(3,4,2,1,6), G(7,2,2,2,2),
+        G(5,5,5,5,7), G(5,5,5,5,2), G(5,5,7,7,5), G(5,5,2,5,5), G(5,5,2,2,2),
+        G(7,1,2,4,7),
+    };
+#undef G
+    unsigned bit;
+    if (glyph < 'A' || glyph > 'Z')
+        return; /* space is blank */
+    for (bit = 0; bit < 15u; ++bit)
+        if (bits[glyph - 'A'] & (1u << (14u - bit)))
+            fill(c, x + bit % 3u, 192u + bit / 3u, 1u, 1u, ink);
+}
+
+static void draw_name(pr_core *c)
+{
+    unsigned i;
+    fill(c, 0u, 190u, 320u, 10u, 8u);
+    if (c->name_mode) {
+        draw_glyph(c, 4u, (unsigned char)name_glyphs[c->name_pick], 14u);
+        fill(c, 4u, 198u, 3u, 1u, 14u); /* mark the picker even for space */
+    }
+    for (i = 0; i < c->name_length; ++i)
+        draw_glyph(c, DEMO_NAME_X + 4u * i, (unsigned char)c->name[i], 15u);
+    mark_dirty(c, 0u, 190u, 320u, 10u);
 }
 
 static void draw_all(pr_core *c)
@@ -312,26 +355,94 @@ static const pr_input_binding defaults[] = {
     KEY(PR_KEY_ENTER, 0, DEMO_TITLE), KEY('s', 0, DEMO_SAVE),
     KEY('s', PR_MOD_CTRL, DEMO_TONE), KEY('S', PR_MOD_CTRL, DEMO_TONE),
     KEY('q', 0, DEMO_EXIT), KEY(PR_KEY_ESCAPE, 0, DEMO_EXIT),
+    KEY(PR_KEY_TAB, 0, DEMO_NAME), KEY(PR_KEY_BACKSPACE, 0, DEMO_ERASE),
     PAD(PR_EVENT_PAD_DIRECTION, PR_DIR_N, DEMO_UP), PAD(PR_EVENT_PAD_DIRECTION, PR_DIR_NE, DEMO_NE),
     PAD(PR_EVENT_PAD_DIRECTION, PR_DIR_E, DEMO_RIGHT), PAD(PR_EVENT_PAD_DIRECTION, PR_DIR_SE, DEMO_SE),
     PAD(PR_EVENT_PAD_DIRECTION, PR_DIR_S, DEMO_DOWN), PAD(PR_EVENT_PAD_DIRECTION, PR_DIR_SW, DEMO_SW),
     PAD(PR_EVENT_PAD_DIRECTION, PR_DIR_W, DEMO_LEFT), PAD(PR_EVENT_PAD_DIRECTION, PR_DIR_NW, DEMO_NW),
     PAD(PR_EVENT_PAD_BUTTON, PR_PAD_SOUTH, DEMO_TITLE), PAD(PR_EVENT_PAD_BUTTON, PR_PAD_WEST, DEMO_SAVE),
     PAD(PR_EVENT_PAD_BUTTON, PR_PAD_START, DEMO_EXIT), PAD(PR_EVENT_PAD_BUTTON, PR_PAD_RAW_BASE, DEMO_TITLE),
+    PAD(PR_EVENT_PAD_BUTTON, PR_PAD_SELECT, DEMO_NAME), PAD(PR_EVENT_PAD_BUTTON, PR_PAD_EAST, DEMO_ERASE),
+    PAD(PR_EVENT_PAD_BUTTON, PR_PAD_NORTH, DEMO_TONE), PAD(PR_EVENT_PAD_BUTTON, PR_PAD_R, DEMO_SAMPLE),
     {.event = PR_EVENT_POINTER, .pointer = PR_POINTER_MOUSE, .control = 1, .action = DEMO_POINT},
     {.event = PR_EVENT_POINTER, .pointer = PR_POINTER_TOUCH, .control = 1, .action = DEMO_POINT},
 };
 #undef KEY
 #undef PAD
 
+static void set_name_mode(pr_core *c, uint8_t on)
+{
+    const pr_input *input = c->plat->input;
+    c->name_mode = on;
+    if (input && input->text_input)
+        (void)input->text_input(input->user, on);
+    draw_name(c);
+}
+
+static void append_name(pr_core *c, uint32_t glyph)
+{
+    if (glyph >= 'a' && glyph <= 'z')
+        glyph = glyph - 'a' + 'A';
+    if (c->name_length < sizeof c->name && ((glyph >= 'A' && glyph <= 'Z') || glyph == ' ')) {
+        c->name[c->name_length++] = (char)glyph;
+        draw_name(c);
+    }
+}
+
+static void edit_name(pr_core *c, const pr_event *e, uint32_t action)
+{
+    if (e->type == PR_EVENT_TEXT) {
+        append_name(c, e->codepoint);
+        return;
+    }
+    switch (action) {
+    case DEMO_LEFT: case DEMO_UP:
+    case DEMO_RIGHT: case DEMO_DOWN:
+        (void)pr_text_pick(name_glyphs, NAME_GLYPHS, &c->name_pick,
+                           action == DEMO_LEFT || action == DEMO_UP ? PR_PICK_PREVIOUS : PR_PICK_NEXT);
+        draw_name(c);
+        break;
+    case DEMO_TITLE:
+        append_name(c, pr_text_pick(name_glyphs, NAME_GLYPHS, &c->name_pick, PR_PICK_CHOOSE));
+        break;
+    case DEMO_ERASE:
+        if (c->name_length) {
+            --c->name_length;
+            draw_name(c);
+        }
+        break;
+    case DEMO_NAME: case DEMO_EXIT:
+        set_name_mode(c, 0);
+        break;
+    default: break;
+    }
+}
+
+static void test_sample(pr_core *c)
+{
+    /* Tiny signed impulse for verifying an optional PCM lane; not music. */
+    static const int16_t pulse[] = {1234, -2345, 32767, -32768};
+    const pr_audio *audio = c->plat->audio;
+    if (audio && audio->pcm_write)
+        (void)audio->pcm_write(audio->user, pulse, sizeof pulse / sizeof pulse[0]);
+}
+
 static void handle_event(pr_core *c, const pr_event *e)
 {
+    uint32_t action;
     if (e->type == PR_EVENT_QUIT) {
+        if (c->name_mode)
+            set_name_mode(c, 0);
         c->finished = 1;
         c->result = PR_CORE_QUIT;
         return;
     }
-    switch (pr_input_action(c->bindings, c->binding_count, e)) {
+    action = pr_input_action(c->bindings, c->binding_count, e);
+    if (c->name_mode) {
+        edit_name(c, e, action);
+        return;
+    }
+    switch (action) {
     case DEMO_LEFT: move_cursor(c, -1, 0); break;
     case DEMO_RIGHT: move_cursor(c, 1, 0); break;
     case DEMO_UP: move_cursor(c, 0, -1); break;
@@ -343,6 +454,8 @@ static void handle_event(pr_core *c, const pr_event *e)
     case DEMO_TITLE: title_cue(c); break;
     case DEMO_SAVE: save_cursor(c); break;
     case DEMO_TONE: toggle_tone(c); break;
+    case DEMO_NAME: set_name_mode(c, 1); break;
+    case DEMO_SAMPLE: test_sample(c); break;
     case DEMO_POINT:
         if (e->x >= 0 && e->y >= 0 && e->x < c->width && e->y < 100 * c->scale)
             move_cursor(c, e->x / (int)(DEMO_CELL_W * c->scale) - c->cursor_x,

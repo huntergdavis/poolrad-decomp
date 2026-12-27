@@ -148,3 +148,29 @@ if(POOLRAD_PLATFORM_SDL)
     poolrad_add_sdl_pad_test(poolrad_sdl2_pad_tests PkgConfig::POOLRAD_SDL2)
     poolrad_add_sdl_native_tests(2 PkgConfig::POOLRAD_SDL2)
 endif()
+
+option(POOLRAD_PLATFORM_LIBRETRO "Build the optional libretro platform demo core" OFF)
+if(POOLRAD_PLATFORM_LIBRETRO)
+    set(_poolrad_libretro_dir ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/libretro)
+    add_library(poolrad_libretro MODULE
+        src/platform/libretro/adapter.c src/platform/libretro/audio.c
+        src/platform/libretro/files.c src/platform/libretro/input.c
+        src/platform/demo_core.c src/platform/input_map.c)
+    set_target_properties(poolrad_libretro PROPERTIES PREFIX "" C_VISIBILITY_PRESET hidden)
+    target_include_directories(poolrad_libretro PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_include_directories(poolrad_libretro SYSTEM PRIVATE ${_poolrad_libretro_dir})
+    target_compile_options(poolrad_libretro PRIVATE ${_poolrad_platform_warnings})
+
+    if(BUILD_TESTING AND UNIX AND NOT CMAKE_CROSSCOMPILING)
+        add_executable(poolrad_libretro_frontend_tests tests/platform/test_libretro_frontend.c)
+        target_link_libraries(poolrad_libretro_frontend_tests PRIVATE
+            poolrad_platform_headless poolrad_platform_demo_core ${CMAKE_DL_LIBS})
+        target_include_directories(poolrad_libretro_frontend_tests SYSTEM PRIVATE ${_poolrad_libretro_dir})
+        target_compile_options(poolrad_libretro_frontend_tests PRIVATE ${_poolrad_platform_warnings})
+        add_dependencies(poolrad_libretro_frontend_tests poolrad_libretro)
+        add_test(NAME poolrad_libretro_frontend_parity COMMAND poolrad_libretro_frontend_tests
+            $<TARGET_FILE:poolrad_libretro>
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/platform/parity.script
+            ${CMAKE_CURRENT_BINARY_DIR})
+    endif()
+endif()

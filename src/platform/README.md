@@ -26,6 +26,9 @@ drawings and sound only. No recovered code or game data is linked. See the
   separately from key edges.
   The primary stick/hat/D-pad uses an eight-way direction with a fixed dead zone;
   touch is a single primary contact. Out-of-frame pointer positions remain outside.
+- **Libretro** is an optional step-driven native core for a frontend such as RetroArch.
+  See [the libretro demo](libretro/README.md) for its content marker, controls and tiny
+  frontend test. No RetroArch installation is required.
 
 ## Build and run
 

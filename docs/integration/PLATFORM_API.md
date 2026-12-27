@@ -182,9 +182,9 @@ would otherwise make the analysis instrument nearly everything. Neither build wa
 
 **Other hosts:** libretro calls `retro_run` once per frame
 ([libretro core guide](https://docs.libretro.com/development/cores/developing-cores/)); a
-blocking core runs there on a cooperative coroutine (libco, which libretro cores commonly use)
-that switches back inside `wait`. The DS has no browser: `wait` can sleep in a vertical-blank or
-interrupt wait.
+non-resumable core would need a cooperative coroutine, such as libco around `pr_core_run`,
+that yields inside `time.wait` and resumes on a later frame. The stepped demo does not need
+or include that coroutine. The DS can sleep in a vertical-blank or interrupt wait.
 
 ## 4. Backends
 
@@ -196,7 +196,7 @@ estimates for one experienced developer, not measurements.
 | Headless test | ours | yes | yes | n/a | n/a | virtual clock, scripted input, logical-frame hashes, stdio files in caller-supplied directories | 1 day, ~250 lines; do first |
 | [SDL3](https://github.com/libsdl-org/SDL) 3.4.22 (2026-12-01) | zlib | yes | yes: [README-emscripten](https://github.com/libsdl-org/SDL/blob/main/docs/README-emscripten.md); Emscripten's port pins 3.4.2 (`tools/ports/sdl3.py`) | official port is NDA-only ([README-switch](https://github.com/libsdl-org/SDL/blob/main/docs/README-switch.md), 2025-10-14); devkitPro's fork has branches `switch-sdl-3.2` (last commit 2025-05-14) and `switch-sdl-3.4` (2026-02-01), but `devkitPro/pacman-packages/switch` has only SDL2 packages | not supported ([README-platforms](https://github.com/libsdl-org/SDL/blob/main/docs/README-platforms.md)) | good: streaming texture from the indexed frame, audio stream with a small square-wave synth | desktop 2-3 days, ~500 lines; web +2-4 days (JSPI/Asyncify flags, file upload, IndexedDB saves) |
 | SDL2 2.32.x | zlib | yes | yes: Emscripten port pins 2.32.10 | yes: `switch-sdl2` 2.28.5-4 (PKGBUILD last changed 2024-03-24; branch `switch-sdl-2.28` last commit 2026-02-01) | no | same as SDL3 | 2-3 days; the Switch adapter can expose neutral pad controls and a system keyboard for names |
-| libretro core | [`libretro.h`](https://github.com/libretro/libretro-common/blob/master/include/libretro.h) permissive; RetroArch v1.22.2 (2025-11-20) is GPL-3.0 but a separate program | via RetroArch | RetroArch has `Makefile.emscripten` | RetroArch has `Makefile.libnx` | RetroArch has no DS build (it has `Makefile.ctr`, 3DS) | needs a per-frame `retro_run`: a coroutine around the blocking core; pixel formats are 0RGB1555, XRGB8888, RGB565, XRGB2101010 only, so convert | 3-5 days; reaches desktop, Switch and web through RetroArch, never the DS |
+| libretro core | [Pinned `libretro.h`](https://github.com/libretro/libretro-common/blob/0dba3604873f41c37cd166dfb700a335743cc343/include/libretro.h) is MIT; RetroArch v1.22.2 (2025-11-20) is GPL-3.0 and separate | via RetroArch | RetroArch has `Makefile.emscripten` (not tried) | RetroArch has `Makefile.libnx` (not tried) | RetroArch has no DS build (`Makefile.ctr` is 3DS) | The demo steps once per `retro_run` and negotiates XRGB8888. The pinned enum also has 0RGB1555, RGB565, XRGB2101010, HDR10_2101010 and SCRGB_RGBA16F; enum entries do not establish support in a specific frontend. | Native demo adapter; real core and other targets untested |
 | [sokol](https://github.com/floooh/sokol) (no releases; pushed 2026-12-24) | zlib | yes (GL, Metal, D3D11, WebGPU, Vulkan experimental) | yes | no | no | `sokol_app` is callback-driven, so it wants (a); a blocking core needs Asyncify inside its frame callback | 2-3 days desktop/web; no console reach |
 | [raylib](https://github.com/raysan5/raylib) 6.2 (2026-10-15) | zlib | yes (GLFW, RGFW, SDL, Win32) | yes (`rcore_web*.c`) | no official port found | no | fine, but needs OpenGL; adds a renderer we do not need | 2 days desktop/web; no console reach |
 | Direct [BlocksDS](https://github.com/blocksds/sdk) v1.16.0 (2025-12-25; pushed 2026-12-23) or devkitPro [libnds](https://github.com/devkitPro/libnds) v2.0.2 (2026-02-19) | libnds zlib, maxmod ISC, crts MPL-2.0 ([BlocksDS licences](https://blocksds.skylyrac.net/docs/guides/licenses/)) | n/a | n/a | n/a | yes | best: 8-bit bitmap background plus hardware palette takes `INDEX8` as is; hardware PSG channels take `tones` | 3-5 days, ~600 lines |
