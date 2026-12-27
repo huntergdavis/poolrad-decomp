@@ -183,7 +183,19 @@ def limited_directions(root):
                 if (rid in result or not directions or directions != sorted(set(directions))
                         or any(not re.fullmatch(r"[0-9A-F]{4}:(?:taken|fallthrough)", d) for d in directions)):
                     raise ValueError(f"{path.name}: invalid or duplicate A-LIMITED scope for {rid}")
-                result[rid] = " ".join(directions)
+                scope = " ".join(directions)
+                # Older batches keep their existing directions-only ledger
+                # text. A new named-unrun group can explicitly carry starts
+                # and the both-outcome reading citation alongside directions.
+                unrun = row.get("ledger_unrun_starts", "").split()
+                reading = row.get("ledger_unrun_reading", "")
+                if unrun or reading:
+                    if (not unrun or not reading or unrun != sorted(set(unrun))
+                            or unrun != row["exact_unrun_starts"].split()
+                            or any(not re.fullmatch(r"[0-9A-F]{4}", a) for a in unrun)):
+                        raise ValueError(f"{path.name}: invalid named-unrun ledger scope for {rid}")
+                    scope += "; unrun instruction starts: " + " ".join(unrun) + "; both outcomes: " + reading
+                result[rid] = scope
     return result
 
 

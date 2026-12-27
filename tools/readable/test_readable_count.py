@@ -150,6 +150,28 @@ class Count(unittest.TestCase):
             self.tree(ids)
             self.assertEqual(self.run_main("--check"), 1)
 
+    def test_named_unrun_annotation_keeps_older_scope_text(self):
+        docs = self.root / "docs/re"
+        (docs / "readable_batch_5_gates.csv").write_text(
+            "id,disposition,exact_open_directions\nOVL_0001_0010,A-LIMITED,0010:taken\n")
+        (docs / "readable_batch_6_gates.csv").write_text(
+            "id,disposition,exact_open_directions,exact_unrun_starts,ledger_unrun_starts,ledger_unrun_reading\n"
+            "OVL_0001_0020,A-LIMITED,0020:fallthrough,0022,0022,reading lines 8–9\n")
+        self.assertEqual(R.limited_directions(self.root), {
+            "OVL_0001_0010": "0010:taken",
+            "OVL_0001_0020": "0020:fallthrough; unrun instruction starts: 0022; both outcomes: reading lines 8–9",
+        })
+
+    def test_wrong_unrun_start_or_missing_reading_is_refused(self):
+        path = self.root / "docs/re/readable_batch_6_gates.csv"
+        for starts, reading in (("0020", "reading lines 8–9"), ("0022", "")):
+            with self.subTest(starts=starts, reading=reading):
+                path.write_text(
+                    "id,disposition,exact_open_directions,exact_unrun_starts,ledger_unrun_starts,ledger_unrun_reading\n"
+                    f"OVL_0001_0020,A-LIMITED,0020:fallthrough,0022,{starts},{reading}\n")
+                with self.assertRaisesRegex(ValueError, "invalid named-unrun ledger scope"):
+                    R.limited_directions(self.root)
+
     def test_the_committed_table(self):
         self.assertEqual(R.main.__globals__["ROOT"], R.ROOT)
         table, progress, counts = R.build(R.ROOT)
