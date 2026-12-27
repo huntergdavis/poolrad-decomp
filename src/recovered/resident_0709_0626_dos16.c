@@ -19,7 +19,7 @@ enum {
     LAST_INDEX = -0x103,
 };
 
-/* StrStore (RES_0709_0626): far source, local Pascal string, maximum length. */
+/* RES_0709_0626 calls StrStore at 0AF8:0B25 with a far source, local Pascal string and length cap. */
 static bool copy_message(machine *m, cpu *c, uint16_t ret_ip)
 {
     dos16_les_di_push_pointer(m, c, c->ss, frame_address(c, MESSAGE_PTR));
@@ -51,7 +51,7 @@ static bool draw_current_glyph(machine *m, cpu *c)
     c->di = c->ax;
     push_byte_arg(m, c, frame_byte(m, c, MESSAGE + c->di));
     push_byte_arg(m, c, 1);
-    return call_near_01DF(m, c, 0x0694); /* Glyph (RES_0709_06A7). */
+    return call_near_01DF(m, c, 0x0694); /* Glyph (RES_0709_01DF). */
 }
 
 static bool print_line(machine *m, cpu *c)
