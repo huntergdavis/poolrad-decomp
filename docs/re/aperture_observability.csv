@@ -526,6 +526,7 @@ overlay_u3b0_entry_0c33_cpu.c,bus,yes-with-ega-oracle,yes
 overlay_u3b0_handler_0000_dos16.c,flat,no,no
 overlay_u3b0_handler_0067_dos16.c,flat,no,no
 overlay_u3b0_handler_00cb_dos16.c,flat,no,no
+overlay_u3b0_handler_01da_dos16.c,flat,no,no
 overlay_u3b0_handler_03bd_dos16.c,flat,no,no
 overlay_u3b0_handler_06fb_dos16.c,flat,no,no
 overlay_u3b0_handler_0711_dos16.c,flat,no,no
@@ -621,6 +622,7 @@ overlay_u3c2_entry3_02cc.c,flat,no,no
 overlay_u3c2_entry4_057b.c,flat,no,no
 overlay_u3c2_entry5_0422.c,flat,no,no
 overlay_u3c2_handler_0000_dos16.c,flat,no,no
+overlay_u3c2_handler_002e_dos16.c,flat,no,no
 overlay_u3c2_handler_01a0_dos16.c,flat,no,no
 overlay_u3c2_handler_02cc_dos16.c,flat,no,no
 overlay_u3c2_handler_0422_dos16.c,flat,no,no
@@ -867,6 +869,7 @@ overlay_u77_handler_0ef8_dos16.c,flat,no,no
 overlay_u77_handler_14d0_dos16.c,flat,no,no
 overlay_u77_handler_1734_dos16.c,flat,no,no
 overlay_u77_handler_17ed_dos16.c,flat,no,no
+overlay_u77_handler_189d_dos16.c,flat,no,no
 overlay_u77_handler_1a8a_dos16.c,flat,no,no
 overlay_u77_handler_1cee_dos16.c,flat,no,no
 overlay_u77_handler_1f52_dos16.c,flat,no,no
@@ -1135,6 +1138,8 @@ overlay_unit38_effects.c,flat,no,no
 overlay_unit38_effects_next.c,flat,no,no
 overlay_unit38_helper.c,flat,no,no
 overlay_unit38_walk.c,flat,no,no
+res_0464_1951_dos16.c,flat,no,no
+res_0464_1b52_dos16.c,flat,no,no
 resident_0000_00f6_dos16.c,flat,no,no
 resident_00ba_0000_dos16.c,flat,no,no
 resident_00ba_0282_dos16.c,flat,no,no
@@ -1209,6 +1214,7 @@ resident_0464_007b_dos16.c,flat,no,no
 resident_0464_00cf_dos16.c,flat,no,no
 resident_0464_00ff_dos16.c,flat,no,no
 resident_0464_0111_dos16.c,flat,no,no
+resident_0464_08d4_dos16.c,flat,no,no
 resident_0464_0d71_dos16.c,flat,no,no
 resident_0464_1484_dos16.c,flat,no,no
 resident_0464_1509_dos16.c,flat,no,no
@@ -1280,6 +1286,7 @@ resident_0802_02eb_dos16.c,flat,no,no
 resident_0802_0356_dos16.c,flat,no,no
 resident_0802_0425_dos16.c,flat,no,no
 resident_0802_050f_cpu.c,flat,no,no
+resident_0802_050f_dos16.c,flat,no,no
 resident_0802_05cd_cpu.c,flat,no,no
 resident_0802_05cd_dos16.c,flat,no,no
 resident_0802_06e7_cpu.c,flat,no,no

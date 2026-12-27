@@ -1,0 +1,193 @@
+{
+  "calls": [
+    {
+      "args": 10,
+      "far": 1,
+      "load": 9029,
+      "off": 2623,
+      "seg": 2808
+    }
+  ],
+  "cases": [
+    {
+      "al": {},
+      "layout": 1,
+      "pokes": [],
+      "seed": 1,
+      "stop": 1
+    },
+    {
+      "al": {
+        "1": 255
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 1,
+      "stop": 2
+    },
+    {
+      "al": {
+        "1": 255,
+        "2": 5
+      },
+      "layout": 1,
+      "pokes": [],
+      "seed": 1,
+      "stop": 3
+    },
+    {
+      "al": {},
+      "layout": 0,
+      "pokes": [],
+      "seed": 1000,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 2,
+      "pokes": [],
+      "seed": 1004,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 2,
+      "pokes": [],
+      "seed": 1007,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 2,
+      "pokes": [
+        [
+          0,
+          883018,
+          "01"
+        ]
+      ],
+      "seed": 1001,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 2,
+      "pokes": [
+        [
+          129,
+          883018,
+          "00"
+        ]
+      ],
+      "seed": 1004,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 2,
+      "pokes": [
+        [
+          129,
+          883018,
+          "00"
+        ],
+        [
+          0,
+          883038,
+          "01"
+        ]
+      ],
+      "seed": 1004,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 3,
+      "pokes": [],
+      "seed": 1004,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 3,
+      "pokes": [],
+      "seed": 1007,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 3,
+      "pokes": [
+        [
+          0,
+          883018,
+          "00"
+        ]
+      ],
+      "seed": 1011,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 3,
+      "pokes": [
+        [
+          0,
+          883056,
+          "03"
+        ],
+        [
+          0,
+          883039,
+          "02"
+        ]
+      ],
+      "seed": 1004,
+      "stop": null
+    },
+    {
+      "al": {},
+      "layout": 3,
+      "pokes": [
+        [
+          0,
+          883056,
+          "03"
+        ],
+        [
+          0,
+          883039,
+          "02"
+        ],
+        [
+          96,
+          883018,
+          "08"
+        ]
+      ],
+      "seed": 1004,
+      "stop": null
+    }
+  ],
+  "end": 416,
+  "fixups": [
+    [
+      308,
+      9029
+    ],
+    [
+      355,
+      9029
+    ],
+    [
+      388,
+      9029
+    ]
+  ],
+  "id": "OVL_03C2_002E",
+  "sha256": "81e890a18c92bd83b78b50a33c1295975183a2706ec5b03b52e7cf550544ca3f",
+  "source": "src/recovered/overlay_u3c2_handler_002e_dos16.c",
+  "start": 46,
+  "symbol": "pr_ovl_03c2_002e",
+  "unit": 962
+}

@@ -306,6 +306,17 @@ FIELD_96,006C,src/recovered/overlay_u6c_handler_4235_dos16.c,12,indexed signed b
 FIELD_10,0077,src/recovered/overlay_u77_handler_0901_dos16.c,29,base of the member bytes indexed by row.,,
 FIELD_16,0077,src/recovered/overlay_u77_handler_0901_dos16.c,30,unsigned extension byte for row zero.,,
 FIELD_34,0077,src/recovered/overlay_u77_handler_17ed_dos16.c,27,byte cleared only in the copy.,,
+FIELD_2E,0077,src/recovered/overlay_u77_handler_189d_dos16.c,24,fourth byte compared with the target.,,
+FIELD_2F,0077,src/recovered/overlay_u77_handler_189d_dos16.c,25,first byte compared with the target.,,
+FIELD_30,0077,src/recovered/overlay_u77_handler_189d_dos16.c,26,second byte compared with the target.,,
+FIELD_31,0077,src/recovered/overlay_u77_handler_189d_dos16.c,27,third byte compared with the target.,,
+FIELD_32,0077,src/recovered/overlay_u77_handler_189d_dos16.c,28,fifth byte compared with the target.,,
+FIELD_33,0077,src/recovered/overlay_u77_handler_189d_dos16.c,29,sixth byte compared with the target.,,
+FIELD_36,0077,src/recovered/overlay_u77_handler_189d_dos16.c,30,last byte compared with the target.,,
+FIELD_37,0077,src/recovered/overlay_u77_handler_189d_dos16.c,31,word required to match the target.,,
+FIELD_3C,0077,src/recovered/overlay_u77_handler_189d_dos16.c,33,"self-compared byte, then must be below 2.",,
+FIELD_3D,0077,src/recovered/overlay_u77_handler_189d_dos16.c,34,byte checked against a second read of itself.,,
+FIELD_3E,0077,src/recovered/overlay_u77_handler_189d_dos16.c,35,final byte checked against a second read of itself.,,
 FIELD_88,0077,src/recovered/overlay_u77_handler_28be_dos16.c,21,base of the unsigned word array.,wealth amounts,050D displays words at the same offset and stride in a member record.
 DS:0D24,0077,src/recovered/overlay_u77_handler_28be_dos16.c,23,table of 32-bit weights; entry 3 is also the divisor.,,
 FIELD_30,007D,src/recovered/overlay_u7d_handler_02f2_dos16.c,18,member counter word incremented on the final carry.,,
@@ -474,3 +485,8 @@ ARG_A,RES:0709,src/recovered/resident_0709_0626_dos16.c,14,byte passed third to 
 ARG_C,RES:0709,src/recovered/resident_0709_06a7_dos16.c,15,byte passed third to the glyph routine,,
 fifth_arg,RES:0709,src/recovered/resident_0709_0cab_dos16.c,28,"fifth byte for 00B7, 0 on the first fill and 1 on the second.",page number,00B7 calls the page selector 00A0.
 LOCAL_55,RES:0802,src/recovered/resident_0802_05cd_dos16.c,30,"address passed last to the header read, never read here.",count read,it follows the buffer and requested count.
+DS:0209,RES:08AE,src/recovered/resident_08ae_160b_dos16.c,13,"byte array, slot 4 minus channels left cleared at zero ticks",,
+FIELD_04,RES:08AE,src/recovered/resident_08ae_160b_dos16.c,21,shifted lookup word,,
+FIELD_08,RES:08AE,src/recovered/resident_08ae_160b_dos16.c,23,second copy of the shifted lookup word,,
+FIELD_18,RES:08AE,src/recovered/resident_08ae_160b_dos16.c,26,+1705 stores word 0 at DS:[DI+18h],,
+FIELD_1A,RES:08AE,src/recovered/resident_08ae_160b_dos16.c,28,+170A stores word 1 at DS:[DI+1Ah],,

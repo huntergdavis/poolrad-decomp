@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests of readable_count.py on small synthetic C, and the committed table against a fresh count."""
 import contextlib
+import csv
 import io
 import json
 import sys
@@ -149,6 +150,52 @@ class Count(unittest.TestCase):
         for ids in ((), ("OVL_0001_0010", "OVL_0001_0020"), ("OVL_0001_0010", "OVL_0001_0010")):
             self.tree(ids)
             self.assertEqual(self.run_main("--check"), 1)
+
+    def write_named_scope(self, *, changes=None, omit=()):
+        row = dict(id="OVL_0001_0020", disposition="A-LIMITED", group="unrun-instruction A-LIMITED",
+                   exact_open_directions="0020:fallthrough", exact_unrun_starts="0022",
+                   reader_ref="reading lines 8–9", ledger_unrun_starts="0022", ledger_unrun_reading="reading lines 8–9")
+        row.update(changes or {})
+        for key in omit:
+            row.pop(key)
+        with (self.root / "docs/re/readable_batch_6_gates.csv").open("w", newline="") as f:
+            writer = csv.DictWriter(f, row)
+            writer.writeheader()
+            writer.writerow(row)
+
+    def test_named_unrun_annotation_keeps_older_and_directions_only_scope_text(self):
+        docs = self.root / "docs/re"
+        (docs / "readable_batch_5_gates.csv").write_text(
+            "id,disposition,group,exact_open_directions,exact_unrun_starts\n"
+            "OVL_0001_0010,A-LIMITED,unrun-instruction A-LIMITED,0010:taken,0012\n")
+        (docs / "readable_batch_7_gates.csv").write_text(
+            "id,disposition,exact_open_directions\nOVL_0001_0030,A-LIMITED,0030:taken\n")
+        self.write_named_scope()
+        self.assertEqual(R.limited_directions(self.root), {
+            "OVL_0001_0010": "0010:taken",
+            "OVL_0001_0020": "0020:fallthrough; unrun instruction starts: 0022; both outcomes: reading lines 8–9",
+            "OVL_0001_0030": "0030:taken",
+        })
+
+    def test_named_unrun_scope_cannot_disappear_or_lose_its_reading(self):
+        cases = (
+            ({}, ("ledger_unrun_starts", "ledger_unrun_reading")),
+            ({"ledger_unrun_starts": "", "ledger_unrun_reading": ""}, ()),
+            ({"ledger_unrun_starts": "", "ledger_unrun_reading": ""}, ("group",)),
+            ({}, ("exact_unrun_starts",)),
+            ({}, ("reader_ref",)),
+            ({"ledger_unrun_starts": "0020"}, ()),
+            ({"ledger_unrun_starts": " 0022", "exact_unrun_starts": " 0022"}, ()),
+            ({"ledger_unrun_reading": ""}, ()),
+            ({"ledger_unrun_reading": "   ", "reader_ref": "   "}, ()),
+            ({"ledger_unrun_reading": "reading\tlines 8–9", "reader_ref": "reading\tlines 8–9"}, ()),
+            ({"ledger_unrun_reading": "unrelated report"}, ()),
+        )
+        for changes, omit in cases:
+            with self.subTest(changes=changes, omit=omit):
+                self.write_named_scope(changes=changes, omit=omit)
+                with self.assertRaisesRegex(ValueError, "invalid named-unrun ledger scope"):
+                    R.limited_directions(self.root)
 
     def test_the_committed_table(self):
         self.assertEqual(R.main.__globals__["ROOT"], R.ROOT)
