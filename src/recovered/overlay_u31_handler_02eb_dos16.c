@@ -2,6 +2,7 @@
  * Return AL = 0 below the level threshold. Otherwise accept a shortcut
  * or require a nonempty slot list with no +0255 mismatch (AL = 1). */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0068, 0061)
@@ -22,8 +23,6 @@ enum {
     DS_3207 = 0x3207,  /* UNKNOWN: DS_3207 - unsigned row byte required to be at least the level. */
     DS_3208 = 0x3208,  /* UNKNOWN: DS_3208 - zero accepts a row other than 3 without filtering. */
     ROW_RADIUS = 0x3209,
-    SLOT_X = 0x5F27,
-    SLOT_Y = 0x5F28,
     FILTERED_SLOTS = 0x6DE4,
 };
 
@@ -73,8 +72,8 @@ static bool check_slot_origins(machine *m, cpu *c)
         frame_store8(m, c, LIST_INDEX, get_al(c));
         for (;;) {
             /* Recompute the slot after pushing X. +0255 also receives the caller BP. */
-            push_slot_coordinate(m, c, SLOT_X);
-            push_slot_coordinate(m, c, SLOT_Y);
+            push_slot_coordinate(m, c, PR_COMBAT_SLOT_X);
+            push_slot_coordinate(m, c, PR_COMBAT_SLOT_Y);
             push_byte_arg(m, c, frame_byte(m, c, ARG_ROW));
             push16(m, c, c->bp);
             if (!call_near_0255(m, c, 0x03C9))

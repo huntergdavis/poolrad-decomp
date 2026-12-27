@@ -3,6 +3,7 @@
  * AX reads the result word even on a miss, key 10Dh or an unmapped class,
  * where this hook does not assign the result. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(0756)
@@ -15,7 +16,6 @@ enum {
 
     ADDRESS_BASE = 0x6B00,
     WINDOW_1_PTR = 0x49D6,
-    ECL_FILE_NUMBER = 0x5376,
 
     FIELD_14 = 0x14,   /* UNKNOWN: FIELD_14 - byte zero-extended for key 18h */
     MEMBER_CLASS = 0x15,
@@ -217,7 +217,7 @@ static bool resolve_load_key(machine *m, cpu *c)
         store_class_value(m, c);
         return true;
     } else if (key_is(c, 0x312))
-        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, ECL_FILE_NUMBER));
+        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     else if (key_is(c, 0x33E))
         dos16_les_di_read_ax(m, c, c->ds, WINDOW_1_PTR, FIELD_67C);
     else {

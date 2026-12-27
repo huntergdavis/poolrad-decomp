@@ -1,6 +1,7 @@
 /* OVL_0020_1527, GAME.OVR unit 20h [1527h,1671h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(04C9)
@@ -20,7 +21,7 @@ static bool body(machine *m, cpu *c)
     c->ax = xor16(c, c->ax, c->ax);
     wr16(m, c->es, (uint16_t)(c->di + 0x58E), c->ax);
     wr8(m, c->ds, 0x443A, 0);
-    wr8(m, c->ds, 0x49F3, 6);
+    wr8(m, c->ds, PR_GAME_MODE, 6);
 
     if (!call_near_04C9(m, c, 0x1546))
         return false;
@@ -131,7 +132,7 @@ static bool body(machine *m, cpu *c)
             return false;
     }
 
-    wr8(m, c->ds, 0x4A00, 1);
+    wr8(m, c->ds, PR_IS_GLYPH_DELAY_ENABLED, 1);
     c->di = les(m, c, c->ds, 0x49D6);
     c->ax = xor16(c, c->ax, c->ax);
     wr16(m, c->es, (uint16_t)(c->di + 0x6E0), c->ax);

@@ -1,6 +1,7 @@
 /* OVL_0086_0A91, GAME.OVR unit 86h [0A91h,0BAEh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(00BA, 27D9)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -26,13 +27,13 @@ static uint16_t slot_offset(cpu *c, uint8_t idx)
 static bool body(machine *m, cpu *c)
 {
     /* 0A97..0AC8 */
-    c->ax = rd16(m, c->ds, 0x6DB5);
-    c->ax = or16(c, c->ax, rd16(m, c->ds, 0x6DB7));
+    c->ax = rd16(m, c->ds, PR_SPELL_TARGET_OFF);
+    c->ax = or16(c, c->ax, rd16(m, c->ds, PR_SPELL_TARGET_SEG));
     if (c->ax == 0) { /* 0A9E JNE 0AAE */
         c->ax = rd16(m, c->ds, 0x5D92);
         c->dx = rd16(m, c->ds, 0x5D94);
-        wr16(m, c->ds, 0x6DB5, c->ax);
-        wr16(m, c->ds, 0x6DB7, c->dx);
+        wr16(m, c->ds, PR_SPELL_TARGET_OFF, c->ax);
+        wr16(m, c->ds, PR_SPELL_TARGET_SEG, c->dx);
     }
 
     c->ax = rd16(m, c->ds, 0x5D92);
@@ -75,8 +76,8 @@ static bool body(machine *m, cpu *c)
         if (!call_00BA_2C48(m, c, 0x0B03)) /* 0AFE LCALL 00BA:2C48 */
             return false;
 
-        c->ax = rd16(m, c->ds, 0x6DB5);
-        c->ax = or16(c, c->ax, rd16(m, c->ds, 0x6DB7));
+        c->ax = rd16(m, c->ds, PR_SPELL_TARGET_OFF);
+        c->ax = or16(c, c->ax, rd16(m, c->ds, PR_SPELL_TARGET_SEG));
         if (c->ax == 0) { /* 0B0A JNE 0B22 */
             c->ax = xor16(c, c->ax, c->ax);
             wr16(m, c->ds, 0x6C95, c->ax);
@@ -85,8 +86,8 @@ static bool body(machine *m, cpu *c)
             c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_PTR));
             wr8(m, c->es, c->di, 0);
         } else {
-            c->ax = rd16(m, c->ds, 0x6DB5);
-            c->dx = rd16(m, c->ds, 0x6DB7);
+            c->ax = rd16(m, c->ds, PR_SPELL_TARGET_OFF);
+            c->dx = rd16(m, c->ds, PR_SPELL_TARGET_SEG);
             wr16(m, c->ds, 0x6C95, c->ax);
             wr16(m, c->ds, 0x6C97, c->dx);
         }

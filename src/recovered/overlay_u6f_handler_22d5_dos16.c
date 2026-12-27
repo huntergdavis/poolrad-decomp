@@ -1,6 +1,7 @@
 /* OVL_006F_22D5, GAME.OVR unit 6Fh [22D5h,23E0h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -36,7 +37,7 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) != 0)
         return true;
 
-    set_al(c, rd8(m, c->ds, 0x5376));
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);
@@ -108,33 +109,33 @@ static bool body(machine *m, cpu *c)
     if (key != 0x53)
         return true;
 
-    set_al(c, rd8(m, c->ds, 0x6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x2736)));
-    uint8_t x = sub8(c, rd8(m, c->ds, 0x6AAD), get_al(c));
-    wr8(m, c->ds, 0x6AAD, x);
+    uint8_t x = sub8(c, rd8(m, c->ds, PR_PARTY_MAP_X), get_al(c));
+    wr8(m, c->ds, PR_PARTY_MAP_X, x);
     cmp8(c, x, 0);
     if ((int8_t)x < 0)
-        wr8(m, c->ds, 0x6AAD, 0x0F);
-    x = rd8(m, c->ds, 0x6AAD);
+        wr8(m, c->ds, PR_PARTY_MAP_X, 0x0F);
+    x = rd8(m, c->ds, PR_PARTY_MAP_X);
     cmp8(c, x, 0x0F);
     if ((int8_t)x > 0x0F)
-        wr8(m, c->ds, 0x6AAD, 0);
+        wr8(m, c->ds, PR_PARTY_MAP_X, 0);
 
-    set_al(c, rd8(m, c->ds, 0x6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x273F)));
-    uint8_t y = sub8(c, rd8(m, c->ds, 0x6AAE), get_al(c));
-    wr8(m, c->ds, 0x6AAE, y);
+    uint8_t y = sub8(c, rd8(m, c->ds, PR_PARTY_MAP_Y), get_al(c));
+    wr8(m, c->ds, PR_PARTY_MAP_Y, y);
     cmp8(c, y, 0);
     if ((int8_t)y < 0)
-        wr8(m, c->ds, 0x6AAE, 0x0F);
-    y = rd8(m, c->ds, 0x6AAE);
+        wr8(m, c->ds, PR_PARTY_MAP_Y, 0x0F);
+    y = rd8(m, c->ds, PR_PARTY_MAP_Y);
     cmp8(c, y, 0x0F);
     if ((int8_t)y > 0x0F)
-        wr8(m, c->ds, 0x6AAE, 0);
+        wr8(m, c->ds, PR_PARTY_MAP_Y, 0);
 
     if (!call_0802_095D(m, c, 0x23D1))
         return false;

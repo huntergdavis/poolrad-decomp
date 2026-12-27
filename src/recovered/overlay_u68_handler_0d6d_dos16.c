@@ -1,6 +1,7 @@
 /* OVL_0068_0D6D, GAME.OVR unit 68h [0D6Dh,10A7h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "door_map_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
@@ -89,7 +90,7 @@ static bool handle_case_2(machine *m, cpu *c)
     if (!init_menu_prefix(m, c, 0x0DD3))
         return false;
 
-    uint8_t flag = rd8(m, c->ds, 0x6DDF);
+    uint8_t flag = rd8(m, c->ds, PR_IS_LOCK_PICKING_AVAILABLE);
     cmp8(c, flag, 0);
     if (flag != 0) {
         push_byte_arg(m, c, 6);
@@ -122,9 +123,9 @@ static bool handle_case_2(machine *m, cpu *c)
     if (!call_0AF8_0C10(m, c, 0x0E7E))
         return false;
     if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
         return call_near_0000(m, c, 0x0E90);
     }
 
@@ -154,7 +155,7 @@ static bool handle_case_3(machine *m, cpu *c)
     if (!init_menu_prefix(m, c, 0x0F12))
         return false;
 
-    uint8_t flag = rd8(m, c->ds, 0x6DDF);
+    uint8_t flag = rd8(m, c->ds, PR_IS_LOCK_PICKING_AVAILABLE);
     cmp8(c, flag, 0);
     if (flag != 0) {
         push_byte_arg(m, c, 6);
@@ -187,9 +188,9 @@ static bool handle_case_3(machine *m, cpu *c)
     if (!call_0AF8_0C10(m, c, 0x0FBD))
         return false;
     if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
         return call_near_0000(m, c, 0x0FCF);
     }
 
@@ -203,7 +204,7 @@ static bool handle_case_3(machine *m, cpu *c)
             return false;
         wr8(m, c->ss, frame_below(c, LOC_RESULT), get_al(c));
     } else if (cmp8(c, key, 'P'), key == 'P') {
-        wr8(m, c->ds, 0x6DDF, 0);
+        wr8(m, c->ds, PR_IS_LOCK_PICKING_AVAILABLE, 0);
     } else if (cmp8(c, key, 'K'), key == 'K') {
         if (!call_near_0648(m, c, 0x1024))
             return false;
@@ -224,9 +225,9 @@ static bool handle_mode_1(machine *m, cpu *c)
         return true;
     }
 
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
     if (!call_map_effective_door_state(m, c, 0x0DA3))
         return false;
 

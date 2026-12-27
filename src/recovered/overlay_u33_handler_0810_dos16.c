@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_NEAR(01AD)
 DOS16_CALL_NEAR(02BA)
 DOS16_CALL_NEAR(0377)
@@ -29,7 +30,7 @@ static void ovl_0033_0810(machine *m, cpu *c)
             set_al(c, rd8(m, c->ss, (uint16_t)(bp - 1u)));
             cbw(c);
             c->dx = c->ax;
-            set_al(c, rd8(m, c->ds, 0x6aadu));
+            set_al(c, rd8(m, c->ds, PR_PARTY_MAP_X));
             cbw(c);
             c->ax = add16(c, c->ax, c->dx);
             wr8(m, c->ss, (uint16_t)(bp - 3u), get_al(c));
@@ -37,7 +38,7 @@ static void ovl_0033_0810(machine *m, cpu *c)
             set_al(c, rd8(m, c->ss, (uint16_t)(bp - 2u)));
             cbw(c);
             c->dx = c->ax;
-            set_al(c, rd8(m, c->ds, 0x6aaeu));
+            set_al(c, rd8(m, c->ds, PR_PARTY_MAP_Y));
             cbw(c);
             c->ax = add16(c, c->ax, c->dx);
             wr8(m, c->ss, (uint16_t)(bp - 4u), get_al(c));

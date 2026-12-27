@@ -1,6 +1,7 @@
 /* OVL_0031_13CA, GAME.OVR unit 31h [13CAh,1922h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(128D)
@@ -34,10 +35,8 @@ enum {
 /* Global table base addresses in DS. */
 enum {
     DS_5582 = 0x5582,
-    DS_5583 = 0x5583,
     DS_558E = 0x558E,
     DS_558F = 0x558F,
-    DS_5590 = 0x5590
 };
 
 static void push_fp(machine *m, cpu *c, uint16_t off)
@@ -68,7 +67,7 @@ static void subtract_slot_cost(machine *m, cpu *c, uint16_t rec_field)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
     c->di = les(m, c, c->es, (uint16_t)(c->di + rec_field));
     uint16_t tbl = type_table_off(c, rd8(m, c->es, (uint16_t)(c->di + 0x2E)));
-    set_al(c, rd8(m, c->ds, (uint16_t)(tbl + DS_5583)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(tbl + PR_ITEM_HANDS_REQUIRED)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->dx = c->ax;
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
@@ -161,12 +160,12 @@ static bool scan_candidates(machine *m, cpu *c)
                 wr8(m, c->ss, (uint16_t)(c->bp - LOC_SCORE_CUR), get_al(c));
 
                 tbl = type_table_off(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_TYPE_IDX)));
-                set_al(c, and8(c, rd8(m, c->ds, (uint16_t)(tbl + DS_5590)), 0x08));
+                set_al(c, and8(c, rd8(m, c->ds, (uint16_t)(tbl + PR_ITEM_TYPE_FLAGS)), 0x08));
                 set_al(c, or8(c, get_al(c), get_al(c)));
                 bool is_b = get_al(c) != 0;
                 if (!is_b) {
                     tbl = type_table_off(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_TYPE_IDX)));
-                    set_al(c, and8(c, rd8(m, c->ds, (uint16_t)(tbl + DS_5590)), 0x10));
+                    set_al(c, and8(c, rd8(m, c->ds, (uint16_t)(tbl + PR_ITEM_TYPE_FLAGS)), 0x10));
                     set_al(c, or8(c, get_al(c), get_al(c)));
                     is_b = get_al(c) != 0;
                 }
@@ -174,7 +173,7 @@ static bool scan_candidates(machine *m, cpu *c)
                     store_if_better(m, c, LOC_BEST_B, LOC_SCORE_B);
 
                 tbl = type_table_off(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_TYPE_IDX)));
-                set_al(c, and8(c, rd8(m, c->ds, (uint16_t)(tbl + DS_5590)), 0x08));
+                set_al(c, and8(c, rd8(m, c->ds, (uint16_t)(tbl + PR_ITEM_TYPE_FLAGS)), 0x08));
                 set_al(c, or8(c, get_al(c), get_al(c)));
                 if (get_al(c) == 0)
                     store_if_better(m, c, LOC_BEST_A, LOC_SCORE_A);
@@ -227,7 +226,7 @@ static bool pick_weapon(machine *m, cpu *c)
         if (v > 1) {
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_BEST_B));
             tbl = type_table_off(c, rd8(m, c->es, (uint16_t)(c->di + 0x2E)));
-            set_al(c, and8(c, rd8(m, c->ds, (uint16_t)(tbl + DS_5590)), 0x14));
+            set_al(c, and8(c, rd8(m, c->ds, (uint16_t)(tbl + PR_ITEM_TYPE_FLAGS)), 0x14));
             cmp8(c, get_al(c), 0x14);
             if (get_al(c) == 0x14)
                 has_both = true;
@@ -243,7 +242,7 @@ static bool pick_weapon(machine *m, cpu *c)
     if (!ptr_is_null(m, c, (uint16_t)(c->bp - LOC_BEST_B))) {
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_BEST_B));
         uint16_t tbl = type_table_off(c, rd8(m, c->es, (uint16_t)(c->di + 0x2E)));
-        set_al(c, rd8(m, c->ds, (uint16_t)(tbl + DS_5590)));
+        set_al(c, rd8(m, c->ds, (uint16_t)(tbl + PR_ITEM_TYPE_FLAGS)));
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_FLAGS_B), get_al(c));
 
         set_al(c, and8(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_FLAGS_B)), 0x10));

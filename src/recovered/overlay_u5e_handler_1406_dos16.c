@@ -1,6 +1,7 @@
 /* OVL_005E_1406, GAME.OVR unit 5Eh [1406h,17F6h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 0B73)
@@ -40,7 +41,6 @@ enum {
     DS_2622 = 0x2622,
     DS_2626 = 0x2626,
     DS_5582 = 0x5582,
-    DS_6818 = 0x6818,
     DS_6822 = 0x6822,
     DS_6823 = 0x6823,
     DS_6824 = 0x6824,
@@ -344,8 +344,8 @@ static bool run_attack_loop(machine *m, cpu *c)
             push_fp(m, c, (uint16_t)(c->bp + ARG_SRC));
             push_fp(m, c, (uint16_t)(c->bp + ARG_TGT));
             push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_MODE_17)));
-            push_byte_arg(m, c, rd8(m, c->ds, DS_6818));
-            push_byte_arg(m, c, rd8(m, c->ds, DS_6818));
+            push_byte_arg(m, c, rd8(m, c->ds, PR_PENDING_DAMAGE));
+            push_byte_arg(m, c, rd8(m, c->ds, PR_PENDING_DAMAGE));
             push_byte_arg(m, c, 1);
             if (!call_near_02F9(m, c, 0x1736))
                 return false;
@@ -435,7 +435,7 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ds, DS_6E2E, 0);
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_HIT), 0);
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_STOP), 0);
-    wr8(m, c->ds, DS_6818, 0);
+    wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_SRC));
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
     wr8(m, c->es, (uint16_t)(c->di + 8), 1);

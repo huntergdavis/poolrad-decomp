@@ -1,6 +1,7 @@
 /* OVL_0038_1A19, GAME.OVR unit 38h [1A19h,1A4Ch).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 004D)
@@ -23,7 +24,7 @@ static void load_field_list(machine *m, cpu *c)
  * callee never came back, in which case nothing more may change. */
 static bool body(machine *m, cpu *c)
 {
-    wr8(m, c->ds, 0x6819, 9);            /* mov byte ptr [0x6819], 9 */
+    wr8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS, 9);            /* mov byte ptr [0x6819], 9 */
 
     load_field_list(m, c);
     push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x0C)));

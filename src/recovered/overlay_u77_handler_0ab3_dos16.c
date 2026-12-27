@@ -1,6 +1,7 @@
 /* OVL_0077_0AB3, GAME.OVR unit 77h [0AB3h,0D20h).
  * Written by Gemini Helium (a rewrite of Qwen3.8-Flash-Next Coder's C) from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E0, 002F)
@@ -127,7 +128,7 @@ static bool menu_step(machine *m, cpu *c)
         uint8_t has_b = rd8(m, c->ss, (uint16_t)(c->bp - LOC_HAS_B));
         cmp8(c, has_b, 0);
         if (has_b != 0) {
-            uint8_t mode = rd8(m, c->ds, 0x49F3);
+            uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
             cmp8(c, mode, 5);
             if (mode != 5) {
                 if (!append_menu_item(m, c, 0x0A7B, 0x0C01, 0x0C0B, 0x0C19))
@@ -212,7 +213,7 @@ static void ovl_0077_0ab3(machine *m, cpu *c)
     c->bp = c->sp;
     c->sp = sub16(c, c->sp, 0x0132);
 
-    uint8_t mode = rd8(m, c->ds, 0x49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode == 5) {
         if (!call_03E0_002F(m, c, 0x0AC6)) return;
@@ -242,7 +243,7 @@ static void ovl_0077_0ab3(machine *m, cpu *c)
             return;
     }
 
-    mode = rd8(m, c->ds, 0x49F3);
+    mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode == 5) {
         if (!call_03E0_002A(m, c, 0x0D15)) return;

@@ -1,6 +1,7 @@
 /* OVL_0075_02A4, GAME.OVR unit 75h [02A4h,06B3h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 1366)
@@ -111,7 +112,7 @@ static void ovl_0075_02a4(machine *m, cpu *c)
     c->bp = c->sp;
     c->sp = sub16(c, c->sp, 0x0100);
 
-    set_al(c, rd8(m, c->ds, 0x5376));
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);
@@ -125,9 +126,9 @@ static void ovl_0075_02a4(machine *m, cpu *c)
     push16(m, c, c->ax);
     if (!call_0AF8_1366(m, c, 0x02C5)) return;
 
-    set_al(c, rd8(m, c->ds, 0x49F3));
+    set_al(c, rd8(m, c->ds, PR_GAME_MODE));
     wr8(m, c->ds, 0x4712, get_al(c));
-    wr8(m, c->ds, 0x49F3, 7);
+    wr8(m, c->ds, PR_GAME_MODE, 7);
     c->ax = xor16(c, c->ax, c->ax);
     wr16(m, c->ds, 0x470E, c->ax);
     wr16(m, c->ds, 0x4710, c->ax);
@@ -190,7 +191,7 @@ static void ovl_0075_02a4(machine *m, cpu *c)
     if (!call_0709_0DBE(m, c, 0x06A4)) return;
 
     set_al(c, rd8(m, c->ds, 0x4712));
-    wr8(m, c->ds, 0x49F3, get_al(c));
+    wr8(m, c->ds, PR_GAME_MODE, get_al(c));
     if (!call_00BA_27D9(m, c, 0x06AF)) return;
 
     c->sp = c->bp;

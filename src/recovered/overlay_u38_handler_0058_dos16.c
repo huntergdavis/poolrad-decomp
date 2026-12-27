@@ -1,6 +1,7 @@
 /* OVL_0038_0058, GAME.OVR unit 38h [0058h,010Dh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -113,7 +114,7 @@ static bool body(machine *m, cpu *c)
         return false;
 
     /* --- 00F3: DS:49F3h selects the 00BA:0767 call --- */
-    uint8_t mode = rd8(m, c->ds, 0x49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     sub8(c, mode, 5);                     /* CMP byte ..., 5 */
     if (mode == 5)
         return true;                    /* JE -> 0107: flags survive */

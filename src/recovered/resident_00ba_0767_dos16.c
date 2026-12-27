@@ -1,6 +1,7 @@
 /* RES_00BA_0767, START.EXE segment BAh [0767h,08EDh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -12,7 +13,6 @@ DOS16_CALL_NEAR(0973)
 
 /* DS addresses and frame offsets. */
 enum {
-    DS_49F3 = 0x49F3,
     DS_5D96 = 0x5D96,
     DS_5D98 = 0x5D98,
     ARG_PTR = 0x06
@@ -59,7 +59,7 @@ static bool body(machine *m, cpu *c)
 {
     c->sp = sub16(c, c->sp, 0x0E);
 
-    uint8_t mode = rd8(m, c->ds, DS_49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 0);
     wr8(m, c->ss, LOC_B5(c->bp), (mode == 0) ? 0x01 : 0x11);
     wr8(m, c->ss, LOC_B6(c->bp), 0x02);

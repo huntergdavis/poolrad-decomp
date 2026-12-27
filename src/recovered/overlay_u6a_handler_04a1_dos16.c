@@ -1,6 +1,7 @@
 /* OVL_006A_04A1, GAME.OVR unit 6Ah [04A1h,056Eh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(036C)
@@ -24,8 +25,8 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - 4), 0);
     wr16(m, c->ss, (uint16_t)(c->bp - 2), 0xFFFF);
     c->ax = xor16(c, c->ax, c->ax);
-    wr16(m, c->ds, 0x6DB5, c->ax);
-    wr16(m, c->ds, 0x6DB7, c->ax);
+    wr16(m, c->ds, PR_SPELL_TARGET_OFF, c->ax);
+    wr16(m, c->ds, PR_SPELL_TARGET_SEG, c->ax);
 
     push_byte_arg(m, c, 1);
     if (!call_near_036C(m, c, 0x04BF))

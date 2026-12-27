@@ -1,6 +1,7 @@
 /* OVL_0038_09C0, GAME.OVR unit 38h [09C0h,0A3Dh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
@@ -62,7 +63,7 @@ static bool body(machine *m, cpu *c)
         return true;
 
     /* 09DD: CMP BYTE [681B],0 / JBE */
-    uint8_t first = rd8(m, c->ds, 0x681B);
+    uint8_t first = rd8(m, c->ds, PR_CURRENT_SPELL_ID);
     sub8(c, first, 0);
     if (first == 0)
         return true;

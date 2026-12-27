@@ -2,19 +2,18 @@
  * No stack arguments. Pass four AX words to the clear routine, replacing
  * only AL each time. The caller does not test or change the returned AX. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
-DOS16_CALL_FAR(03F1, 0137)
+/* DS:49F3 - byte selecting the first rectangle when equal to five. */
 
-enum {
-    DS_49F3 = 0x49F3, /* UNKNOWN: DS_49F3 - byte selecting the first rectangle when equal to five. */
-};
+DOS16_CALL_FAR(03F1, 0137)
 
 /* RES_00BA_CLEAR_17E3_CPU documents the clear child and rectangle checks.
  * Each argument sequence has its own return IP even though the target is the same. */
 static bool clear_selected_rectangle(machine *m, cpu *c)
 {
-    uint8_t selector = rd8(m, c->ds, DS_49F3);
+    uint8_t selector = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, selector, 5);
     if (selector == 5) {
         PUSH_BYTE_ARGS(m, c, 0x17, 0x0A, 0x26, 0x15);

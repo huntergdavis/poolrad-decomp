@@ -1,6 +1,7 @@
 /* RES_00BA_2C48, START.EXE segment BAh [2C48h,2E03h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 0DC0)
@@ -18,7 +19,7 @@ enum {
 };
 
 /* DS addresses read more than once. */
-enum { DS_49F3 = 0x49f3, DS_5D96 = 0x5d96, DS_5D98 = 0x5d98 };
+enum { DS_5D96 = 0x5d96, DS_5D98 = 0x5d98 };
 
 static uint16_t below(cpu *c, unsigned n) { return (uint16_t)(c->bp - n); }
 static uint16_t above(cpu *c, unsigned n) { return (uint16_t)(c->bp + n); }
@@ -190,7 +191,7 @@ static bool lookup_record(machine *m, cpu *c)
 /* 2ca4h: the byte at 49f3h equal to 2h or 6h writes 1 into bp - 2ch, otherwise 0. */
 static void set_mark(machine *m, cpu *c)
 {
-    uint8_t byte_49f3 = rd8(m, c->ds, DS_49F3);
+    uint8_t byte_49f3 = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, byte_49f3, 2);
     bool mark = byte_49f3 == 2;
     if (!mark) {

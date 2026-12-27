@@ -1,6 +1,7 @@
 /* OVL_0031_10D7, GAME.OVR unit 31h [10D7h,128Dh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0066)
@@ -83,11 +84,11 @@ static bool body(machine *m, cpu *c)
     set_al(c, and8(c, get_al(c), 0x7F));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = shl16(c, c->ax, 1);
-    wr8(m, c->ds, 0x6825, get_al(c));
-    uint8_t g = rd8(m, c->ds, 0x6825);
+    wr8(m, c->ds, PR_MORALE_SCORE, get_al(c));
+    uint8_t g = rd8(m, c->ds, PR_MORALE_SCORE);
     cmp8(c, g, 0x66);
     if (g > 0x66)
-        wr8(m, c->ds, 0x6825, 0);
+        wr8(m, c->ds, PR_MORALE_SCORE, 0);
 
     push_byte_arg(m, c, 0x11);
     push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
@@ -109,18 +110,18 @@ static bool body(machine *m, cpu *c)
     c->ax = 0x64;
     c->ax = sub16(c, c->ax, c->dx);
     c->dx = c->ax;
-    set_al(c, rd8(m, c->ds, 0x6825));
+    set_al(c, rd8(m, c->ds, PR_MORALE_SCORE));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     cmp16(c, c->ax, c->dx);
     if ((int16_t)c->ax >= (int16_t)c->dx) {
-        g = rd8(m, c->ds, 0x6825);
+        g = rd8(m, c->ds, PR_MORALE_SCORE);
         cmp8(c, g, 0);
         if (g != 0)
             return true;
     }
 
-    wr8(m, c->ss, (uint16_t)(c->bp - LOC_SAVED), rd8(m, c->ds, 0x6825));
-    wr8(m, c->ds, 0x6825, rd8(m, c->ds, 0x6E2F));
+    wr8(m, c->ss, (uint16_t)(c->bp - LOC_SAVED), rd8(m, c->ds, PR_MORALE_SCORE));
+    wr8(m, c->ds, PR_MORALE_SCORE, rd8(m, c->ds, 0x6E2F));
     push_byte_arg(m, c, 0x11);
     push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
     if (!call_00B0_002F(m, c, 0x11C4))
@@ -130,11 +131,11 @@ static bool body(machine *m, cpu *c)
     c->di = les(m, c, c->ds, 0x49D6);
     c->ax = sub16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0x58C)));
     c->dx = c->ax;
-    set_al(c, rd8(m, c->ds, 0x6825));
+    set_al(c, rd8(m, c->ds, PR_MORALE_SCORE));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     cmp16(c, c->ax, c->dx);
     if (c->ax >= c->dx) {
-        g = rd8(m, c->ds, 0x6825);
+        g = rd8(m, c->ds, PR_MORALE_SCORE);
         cmp8(c, g, 0);
         if (g != 0) {
             c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));

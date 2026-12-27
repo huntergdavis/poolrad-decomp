@@ -3,7 +3,11 @@
  * Forwards two caller words on the window path. Discards all five argument
  * words on return; no explicit result. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6819 - byte whose bit 2 enables the clear-only path */
+/* DS:681B - byte compared with 0Fh to select the window path */
 
 DOS16_CALL_NEAR(0000)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -14,8 +18,6 @@ enum {
     ACTOR_WORD_E = 0xE,
     LOCAL_TEXT = -0xE,
     CS_TEXT_2548 = 0x2548,
-    DS_6819 = 0x6819, /* UNKNOWN: DS_6819 - byte whose bit 2 enables the clear-only path */
-    DS_681B = 0x681B, /* UNKNOWN: DS_681B - byte compared with 0Fh to select the window path */
 };
 
 /* +0000 clears DS:6817 and DS:6818 if the key is zero or matches DS:6817. */
@@ -43,7 +45,7 @@ static bool open_actor_window(machine *m, cpu *c)
 
 static bool handle_latch_and_window(machine *m, cpu *c)
 {
-    uint8_t window_test = rd8(m, c->ds, DS_681B);
+    uint8_t window_test = rd8(m, c->ds, PR_CURRENT_SPELL_ID);
     cmp8(c, window_test, 0x0F);
     if (window_test == 0x0F) {
         if (!clear_latch_for_key(m, c, 0, 0x256A))
@@ -51,7 +53,7 @@ static bool handle_latch_and_window(machine *m, cpu *c)
         return open_actor_window(m, c);
     }
 
-    set_al(c, rd8(m, c->ds, DS_6819));
+    set_al(c, rd8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS));
     set_al(c, and8(c, get_al(c), 0x04));
     if (test_al(m, c) == 0)
         return true;

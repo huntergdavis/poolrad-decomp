@@ -1,6 +1,7 @@
 /* OVL_001C_32F8, GAME.OVR unit 1Ch [32F8h,3508h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(002B, 0034)
 DOS16_CALL_FAR(002B, 002F)
@@ -29,15 +30,11 @@ enum {
     DS_WORD_49E3 = 0x49E3,
     DS_WORD_49E5 = 0x49E5,
     DS_WORD_49EB = 0x49EB,
-    DS_BYTE_49F3 = 0x49F3,
     DS_BYTE_49F8 = 0x49F8,
     DS_BYTE_49FF = 0x49FF,
     DS_PTR_5D92  = 0x5D92,
-    DS_BYTE_6AAD = 0x6AAD,
-    DS_BYTE_6AAE = 0x6AAE,
     DS_BYTE_84DC = 0x84DC,
     DS_BYTE_84DD = 0x84DD,
-    DS_BYTE_84E0 = 0x84E0,
     DS_BYTE_84E1 = 0x84E1,
     FRAME_SZ     = 2
 };
@@ -50,7 +47,7 @@ static void init_state(machine *m, cpu *c)
     wr8(m, c->ds, DS_BYTE_4430, 0);
     wr8(m, c->ds, DS_BYTE_4431, 0);
     wr8(m, c->ds, DS_BYTE_4432, 1);
-    wr8(m, c->ds, DS_BYTE_49F3, 4);
+    wr8(m, c->ds, PR_GAME_MODE, 4);
     wr8(m, c->ds, DS_BYTE_442F, 0);
 
     c->di = les(m, c, c->ds, DS_PTR_49D2);
@@ -74,7 +71,7 @@ static void init_state(machine *m, cpu *c)
         uint16_t w = rd16(m, c->es, (uint16_t)(c->di + 0x1CC));
         cmp16(c, w, 0);
         if (w == 0)
-            wr8(m, c->ds, DS_BYTE_49F3, 3);
+            wr8(m, c->ds, PR_GAME_MODE, 3);
     }
 }
 
@@ -95,7 +92,7 @@ static bool run_setup_calls(machine *m, cpu *c)
     if (!call_near_3171(m, c, 0x336A))
         return false;
 
-    uint8_t mode = rd8(m, c->ds, DS_BYTE_49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 3);
     if (mode != 3) {
         uint8_t flag = rd8(m, c->ds, DS_BYTE_4432);
@@ -241,12 +238,12 @@ static bool handle_post_loop(machine *m, cpu *c)
     if (done != 0)
         return true;
 
-    set_al(c, rd8(m, c->ds, DS_BYTE_6AAD));
+    set_al(c, rd8(m, c->ds, PR_PARTY_MAP_X));
     cbw(c);
     c->di = les(m, c, c->ds, DS_PTR_49D2);
     wr16(m, c->es, (uint16_t)(c->di + 0x1E0), c->ax);
 
-    set_al(c, rd8(m, c->ds, DS_BYTE_6AAE));
+    set_al(c, rd8(m, c->ds, PR_PARTY_MAP_Y));
     cbw(c);
     c->di = les(m, c, c->ds, DS_PTR_49D2);
     wr16(m, c->es, (uint16_t)(c->di + 0x1E2), c->ax);
@@ -256,14 +253,14 @@ static bool handle_post_loop(machine *m, cpu *c)
     if (!call_03CA_0025(m, c, 0x3497))
         return false;
 
-    if (!coord_matches(m, c, 0x1E0, DS_BYTE_6AAD) ||
-        !coord_matches(m, c, 0x1E2, DS_BYTE_6AAE)) {
+    if (!coord_matches(m, c, 0x1E0, PR_PARTY_MAP_X) ||
+        !coord_matches(m, c, 0x1E2, PR_PARTY_MAP_Y)) {
         push16(m, c, rd16(m, c->ds, DS_WORD_2628));
         if (!call_08AE_00DC(m, c, 0x34D8))
             return false;
     }
 
-    wr8(m, c->ds, DS_BYTE_84E0, 0);
+    wr8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST, 0);
     wr8(m, c->ds, DS_BYTE_84E1, 1);
     push16(m, c, rd16(m, c->ds, DS_WORD_49E5));
     if (!call_near_3171(m, c, 0x34EA))

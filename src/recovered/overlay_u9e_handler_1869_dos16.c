@@ -1,6 +1,7 @@
 /* OVL_009E_1869, GAME.OVR unit 9Eh [1869h,1932h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E0, 005C)
@@ -88,7 +89,7 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->es, (uint16_t)(c->di + 0x11B), get_al(c));
 
     /* 18B9: CMP [49F3h],5 / JNE 18D1 -- only mode 5 runs 03E0:007Fh. */
-    uint8_t mode = rd8(m, c->ds, 0x49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode == 5) {
         push_record_pointer(m, c);

@@ -2,7 +2,12 @@
  * reset three bytes and zero the 28 bytes before the monster list head.
  * Free successive nodes until both words of the live head are zero. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:4435 - byte cleared after advancing the script PC */
+/* DS:6F83 - byte set to 8 before clearing the block */
+/* DS:84E7 - byte cleared after DS:4435 */
 
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_FAR(0AF8, 0254)
@@ -13,17 +18,11 @@ enum {
     NEXT_NODE_OFF = 0x2A,
     NEXT_NODE_SEG = 0x2C,
     MONSTER_NODE_SIZE = 0x3F,
-    /* UNKNOWN: DS_4435 - byte cleared after advancing the script PC */
-    DS_4435 = 0x4435,
     ECL_PC = 0x49ED,
     /* UNKNOWN: DS_67F4 - start of the 28-byte block cleared by FillChar */
     DS_67F4 = 0x67F4,
     MONSTER_HEAD_OFF = 0x6810,
     MONSTER_HEAD_SEG = 0x6812,
-    /* UNKNOWN: DS_6F83 - byte set to 8 before clearing the block */
-    DS_6F83 = 0x6F83,
-    /* UNKNOWN: DS_84E7 - byte cleared after DS:4435 */
-    DS_84E7 = 0x84E7
 };
 
 static void push_ds_address(machine *m, cpu *c, uint16_t offset)
@@ -76,9 +75,9 @@ static void ovl_001c_125d(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 6);
     wr16(m, c->ds, ECL_PC, inc16(c, rd16(m, c->ds, ECL_PC)));
-    wr8(m, c->ds, DS_4435, 0);
-    wr8(m, c->ds, DS_84E7, 0);
-    wr8(m, c->ds, DS_6F83, 8);
+    wr8(m, c->ds, PR_LOADED_MONSTER_COUNT, 0);
+    wr8(m, c->ds, PR_HAS_MONSTER_LOAD_SINCE_RESET, 0);
+    wr8(m, c->ds, PR_MONSTER_PICTURE_SLOT, 8);
     if (!clear_ds_bytes(m, c, DS_67F4, 28, 0x1287))
         return;
 

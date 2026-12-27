@@ -1,6 +1,7 @@
 /* OVL_005E_0191, GAME.OVR unit 5Eh [0191h,0232h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 004D)
@@ -43,8 +44,8 @@ static bool body(machine *m, cpu *c)
     set_al(c, rd8(m, c->es, (uint16_t)(off + 0x118)));
     cbw(c);
     c->ax = add16(c, c->ax, c->dx);
-    wr8(m, c->ds, 0x6818, get_al(c));
-    cmp8(c, rd8(m, c->ds, 0x6818), 0);
+    wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
+    cmp8(c, rd8(m, c->ds, PR_PENDING_DAMAGE), 0);
 
     push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_A));
     push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_B));
@@ -61,13 +62,13 @@ static bool body(machine *m, cpu *c)
         c->ax = inc16(c, c->ax);
         c->ax = inc16(c, c->ax);
         c->dx = c->ax;
-        set_al(c, rd8(m, c->ds, 0x6818));
+        set_al(c, rd8(m, c->ds, PR_PENDING_DAMAGE));
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
         mul16(c, c->dx);
-        wr8(m, c->ds, 0x6818, get_al(c));
+        wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
     }
 
-    wr8(m, c->ds, 0x6819, 0);
+    wr8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS, 0);
     push_byte_arg(m, c, 4);
     push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_A));
     if (!call_00B0_002F(m, c, 0x0220))

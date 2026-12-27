@@ -1,6 +1,7 @@
 /* OVL_0025_054E, GAME.OVR unit 25h [054Eh,06AFh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(03CA, 0025)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -36,7 +37,6 @@ enum {
     DS_6ABE       = 0x6ABEu,
     DS_6AC4       = 0x6AC4u,
     DS_6AC6       = 0x6AC6u,
-    DS_84E0       = 0x84E0u,
     DS_84E1       = 0x84E1u,
     DS_84E3       = 0x84E3u,
     DS_84E9       = 0x84E9u,
@@ -209,7 +209,7 @@ static bool ovl_0025_054e_body(machine *m, cpu *c)
     c->di = load_obj_ptr(m, c);
     set_al(c, rd8(m, c->es, (uint16_t)(c->di + OBJ_OFF_5C2)));
     wr8(m, c->ds, DS_84EA, get_al(c));
-    wr8(m, c->ds, DS_84E0, 1u);
+    wr8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST, 1u);
 
     c->di = load_obj_ptr(m, c);
     {

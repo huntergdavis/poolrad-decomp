@@ -3,7 +3,10 @@
  * and adjust it for indices below six. Start at one, ending when the live
  * index byte equals eight. Output is relative to record +76. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:3D3B - signed byte added to the unsigned base or tested for underflow */
 
 enum {
     ARG_RECORD = 6,
@@ -15,7 +18,6 @@ enum {
     FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - signed byte selecting an eight-byte row in DS_3D3B */
     FIELD_9C = 0x9C, /* UNKNOWN: FIELD_9C - signed byte selecting an eight-byte row in DS_3CF3 */
     FIELD_76 = 0x76, /* UNKNOWN: FIELD_76 - base of the one-based output bytes */
-    DS_3D3B = 0x3D3B, /* UNKNOWN: DS_3D3B - signed byte added to the unsigned base or tested for underflow */
     DS_3CF3 = 0x3CF3, /* UNKNOWN: DS_3CF3 - unsigned base byte for each output index */
     DS_3D4E = 0x3D4E  /* UNKNOWN: DS_3D4E - signed adjustment byte for indices below six */
 };
@@ -42,14 +44,14 @@ static void read_unsigned_base(machine *m, cpu *c)
 static void read_signed_addend(machine *m, cpu *c)
 {
     index_eight_byte_row(m, c, FIELD_2E);
-    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + DS_3D3B)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_THIEF_SKILL_RACE_MODIFIERS)));
     cbw(c);
 }
 
 static bool sum_underflows(machine *m, cpu *c)
 {
     index_eight_byte_row(m, c, FIELD_2E);
-    uint8_t addend = rd8(m, c->ds, (uint16_t)(c->di + DS_3D3B));
+    uint8_t addend = rd8(m, c->ds, (uint16_t)(c->di + PR_THIEF_SKILL_RACE_MODIFIERS));
     cmp8(c, addend, 0);
     if ((int8_t)addend >= 0)
         return false;

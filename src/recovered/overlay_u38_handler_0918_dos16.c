@@ -2,7 +2,11 @@
  * The five caller words are unused. Set DS:681E on a miss; always
  * subtract four from DS:6822 after the lookup returns. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:681E - byte set to 1 on a miss, unchanged on a hit */
+/* DS:6822 - byte reduced by 4 with wraparound */
 
 DOS16_CALL_FAR(00BA, 2199)
 
@@ -11,8 +15,6 @@ DOS16_CALL_FAR(00BA, 2199)
 enum {
     CURSOR = -4,
     EFFECT_KEY = 0x18,
-    DS_681E = 0x681E, /* UNKNOWN: DS_681E - byte set to 1 on a miss, unchanged on a hit */
-    DS_6822 = 0x6822, /* UNKNOWN: DS_6822 - byte reduced by 4 with wraparound */
 };
 
 static void ovl_0038_0918(machine *m, cpu *c)
@@ -26,8 +28,8 @@ static void ovl_0038_0918(machine *m, cpu *c)
         return;
 
     if (test_al(m, c) == 0)
-        wr8(m, c->ds, DS_681E, 1);
-    wr8(m, c->ds, DS_6822, sub8(c, rd8(m, c->ds, DS_6822), 4));
+        wr8(m, c->ds, PR_IS_TARGET_VETOED, 1);
+    wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, sub8(c, rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL), 4));
 
     LEAVE_FRAME(m, c, 0xA);
 }

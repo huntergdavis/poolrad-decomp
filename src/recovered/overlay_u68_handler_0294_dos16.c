@@ -1,6 +1,7 @@
 /* OVL_0068_0294, GAME.OVR unit 68h [0294h,04DFh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "door_map_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
@@ -124,9 +125,9 @@ static bool body(machine *m, cpu *c)
         wr16(m, c->ss, frame_below(c, LOC_OBJ_OFF), c->di);
         wr16(m, c->ss, frame_below(c, LOC_OBJ_SEG), c->es);
 
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
         if (!call_map_effective_door_state(m, c, 0x02D9))
             return false;
 
@@ -149,35 +150,35 @@ static bool body(machine *m, cpu *c)
     uint8_t found = rd8(m, c->ss, frame_below(c, LOC_FOUND));
     cmp8(c, found, 0);
     if (found != 0) {
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
-        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+        push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
         if (!call_near_set_door_state_to_one(m, c, 0x0494))
             return false;
 
-        set_al(c, rd8(m, c->ds, 0x6AAF));
+        set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
         c->di = c->ax;
         set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x2736)));
         cbw(c);
         c->dx = c->ax;
-        set_al(c, rd8(m, c->ds, 0x6AAD));
+        set_al(c, rd8(m, c->ds, PR_PARTY_MAP_X));
         cbw(c);
         c->ax = add16(c, c->ax, c->dx);
         push16(m, c, c->ax);
 
-        set_al(c, rd8(m, c->ds, 0x6AAF));
+        set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
         c->di = c->ax;
         set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x273F)));
         cbw(c);
         c->dx = c->ax;
-        set_al(c, rd8(m, c->ds, 0x6AAE));
+        set_al(c, rd8(m, c->ds, PR_PARTY_MAP_Y));
         cbw(c);
         c->ax = add16(c, c->ax, c->dx);
         push16(m, c, c->ax);
 
-        set_al(c, rd8(m, c->ds, 0x6AAF));
+        set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
         c->ax = add16(c, c->ax, 4);
         cwd(c);

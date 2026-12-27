@@ -2,6 +2,7 @@
  * No stack arguments. Pass the live spell ID, four options and a local
  * copy of the Pascal string to +08C3. No return value is inspected. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -12,7 +13,6 @@ DOS16_CALL_NEAR(08C3)
 static void ovl_0086_225d(machine *m, cpu *c)
 {
     enum {
-        SPELL_ID = 0x681B,
         FRAME_SIZE = 0x0A,
         LOCAL_TEXT = -0x09,
         CS_TEXT = 0x2254
@@ -21,7 +21,7 @@ static void ovl_0086_225d(machine *m, cpu *c)
     ENTER_FRAME(m, c, FRAME_SIZE);
 
     /* The ID and the four options occupy AL; all five pushes retain AH. */
-    push_byte_arg(m, c, rd8(m, c->ds, SPELL_ID));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
 
     /* StrLoad leaves the far pointer to the local copy on the stack. */
     /* UNKNOWN: call_near_08C3 - consumes the five words and the pointer;

@@ -2,6 +2,11 @@
  * initialize the associated state. No arguments; no procedure is called.
  * Returns the last installed address in DX:AX (offset 0x015B). */
 #include "dos16.h"
+#include "ds_names.h"
+
+/* DS:6DB5 - word cleared after the two flags. */
+/* DS:6DB7 - word cleared immediately after DS:6DB5. */
+/* DS:6821 - byte set to one before filling the table. */
 
 enum {
     U86_PROC_0034 = 0x6B84,
@@ -12,9 +17,6 @@ enum {
 
     REMOVAL_FLAG = 0x681F,
     CLASS_VALUE_OVERRIDE = 0x6DBF, /* OVL_0086_0729 uses six when this byte is nonzero. */
-    DS_6DB5 = 0x6DB5, /* UNKNOWN: DS_6DB5 - word cleared after the two flags. */
-    DS_6DB7 = 0x6DB7, /* UNKNOWN: DS_6DB7 - word cleared immediately after DS_6DB5. */
-    DS_6821 = 0x6821, /* UNKNOWN: DS_6821 - byte set to one before filling the table. */
 };
 
 /* U86 public entry offsets in slot order. Several slots use the same entry. */
@@ -49,9 +51,9 @@ static void ovl_0086_3413(machine *m, cpu *c)
     wr8(m, c->ds, REMOVAL_FLAG, 0);
     wr8(m, c->ds, CLASS_VALUE_OVERRIDE, 0);
     c->ax = xor16(c, c->ax, c->ax);
-    wr16(m, c->ds, DS_6DB5, c->ax);
-    wr16(m, c->ds, DS_6DB7, c->ax);
-    wr8(m, c->ds, DS_6821, 1);
+    wr16(m, c->ds, PR_SPELL_TARGET_OFF, c->ax);
+    wr16(m, c->ds, PR_SPELL_TARGET_SEG, c->ax);
+    wr8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING, 1);
 
     /* Four bytes per DS slot, thirteen bytes between segment operands in CS. */
     for (unsigned i = 0; i < sizeof entry_offsets / sizeof entry_offsets[0]; ++i) {

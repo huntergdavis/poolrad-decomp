@@ -1,6 +1,7 @@
 /* OVL_005E_1085, GAME.OVR unit 5Eh [1085h,1130h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 002F)
@@ -42,13 +43,13 @@ static bool body(machine *m, cpu *c)
     }
 
     /* 10B0: clear DS:681E, then call 00B0:002F with 1 and the pointer at bp+6 */
-    wr8(m, c->ds, 0x681E, 0);
+    wr8(m, c->ds, PR_IS_TARGET_VETOED, 0);
     push_byte_arg(m, c, 0x01);
     push_far(m, c, (uint16_t)(c->bp + 6));
     if (!call_00B0_002F(m, c, 0x10C3))
         return false;
 
-    uint8_t byte681e = rd8(m, c->ds, 0x681E);
+    uint8_t byte681e = rd8(m, c->ds, PR_IS_TARGET_VETOED);
     cmp8(c, byte681e, 0);
     if (byte681e == 0) {
         /* DS:681E still 0. 10CA: save the pointer at +0Ah behind +108h of the record at bp+0Ah, store the
@@ -82,7 +83,7 @@ static bool body(machine *m, cpu *c)
     }
 
     /* 111A: local = 1 when DS:681E is 0, else 0 */
-    uint8_t g = rd8(m, c->ds, 0x681E);
+    uint8_t g = rd8(m, c->ds, PR_IS_TARGET_VETOED);
     cmp8(c, g, 0);
     set_al(c, 0);
     if (g == 0)

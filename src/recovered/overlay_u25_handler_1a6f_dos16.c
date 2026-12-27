@@ -1,6 +1,7 @@
 /* OVL_0025_1A6F, GAME.OVR unit 25h [1A6Fh,1CC3h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(0AF8, 0C10)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -23,7 +24,6 @@ enum {
     DS_49D6 = 0x49D6u,
     DS_5D92 = 0x5D92u,
     DS_5D96 = 0x5D96u,
-    DS_6F83 = 0x6F83u,
     DS_84D4 = 0x84D4u,
     EXT_5CC = 0x05CCu,
 
@@ -155,7 +155,7 @@ static bool ovl_0025_1a6f_body(machine *m, cpu *c)
 
     set_al(c, INIT_0B);
     push16(m, c, c->ax);
-    set_al(c, rd8(m, c->ds, DS_6F83));
+    set_al(c, rd8(m, c->ds, PR_MONSTER_PICTURE_SLOT));
     push16(m, c, c->ax);
     if (!call_03E9_0034(m, c, 0x1AFCu))
         return false;
@@ -212,7 +212,7 @@ static bool ovl_0025_1a6f_body(machine *m, cpu *c)
     wr8(m, c->es, (uint16_t)(c->di + NODE_FLAG_10E), 1u);
     c->di = load_frame_ptr(m, c, FRAME_NEW_OFF);
     wr8(m, c->es, (uint16_t)(c->di + NODE_FIELD_84), INIT_84);
-    set_al(c, rd8(m, c->ds, DS_6F83));
+    set_al(c, rd8(m, c->ds, PR_MONSTER_PICTURE_SLOT));
     c->di = load_frame_ptr(m, c, FRAME_NEW_OFF);
     wr8(m, c->es, (uint16_t)(c->di + NODE_FIELD_BF), get_al(c));
     c->di = load_frame_ptr(m, c, FRAME_NEW_OFF);

@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_NEAR(0C5F)
 DOS16_CALL_NEAR(0000)
 DOS16_CALL_NEAR(04BE)
@@ -53,9 +54,9 @@ static void ovl_03c6_0cb9(machine *m, cpu *c)
 
     wr8(m, c->ss, local_2, get_al(c));
     uint16_t di = slot_stride4(m, c, local_2);
-    wr8(m, c->ss, local_8, rd8(m, c->ds, (uint16_t)(di + 0x5F27u)));
+    wr8(m, c->ss, local_8, rd8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_X)));
     di = slot_stride4(m, c, local_2);
-    wr8(m, c->ss, local_9, rd8(m, c->ds, (uint16_t)(di + 0x5F28u)));
+    wr8(m, c->ss, local_9, rd8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_Y)));
 
     wr8(m, c->ss, local_1, 0u);
     for (;;) {

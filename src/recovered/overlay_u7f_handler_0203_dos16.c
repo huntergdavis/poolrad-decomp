@@ -3,7 +3,11 @@
  * message, add only the remaining word, and put the difference in
  * the 32-bit pool at DS:6804h. No separate return value. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6804 - low word of pool entry 4, receives the excess. */
+/* DS:6806 - high word of the same entry, includes carry and borrow. */
 
 DOS16_CALL_NEAR(0054)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -15,8 +19,6 @@ enum {
     LOC_REMAINING = -2,
     LOC_MESSAGE = -0x2A,
     FIELD_90 = 0x90, /* UNKNOWN: FIELD_90 - word at index 4 of the +0088h array in +0A88. */
-    DS_6804 = 0x6804, /* UNKNOWN: DS_6804 - low word of pool entry 4, receives the excess. */
-    DS_6806 = 0x6806, /* UNKNOWN: DS_6806 - high word of the same entry, includes carry and borrow. */
 };
 
 /* +0054 supplies the limit test and remaining word. OVL_007F_0A88
@@ -48,12 +50,12 @@ static void pool_excess(machine *m, cpu *c)
     c->bx = c->dx;
     c->ax = frame_word(m, c, ARG_AMOUNT);
     c->dx = xor16(c, c->dx, c->dx);
-    c->ax = add16(c, c->ax, rd16(m, c->ds, DS_6804));
-    c->dx = adc16(c, c->dx, rd16(m, c->ds, DS_6806));
+    c->ax = add16(c, c->ax, rd16(m, c->ds, PR_POOLED_COINS_PLATINUM_LOW));
+    c->dx = adc16(c, c->dx, rd16(m, c->ds, PR_POOLED_COINS_PLATINUM_HIGH));
     c->ax = sub16(c, c->ax, c->cx);
     c->dx = sbb16(c, c->dx, c->bx);
-    wr16(m, c->ds, DS_6804, c->ax);
-    wr16(m, c->ds, DS_6806, c->dx);
+    wr16(m, c->ds, PR_POOLED_COINS_PLATINUM_LOW, c->ax);
+    wr16(m, c->ds, PR_POOLED_COINS_PLATINUM_HIGH, c->dx);
 }
 
 static void ovl_007f_0203(machine *m, cpu *c)

@@ -1,6 +1,7 @@
 /* RES_00BA_16EC, START.EXE segment 0BAh [16ECh,17E3h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -31,7 +32,7 @@ static void res_00ba_16ec(machine *m, cpu *c)
         return;
     }
 
-    if (sub8(c, rd8(m, c->ds, 0x49F3u), 5u) == 0u) {
+    if (sub8(c, rd8(m, c->ds, PR_GAME_MODE), 5u) == 0u) {
         push_byte_arg(m, c, 0x17u);
         push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 8u)));
         push_byte_arg(m, c, 0x26u);

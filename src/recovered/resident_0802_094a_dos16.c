@@ -1,21 +1,21 @@
 #include "dos16.h"
+#include "ds_names.h"
 
 static void res_0802_094a(machine *m, cpu *c)
 {
     enum {
         ARG_VAL = 6,
-        DS_CUR = 0x5376,
         DS_PREV = 0x5377
     };
 
     push16(m, c, c->bp);
     c->bp = c->sp;
 
-    set_al(c, rd8(m, c->ds, DS_CUR));
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     wr8(m, c->ds, DS_PREV, get_al(c));
 
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_VAL)));
-    wr8(m, c->ds, DS_CUR, get_al(c));
+    wr8(m, c->ds, PR_RESOURCE_FILE_NUMBER, get_al(c));
 
     c->bp = pop16(m, c);
     retf(m, c, 2);

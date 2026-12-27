@@ -1,6 +1,7 @@
 /* OVL_0038_176F, GAME.OVR unit 38h [176Fh,18B5h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 002A)
@@ -123,7 +124,7 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
 
     /* 183D-1859: apply to target */
-    wr8(m, c->ds, 0x6819, 0);
+    wr8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS, 0);
     push_far_ptr(m, c, c->ds, 0x6826);
     push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
     push_byte_arg(m, c, 0);

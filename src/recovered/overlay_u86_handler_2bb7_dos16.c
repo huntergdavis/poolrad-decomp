@@ -1,6 +1,7 @@
 /* OVL_0086_2BB7, GAME.OVR unit 86h [2BB7h,2BFFh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 26C2)
@@ -26,7 +27,7 @@ static void ovl_0086_2bb7(machine *m, cpu *c)
     c->sp = sub16(c, c->sp, 2);   /* SUB SP,2 sets FLAGS that reach the first call */
 
     /* One byte argument for the 0BA:26C2 call. */
-    set_al(c, rd8(m, c->ds, 0x681B));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
     if (!call_00BA_26C2(m, c, 0x2BC6))
         return;

@@ -3,7 +3,11 @@
  * prints at the live cursor; otherwise reset the cursor and clear the
  * window before printing. No separate result word. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:4A00 - byte set to 1 before the tag test and cleared after printing */
+/* DS:84E4 - byte cleared immediately after loading the operand */
 
 DOS16_CALL_FAR(002B, 002A)
 DOS16_CALL_FAR(002B, 0025)
@@ -13,15 +17,11 @@ DOS16_CALL_FAR(0709, 0768)
 
 enum {
     FORMATTED_WORD = -0x100,
-    /* UNKNOWN: DS_4A00 - byte set to 1 before the tag test and cleared after printing */
-    DS_4A00 = 0x4A00,
     CURSOR_X = 0x5E24,
     CURSOR_Y = 0x5E25,
     ECL_OPCODE = 0x6F7F,
     FIRST_TAG = 0x7006,
     FIRST_STRING = 0x70C8,
-    /* UNKNOWN: DS_84E4 - byte cleared immediately after loading the operand */
-    DS_84E4 = 0x84E4,
     STRING_TAG_MIN = 0x80,
     STRING_CAPACITY = 0xFF,
     OP_PRINT = 0x11,
@@ -79,8 +79,8 @@ static void ovl_001c_0a09(machine *m, cpu *c)
     ENTER_FRAME(m, c, 0x100);
     if (!load_ecl_operands(m, c, 1, 0x0A18))
         return;
-    wr8(m, c->ds, DS_84E4, 0);
-    wr8(m, c->ds, DS_4A00, 1);
+    wr8(m, c->ds, PR_IS_MESSAGE_AREA_CLEARED, 0);
+    wr8(m, c->ds, PR_IS_GLYPH_DELAY_ENABLED, 1);
 
     uint8_t tag = rd8(m, c->ds, FIRST_TAG);
     cmp8(c, tag, STRING_TAG_MIN);
@@ -98,7 +98,7 @@ static void ovl_001c_0a09(machine *m, cpu *c)
         if (!print_window(m, c, 1, 0x0A96))
             return;
     }
-    wr8(m, c->ds, DS_4A00, 0);
+    wr8(m, c->ds, PR_IS_GLYPH_DELAY_ENABLED, 0);
     LEAVE_FRAME(m, c, 0);
 }
 

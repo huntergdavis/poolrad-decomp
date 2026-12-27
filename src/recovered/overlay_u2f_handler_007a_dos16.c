@@ -1,6 +1,7 @@
 /* OVL_002F_007A, GAME.OVR unit 2Fh [007Ah,0131h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(003B, 0025)
 DOS16_CALL_FAR(00BA, 23DB)
@@ -12,7 +13,6 @@ DOS16_CALL_NEAR(0000)
 
 enum {
     DS_49D6 = 0x49D6u,
-    DS_49F3 = 0x49F3u,
     DS_5D96 = 0x5D96u,
     DS_5D98 = 0x5D98u,
     DS_6814 = 0x6814u,
@@ -61,7 +61,7 @@ static void ovl_002f_007a(machine *m, cpu *c)
     c->bp = c->sp;
     c->sp = sub16(c, c->sp, 6u);
 
-    wr8(m, c->ds, DS_49F3, 5u);
+    wr8(m, c->ds, PR_GAME_MODE, 5u);
     c->ax = 0x0066u;
     c->dx = dos16_seg(m, c, 0x0089u);
     wr16(m, c->ds, DS_6B84, c->ax);

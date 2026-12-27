@@ -3,7 +3,14 @@
  * class-4 mapping. An unmapped address leaves the result word in SS unchanged;
  * AX then returns whatever word was already there. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6AAD - byte sign-extended for C04Bh. */
+/* DS:6AAE - byte sign-extended for C04Ch. */
+/* DS:6AAF - unsigned byte at 033Dh, halved at C04Dh. */
+/* DS:6AB0 - byte zero-extended for C04Eh. */
+/* DS:6AB1 - byte zero-extended for C04Fh. */
 
 DOS16_CALL_NEAR(06FB)
 DOS16_CALL_NEAR(07BC)
@@ -27,11 +34,6 @@ enum {
     DS_6F6E = 0x6F6E, /* UNKNOWN: DS_6F6E - word returned for ECL address 00B1h. */
     DS_6F6A = 0x6F6A, /* UNKNOWN: DS_6F6A - word returned for ECL address 00FBh. */
     DS_6F6C = 0x6F6C, /* UNKNOWN: DS_6F6C - word returned for ECL address 00FCh. */
-    DS_6AAD = 0x6AAD, /* UNKNOWN: DS_6AAD - byte sign-extended for C04Bh. */
-    DS_6AAE = 0x6AAE, /* UNKNOWN: DS_6AAE - byte sign-extended for C04Ch. */
-    DS_6AAF = 0x6AAF, /* UNKNOWN: DS_6AAF - unsigned byte at 033Dh, halved at C04Dh. */
-    DS_6AB0 = 0x6AB0, /* UNKNOWN: DS_6AB0 - byte zero-extended for C04Eh. */
-    DS_6AB1 = 0x6AB1  /* UNKNOWN: DS_6AB1 - byte zero-extended for C04Fh. */
 };
 
 /* U25 +06FB takes the address word and returns its class in AL. */
@@ -101,7 +103,7 @@ static void load_low_mapping(machine *m, cpu *c)
     } else if (address_is(c, 0xFC)) {
         c->ax = rd16(m, c->ds, DS_6F6C);
     } else if (address_is(c, 0x33D)) {
-        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, DS_6AAF));
+        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PARTY_FACING));
     } else {
         /* Both outcomes leave the result alone, but the comparison sets return flags. */
         cmp16(c, c->ax, 0x35F);
@@ -119,18 +121,18 @@ static void load_high_mapping(machine *m, cpu *c)
     c->ax = frame_word(m, c, ECL_ADDRESS);
 
     if (address_is(c, 0)) {
-        set_al(c, rd8(m, c->ds, DS_6AAD));
+        set_al(c, rd8(m, c->ds, PR_PARTY_MAP_X));
         cbw(c);
     } else if (address_is(c, 1)) {
-        set_al(c, rd8(m, c->ds, DS_6AAE));
+        set_al(c, rd8(m, c->ds, PR_PARTY_MAP_Y));
         cbw(c);
     } else if (address_is(c, 2)) {
-        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, DS_6AAF));
+        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PARTY_FACING));
         c->ax = shr16(c, c->ax, 1);
     } else if (address_is(c, 3)) {
-        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, DS_6AB0));
+        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_FACING_MAP_NIBBLE));
     } else if (address_is(c, 4)) {
-        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, DS_6AB1));
+        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PARTY_MAP_CELL_BYTE));
     } else {
         cmp16(c, c->ax, 0xE);
         return;

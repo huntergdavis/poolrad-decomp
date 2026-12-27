@@ -3,7 +3,10 @@
  * at +84h. With selector zero, update both records and count the party
  * only if bit 5 is clear, then set DS:6825 to 64h in either case. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6825 - byte set to 64h on the zero-selector path */
 
 DOS16_CALL_FAR(00BA, 23DB)
 
@@ -20,7 +23,6 @@ enum {
     FIELD_10F = 0x10F, /* UNKNOWN: FIELD_10F - byte set to 1 after copying bit 7 */
     FIELD_A = 0xA,     /* UNKNOWN: FIELD_A - word cleared through the pointer at +108h */
     FIELD_C = 0xC,     /* UNKNOWN: FIELD_C - second word cleared through that pointer */
-    DS_6825 = 0x6825,  /* UNKNOWN: DS_6825 - byte set to 64h on the zero-selector path */
 };
 
 static void copy_bit_6_to_record(machine *m, cpu *c)
@@ -104,7 +106,7 @@ static bool handle_slot_11(machine *m, cpu *c)
         if (!call_count_party_23db(m, c, 0x04B1))
             return false;
     }
-    wr8(m, c->ds, DS_6825, 0x64);
+    wr8(m, c->ds, PR_MORALE_SCORE, 0x64);
     return true;
 }
 

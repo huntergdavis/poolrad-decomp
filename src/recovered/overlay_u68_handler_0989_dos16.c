@@ -1,6 +1,7 @@
 /* OVL_0068_0989, GAME.OVR unit 68h [0989h,0D4Ch).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "door_map_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
@@ -82,7 +83,7 @@ static bool handle_l_key(machine *m, cpu *c, uint16_t r_25)
 static bool rotate_dir(machine *m, cpu *c, uint16_t delta, bool call_8ae,
                        uint16_t r_8ae, uint16_t r_2a, uint16_t r_39)
 {
-    set_al(c, rd8(m, c->ds, 0x6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, 0);
     if (delta == 2) {
         c->ax = inc16(c, c->ax);
@@ -96,7 +97,7 @@ static bool rotate_dir(machine *m, cpu *c, uint16_t delta, bool call_8ae,
     uint16_t tmp = c->dx;
     c->dx = c->ax;
     c->ax = tmp;
-    wr8(m, c->ds, 0x6AAF, get_al(c));
+    wr8(m, c->ds, PR_PARTY_FACING, get_al(c));
 
     if (call_8ae) {
         push16(m, c, rd16(m, c->ds, 0x2628));
@@ -104,16 +105,16 @@ static bool rotate_dir(machine *m, cpu *c, uint16_t delta, bool call_8ae,
             return false;
     }
 
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
     if (!call_map_wall_nibble(m, c, r_2a))
         return false;
-    wr8(m, c->ds, 0x6AB0, get_al(c));
+    wr8(m, c->ds, PR_FACING_MAP_NIBBLE, get_al(c));
 
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
     return call_03D5_0039(m, c, r_39);
 }
 
@@ -134,9 +135,9 @@ static bool handle_mode1_normal_key(machine *m, cpu *c)
             if (cur == 0)
                 c->ax = inc16(c, c->ax);
             wr8(m, c->ds, 0x6AAC, get_al(c));
-            push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
-            push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
-            push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
+            push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+            push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+            push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
             return call_03D5_0039(m, c, 0x0A12);
         }
         push_local_address_below(m, c, LOC_STR_3B);
@@ -297,13 +298,13 @@ static bool run_mode2_loop(machine *m, cpu *c)
             set_al(c, key);
             cmp8(c, key, 'H');
             if (key == 'H') {
-                wr8(m, c->ds, 0x6AAF, 0);
+                wr8(m, c->ds, PR_PARTY_FACING, 0);
             } else if (cmp8(c, key, 'M'), key == 'M') {
-                wr8(m, c->ds, 0x6AAF, 2);
+                wr8(m, c->ds, PR_PARTY_FACING, 2);
             } else if (cmp8(c, key, 'P'), key == 'P') {
-                wr8(m, c->ds, 0x6AAF, 4);
+                wr8(m, c->ds, PR_PARTY_FACING, 4);
             } else if (cmp8(c, key, 'K'), key == 'K') {
-                wr8(m, c->ds, 0x6AAF, 6);
+                wr8(m, c->ds, PR_PARTY_FACING, 6);
             } else {
                 push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_KEY)));
                 if (!call_0085_0052(m, c, 0x0CFD))
@@ -351,7 +352,7 @@ static bool body(machine *m, cpu *c)
 
     set_al(c, rd8(m, c->ds, 0x49FA));
     wr8(m, c->ds, 0x49F9, get_al(c));
-    uint8_t init_flag = rd8(m, c->ds, 0x84E4);
+    uint8_t init_flag = rd8(m, c->ds, PR_IS_MESSAGE_AREA_CLEARED);
     cmp8(c, init_flag, 0);
     if (init_flag == 0) {
         push_byte_arg(m, c, 1);
@@ -360,7 +361,7 @@ static bool body(machine *m, cpu *c)
         push_byte_arg(m, c, 0x16);
         if (!call_03F1_0137(m, c, 0x0D3A))
             return false;
-        wr8(m, c->ds, 0x84E4, 1);
+        wr8(m, c->ds, PR_IS_MESSAGE_AREA_CLEARED, 1);
     }
 
     set_al(c, rd8(m, c->ss, frame_below(c, LOC_KEY)));

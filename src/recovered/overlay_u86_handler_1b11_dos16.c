@@ -1,6 +1,7 @@
 /* OVL_0086_1B11, GAME.OVR unit 86h [1B11h,1F35h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 26C2)
@@ -45,7 +46,6 @@ enum {
     DS_66DC = 0x66DC,
     DS_6715 = 0x6715,
     DS_6716 = 0x6716,
-    DS_681B = 0x681B,
     DS_6820 = 0x6820,
     DS_6DB9 = 0x6DB9,
     DS_6DBA = 0x6DBA,
@@ -278,7 +278,7 @@ static void resolve_tile_1f(machine *m, cpu *c)
 static bool body(machine *m, cpu *c)
 {
     wr8(m, c->ds, DS_6820, 1);
-    push_byte_arg(m, c, rd8(m, c->ds, DS_681B));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     if (!call_00BA_26C2(m, c, 0x1B25)) return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_VAL_10), get_al(c));
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT), 0);

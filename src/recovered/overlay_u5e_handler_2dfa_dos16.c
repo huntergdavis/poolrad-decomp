@@ -1,6 +1,7 @@
 /* OVL_005E_2DFA, GAME.OVR unit 5Eh [2DFAh,32E6h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 16A8)
@@ -63,8 +64,6 @@ enum {
     DS_2744 = 0x2744,
     DS_65B9 = 0x65B9,
     DS_65BB = 0x65BB,
-    DS_66D6 = 0x66D6,
-    DS_66D8 = 0x66D8,
     DS_66DA = 0x66DA,
     DS_66DB = 0x66DB,
     DS_6715 = 0x6715,
@@ -251,8 +250,8 @@ static bool resolve_target(machine *m, cpu *c)
                                 c->dx = 7;
                                 mul16(c, c->dx);
                                 c->di = c->ax;
-                                c->ax = rd16(m, c->ds, (uint16_t)(c->di + DS_66D6));
-                                c->dx = rd16(m, c->ds, (uint16_t)(c->di + DS_66D8));
+                                c->ax = rd16(m, c->ds, (uint16_t)(c->di + PR_MARKER_CHARACTER_OFF));
+                                c->dx = rd16(m, c->ds, (uint16_t)(c->di + PR_MARKER_CHARACTER_SEG));
                                 wr16(m, c->ss, (uint16_t)(c->bp + ARG_TARGET), c->ax);
                                 wr16(m, c->ss, (uint16_t)(c->bp + ARG_TARGET + 2), c->dx);
                             }

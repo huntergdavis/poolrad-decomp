@@ -1,6 +1,7 @@
 /* OVL_0031_07F2, GAME.OVR unit 31h [07F2h,0B3Ch).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -38,7 +39,6 @@ enum {
     DS_02AE = 0x02AE,
     DS_443C = 0x443C,
     DS_443D = 0x443D,
-    DS_6AAF = 0x6AAF
 };
 
 static void push_fp(machine *m, cpu *c, uint16_t off)
@@ -101,7 +101,7 @@ static bool choose_base_dir(machine *m, cpu *c)
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
     wr8(m, c->es, (uint16_t)(c->di + 0x15), get_al(c));
 
-    set_al(c, rd8(m, c->ds, DS_6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = inc16(c, c->ax);
     c->ax = inc16(c, c->ax);
@@ -111,7 +111,7 @@ static bool choose_base_dir(machine *m, cpu *c)
     uint16_t rem = c->dx; c->dx = c->ax; c->ax = rem;
     c->ax = shr16(c, c->ax, 1);
     c->dx = c->ax;
-    set_al(c, rd8(m, c->ds, DS_6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = sub16(c, c->ax, c->dx);
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_BASE_DIR), get_al(c));

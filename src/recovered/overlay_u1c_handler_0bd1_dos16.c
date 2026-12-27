@@ -1,6 +1,7 @@
 /* OVL_001C_0BD1, GAME.OVR unit 1Ch [0BD1h,0C6Dh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(002B, 002A)
 DOS16_CALL_FAR(002B, 0025)
@@ -73,7 +74,7 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ds, 0x84DC, get_al(c));
 
     /* MOV AL,DS:5376; clear AH and DX; push DX, AX, then zeroed AX. */
-    set_al(c, rd8(m, c->ds, 0x5376));
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     clear_ah(c);
     clear_dx(c);
     push16(m, c, c->dx);

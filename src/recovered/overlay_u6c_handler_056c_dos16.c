@@ -1,6 +1,7 @@
 /* OVL_006C_056C, GAME.OVR unit 6Ch [056Ch,1ED2h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 023F)
@@ -660,7 +661,7 @@ static bool step_pick_class(machine *m, cpu *c, bool *cancelled)
             c->dx = 0x0B;
             mul16(c, c->dx);
             c->di = add16(c, c->ax, c->cx);
-            uint8_t val = rd8(m, c->ds, (uint16_t)(c->di + 0x3C7C));
+            uint8_t val = rd8(m, c->ds, (uint16_t)(c->di + PR_CLASS_LEVEL_ATTACK_RATINGS));
             set_al(c, val);
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x27));
             uint8_t cur_2d = rd8(m, c->es, (uint16_t)(c->di + 0x2D));
@@ -674,7 +675,7 @@ static bool step_pick_class(machine *m, cpu *c, bool *cancelled)
                 c->dx = 0x0B;
                 mul16(c, c->dx);
                 c->di = add16(c, c->ax, c->cx);
-                set_al(c, rd8(m, c->ds, (uint16_t)(c->di + 0x3C7C)));
+                set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_CLASS_LEVEL_ATTACK_RATINGS)));
                 c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x27));
                 wr8(m, c->es, (uint16_t)(c->di + 0x2D), get_al(c));
             }

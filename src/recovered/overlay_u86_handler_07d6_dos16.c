@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(00BA, 26C2)
 
@@ -48,7 +49,7 @@ static void ovl_0086_07d6(machine *m, cpu *c) {
     mul16(c, c->dx);
     res = add16(c, c->ax, 0x0028);
   } else if ((cmp8(c, mode, 0x3F), mode == 0x3F)) {
-    uint8_t byte_49f3 = rd8(m, c->ds, 0x49F3);
+    uint8_t byte_49f3 = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, byte_49f3, 5);
     if (byte_49f3 == 5) {
       set_al(c, 2);

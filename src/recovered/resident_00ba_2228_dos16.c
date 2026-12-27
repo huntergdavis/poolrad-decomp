@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_FAR(0AF8, 0DC0)
 
 static void update_byte_10c(machine *m, cpu *c, uint16_t bp)
@@ -29,7 +30,7 @@ static void update_byte_10c(machine *m, cpu *c, uint16_t bp)
     if (shortfall > 0u) {
         c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
         wr8(m, c->es, (uint16_t)(c->di + 0x10Cu), 5u);
-        uint8_t byte_49f3 = rd8(m, c->ds, 0x49F3u);
+        uint8_t byte_49f3 = rd8(m, c->ds, PR_GAME_MODE);
         cmp8(c, byte_49f3, 5u);
         if (byte_49f3 == 5u) {
             set_al(c, rd8(m, c->ss, (uint16_t)(bp - 1u)));
@@ -95,15 +96,15 @@ static void res_00ba_2228(machine *m, cpu *c)
         wr8(m, c->es, (uint16_t)(c->di + 0x10Du), 0u);
         c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
         wr8(m, c->es, (uint16_t)(c->di + 0x11Bu), 0u);
-        uint8_t byte_49f3 = rd8(m, c->ds, 0x49F3u);
+        uint8_t byte_49f3 = rd8(m, c->ds, PR_GAME_MODE);
         cmp8(c, byte_49f3, 5u);
         if (byte_49f3 == 5u) {
             c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
             set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x10Eu)));
             cbw(c);
             c->di = c->ax;
-            wr8(m, c->ds, (uint16_t)(c->di + 0x6814u),
-                dec8(c, rd8(m, c->ds, (uint16_t)(c->di + 0x6814u))));
+            wr8(m, c->ds, (uint16_t)(c->di + (unsigned)PR_SIDE_ACTIVE_CHARACTER_COUNT),
+                dec8(c, rd8(m, c->ds, (uint16_t)(c->di + (unsigned)PR_SIDE_ACTIVE_CHARACTER_COUNT))));
             c->di = les(m, c, c->ss, (uint16_t)(bp + 8u));
             c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108u));
             wr8(m, c->es, (uint16_t)(c->di + 3u), 0u);

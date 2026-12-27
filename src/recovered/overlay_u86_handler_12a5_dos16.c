@@ -2,6 +2,7 @@
  * Written by Gemini Helium from the disassembly, made more readable by the coordinator;
  * checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(00BA, 26C2)
 DOS16_CALL_FAR(00B0, 007A)
@@ -12,7 +13,7 @@ DOS16_CALL_FAR(00B0, 0052)
 
 /* DS: a pair of bytes that goes to 00B0:007A, the spell ID and the first target's pointer.
  * RESULT is the frame byte whose address 00B0:007A gets. */
-enum { PAIR_FIRST = 0x4844, PAIR_SECOND = 0x4845, SPELL_ID = 0x681B, TARGET = 0x6C95, RESULT = 1 };
+enum { PAIR_FIRST = 0x4844, PAIR_SECOND = 0x4845, TARGET = 0x6C95, RESULT = 1 };
 
 static void push_al(machine *m, cpu *c, uint8_t value)
 {
@@ -61,7 +62,7 @@ static bool append_effect(machine *m, cpu *c)
 {
     push_target(m, c);
     push_al(m, c, 0x0C);
-    push_al(m, c, rd8(m, c->ds, SPELL_ID));
+    push_al(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     if (!call_near_07D6(m, c, 0x134C))
         return false;
     push16(m, c, c->ax);
@@ -73,7 +74,7 @@ static bool append_effect(machine *m, cpu *c)
 static bool body(machine *m, cpu *c)
 {
     wr8(m, c->ds, PAIR_FIRST, 0x12);
-    push_al(m, c, rd8(m, c->ds, SPELL_ID));
+    push_al(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     if (!call_00BA_26C2(m, c, 0x12B9))
         return false;
     select_second(m, c);

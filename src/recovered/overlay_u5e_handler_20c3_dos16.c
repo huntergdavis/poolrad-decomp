@@ -1,6 +1,7 @@
 /* OVL_005E_20C3, GAME.OVR unit 5Eh [20C3h,23F5h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E0, 005C)
@@ -37,7 +38,7 @@ static uint8_t load_table_flags(machine *m, cpu *c)
     c->di = c->ax;
     set_cl(c, 4);
     c->di = shl16(c, c->di, get_cl(c));
-    return rd8(m, c->ds, (uint16_t)(c->di + 0x3200));
+    return rd8(m, c->ds, (uint16_t)(c->di + PR_SPELL_TARGET_MODE));
 }
 
 static bool call_1e16_arg(machine *m, cpu *c, uint8_t mode, uint16_t ret_ip)

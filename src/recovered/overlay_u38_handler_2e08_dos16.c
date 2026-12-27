@@ -2,14 +2,13 @@
  * to 100 if DS:682A is zero. Ignores all five caller argument words
  * and returns no explicit result. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
-DOS16_CALL_NEAR(0000)
+/* DS:6816 - byte set to 100 when DS:682A is zero */
+/* DS:682A - byte tested after all four calls */
 
-enum {
-    DS_6816 = 0x6816, /* UNKNOWN: DS_6816 - byte set to 100 when DS:682A is zero */
-    DS_682A = 0x682A, /* UNKNOWN: DS_682A - byte tested after all four calls */
-};
+DOS16_CALL_NEAR(0000)
 
 /* +0000 clears DS:6817 and DS:6818 if the key is zero or matches DS:6817. */
 static bool clear_latch_for_key(machine *m, cpu *c, uint8_t key, uint16_t return_ip)
@@ -34,10 +33,10 @@ static void ovl_0038_2e08(machine *m, cpu *c)
     if (!try_latch_keys(m, c))
         return;
 
-    uint8_t gate = rd8(m, c->ds, DS_682A);
+    uint8_t gate = rd8(m, c->ds, PR_SAVING_THROW_CATEGORY);
     cmp8(c, gate, 0);
     if (gate == 0)
-        wr8(m, c->ds, DS_6816, 100);
+        wr8(m, c->ds, PR_SAVING_THROW_ROLL, 100);
 
     c->bp = pop16(m, c);
     retf(m, c, 10);

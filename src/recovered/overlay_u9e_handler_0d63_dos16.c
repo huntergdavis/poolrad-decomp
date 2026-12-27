@@ -1,6 +1,9 @@
 /* OVL_009E_0D63, GAME.OVR unit 9Eh [0D63h,0DE3h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
+
+/* DS:682A - byte stamped from the frame slot at BP+8 */
 
 DOS16_CALL_NEAR(0DE3)
 DOS16_CALL_NEAR(02FA)
@@ -12,8 +15,6 @@ DOS16_CALL_NEAR(02FA)
  * at 0DDA, which re-reads the local byte, restores SP/BP and returns 8. */
 
 enum {
-    STATUS_ADDR = 0x6816,   /* the shared status byte */
-    PICK_ADDR   = 0x682A,   /* byte stamped from the frame slot at BP+8 */
     LOCAL       = 0x01,     /* the local byte lives at BP - 1 */
     REC_ITEM    = 0x06,     /* frame slots holding the record and its item */
     REC_PTR     = 0x0A,
@@ -35,16 +36,16 @@ static bool recompute(machine *m, cpu *c)
     c->dx = c->ax;                                /* 0D9C MOV DX, AX */
 
     /* 0D9E..0DA5: status = byte[6816] + DX + CX (AH cleared first). */
-    set_al(c, rd8(m, c->ds, STATUS_ADDR));
+    set_al(c, rd8(m, c->ds, PR_SAVING_THROW_ROLL));
     xor8(c, get_ah(c), get_ah(c));              /* 0DA1 XOR AH,AH: flags only */
     set_ah(c, 0);
     c->ax = add16(c, c->ax, c->dx);              /* 0DA3 ADD AX, DX */
     c->ax = add16(c, c->ax, c->cx);              /* 0DA5 ADD AX, CX */
-    wr8(m, c->ds, STATUS_ADDR, get_al(c));        /* 0DA7 write the new status */
+    wr8(m, c->ds, PR_SAVING_THROW_ROLL, get_al(c));        /* 0DA7 write the new status */
 
     /* 0DAA..0DB6: stamp the pick byte, then push the three arguments. */
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + PICK_SLOT)));
-    wr8(m, c->ds, PICK_ADDR, get_al(c));
+    wr8(m, c->ds, PR_SAVING_THROW_CATEGORY, get_al(c));
     set_al(c, 0x0C);
     push16(m, c, c->ax);
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_SLOT)));
@@ -59,7 +60,7 @@ static bool recompute(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + REC_PTR)); /* 0DC1 LES DI, PTR [BP+0A] */
     c->di = add16(c, c->di, c->ax);              /* 0DC4 ADD DI, AX (wrap at 16 bits) */
     set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x6D))); /* 0DC6 MOV AL, byte ptr es:[DI+6D] */
-    uint8_t status = rd8(m, c->ds, STATUS_ADDR);
+    uint8_t status = rd8(m, c->ds, PR_SAVING_THROW_ROLL);
     sub8(c, get_al(c), status); /* 0DCA CMP AL, byte ptr [6816] */
 
     /* 0DCE JA 0xDD6: JA means "above": the CMP left no borrow and was not equal,
@@ -87,8 +88,8 @@ static void ovl_009e_0d63(machine *m, cpu *c)
         return;                       /* callee did not come back: change nothing more */
 
     /* 0D73..0D7B: record the status the helper left, then read it back. */
-    wr8(m, c->ds, STATUS_ADDR, get_al(c));
-    uint8_t status = rd8(m, c->ds, STATUS_ADDR);
+    wr8(m, c->ds, PR_SAVING_THROW_ROLL, get_al(c));
+    uint8_t status = rd8(m, c->ds, PR_SAVING_THROW_ROLL);
     set_al(c, status);
     sub8(c, status, 1);                 /* 0D79 CMP AL, 1 */
 

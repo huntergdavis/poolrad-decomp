@@ -1,6 +1,7 @@
 /* OVL_0086_206F, GAME.OVR unit 86h [206Fh,220Fh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 26C2)
@@ -14,7 +15,7 @@ DOS16_CALL_FAR(00B0, 0084)
 static bool body(machine *m, cpu *c)
 {
     wr8(m, c->ds, 0x6820, 1);
-    push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     if (!call_00BA_26C2(m, c, 0x2083))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - 3), get_al(c));
@@ -61,7 +62,7 @@ static bool body(machine *m, cpu *c)
                     return false;
                 set_al(c, or8(c, get_al(c), get_al(c)));
                 if (get_al(c) != 0) {
-                    push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
+                    push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
                     if (!call_00BA_26C2(m, c, 0x20FE))
                         return false;
                     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -116,7 +117,7 @@ static bool body(machine *m, cpu *c)
                     c->di = les(m, c, c->ss, (uint16_t)(c->bp - 7));
                     wr8(m, c->es, (uint16_t)(c->di + 0x9F), 4);
 
-                    uint8_t mode = rd8(m, c->ds, 0x49F3);
+                    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
                     cmp8(c, mode, 5);
                     if (mode == 5) {
                         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 7));

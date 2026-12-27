@@ -5,7 +5,10 @@
  * Ordinarily i = 1..8, but the result byte can alias i and change the loop count.
  * The other three words are unused; return drops ten argument bytes. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6822 - byte decreased by four per equal string. */
 
 DOS16_CALL_FAR(0AF8, 0C10)
 
@@ -20,7 +23,6 @@ enum {
     SCRATCH_SEG = 0x6828,
     FIELD_9F = 0x9F, /* UNKNOWN: FIELD_9F - live member byte required to equal 1. */
     FIELD_6C = 0x6C, /* UNKNOWN: FIELD_6C - low seven bits of the live member byte must equal 2. */
-    DS_6822 = 0x6822, /* UNKNOWN: DS_6822 - byte decreased by four per equal string. */
     LOC_INDEX = -1,
     TABLE_BASE = 0x03F2,
     LAST_INDEX = 8,
@@ -61,7 +63,7 @@ static bool scan_string_table(machine *m, cpu *c)
             return false;
         /* FLAGS: this caller branches on the ZF that the comparator returns. */
         if (flag_z(c))
-            wr8(m, c->ds, DS_6822, sub8(c, rd8(m, c->ds, DS_6822), 4));
+            wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, sub8(c, rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL), 4));
 
         /* The result byte and the stack index can alias. */
         uint8_t index = frame_byte(m, c, LOC_INDEX);

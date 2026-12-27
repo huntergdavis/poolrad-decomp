@@ -1,6 +1,7 @@
 /* OVL_005E_08B2, GAME.OVR unit 5Eh [08B2h,0C4Fh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 16A8)
@@ -66,7 +67,7 @@ static void load_cur_sub(machine *m, cpu *c)
 static void adjust_pair(machine *m, cpu *c, bool sub)
 {
     static const uint16_t src_base[2] = { 0x2736, 0x273F };
-    static const uint16_t dst_base[2] = { 0x5F27, 0x5F28 };
+    static const uint16_t dst_base[2] = { PR_COMBAT_SLOT_X, PR_COMBAT_SLOT_Y };
 
     for (int k = 0; k < 2; k++) {
         load_di_u8(c, rd8(m, c->ss, bp_pos(c, ARG_BYTE)));

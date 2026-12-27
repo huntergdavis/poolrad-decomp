@@ -1,6 +1,7 @@
 /* OVL_0086_11DD, GAME.OVR unit 86h [11DDh,1299h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 16EC)
@@ -46,9 +47,9 @@ static bool body(machine *m, cpu *c)
         return call_00BA_16EC(m, c, 0x1225);
     }
 
-    set_al(c, rd8(m, c->ds, 0x681B));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
-    set_al(c, rd8(m, c->ds, 0x681B));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
     if (!call_00BA_26C2(m, c, 0x1234))
         return false;

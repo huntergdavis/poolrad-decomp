@@ -2,6 +2,7 @@
  * Written by Gemini Helium from the disassembly, made more readable by the coordinator;
  * checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(00BA, 2433)
@@ -43,10 +44,10 @@ static bool filter_entry(machine *m, cpu *c)
 
     bool clear = get_al(c) != wanted;
     if (!clear) {
-        const uint8_t spell_id = rd8(m, c->ds, 0x681B);
+        const uint8_t spell_id = rd8(m, c->ds, PR_CURRENT_SPELL_ID);
         cmp8(c, spell_id, 1);
         if (spell_id == 1) {
-            const uint8_t mode = rd8(m, c->ds, 0x49F3);
+            const uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
             cmp8(c, mode, 5);
             if (mode == 5) {
                 if (!ask_2433(m, c))
@@ -102,7 +103,7 @@ static bool body(machine *m, cpu *c)
     }
 
     /* Pass the spell ID, four words with a zero low byte and the copied text to +08C3. */
-    set_al(c, rd8(m, c->ds, 0x681B));
+    set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push16(m, c, c->ax);
     set_al(c, 0);
     push16(m, c, c->ax);

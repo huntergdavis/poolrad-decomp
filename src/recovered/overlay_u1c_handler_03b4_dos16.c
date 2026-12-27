@@ -1,6 +1,7 @@
 /* OVL_001C_03B4, GAME.OVR unit 1Ch [03B4h,044Bh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
@@ -39,9 +40,9 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ds, 0x6F82, get_al(c));
 
     /* 002B:003E with the three bytes at 6AADh/6AAEh/6AAFh (AH kept from AX) */
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
-    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_X));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_MAP_Y));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_PARTY_FACING));
     if (!call_002B_003E(m, c, 0x03FA))
         return false;
 

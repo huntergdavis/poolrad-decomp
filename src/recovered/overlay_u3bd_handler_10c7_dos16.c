@@ -1,6 +1,7 @@
 /* OVL_03BD_10C7, GAME.OVR unit 3BDh [10C7h,1206h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 1366)
@@ -50,7 +51,7 @@ static bool copy_chunk(machine *m, cpu *c, uint16_t src_add, uint16_t ret_ip)
 static bool body(machine *m, cpu *c)
 {
     /* 10CE..10E8 */
-    set_al(c, rd8(m, c->ds, 0x5376));
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);

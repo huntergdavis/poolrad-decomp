@@ -1,6 +1,7 @@
 /* OVL_0077_1A8A, GAME.OVR unit 77h [1A8Ah,1C8Bh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0096, 003E)
@@ -62,7 +63,7 @@ static bool show_use_text(machine *m, cpu *c)
     if (!call_00BA_16EC(m, c, 0x1B54))
         return false;
 
-    uint8_t mode = rd8(m, c->ds, 0x49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode == 5) {
         push_byte_arg(m, c, 0);
@@ -186,7 +187,7 @@ static bool body(machine *m, cpu *c)
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_OFF));
         wr8(m, c->es, c->di, 0);
     } else {
-        uint8_t mode = rd8(m, c->ds, 0x49F3);
+        uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
         cmp8(c, mode, 5);
         if (mode == 5) {
             c->di = les(m, c, c->ds, 0x5D92);
@@ -217,7 +218,7 @@ static bool body(machine *m, cpu *c)
             return false;
         wr8(m, c->ds, 0x6DBF, 0);
 
-        mode = rd8(m, c->ds, 0x49F3);
+        mode = rd8(m, c->ds, PR_GAME_MODE);
         cmp8(c, mode, 5);
         if (mode == 5) {
             set_al(c, rd8(m, c->ss, frame_below(c, LOC_NUMBER)));

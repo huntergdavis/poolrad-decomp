@@ -1,6 +1,7 @@
 /* OVL_001C_0856, GAME.OVR unit 1Ch [0856h,0951h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
@@ -57,7 +58,7 @@ static bool body(machine *m, cpu *c)
     cmp8(c, sel, 0xFF);
     if (sel != 0xFF) {
         wr8(m, c->ds, 0x84C9, 1);
-        wr8(m, c->ds, 0x84E0, 1);
+        wr8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST, 1);
 
         c->di = les(m, c, c->ds, 0x49D6);
         uint16_t slot = rd16(m, c->es, (uint16_t)(c->di + 0x5C2));
@@ -111,7 +112,7 @@ static bool body(machine *m, cpu *c)
             check_e0 = (fa == 1);
         }
         if (check_e0) {
-            uint8_t e0 = rd8(m, c->ds, 0x84E0);
+            uint8_t e0 = rd8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST);
             cmp8(c, e0, 0);
             bool do_call = (e0 != 0);
             if (!do_call) {
@@ -122,7 +123,7 @@ static bool body(machine *m, cpu *c)
             if (do_call) {
                 if (!call_03CA_0025(m, c, 0x0934))
                     return false;
-                wr8(m, c->ds, 0x84E0, 0);
+                wr8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST, 0);
                 wr8(m, c->ds, 0x84E3, 0);
                 wr8(m, c->ds, 0x84E1, 1);
             }

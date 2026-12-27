@@ -1,6 +1,7 @@
 /* OVL_005E_3389, GAME.OVR unit 5Eh [3389h,3538h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(03E0, 0034)
 DOS16_CALL_FAR(00BA, 1A29)
@@ -10,8 +11,6 @@ enum {
     ARG_BASE_6  = 0x06,
     ARG_FLAG_8  = 0x08,
     ARG_DELTA_A = 0x0A,
-    DS_TBL_5F27 = 0x5F27,
-    DS_TBL_5F28 = 0x5F28,
     DS_TBL_65B9 = 0x65B9,
     DS_TBL_65BB = 0x65BB
 };
@@ -54,11 +53,11 @@ static bool body(machine *m, cpu *c)
     if (flag != 0) {
         /* Save current coordinates from DS tables into base-0xDE and base-0xDF. */
         uint16_t di1 = ds_table_index(m, c);
-        set_al(c, rd8(m, c->ds, (uint16_t)(di1 + DS_TBL_5F27)));
+        set_al(c, rd8(m, c->ds, (uint16_t)(di1 + PR_COMBAT_SLOT_X)));
         wr8(m, c->ss, base_off(m, c, 0xDE), get_al(c));
 
         uint16_t di2 = ds_table_index(m, c);
-        set_al(c, rd8(m, c->ds, (uint16_t)(di2 + DS_TBL_5F28)));
+        set_al(c, rd8(m, c->ds, (uint16_t)(di2 + PR_COMBAT_SLOT_Y)));
         wr8(m, c->ss, base_off(m, c, 0xDF), get_al(c));
     } else {
         /* Call 03E0:0034 with bytes at base-0xDE and base-0xDF. */
@@ -97,11 +96,11 @@ static bool body(machine *m, cpu *c)
 
     /* Read new coordinates into base-0xE0 and base-0xE1. */
     uint16_t di_x = ds_table_index(m, c);
-    set_al(c, rd8(m, c->ds, (uint16_t)(di_x + DS_TBL_5F27)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(di_x + PR_COMBAT_SLOT_X)));
     wr8(m, c->ss, base_off(m, c, 0xE0), get_al(c));
 
     uint16_t di_y = ds_table_index(m, c);
-    set_al(c, rd8(m, c->ds, (uint16_t)(di_y + DS_TBL_5F28)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(di_y + PR_COMBAT_SLOT_Y)));
     wr8(m, c->ss, base_off(m, c, 0xE1), get_al(c));
 
     /* If [bp+8] != 0, call 00BA:1A29 and update base-0xDE/0xDF. */

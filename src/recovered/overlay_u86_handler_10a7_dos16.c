@@ -1,6 +1,7 @@
 /* OVL_0086_10A7, GAME.OVR unit 86h [10A7h,10DDh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 004D)
@@ -8,7 +9,6 @@ DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(08C3)
 
 enum {
-    FLAG_BYTE = 0x681B,   /* the current spell ID, DS:681Bh */
     OWN_BYTE = 0x10A6     /* offset of an empty string in the code segment */
 };
 
@@ -20,7 +20,7 @@ static void ovl_0086_10a7(machine *m, cpu *c)
     c->sp = sub16(c, c->sp, 2);   /* SUB SP,2 sets FLAGS that reach the first call */
 
     /* 00B0:004D takes 1 and 8; spell ID and two words with AL 0 stay for 08C3. */
-    push_byte_arg(m, c, rd8(m, c->ds, FLAG_BYTE));
+    push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
     push_byte_arg(m, c, 0);
     push_byte_arg(m, c, 0);
     push_byte_arg(m, c, 1);

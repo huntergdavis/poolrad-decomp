@@ -3,7 +3,11 @@
  * live member or DS flags, push a DAX disk selector, or load a wall set.
  * No separate result; some stores also change the value argument in place. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:84D3 - byte set to 1 for a zero store at 6B00h. */
+/* DS:84D2 - byte set to 1 for a zero store at 6C00h. */
 
 DOS16_CALL_FAR(0802, 094A)
 DOS16_CALL_FAR(03D5, 003E)
@@ -13,9 +17,6 @@ enum {
     ECL_ADDRESS = 8,
     BYTE_INDEX = -1,
     STORE_BASE = 0x6B00,
-
-    DS_84D3 = 0x84D3, /* UNKNOWN: DS_84D3 - byte set to 1 for a zero store at 6B00h. */
-    DS_84D2 = 0x84D2, /* UNKNOWN: DS_84D2 - byte set to 1 for a zero store at 6C00h. */
 
     FIELD_17 = 0x17,   /* UNKNOWN: FIELD_17 - displacement for indexed byte stores, indices 1..51h. */
     FIELD_84 = 0x84,   /* UNKNOWN: FIELD_84 - low byte of the adjusted word at relative address B8h. */
@@ -104,7 +105,7 @@ static void store_at_6c00(machine *m, cpu *c)
         if (value == 0x87)
             set_member_byte(m, c, FIELD_10C, 7);
     }
-    set_flag_if_zero(m, c, DS_84D2);
+    set_flag_if_zero(m, c, PR_HAS_CHARACTER_REFRESH_ZERO_STORE);
 }
 
 static void store_at_6c0c(machine *m, cpu *c)
@@ -155,7 +156,7 @@ static bool apply_store_hook(machine *m, cpu *c)
 
     /* Compare relative addresses in order, stopping at the first match. */
     if (address_is(c, 0)) {
-        set_flag_if_zero(m, c, DS_84D3);
+        set_flag_if_zero(m, c, PR_HAS_PARTY_REFRESH_ZERO_STORE);
     } else if (is_indexed_store(c)) {
         store_indexed_byte(m, c);
     } else if (address_is(c, 0xB8)) {

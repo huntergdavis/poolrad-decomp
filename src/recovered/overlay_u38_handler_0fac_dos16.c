@@ -1,6 +1,7 @@
 /* OVL_0038_0FAC, GAME.OVR unit 38h [0FACh,101Dh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 255B)
@@ -17,8 +18,6 @@ enum {
 /* Data-segment and code-segment addresses used by this routine. */
 enum {
     DS_PTR_5D92 = 0x5D92,
-    DS_BYTE_6818 = 0x6818,
-    DS_BYTE_6822 = 0x6822,
     DS_BYTE_6823 = 0x6823,
     CS_TEXT_0FA2 = 0x0FA2,
     FRAME_SZ = 0x0A
@@ -102,8 +101,8 @@ static bool body(machine *m, cpu *c)
     if (!show_text(m, c))
         return false;
 
-    wr8(m, c->ds, DS_BYTE_6818, 0);
-    wr8(m, c->ds, DS_BYTE_6822, 0xFF);
+    wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
+    wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, 0xFF);
     /* Lower the byte at DS:6823 by 1. */
     wr8(m, c->ds, DS_BYTE_6823, dec8(c, rd8(m, c->ds, DS_BYTE_6823)));
     return true;

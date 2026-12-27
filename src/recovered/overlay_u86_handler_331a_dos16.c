@@ -1,6 +1,7 @@
 /* OVL_0086_331A, GAME.OVR unit 86h [331Ah,3413h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -48,7 +49,7 @@ static bool body(machine *m, cpu *c)
         return false;
 
     /* 3334 CMP byte [49F3], 5; 3339 JNE 33A3 */
-    uint8_t value = rd8(m, c->ds, 0x49F3);
+    uint8_t value = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, value, 5);
     if (value == 5) {
         /* 333B..3350 */

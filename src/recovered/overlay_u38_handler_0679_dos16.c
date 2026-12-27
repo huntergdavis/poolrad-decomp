@@ -1,13 +1,13 @@
 /* GAME.OVR 38h [0679h,06E4h). Pointer chain, gates and string table:
  * docs/re/U38_STRING_MATCH_CPU.md. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(0AF8, 0C10)
 
 enum {
     ARG_POINTER = 0x0C,
     DS_STRING = 0x6826,
-    DS_MATCH_COUNT = 0x6822,
     DS_TABLE = 0x0332,
     LAST_SLOT = 4
 };
@@ -48,8 +48,8 @@ static bool count_matches(machine *m, cpu *c)
             return false;
 
         if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
-            uint8_t count = rd8(m, c->ds, DS_MATCH_COUNT);
-            wr8(m, c->ds, DS_MATCH_COUNT, inc8(c, count));
+            uint8_t count = rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL);
+            wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, inc8(c, count));
         }
 
         uint8_t index = rd8(m, c->ss, local_index);

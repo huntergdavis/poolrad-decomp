@@ -2,6 +2,7 @@
  * Written by Gemini Helium from the disassembly; structured rewrite by Poolrad Researcher.
  * Checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(0AF8, 0DC0)
 DOS16_CALL_FAR(00BA, 2199)
@@ -17,7 +18,6 @@ enum {
     CHAR_STATUS = 0x10C,
     CHAR_STATUS_GUARD = 0x10D,
     CHAR_HEAL_VALUE = 0x11B,
-    DS_MODE = 0x49F3
 };
 
 static void load_character_ptr(machine *m, cpu *c)
@@ -119,7 +119,7 @@ static bool update_status_after_healing(machine *m, cpu *c)
     if (status != 4)
         return true;
 
-    uint8_t mode = rd8(m, c->ds, DS_MODE);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode == 5)
         return true;

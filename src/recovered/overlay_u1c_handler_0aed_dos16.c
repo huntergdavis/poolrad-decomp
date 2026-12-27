@@ -3,7 +3,11 @@
  * Set one of the six cleared comparison flags according to the result.
  */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6F78 - compare flag byte set when both word pairs match */
+/* DS:6F79 - compare flag byte set when either pair differs */
 
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_FAR(002B, 002A)
@@ -15,8 +19,7 @@ enum {
     WORD_2 = -6,
     WORD_3 = -4,
     WORD_4 = -2,
-    DS_6F78 = 0x6F78, /* UNKNOWN: DS_6F78 - compare flag byte set when both word pairs match */
-    DS_6F79 = 0x6F79, /* UNKNOWN: DS_6F79 - compare flag byte set when either pair differs */
+    DS_6F78 = 0x6F78,
 };
 
 static bool clear_compare_flags(machine *m, cpu *c, uint16_t return_ip)
@@ -81,9 +84,9 @@ static void ovl_001c_0aed(machine *m, cpu *c)
         return;
 
     if (words_equal(m, c, WORD_1, WORD_2) && words_equal(m, c, WORD_3, WORD_4))
-        wr8(m, c->ds, DS_6F78, 1);
+        wr8(m, c->ds, PR_IS_COMPARISON_EQUAL, 1);
     else
-        wr8(m, c->ds, DS_6F79, 1);
+        wr8(m, c->ds, PR_IS_COMPARISON_UNEQUAL, 1);
 
     LEAVE_FRAME(m, c, 0);
 }

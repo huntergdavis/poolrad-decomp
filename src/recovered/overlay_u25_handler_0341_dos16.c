@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_FAR(03C5, 002F)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -63,7 +64,7 @@ static void ovl_0025_0341(machine *m, cpu *c)
             return;
         }
 
-        set_al(c, rd8(m, c->ds, 0x5376u));
+        set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
         c->dx = xor16(c, c->dx, c->dx);
         push16(m, c, c->dx);

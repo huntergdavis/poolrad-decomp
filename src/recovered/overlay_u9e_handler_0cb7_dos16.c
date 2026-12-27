@@ -1,6 +1,7 @@
 /* OVL_009E_0CB7, GAME.OVR unit 9Eh [0CB7h,0D63h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_NEAR(0FD2)
 DOS16_CALL_NEAR(0DE3)
@@ -12,7 +13,6 @@ DOS16_CALL_NEAR(02FA)
    The shared counter byte lives at DS:6822h. */
 enum { REC_OFF = 0x0C, REC_SEG = 0x0E, OTHER_OFF = 0x08, OTHER_SEG = 0x0A, ARG6 = 0x06 };
 enum { FLAG = -1, BYTE = -2 };
-enum { COUNTER = 0x6822 };
 
 static uint16_t slot(cpu *c, int frame_offset)
 {
@@ -61,8 +61,8 @@ static bool body(machine *m, cpu *c)
         return false;
 
     /* MOV BYTE DS:6822,AL ; CMP BYTE DS:6822,1 ; JLE -> tail */
-    wr8(m, c->ds, COUNTER, get_al(c));
-    uint8_t count = rd8(m, c->ds, COUNTER);
+    wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, get_al(c));
+    uint8_t count = rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL);
     sub8(c, count, 1);
     if ((int8_t)count <= 1) {
         load_result(m, c);
@@ -70,10 +70,10 @@ static bool body(machine *m, cpu *c)
     }
 
     /* CMP BYTE DS:6822,14h ; JNE -> skip the write of 64h */
-    count = rd8(m, c->ds, COUNTER);
+    count = rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL);
     sub8(c, count, 0x14);
     if (count == 0x14)
-        wr8(m, c->ds, COUNTER, 0x64);
+        wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, 0x64);
 
     /* CALL 02FAh with 0Ah and the record far pointer. */
     push_al(m, c, 0x0A);
@@ -97,7 +97,7 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ss, slot(c, BYTE), get_al(c));
 
     /* CMP BYTE DS:6822,0 ; JL -> tail */
-    count = rd8(m, c->ds, COUNTER);
+    count = rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL);
     sub8(c, count, 0);
     if ((int8_t)count < 0) {
         load_result(m, c);
@@ -119,7 +119,7 @@ static bool body(machine *m, cpu *c)
     c->dx = c->ax;
 
     /* AX = DS:6822 (sign extended) + DX + CX ; CMP AX,BX ; JL -> tail */
-    set_al(c, rd8(m, c->ds, COUNTER));
+    set_al(c, rd8(m, c->ds, PR_MODIFIED_CHECK_ROLL));
     cbw(c);
     c->ax = add16(c, c->ax, c->dx);
     c->ax = add16(c, c->ax, c->cx);

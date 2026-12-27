@@ -2,6 +2,7 @@
  * Written by Gemini Helium from the disassembly, then made more readable;
  * checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(03E9, 0039)
 DOS16_CALL_FAR(0464, 1B52)
@@ -11,7 +12,6 @@ enum {
     DS_TABLE_3C76 = 0x3C76,
     DS_WIN0_PTR   = 0x49D2,
     DS_INDEX_49FA = 0x49FA,
-    DS_ARG_6AAF   = 0x6AAF,
     DS_COUNTER    = 0x6DDC,
 
     WIN0_COORD1   = 0x0186,
@@ -91,7 +91,7 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->ax);
     set_al(c, band2);
     push16(m, c, c->ax);
-    set_al(c, rd8(m, c->ds, DS_ARG_6AAF));
+    set_al(c, rd8(m, c->ds, PR_PARTY_FACING));
     push16(m, c, c->ax);
 
     set_al(c, rd8(m, c->ds, DS_COUNTER));

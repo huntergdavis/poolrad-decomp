@@ -3,7 +3,10 @@
  * supplied far pointer. A match passes a bonus to 0043 and a roll to 0084.
  * Return discards the pointer and three unused words. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6814 - byte table; an unsigned value of at least 6 adds one. */
 
 DOS16_CALL_FAR(00B0, 002A)
 DOS16_CALL_FAR(00BA, 23B7)
@@ -31,7 +34,6 @@ enum {
     FIELD_10D = 0x10D, /* UNKNOWN: FIELD_10D - zero skips the call to 23B7. */
     FIELD_10E = 0x10E, /* UNKNOWN: FIELD_10E - byte compared with AL, then used as a signed index. */
     FIELD_2E = 0x2E,   /* UNKNOWN: FIELD_2E - node byte equal to 7 adds two to the bonus. */
-    DS_6814 = 0x6814   /* UNKNOWN: DS_6814 - byte table; an unsigned value of at least 6 adds one. */
 };
 
 static void save_node(machine *m, cpu *c)
@@ -55,7 +57,7 @@ static void compute_bonus(machine *m, cpu *c)
     dos16_les_di_read_al(m, c, c->ss, frame_address(c, LOC_NODE_OFF), FIELD_10E);
     cbw(c);
     c->di = c->ax;
-    uint8_t table_byte = rd8(m, c->ds, (uint16_t)(c->di + DS_6814));
+    uint8_t table_byte = rd8(m, c->ds, (uint16_t)(c->di + PR_SIDE_ACTIVE_CHARACTER_COUNT));
     cmp8(c, table_byte, 6);
     if (table_byte >= 6)
         frame_store8(m, c, LOC_BONUS, inc8(c, frame_byte(m, c, LOC_BONUS)));

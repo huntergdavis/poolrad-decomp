@@ -1,6 +1,7 @@
 /* OVL_001C_0F08, GAME.OVR unit 1Ch [0F08h,1085h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
@@ -16,7 +17,7 @@ DOS16_CALL_FAR(0709, 0DD3)
 
 static bool body(machine *m, cpu *c)
 {
-    wr8(m, c->ds, 0x84E4, 0);
+    wr8(m, c->ds, PR_IS_MESSAGE_AREA_CLEARED, 0);
     wr8(m, c->ss, (uint16_t)(c->bp - 0x010F), 1);
     wr8(m, c->ss, (uint16_t)(c->bp - 0x010C), 0);
     wr8(m, c->ss, (uint16_t)(c->bp - 2), 1);

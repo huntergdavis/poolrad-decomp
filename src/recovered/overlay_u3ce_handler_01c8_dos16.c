@@ -1,6 +1,7 @@
 /* OVL_03CE_01C8, GAME.OVR unit 3CEh [01C8h,04FCh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 0B57)
@@ -243,7 +244,7 @@ static bool part_0322(machine *m, cpu *c)
 /* 0409h..04ECh */
 static bool part_0409(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ds, 0x5376));                 /* 0409h */
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));                 /* 0409h */
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));         /* 040Ch */
     c->dx = xor16(c, c->dx, c->dx);                    /* 040Eh: XOR DX,DX */
     push16(m, c, c->dx);                    /* 0410h */

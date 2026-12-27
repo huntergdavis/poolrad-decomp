@@ -1,4 +1,5 @@
 #include "dos16.h"
+#include "ds_names.h"
 DOS16_CALL_FAR(0AF8, 1366)
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(0AF8, 0B98)
@@ -96,7 +97,7 @@ static void ovl_006f_0ec4(machine *m, cpu *c) {
     uint16_t bp = c->bp;
 
     /* Pass the DS:5376 byte and SS:[BP-12h] to the external call. */
-    uint8_t gval = rd8(m, c->ds, 0x5376);
+    uint8_t gval = rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER);
     c->ax = (uint16_t)gval;
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);

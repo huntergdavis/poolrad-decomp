@@ -1,6 +1,7 @@
 /* OVL_005E_0712, GAME.OVR unit 5Eh [0712h,08B2h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E0, 006B)
@@ -23,8 +24,6 @@ enum {
     DS_WORD_2628 = 0x2628,
     DS_TBL_2736  = 0x2736,
     DS_TBL_273F  = 0x273F,
-    DS_TBL_5F27  = 0x5F27,
-    DS_TBL_5F28  = 0x5F28,
     DS_PTR_6716  = 0x6716,
     FRAME_SZ     = 6
 };
@@ -102,11 +101,11 @@ static bool move_and_redraw(machine *m, cpu *c)
 
     set_dl(c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
     uint16_t off = idx_times_4(m, c);
-    wr8(m, c->ds, (uint16_t)(off + DS_TBL_5F27), get_dl(c));
+    wr8(m, c->ds, (uint16_t)(off + PR_COMBAT_SLOT_X), get_dl(c));
 
     set_dl(c, rd8(m, c->ss, (uint16_t)(c->bp - 4)));
     off = idx_times_4(m, c);
-    wr8(m, c->ds, (uint16_t)(off + DS_TBL_5F28), get_dl(c));
+    wr8(m, c->ds, (uint16_t)(off + PR_COMBAT_SLOT_Y), get_dl(c));
 
     if (!call_03E0_0039(m, c, 0x0844))
         return false;
@@ -150,10 +149,10 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
 
     uint16_t off = idx_times_4(m, c);
-    set_al(c, rd8(m, c->ds, (uint16_t)(off + DS_TBL_5F27)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(off + PR_COMBAT_SLOT_X)));
     wr8(m, c->ss, (uint16_t)(c->bp - 5), get_al(c));
     off = idx_times_4(m, c);
-    set_al(c, rd8(m, c->ds, (uint16_t)(off + DS_TBL_5F28)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(off + PR_COMBAT_SLOT_Y)));
     wr8(m, c->ss, (uint16_t)(c->bp - 6), get_al(c));
 
     wr8(m, c->ss, (uint16_t)(c->bp - 3), stepped_coord(m, c, 5, DS_TBL_2736));

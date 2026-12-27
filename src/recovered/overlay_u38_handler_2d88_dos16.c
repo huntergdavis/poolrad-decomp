@@ -3,7 +3,10 @@
  * byte for +31h = B1h and clear it for other values.
  * Return discards five unused argument words. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6818 - unsigned amount byte. */
 
 DOS16_CALL_NEAR(101D)
 
@@ -12,7 +15,6 @@ DOS16_CALL_NEAR(101D)
 enum {
     LOC_TARGET_OFF = -4,
     LOC_TARGET_SEG = -2,
-    DS_6818 = 0x6818, /* UNKNOWN: DS_6818 - unsigned amount byte; gameplay meaning not established. */
     FIELD_32 = 0x32, /* UNKNOWN: FIELD_32 - nonzero target byte prevents changing the amount. */
     FIELD_31 = 0x31  /* UNKNOWN: FIELD_31 - target byte compared with B1h when +32h is zero. */
 };
@@ -33,9 +35,9 @@ static bool select_member_target(machine *m, cpu *c, uint16_t return_ip)
 
 static void halve_amount(machine *m, cpu *c)
 {
-    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, DS_6818));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PENDING_DAMAGE));
     c->ax = shr16(c, c->ax, 1);
-    wr8(m, c->ds, DS_6818, get_al(c));
+    wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
 }
 
 static bool target_byte_32_is_zero(machine *m, cpu *c)
@@ -59,7 +61,7 @@ static bool target_allows_halving(machine *m, cpu *c)
 static void adjust_amount(machine *m, cpu *c)
 {
     if (c->ax == 0) {
-        wr8(m, c->ds, DS_6818, 0);
+        wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
         return;
     }
     if (target_allows_halving(m, c)) {
@@ -69,7 +71,7 @@ static void adjust_amount(machine *m, cpu *c)
 
     /* Repeat the read and comparison: this last test supplies the return flags. */
     if (target_byte_32_is_zero(m, c))
-        wr8(m, c->ds, DS_6818, 0);
+        wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
 }
 
 static void ovl_0038_2d88(machine *m, cpu *c)

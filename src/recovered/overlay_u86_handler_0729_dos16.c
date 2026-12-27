@@ -3,7 +3,12 @@
  * Replace 0xFF with one, and zero with one only if entry[6] is nonzero. */
 /* UNKNOWN: purpose - the code scales and adjusts a table byte using a class-dependent factor. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:31FC - byte at entry +2, added to the product. */
+/* DS:31FD - byte at entry +3, scaled by the class value or six. */
+/* DS:3200 - byte at entry +6, tested only for a zero sum byte. */
 
 DOS16_CALL_FAR(00BA, 26C2)
 
@@ -12,9 +17,6 @@ enum {
     RESULT = -1,
     COMPUTED_BYTE = -2,
     CLASS_VALUE_OVERRIDE = 0x6DBF,
-    DS_31FC = 0x31FC, /* UNKNOWN: DS_31FC - byte at entry +2, added to the product. */
-    DS_31FD = 0x31FD, /* UNKNOWN: DS_31FD - byte at entry +3, scaled by the class value or six. */
-    DS_3200 = 0x3200, /* UNKNOWN: DS_3200 - byte at entry +6, tested only for a zero sum byte. */
 };
 
 /* Each field access rereads the index, including after the class lookup. */
@@ -36,10 +38,10 @@ static bool compute_with_class_value(machine *m, cpu *c)
     clear_ah(c);
     c->dx = c->ax;
 
-    dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, DS_31FD));
+    dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, PR_SPELL_RANGE_PER_LEVEL_TILES));
     mul16(c, c->dx);
     c->dx = c->ax;
-    dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, DS_31FC));
+    dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, PR_SPELL_BASE_RANGE_TILES));
     c->ax = add16(c, c->ax, c->dx);
     return true;
 }
@@ -47,9 +49,9 @@ static bool compute_with_class_value(machine *m, cpu *c)
 static void compute_with_six(machine *m, cpu *c)
 {
     /* The override reads the addend first and forms six times the other byte as 4x + 2x. */
-    dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, DS_31FC));
+    dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, PR_SPELL_BASE_RANGE_TILES));
     c->dx = c->ax;
-    dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, DS_31FD));
+    dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, PR_SPELL_RANGE_PER_LEVEL_TILES));
     c->ax = shl16(c, c->ax, 1);
     c->si = c->ax;
     c->ax = shl16(c, c->ax, 1);
@@ -62,7 +64,7 @@ static void adjust_result(machine *m, cpu *c)
     uint8_t value = frame_byte(m, c, COMPUTED_BYTE);
     cmp8(c, value, 0);
     if (value == 0) {
-        uint8_t replace_zero = read_entry_byte(m, c, DS_3200);
+        uint8_t replace_zero = read_entry_byte(m, c, PR_SPELL_TARGET_MODE);
         cmp8(c, replace_zero, 0);
         if (replace_zero != 0)
             frame_store8(m, c, COMPUTED_BYTE, 1);

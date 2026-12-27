@@ -1,6 +1,7 @@
 /* OVL_006F_0AEC, GAME.OVR unit 6Fh [0AECh,0E98h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -160,7 +161,7 @@ static bool build_base_name(machine *m, cpu *c)
     }
 
     push_local_address(m, c, LOC_TMP_3B9);
-    set_al(c, rd8(m, c->ds, 0x5376));
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->dx = 0x1E;
     mul16(c, c->dx);

@@ -4,6 +4,7 @@
  * AL reloads the result byte: 0 on failure, 1 on a claim unless clearing
  * the availability byte also clears the result at the same address. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E0, 0070)
@@ -22,8 +23,6 @@ enum {
     CLASS_WEIGHTS = 0x2744,
     AVAILABILITY = 0x4440,
     MAP_BYTE = 0x4658,
-    SLOT_ORIGIN_X = 0x5F27,
-    SLOT_ORIGIN_Y = 0x5F28,
     SLOT_POINTERS = 0x65B9,
 };
 
@@ -122,7 +121,7 @@ static void record_slot_origin(machine *m, cpu *c)
     c->ax = add16(c, c->ax, 22);
     set_dl(c, get_al(c));
     load_four_byte_record_offset(m, c, SLOT);
-    wr8(m, c->ds, (uint16_t)(c->di + SLOT_ORIGIN_X), get_dl(c));
+    wr8(m, c->ds, (uint16_t)(c->di + PR_COMBAT_SLOT_X), get_dl(c));
 
     /* Read the arguments again for y + 5 * ARG_8 + 10. */
     load_shared_origin_term(m, c);
@@ -133,7 +132,7 @@ static void record_slot_origin(machine *m, cpu *c)
     c->ax = add16(c, c->ax, 10);
     set_dl(c, get_al(c));
     load_four_byte_record_offset(m, c, SLOT);
-    wr8(m, c->ds, (uint16_t)(c->di + SLOT_ORIGIN_Y), get_dl(c));
+    wr8(m, c->ds, (uint16_t)(c->di + PR_COMBAT_SLOT_Y), get_dl(c));
 }
 
 static bool scan_neighbourhood(machine *m, cpu *c)

@@ -3,6 +3,7 @@
  * block ID and first slot words. Slots outside 1..3 do nothing. On success
  * the first slot records the ID and slot number; there is no value result. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 1366)
@@ -28,7 +29,6 @@ enum {
 
     DS_2722 = 0x2722, /* UNKNOWN: DS_2722 - slot-indexed words; subtract slot one's word for the piece delta */
     DS_272C = 0x272C, /* UNKNOWN: DS_272C - unsigned word threshold for adjusting a piece byte */
-    WALL_FILE_NUMBER = 0x5376,
     WALL_PIECES = 0x6A58, SLOT_BLOCK_IDS = 0x6AAE, SLOT_NUMBERS = 0x6AB0,
     DS_8608 = 0x8608, /* UNKNOWN: DS_8608 - address pushed for Writeln before the notice is written */
 
@@ -51,7 +51,7 @@ static bool valid_first_slot(machine *m, cpu *c)
 static bool prepare_wall_filename(machine *m, cpu *c)
 {
     /* Str converts the unsigned file number with width one. */
-    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, WALL_FILE_NUMBER));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);
     push16(m, c, c->ax);

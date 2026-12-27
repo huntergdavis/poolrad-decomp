@@ -2,7 +2,10 @@
  * only when bits 0 and 4 of DS:6819 are clear. BP+0Ch holds the far
  * record pointer; the other three words are unused. No append result is tested. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6819 - byte tested first for bit 0, then for bit 4 */
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(00B0, 0052)
@@ -13,17 +16,16 @@ DOS16_CALL_FAR(00B0, 0052)
 enum {
     ARG_RECORD = 0xC,
     EFFECT_KEY = 0x66,
-    DS_6819 = 0x6819, /* UNKNOWN: DS_6819 - byte tested first for bit 0, then for bit 4 */
 };
 
 static bool append_blocked(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ds, DS_6819));
+    set_al(c, rd8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS));
     set_al(c, and8(c, get_al(c), 1));
     if (test_al(m, c) != 0)
         return true;
 
-    set_al(c, rd8(m, c->ds, DS_6819));
+    set_al(c, rd8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS));
     set_al(c, and8(c, get_al(c), 0x10));
     return test_al(m, c) != 0;
 }

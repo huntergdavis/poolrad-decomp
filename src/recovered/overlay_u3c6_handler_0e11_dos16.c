@@ -1,6 +1,7 @@
 /* OVL_03C6_0E11, GAME.OVR unit 3C6h [0E11h,10A7h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(08AE, 01A5)
@@ -94,8 +95,8 @@ static bool search_existing(machine *m, cpu *c)
             break;
 
         mul7_di(c, rd8(m, c->ds, 0x70C7), true);
-        c->ax = rd16(m, c->ds, (uint16_t)(c->di + 0x66D6));
-        c->dx = rd16(m, c->ds, (uint16_t)(c->di + 0x66D8));
+        c->ax = rd16(m, c->ds, (uint16_t)(c->di + PR_MARKER_CHARACTER_OFF));
+        c->dx = rd16(m, c->ds, (uint16_t)(c->di + PR_MARKER_CHARACTER_SEG));
         uint16_t arg_seg = rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR_SEG));
         cmp16(c, c->dx, arg_seg);
         if (c->dx == arg_seg) {
@@ -175,8 +176,8 @@ static void record_entry(machine *m, cpu *c)
     c->cx = rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR_OFF));
     c->bx = rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR_SEG));
     mul7_di(c, rd8(m, c->ds, 0x6715), false);
-    wr16(m, c->ds, (uint16_t)(c->di + 0x66D6), c->cx);
-    wr16(m, c->ds, (uint16_t)(c->di + 0x66D8), c->bx);
+    wr16(m, c->ds, (uint16_t)(c->di + PR_MARKER_CHARACTER_OFF), c->cx);
+    wr16(m, c->ds, (uint16_t)(c->di + PR_MARKER_CHARACTER_SEG), c->bx);
 
     set_cl(c, rd8(m, c->ss, frame_below(c, LOC_BASE_5)));
     mul7_di(c, rd8(m, c->ds, 0x6715), false);
@@ -204,7 +205,7 @@ static bool body(machine *m, cpu *c)
     if (!call_08AE_01A5(m, c, 0x0E1F))
         return false;
 
-    uint8_t mode = rd8(m, c->ds, 0x49F3);
+    uint8_t mode = rd8(m, c->ds, PR_GAME_MODE);
     cmp8(c, mode, 5);
     if (mode != 5) {
         push16(m, c, rd16(m, c->ds, 0x261E));

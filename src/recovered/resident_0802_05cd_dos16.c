@@ -4,6 +4,7 @@
  * read. Add 2 to that word and position the first FileRec there.
  * Return AL = 0 if +025D returns zero, 1 after the final I/O check. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -36,7 +37,6 @@ enum {
     STRING_CAPACITY = 40,
     PROMPT_TABLE = 0x2614,
     PROMPT_STRIDE = 0x1E,
-    ARCHIVE_SELECTOR = 0x5376,
     DRIVE_CHARACTER = 0x547D,
     DISK_PROMPT_MODE = 0x557C,
     COLON_LITERAL = 0x05CB,
@@ -78,7 +78,7 @@ static bool build_disk_prompt(machine *m, cpu *c)
 {
     /* RES_0802_0105 documents the prompt as table[selector] + drive + ':'. */
     dos16_push_ss_di_offset(m, c, frame_address(c, LOC_PROMPT));
-    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, ARCHIVE_SELECTOR));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     c->dx = PROMPT_STRIDE;
     mul16(c, c->dx);
     c->di = c->ax;

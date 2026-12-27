@@ -1,6 +1,7 @@
 /* OVL_001C_0001, GAME.OVR unit 1Ch [0001h,00F4h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -31,7 +32,7 @@ static bool body(machine *m, cpu *c)
 {
     uint16_t loc_str = (uint16_t)(c->bp - 1);
 
-    uint8_t byte_84e2 = rd8(m, c->ds, 0x84E2);
+    uint8_t byte_84e2 = rd8(m, c->ds, PR_IS_EXIT_BOX_REDRAW_PENDING);
     cmp8(c, byte_84e2, 0);
     if (byte_84e2 != 0) { /* 000C: je 0066 */
         if (!call_draw_box(m, c, loc_str, 1, 0x0F, 0x002F, 0x0034)) /* 002A, 002F */
@@ -65,8 +66,8 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_16A8(m, c, 0x0091)) /* 008C */
         return false;
 
-    wr8(m, c->ds, 0x84E0, 0);
-    wr8(m, c->ds, 0x84E2, 0);
+    wr8(m, c->ds, PR_HAS_SCRIPT_PICTURE_REQUEST, 0);
+    wr8(m, c->ds, PR_IS_EXIT_BOX_REDRAW_PENDING, 0);
     wr8(m, c->ds, 0x442E, 1);
     wr16(m, c->ds, 0x49ED, inc16(c, rd16(m, c->ds, 0x49ED)));
 
@@ -97,7 +98,7 @@ static bool body(machine *m, cpu *c)
 
     wr8(m, c->ds, 0x5E25, 0x11);
     wr8(m, c->ds, 0x5E24, 1);
-    wr8(m, c->ds, 0x84DE, 0);
+    wr8(m, c->ds, PR_IS_SCRIPT_BOX_CLEARED, 0);
     return true;
 }
 

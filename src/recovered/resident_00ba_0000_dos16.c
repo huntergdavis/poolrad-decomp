@@ -2,7 +2,10 @@
  * node's 16-byte table row. BP+6 is a far character pointer. With a non-nil
  * slot, writes bytes +110h, +119h, +115h and +117h in place. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:5590 - flag byte selecting calls and additional nodes */
 
 DOS16_CALL_NEAR(1168)
 DOS16_CALL_NEAR(1282)
@@ -30,7 +33,6 @@ enum {
     DS_558B = 0x558B, /* UNKNOWN: DS_558B - byte column copied to +115h */
     DS_558C = 0x558C, /* UNKNOWN: DS_558C - byte column copied to +117h */
     DS_558D = 0x558D, /* UNKNOWN: DS_558D - starting byte for +119h */
-    DS_5590 = 0x5590, /* UNKNOWN: DS_5590 - flag byte selecting calls and additional nodes */
 };
 
 static uint8_t table_byte(machine *m, cpu *c, uint16_t column)
@@ -44,7 +46,7 @@ static uint8_t table_byte(machine *m, cpu *c, uint16_t column)
 
 static bool table_flag(machine *m, cpu *c, uint8_t mask)
 {
-    set_al(c, table_byte(m, c, DS_5590));
+    set_al(c, table_byte(m, c, PR_ITEM_TYPE_FLAGS));
     set_al(c, and8(c, get_al(c), mask));
     return test_al(m, c) != 0;
 }
@@ -136,7 +138,7 @@ static void sum_node_adjustments(machine *m, cpu *c)
     frame_store8(m, c, ADJUSTMENT, get_al(c));
 
     /* The high-bit test compares the memory byte directly, without loading AL. */
-    uint8_t table_bits = table_byte(m, c, DS_5590);
+    uint8_t table_bits = table_byte(m, c, PR_ITEM_TYPE_FLAGS);
     cmp8(c, table_bits, 0x7F);
     if (table_bits > 0x7F && slot_present(m, c, INDEX_1C_PTR))
         add_node_adjustment(m, c, INDEX_1C_PTR);

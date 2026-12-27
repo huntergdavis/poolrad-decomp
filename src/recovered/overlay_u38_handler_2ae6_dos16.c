@@ -2,7 +2,10 @@
  * DS:6818 only for a non-null target whose signed byte +32h is positive.
  * Return discards five unused argument words. */
 #include "dos16.h"
+#include "ds_names.h"
 #include "poolrad/readable/dos_helpers.h"
+
+/* DS:6818 - unsigned amount byte. */
 
 DOS16_CALL_NEAR(101D)
 
@@ -11,7 +14,6 @@ DOS16_CALL_NEAR(101D)
 enum {
     LOC_TARGET_OFF = -4,
     LOC_TARGET_SEG = -2,
-    DS_6818 = 0x6818, /* UNKNOWN: DS_6818 - unsigned amount byte; gameplay meaning not established. */
     FIELD_32 = 0x32 /* UNKNOWN: FIELD_32 - signed target byte compared with zero. */
 };
 
@@ -31,9 +33,9 @@ static bool select_member_target(machine *m, cpu *c, uint16_t return_ip)
 
 static void halve_amount(machine *m, cpu *c)
 {
-    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, DS_6818));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PENDING_DAMAGE));
     c->ax = shr16(c, c->ax, 1);
-    wr8(m, c->ds, DS_6818, get_al(c));
+    wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
 }
 
 static bool target_allows_halving(machine *m, cpu *c)

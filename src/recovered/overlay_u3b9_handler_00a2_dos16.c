@@ -1,6 +1,7 @@
 /* OVL_03B9_00A2, GAME.OVR unit 3B9h [00A2h,048Fh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "ds_names.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 0C10)
@@ -50,7 +51,6 @@ enum {
     DS_0C6C = 0x0C6C,
     DS_0C7C = 0x0C7C,
     DS_4A1E = 0x4A1E,
-    DS_5376 = 0x5376,
     DS_6B0A = 0x6B0A,
     DS_6B1C = 0x6B1C
 };
@@ -167,7 +167,7 @@ static void ovl_03b9_00a2(machine *m, cpu *c)
     wr8(m, c->ss, bp_m(c, BP_M_21), get_al(c));
 
     /* Format DS:5376h and build local buffers at [bp-123h] and [bp-128h] */
-    set_al(c, rd8(m, c->ds, DS_5376));
+    set_al(c, rd8(m, c->ds, PR_RESOURCE_FILE_NUMBER));
     set_ah(c, 0);
     c->dx = xor16(c, c->dx, c->dx);
     push_far(m, c, c->dx, c->ax);
