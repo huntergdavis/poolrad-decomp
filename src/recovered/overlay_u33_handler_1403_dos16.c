@@ -1,0 +1,36 @@
+/* OVL_0033_1403: Test the signed low bytes of two word arguments.
+ * Return AL = 1 only if BP+8 is outside [0,11) AND BP+6 is outside [0,6);
+ * otherwise return AL = 0. AH is unchanged. */
+#include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
+
+enum {
+    ARG_8 = 8, /* UNKNOWN: ARG_8 - signed byte tested first, against 0 and 11 */
+    ARG_6 = 6, /* UNKNOWN: ARG_6 - signed byte tested against 0 and 6 only if ARG_8 is out of range */
+    BOTH_OUTSIDE = -1
+};
+
+static bool outside_range(machine *m, cpu *c, int slot, uint8_t upper_bound)
+{
+    uint8_t value = frame_byte(m, c, slot);
+    cmp8(c, value, 0);
+    if ((int8_t)value < 0)
+        return true;
+
+    /* The upper-bound comparison reads the byte again. */
+    value = frame_byte(m, c, slot);
+    cmp8(c, value, upper_bound);
+    return (int8_t)value >= upper_bound;
+}
+
+static void ovl_0033_1403(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 2);
+    bool both_outside = outside_range(m, c, ARG_8, 11) &&
+                        outside_range(m, c, ARG_6, 6);
+    frame_store8(m, c, BOTH_OUTSIDE, both_outside ? 1 : 0);
+    set_al(c, frame_byte(m, c, BOTH_OUTSIDE));
+    LEAVE_FRAME(m, c, 4);
+}
+
+DOS16_HANDLER(pr_ovl_0033_1403, 0x1403u, ovl_0033_1403)
