@@ -1,5 +1,6 @@
 model,kind,aperture_observable,declared_exclusion
 bash_door.c,flat,no,no
+bash_scan.c,flat,no,no
 clear_door_direction_field.c,flat,no,no
 commit_wrapped_party_step.c,flat,no,no
 consume_knock_slot_for_door_k_action.c,flat,no,no
@@ -7,6 +8,7 @@ dispatch_exploration_map_keys.c,flat,no,no
 dispatch_map_move_and_obstacle.c,flat,no,no
 door_effects.c,flat,no,no
 geometry.c,flat,no,no
+geometry_loader.c,flat,no,no
 is_in_map_grid.c,flat,no,no
 knock_slot.c,flat,no,no
 load_3d_map_geometry.c,flat,no,no

@@ -126,4 +126,50 @@ uint8_t map_blocked_tile_limit(uint8_t tile);
 pr_u68_0818_status map_tile_sequence(const MapTileOps *ops, pr_u68_0818_report *report);
 pr_u68_0818_status map_try_tile_map_step(pr_u68_0818_state *state, pr_u68_0818_report *report);
 
+#include "poolrad/recovered/overlay_u3bd_wallset.h"
+
+/* 03BD:10C7. A scripted quit may return; a host exit is terminal.
+ * Each move can change the next source position and both far pointers. */
+typedef struct {
+    void *context;
+    bool (*request)(void *, uint16_t *size);
+    pr_u3bd_wallset_status (*notice)(void *, pr_u3bd_wallset_report *);
+    uint16_t (*position)(void *);
+    pr_u3bd_wallset_status (*move)(void *, uint16_t source, uint16_t destination, uint16_t count);
+    bool (*release)(void *);
+    uint8_t (*store_id)(void *);
+} MapLoaderOps;
+
+pr_u3bd_wallset_status map_geometry_sequence(const MapLoaderOps *, pr_u3bd_wallset_report *);
+pr_u3bd_wallset_status map_load_3d_map_geometry(pr_u3bd_wallset_state *, uint8_t id,
+                                              const pr_u3bd_wallset_callouts *, pr_u3bd_wallset_report *);
+
+#include "poolrad/recovered/overlay_u68_roll_gate_0294.h"
+
+/* 0068:0294. Selection precedes the field call. Advance follows the
+ * live cursor, not necessarily the selected record, even after a hit. */
+typedef enum { BASH_SKIP, BASH_DISABLE, BASH_PASS, BASH_EQUAL, BASH_AT_MOST } MapBashTest;
+typedef struct {
+    MapBashTest test;
+    uint8_t sides, limit;
+} MapBashRule;
+
+typedef struct {
+    void *context;
+    bool (*pending)(void *);
+    pr_u68_roll_gate_status (*select)(void *);
+    bool (*field)(void *, uint8_t *);
+    uint8_t (*member_byte)(void *, uint16_t offset);
+    void (*disable)(void *);
+    bool (*roll)(void *, MapBashRule, uint8_t *);
+    void (*succeed)(void *);
+    pr_u68_roll_gate_status (*advance)(void *);
+    bool (*found)(void *);
+    pr_u68_roll_gate_status (*mark)(void *, bool adjacent);
+} MapBashOps;
+
+pr_u68_roll_gate_status map_bash_sequence(const MapBashOps *, pr_u68_roll_gate_report *);
+pr_u68_roll_gate_status map_bash_door(pr_u68_roll_gate_state *, uint8_t *, pr_u68_roll_gate_report *);
+int map_bash_signed_byte(uint8_t value);
+
 #endif
