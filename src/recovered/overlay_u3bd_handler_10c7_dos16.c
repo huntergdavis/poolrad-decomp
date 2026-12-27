@@ -1,6 +1,7 @@
 /* OVL_03BD_10C7, GAME.OVR unit 3BDh [10C7h,1206h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 1366)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -26,20 +27,6 @@ enum {
     LOCAL_STR_10B = 0x10B,
     LOCAL_STR_110 = 0x110
 };
-
-static void push_local(machine *m, cpu *c, uint16_t neg_off)
-{
-    c->di = (uint16_t)(c->bp - neg_off);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
 
 static bool copy_chunk(machine *m, cpu *c, uint16_t src_add, uint16_t ret_ip)
 {
@@ -70,29 +57,29 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->ax);
     c->ax = xor16(c, c->ax, c->ax);
     push16(m, c, c->ax);
-    push_local(m, c, LOCAL_STR_A);
+    push_local_address(m, c, LOCAL_STR_A);
     c->ax = 1;
     push16(m, c, c->ax);
     if (!call_0AF8_1366(m, c, 0x10E8)) /* 10E3 LCALL 0AF8:1366 */
         return false;
 
     /* 10E8..1125 */
-    push_local(m, c, LOCAL_STR_10B);
-    push_cs_off(m, c, 0x109D);
+    push_local_address(m, c, LOCAL_STR_10B);
+    push_cs_pointer(m, c, 0x109D);
     if (!call_0AF8_0B0B(m, c, 0x10F8)) /* 10F3 LCALL 0AF8:0B0B */
         return false;
-    push_local(m, c, LOCAL_STR_A);
+    push_local_address(m, c, LOCAL_STR_A);
     if (!call_0AF8_0B98(m, c, 0x1102)) /* 10FD LCALL 0AF8:0B98 */
         return false;
-    push_local(m, c, LOCAL_STR_110);
-    push_cs_off(m, c, 0x10A1);
+    push_local_address(m, c, LOCAL_STR_110);
+    push_cs_pointer(m, c, 0x10A1);
     if (!call_0AF8_0B0B(m, c, 0x1112)) /* 110D LCALL 0AF8:0B0B */
         return false;
 
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_SLOT)));
     push16(m, c, c->ax);
-    push_local(m, c, LOCAL_SIZE);
-    push_local(m, c, LOCAL_BUF_OFF);
+    push_local_address(m, c, LOCAL_SIZE);
+    push_local_address(m, c, LOCAL_BUF_OFF);
     if (!call_0802_0716(m, c, 0x1125)) /* 1120 LCALL 0802:0716 */
         return false;
 
@@ -116,7 +103,7 @@ static bool body(machine *m, cpu *c)
         c->di = 0x8608;
         push16(m, c, c->ds);
         push16(m, c, c->di);
-        push_cs_off(m, c, 0x10A6);
+        push_cs_pointer(m, c, 0x10A6);
         c->ax = xor16(c, c->ax, c->ax);
         push16(m, c, c->ax);
         if (!call_0AF8_0919(m, c, 0x1149)) /* 1144 LCALL 0AF8:0919 */

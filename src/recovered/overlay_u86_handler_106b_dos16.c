@@ -1,6 +1,7 @@
 /* OVL_0086_106B, GAME.OVR unit 86h [106Bh,10A6h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(00B0, 0089)
@@ -20,12 +21,6 @@ static void push_global_pointer(machine *m, cpu *c)
 }
 
 /* MOV AL,value; PUSH AX -- AX is pushed whole, so AH keeps whatever it held. */
-static void push_al_value(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Everything between the prologue and the shared epilogue (10A4h). Returns false
  * when a callee never came back. */
 static bool body(machine *m, cpu *c)
@@ -37,13 +32,13 @@ static bool body(machine *m, cpu *c)
         return true;                    /* JMP 10A4h */
 
     push_global_pointer(m, c);
-    push_al_value(m, c, 1);
-    push_al_value(m, c, 8);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 8);
     if (!call_00B0_0048(m, c, 0x108A))
         return false;
 
     push16(m, c, c->ax);                /* PUSH AX: the value the call just left in AX */
-    push_al_value(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_00B0_0089(m, c, 0x1093))
         return false;
 

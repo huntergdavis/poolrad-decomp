@@ -1,6 +1,7 @@
 /* OVL_005E_2998, GAME.OVR unit 5Eh [2998h,2A69h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 23B7)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -11,12 +12,6 @@ enum {
     ARG_PTR1 = 0x06,
     ARG_PTR2 = 0x0A
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static bool body(machine *m, cpu *c)
 {
@@ -55,9 +50,9 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x29D4)) /* 29CF */
         return false;
 
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
     if (!call_03C5_0039(m, c, 0x29E2)) /* 29DD */
         return false;
 

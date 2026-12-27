@@ -1,6 +1,7 @@
 /* OVL_005E_0C6A, GAME.OVR unit 5Eh [0C6Ah,0D23h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 2433)
 DOS16_CALL_NEAR(0123)
@@ -22,12 +23,6 @@ static void push_pair(machine *m, cpu *c)
 }
 
 /* MOV AL,value; PUSH AX. AH stays whatever the last call left there. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* 0C8Ch..0CCFh: two near calls, then the compares of the bytes at bp-3 and bp-4.
  * Returns false when a callee did not come back. */
 static bool compare_stage(machine *m, cpu *c)
@@ -62,8 +57,8 @@ static bool compare_stage(machine *m, cpu *c)
     if (get_al(c) != second)
         return true;
 
-    push_al(m, c, 1);
-    push_al(m, c, 2);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 2);
     if (!call_00B0_0048(m, c, 0x0CCB))
         return false;
 
@@ -79,7 +74,7 @@ static bool compare_stage(machine *m, cpu *c)
 static bool body(machine *m, cpu *c)
 {
     push_pair(m, c);
-    push_al(m, c, 0xFF);
+    push_byte_arg(m, c, 0xFF);
     if (!call_00BA_2433(m, c, 0x0C82))
         return false;
 
@@ -96,7 +91,7 @@ static bool body(machine *m, cpu *c)
     if (marker != 0) {
         /* 0CD9: the pair, AL=3, then the frame offset bp-0Dh and the word 0C4Fh. */
         push_pair(m, c);
-        push_al(m, c, 3);
+        push_byte_arg(m, c, 3);
         c->di = (uint16_t)(c->bp - 0x0D);
         push16(m, c, c->ss);
         push16(m, c, c->di);

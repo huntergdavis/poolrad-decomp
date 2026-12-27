@@ -1,6 +1,7 @@
 /* OVL_009E_1869, GAME.OVR unit 9Eh [1869h,1932h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E0, 005C)
 DOS16_CALL_FAR(03E0, 0061)
@@ -37,12 +38,6 @@ static void push_record_pointer(machine *m, cpu *c)
 }
 
 /* MOV AL,v; PUSH AX -- the high byte pushed is whatever AH holds right now. */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* 18DC / 18F1: fill the local buffer with one of the two constant strings. */
 static bool load_text(machine *m, cpu *c, uint16_t str_off, uint16_t ret_ip)
 {
@@ -97,8 +92,8 @@ static bool body(machine *m, cpu *c)
     cmp8(c, mode, 5);
     if (mode == 5) {
         push_record_pointer(m, c);
-        push_al(m, c, 3);
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 3);
+        push_byte_arg(m, c, 0);
         if (!call_03E0_007F(m, c, 0x18D1))
             return false;
     }
@@ -120,8 +115,8 @@ static bool body(machine *m, cpu *c)
     c->di = (uint16_t)(c->bp - BUFFER);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_16EC(m, c, 0x191A))
         return false;
     if (!call_00BA_23DB(m, c, 0x191F))

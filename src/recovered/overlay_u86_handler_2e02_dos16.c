@@ -1,6 +1,7 @@
 /* OVL_0086_2E02, GAME.OVR unit 86h [2E02h,2E43h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 006B)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -21,18 +22,12 @@ static void push_global_pointer(machine *m, cpu *c)
 }
 
 /* MOV AL,value; PUSH AX -- AX is pushed whole, so AH keeps whatever it held. */
-static void push_al_value(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Everything between the prologue and the shared epilogue at 2E3Fh. Returns false
  * when a callee never came back. */
 static bool body(machine *m, cpu *c)
 {
     push_global_pointer(m, c);
-    push_al_value(m, c, 0x2A);
+    push_byte_arg(m, c, 0x2A);
     if (!call_00B0_006B(m, c, 0x2E18))         /* its 3 pushed words = 6 argument bytes */
         return false;
 
@@ -40,11 +35,11 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) != 0)
         return true;                                   /* JNE 2E3Fh skips the rest */
 
-    push_al_value(m, c, rd8(m, c->ds, BYTE681B));
-    push_al_value(m, c, 0);
-    push_al_value(m, c, 0);
-    push_al_value(m, c, 0);
-    push_al_value(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ds, BYTE681B));
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
 
     /* The reserved locals as a far pointer: segment pushed first, then offset. */
     c->di = (uint16_t)(c->bp - LOCALS);

@@ -1,6 +1,7 @@
 /* OVL_0038_15EB, GAME.OVR unit 38h [15EBh,165Dh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0043)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -25,12 +26,6 @@ static void push_global_pair(machine *m, cpu *c)
 }
 
 /* MOV AL,value ; PUSH AX -- AX is pushed whole, AH is left untouched. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* 15F1 .. 1652.  False = a callee never came back, so nothing more may change. */
 static bool body(machine *m, cpu *c)
 {
@@ -46,8 +41,8 @@ static bool body(machine *m, cpu *c)
 
     /* PUSH [6828h] ; PUSH [6826h] ; MOV AL, 0 ; PUSH AX ; MOV AL, 0 ; PUSH AX */
     push_global_pair(m, c);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_00B0_0043(m, c, 0x161B))
         return false;
 
@@ -59,7 +54,7 @@ static bool body(machine *m, cpu *c)
     /* PUSH [6828h] ; PUSH [6826h] ; MOV AL, 1 ; PUSH AX
      *  LEA DI, [BP-0D] ; PUSH SS ; PUSH DI ; MOV DI, 15DEh ; PUSH CS ; PUSH DI */
     push_global_pair(m, c);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     c->di = (uint16_t)(c->bp - 0x0D);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -76,10 +71,10 @@ static bool body(machine *m, cpu *c)
     /* PUSH [6828h] ; PUSH [6826h] ; MOV AL, 34h ; PUSH AX
      *  PUSH [BP+8] ; MOV AL, 0Ch ; PUSH AX ; MOV AL, 0 ; PUSH AX */
     push_global_pair(m, c);
-    push_al(m, c, 0x34);
+    push_byte_arg(m, c, 0x34);
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + PTR_ARG)));
-    push_al(m, c, 0x0C);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0x0C);
+    push_byte_arg(m, c, 0);
     return call_00B0_0052(m, c, 0x1657);
 }
 

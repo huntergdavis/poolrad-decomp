@@ -1,6 +1,7 @@
 /* OVL_0086_2C43, GAME.OVR unit 86h [2C43h,2DF8h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 2F57)
 DOS16_CALL_FAR(00AC, 0025)
@@ -17,12 +18,6 @@ enum {
 };
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Compute table offset DI = ([bp - 0xD] * 0x38) + (([bp - 7] + 1) * 4) for DS:409B. */
 static uint16_t table_off(machine *m, cpu *c)
 {
@@ -132,7 +127,7 @@ static bool find_best_slot(machine *m, cpu *c)
                     if (is_lt_32(c, c->ax, c->dx, best_lo, best_hi)) {
                         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 2)));
                         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 4)));
-                        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0D)));
+                        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0D)));
                         if (!call_00BA_2F57(m, c, 0x2D4F))
                             return false;
                         set_al(c, or8(c, get_al(c), get_al(c)));
@@ -213,8 +208,8 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, 0x2DE9))
         return false;
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     return call_00BA_16EC(m, c, 0x2DF4);
 }
 

@@ -1,6 +1,7 @@
 /* OVL_0038_070F, GAME.OVR unit 38h [070Fh,0764h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 16EC)
@@ -22,12 +23,6 @@ static void push_frame_pointer(machine *m, cpu *c)
 }
 
 /* MOV AL,value ; PUSH AX -- AX is pushed whole, so AH is left alone. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /*
  * 0744: walk to the record again (the callees may have moved data, so the
  * pointer is re-read from the frame both times) and clear its flag bytes.
@@ -67,8 +62,8 @@ static bool body(machine *m, cpu *c)
         return false;
 
     /* MOV AL, 0Ah ; PUSH AX ; MOV AL, 1 ; PUSH AX */
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     return call_00BA_16EC(m, c, 0x0744);
 }
 

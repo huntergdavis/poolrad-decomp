@@ -1,6 +1,7 @@
 /* OVL_006C_209F, GAME.OVR unit 6Ch [209Fh,28EEh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(0AF8, 0B98)
@@ -29,29 +30,9 @@ enum {
     LOC_BUF_114 = 0x114
 };
 
-static void push_ss_loc(machine *m, cpu *c, uint16_t loc)
-{
-    c->di = (uint16_t)(c->bp - loc);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool call_redraw(machine *m, cpu *c, uint8_t flag, uint16_t ret_ip)
 {
-    push_al(m, c, flag);
+    push_byte_arg(m, c, flag);
     push16(m, c, c->bp);
     return call_near_2033(m, c, ret_ip);
 }
@@ -428,21 +409,21 @@ static bool restore_originals(machine *m, cpu *c)
 static bool edit_loop(machine *m, cpu *c)
 {
     for (;;) {
-        push_ss_loc(m, c, LOC_TXT_2B);
-        push_cs_off(m, c, 0x2082);
+        push_local_address(m, c, LOC_TXT_2B);
+        push_cs_pointer(m, c, 0x2082);
         if (!call_0AF8_0B0B(m, c, 0x2146))
             return false;
-        push_ss_loc(m, c, LOC_TXT_35);
-        push_cs_off(m, c, 0x2095);
+        push_local_address(m, c, LOC_TXT_35);
+        push_cs_pointer(m, c, 0x2095);
         if (!call_0AF8_0B0B(m, c, 0x2155))
             return false;
 
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x0F);
-        push_al(m, c, 1);
-        push_al(m, c, 0);
-        push_ss_loc(m, c, LOC_DONE);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0F);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 0);
+        push_local_address(m, c, LOC_DONE);
         if (!call_03C5_002A(m, c, 0x216E))
             return false;
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_KEY), get_al(c));
@@ -543,16 +524,16 @@ static void ovl_006c_209f(machine *m, cpu *c)
     }
 
     if (nonzero) {
-        push_ss_loc(m, c, LOC_BUF_114);
+        push_local_address(m, c, LOC_BUF_114);
         c->di = les(m, c, c->ds, 0x5D92);
         push16(m, c, c->es);
         push16(m, c, c->di);
         if (!call_0AF8_0B0B(m, c, 0x20CD))
             return;
-        push_cs_off(m, c, 0x206E);
+        push_cs_pointer(m, c, 0x206E);
         if (!call_0AF8_0B98(m, c, 0x20D7))
             return;
-        push_al(m, c, 0x0E);
+        push_byte_arg(m, c, 0x0E);
         if (!call_0709_0D68(m, c, 0x20DF))
             return;
     } else {
@@ -562,7 +543,7 @@ static void ovl_006c_209f(machine *m, cpu *c)
         c->di = add16(c, c->di, 0x10);
         push16(m, c, c->es);
         push16(m, c, c->di);
-        push_ss_loc(m, c, LOC_ORIG_STATS);
+        push_local_address(m, c, LOC_ORIG_STATS);
         c->ax = 6;
         push16(m, c, c->ax);
         if (!call_0AF8_1685(m, c, 0x20FF))

@@ -1,6 +1,7 @@
 /* OVL_0086_1658, GAME.OVR unit 86h [1658h,17D7h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(08AE, 01A5)
 DOS16_CALL_FAR(08AE, 00DC)
@@ -36,12 +37,6 @@ enum {
 };
 
 /* MOV AL, value; PUSH AX (preserving AH). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Push the far pointer in [BP-SLOT_PTR_OFF]: segment first, then offset. */
 static void push_local_ptr(machine *m, cpu *c)
 {
@@ -127,7 +122,7 @@ static bool body(machine *m, cpu *c)
                 if (!call_08AE_00DC(m, c, 0x16EB))
                     return false;
 
-                push_al(m, c, 0x12);
+                push_byte_arg(m, c, 0x12);
                 if (!call_00BA_19DE(m, c, 0x16F3))
                     return false;
 
@@ -153,8 +148,8 @@ static bool body(machine *m, cpu *c)
                     return false;
                 push16(m, c, c->ax);
 
-                push_al(m, c, 4);
-                push_al(m, c, 0x1E);
+                push_byte_arg(m, c, 4);
+                push_byte_arg(m, c, 0x1E);
                 if (!call_00BA_1A29(m, c, 0x1732))
                     return false;
 
@@ -167,8 +162,8 @@ static bool body(machine *m, cpu *c)
             /* Call 00B0:0043 with local ptr, [DI+3203], and [BP-7]. */
             push_local_ptr(m, c);
             load_sel_shifted(m, c);
-            push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_BASE + 3)));
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - SLOT_KIND)));
+            push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_BASE + 3)));
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - SLOT_KIND)));
             if (!call_00B0_0043(m, c, 0x175A))
                 return false;
             wr8(m, c->ss, (uint16_t)(c->bp - SLOT_RES), get_al(c));
@@ -190,21 +185,21 @@ static bool body(machine *m, cpu *c)
             /* Build arguments for 00B0:0084 using near 07D6, 00BA:26C2, and 0AF8:0B0B. */
             push_local_ptr(m, c);
             load_sel_shifted(m, c);
-            push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_BASE + 4)));
-            push_al(m, c, rd8(m, c->ds, DS_SEL));
+            push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_BASE + 4)));
+            push_byte_arg(m, c, rd8(m, c->ds, DS_SEL));
             if (!call_near_07D6(m, c, 0x1794))
                 return false;
             push16(m, c, c->ax);
 
-            push_al(m, c, rd8(m, c->ds, DS_SEL));
+            push_byte_arg(m, c, rd8(m, c->ds, DS_SEL));
             if (!call_00BA_26C2(m, c, 0x179E))
                 return false;
             push16(m, c, c->ax);
 
-            push_al(m, c, 0);
+            push_byte_arg(m, c, 0);
             load_sel_shifted(m, c);
-            push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_BASE + 2)));
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - SLOT_RES)));
+            push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_BASE + 2)));
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - SLOT_RES)));
 
             c->di = (uint16_t)(c->bp - SLOT_BUF);
             push16(m, c, c->ss);

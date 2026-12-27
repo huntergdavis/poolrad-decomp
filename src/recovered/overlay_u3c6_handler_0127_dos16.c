@@ -1,6 +1,7 @@
 /* OVL_03C6_0127, GAME.OVR unit 3C6h [0127h,02D5h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(0000)
 DOS16_CALL_NEAR(06E9)
@@ -26,12 +27,6 @@ static void store8(machine *m, cpu *c, int off, uint8_t v)
 }
 
 /* MOV AL,value; PUSH AX - the high half pushed is whatever AH already holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* The byte at bp - 3 widened to a word, plus the byte at bp - 1 widened. */
 static uint16_t col_pos(machine *m, cpu *c)
 {
@@ -103,8 +98,8 @@ static bool one_pass(machine *m, cpu *c)
     /* The call at 0176h takes the byte read from the record, the byte at bp - 5,
      * and the two addresses bp - 3 and bp - 4. */
     c->di = les(m, c, c->ds, 0x6716);
-    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 5)));
-    push_al(m, c, local8(m, c, -0x05));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 5)));
+    push_byte_arg(m, c, local8(m, c, -0x05));
     c->di = frame(c, -0x03);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -146,8 +141,8 @@ static bool one_pass(machine *m, cpu *c)
     c->di = shl16(c, c->di, 1);
 
     /* The call at 0206h takes that byte and a zero. */
-    push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x2747)));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x2747)));
+    push_byte_arg(m, c, 0);
     if (!call_03E9_002A(m, c, 0x020B))
         return false;
 
@@ -158,9 +153,9 @@ static bool one_pass(machine *m, cpu *c)
         /* The call at 0239h takes the two positions, then three more words. */
         push16(m, c, col_pos(m, c));
         push16(m, c, row_pos(m, c));
-        push_al(m, c, 0);
-        push_al(m, c, 0);
-        push_al(m, c, 0x19);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0x19);
         if (!call_03E9_0039(m, c, 0x023E))
             return false;
     }
@@ -172,8 +167,8 @@ static bool tail_block(machine *m, cpu *c)
 {
     /* The call at 025ah takes the two argument bytes as words, then the addresses
      * bp - 6 and bp - 7. */
-    push_al(m, c, local8(m, c, 0x08));
-    push_al(m, c, local8(m, c, 0x06));
+    push_byte_arg(m, c, local8(m, c, 0x08));
+    push_byte_arg(m, c, local8(m, c, 0x06));
     c->di = frame(c, -0x06);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -195,7 +190,7 @@ static bool tail_block(machine *m, cpu *c)
     /* The call at 027ah takes the two words read from that doubled address, then a zero. */
     push16(m, c, rd16(m, c->ds, (uint16_t)(c->di + 0x65bb)));
     push16(m, c, rd16(m, c->ds, (uint16_t)(c->di + 0x65b9)));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_near_071A(m, c, 0x027D))
         return false;
 
@@ -206,23 +201,23 @@ static bool tail_block(machine *m, cpu *c)
     /* The call at 02cah takes the two bytes at 0x604a and 0x6092, then the two
      * bytes read through the address kept at 0x65b9. */
     byte6_to_di(m, c);
-    push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x604a)));
+    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x604a)));
     byte6_to_di(m, c);
-    push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x6092)));
+    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x6092)));
 
     byte6_to_di(m, c);
     c->di = shl16(c, c->di, 1);
     c->di = shl16(c, c->di, 1);
     c->di = les(m, c, c->ds, (uint16_t)(c->di + 0x65b9));
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
-    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 9)));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 9)));
+    push_byte_arg(m, c, 0);
 
     byte6_to_di(m, c);
     c->di = shl16(c, c->di, 1);
     c->di = shl16(c, c->di, 1);
     c->di = les(m, c, c->ds, (uint16_t)(c->di + 0x65b9));
-    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0xbf)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0xbf)));
     if (!call_03E9_0039(m, c, 0x02CF))
         return false;
     return true;

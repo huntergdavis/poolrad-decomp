@@ -1,6 +1,7 @@
 /* OVL_0086_1439, GAME.OVR unit 86h [1439h,148Dh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 26C2)
 DOS16_CALL_FAR(00B0, 004D)
@@ -8,12 +9,6 @@ DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(08C3)
 
 /* MOV AL,value; PUSH AX. AX is pushed whole, so AH is whatever it held. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* XOR AH,AH: the whole word is just the low byte now. */
 static void clear_high_byte(cpu *c)
 {
@@ -48,13 +43,13 @@ static void ovl_0086_1439(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));
 
     /* 0B0:004D: takes the halved local byte and 4; the spell ID and two words with AL 0 stay for 08C3. */
-    push_al(m, c, rd8(m, c->ds, 0x681B));
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     set_al(c, local_byte(m, c));
     widen_and_halve(c);
     push16(m, c, c->ax);
-    push_al(m, c, 4);
+    push_byte_arg(m, c, 4);
     if (!call_00B0_004D(m, c, 0x1465))
         return;
 
@@ -65,7 +60,7 @@ static void ovl_0086_1439(machine *m, cpu *c)
     widen_and_halve(c);
     c->ax = add16(c, c->ax, c->dx);        /* ADD AX,DX */
     push16(m, c, c->ax);
-    push_al(m, c, 8);
+    push_byte_arg(m, c, 8);
 
     /* The frame slot BP-2 is passed as SS:offset, then this unit's code address. */
     c->di = (uint16_t)(c->bp - 2);         /* LEA DI,[BP-2]: the address only */

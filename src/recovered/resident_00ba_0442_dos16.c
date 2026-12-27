@@ -1,6 +1,7 @@
 /* RES_00BA_0442, START.EXE segment BAh [0442h,075Bh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_NEAR(2199)
@@ -33,25 +34,12 @@ enum {
 };
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Push the address of local buffer ss:(bp - disp). */
-static void push_local_addr(machine *m, cpu *c, uint16_t disp)
-{
-    c->di = (uint16_t)(c->bp - disp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Append a string at cs:cs_off onto far string ARG_PTR via [bp - 0x10C]. */
 static bool append_cs_to_arg(machine *m, cpu *c, uint16_t cs_off,
                              uint16_t ret_copy, uint16_t ret_cat, uint16_t ret_store)
 {
-    push_local_addr(m, c, 0x10C);
+    push_local_address(m, c, 0x10C);
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
     push16(m, c, c->es);
     push16(m, c, c->di);
@@ -107,8 +95,8 @@ static bool scan_5d96(machine *m, cpu *c)
 
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 0x0A)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 0x0C)));
-        push_al(m, c, 5);
-        push_local_addr(m, c, 6);
+        push_byte_arg(m, c, 5);
+        push_local_address(m, c, 6);
         if (!call_near_2199(m, c, 0x04B9))
             return false;
         set_al(c, or8(c, get_al(c), get_al(c)));
@@ -164,7 +152,7 @@ static bool build_prefix(machine *m, cpu *c)
             add_mark = (b36 != 0);
         }
         if (add_mark) {
-            push_local_addr(m, c, 0x10C);
+            push_local_address(m, c, 0x10C);
             c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
             push16(m, c, c->es);
             push16(m, c, c->di);
@@ -194,15 +182,15 @@ static bool build_prefix(machine *m, cpu *c)
     uint8_t b39 = rd8(m, c->es, (uint16_t)(c->di + 0x39));
     cmp8(c, b39, 0);
     if (b39 > 0) {
-        push_local_addr(m, c, 0x20C);
+        push_local_address(m, c, 0x20C);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
         push16(m, c, c->es);
         push16(m, c, c->di);
         if (!call_0AF8_0B0B(m, c, 0x0546))
             return false;
-        push_local_addr(m, c, 0x10C);
+        push_local_address(m, c, 0x10C);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
-        push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x39)));
+        push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x39)));
         if (!call_near_1037(m, c, 0x0558))
             return false;
         if (!call_0AF8_0B98(m, c, 0x055D))
@@ -350,7 +338,7 @@ static bool append_parts(machine *m, cpu *c)
         c->ax = and16(c, c->ax, 1);
         c->ax = or16(c, c->ax, c->ax);
         if ((int16_t)c->ax > 0) {
-            push_local_addr(m, c, 0x10C);
+            push_local_address(m, c, 0x10C);
             c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
             push16(m, c, c->es);
             push16(m, c, c->di);
@@ -424,9 +412,9 @@ static bool body(machine *m, cpu *c)
     uint8_t show = rd8(m, c->ss, (uint16_t)(c->bp + ARG_SHOW));
     cmp8(c, show, 0);
     if (show != 0) {
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
-        push_al(m, c, 0x0A);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
+        push_byte_arg(m, c, 0x0A);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
         push16(m, c, c->es);
         push16(m, c, c->di);

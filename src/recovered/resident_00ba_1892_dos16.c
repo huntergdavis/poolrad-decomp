@@ -1,6 +1,7 @@
 /* RES_00BA_1892, START.EXE segment BAh [1892h,19DEh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0464, 248E)
 DOS16_CALL_FAR(0464, 15C7)
@@ -27,12 +28,6 @@ enum {
 };
 
 /* MOV AL,value; PUSH AX. The high byte pushed is whatever AH holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Compute table offset DI = (row << 3) + (col << 2). */
 static void compute_table_index(machine *m, cpu *c)
 {
@@ -76,8 +71,8 @@ static bool copy_transformed(machine *m, cpu *c)
     push16(m, c, c->ax);
     c->ax = 0x0003;
     push16(m, c, c->ax);
-    push_al(m, c, 1);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 1);
     c->di = (uint16_t)(c->bp - 4);
     push16(m, c, c->ss);
     push16(m, c, c->di);

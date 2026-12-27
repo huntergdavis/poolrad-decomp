@@ -1,6 +1,7 @@
 /* OVL_005E_26B0, GAME.OVR unit 5Eh [26B0h,2879h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(263D)
 DOS16_CALL_FAR(00BA, 1892)
@@ -12,25 +13,13 @@ DOS16_CALL_FAR(03E0, 0061)
 DOS16_CALL_FAR(00BA, 1A29)
 
 /* Push the far pointer stored in the frame: segment first, then offset. */
-static void push_frame_pointer(machine *m, cpu *c, uint16_t slot)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
-}
-
 /* MOV AL, value; PUSH AX (preserves AH). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool body(machine *m, cpu *c)
 {
     c->sp = sub16(c, c->sp, 6);
 
-    push_frame_pointer(m, c, 0x0E);
-    push_frame_pointer(m, c, 0x0A);
+    push_frame_far_pointer(m, c, 0x0E);
+    push_frame_far_pointer(m, c, 0x0A);
     if (!call_near_263D(m, c, 0x26C6))
         return false;
 
@@ -102,8 +91,8 @@ static bool body(machine *m, cpu *c)
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                 c->ax = inc16(c, c->ax);
                 push16(m, c, c->ax);
-                push_al(m, c, 1);
-                push_al(m, c, 0);
+                push_byte_arg(m, c, 1);
+                push_byte_arg(m, c, 0);
                 v = rd8(m, c->ss, (uint16_t)(c->bp - 3));
                 cmp8(c, v, 5);
                 set_al(c, 0);
@@ -117,8 +106,8 @@ static bool body(machine *m, cpu *c)
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                 c->ax = inc16(c, c->ax);
                 push16(m, c, c->ax);
-                push_al(m, c, 0);
-                push_al(m, c, 0);
+                push_byte_arg(m, c, 0);
+                push_byte_arg(m, c, 0);
                 v = rd8(m, c->ss, (uint16_t)(c->bp - 3));
                 cmp8(c, v, 7);
                 set_al(c, 0);
@@ -147,8 +136,8 @@ static bool body(machine *m, cpu *c)
             c->ax = shr16(c, c->ax, 1);
             c->ax = shr16(c, c->ax, 1);
             push16(m, c, c->ax);
-            push_al(m, c, 0);
-            push_al(m, c, 0);
+            push_byte_arg(m, c, 0);
+            push_byte_arg(m, c, 0);
             if (!call_00BA_1892(m, c, 0x2789))
                 return false;
         }
@@ -207,9 +196,9 @@ static bool body(machine *m, cpu *c)
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                 c->ax = add16(c, c->ax, 7);
                 push16(m, c, c->ax);
-                push_al(m, c, 0);
-                push_al(m, c, 0);
-                push_al(m, c, 0);
+                push_byte_arg(m, c, 0);
+                push_byte_arg(m, c, 0);
+                push_byte_arg(m, c, 0);
                 if (!call_00BA_1892(m, c, 0x27F4))
                     return false;
 
@@ -217,9 +206,9 @@ static bool body(machine *m, cpu *c)
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                 c->ax = add16(c, c->ax, 7);
                 push16(m, c, c->ax);
-                push_al(m, c, 1);
-                push_al(m, c, 1);
-                push_al(m, c, 0);
+                push_byte_arg(m, c, 1);
+                push_byte_arg(m, c, 1);
+                push_byte_arg(m, c, 0);
                 if (!call_00BA_1892(m, c, 0x280B))
                     return false;
 
@@ -238,28 +227,28 @@ static bool body(machine *m, cpu *c)
     if (!call_08AE_00DC(m, c, 0x2824))
         return false;
 
-    push_frame_pointer(m, c, 0x0E);
+    push_frame_far_pointer(m, c, 0x0E);
     if (!call_03E0_005C(m, c, 0x282F))
         return false;
     push16(m, c, c->ax);
 
-    push_frame_pointer(m, c, 0x0E);
+    push_frame_far_pointer(m, c, 0x0E);
     if (!call_03E0_0061(m, c, 0x283B))
         return false;
     push16(m, c, c->ax);
 
-    push_frame_pointer(m, c, 0x0A);
+    push_frame_far_pointer(m, c, 0x0A);
     if (!call_03E0_005C(m, c, 0x2847))
         return false;
     push16(m, c, c->ax);
 
-    push_frame_pointer(m, c, 0x0A);
+    push_frame_far_pointer(m, c, 0x0A);
     if (!call_03E0_0061(m, c, 0x2853))
         return false;
     push16(m, c, c->ax);
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 4)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 4)));
     if (!call_00BA_1A29(m, c, 0x2861))
         return false;
 

@@ -1,6 +1,7 @@
 /* OVL_0020_0D38, GAME.OVR unit 20h [0D38h,0E2Eh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03C5, 002A)
@@ -20,26 +21,6 @@ enum {
     LOC_PROMPT = 0x0A,
     LOC_TITLE = 0x1B
 };
-
-static void push_ss_loc(machine *m, cpu *c, uint16_t loc)
-{
-    c->di = (uint16_t)(c->bp - loc);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static bool dispatch_key(machine *m, cpu *c)
 {
@@ -65,12 +46,12 @@ static bool dispatch_key(machine *m, cpu *c)
     }
     cmp8(c, key, 0x47);
     if (key == 0x47) {
-        push_al(m, c, key);
+        push_byte_arg(m, c, key);
         return call_0085_0052(m, c, 0x0DCC);
     }
     cmp8(c, key, 0x4F);
     if (key == 0x4F) {
-        push_al(m, c, key);
+        push_byte_arg(m, c, key);
         return call_0085_0052(m, c, 0x0DDB);
     }
     return true;
@@ -79,19 +60,19 @@ static bool dispatch_key(machine *m, cpu *c)
 static bool menu_loop(machine *m, cpu *c)
 {
     for (;;) {
-        push_ss_loc(m, c, LOC_PROMPT);
-        push_cs_off(m, c, 0x0D20);
+        push_local_address(m, c, LOC_PROMPT);
+        push_cs_pointer(m, c, 0x0D20);
         if (!call_0AF8_0B0B(m, c, 0x0D69)) return false;
-        push_ss_loc(m, c, LOC_TITLE);
-        push_cs_off(m, c, 0x0D27);
+        push_local_address(m, c, LOC_TITLE);
+        push_cs_pointer(m, c, 0x0D27);
         if (!call_0AF8_0B0B(m, c, 0x0D78)) return false;
 
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x0F);
-        push_al(m, c, 1);
-        push_al(m, c, 1);
-        push_ss_loc(m, c, LOC_MENU_OUT);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0F);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 1);
+        push_local_address(m, c, LOC_MENU_OUT);
         if (!call_03C5_002A(m, c, 0x0D91)) return false;
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_KEY), get_al(c));
 

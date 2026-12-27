@@ -1,6 +1,7 @@
 /* OVL_0038_1AAA, GAME.OVR unit 38h [1AAAh,1B91h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 23B7)
 DOS16_CALL_FAR(00B0, 0043)
@@ -29,25 +30,19 @@ static void push_local_ptr(machine *m, cpu *c, uint16_t seg_neg, uint16_t off_ne
 }
 
 /* MOV AL, value; PUSH AX (preserving AH). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Shared body for the two call_0AF8_0B0B / call_00B0_0084 branches. */
 static bool invoke_action(machine *m, cpu *c, uint8_t action_code,
                           uint16_t buf_neg, uint16_t src_off,
                           uint16_t ret_ip_copy, uint16_t ret_ip_action)
 {
     push_local_ptr(m, c, NODE_SEG, NODE_OFF);
-    push_al(m, c, action_code);
+    push_byte_arg(m, c, action_code);
     c->ax = xor16(c, c->ax, c->ax);
     push16(m, c, c->ax);
-    push_al(m, c, 0x0C);
-    push_al(m, c, 0x00);
-    push_al(m, c, 0x01);
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FLAG_BYTE)));
+    push_byte_arg(m, c, 0x0C);
+    push_byte_arg(m, c, 0x00);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FLAG_BYTE)));
     c->di = (uint16_t)(c->bp - buf_neg);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -90,8 +85,8 @@ static bool body(machine *m, cpu *c)
             if (get_al(c) == match) {
                 /* 1AEE: query flag byte via 00B0:0043. */
                 push_local_ptr(m, c, NODE_SEG, NODE_OFF);
-                push_al(m, c, 4);
-                push_al(m, c, 0);
+                push_byte_arg(m, c, 4);
+                push_byte_arg(m, c, 0);
                 if (!call_00B0_0043(m, c, 0x1AFF))
                     return false;
                 wr8(m, c->ss, (uint16_t)(c->bp - FLAG_BYTE), get_al(c));

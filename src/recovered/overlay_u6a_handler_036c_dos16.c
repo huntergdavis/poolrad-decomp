@@ -1,17 +1,12 @@
 /* OVL_006A_036C, GAME.OVR unit 6Ah [036Ch,0489h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(0AF8, 0B98)
 DOS16_CALL_FAR(00BA, 16EC)
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static bool copy_cs_to_2a(machine *m, cpu *c, uint16_t str_off, uint16_t ret_ip)
 {
@@ -111,8 +106,8 @@ static bool body(machine *m, cpu *c)
         c->di = (uint16_t)(c->bp - 0x2A);
         push16(m, c, c->ss);
         push16(m, c, c->di);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 1);
         if (!call_00BA_16EC(m, c, 0x0480))
             return false;
     }

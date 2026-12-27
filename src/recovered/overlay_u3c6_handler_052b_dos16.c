@@ -1,6 +1,7 @@
 /* OVL_03C6_052B, GAME.OVR unit 3C6h [052Bh,06E9h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(04BE)
 DOS16_CALL_NEAR(0000)
@@ -26,12 +27,6 @@ enum {
 };
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Compute sign-extended [6716]+field_off + sign-extended ss:(bp + arg_off) in AX. */
 static uint8_t add_origin_byte(machine *m, cpu *c, uint16_t field_off, uint16_t arg_off)
 {
@@ -86,8 +81,8 @@ static bool draw_cell(machine *m, cpu *c, uint16_t gx, uint16_t gy,
     c->di = c->ax;
     c->di = shl16(c, c->di, 1);
     c->di = shl16(c, c->di, 1);
-    push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_TBL_2747)));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_TBL_2747)));
+    push_byte_arg(m, c, 0);
     return call_03E9_002A(m, c, ret_ip);
 }
 
@@ -119,8 +114,8 @@ static bool draw_slot_cells(machine *m, cpu *c)
 
     for (uint8_t i = 0; ; i = inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 5)))) {
         wr8(m, c->ss, (uint16_t)(c->bp - 5), i);
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 7)));
-        push_al(m, c, i);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 7)));
+        push_byte_arg(m, c, i);
         c->di = (uint16_t)(c->bp - 3);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -175,8 +170,8 @@ static bool body(machine *m, cpu *c)
     if (slot == 0) {
         wr8(m, c->ss, (uint16_t)(c->bp - 1), add_origin_byte(m, c, 2, ARG_X));
         wr8(m, c->ss, (uint16_t)(c->bp - 2), add_origin_byte(m, c, 3, ARG_Y));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
         c->di = (uint16_t)(c->bp + ARG_SLOT);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -192,8 +187,8 @@ static bool body(machine *m, cpu *c)
     if (slot > 0)
         return draw_slot_cells(m, c);
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
     if (!call_near_06E9(m, c, 0x0699))
         return false;
     set_al(c, or8(c, get_al(c), get_al(c)));

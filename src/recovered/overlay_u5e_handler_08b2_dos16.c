@@ -1,6 +1,7 @@
 /* OVL_005E_08B2, GAME.OVR unit 5Eh [08B2h,0C4Fh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_FAR(03E0, 006B)
@@ -38,8 +39,6 @@ enum {
 };
 
 static uint16_t bp_pos(cpu *c, uint16_t off) { return (uint16_t)(c->bp + off); }
-static uint16_t bp_neg(cpu *c, uint16_t off) { return (uint16_t)(c->bp - off); }
-
 /* Push a far pointer from the stack frame: segment word first, then offset. */
 static void push_bp_ptr(machine *m, cpu *c, uint16_t off)
 {
@@ -48,12 +47,6 @@ static void push_bp_ptr(machine *m, cpu *c, uint16_t off)
 }
 
 /* MOV AL, value; PUSH AX (preserving AH). */
-static void push_al(machine *m, cpu *c, uint8_t val)
-{
-    set_al(c, val);
-    push16(m, c, c->ax);
-}
-
 /* Zero-extend byte into AX and copy to DI. */
 static void load_di_u8(cpu *c, uint8_t val)
 {
@@ -65,7 +58,7 @@ static void load_di_u8(cpu *c, uint8_t val)
 /* LES DI, [bp - LOC_CUR]; LES DI, ES:[DI + 0x108]. */
 static void load_cur_sub(machine *m, cpu *c)
 {
-    c->di = les(m, c, c->ss, bp_neg(c, LOC_CUR));
+    c->di = les(m, c, c->ss, frame_below(c, LOC_CUR));
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
 }
 
@@ -78,7 +71,7 @@ static void adjust_pair(machine *m, cpu *c, bool sub)
     for (int k = 0; k < 2; k++) {
         load_di_u8(c, rd8(m, c->ss, bp_pos(c, ARG_BYTE)));
         set_dl(c, rd8(m, c->ds, (uint16_t)(c->di + src_base[k])));
-        load_di_u8(c, rd8(m, c->ss, bp_neg(c, LOC_KEY)));
+        load_di_u8(c, rd8(m, c->ss, frame_below(c, LOC_KEY)));
         c->di = shl16(c, c->di, 1);
         c->di = shl16(c, c->di, 1);
         uint16_t addr = (uint16_t)(c->di + dst_base[k]);
@@ -91,9 +84,9 @@ static void adjust_pair(machine *m, cpu *c, bool sub)
 /* Call 00BA_2199 with LOC_CUR, tag byte, and SS:[bp-LOC_STR]. */
 static bool call_2199(machine *m, cpu *c, uint8_t tag, uint16_t ret_ip)
 {
-    push_bp_ptr(m, c, bp_neg(c, LOC_CUR));
-    push_al(m, c, tag);
-    c->di = bp_neg(c, LOC_STR);
+    push_bp_ptr(m, c, frame_below(c, LOC_CUR));
+    push_byte_arg(m, c, tag);
+    c->di = frame_below(c, LOC_STR);
     push16(m, c, c->ss);
     push16(m, c, c->di);
     return call_00BA_2199(m, c, ret_ip);
@@ -102,140 +95,140 @@ static bool call_2199(machine *m, cpu *c, uint8_t tag, uint16_t ret_ip)
 static bool body(machine *m, cpu *c)
 {
     /* Clear 12-byte buffer at [bp-0x0C], then query key and initial count. */
-    c->di = bp_neg(c, LOC_BUF);
+    c->di = frame_below(c, LOC_BUF);
     push16(m, c, c->ss);
     push16(m, c, c->di);
     c->ax = 0x000C;
     push16(m, c, c->ax);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_0AF8_16A8(m, c, 0x08C9))
         return false;
 
     push_bp_ptr(m, c, bp_pos(c, ARG_PTR));
     if (!call_03E0_006B(m, c, 0x08D4))
         return false;
-    wr8(m, c->ss, bp_neg(c, LOC_KEY), get_al(c));
+    wr8(m, c->ss, frame_below(c, LOC_KEY), get_al(c));
 
     push_bp_ptr(m, c, bp_pos(c, ARG_PTR));
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_2433(m, c, 0x08E5))
         return false;
-    wr8(m, c->ss, bp_neg(c, LOC_CNT1), get_al(c));
+    wr8(m, c->ss, frame_below(c, LOC_CNT1), get_al(c));
 
-    cmp8(c, rd8(m, c->ss, bp_neg(c, LOC_CNT1)), 0);
-    if (rd8(m, c->ss, bp_neg(c, LOC_CNT1)) == 0)
+    cmp8(c, rd8(m, c->ss, frame_below(c, LOC_CNT1)), 0);
+    if (rd8(m, c->ss, frame_below(c, LOC_CNT1)) == 0)
         return true;
 
     /* Copy DS:[0x6DE4+i] into [bp-0x0D+i] for i = 1..LOC_CNT1. */
-    uint8_t lim1 = rd8(m, c->ss, bp_neg(c, LOC_CNT1));
-    wr8(m, c->ss, bp_neg(c, LOC_LIM1), lim1);
+    uint8_t lim1 = rd8(m, c->ss, frame_below(c, LOC_CNT1));
+    wr8(m, c->ss, frame_below(c, LOC_LIM1), lim1);
     set_al(c, 1);
     cmp8(c, 1, lim1);
     if (1 <= lim1) {
-        wr8(m, c->ss, bp_neg(c, LOC_I), 1);
+        wr8(m, c->ss, frame_below(c, LOC_I), 1);
         for (;;) {
-            load_di_u8(c, rd8(m, c->ss, bp_neg(c, LOC_I)));
+            load_di_u8(c, rd8(m, c->ss, frame_below(c, LOC_I)));
             set_dl(c, rd8(m, c->ds, (uint16_t)(c->di + 0x6DE4)));
-            load_di_u8(c, rd8(m, c->ss, bp_neg(c, LOC_I)));
-            wr8(m, c->ss, (uint16_t)(bp_neg(c, LOC_ARR) + c->di), get_dl(c));
-            uint8_t i = rd8(m, c->ss, bp_neg(c, LOC_I));
+            load_di_u8(c, rd8(m, c->ss, frame_below(c, LOC_I)));
+            wr8(m, c->ss, (uint16_t)(frame_below(c, LOC_ARR) + c->di), get_dl(c));
+            uint8_t i = rd8(m, c->ss, frame_below(c, LOC_I));
             set_al(c, i);
-            cmp8(c, i, rd8(m, c->ss, bp_neg(c, LOC_LIM1)));
-            if (i == rd8(m, c->ss, bp_neg(c, LOC_LIM1)))
+            cmp8(c, i, rd8(m, c->ss, frame_below(c, LOC_LIM1)));
+            if (i == rd8(m, c->ss, frame_below(c, LOC_LIM1)))
                 break;
-            wr8(m, c->ss, bp_neg(c, LOC_I), inc8(c, i));
+            wr8(m, c->ss, frame_below(c, LOC_I), inc8(c, i));
         }
     }
 
     /* Temporarily offset DS pair, call 00BA_2433, then restore. */
     adjust_pair(m, c, false);
     push_bp_ptr(m, c, bp_pos(c, ARG_PTR));
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_2433(m, c, 0x0965))
         return false;
-    wr8(m, c->ss, bp_neg(c, LOC_CNT2), get_al(c));
+    wr8(m, c->ss, frame_below(c, LOC_CNT2), get_al(c));
     adjust_pair(m, c, true);
 
     /* Zero out entries in [bp-0x0D+i] that appear in DS:[0x6DE4+1..LOC_CNT2]. */
-    lim1 = rd8(m, c->ss, bp_neg(c, LOC_CNT1));
-    wr8(m, c->ss, bp_neg(c, LOC_LIM1), lim1);
+    lim1 = rd8(m, c->ss, frame_below(c, LOC_CNT1));
+    wr8(m, c->ss, frame_below(c, LOC_LIM1), lim1);
     set_al(c, 1);
     cmp8(c, 1, lim1);
     if (1 <= lim1) {
-        wr8(m, c->ss, bp_neg(c, LOC_I), 1);
+        wr8(m, c->ss, frame_below(c, LOC_I), 1);
         for (;;) {
-            wr8(m, c->ss, bp_neg(c, LOC_MATCH), 0);
-            uint8_t lim2 = rd8(m, c->ss, bp_neg(c, LOC_CNT2));
-            wr8(m, c->ss, bp_neg(c, LOC_LIM2), lim2);
+            wr8(m, c->ss, frame_below(c, LOC_MATCH), 0);
+            uint8_t lim2 = rd8(m, c->ss, frame_below(c, LOC_CNT2));
+            wr8(m, c->ss, frame_below(c, LOC_LIM2), lim2);
             set_al(c, 1);
             cmp8(c, 1, lim2);
             if (1 <= lim2) {
-                wr8(m, c->ss, bp_neg(c, LOC_J), 1);
+                wr8(m, c->ss, frame_below(c, LOC_J), 1);
                 for (;;) {
-                    load_di_u8(c, rd8(m, c->ss, bp_neg(c, LOC_I)));
-                    set_dl(c, rd8(m, c->ss, (uint16_t)(bp_neg(c, LOC_ARR) + c->di)));
-                    load_di_u8(c, rd8(m, c->ss, bp_neg(c, LOC_J)));
+                    load_di_u8(c, rd8(m, c->ss, frame_below(c, LOC_I)));
+                    set_dl(c, rd8(m, c->ss, (uint16_t)(frame_below(c, LOC_ARR) + c->di)));
+                    load_di_u8(c, rd8(m, c->ss, frame_below(c, LOC_J)));
                     uint8_t v = rd8(m, c->ds, (uint16_t)(c->di + 0x6DE4));
                     set_al(c, v);
                     cmp8(c, v, get_dl(c));
                     if (v == get_dl(c))
-                        wr8(m, c->ss, bp_neg(c, LOC_MATCH), 1);
-                    uint8_t j = rd8(m, c->ss, bp_neg(c, LOC_J));
+                        wr8(m, c->ss, frame_below(c, LOC_MATCH), 1);
+                    uint8_t j = rd8(m, c->ss, frame_below(c, LOC_J));
                     set_al(c, j);
-                    cmp8(c, j, rd8(m, c->ss, bp_neg(c, LOC_LIM2)));
-                    if (j == rd8(m, c->ss, bp_neg(c, LOC_LIM2)))
+                    cmp8(c, j, rd8(m, c->ss, frame_below(c, LOC_LIM2)));
+                    if (j == rd8(m, c->ss, frame_below(c, LOC_LIM2)))
                         break;
-                    wr8(m, c->ss, bp_neg(c, LOC_J), inc8(c, j));
+                    wr8(m, c->ss, frame_below(c, LOC_J), inc8(c, j));
                 }
             }
-            cmp8(c, rd8(m, c->ss, bp_neg(c, LOC_MATCH)), 0);
-            if (rd8(m, c->ss, bp_neg(c, LOC_MATCH)) != 0) {
-                load_di_u8(c, rd8(m, c->ss, bp_neg(c, LOC_I)));
-                wr8(m, c->ss, (uint16_t)(bp_neg(c, LOC_ARR) + c->di), 0);
+            cmp8(c, rd8(m, c->ss, frame_below(c, LOC_MATCH)), 0);
+            if (rd8(m, c->ss, frame_below(c, LOC_MATCH)) != 0) {
+                load_di_u8(c, rd8(m, c->ss, frame_below(c, LOC_I)));
+                wr8(m, c->ss, (uint16_t)(frame_below(c, LOC_ARR) + c->di), 0);
             }
-            uint8_t i = rd8(m, c->ss, bp_neg(c, LOC_I));
+            uint8_t i = rd8(m, c->ss, frame_below(c, LOC_I));
             set_al(c, i);
-            cmp8(c, i, rd8(m, c->ss, bp_neg(c, LOC_LIM1)));
-            if (i == rd8(m, c->ss, bp_neg(c, LOC_LIM1)))
+            cmp8(c, i, rd8(m, c->ss, frame_below(c, LOC_LIM1)));
+            if (i == rd8(m, c->ss, frame_below(c, LOC_LIM1)))
                 break;
-            wr8(m, c->ss, bp_neg(c, LOC_I), inc8(c, i));
+            wr8(m, c->ss, frame_below(c, LOC_I), inc8(c, i));
         }
     }
 
     /* Main loop over remaining non-zero entries in [bp-0x0D+i]. */
-    lim1 = rd8(m, c->ss, bp_neg(c, LOC_CNT1));
-    wr8(m, c->ss, bp_neg(c, LOC_LIM1), lim1);
+    lim1 = rd8(m, c->ss, frame_below(c, LOC_CNT1));
+    wr8(m, c->ss, frame_below(c, LOC_LIM1), lim1);
     set_al(c, 1);
     cmp8(c, 1, lim1);
     if (1 > lim1)
         return true;
 
-    wr8(m, c->ss, bp_neg(c, LOC_I), 1);
+    wr8(m, c->ss, frame_below(c, LOC_I), 1);
     for (;;) {
-        load_di_u8(c, rd8(m, c->ss, bp_neg(c, LOC_I)));
-        uint8_t entry = rd8(m, c->ss, (uint16_t)(bp_neg(c, LOC_ARR) + c->di));
+        load_di_u8(c, rd8(m, c->ss, frame_below(c, LOC_I)));
+        uint8_t entry = rd8(m, c->ss, (uint16_t)(frame_below(c, LOC_ARR) + c->di));
         cmp8(c, entry, 0);
         if (entry > 0) {
             c->di = les(m, c, c->ss, bp_pos(c, ARG_PTR));
             uint8_t arg_flag = rd8(m, c->es, (uint16_t)(c->di + 0x10D));
             cmp8(c, arg_flag, 0);
             if (arg_flag != 0) {
-                wr8(m, c->ss, bp_neg(c, LOC_DONE), 0);
-                load_di_u8(c, rd8(m, c->ss, bp_neg(c, LOC_I)));
-                load_di_u8(c, rd8(m, c->ss, (uint16_t)(bp_neg(c, LOC_ARR) + c->di)));
+                wr8(m, c->ss, frame_below(c, LOC_DONE), 0);
+                load_di_u8(c, rd8(m, c->ss, frame_below(c, LOC_I)));
+                load_di_u8(c, rd8(m, c->ss, (uint16_t)(frame_below(c, LOC_ARR) + c->di)));
                 c->di = shl16(c, c->di, 1);
                 c->di = shl16(c, c->di, 1);
                 c->ax = rd16(m, c->ds, (uint16_t)(c->di + 0x65B9));
                 c->dx = rd16(m, c->ds, (uint16_t)(c->di + 0x65BB));
-                wr16(m, c->ss, bp_neg(c, LOC_CUR), c->ax);
-                wr16(m, c->ss, (uint16_t)(bp_neg(c, LOC_CUR) + 2), c->dx);
+                wr16(m, c->ss, frame_below(c, LOC_CUR), c->ax);
+                wr16(m, c->ss, (uint16_t)(frame_below(c, LOC_CUR) + 2), c->dx);
 
-                push_bp_ptr(m, c, bp_neg(c, LOC_CUR));
+                push_bp_ptr(m, c, frame_below(c, LOC_CUR));
                 if (!call_00BA_0B73(m, c, 0x0A6D))
                     return false;
                 set_al(c, or8(c, get_al(c), get_al(c)));
                 if (get_al(c) == 0) {
-                    push_bp_ptr(m, c, bp_neg(c, LOC_CUR));
+                    push_bp_ptr(m, c, frame_below(c, LOC_CUR));
                     push_bp_ptr(m, c, bp_pos(c, ARG_PTR));
                     if (!call_near_1085(m, c, 0x0A84))
                         return false;
@@ -254,18 +247,18 @@ static bool body(machine *m, cpu *c)
                                 set_al(c, rd8(m, c->es, (uint16_t)(c->di + 9)));
                                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                                 c->ax = add16(c, c->ax, 0x000A);
-                                wr8(m, c->ss, bp_neg(c, LOC_LIM2), get_al(c));
+                                wr8(m, c->ss, frame_below(c, LOC_LIM2), get_al(c));
 
                                 load_cur_sub(m, c);
                                 set_al(c, rd8(m, c->es, (uint16_t)(c->di + 9)));
                                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                                 c->ax = add16(c, c->ax, 0x0006);
-                                cmp8(c, get_al(c), rd8(m, c->ss, bp_neg(c, LOC_LIM2)));
-                                if (get_al(c) <= rd8(m, c->ss, bp_neg(c, LOC_LIM2))) {
-                                    wr8(m, c->ss, bp_neg(c, LOC_STEP), get_al(c));
+                                cmp8(c, get_al(c), rd8(m, c->ss, frame_below(c, LOC_LIM2)));
+                                if (get_al(c) <= rd8(m, c->ss, frame_below(c, LOC_LIM2))) {
+                                    wr8(m, c->ss, frame_below(c, LOC_STEP), get_al(c));
                                     for (;;) {
-                                        cmp8(c, rd8(m, c->ss, bp_neg(c, LOC_DONE)), 0);
-                                        if (rd8(m, c->ss, bp_neg(c, LOC_DONE)) == 0) {
+                                        cmp8(c, rd8(m, c->ss, frame_below(c, LOC_DONE)), 0);
+                                        if (rd8(m, c->ss, frame_below(c, LOC_DONE)) == 0) {
                                             bool proceed = true;
                                             load_cur_sub(m, c);
                                             int8_t s3 = (int8_t)rd8(m, c->es, (uint16_t)(c->di + 3));
@@ -275,11 +268,11 @@ static bool body(machine *m, cpu *c)
                                                 uint8_t b15 = rd8(m, c->es, (uint16_t)(c->di + 0x0F));
                                                 cmp8(c, b15, 0);
                                                 if (b15 != 0) {
-                                                    push_bp_ptr(m, c, bp_neg(c, LOC_CUR));
+                                                    push_bp_ptr(m, c, frame_below(c, LOC_CUR));
                                                     if (!call_03E0_005C(m, c, 0x0B26))
                                                         return false;
                                                     push16(m, c, c->ax);
-                                                    push_bp_ptr(m, c, bp_neg(c, LOC_CUR));
+                                                    push_bp_ptr(m, c, frame_below(c, LOC_CUR));
                                                     if (!call_03E0_0061(m, c, 0x0B32))
                                                         return false;
                                                     push16(m, c, c->ax);
@@ -291,7 +284,7 @@ static bool body(machine *m, cpu *c)
                                                     if (!call_03E0_0061(m, c, 0x0B4A))
                                                         return false;
                                                     push16(m, c, c->ax);
-                                                    set_al(c, rd8(m, c->ss, bp_neg(c, LOC_STEP)));
+                                                    set_al(c, rd8(m, c->ss, frame_below(c, LOC_STEP)));
                                                     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                                                     cwd(c);
                                                     c->cx = 8;
@@ -309,42 +302,42 @@ static bool body(machine *m, cpu *c)
                                             }
                                             if (proceed) {
                                                 /* Choose pick slot 1 or 2 from cur[0xA1] and cur[0x112+k]. */
-                                                wr8(m, c->ss, bp_neg(c, LOC_PICK), 1);
-                                                c->di = les(m, c, c->ss, bp_neg(c, LOC_CUR));
+                                                wr8(m, c->ss, frame_below(c, LOC_PICK), 1);
+                                                c->di = les(m, c, c->ss, frame_below(c, LOC_CUR));
                                                 uint8_t a1 = rd8(m, c->es, (uint16_t)(c->di + 0xA1));
                                                 cmp8(c, a1, 0);
                                                 if (a1 == 0)
-                                                    wr8(m, c->ss, bp_neg(c, LOC_PICK), 2);
-                                                wr8(m, c->ss, bp_neg(c, LOC_K), 1);
+                                                    wr8(m, c->ss, frame_below(c, LOC_PICK), 2);
+                                                wr8(m, c->ss, frame_below(c, LOC_K), 1);
                                                 for (;;) {
-                                                    set_al(c, rd8(m, c->ss, bp_neg(c, LOC_K)));
+                                                    set_al(c, rd8(m, c->ss, frame_below(c, LOC_K)));
                                                     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-                                                    c->di = les(m, c, c->ss, bp_neg(c, LOC_CUR));
+                                                    c->di = les(m, c, c->ss, frame_below(c, LOC_CUR));
                                                     c->di = add16(c, c->di, c->ax);
                                                     uint8_t v = rd8(m, c->es, (uint16_t)(c->di + 0x112));
                                                     cmp8(c, v, 0);
                                                     if (v > 0)
-                                                        wr8(m, c->ss, bp_neg(c, LOC_PICK), rd8(m, c->ss, bp_neg(c, LOC_K)));
-                                                    uint8_t k = rd8(m, c->ss, bp_neg(c, LOC_K));
+                                                        wr8(m, c->ss, frame_below(c, LOC_PICK), rd8(m, c->ss, frame_below(c, LOC_K)));
+                                                    uint8_t k = rd8(m, c->ss, frame_below(c, LOC_K));
                                                     cmp8(c, k, 2);
                                                     if (k == 2)
                                                         break;
-                                                    wr8(m, c->ss, bp_neg(c, LOC_K), inc8(c, k));
+                                                    wr8(m, c->ss, frame_below(c, LOC_K), inc8(c, k));
                                                 }
-                                                set_al(c, rd8(m, c->ss, bp_neg(c, LOC_PICK)));
+                                                set_al(c, rd8(m, c->ss, frame_below(c, LOC_PICK)));
                                                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-                                                c->di = les(m, c, c->ss, bp_neg(c, LOC_CUR));
+                                                c->di = les(m, c, c->ss, frame_below(c, LOC_CUR));
                                                 c->di = add16(c, c->di, c->ax);
                                                 uint8_t pv = rd8(m, c->es, (uint16_t)(c->di + 0x112));
                                                 cmp8(c, pv, 0);
                                                 if (pv == 0) {
-                                                    set_al(c, rd8(m, c->ss, bp_neg(c, LOC_PICK)));
+                                                    set_al(c, rd8(m, c->ss, frame_below(c, LOC_PICK)));
                                                     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
-                                                    c->di = les(m, c, c->ss, bp_neg(c, LOC_CUR));
+                                                    c->di = les(m, c, c->ss, frame_below(c, LOC_CUR));
                                                     c->di = add16(c, c->di, c->ax);
                                                     wr8(m, c->es, (uint16_t)(c->di + 0x112), 1);
                                                 }
-                                                set_al(c, rd8(m, c->ss, bp_neg(c, LOC_PICK)));
+                                                set_al(c, rd8(m, c->ss, frame_below(c, LOC_PICK)));
                                                 load_cur_sub(m, c);
                                                 wr8(m, c->es, (uint16_t)(c->di + 4), get_al(c));
 
@@ -352,12 +345,12 @@ static bool body(machine *m, cpu *c)
                                                 load_cur_sub(m, c);
                                                 c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x0A));
                                                 c->dx = rd16(m, c->es, (uint16_t)(c->di + 0x0C));
-                                                wr16(m, c->ss, bp_neg(c, LOC_SAVE), c->ax);
-                                                wr16(m, c->ss, (uint16_t)(bp_neg(c, LOC_SAVE) + 2), c->dx);
+                                                wr16(m, c->ss, frame_below(c, LOC_SAVE), c->ax);
+                                                wr16(m, c->ss, (uint16_t)(frame_below(c, LOC_SAVE) + 2), c->dx);
 
-                                                push_bp_ptr(m, c, bp_neg(c, LOC_CUR));
+                                                push_bp_ptr(m, c, frame_below(c, LOC_CUR));
                                                 push_bp_ptr(m, c, bp_pos(c, ARG_PTR));
-                                                push_al(m, c, 1);
+                                                push_byte_arg(m, c, 1);
                                                 c->ax = xor16(c, c->ax, c->ax);
                                                 c->dx = xor16(c, c->dx, c->dx);
                                                 push16(m, c, c->dx);
@@ -367,10 +360,10 @@ static bool body(machine *m, cpu *c)
                                                 push16(m, c, c->di);
                                                 if (!call_near_1884(m, c, 0x0C03))
                                                     return false;
-                                                wr8(m, c->ss, bp_neg(c, LOC_DONE), 1);
+                                                wr8(m, c->ss, frame_below(c, LOC_DONE), 1);
 
-                                                c->ax = rd16(m, c->ss, bp_neg(c, LOC_SAVE));
-                                                c->dx = rd16(m, c->ss, (uint16_t)(bp_neg(c, LOC_SAVE) + 2));
+                                                c->ax = rd16(m, c->ss, frame_below(c, LOC_SAVE));
+                                                c->dx = rd16(m, c->ss, (uint16_t)(frame_below(c, LOC_SAVE) + 2));
                                                 load_cur_sub(m, c);
                                                 wr16(m, c->es, (uint16_t)(c->di + 0x0A), c->ax);
                                                 wr16(m, c->es, (uint16_t)(c->di + 0x0C), c->dx);
@@ -385,12 +378,12 @@ static bool body(machine *m, cpu *c)
                                                 }
                                             }
                                         }
-                                        uint8_t step = rd8(m, c->ss, bp_neg(c, LOC_STEP));
+                                        uint8_t step = rd8(m, c->ss, frame_below(c, LOC_STEP));
                                         set_al(c, step);
-                                        cmp8(c, step, rd8(m, c->ss, bp_neg(c, LOC_LIM2)));
-                                        if (step == rd8(m, c->ss, bp_neg(c, LOC_LIM2)))
+                                        cmp8(c, step, rd8(m, c->ss, frame_below(c, LOC_LIM2)));
+                                        if (step == rd8(m, c->ss, frame_below(c, LOC_LIM2)))
                                             break;
-                                        wr8(m, c->ss, bp_neg(c, LOC_STEP), inc8(c, step));
+                                        wr8(m, c->ss, frame_below(c, LOC_STEP), inc8(c, step));
                                     }
                                 }
                             }
@@ -399,12 +392,12 @@ static bool body(machine *m, cpu *c)
                 }
             }
         }
-        uint8_t i = rd8(m, c->ss, bp_neg(c, LOC_I));
+        uint8_t i = rd8(m, c->ss, frame_below(c, LOC_I));
         set_al(c, i);
-        cmp8(c, i, rd8(m, c->ss, bp_neg(c, LOC_LIM1)));
-        if (i == rd8(m, c->ss, bp_neg(c, LOC_LIM1)))
+        cmp8(c, i, rd8(m, c->ss, frame_below(c, LOC_LIM1)));
+        if (i == rd8(m, c->ss, frame_below(c, LOC_LIM1)))
             break;
-        wr8(m, c->ss, bp_neg(c, LOC_I), inc8(c, i));
+        wr8(m, c->ss, frame_below(c, LOC_I), inc8(c, i));
     }
     return true;
 }

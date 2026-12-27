@@ -1,6 +1,7 @@
 /* OVL_001C_25CB, GAME.OVR unit 1Ch [25CBh,266Ah).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
 DOS16_CALL_FAR(002B, 0025)
@@ -11,17 +12,11 @@ DOS16_CALL_FAR(002B, 004D)
 DOS16_CALL_FAR(002B, 0052)
 
 /* Helper for MOV AL, value; PUSH AX (preserves AH). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool body(machine *m, cpu *c)
 {
     c->sp = sub16(c, c->sp, 0x012E);
 
-    push_al(m, c, 6);
+    push_byte_arg(m, c, 6);
     if (!call_002B_002A(m, c, 0x25DA))
         return false;
 
@@ -53,7 +48,7 @@ static bool body(machine *m, cpu *c)
     c->di = (uint16_t)(c->bp - 0x010B);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0B)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0B)));
     if (!call_0AF8_0C3B(m, c, 0x2614))
         return false;
 
@@ -66,18 +61,18 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x2624))
         return false;
 
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
-    push_al(m, c, 0x00);
-    push_al(m, c, 0x00);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 0x00);
+    push_byte_arg(m, c, 0x00);
     if (!call_002B_0061(m, c, 0x2638))
         return false;
 
     wr8(m, c->ss, (uint16_t)(c->bp - 0x01), get_al(c));
 
-    push_al(m, c, rd8(m, c->ds, 0x708B));
-    push_al(m, c, rd8(m, c->ds, 0x704B));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x708B));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x704B));
     if (!call_002B_004D(m, c, 0x2648))
         return false;
 

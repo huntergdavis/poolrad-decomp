@@ -1,6 +1,7 @@
 /* RES_00BA_1A29, START.EXE segment 0BAh [1A29h,1FEBh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03DB, 0025)
 DOS16_CALL_FAR(03DB, 002A)
@@ -56,12 +57,6 @@ enum {
     DS_6E38 = 0x6E38
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static void push_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 {
     c->di = off;
@@ -116,8 +111,8 @@ static bool draw_sprite(machine *m, cpu *c, uint8_t frame, uint8_t mode,
 {
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_PX))); cbw(c); push16(m, c, c->ax);
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_PY))); cbw(c); push16(m, c, c->ax);
-    push_al(m, c, frame);
-    push_al(m, c, mode);
+    push_byte_arg(m, c, frame);
+    push_byte_arg(m, c, mode);
     push16(m, c, rd16(m, c->ds, src_hi));
     push16(m, c, rd16(m, c->ds, src_lo));
     push16(m, c, rd16(m, c->ds, DS_4A22));
@@ -129,12 +124,12 @@ static bool trace_path(machine *m, cpu *c)
 {
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_DIRS));
     c->ax = 0x94; push16(m, c, c->ax);
-    push_al(m, c, 8);
+    push_byte_arg(m, c, 8);
     if (!call_0AF8_16A8(m, c, 0x1A50)) return false;
 
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_LINE));
     c->ax = 0x1A; push16(m, c, c->ax);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_0AF8_16A8(m, c, 0x1A62)) return false;
 
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX), 0);
@@ -228,10 +223,10 @@ static bool setup_camera(machine *m, cpu *c)
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_CAM_Y), get_al(c));
     }
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_CAM_X)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_CAM_Y)));
-    push_al(m, c, 0xFF);
-    push_al(m, c, 8);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_CAM_X)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_CAM_Y)));
+    push_byte_arg(m, c, 0xFF);
+    push_byte_arg(m, c, 8);
     return call_03E0_0052(m, c, 0x1C20);
 }
 
@@ -425,20 +420,20 @@ static bool animate_segment(machine *m, cpu *c)
             adjust_cam_axis(m, c, LOC_DX, ARG_SRC_X, 2, LOC_CAM_X);
             adjust_cam_axis(m, c, LOC_DY, ARG_SRC_Y, 3, LOC_CAM_Y);
 
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_CAM_X)));
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_CAM_Y)));
-            push_al(m, c, 0xFF);
-            push_al(m, c, 8);
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_CAM_X)));
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_CAM_Y)));
+            push_byte_arg(m, c, 0xFF);
+            push_byte_arg(m, c, 8);
             if (!call_03E0_0052(m, c, 0x1EF2)) return false;
         } else {
             wr8(m, c->ss, (uint16_t)(c->bp - LOC_DONE), 1);
             if (!in_view(m, c, ARG_DST_X, ARG_DST_Y, 0x1F23)) return false;
             set_al(c, or8(c, get_al(c), get_al(c)));
             if (get_al(c) == 0) {
-                push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_DST_X)));
-                push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_DST_Y)));
-                push_al(m, c, 3);
-                push_al(m, c, 8);
+                push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_DST_X)));
+                push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_DST_Y)));
+                push_byte_arg(m, c, 3);
+                push_byte_arg(m, c, 8);
                 if (!call_03E0_0052(m, c, 0x1F3A)) return false;
             }
 

@@ -1,6 +1,7 @@
 /* OVL_006A_18E5, GAME.OVR unit 6Ah [18E5h,1A30h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03C5, 0039)
@@ -32,25 +33,12 @@ static void push_ds_ptr(machine *m, cpu *c, uint16_t off)
 }
 
 /* Push the address of local buffer ss:(bp - disp). */
-static void push_local_addr(machine *m, cpu *c, uint16_t disp)
-{
-    c->di = (uint16_t)(c->bp - disp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Copy a CS text string into local buffer ss:(bp - disp) and call 03C5:0039(0x0E, 0x0A, 0x0F). */
 static bool ask_yes_no(machine *m, cpu *c, uint16_t disp, uint16_t cs_off,
                        uint16_t ret_copy, uint16_t ret_ask, bool *ok)
 {
-    push_local_addr(m, c, disp);
+    push_local_address(m, c, disp);
     c->di = cs_off;
     push16(m, c, c->cs);
     push16(m, c, c->di);
@@ -59,9 +47,9 @@ static bool ask_yes_no(machine *m, cpu *c, uint16_t disp, uint16_t cs_off,
         return false;
     }
 
-    push_al(m, c, 0x0E);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, 0x0E);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
     if (!call_03C5_0039(m, c, ret_ask)) {
         *ok = false;
         return false;
@@ -76,15 +64,15 @@ static bool show_ds_text(machine *m, cpu *c, uint16_t disp, uint16_t cs_off, uin
                          uint16_t ret_copy, uint16_t ret_show)
 {
     push_ds_ptr(m, c, DS_PTR_5D92);
-    push_local_addr(m, c, disp);
+    push_local_address(m, c, disp);
     c->di = cs_off;
     push16(m, c, c->cs);
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, ret_copy))
         return false;
 
-    push_al(m, c, 0x0A);
-    push_al(m, c, mode);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, mode);
     return call_00BA_16EC(m, c, ret_show);
 }
 
@@ -117,8 +105,8 @@ static bool body(machine *m, cpu *c)
     if (is_single_entry(m, c)) {
         if (!ask_yes_no(m, c, 0x0E, CS_STR_1877, 0x191D, 0x192B, &ok))
             return ok;
-        push_al(m, c, 0);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 1);
         if (!call_0078_002A(m, c, 0x193A))
             return false;
         return call_0899_0000(m, c, 0x193F);
@@ -144,15 +132,15 @@ static bool body(machine *m, cpu *c)
             return false;
     }
 
-    push_al(m, c, 0);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 1);
     if (!call_0078_002A(m, c, 0x19EA))
         return false;
 
-    push_al(m, c, 0x11);
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x0B);
+    push_byte_arg(m, c, 0x11);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x0B);
     if (!call_03F1_0137(m, c, 0x19FB))
         return false;
 

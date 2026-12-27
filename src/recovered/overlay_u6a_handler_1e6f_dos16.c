@@ -1,6 +1,7 @@
 /* OVL_006A_1E6F, GAME.OVR unit 6Ah [1E6Fh,1FD9h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_FAR(00BA, 27D9)
@@ -23,12 +24,6 @@ DOS16_CALL_FAR(00BA, 290B)
 DOS16_CALL_FAR(00BA, 17E3)
 DOS16_CALL_FAR(03C5, 002F)
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool body(machine *m, cpu *c)
 {
     set_al(c, rd8(m, c->ds, 0x49F3));
@@ -43,23 +38,23 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->di);
     c->ax = 0x0E;
     push16(m, c, c->ax);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_0AF8_16A8(m, c, 0x1E96))
         return false;
 
     if (!call_00BA_27D9(m, c, 0x1E9B))
         return false;
 
-    push_al(m, c, 1);
-    push_al(m, c, 0x11);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x11);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
     if (!call_03F1_0137(m, c, 0x1EAC))
         return false;
 
-    push_al(m, c, 1);
-    push_al(m, c, 0x12);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x12);
+    push_byte_arg(m, c, 0x0A);
     c->di = (uint16_t)(c->bp - 0x1C);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -85,7 +80,7 @@ static bool body(machine *m, cpu *c)
         if (done != 0)
             break;
 
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
         c->di = 0x1E3B;
         push16(m, c, c->cs);
         push16(m, c, c->di);
@@ -106,11 +101,11 @@ static bool body(machine *m, cpu *c)
         c->di = 0x0508;
         push16(m, c, c->ds);
         push16(m, c, c->di);
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x0F);
-        push_al(m, c, 1);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0F);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 1);
         c->di = (uint16_t)(c->bp - 4);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -121,7 +116,7 @@ static bool body(machine *m, cpu *c)
         uint8_t flag = rd8(m, c->ss, (uint16_t)(c->bp - 4));
         cmp8(c, flag, 0);
         if (flag != 0) {
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
             if (!call_0085_0052(m, c, 0x1F36))
                 return false;
             push16(m, c, rd16(m, c->ds, 0x5D94));
@@ -145,9 +140,9 @@ static bool body(machine *m, cpu *c)
             push16(m, c, c->di);
             if (!call_0AF8_0B0B(m, c, 0x1F60))
                 return false;
-            push_al(m, c, 0x0E);
-            push_al(m, c, 0x0A);
-            push_al(m, c, 0x0F);
+            push_byte_arg(m, c, 0x0E);
+            push_byte_arg(m, c, 0x0A);
+            push_byte_arg(m, c, 0x0F);
             if (!call_03C5_0039(m, c, 0x1F6E))
                 return false;
             cmp8(c, get_al(c), 0x59);

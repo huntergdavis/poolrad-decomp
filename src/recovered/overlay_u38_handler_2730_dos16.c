@@ -1,6 +1,7 @@
 /* OVL_0038_2730, GAME.OVR unit 38h [2730h,27D9h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 008E)
 DOS16_CALL_FAR(00B0, 0048)
@@ -11,19 +12,7 @@ DOS16_CALL_FAR(00B0, 002A)
 enum { OBJ = 0x08, OBJSEG = 0x0A, REC = 0x0C };
 
 /* PUSH word [bp+N+2] ; PUSH word [bp+N] -- far pointer, segment word first. */
-static void push_frame_pointer(machine *m, cpu *c, uint16_t slot)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
-}
-
 /* MOV AL,value ; PUSH AX (AH keeps whatever it held). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* les di, ptr [bp + 0xc] -- DI = record offset, ES = its segment. */
 static void load_record(machine *m, cpu *c)
 {
@@ -71,7 +60,7 @@ static bool body(machine *m, cpu *c)
         return true;
 
     /* call 00B0:008E with the record pointer and local (as AL) */
-    push_frame_pointer(m, c, REC);
+    push_frame_far_pointer(m, c, REC);
     set_al(c, rd8(m, c->ss, local));
     push16(m, c, c->ax);
     if (!call_00B0_008E(m, c, 0x2790))
@@ -83,10 +72,10 @@ static bool body(machine *m, cpu *c)
         return true;
 
     /* push the record pointer and 5Fh, which stay for 00B0:0052, then 1 and 4 for 00B0:0048 */
-    push_frame_pointer(m, c, REC);
-    push_al(m, c, 0x5F);
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x04);
+    push_frame_far_pointer(m, c, REC);
+    push_byte_arg(m, c, 0x5F);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x04);
     if (!call_00B0_0048(m, c, 0x27A8))
         return false;
 
@@ -94,8 +83,8 @@ static bool body(machine *m, cpu *c)
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = inc16(c, c->ax);
     push16(m, c, c->ax);
-    push_al(m, c, 0xFF);
-    push_al(m, c, 0x01);
+    push_byte_arg(m, c, 0xFF);
+    push_byte_arg(m, c, 0x01);
     if (!call_00B0_0052(m, c, 0x27B7))
         return false;
 
@@ -104,8 +93,8 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->es, (uint16_t)(c->di + 4), 0);
 
     /* call 00B0:002A with the record pointer, 63h and the pointer at bp+8 */
-    push_frame_pointer(m, c, REC);
-    push_al(m, c, 0x63);
+    push_frame_far_pointer(m, c, REC);
+    push_byte_arg(m, c, 0x63);
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + OBJSEG)));
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + OBJ)));
     return call_00B0_002A(m, c, 0x27D3);

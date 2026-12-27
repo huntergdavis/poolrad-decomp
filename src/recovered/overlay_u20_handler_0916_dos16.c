@@ -1,6 +1,7 @@
 /* OVL_0020_0916, GAME.OVR unit 20h [0916h,0B02h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03F1, 02E8)
@@ -37,37 +38,17 @@ enum {
 };
 
 /* Push the address of local buffer ss:(bp - disp). */
-static void push_local_addr(machine *m, cpu *c, uint16_t disp)
-{
-    c->di = (uint16_t)(c->bp - disp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Push the address of cs:off. */
-static void push_cs_addr(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Copy CS:cs_off into ss:(bp - disp) and display at (x, y) with attribute 0x0A via 0709:0626. */
 static bool show_cs_line(machine *m, cpu *c, uint8_t x, uint8_t y, uint16_t disp,
                          uint16_t cs_off, uint16_t ret_copy, uint16_t ret_show)
 {
-    push_al(m, c, x);
-    push_al(m, c, y);
-    push_al(m, c, 0x0A);
-    push_local_addr(m, c, disp);
-    push_cs_addr(m, c, cs_off);
+    push_byte_arg(m, c, x);
+    push_byte_arg(m, c, y);
+    push_byte_arg(m, c, 0x0A);
+    push_local_address(m, c, disp);
+    push_cs_pointer(m, c, cs_off);
     if (!call_0AF8_0B0B(m, c, ret_copy))
         return false;
     return call_0709_0626(m, c, ret_show);
@@ -125,7 +106,7 @@ static bool show_value_line(machine *m, cpu *c)
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_VAL_LO)));
     c->ax = xor16(c, c->ax, c->ax);
     push16(m, c, c->ax);
-    push_local_addr(m, c, 0x0B);
+    push_local_address(m, c, 0x0B);
     c->ax = 0x000A;
     push16(m, c, c->ax);
     if (!call_0AF8_1366(m, c, 0x0A3B))
@@ -134,23 +115,23 @@ static bool show_value_line(machine *m, cpu *c)
     uint8_t b84d4 = rd8(m, c->ds, DS_BYTE_84D4);
     cmp8(c, b84d4, 0);
     bool nonzero = (b84d4 != 0);
-    push_local_addr(m, c, 0x20F);
-    push_cs_addr(m, c, nonzero ? CS_STR_08B1 : CS_STR_08C7);
+    push_local_address(m, c, 0x20F);
+    push_cs_pointer(m, c, nonzero ? CS_STR_08B1 : CS_STR_08C7);
     if (!call_0AF8_0B0B(m, c, nonzero ? 0x0A52 : 0x0A7D))
         return false;
-    push_local_addr(m, c, 0x0B);
+    push_local_address(m, c, 0x0B);
     if (!call_0AF8_0B98(m, c, nonzero ? 0x0A5C : 0x0A87))
         return false;
-    push_local_addr(m, c, 0x10B);
+    push_local_address(m, c, 0x10B);
     c->ax = MAX_STRLEN;
     push16(m, c, c->ax);
     if (!call_0AF8_0B25(m, c, nonzero ? 0x0A6B : 0x0A96))
         return false;
 
-    push_al(m, c, 1);
-    push_al(m, c, 5);
-    push_al(m, c, 0x0A);
-    push_local_addr(m, c, 0x10B);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 5);
+    push_byte_arg(m, c, 0x0A);
+    push_local_address(m, c, 0x10B);
     return call_0709_0626(m, c, 0x0AAA);
 }
 
@@ -159,14 +140,14 @@ static bool body(machine *m, cpu *c)
     c->sp = sub16(c, c->sp, FRAME_SZ);
     wr8(m, c->ss, (uint16_t)(c->bp - 0x10E), 0);
 
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
-    push_al(m, c, 0x00);
-    push_al(m, c, 0x0F);
-    push_local_addr(m, c, 0x110);
-    push_cs_addr(m, c, CS_STR_083C);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
+    push_byte_arg(m, c, 0x00);
+    push_byte_arg(m, c, 0x0F);
+    push_local_address(m, c, 0x110);
+    push_cs_pointer(m, c, CS_STR_083C);
     if (!call_0AF8_0B0B(m, c, 0x0944))
         return false;
     if (!call_03F1_02E8(m, c, 0x0949))
@@ -179,17 +160,17 @@ static bool body(machine *m, cpu *c)
     if (!show_cs_line(m, c, 1, 7, 0x122, CS_STR_08E0, 0x0AC3, 0x0AC8))
         return false;
 
-    push_local_addr(m, c, 0x10E);
-    push_local_addr(m, c, 0x132);
-    push_cs_addr(m, c, CS_STR_08F3);
+    push_local_address(m, c, 0x10E);
+    push_local_address(m, c, 0x132);
+    push_cs_pointer(m, c, CS_STR_08F3);
     if (!call_0AF8_0B0B(m, c, 0x0ADE))
         return false;
-    push_al(m, c, 0x0F);
-    push_al(m, c, 0x0F);
-    push_al(m, c, 0x0F);
-    push_al(m, c, 1);
-    push_al(m, c, 0);
-    push_local_addr(m, c, 0x10F);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0);
+    push_local_address(m, c, 0x10F);
     if (!call_03C5_002A(m, c, 0x0AF8))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - 0x10C), get_al(c));

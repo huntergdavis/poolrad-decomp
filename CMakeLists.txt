@@ -5532,3 +5532,8 @@ foreach(_poolrad_target IN LISTS _poolrad_all_targets)
         endforeach()
     endif()
 endforeach()
+
+# Exact shared readable DOS helper copies (2026-12-26).
+add_executable(poolrad_test_readable_dos_helpers tests/readable/test_dos_helpers.c)
+target_include_directories(poolrad_test_readable_dos_helpers PRIVATE include src/recovered)
+add_test(NAME readable_dos_helpers COMMAND poolrad_test_readable_dos_helpers)

@@ -1,6 +1,7 @@
 /* OVL_009E_1344, GAME.OVR unit 9Eh [1344h,1648h).
  * Written by Gemini Helium (a rewrite of Qwen3.8-Flash-Next Coder's C) from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(02FA)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -37,12 +38,6 @@ enum {
     DS_6818 = 0x6818,
     DS_6819 = 0x6819
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static void push_fp(machine *m, cpu *c, uint16_t off)
 {
@@ -91,7 +86,7 @@ static bool build_damage_message(machine *m, cpu *c)
         push_ptr(m, c, c->cs, 0x1287);
         if (!call_0AF8_0B0B(m, c, 0x13A1)) return false;
         push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_BUF_200));
-        push_al(m, c, rd8(m, c->ds, DS_6818));
+        push_byte_arg(m, c, rd8(m, c->ds, DS_6818));
         if (!call_00BA_1037(m, c, 0x13B0)) return false;
         if (!call_0AF8_0B98(m, c, 0x13B5)) return false;
         push_ptr(m, c, c->cs, 0x128E);
@@ -135,7 +130,7 @@ static bool handle_death(machine *m, cpu *c)
     }
 
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_TGT));
-    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x10C)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x10C)));
     push_ptr(m, c, c->cs, 0x131A);
     if (!call_0AF8_0DC0(m, c, 0x15CA)) return false;
     if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
@@ -148,7 +143,7 @@ static bool handle_death(machine *m, cpu *c)
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = inc16(c, c->ax);
     push16(m, c, c->ax);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_00BA_16EC(m, c, 0x15FB)) return false;
 
     uint8_t mode = rd8(m, c->ds, DS_49F3);
@@ -158,7 +153,7 @@ static bool handle_death(machine *m, cpu *c)
 
     push_fp(m, c, (uint16_t)(c->bp + ARG_TGT));
     if (!call_near_100A(m, c, 0x1613)) return false;
-    push_al(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0D);
     push_fp(m, c, (uint16_t)(c->bp + ARG_TGT));
     if (!call_near_02FA(m, c, 0x1620)) return false;
 
@@ -176,7 +171,7 @@ static bool body(machine *m, cpu *c)
 {
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_VAL_0A)));
     wr8(m, c->ds, DS_6818, get_al(c));
-    push_al(m, c, 6);
+    push_byte_arg(m, c, 6);
     push_fp(m, c, (uint16_t)(c->bp + ARG_TGT));
     if (!call_near_02FA(m, c, 0x135E)) return false;
 
@@ -207,12 +202,12 @@ static bool body(machine *m, cpu *c)
         return false;
 
     push_fp(m, c, (uint16_t)(c->bp + ARG_TGT));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_MSG_100));
     if (!call_00BA_1FEB(m, c, 0x14F1)) return false;
 
     push_fp(m, c, (uint16_t)(c->bp + ARG_TGT));
-    push_al(m, c, rd8(m, c->ds, DS_6818));
+    push_byte_arg(m, c, rd8(m, c->ds, DS_6818));
     if (!call_00BA_2228(m, c, 0x1500)) return false;
 
     uint8_t mode = rd8(m, c->ds, DS_49F3);
@@ -230,12 +225,12 @@ static bool body(machine *m, cpu *c)
             push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_HDR_10D));
             push_ptr(m, c, c->cs, 0x12F4);
             if (!call_0AF8_0B0B(m, c, 0x1538)) return false;
-            push_al(m, c, 0x0C);
-            push_al(m, c, 1);
+            push_byte_arg(m, c, 0x0C);
+            push_byte_arg(m, c, 1);
             if (!call_00BA_16EC(m, c, 0x1543)) return false;
             c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_TGT));
             c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
-            push_al(m, c, rd8(m, c->es, c->di));
+            push_byte_arg(m, c, rd8(m, c->es, c->di));
             if (!call_00BA_148B(m, c, 0x1554)) return false;
             c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_TGT));
             c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));

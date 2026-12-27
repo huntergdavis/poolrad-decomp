@@ -1,6 +1,7 @@
 /* OVL_001C_31B4, GAME.OVR unit 1Ch [31B4h,32F8h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03D5, 0034)
 DOS16_CALL_NEAR(3171)
@@ -16,17 +17,6 @@ enum {
     LOC_SAVED_5D94 = 0x02,
     LOC_STR_5 = 0x05
 };
-
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t val)
-{
-    set_al(c, val);
-    push16(m, c, c->ax);
-}
 
 static bool set_mode_from_84dc(machine *m, cpu *c)
 {
@@ -57,7 +47,7 @@ static bool set_mode_from_84dc(machine *m, cpu *c)
             uint16_t w344 = rd16(m, c->es, (uint16_t)(c->di + 0x0344));
             cmp16(c, w344, 0);
             if (w344 == 0) {
-                push_al(m, c, 1);
+                push_byte_arg(m, c, 1);
                 return call_0082_002A(m, c, 0x3248);
             }
         }
@@ -74,8 +64,8 @@ static bool set_mode_from_84dc(machine *m, cpu *c)
 
 static bool one_step(machine *m, cpu *c)
 {
-    push_al(m, c, rd8(m, c->ds, 0x6AAD));
-    push_al(m, c, rd8(m, c->ds, 0x6AAE));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
     if (!call_03D5_0034(m, c, 0x31C7))
         return false;
     wr8(m, c->ds, 0x6AB1, get_al(c));
@@ -86,8 +76,8 @@ static bool one_step(machine *m, cpu *c)
 
     c->ax = rd16(m, c->ds, 0x5D92);
     c->dx = rd16(m, c->ds, 0x5D94);
-    wr16(m, c->ss, frame_off(c, LOC_SAVED_5D92), c->ax);
-    wr16(m, c->ss, frame_off(c, LOC_SAVED_5D94), c->dx);
+    wr16(m, c->ss, frame_below(c, LOC_SAVED_5D92), c->ax);
+    wr16(m, c->ss, frame_below(c, LOC_SAVED_5D94), c->dx);
 
     set_al(c, rd8(m, c->ds, 0x49FA));
     wr8(m, c->ds, 0x49F9, get_al(c));
@@ -107,13 +97,13 @@ static bool one_step(machine *m, cpu *c)
         uint8_t cur = rd8(m, c->ds, 0x49FA);
         cmp8(c, cur, 1);
         if (cur == 1) {
-            push_al(m, c, 3);
-            push_al(m, c, 3);
-            push_al(m, c, 0x0D);
-            push_al(m, c, 0x0D);
-            push_al(m, c, 0);
-            push_al(m, c, 0x0A);
-            c->di = frame_off(c, LOC_STR_5);
+            push_byte_arg(m, c, 3);
+            push_byte_arg(m, c, 3);
+            push_byte_arg(m, c, 0x0D);
+            push_byte_arg(m, c, 0x0D);
+            push_byte_arg(m, c, 0);
+            push_byte_arg(m, c, 0x0A);
+            c->di = frame_below(c, LOC_STR_5);
             push16(m, c, c->ss);
             push16(m, c, c->di);
             c->di = 0x31B3;
@@ -170,8 +160,8 @@ static bool one_step(machine *m, cpu *c)
         push16(m, c, rd16(m, c->ds, 0x49E5));
         if (!call_near_3171(m, c, 0x32D0))
             return false;
-        c->ax = rd16(m, c->ss, frame_off(c, LOC_SAVED_5D92));
-        c->dx = rd16(m, c->ss, frame_off(c, LOC_SAVED_5D94));
+        c->ax = rd16(m, c->ss, frame_below(c, LOC_SAVED_5D92));
+        c->dx = rd16(m, c->ss, frame_below(c, LOC_SAVED_5D94));
         wr16(m, c->ds, 0x5D92, c->ax);
         wr16(m, c->ds, 0x5D94, c->dx);
         push16(m, c, rd16(m, c->ds, 0x5D94));

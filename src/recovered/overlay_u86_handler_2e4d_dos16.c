@@ -1,6 +1,7 @@
 /* OVL_0086_2E4D, GAME.OVR unit 86h [2E4Dh,2ED9h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 006B)
 DOS16_CALL_FAR(00B0, 002A)
@@ -22,18 +23,12 @@ static void push_global_pointer(machine *m, cpu *c)
 }
 
 /* MOV AL,value; PUSH AX (AX is pushed whole). */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* Everything between prologue and epilogue. False = callee never returned. */
 static bool body(machine *m, cpu *c)
 {
     /* 00B0:006B with the record pointer and 37h */
     push_global_pointer(m, c);
-    push_al(m, c, 0x37);
+    push_byte_arg(m, c, 0x37);
     if (!call_00B0_006B(m, c, 0x2E63))
         return false;
 
@@ -42,7 +37,7 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) != 0) {
         wr8(m, c->ds, 0x681F, 1);
         push_global_pointer(m, c);
-        push_al(m, c, 0x16);
+        push_byte_arg(m, c, 0x16);
         c->ax = xor16(c, c->ax, c->ax);
         c->dx = xor16(c, c->dx, c->dx);
         push16(m, c, c->dx);
@@ -63,14 +58,14 @@ static bool body(machine *m, cpu *c)
     /* 00B0:0048 with 1 and 4; its record-pointer pair stays stacked,
      * then AX = (AX+8), 0 -> 00B0:0089 consumes pointer pair plus those two. */
     push_global_pointer(m, c);
-    push_al(m, c, 1);
-    push_al(m, c, 4);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 4);
     if (!call_00B0_0048(m, c, 0x2EA4))
         return false;
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));   /* XOR AH,AH */
     c->ax = add16(c, c->ax, 8);                 /* ADD AX,8 */
     push16(m, c, c->ax);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_00B0_0089(m, c, 0x2EB2))
         return false;
 
@@ -78,7 +73,7 @@ static bool body(machine *m, cpu *c)
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) != 0) {
         push_global_pointer(m, c);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 1);
         c->di = (uint16_t)(c->bp - 0x0B);
         push16(m, c, c->ss);
         push16(m, c, c->di);

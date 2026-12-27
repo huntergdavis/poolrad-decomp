@@ -1,6 +1,7 @@
 /* OVL_0038_2C1C, GAME.OVR unit 38h [2C1Ch,2D38h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(00BA, 255B)
@@ -30,12 +31,6 @@ static void push_far_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 }
 
 /* MOV AL, value; PUSH AX (preserving whatever AH currently holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool body(machine *m, cpu *c)
 {
     /* 2C22-2C35: read target far pointer from actor->[0x108]->[0x0A] into ds:0x6826 */
@@ -47,8 +42,8 @@ static bool body(machine *m, cpu *c)
     wr16(m, c->ds, 0x6828, c->dx);
 
     /* 2C39-2C48: roll 1..100; return if > 25 */
-    push_al(m, c, 1);
-    push_al(m, c, 0x64);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x64);
     if (!call_00B0_0048(m, c, 0x2C44))
         return false;
     cmp8(c, get_al(c), 0x19);
@@ -80,13 +75,13 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, 0x2C88))
         return false;
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_16EC(m, c, 0x2C93))
         return false;
 
     /* 2C93-2C9B */
-    push_al(m, c, 0x17);
+    push_byte_arg(m, c, 0x17);
     if (!call_00BA_19DE(m, c, 0x2C9B))
         return false;
 
@@ -107,22 +102,22 @@ static bool body(machine *m, cpu *c)
     if (!call_03E0_0061(m, c, 0x2CCE))
         return false;
     push16(m, c, c->ax);
-    push_al(m, c, 1);
-    push_al(m, c, 0x1E);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x1E);
     if (!call_00BA_1A29(m, c, 0x2CDA))
         return false;
 
     /* 2CDA-2D0A: apply to target */
     push_far_ptr(m, c, c->ds, 0x6826);
-    push_al(m, c, 8);
-    push_al(m, c, 4);
+    push_byte_arg(m, c, 8);
+    push_byte_arg(m, c, 4);
     if (!call_00B0_004D(m, c, 0x2CED))
         return false;
     push16(m, c, c->ax);
-    push_al(m, c, 2);
+    push_byte_arg(m, c, 2);
     push_far_ptr(m, c, c->ds, 0x6826);
-    push_al(m, c, 3);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 3);
+    push_byte_arg(m, c, 0);
     if (!call_00B0_0043(m, c, 0x2D04))
         return false;
     push16(m, c, c->ax);
@@ -131,14 +126,14 @@ static bool body(machine *m, cpu *c)
 
     /* 2D0A-2D1E */
     push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_ACTOR));
-    push_al(m, c, 0x79);
+    push_byte_arg(m, c, 0x79);
     push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_VAL));
     if (!call_00B0_002A(m, c, 0x2D1E))
         return false;
 
     /* 2D1E-2D32 */
     push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_ACTOR));
-    push_al(m, c, 0x50);
+    push_byte_arg(m, c, 0x50);
     c->ax = xor16(c, c->ax, c->ax);
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);

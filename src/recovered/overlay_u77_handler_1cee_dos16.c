@@ -1,6 +1,7 @@
 /* OVL_0077_1CEE, GAME.OVR unit 77h [1CEEh,1EC8h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 0442)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -30,26 +31,6 @@ static void push_far_at(machine *m, cpu *c, uint16_t seg, uint16_t off)
 {
     push16(m, c, rd16(m, seg, (uint16_t)(off + 2)));
     push16(m, c, rd16(m, seg, off));
-}
-
-static void push_ss_loc(machine *m, cpu *c, uint16_t loc)
-{
-    c->di = (uint16_t)(c->bp - loc);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
 }
 
 static void compute_price(machine *m, cpu *c)
@@ -98,8 +79,8 @@ static void compute_price(machine *m, cpu *c)
 
 static bool sell_item(machine *m, cpu *c)
 {
-    push_ss_loc(m, c, LOC_TXT_1D);
-    push_cs_off(m, c, 0x1CC0);
+    push_local_address(m, c, LOC_TXT_1D);
+    push_cs_pointer(m, c, 0x1CC0);
     if (!call_0AF8_0B0B(m, c, 0x1DF5))
         return false;
     if (!call_00BA_1693(m, c, 0x1DFA))
@@ -129,14 +110,14 @@ static bool sell_item(machine *m, cpu *c)
     c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOC_PART2));
     c->ax = add16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - LOC_PART1)));
     push16(m, c, c->ax);
-    push_ss_loc(m, c, LOC_OUT);
+    push_local_address(m, c, LOC_OUT);
     if (!call_008F_0025(m, c, 0x1E41))
         return false;
 
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) != 0) {
-        push_ss_loc(m, c, LOC_TXT_3F);
-        push_cs_off(m, c, 0x1CC6);
+        push_local_address(m, c, LOC_TXT_3F);
+        push_cs_pointer(m, c, 0x1CC6);
         if (!call_0AF8_0B0B(m, c, 0x1E54))
             return false;
         if (!call_00BA_1693(m, c, 0x1E59))
@@ -184,26 +165,26 @@ static void ovl_0077_1cee(machine *m, cpu *c)
 
     push_far_at(m, c, c->ds, 0x4716);
     push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_ITEM));
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_00BA_0442(m, c, 0x1D74)) return;
 
-    push_al(m, c, 1);
-    push_al(m, c, 0x15);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
-    push_al(m, c, 0x0E);
-    push_al(m, c, 1);
-    push_ss_loc(m, c, LOC_BUF_208);
-    push_cs_off(m, c, 0x1C8B);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x15);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
+    push_byte_arg(m, c, 0x0E);
+    push_byte_arg(m, c, 1);
+    push_local_address(m, c, LOC_BUF_208);
+    push_cs_pointer(m, c, 0x1C8B);
     if (!call_0AF8_0B0B(m, c, 0x1D96)) return;
-    push_ss_loc(m, c, LOC_BUF_108);
+    push_local_address(m, c, LOC_BUF_108);
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - LOC_PRICE)));
     if (!call_00BA_1073(m, c, 0x1DA4)) return;
     if (!call_0AF8_0B98(m, c, 0x1DA9)) return;
-    push_cs_off(m, c, 0x1C9A);
+    push_cs_pointer(m, c, 0x1C9A);
     if (!call_0AF8_0B98(m, c, 0x1DB3)) return;
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_ITEM));
     push16(m, c, c->es);
@@ -211,12 +192,12 @@ static void ovl_0077_1cee(machine *m, cpu *c)
     if (!call_0AF8_0B98(m, c, 0x1DBD)) return;
     if (!call_0709_0768(m, c, 0x1DC2)) return;
 
-    push_ss_loc(m, c, LOC_TXT_17);
-    push_cs_off(m, c, 0x1CB1);
+    push_local_address(m, c, LOC_TXT_17);
+    push_cs_pointer(m, c, 0x1CB1);
     if (!call_0AF8_0B0B(m, c, 0x1DD1)) return;
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
     if (!call_03C5_0039(m, c, 0x1DDF)) return;
     cmp8(c, get_al(c), 0x59);
     if (get_al(c) == 0x59) {
@@ -224,10 +205,10 @@ static void ovl_0077_1cee(machine *m, cpu *c)
             return;
     }
 
-    push_al(m, c, 1);
-    push_al(m, c, 0x15);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x15);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
     if (!call_03F1_0137(m, c, 0x1EC2)) return;
 
     c->sp = c->bp;

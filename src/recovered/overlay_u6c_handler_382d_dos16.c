@@ -1,6 +1,7 @@
 /* OVL_006C_382D, GAME.OVR unit 6Ch [382Dh,3F31h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03F1, 02E8)
@@ -57,12 +58,6 @@ enum {
     DS_5D92 = 0x5D92
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static void push_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 {
     c->di = off;
@@ -72,23 +67,23 @@ static void push_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 
 static bool call_007c(machine *m, cpu *c, uint16_t ret_ip)
 {
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     return call_007C_002F(m, c, ret_ip);
 }
 
 static bool call_35be(machine *m, cpu *c, uint8_t a, uint8_t b, uint8_t d, uint16_t ret_ip)
 {
-    push_al(m, c, a);
-    push_al(m, c, b);
-    push_al(m, c, d);
+    push_byte_arg(m, c, a);
+    push_byte_arg(m, c, b);
+    push_byte_arg(m, c, d);
     push16(m, c, c->bp);
     return call_near_35BE(m, c, ret_ip);
 }
 
 static bool call_34df(machine *m, cpu *c, uint8_t a, uint8_t b, uint16_t ret_ip)
 {
-    push_al(m, c, a);
-    push_al(m, c, b);
+    push_byte_arg(m, c, a);
+    push_byte_arg(m, c, b);
     push16(m, c, c->bp);
     return call_near_34DF(m, c, ret_ip);
 }
@@ -96,9 +91,9 @@ static bool call_34df(machine *m, cpu *c, uint8_t a, uint8_t b, uint16_t ret_ip)
 static bool draw_label(machine *m, cpu *c, uint8_t a, uint8_t b, uint8_t d,
                        uint16_t local_off, uint16_t cs_off, uint16_t r1, uint16_t r2)
 {
-    push_al(m, c, a);
-    push_al(m, c, b);
-    push_al(m, c, d);
+    push_byte_arg(m, c, a);
+    push_byte_arg(m, c, b);
+    push_byte_arg(m, c, d);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - local_off));
     push_ptr(m, c, c->cs, cs_off);
     if (!call_0AF8_0B0B(m, c, r1))
@@ -108,7 +103,7 @@ static bool draw_label(machine *m, cpu *c, uint8_t a, uint8_t b, uint8_t d,
 
 static bool key_in_37f6(machine *m, cpu *c, uint16_t ret_ip)
 {
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
     push_ptr(m, c, c->cs, 0x37F6);
     return call_0AF8_0DC0(m, c, ret_ip);
 }
@@ -228,11 +223,11 @@ static bool prompt_inner(machine *m, cpu *c)
     if (!call_0AF8_0B98(m, c, 0x39E5))
         return false;
 
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_CANCEL));
     if (!call_03C5_002A(m, c, 0x39FE))
         return false;
@@ -593,7 +588,7 @@ static bool finish_inner(machine *m, cpu *c)
     if (!call_03C5_002F(m, c, 0x3EBC))
         return false;
 
-    push_al(m, c, 0x0C);
+    push_byte_arg(m, c, 0x0C);
     if (!call_03E9_002F(m, c, 0x3EC4))
         return false;
 
@@ -604,8 +599,8 @@ static bool finish_inner(machine *m, cpu *c)
         push_ptr(m, c, c->cs, 0x3816);
         if (!call_0AF8_0B0B(m, c, 0x3EDA))
             return false;
-        push_al(m, c, 0);
-        push_al(m, c, 0x0B);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0x0B);
         if (!call_03E9_0034(m, c, 0x3EE5))
             return false;
 
@@ -613,8 +608,8 @@ static bool finish_inner(machine *m, cpu *c)
         push_ptr(m, c, c->cs, 0x3816);
         if (!call_0AF8_0B0B(m, c, 0x3EF4))
             return false;
-        push_al(m, c, 1);
-        push_al(m, c, 0x0C);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 0x0C);
         if (!call_03E9_0034(m, c, 0x3EFF))
             return false;
     }
@@ -624,9 +619,9 @@ static bool finish_inner(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x3F0E))
         return false;
 
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
     if (!call_03C5_0039(m, c, 0x3F1C))
         return false;
 
@@ -636,12 +631,12 @@ static bool finish_inner(machine *m, cpu *c)
 
 static bool body(machine *m, cpu *c)
 {
-    push_al(m, c, 1);
-    push_al(m, c, 1);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_TITLE_BUF));
     push_ptr(m, c, c->cs, 0x37C8);
     if (!call_0AF8_0B0B(m, c, 0x3855))

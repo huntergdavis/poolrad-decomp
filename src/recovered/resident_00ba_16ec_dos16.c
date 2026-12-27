@@ -1,6 +1,7 @@
 /* RES_00BA_16EC, START.EXE segment 0BAh [16ECh,17E3h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(03F1, 0137)
@@ -9,12 +10,6 @@ DOS16_CALL_FAR(0709, 0768)
 DOS16_CALL_FAR(03F1, 0000)
 DOS16_CALL_FAR(0709, 0DBE)
 DOS16_CALL_NEAR(17E3)
-
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
 
 /* Copy a message to a stack buffer and display it in the active window. */
 static void res_00ba_16ec(machine *m, cpu *c)
@@ -37,30 +32,30 @@ static void res_00ba_16ec(machine *m, cpu *c)
     }
 
     if (sub8(c, rd8(m, c->ds, 0x49F3u), 5u) == 0u) {
-        push_al(m, c, 0x17u);
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 8u)));
-        push_al(m, c, 0x26u);
-        push_al(m, c, 0x15u);
+        push_byte_arg(m, c, 0x17u);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 8u)));
+        push_byte_arg(m, c, 0x26u);
+        push_byte_arg(m, c, 0x15u);
         if (!call_03F1_0137(m, c, 0x1720u)) {
             return;
         }
 
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x10u)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0Eu)));
-        push_al(m, c, 0x17u);
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 8u)));
-        push_al(m, c, 0u);
+        push_byte_arg(m, c, 0x17u);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 8u)));
+        push_byte_arg(m, c, 0u);
         if (!call_near_1816(m, c, 0x1734u)) {
             return;
         }
 
-        push_al(m, c, 0x17u);
+        push_byte_arg(m, c, 0x17u);
         c->ax = inc16(c, xor16(c, rd8(m, c->ss, (uint16_t)(c->bp + 8u)), 0u));
         push16(m, c, c->ax);
-        push_al(m, c, 0x26u);
-        push_al(m, c, 0x15u);
-        push_al(m, c, 0x0Au);
-        push_al(m, c, 1u);
+        push_byte_arg(m, c, 0x26u);
+        push_byte_arg(m, c, 0x15u);
+        push_byte_arg(m, c, 0x0Au);
+        push_byte_arg(m, c, 1u);
         push16(m, c, c->ss);
         push16(m, c, buf);
         c->di = buf;
@@ -75,41 +70,41 @@ static void res_00ba_16ec(machine *m, cpu *c)
         } else {
             row = 0x11u;
             wr8(m, c->ss, (uint16_t)(c->bp - 0x101u), row);
-            push_al(m, c, 1u);
-            push_al(m, c, row);
-            push_al(m, c, 0x26u);
-            push_al(m, c, 0x16u);
-            push_al(m, c, 0u);
+            push_byte_arg(m, c, 1u);
+            push_byte_arg(m, c, row);
+            push_byte_arg(m, c, 0x26u);
+            push_byte_arg(m, c, 0x16u);
+            push_byte_arg(m, c, 0u);
             if (!call_03F1_0000(m, c, 0x1780u)) {
                 return;
             }
         }
 
-        push_al(m, c, 1u);
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x101u)));
-        push_al(m, c, 0x26u);
-        push_al(m, c, 0x16u);
+        push_byte_arg(m, c, 1u);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x101u)));
+        push_byte_arg(m, c, 0x26u);
+        push_byte_arg(m, c, 0x16u);
         if (!call_03F1_0137(m, c, 0x1793u)) {
             return;
         }
 
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x10u)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0x0Eu)));
-        push_al(m, c, 1u);
+        push_byte_arg(m, c, 1u);
         c->ax = inc16(c, xor16(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x101u)), 0u));
         push16(m, c, c->ax);
-        push_al(m, c, 0u);
+        push_byte_arg(m, c, 0u);
         if (!call_near_1816(m, c, 0x17ABu)) {
             return;
         }
 
-        push_al(m, c, 1u);
+        push_byte_arg(m, c, 1u);
         c->ax = inc16(c, inc16(c, xor16(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x101u)), 0u)));
         push16(m, c, c->ax);
-        push_al(m, c, 0x26u);
-        push_al(m, c, 0x16u);
-        push_al(m, c, 0x0Au);
-        push_al(m, c, 1u);
+        push_byte_arg(m, c, 0x26u);
+        push_byte_arg(m, c, 0x16u);
+        push_byte_arg(m, c, 0x0Au);
+        push_byte_arg(m, c, 1u);
         push16(m, c, c->ss);
         push16(m, c, buf);
         c->di = buf;

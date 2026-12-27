@@ -1,6 +1,7 @@
 /* OVL_0020_1527, GAME.OVR unit 20h [1527h,1671h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(04C9)
 DOS16_CALL_NEAR(11AC)
@@ -12,12 +13,6 @@ DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03F1, 02E8)
 DOS16_CALL_FAR(0709, 0768)
 DOS16_CALL_FAR(0709, 0BF5)
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static bool body(machine *m, cpu *c)
 {
@@ -86,12 +81,12 @@ static bool body(machine *m, cpu *c)
         c->di = les(m, c, c->ds, 0x49D6);
         wr16(m, c->es, (uint16_t)(c->di + 0x58E), 0x0080);
 
-        push_al(m, c, 1);
-        push_al(m, c, 1);
-        push_al(m, c, 0x26);
-        push_al(m, c, 0x16);
-        push_al(m, c, 0);
-        push_al(m, c, 0x0F);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 0x26);
+        push_byte_arg(m, c, 0x16);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0x0F);
         c->di = (uint16_t)(c->bp - 0x11);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -106,12 +101,12 @@ static bool body(machine *m, cpu *c)
         wr8(m, c->ds, 0x5E24, 2);
         wr8(m, c->ds, 0x5E25, 6);
 
-        push_al(m, c, 2);
-        push_al(m, c, 5);
-        push_al(m, c, 0x25);
-        push_al(m, c, 0x16);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 2);
+        push_byte_arg(m, c, 5);
+        push_byte_arg(m, c, 0x25);
+        push_byte_arg(m, c, 0x16);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 1);
         c->di = (uint16_t)(c->bp - 0x3E);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -123,7 +118,7 @@ static bool body(machine *m, cpu *c)
         if (!call_0709_0768(m, c, 0x161A))
             return false;
 
-        push_al(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0D);
         c->di = (uint16_t)(c->bp - 0x22);
         push16(m, c, c->ss);
         push16(m, c, c->di);

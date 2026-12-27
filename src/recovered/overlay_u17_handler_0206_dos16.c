@@ -1,26 +1,21 @@
 /* OVL_0017_0206, GAME.OVR unit 17h [0206h,0621h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03F1, 02E8)
 DOS16_CALL_FAR(0709, 0626)
 DOS16_CALL_NEAR(0000)
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool draw_box(machine *m, cpu *c, uint8_t y1, uint8_t y2, uint16_t ret1, uint16_t ret2)
 {
-    push_al(m, c, 1);
-    push_al(m, c, y1);
-    push_al(m, c, 0x26);
-    push_al(m, c, y2);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, y1);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, y2);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     c->di = (uint16_t)(c->bp - 1);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -82,9 +77,9 @@ static bool body(machine *m, cpu *c)
 
     for (size_t i = 0; i < sizeof(ITEMS) / sizeof(ITEMS[0]); i++) {
         const text_item *t = &ITEMS[i];
-        push_al(m, c, t->x);
-        push_al(m, c, t->y);
-        push_al(m, c, t->color);
+        push_byte_arg(m, c, t->x);
+        push_byte_arg(m, c, t->y);
+        push_byte_arg(m, c, t->color);
         c->di = (uint16_t)(c->bp - t->buf);
         push16(m, c, c->ss);
         push16(m, c, c->di);

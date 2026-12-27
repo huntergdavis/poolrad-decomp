@@ -1,6 +1,7 @@
 /* OVL_001C_179B, GAME.OVR unit 1Ch [179Bh,18F8h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0028, 0025)
 DOS16_CALL_FAR(0022, 0025)
@@ -20,12 +21,6 @@ enum {
     LOCAL_STR_9 = 0x09
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool push_str_call_03e9_0034(machine *m, cpu *c, uint8_t a, uint8_t b,
                                     uint16_t ret_b0b, uint16_t ret_0034)
 {
@@ -37,8 +32,8 @@ static bool push_str_call_03e9_0034(machine *m, cpu *c, uint8_t a, uint8_t b,
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, ret_b0b))
         return false;
-    push_al(m, c, a);
-    push_al(m, c, b);
+    push_byte_arg(m, c, a);
+    push_byte_arg(m, c, b);
     return call_03E9_0034(m, c, ret_0034);
 }
 
@@ -83,9 +78,9 @@ static bool body(machine *m, cpu *c)
         }
     } else {
         /* 17F7..1831 */
-        push_al(m, c, rd8(m, c->ds, 0x6AAD));
-        push_al(m, c, rd8(m, c->ds, 0x6AAE));
-        push_al(m, c, rd8(m, c->ds, 0x6AAF));
+        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
+        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
+        push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
         if (!call_002B_003E(m, c, 0x1808)) /* 1803 LCALL 002B:003E */
             return false;
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -119,8 +114,8 @@ static bool body(machine *m, cpu *c)
             push16(m, c, c->di);
             if (!call_0AF8_0B0B(m, c, 0x184C)) /* 1847 LCALL 0AF8:0B0B */
                 return false;
-            push_al(m, c, 0);
-            push_al(m, c, 0x28);
+            push_byte_arg(m, c, 0);
+            push_byte_arg(m, c, 0x28);
             if (!call_03E9_0025(m, c, 0x1857)) /* 1852 LCALL 03E9:0025 */
                 return false;
 
@@ -158,7 +153,7 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->di);
     c->ax = 2;
     push16(m, c, c->ax);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_0AF8_16A8(m, c, 0x18EA)) /* 18E5 LCALL 0AF8:16A8 */
         return false;
     wr8(m, c->ds, 0x84E0, 0);

@@ -1,6 +1,7 @@
 /* OVL_0038_19D9, GAME.OVR unit 38h [19D9h,1A19h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 008E)
 DOS16_CALL_NEAR(001F)
@@ -12,26 +13,14 @@ DOS16_CALL_NEAR(001F)
 enum { ITEM = 0x08, RECORD = 0x0C, LOCAL = 1 };
 
 /* Push the far pointer stored in the frame: segment first, then offset. */
-static void push_frame_pointer(machine *m, cpu *c, uint16_t slot)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
-}
-
 /* MOV AL,value; PUSH AX -- AX is pushed whole, so AH keeps whatever it held. */
-static void push_al_value(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Everything between the prologue and the shared epilogue at 1A13h. Returns false
  * when a callee never came back. */
 static bool body(machine *m, cpu *c)
 {
-    push_frame_pointer(m, c, RECORD);
+    push_frame_far_pointer(m, c, RECORD);
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + RECORD));
-    push_al_value(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x11B)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x11B)));
     if (!call_00B0_008E(m, c, 0x19F3))         /* its 3 pushed words = 6 argument bytes */
         return false;
 
@@ -39,10 +28,10 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) != 0)
         return true;                             /* JNE 1A13h skips the second block */
 
-    push_frame_pointer(m, c, RECORD);
-    push_al_value(m, c, 0x4E);
+    push_frame_far_pointer(m, c, RECORD);
+    push_byte_arg(m, c, 0x4E);
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ITEM));
-    push_al_value(m, c, rd8(m, c->es, (uint16_t)(c->di + 3)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 3)));
     c->ax = 1;
     push16(m, c, c->ax);
     if (!call_near_001F(m, c, 0x1A10))         /* its 5 pushed words = 10 argument bytes */

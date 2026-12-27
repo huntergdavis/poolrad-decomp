@@ -1,6 +1,7 @@
 /* OVL_006C_33E7, GAME.OVR unit 6Ch [33E7h,34DFh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03D0, 0034)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -22,12 +23,6 @@ enum {
 #define LOC_PTR_HI(bp) ((uint16_t)((bp) - 0x06))
 #define LOC_09(bp) ((uint16_t)((bp) - 0x09))
 #define LOC_18(bp) ((uint16_t)((bp) - 0x18))
-
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
 
 static bool call_b0b(machine *m, cpu *c, uint16_t loc_off, uint16_t cs_off, uint16_t ret_ip)
 {
@@ -78,11 +73,11 @@ static bool body(machine *m, cpu *c)
         if (!call_b0b(m, c, LOC_18(c->bp), 0x33D8, 0x3430))
             return false;
 
-        push_al(m, c, 0);
-        push_al(m, c, 0x0F);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0);
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0x0F);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
         c->di = LOC_B2(c->bp);
         push16(m, c, c->ss);
         push16(m, c, c->di);

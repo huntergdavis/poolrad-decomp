@@ -1,6 +1,7 @@
 /* OVL_0038_1A19, GAME.OVR unit 38h [1A19h,1A4Ch).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 004D)
 DOS16_CALL_FAR(00B0, 007F)
@@ -18,12 +19,6 @@ static void load_field_list(machine *m, cpu *c)
 }
 
 /* MOV AL,value; PUSH AX. AH is left alone, and AX is pushed whole. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Everything between the prologue and the epilogue. Returns false when a
  * callee never came back, in which case nothing more may change. */
 static bool body(machine *m, cpu *c)
@@ -33,14 +28,14 @@ static bool body(machine *m, cpu *c)
     load_field_list(m, c);
     push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x0C)));
     push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x0A)));
-    push_al(m, c, 2);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 2);
+    push_byte_arg(m, c, 0x0A);
     if (!call_00B0_004D(m, c, 0x1A3C))
         return false;
 
     push16(m, c, c->ax);                 /* the callee's AX, pushed as is */
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     return call_00B0_007F(m, c, 0x1A48);
 }
 

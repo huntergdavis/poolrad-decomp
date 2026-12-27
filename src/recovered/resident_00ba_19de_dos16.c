@@ -1,6 +1,7 @@
 /* RES_00BA_19DE, START.EXE segment BAh [19DEh,1A29h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(1892)
 
@@ -8,19 +9,13 @@ DOS16_CALL_NEAR(1892)
 enum { ARG_TARGET = 0x06 };
 
 /* MOV AL,value; PUSH AX. The high byte pushed is whatever AH holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Push the target byte and three constant bytes, then invoke helper 1892h. */
 static bool call_entry(machine *m, cpu *c, uint8_t a, uint8_t b, uint8_t d, uint16_t ret_ip)
 {
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_TARGET)));
-    push_al(m, c, a);
-    push_al(m, c, b);
-    push_al(m, c, d);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_TARGET)));
+    push_byte_arg(m, c, a);
+    push_byte_arg(m, c, b);
+    push_byte_arg(m, c, d);
     return call_near_1892(m, c, ret_ip);
 }
 

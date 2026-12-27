@@ -1,6 +1,7 @@
 /* OVL_03C6_02D5, GAME.OVR unit 3C6h [02D5h,03A0h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(052B)
 DOS16_CALL_NEAR(04BE)
@@ -23,12 +24,6 @@ enum {
 };
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* DI = the byte at [bp - 3], times 4 for an index into the far pointers at DS:65B9. */
 static uint16_t load_index(machine *m, cpu *c, bool times_4)
 {
@@ -64,14 +59,14 @@ static bool lookup_slot(machine *m, cpu *c)
     uint8_t rel_y = compute_offset(m, c, 3, ARG_Y);
     wr8(m, c->ss, (uint16_t)(c->bp - 2), rel_y);
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
+    push_byte_arg(m, c, 0);
     if (!call_near_052B(m, c, 0x0312))
         return false;
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
     c->di = (uint16_t)(c->bp - 3);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -92,7 +87,7 @@ static bool invoke_for_slot(machine *m, cpu *c)
     uint16_t ptr_off = load_index(m, c, true);
     push16(m, c, rd16(m, c->ds, (uint16_t)(ptr_off + DS_PTR_65B9 + 2)));
     push16(m, c, rd16(m, c->ds, (uint16_t)(ptr_off + DS_PTR_65B9)));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_near_071A(m, c, 0x0348))
         return false;
 
@@ -101,21 +96,21 @@ static bool invoke_for_slot(machine *m, cpu *c)
         return true;
 
     uint16_t tbl_off = load_index(m, c, false);
-    push_al(m, c, rd8(m, c->ds, (uint16_t)(tbl_off + DS_TBL_604A)));
+    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(tbl_off + DS_TBL_604A)));
 
     tbl_off = load_index(m, c, false);
-    push_al(m, c, rd8(m, c->ds, (uint16_t)(tbl_off + DS_TBL_6092)));
+    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(tbl_off + DS_TBL_6092)));
 
     ptr_off = load_index(m, c, true);
     c->di = les(m, c, c->ds, (uint16_t)(ptr_off + DS_PTR_65B9));
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
-    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 9)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 9)));
 
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
 
     ptr_off = load_index(m, c, true);
     c->di = les(m, c, c->ds, (uint16_t)(ptr_off + DS_PTR_65B9));
-    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0xBF)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0xBF)));
 
     return call_03E9_0039(m, c, 0x039A);
 }

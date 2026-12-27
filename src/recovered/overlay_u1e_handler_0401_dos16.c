@@ -1,6 +1,7 @@
 /* OVL_001E_0401, GAME.OVR unit 1Eh [0401h,04F8h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(00BF)
@@ -10,12 +11,6 @@ DOS16_CALL_FAR(00B0, 0089)
 enum {
     ARG_TIER = 0x06
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static bool ask_and_grant(machine *m, cpu *c, uint16_t loc_str, uint16_t src_cs_off,
                           uint16_t cost, uint8_t dice, uint8_t bonus,
@@ -45,8 +40,8 @@ static bool ask_and_grant(machine *m, cpu *c, uint16_t loc_str, uint16_t src_cs_
     if (answer != 0x59)
         return true;
 
-    push_al(m, c, dice);
-    push_al(m, c, 8);
+    push_byte_arg(m, c, dice);
+    push_byte_arg(m, c, 8);
     if (!call_00B0_0048(m, c, r_roll))
         return false;
 
@@ -61,8 +56,8 @@ static bool ask_and_grant(machine *m, cpu *c, uint16_t loc_str, uint16_t src_cs_
 
     push16(m, c, rd16(m, c->ds, 0x5D94));
     push16(m, c, rd16(m, c->ds, 0x5D92));
-    push_al(m, c, rd8(m, c->ss, loc_amount));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ss, loc_amount));
+    push_byte_arg(m, c, 0);
     if (!call_00B0_0089(m, c, r_grant))
         return false;
 

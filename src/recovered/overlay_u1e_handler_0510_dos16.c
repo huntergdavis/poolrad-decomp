@@ -1,6 +1,7 @@
 /* OVL_001E_0510, GAME.OVR unit 1Eh [0510h,072Eh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(0013)
@@ -18,17 +19,10 @@ enum {
 };
 
 /* Push the address of local buffer ss:(bp - disp). */
-static void push_local_addr(machine *m, cpu *c, uint16_t disp)
-{
-    c->di = (uint16_t)(c->bp - disp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Copy a CS string into local buffer ss:(bp - disp). */
 static bool copy_cs_str(machine *m, cpu *c, uint16_t disp, uint16_t cs_off, uint16_t ret_ip)
 {
-    push_local_addr(m, c, disp);
+    push_local_address(m, c, disp);
     c->di = cs_off;
     push16(m, c, c->cs);
     push16(m, c, c->di);

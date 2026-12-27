@@ -1,6 +1,7 @@
 /* OVL_0086_331A, GAME.OVR unit 86h [331Ah,3413h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -22,25 +23,6 @@ enum {
     LOCAL_BUF_C = 0x129
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
-static void push_frame_ptr(machine *m, cpu *c, uint16_t slot)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
-}
-
-static void push_local_ptr(machine *m, cpu *c, uint16_t neg_off)
-{
-    c->di = (uint16_t)(c->bp - neg_off);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 static void push_indexed_entry(machine *m, cpu *c)
 {
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_INDEX)));
@@ -59,7 +41,7 @@ static bool body(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR_A));
     push16(m, c, c->es);
     push16(m, c, c->di);
-    push_local_ptr(m, c, LOCAL_BUF_A);
+    push_local_address(m, c, LOCAL_BUF_A);
     c->ax = 0x0028;
     push16(m, c, c->ax);
     if (!call_0AF8_0B25(m, c, 0x3334)) /* 332F LCALL 0AF8:0B25 */
@@ -70,8 +52,8 @@ static bool body(machine *m, cpu *c)
     cmp8(c, value, 5);
     if (value == 5) {
         /* 333B..3350 */
-        push_frame_ptr(m, c, ARG_PTR_B);
-        push_local_ptr(m, c, LOCAL_BUF_B);
+        push_frame_far_pointer(m, c, ARG_PTR_B);
+        push_local_address(m, c, LOCAL_BUF_B);
         c->di = 0x3305;
         push16(m, c, c->cs);
         push16(m, c, c->di);
@@ -79,24 +61,24 @@ static bool body(machine *m, cpu *c)
             return false;
 
         /* 3350..335B */
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x01);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x01);
         if (!call_00BA_16EC(m, c, 0x335B)) /* 3356 LCALL 00BA:16EC */
             return false;
 
         /* 335B..336C */
-        push_al(m, c, 0x00);
-        push_al(m, c, 0x17);
-        push_al(m, c, 0x27);
-        push_al(m, c, 0x17);
+        push_byte_arg(m, c, 0x00);
+        push_byte_arg(m, c, 0x17);
+        push_byte_arg(m, c, 0x27);
+        push_byte_arg(m, c, 0x17);
         if (!call_03F1_0137(m, c, 0x336C)) /* 3367 LCALL 03F1:0137 */
             return false;
 
         /* 336C..3385 */
-        push_al(m, c, 0x00);
-        push_al(m, c, 0x17);
-        push_al(m, c, 0x0A);
-        push_local_ptr(m, c, LOCAL_BUF_C);
+        push_byte_arg(m, c, 0x00);
+        push_byte_arg(m, c, 0x17);
+        push_byte_arg(m, c, 0x0A);
+        push_local_address(m, c, LOCAL_BUF_C);
         c->di = 0x3313;
         push16(m, c, c->cs);
         push16(m, c, c->di);
@@ -113,18 +95,18 @@ static bool body(machine *m, cpu *c)
     }
 
     /* 33A3..33B4 */
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x12);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x12);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
     if (!call_03F1_0137(m, c, 0x33B4)) /* 33AF LCALL 03F1:0137 */
         return false;
 
     /* 33B4..33C8 */
-    push_frame_ptr(m, c, ARG_PTR_B);
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x13);
-    push_al(m, c, 0x00);
+    push_frame_far_pointer(m, c, ARG_PTR_B);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x13);
+    push_byte_arg(m, c, 0x00);
     if (!call_00BA_1816(m, c, 0x33C8)) /* 33C3 LCALL 00BA:1816 */
         return false;
 
@@ -135,16 +117,16 @@ static bool body(machine *m, cpu *c)
     c->ax = inc16(c, c->ax);
     c->ax = inc16(c, c->ax);
     push16(m, c, c->ax);
-    push_al(m, c, 0x13);
-    push_al(m, c, 0x0A);
-    push_local_ptr(m, c, LOCAL_BUF_A);
+    push_byte_arg(m, c, 0x13);
+    push_byte_arg(m, c, 0x0A);
+    push_local_address(m, c, LOCAL_BUF_A);
     if (!call_0709_0626(m, c, 0x33E3)) /* 33DE LCALL 0709:0626 */
         return false;
 
     /* 33E3..3403 */
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x14);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x14);
+    push_byte_arg(m, c, 0x0A);
     push_indexed_entry(m, c);
     if (!call_0709_0626(m, c, 0x3403)) /* 33FE LCALL 0709:0626 */
         return false;

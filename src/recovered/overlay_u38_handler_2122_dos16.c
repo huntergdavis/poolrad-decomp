@@ -1,6 +1,7 @@
 /* OVL_0038_2122, GAME.OVR unit 38h [2122h,23A4h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 1037)
 DOS16_CALL_FAR(0AF8, 0B98)
@@ -34,12 +35,6 @@ enum {
     LOC_M136 = 0x136,
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static void push_arg_p8(machine *m, cpu *c)
 {
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_P8 + 2)));
@@ -51,43 +46,29 @@ static void load_arg_p8(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_P8));
 }
 
-static void push_ss_local(machine *m, cpu *c, uint16_t neg_off)
-{
-    c->di = (uint16_t)(c->bp - neg_off);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
 static bool body(machine *m, cpu *c)
 {
     /* Branch on [bp+6] <= 1 (unsigned). */
     uint8_t arg6 = rd8(m, c->ss, (uint16_t)(c->bp + ARG_B6));
     cmp8(c, arg6, 1);
     if (arg6 > 1) {
-        push_ss_local(m, c, LOC_M136);
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_B6)));
+        push_local_address(m, c, LOC_M136);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_B6)));
         if (!call_00BA_1037(m, c, 0x213E))
             return false;
 
-        push_cs_off(m, c, 0x20DF);
+        push_cs_pointer(m, c, 0x20DF);
         if (!call_0AF8_0B98(m, c, 0x2148))
             return false;
 
-        push_ss_local(m, c, LOC_M29);
+        push_local_address(m, c, LOC_M29);
         c->ax = 0x0028;
         push16(m, c, c->ax);
         if (!call_0AF8_0B25(m, c, 0x2156))
             return false;
     } else {
-        push_cs_off(m, c, 0x20E7);
-        push_ss_local(m, c, LOC_M29);
+        push_cs_pointer(m, c, 0x20E7);
+        push_local_address(m, c, LOC_M29);
         c->ax = 0x0028;
         push16(m, c, c->ax);
         if (!call_0AF8_0B25(m, c, 0x216B))
@@ -96,17 +77,17 @@ static bool body(machine *m, cpu *c)
 
     /* Pass [bp+8], ss:[bp-0x136], and cs:0x20EF to 0AF8:0B0B, then ss:[bp-0x29] to 0AF8:0B98. */
     push_arg_p8(m, c);
-    push_ss_local(m, c, LOC_M136);
-    push_cs_off(m, c, 0x20EF);
+    push_local_address(m, c, LOC_M136);
+    push_cs_pointer(m, c, 0x20EF);
     if (!call_0AF8_0B0B(m, c, 0x2181))
         return false;
 
-    push_ss_local(m, c, LOC_M29);
+    push_local_address(m, c, LOC_M29);
     if (!call_0AF8_0B98(m, c, 0x218B))
         return false;
 
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x01);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x01);
     if (!call_00BA_16EC(m, c, 0x2196))
         return false;
 
@@ -116,9 +97,9 @@ static bool body(machine *m, cpu *c)
     cmp8(c, b10c, 1);
     if (b10c == 1) {
         push_arg_p8(m, c);
-        push_al(m, c, 8);
-        push_ss_local(m, c, LOC_M46);
-        push_cs_off(m, c, 0x20FB);
+        push_byte_arg(m, c, 8);
+        push_local_address(m, c, LOC_M46);
+        push_cs_pointer(m, c, 0x20FB);
         if (!call_0AF8_0B0B(m, c, 0x21B9))
             return false;
         if (!call_near_0058(m, c, 0x21BD))
@@ -177,17 +158,17 @@ static bool body(machine *m, cpu *c)
             idiv16(c, c->cx);
             wr8(m, c->ss, (uint16_t)(c->bp - LOC_M35), get_al(c));
 
-            push_ss_local(m, c, LOC_M44);
-            push_cs_off(m, c, 0x210B);
+            push_local_address(m, c, LOC_M44);
+            push_cs_pointer(m, c, 0x210B);
             if (!call_0AF8_0B0B(m, c, 0x223E))
                 return false;
 
             load_arg_p8(m, c);
-            push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x32)));
+            push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x32)));
             load_arg_p8(m, c);
-            push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x11B)));
+            push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x11B)));
             load_arg_p8(m, c);
-            push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x75)));
+            push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x75)));
             if (!call_03EE_0025(m, c, 0x225C))
                 return false;
 
@@ -245,9 +226,9 @@ static bool body(machine *m, cpu *c)
             cmp8(c, (uint8_t)v73, 2);
             if (v73 < 2) {
                 push_arg_p8(m, c);
-                push_al(m, c, 8);
-                push_ss_local(m, c, LOC_M47);
-                push_cs_off(m, c, 0x20FB);
+                push_byte_arg(m, c, 8);
+                push_local_address(m, c, LOC_M47);
+                push_cs_pointer(m, c, 0x20FB);
                 if (!call_0AF8_0B0B(m, c, 0x22D9))
                     return false;
                 if (!call_near_0058(m, c, 0x22DD))
@@ -295,9 +276,9 @@ static bool body(machine *m, cpu *c)
                     cmp8(c, v10c, 6);
                     if (v10c != 6) {
                         push_arg_p8(m, c);
-                        push_al(m, c, 6);
-                        push_ss_local(m, c, LOC_M41);
-                        push_cs_off(m, c, 0x2118);
+                        push_byte_arg(m, c, 6);
+                        push_local_address(m, c, LOC_M41);
+                        push_cs_pointer(m, c, 0x2118);
                         if (!call_0AF8_0B0B(m, c, 0x234F))
                             return false;
                         if (!call_near_0058(m, c, 0x2353))

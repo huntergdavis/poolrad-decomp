@@ -1,18 +1,13 @@
 /* OVL_0086_3058, GAME.OVR unit 86h [3058h,3092h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 004D)
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(08C3)
 
 /* Push AL (whole AX, AH kept from before) after MOV AL,value. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static void ovl_0086_3058(machine *m, cpu *c)
 {
     /* Prologue: save BP, new frame, reserve 2 bytes. SUB SP sets FLAGS
@@ -24,10 +19,10 @@ static void ovl_0086_3058(machine *m, cpu *c)
     /* First far call: five words pushed, the callee removes only its two. */
     set_al(c, rd8(m, c->ds, 0x681B));
     push16(m, c, c->ax);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 2);
-    push_al(m, c, 4);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 2);
+    push_byte_arg(m, c, 4);
     if (!call_00B0_004D(m, c, 0x3073))
         return;
 
@@ -36,7 +31,7 @@ static void ovl_0086_3058(machine *m, cpu *c)
     c->ax = inc16(c, c->ax);
     c->ax = inc16(c, c->ax);
     push16(m, c, c->ax);
-    push_al(m, c, 8);
+    push_byte_arg(m, c, 8);
 
     /* Argument: the far pointer ss:(bp-1h). LEA only computes the address. */
     c->di = (uint16_t)(c->bp - 1);

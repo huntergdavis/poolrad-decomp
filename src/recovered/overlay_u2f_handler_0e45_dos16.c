@@ -1,6 +1,7 @@
 /* OVL_002F_0E45, GAME.OVR unit 2Fh [0E45h,0FF3h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 2E03)
 DOS16_CALL_FAR(00BA, 2E46)
@@ -34,47 +35,21 @@ enum {
 };
 
 /* Push a far pointer stored at ss:(bp + off) (segment word first, then offset word). */
-static void push_frame_ptr(machine *m, cpu *c, uint16_t off)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + off + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + off)));
-}
-
 /* Push the address of local buffer ss:(bp - disp). */
-static void push_local_addr(machine *m, cpu *c, uint16_t disp)
-{
-    c->di = (uint16_t)(c->bp - disp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Push the address of cs:off. */
-static void push_cs_addr(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Append cs:cs_off to local string ss:(bp - 0x29) via temp buffer ss:(bp - 0x12A). */
 static bool append_cs_str(machine *m, cpu *c, uint16_t cs_off,
                           uint16_t ret_copy, uint16_t ret_cat, uint16_t ret_store)
 {
-    push_local_addr(m, c, 0x12A);
-    push_local_addr(m, c, 0x29);
+    push_local_address(m, c, 0x12A);
+    push_local_address(m, c, 0x29);
     if (!call_0AF8_0B0B(m, c, ret_copy))
         return false;
-    push_cs_addr(m, c, cs_off);
+    push_cs_pointer(m, c, cs_off);
     if (!call_0AF8_0B98(m, c, ret_cat))
         return false;
-    push_local_addr(m, c, 0x29);
+    push_local_address(m, c, 0x29);
     c->ax = MENU_STRLEN;
     push16(m, c, c->ax);
     return call_0AF8_0B25(m, c, ret_store);
@@ -83,14 +58,14 @@ static bool append_cs_str(machine *m, cpu *c, uint16_t cs_off,
 /* Build the menu string in ss:(bp - 0x29). */
 static bool build_menu(machine *m, cpu *c)
 {
-    push_frame_ptr(m, c, ARG_PTR);
+    push_frame_far_pointer(m, c, ARG_PTR);
     if (!call_00BA_2E03(m, c, 0x0E62))
         return false;
 
     bool include_dfe = true;
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) != 0) {
-        push_frame_ptr(m, c, ARG_PTR);
+        push_frame_far_pointer(m, c, ARG_PTR);
         if (!call_00BA_2E46(m, c, 0x0E71))
             return false;
         set_al(c, or8(c, get_al(c), get_al(c)));
@@ -105,7 +80,7 @@ static bool build_menu(machine *m, cpu *c)
     if (!append_cs_str(m, c, CS_STR_0E05, 0x0EAD, 0x0EB7, 0x0EC5))
         return false;
 
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_near_0FFF(m, c, 0x0ECC))
         return false;
     set_al(c, or8(c, get_al(c), get_al(c)));
@@ -122,7 +97,7 @@ static bool dispatch_choice(machine *m, cpu *c, uint8_t ch)
 {
     cmp8(c, ch, 0x47);
     if (ch == 0x47) {
-        push_frame_ptr(m, c, ARG_PTR);
+        push_frame_far_pointer(m, c, ARG_PTR);
         if (!call_00BA_2686(m, c, 0x0F85))
             return false;
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT));
@@ -140,7 +115,7 @@ static bool dispatch_choice(machine *m, cpu *c, uint8_t ch)
     }
     cmp8(c, ch, 0x51);
     if (ch == 0x51) {
-        push_frame_ptr(m, c, ARG_PTR);
+        push_frame_far_pointer(m, c, ARG_PTR);
         if (!call_00BA_2637(m, c, 0x0FB6))
             return false;
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT));
@@ -149,12 +124,12 @@ static bool dispatch_choice(machine *m, cpu *c, uint8_t ch)
     }
     cmp8(c, ch, 0x42);
     if (ch == 0x42) {
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 1);
         if (!call_near_0FFF(m, c, 0x0FC9))
             return false;
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT));
         wr8(m, c->es, c->di, get_al(c));
-        push_frame_ptr(m, c, ARG_PTR);
+        push_frame_far_pointer(m, c, ARG_PTR);
         if (!call_00BA_2637(m, c, 0x0FDA))
             return false;
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT));
@@ -179,8 +154,8 @@ static bool body(machine *m, cpu *c)
 
     wr8(m, c->ss, (uint16_t)(c->bp - 0x2A), 0x20);
     for (;;) {
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x2A)));
-        push_cs_addr(m, c, CS_SET_0E25);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x2A)));
+        push_cs_pointer(m, c, CS_SET_0E25);
         if (!call_0AF8_0DC0(m, c, 0x0F32))
             return false;
         if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
@@ -192,17 +167,17 @@ static bool body(machine *m, cpu *c)
         if (out_val != 0)
             return true;
 
-        push_local_addr(m, c, 0x2B);
-        push_cs_addr(m, c, CS_STR_0E26);
+        push_local_address(m, c, 0x2B);
+        push_cs_pointer(m, c, CS_STR_0E26);
         if (!call_0AF8_0B0B(m, c, 0x0F52))
             return false;
 
-        push_local_addr(m, c, 0x29);
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x0F);
-        push_al(m, c, 0);
-        push_al(m, c, 0);
+        push_local_address(m, c, 0x29);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0F);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
         c->di = DS_BYTE_6E31;
         push16(m, c, c->ds);
         push16(m, c, c->di);

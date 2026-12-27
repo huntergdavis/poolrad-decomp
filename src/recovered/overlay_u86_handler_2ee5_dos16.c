@@ -1,6 +1,7 @@
 /* OVL_0086_2EE5, GAME.OVR unit 86h [2EE5h,2F4Dh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 007A)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -28,19 +29,13 @@ static void push_local_pointer(machine *m, cpu *c, int16_t frame_offset)
 }
 
 /* MOV AL,value; PUSH AX (AX is pushed whole). */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* Everything between prologue and epilogue. False = callee never returned. */
 static bool body(machine *m, cpu *c)
 {
     /* 00B0:007A: record pointer, 0x15, 0, local slot bp-1 (it removes these 12 bytes) */
     push_global_pointer(m, c);
-    push_al(m, c, 0x15);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0x15);
+    push_byte_arg(m, c, 0);
     push_local_pointer(m, c, -1);
     if (!call_00B0_007A(m, c, 0x2F03))
         return false;
@@ -57,23 +52,23 @@ static bool body(machine *m, cpu *c)
         push16(m, c, c->di);
         if (!call_0AF8_0B0B(m, c, 0x2F1E))
             return false;
-        push_al(m, c, 0x0A);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 1);
         if (!call_00BA_16EC(m, c, 0x2F29))
             return false;
     }
 
     /* common tail: near call 07D6 takes byte [681Bh]; the record pointer and 26h stay for 00B0:0052 */
     push_global_pointer(m, c);
-    push_al(m, c, 0x26);
-    push_al(m, c, rd8(m, c->ds, 0x681B));
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
     if (!call_near_07D6(m, c, 0x2F3C))
         return false;
 
     /* callee's AX, the local byte at bp-1, then 1: 00B0:0052 */
     push16(m, c, c->ax);
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
-    push_al(m, c, 1);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
+    push_byte_arg(m, c, 1);
     if (!call_00B0_0052(m, c, 0x2F49))
         return false;
     return true;

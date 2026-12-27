@@ -1,16 +1,11 @@
 /* OVL_001C_0817, GAME.OVR unit 1Ch [0817h,0851h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 0048)
 
 /* Push AL (whole AX, AH kept from before) after MOV AL,value. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* The far pointer stored at ds:49D6h, loaded with LES (sets ES from +2). */
 static uint16_t counter_off(machine *m, cpu *c)
 {
@@ -32,10 +27,10 @@ static bool body(machine *m, cpu *c)
     wr16(m, c->es, off, dec16(c, rd16(m, c->es, off)));
 
     /* Push the three string/byte arguments. */
-    push_al(m, c, rd8(m, c->ds, 0x6F81));
-    push_al(m, c, rd8(m, c->ds, 0x6F82));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6F81));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6F82));
     off = counter_off(m, c);
-    push_al(m, c, rd8(m, c->es, off));
+    push_byte_arg(m, c, rd8(m, c->es, off));
 
     /* Then the far pointer ds:84C8h, segment first. */
     c->di = 0x84C8;

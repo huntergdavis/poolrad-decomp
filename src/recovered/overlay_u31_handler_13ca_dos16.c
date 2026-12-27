@@ -1,6 +1,7 @@
 /* OVL_0031_13CA, GAME.OVR unit 31h [13CAh,1922h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(128D)
 DOS16_CALL_FAR(00BA, 2433)
@@ -38,12 +39,6 @@ enum {
     DS_558F = 0x558F,
     DS_5590 = 0x5590
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static void push_fp(machine *m, cpu *c, uint16_t off)
 {
@@ -309,7 +304,7 @@ static bool pick_weapon(machine *m, cpu *c)
                     use_b = true;
                 } else {
                     push_fp(m, c, (uint16_t)(c->bp + ARG_REC));
-                    push_al(m, c, 1);
+                    push_byte_arg(m, c, 1);
                     if (!call_00BA_2433(m, c, 0x170E))
                         return false;
                     set_al(c, or8(c, get_al(c), get_al(c)));

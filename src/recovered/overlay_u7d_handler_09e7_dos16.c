@@ -1,6 +1,7 @@
 /* OVL_007D_09E7, GAME.OVR unit 7Dh [09E7h,0B0Ah).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0096, 003E)
 DOS16_CALL_FAR(0096, 0043)
@@ -29,12 +30,6 @@ static void push_ss_ptr(machine *m, cpu *c, uint16_t off)
 }
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Process one byte slot [bp - 2] in [bp - 8] + 0x3B + slot. */
 static bool process_slot(machine *m, cpu *c)
 {
@@ -82,11 +77,11 @@ static bool process_slot(machine *m, cpu *c)
 
     push_ss_ptr(m, c, (uint16_t)(c->bp + ARG_PTR));
     push_ss_ptr(m, c, (uint16_t)(c->bp - 8));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
     if (!call_0096_0043(m, c, 0x0AB5))
         return false;
 
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_near_05F0(m, c, 0x0ABC))
         return false;
 
@@ -100,7 +95,7 @@ static bool process_slot(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x0AD1))
         return false;
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
     if (!call_0096_0048(m, c, 0x0ADA))
         return false;
 

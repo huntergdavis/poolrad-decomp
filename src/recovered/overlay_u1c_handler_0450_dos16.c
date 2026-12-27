@@ -1,6 +1,7 @@
 /* OVL_001C_0450, GAME.OVR unit 1Ch [0450h,0817h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
 DOS16_CALL_FAR(002B, 0025)
@@ -28,19 +29,6 @@ enum {
     LOC_PREV_7F = 0x152,
     LOC_HEAD_7F = 0x156
 };
-
-static void push_ss_loc(machine *m, cpu *c, uint16_t loc)
-{
-    c->di = (uint16_t)(c->bp - loc);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static bool clone_list(machine *m, cpu *c, uint16_t cur_loc, uint16_t prev_loc,
                        uint16_t field_off, uint16_t next_off, uint16_t size,
@@ -152,7 +140,7 @@ static bool spawn_copies(machine *m, cpu *c)
         wr16(m, c->ss, (uint16_t)(c->bp - LOC_TAIL), c->ax);
         wr16(m, c->ss, (uint16_t)(c->bp - (LOC_TAIL - 2)), c->dx);
 
-        push_ss_loc(m, c, LOC_BUF_131);
+        push_local_address(m, c, LOC_BUF_131);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_TAIL));
         push16(m, c, c->es);
         push16(m, c, c->di);
@@ -209,7 +197,7 @@ static void ovl_001c_0450(machine *m, cpu *c)
     wr16(m, c->ss, (uint16_t)(c->bp - LOC_SAVED_REC), c->ax);
     wr16(m, c->ss, (uint16_t)(c->bp - (LOC_SAVED_REC - 2)), c->dx);
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX), 1);
-    push_al(m, c, 3);
+    push_byte_arg(m, c, 3);
     if (!call_002B_002A(m, c, 0x0470))
         return;
 
@@ -223,21 +211,21 @@ static void ovl_001c_0450(machine *m, cpu *c)
         wr16(m, c->ss, (uint16_t)(c->bp - LOC_NEW), c->ax);
         wr16(m, c->ss, (uint16_t)(c->bp - (LOC_NEW - 2)), c->ax);
 
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 1);
         if (!call_002B_0025(m, c, 0x0492))
             return;
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_B1), get_al(c));
-        push_al(m, c, get_al(c));
-        push_ss_loc(m, c, LOC_FIRST);
-        push_ss_loc(m, c, LOC_LIST_C8);
-        push_ss_loc(m, c, LOC_LIST_7F);
+        push_byte_arg(m, c, get_al(c));
+        push_local_address(m, c, LOC_FIRST);
+        push_local_address(m, c, LOC_LIST_C8);
+        push_local_address(m, c, LOC_LIST_7F);
         if (!call_002B_0039(m, c, 0x04AF))
             return;
 
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_FIRST));
         push16(m, c, c->es);
         push16(m, c, c->di);
-        push_ss_loc(m, c, LOC_BUF_131);
+        push_local_address(m, c, LOC_BUF_131);
         c->ax = 0x11D;
         push16(m, c, c->ax);
         if (!call_0AF8_0A3F(m, c, 0x04C3))
@@ -252,7 +240,7 @@ static void ovl_001c_0450(machine *m, cpu *c)
         wr16(m, c->ss, (uint16_t)(c->bp - LOC_HEAD_7F), c->ax);
         wr16(m, c->ss, (uint16_t)(c->bp - (LOC_HEAD_7F - 2)), c->dx);
 
-        push_al(m, c, 2);
+        push_byte_arg(m, c, 2);
         if (!call_002B_0025(m, c, 0x04EB))
             return;
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT), get_al(c));
@@ -260,7 +248,7 @@ static void ovl_001c_0450(machine *m, cpu *c)
         if (get_al(c) == 0)
             wr8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT), 1);
 
-        push_al(m, c, 3);
+        push_byte_arg(m, c, 3);
         if (!call_002B_0025(m, c, 0x0500))
             return;
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_B3), get_al(c));
@@ -272,15 +260,15 @@ static void ovl_001c_0450(machine *m, cpu *c)
         c->di = 0x044B;
         push16(m, c, c->cs);
         push16(m, c, c->di);
-        push_ss_loc(m, c, LOC_NAME);
+        push_local_address(m, c, LOC_NAME);
         c->ax = 0x0C;
         push16(m, c, c->ax);
         if (!call_0AF8_0B25(m, c, 0x0524))
             return;
 
-        push_ss_loc(m, c, LOC_NAME);
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_B3)));
-        push_al(m, c, rd8(m, c->ds, 0x6F83));
+        push_local_address(m, c, LOC_NAME);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_B3)));
+        push_byte_arg(m, c, rd8(m, c->ds, 0x6F83));
         if (!call_03E9_0034(m, c, 0x0537))
             return;
 

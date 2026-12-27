@@ -1,6 +1,7 @@
 /* OVL_001E_0013, GAME.OVR unit 1Eh [0013h,0076h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(00BA, 16EC)
@@ -13,12 +14,6 @@ DOS16_CALL_FAR(00BA, 17E3)
  * at bp+6. */
 
 /* PUSH the AL byte; PUSH AX pushes AX whole, so AL must really change. */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* LEA DI,[bp-N]; PUSH SS; PUSH DI - the far pointer of a local buffer. */
 static void push_local_pointer(machine *m, cpu *c, int16_t frame_offset)
 {
@@ -47,8 +42,8 @@ static bool body(machine *m, cpu *c)
     push16(m, c, rd16(m, c->ds, 0x5D94));
     push16(m, c, rd16(m, c->ds, 0x5D92));
     push_local_pointer(m, c, -0x101);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_00BA_16EC(m, c, 0x0047))
         return false;
 
@@ -62,9 +57,9 @@ static bool body(machine *m, cpu *c)
         return false;
 
     /* 03C5:0039 takes the buffer (still pushed) plus 0Dh, 0Ah, 0Fh. */
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
     if (!call_03C5_0039(m, c, 0x0065))
         return false;
 

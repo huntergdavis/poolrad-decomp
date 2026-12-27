@@ -1,6 +1,7 @@
 /* OVL_0038_0A65, GAME.OVR unit 38h [0A65h,0B11h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 16EC)
@@ -11,19 +12,7 @@ DOS16_CALL_FAR(00BA, 09E3)
 enum { REC = 0x0C };
 
 /* PUSH word [bp+N+2] ; PUSH word [bp+N] -- far pointer, segment word first. */
-static void push_frame_pointer(machine *m, cpu *c, uint16_t slot)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
-}
-
 /* MOV AL,value ; PUSH AX (AH keeps whatever it held). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* LES DI,[bp+0Ch] ; LES DI,ES:[DI+108h]: ES:DI = the pointer at +108h of the record */
 static void load_inner(machine *m, cpu *c)
 {
@@ -38,7 +27,7 @@ static bool body(machine *m, cpu *c)
     uint8_t byte2 = rd8(m, c->es, (uint16_t)(c->di + 2));
     cmp8(c, byte2, 0);
     if (byte2 != 0) {
-        push_frame_pointer(m, c, REC);
+        push_frame_far_pointer(m, c, REC);
         c->di = (uint16_t)(c->bp - 0x0C);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -47,8 +36,8 @@ static bool body(machine *m, cpu *c)
         push16(m, c, c->di);
         if (!call_0AF8_0B0B(m, c, 0x0A8F))
             return false;
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x01);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x01);
         if (!call_00BA_16EC(m, c, 0x0A9A))
             return false;
     }
@@ -59,7 +48,7 @@ static bool body(machine *m, cpu *c)
     load_inner(m, c);
     wr8(m, c->es, (uint16_t)(c->di + 1), 0);
 
-    push_frame_pointer(m, c, REC);
+    push_frame_far_pointer(m, c, REC);
     if (!call_00BA_0BB8(m, c, 0x0ABF))
         return false;
 
@@ -94,7 +83,7 @@ static bool body(machine *m, cpu *c)
     if (c->ax != curoff)
         return true;
 
-    push_frame_pointer(m, c, REC);
+    push_frame_far_pointer(m, c, REC);
     return call_00BA_09E3(m, c, 0x0B0B);
 }
 

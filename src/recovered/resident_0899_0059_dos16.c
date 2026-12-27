@@ -65,7 +65,7 @@ static void res_0899_0059(machine *m, cpu *c)
     if (!call_0AF8_0C10(m, c, 0x00bf)) {
         return;
     }
-    if (/* FLAGS: ZF returned by 0AF8:0C10 (string equality) */ flag_z(c)) {
+    if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
         input = rd8(m, c->ss, (uint16_t)(c->bp - 2));
         cmp8(c, input, 4);
         if (input == 4) {

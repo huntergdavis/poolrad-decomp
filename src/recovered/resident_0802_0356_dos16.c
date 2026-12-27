@@ -1,6 +1,7 @@
 /* RES_0802_0356, START.EXE segment 802h [0356h,0425h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 0B57)
@@ -26,13 +27,6 @@ enum {
 };
 
 /* Push SS:(BP - off). */
-static void push_local_addr(machine *m, cpu *c, uint16_t off)
-{
-    c->di = (uint16_t)(c->bp - off);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Push the byte at SS:(BP - off) zero-extended to a word. */
 static void push_local_u8(machine *m, cpu *c, uint16_t off)
 {
@@ -48,7 +42,7 @@ static bool body(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_SRC));
     push16(m, c, c->es);
     push16(m, c, c->di);
-    push_local_addr(m, c, LOC_BUF1);
+    push_local_address(m, c, LOC_BUF1);
     c->ax = 0x00FF;
     push16(m, c, c->ax);
     if (!call_0AF8_0B25(m, c, 0x0371))
@@ -57,7 +51,7 @@ static bool body(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PAT));
     push16(m, c, c->es);
     push16(m, c, c->di);
-    push_local_addr(m, c, LOC_BUF2);
+    push_local_address(m, c, LOC_BUF2);
     c->ax = 0x00FF;
     push16(m, c, c->ax);
     if (!call_0AF8_0B25(m, c, 0x0385))
@@ -84,19 +78,19 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) <= end) {
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX), get_al(c));
         for (;;) {
-            push_local_addr(m, c, LOC_BUF3);
-            push_local_addr(m, c, LOC_BUF1);
+            push_local_address(m, c, LOC_BUF3);
+            push_local_address(m, c, LOC_BUF1);
             push_local_u8(m, c, LOC_IDX);
             push_local_u8(m, c, LOC_LEN2);
             if (!call_0AF8_0B57(m, c, 0x03DB))
                 return false;
 
-            push_local_addr(m, c, LOC_BUF2);
+            push_local_address(m, c, LOC_BUF2);
             if (!call_0AF8_0C10(m, c, 0x03E6))
                 return false;
 
             if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
-                push_local_addr(m, c, LOC_BUF1);
+                push_local_address(m, c, LOC_BUF1);
                 push_local_u8(m, c, LOC_IDX);
                 push_local_u8(m, c, LOC_LEN2);
                 if (!call_0AF8_0CBC(m, c, 0x0401))
@@ -115,7 +109,7 @@ static bool body(machine *m, cpu *c)
     }
 
     /* Copy LOC_BUF1 into ARG_DST (max 0xFF). */
-    push_local_addr(m, c, LOC_BUF1);
+    push_local_address(m, c, LOC_BUF1);
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_DST));
     push16(m, c, c->es);
     push16(m, c, c->di);

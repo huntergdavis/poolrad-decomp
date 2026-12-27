@@ -1,6 +1,7 @@
 /* RES_00BA_27D9, START.EXE segment BAh [27D9h,28F2h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03F1, 02E8)
@@ -22,28 +23,8 @@ enum {
 };
 
 /* MOV AL, value; PUSH AX. AX is pushed whole, so AH keeps what it held. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* lea di, [bp - n]; push ss; push di: a near pointer into this routine's frame. */
-static void push_ss_off(machine *m, cpu *c, uint16_t n)
-{
-    c->di = (uint16_t)(c->bp - n);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* mov di, off; push cs; push di: a far pointer inside this routine's own segment. */
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
 /* mov di, off; push ds; push di. */
 static void push_ds_off(machine *m, cpu *c, uint16_t off)
 {
@@ -64,14 +45,14 @@ static bool call_0767_stored(machine *m, cpu *c, uint16_t ret_ip)
  * pointer at bp - 1 and the six bytes pushed before it. */
 static bool case_zero(machine *m, cpu *c)
 {
-    push_al(m, c, 1);
-    push_al(m, c, 1);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
-    push_al(m, c, 0);
-    push_al(m, c, 0x0f);
-    push_ss_off(m, c, 1);
-    push_cs_off(m, c, 0x27d4);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0x0f);
+    push_local_address(m, c, 1);
+    push_cs_pointer(m, c, 0x27d4);
     if (!call_0AF8_0B0B(m, c, 0x2807))
         return false;
     return call_03F1_02E8(m, c, 0x280C);
@@ -81,7 +62,7 @@ static bool case_zero(machine *m, cpu *c)
  * and call_03D0_0039 the three bytes 3, 3 and 1. */
 static bool case_one(machine *m, cpu *c)
 {
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_near_272A(m, c, 0x281a))
         return false;
     set_al(c, rd8(m, c->ds, 0x49fd));
@@ -90,9 +71,9 @@ static bool case_one(machine *m, cpu *c)
     push16(m, c, c->ax);
     if (!call_03D0_003E(m, c, 0x2827))
         return false;
-    push_al(m, c, 3);
-    push_al(m, c, 3);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 3);
+    push_byte_arg(m, c, 3);
+    push_byte_arg(m, c, 1);
     return call_03D0_0039(m, c, 0x2835);
 }
 
@@ -103,15 +84,15 @@ static bool frame_case(machine *m, cpu *c, uint8_t first_byte,
                        uint16_t ret_272a, uint16_t ret_b0b,
                        uint16_t ret_002a, uint16_t ret_0767)
 {
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_near_272A(m, c, ret_272a))
         return false;
-    push_ss_off(m, c, OWN_FRAME);
-    push_cs_off(m, c, OFF_27D5);
+    push_local_address(m, c, OWN_FRAME);
+    push_cs_pointer(m, c, OFF_27D5);
     if (!call_0AF8_0B0B(m, c, ret_b0b))
         return false;
-    push_al(m, c, first_byte);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, first_byte);
+    push_byte_arg(m, c, 0);
     push_ds_off(m, c, OFF_6ABE);
     if (!call_03D0_002A(m, c, ret_002a))
         return false;
@@ -135,7 +116,7 @@ static bool case_six(machine *m, cpu *c)
 static bool stored_case(machine *m, cpu *c, uint8_t first_byte,
                         uint16_t ret_272a, uint16_t ret_0025, uint16_t ret_0767)
 {
-    push_al(m, c, first_byte);
+    push_byte_arg(m, c, first_byte);
     if (!call_near_272A(m, c, ret_272a))
         return false;
     if (!call_03CA_0025(m, c, ret_0025))

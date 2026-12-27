@@ -1,6 +1,7 @@
 /* OVL_0086_136E, GAME.OVR unit 86h [136Eh,13CCh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0043)
 DOS16_CALL_FAR(00B0, 006B)
@@ -17,12 +18,6 @@ static void push_saved_pointer(machine *m, cpu *c)
 }
 
 /* MOV AL,value; PUSH AX. AX is pushed whole, so AH is kept as it was. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Everything between the prologue and the epilogue; false means a callee never returned.
  * Each early return lands on the shared epilogue at 13C8h, so the FLAGS of the last
  * comparison or OR are left for the caller to see. */
@@ -34,8 +29,8 @@ static bool body(machine *m, cpu *c)
         return true;
 
     push_saved_pointer(m, c);
-    push_al(m, c, 4);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 4);
+    push_byte_arg(m, c, 0);
     if (!call_00B0_0043(m, c, 0x138E))
         return false;
 
@@ -44,7 +39,7 @@ static bool body(machine *m, cpu *c)
         return true;
 
     push_saved_pointer(m, c);
-    push_al(m, c, 0x0C);
+    push_byte_arg(m, c, 0x0C);
     if (!call_00B0_006B(m, c, 0x13A2))
         return false;
 
@@ -64,8 +59,8 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x13BD))
         return false;
 
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     return call_00BA_16EC(m, c, 0x13C8);
 }
 

@@ -1,6 +1,7 @@
 /* OVL_001E_0D09, GAME.OVR unit 1Eh [0D09h,0F32h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 27D9)
 DOS16_CALL_FAR(00BA, 0767)
@@ -45,12 +46,6 @@ enum {
     DS_6DC0 = 0x6DC0
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static void push_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 {
     c->di = off;
@@ -61,12 +56,12 @@ static void push_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 static bool show_box_text(machine *m, cpu *c, uint16_t local_off, uint16_t cs_off,
                           uint16_t r1, uint16_t r2)
 {
-    push_al(m, c, 1);
-    push_al(m, c, 0x11);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x11);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - local_off));
     push_ptr(m, c, c->cs, cs_off);
     if (!call_0AF8_0B0B(m, c, r1))
@@ -102,11 +97,11 @@ static bool handle_exit_key(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x0E9A)) return false;
 
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_MENU_BUF));
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_002B_0061(m, c, 0x0EB3)) return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_CHOICE), get_al(c));
 
@@ -117,10 +112,10 @@ static bool handle_exit_key(machine *m, cpu *c)
         return true;
     }
 
-    push_al(m, c, 1);
-    push_al(m, c, 0x11);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x11);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
     return call_0709_0DD3(m, c, 0x0ED3);
 }
 
@@ -171,13 +166,13 @@ static bool handle_menu_key(machine *m, cpu *c)
 
     cmp8(c, get_al(c), 0x47);
     if (get_al(c) == 0x47) {
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
         return call_0085_0052(m, c, 0x0EE8);
     }
 
     cmp8(c, get_al(c), 0x4F);
     if (get_al(c) == 0x4F) {
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
         return call_0085_0052(m, c, 0x0EF7);
     }
     return true;
@@ -194,7 +189,7 @@ static bool body(machine *m, cpu *c)
     push_ptr(m, c, c->ds, DS_67F4);
     c->ax = 0x1C;
     push16(m, c, c->ax);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_0AF8_16A8(m, c, 0x0D37)) return false;
 
     wr8(m, c->ds, DS_6DC0, 0);
@@ -218,11 +213,11 @@ static bool body(machine *m, cpu *c)
         if (!call_0AF8_0B0B(m, c, 0x0D8C)) return false;
 
         push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_MENU_BUF));
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x0F);
-        push_al(m, c, 1);
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0F);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 0);
         push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_FLAG_03));
         if (!call_03C5_002A(m, c, 0x0DAA)) return false;
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_KEY), get_al(c));

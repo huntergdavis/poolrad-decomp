@@ -1,6 +1,7 @@
 /* OVL_005E_0627, GAME.OVR unit 5Eh [0627h,0712h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 2433)
 DOS16_CALL_FAR(00BA, 0B73)
@@ -18,12 +19,6 @@ static void push_frame_ptr(machine *m, cpu *c, uint16_t off)
 }
 
 /* Sets AL and pushes AX (retaining whatever AH currently holds). */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* Runs one iteration of the loop at 0x0656..0x0701. Returns false if a callee did not return. */
 static bool process_entry(machine *m, cpu *c)
 {
@@ -70,8 +65,8 @@ static bool process_entry(machine *m, cpu *c)
         return false;
     push16(m, c, c->ax);
 
-    push_al(m, c, 2);
-    push_al(m, c, 8);
+    push_byte_arg(m, c, 2);
+    push_byte_arg(m, c, 8);
     if (!call_03E0_0052(m, c, 0x06C6))
         return false;
 
@@ -86,7 +81,7 @@ static bool process_entry(machine *m, cpu *c)
 
     push_frame_ptr(m, c, (uint16_t)(c->bp - 6));
     push_frame_ptr(m, c, (uint16_t)(c->bp + 6));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     c->ax = xor16(c, c->ax, c->ax);
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);
@@ -102,7 +97,7 @@ static bool body(machine *m, cpu *c)
     c->sp = sub16(c, c->sp, 8);
 
     push_frame_ptr(m, c, (uint16_t)(c->bp + 6));
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_2433(m, c, 0x063B))
         return false;
 

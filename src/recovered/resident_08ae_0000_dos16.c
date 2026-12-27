@@ -1,6 +1,7 @@
 /* RES_08AE_0000, START.EXE segment 8AEh [0000h,006Ch).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0A32, 00A2)
 DOS16_CALL_FAR(0AF8, 0A5B)
@@ -15,20 +16,13 @@ enum {
     LOC_0C = 0x0C
 };
 
-static void push_local_ptr(machine *m, cpu *c, uint16_t mag)
-{
-    c->di = (uint16_t)(c->bp - mag);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 static bool body(machine *m, cpu *c)
 {
     /* Pass pointers to four local words to 0A32:00A2. */
-    push_local_ptr(m, c, LOC_06);
-    push_local_ptr(m, c, LOC_08);
-    push_local_ptr(m, c, LOC_0A);
-    push_local_ptr(m, c, LOC_0C);
+    push_local_address(m, c, LOC_06);
+    push_local_address(m, c, LOC_08);
+    push_local_address(m, c, LOC_0A);
+    push_local_address(m, c, LOC_0C);
     if (!call_0A32_00A2(m, c, 0x001F))
         return false;
 

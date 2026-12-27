@@ -1,6 +1,7 @@
 /* OVL_03BD_0000, GAME.OVR unit 3BDh [0000h,0155h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(047B)
 DOS16_CALL_FAR(0428, 002A)
@@ -9,12 +10,6 @@ DOS16_CALL_NEAR(05F3)
 enum { ARG_Z = 0x06, ARG_Y = 0x08, ARG_X = 0x0A };
 
 /* MOV AL, value; PUSH AX (preserves AH). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Sign-extend byte at SS:off, add 3, decrement, and push. */
 static void push_coord(machine *m, cpu *c, uint16_t off)
 {
@@ -56,9 +51,9 @@ static void clamp_origin(machine *m, cpu *c, uint16_t src, uint16_t dst, uint16_
 /* Call near_047B with ([bp-7], [bp-8], kind); if AL > 0, add weight to [bp-0x0A]. */
 static bool check_bit(machine *m, cpu *c, uint8_t kind, uint16_t weight, uint16_t ret_ip)
 {
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 7)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 8)));
-    push_al(m, c, kind);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 7)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 8)));
+    push_byte_arg(m, c, kind);
     if (!call_near_047B(m, c, ret_ip))
         return false;
 
@@ -122,8 +117,8 @@ static bool body(machine *m, cpu *c)
             push_coord(m, c, bp_dx);
             push_coord(m, c, bp_dy);
             push16(m, c, rd16(m, c->ss, bp_val));
-            push_al(m, c, 1);
-            push_al(m, c, 0);
+            push_byte_arg(m, c, 1);
+            push_byte_arg(m, c, 0);
             if (!call_0428_002A(m, c, 0x0111))
                 return false;
 
@@ -148,8 +143,8 @@ static bool body(machine *m, cpu *c)
     c->ax = shr16(c, c->ax, 1);
     c->ax = add16(c, c->ax, 0x0100);
     push16(m, c, c->ax);
-    push_al(m, c, 1);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0);
     if (!call_0428_002A(m, c, 0x014B))
         return false;
 

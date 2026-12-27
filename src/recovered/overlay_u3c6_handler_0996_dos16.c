@@ -2,6 +2,7 @@
  * Written by Gemini Helium from the disassembly, then made more readable;
  * checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(07D4)
 DOS16_CALL_NEAR(071A)
@@ -35,12 +36,6 @@ static const uint16_t LOCAL_I     = (uint16_t)(-0x0005);
 static const uint16_t LOCAL_NX    = (uint16_t)(-0x0006);
 static const uint16_t LOCAL_NY    = (uint16_t)(-0x0007);
 static const uint16_t LOCAL_COUNT = (uint16_t)(-0x0008);
-
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
 
 static void compute_next_pos(machine *m, cpu *c)
 {
@@ -103,7 +98,7 @@ static bool scan_entries(machine *m, cpu *c)
             if (flag_b > 0) {
                 push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + LOCAL_PTR + 2)));
                 push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + LOCAL_PTR)));
-                push_al(m, c, 0);
+                push_byte_arg(m, c, 0);
                 if (!call_near_071A(m, c, 0x0A3C))
                     return false;
 
@@ -112,20 +107,20 @@ static bool scan_entries(machine *m, cpu *c)
                     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_I)));
                     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                     c->di = c->ax;
-                    push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_SLOT_ARG_X)));
+                    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_SLOT_ARG_X)));
 
                     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_I)));
                     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                     c->di = c->ax;
-                    push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_SLOT_ARG_Y)));
+                    push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_SLOT_ARG_Y)));
 
                     c->di = les(m, c, c->ss, (uint16_t)(c->bp + LOCAL_PTR));
                     c->di = les(m, c, c->es, (uint16_t)(c->di + REC_PTR_108));
-                    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 9)));
-                    push_al(m, c, 0);
+                    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 9)));
+                    push_byte_arg(m, c, 0);
 
                     c->di = les(m, c, c->ss, (uint16_t)(c->bp + LOCAL_PTR));
-                    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + REC_BYTE_BF)));
+                    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + REC_BYTE_BF)));
                     if (!call_03E9_0039(m, c, 0x0A76))
                         return false;
                 }
@@ -169,9 +164,9 @@ static bool body(machine *m, cpu *c)
 {
     compute_next_pos(m, c);
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_NX)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_NY)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_NX)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_NY)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG)));
     if (!call_near_07D4(m, c, 0x09DA))
         return false;
 
@@ -181,8 +176,8 @@ static bool body(machine *m, cpu *c)
             return false;
     }
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
     if (!call_near_02D5(m, c, 0x0A8D))
         return false;
 
@@ -211,8 +206,8 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) == 0)
         clamp_next_pos(m, c);
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_NX)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_NY)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_NX)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_NY)));
     if (!call_near_0127(m, c, 0x0AED))
         return false;
 

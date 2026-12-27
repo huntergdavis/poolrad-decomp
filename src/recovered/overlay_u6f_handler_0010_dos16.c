@@ -1,6 +1,7 @@
 /* OVL_006F_0010, GAME.OVR unit 6Fh [0010h,0197h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(02AE)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -16,12 +17,6 @@ DOS16_CALL_FAR(0AF8, 081C)
 DOS16_CALL_FAR(0AF8, 0C10)
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 05C1)
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static bool body(machine *m, cpu *c)
 {
@@ -100,7 +95,7 @@ static bool body(machine *m, cpu *c)
         push16(m, c, c->di);
         c->ax = 0x2E;
         push16(m, c, c->ax);
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 0);
         if (!call_0AF8_16A8(m, c, 0x00AF))
             return false;
 
@@ -165,7 +160,7 @@ static bool body(machine *m, cpu *c)
             push16(m, c, c->di);
             if (!call_0AF8_0C10(m, c, 0x013C))
                 return false;
-            if (/* FLAGS: ZF returned by 0AF8:0C10 */ flag_z(c))
+            if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c))
                 break;
 
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x0C));

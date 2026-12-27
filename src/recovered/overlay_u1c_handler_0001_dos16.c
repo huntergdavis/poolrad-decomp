@@ -1,26 +1,21 @@
 /* OVL_001C_0001, GAME.OVR unit 1Ch [0001h,00F4h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03F1, 02E8)
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_FAR(0AF8, 0254)
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool call_draw_box(machine *m, cpu *c, uint16_t loc_str, uint8_t a, uint8_t b, uint16_t ret1, uint16_t ret2)
 {
-    push_al(m, c, a);
-    push_al(m, c, a);
-    push_al(m, c, b);
-    push_al(m, c, b);
-    push_al(m, c, 0);
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, a);
+    push_byte_arg(m, c, a);
+    push_byte_arg(m, c, b);
+    push_byte_arg(m, c, b);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0x0F);
     c->di = loc_str;
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -66,7 +61,7 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->di);
     c->ax = 2;
     push16(m, c, c->ax);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_0AF8_16A8(m, c, 0x0091)) /* 008C */
         return false;
 

@@ -1,6 +1,7 @@
 /* OVL_0068_073B, GAME.OVR unit 68h [073Bh,07F4h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(08AE, 00DC)
 DOS16_CALL_FAR(03D5, 002A)
@@ -37,12 +38,6 @@ enum { PARTY_X = 0x6AAD, PARTY_Y = 0x6AAE, FACING = 0x6AAF,
 enum { STEP_X = 0x2736, STEP_Y = 0x273F };
 
 /* MOV AL,v; PUSH AX -- the high byte pushed is whatever AH holds right now. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /*
  * add8 into a DS byte from a step table:
  *   MOV AL,[FACING]; XOR AH,AH; MOV DI,AX; MOV AL,[DI+off]; ADD [target],AL
@@ -88,9 +83,9 @@ static bool body(machine *m, cpu *c)
     wrap_coordinate(m, c, PARTY_X);
     wrap_coordinate(m, c, PARTY_Y);
 
-    push_al(m, c, rd8(m, c->ds, PARTY_X));
-    push_al(m, c, rd8(m, c->ds, PARTY_Y));
-    push_al(m, c, rd8(m, c->ds, FACING));
+    push_byte_arg(m, c, rd8(m, c->ds, PARTY_X));
+    push_byte_arg(m, c, rd8(m, c->ds, PARTY_Y));
+    push_byte_arg(m, c, rd8(m, c->ds, FACING));
     if (!call_03D5_002A(m, c, 0x07A6))
         return false;
 
@@ -106,8 +101,8 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_16A8(m, c, 0x07BA))
         return false;
 
-    push_al(m, c, rd8(m, c->ds, PARTY_X));
-    push_al(m, c, rd8(m, c->ds, PARTY_Y));
+    push_byte_arg(m, c, rd8(m, c->ds, PARTY_X));
+    push_byte_arg(m, c, rd8(m, c->ds, PARTY_Y));
     if (!call_03D5_0034(m, c, 0x07C7))
         return false;
 

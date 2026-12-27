@@ -1,6 +1,7 @@
 /* OVL_002F_0FFF, GAME.OVR unit 2Fh [0FFFh,10AFh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 16EC)
@@ -13,12 +14,6 @@ static void push_far(machine *m, cpu *c, uint16_t off)
 }
 
 /* MOV AL,value ; PUSH AX (AH keeps whatever it held). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* The loop 1016..109D over the records linked at +104h. False = a callee never returned. */
 static bool scan(machine *m, cpu *c)
 {
@@ -63,8 +58,8 @@ static bool scan(machine *m, cpu *c)
                         push16(m, c, c->di);
                         if (!call_0AF8_0B0B(m, c, 0x107B))
                             return false;
-                        push_al(m, c, 0x0A);
-                        push_al(m, c, 0x01);
+                        push_byte_arg(m, c, 0x0A);
+                        push_byte_arg(m, c, 0x01);
                         if (!call_00BA_16EC(m, c, 0x1086))
                             return false;
 

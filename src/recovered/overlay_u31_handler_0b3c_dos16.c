@@ -1,6 +1,7 @@
 /* OVL_0031_0B3C, GAME.OVR unit 31h [0B3Ch,0F4Fh).
  * Written by Gemini Helium (a rewrite of Qwen3.8-Flash-Next Coder's C) from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 002F)
 DOS16_CALL_NEAR(07F2)
@@ -55,12 +56,6 @@ enum {
     DS_6718 = 0x6718,
     DS_6DE4 = 0x6DE4
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static void push_fp(machine *m, cpu *c, uint16_t off)
 {
@@ -189,7 +184,7 @@ static bool try_stored_target(machine *m, cpu *c)
 static bool search_new_target(machine *m, cpu *c)
 {
     push_fp(m, c, (uint16_t)(c->bp + ARG_REC));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_RANGE)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_RANGE)));
     if (!call_00BA_2433(m, c, 0x0D54))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_FLAG_08), get_al(c));
@@ -198,9 +193,9 @@ static bool search_new_target(machine *m, cpu *c)
     cmp8(c, f08, 0);
     if (f08 == 0) {
         push_fp(m, c, (uint16_t)(c->bp + ARG_REC));
-        push_al(m, c, 0xFF);
-        push_al(m, c, 0);
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 0xFF);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
         if (!call_0068_0089(m, c, 0x0D71))
             return false;
         set_al(c, or8(c, get_al(c), get_al(c)));
@@ -215,8 +210,8 @@ static bool search_new_target(machine *m, cpu *c)
         return true;
     }
 
-    push_al(m, c, 1);
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_FLAG_08)));
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_FLAG_08)));
     if (!call_00B0_0048(m, c, 0x0D9D))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX_09), get_al(c));
@@ -242,7 +237,7 @@ static bool search_new_target(machine *m, cpu *c)
         set_al(c, or8(c, get_al(c), get_al(c)));
         if (get_al(c) == 0) {
             push_fp(m, c, (uint16_t)(c->bp + ARG_REC));
-            push_al(m, c, 1);
+            push_byte_arg(m, c, 1);
             if (!call_00BA_2433(m, c, 0x0DED)) return false;
             set_al(c, or8(c, get_al(c), get_al(c)));
             if (get_al(c) > 0) {
@@ -279,7 +274,7 @@ static bool perform_attack(machine *m, cpu *c)
     push_fp(m, c, (uint16_t)(c->bp + ARG_REC));
     if (!call_03E0_0061(m, c, 0x0E4C)) return false;
     push16(m, c, c->ax);
-    push_al(m, c, 2);
+    push_byte_arg(m, c, 2);
     push_fp(m, c, (uint16_t)(c->bp + ARG_REC));
     push_fp(m, c, (uint16_t)(c->bp - LOC_TGT_PTR));
     if (!call_0068_007A(m, c, 0x0E61)) return false;
@@ -337,7 +332,7 @@ static bool perform_attack(machine *m, cpu *c)
 
     push_fp(m, c, (uint16_t)(c->bp + ARG_REC));
     push_fp(m, c, (uint16_t)(c->bp - LOC_TGT_PTR));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     push_fp(m, c, (uint16_t)(c->bp - LOC_OUT_PTR));
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_DONE));
     if (!call_0068_005C(m, c, 0x0F1C)) return false;
@@ -365,7 +360,7 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_ALIVE), 1);
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_DONE), 0);
 
-    push_al(m, c, 0x0E);
+    push_byte_arg(m, c, 0x0E);
     push_fp(m, c, (uint16_t)(c->bp + ARG_REC));
     if (!call_00B0_002F(m, c, 0x0B6B))
         return false;

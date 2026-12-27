@@ -1,6 +1,7 @@
 /* OVL_0086_266B, GAME.OVR unit 86h [266Bh,2764h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(00BA, 26C2)
@@ -17,12 +18,6 @@ enum {
     LOCAL_LIMIT = 0x03
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool body(machine *m, cpu *c)
 {
     /* 2671..269E */
@@ -30,8 +25,8 @@ static bool body(machine *m, cpu *c)
     uint8_t byte_681b = rd8(m, c->ds, 0x681B);
     cmp8(c, byte_681b, 0x40);
     if (byte_681b == 0x40) { /* 267B JNE 2692 */
-        push_al(m, c, 1);
-        push_al(m, c, 3);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 3);
         if (!call_00B0_0048(m, c, 0x2688)) /* 2683 LCALL 00B0:0048 */
             return false;
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -39,7 +34,7 @@ static bool body(machine *m, cpu *c)
         c->ax = inc16(c, c->ax);
         wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_VAL), get_al(c));
     } else {
-        push_al(m, c, rd8(m, c->ds, 0x681B));
+        push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
         if (!call_00BA_26C2(m, c, 0x269B)) /* 2696 LCALL 00BA:26C2 */
             return false;
         wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_VAL), get_al(c));
@@ -51,12 +46,12 @@ static bool body(machine *m, cpu *c)
     cmp16(c, field_1cc, 0);
     if (field_1cc == 0) { /* 26A8 JNE 2720 */
         /* 26AA..26C9 */
-        push_al(m, c, rd8(m, c->ds, 0x6DB9));
-        push_al(m, c, rd8(m, c->ds, 0x6DBA));
+        push_byte_arg(m, c, rd8(m, c->ds, 0x6DB9));
+        push_byte_arg(m, c, rd8(m, c->ds, 0x6DBA));
         c->ax = 2;
         push16(m, c, c->ax);
-        push_al(m, c, 0xFF);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 0xFF);
+        push_byte_arg(m, c, 1);
         push16(m, c, rd16(m, c->ds, 0x6718));
         push16(m, c, rd16(m, c->ds, 0x6716));
         if (!call_03DB_003E(m, c, 0x26C9)) /* 26C4 LCALL 03DB:003E */
@@ -108,25 +103,25 @@ static bool body(machine *m, cpu *c)
     }
 
     /* 2720..2733 */
-    push_al(m, c, rd8(m, c->ds, 0x6DB9));
-    push_al(m, c, rd8(m, c->ds, 0x6DBA));
-    push_al(m, c, 0);
-    push_al(m, c, 8);
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6DB9));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6DBA));
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 8);
     if (!call_03E0_0052(m, c, 0x2733)) /* 272E LCALL 03E0:0052 */
         return false;
 
     /* 2733..2749 */
-    push_al(m, c, rd8(m, c->ds, 0x681B));
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_VAL)));
-    push_al(m, c, 6);
+    push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_VAL)));
+    push_byte_arg(m, c, 6);
     if (!call_00B0_004D(m, c, 0x2749)) /* 2744 LCALL 00B0:004D */
         return false;
 
     /* 2749..2760 */
     push16(m, c, c->ax);
-    push_al(m, c, 9);
+    push_byte_arg(m, c, 9);
     c->di = (uint16_t)(c->bp - LOCAL_LIMIT);
     push16(m, c, c->ss);
     push16(m, c, c->di);

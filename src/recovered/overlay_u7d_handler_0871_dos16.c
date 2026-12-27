@@ -1,6 +1,7 @@
 /* OVL_007D_0871, GAME.OVR unit 7Dh [0871h,0917h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0089)
 DOS16_CALL_NEAR(05F0)
@@ -17,12 +18,6 @@ DOS16_CALL_FAR(00BA, 17E3)
  * sequence of 05F0h, 0AF8:0B0B, 0709:0626, 00BA:0767, 0709:0DBEh, 00BA:17E3h. */
 
 /* MOV AL,value; PUSH AX (AX is pushed whole). */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* Everything between prologue and epilogue. False = callee never returned. */
 static bool body(machine *m, cpu *c)
 {
@@ -49,8 +44,8 @@ static bool body(machine *m, cpu *c)
         /* 00B0:0089 with the pair, 1 and 0; a non-zero AL marks bp-1 */
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 3)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 5)));
-        push_al(m, c, 1);
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 0);
         if (!call_00B0_0089(m, c, 0x08B0))
             return false;
         set_al(c, or8(c, get_al(c), get_al(c)));
@@ -65,14 +60,14 @@ static bool body(machine *m, cpu *c)
     }
 
     /* 8CDh: local routine 05F0h with AL=0 (push cs included) */
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_near_05F0(m, c, 0x08D4))
         return false;
 
     /* 0AF8:0B0B on CS:0857h of the local at bp-1Fh, then 0709:0626h */
-    push_al(m, c, 1);
-    push_al(m, c, 0x13);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x13);
+    push_byte_arg(m, c, 0x0A);
     c->di = (uint16_t)(c->bp - 0x1F);
     push16(m, c, c->ss);
     push16(m, c, c->di);

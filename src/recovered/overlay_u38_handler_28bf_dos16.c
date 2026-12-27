@@ -1,6 +1,7 @@
 /* OVL_0038_28BF, GAME.OVR unit 38h [28BFh,2901h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E0, 007F)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -19,33 +20,21 @@ enum {
 };
 
 /* Push a far pointer stored at ss:off (segment word first, then offset word). */
-static void push_frame_ptr(machine *m, cpu *c, uint16_t off)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + off + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + off)));
-}
-
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Call 03E0:007F with far pointer [bp+0xC] and byte args 3 and 0. */
 static bool call_007f(machine *m, cpu *c)
 {
-    push_frame_ptr(m, c, ARG_PTR_B);
-    push_al(m, c, 3);
-    push_al(m, c, 0);
+    push_frame_far_pointer(m, c, ARG_PTR_B);
+    push_byte_arg(m, c, 3);
+    push_byte_arg(m, c, 0);
     return call_03E0_007F(m, c, 0x28DE);
 }
 
 /* Copy text at CS:28A5 into [bp-0x1A] via 0AF8:0B0B, then pass it with [bp+0xC] and 3 to 00B0:0057. */
 static bool show_text(machine *m, cpu *c)
 {
-    push_frame_ptr(m, c, ARG_PTR_B);
-    push_al(m, c, 3);
+    push_frame_far_pointer(m, c, ARG_PTR_B);
+    push_byte_arg(m, c, 3);
     c->di = (uint16_t)(c->bp - 0x1A);
     push16(m, c, c->ss);
     push16(m, c, c->di);

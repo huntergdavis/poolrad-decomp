@@ -1,6 +1,7 @@
 /* RES_0464_2632, START.EXE segment 464h [2632h,2A0Dh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0A3F)
 DOS16_CALL_NEAR(007B)
@@ -50,29 +51,24 @@ enum {
     DS_70C7 = 0x70C7
 };
 
-static uint16_t bp_off(cpu *c, uint16_t mag)
-{
-    return (uint16_t)(c->bp - mag);
-}
-
 static uint16_t rd_loc16(machine *m, cpu *c, uint16_t mag)
 {
-    return rd16(m, c->ss, bp_off(c, mag));
+    return rd16(m, c->ss, frame_below(c, mag));
 }
 
 static void wr_loc16(machine *m, cpu *c, uint16_t mag, uint16_t v)
 {
-    wr16(m, c->ss, bp_off(c, mag), v);
+    wr16(m, c->ss, frame_below(c, mag), v);
 }
 
 static uint8_t rd_loc8(machine *m, cpu *c, uint16_t mag)
 {
-    return rd8(m, c->ss, bp_off(c, mag));
+    return rd8(m, c->ss, frame_below(c, mag));
 }
 
 static void wr_loc8(machine *m, cpu *c, uint16_t mag, uint8_t v)
 {
-    wr8(m, c->ss, bp_off(c, mag), v);
+    wr8(m, c->ss, frame_below(c, mag), v);
 }
 
 /* Compute (loc16 - shl) << n times using shl16. */
@@ -146,7 +142,7 @@ static bool body(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_SRC));
     push16(m, c, c->es);
     push16(m, c, c->di);
-    c->di = bp_off(c, LOC_BUF8);
+    c->di = frame_below(c, LOC_BUF8);
     push16(m, c, c->ss);
     push16(m, c, c->di);
     c->ax = 8;
@@ -366,7 +362,7 @@ static bool body(machine *m, cpu *c)
                 push16(m, c, rd_loc16(m, c, LOC_12));
                 set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_VAL)));
                 push16(m, c, c->ax);
-                c->di = bp_off(c, LOC_BUF8);
+                c->di = frame_below(c, LOC_BUF8);
                 push16(m, c, c->ss);
                 push16(m, c, c->di);
                 if (!call_near_007B(m, c, 0x286E))
@@ -419,7 +415,7 @@ static bool body(machine *m, cpu *c)
     shl_loc16(m, c, LOC_16, 2);
 
     /* Clear 4-byte buffer at [bp-LOC_1C]. */
-    c->di = bp_off(c, LOC_1C);
+    c->di = frame_below(c, LOC_1C);
     push16(m, c, c->ss);
     push16(m, c, c->di);
     c->ax = 4;
@@ -471,7 +467,7 @@ static bool body(machine *m, cpu *c)
             wr8(m, c->ds, DS_70C7, 1);
             for (;;) {
                 /* Copy 4 bytes from [bp-LOC_1C] to ES:(DI + LOC_16 + 0x17). */
-                c->di = bp_off(c, LOC_1C);
+                c->di = frame_below(c, LOC_1C);
                 push16(m, c, c->ss);
                 push16(m, c, c->di);
                 push_buf_ptr(m, c);

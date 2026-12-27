@@ -1,6 +1,7 @@
 /* OVL_03BD_05FD, GAME.OVR unit 3BDh [05FDh,0DB4h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(0000)
 DOS16_CALL_NEAR(0174)
@@ -25,12 +26,6 @@ enum {
 };
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Compute (ARG_DIR + add_val) % 8 using idiv by 8, returning the remainder in AL. */
 static uint8_t dir_plus_mod8(machine *m, cpu *c, uint16_t add_val)
 {
@@ -72,9 +67,9 @@ static void advance_word_pos(machine *m, cpu *c, uint16_t disp_x, uint16_t disp_
 /* Call near 047B with ([bp-0xD], [bp-0xF], dir). */
 static bool call_047b(machine *m, cpu *c, uint8_t dir, uint16_t ret_ip)
 {
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0D)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0F)));
-    push_al(m, c, dir);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0D)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0F)));
+    push_byte_arg(m, c, dir);
     return call_near_047B(m, c, ret_ip);
 }
 
@@ -89,9 +84,9 @@ static bool call_0211(machine *m, cpu *c, uint16_t x_ds, uint16_t y_ds,
     else if (adj < 0)
         c->ax = dec16(c, c->ax);
     push16(m, c, c->ax);
-    push_al(m, c, rd8(m, c->ds, y_ds));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - val_disp)));
-    push_al(m, c, kind);
+    push_byte_arg(m, c, rd8(m, c->ds, y_ds));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - val_disp)));
+    push_byte_arg(m, c, kind);
     return call_near_0211(m, c, ret_ip);
 }
 
@@ -118,8 +113,8 @@ static bool draw_layer2_sweep(machine *m, cpu *c, uint16_t dir_disp, uint16_t ot
             return false;
         wr8(m, c->ss, (uint16_t)(c->bp - 0x14), get_al(c));
 
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0D)));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0F)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0D)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0F)));
         if (!call_near_031F(m, c, r2))
             return false;
         set_al(c, or8(c, get_al(c), get_al(c)));
@@ -155,7 +150,7 @@ static bool draw_layer2_sweep(machine *m, cpu *c, uint16_t dir_disp, uint16_t ot
                 c->dx = (uint16_t)load_delta(m, c, d, DS_TBL_273F);
                 c->ax = sub16(c, rd16(m, c->ss, (uint16_t)(c->bp - 0x0F)), c->dx);
                 push16(m, c, c->ax);
-                push_al(m, c, d);
+                push_byte_arg(m, c, d);
                 if (!call_near_047B(m, c, r6))
                     return false;
                 set_al(c, or8(c, get_al(c), get_al(c)));
@@ -286,9 +281,9 @@ static bool body(machine *m, cpu *c)
     uint8_t b6aac = rd8(m, c->ds, DS_BYTE_6AAC);
     cmp8(c, b6aac, 0);
     if (b6aac != 0) {
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_DIR)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_DIR)));
         return call_near_0000(m, c, 0x061A);
     }
 

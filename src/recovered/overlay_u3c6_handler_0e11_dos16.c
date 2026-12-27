@@ -1,6 +1,7 @@
 /* OVL_03C6_0E11, GAME.OVR unit 3C6h [0E11h,10A7h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(08AE, 01A5)
 DOS16_CALL_FAR(08AE, 00DC)
@@ -32,24 +33,6 @@ enum {
     LOC_BASE_6 = 0x06
 };
 
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
-static void push_ss_local(machine *m, cpu *c, uint16_t neg)
-{
-    c->di = frame_off(c, neg);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t val)
-{
-    set_al(c, val);
-    push16(m, c, c->ax);
-}
-
 static void push_arg_ptr(machine *m, cpu *c)
 {
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR_SEG)));
@@ -71,10 +54,10 @@ static uint16_t mul7_di(cpu *c, uint8_t idx, bool sign_ext)
 
 static uint16_t cell_offset(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ss, frame_off(c, LOC_BASE_5)));
+    set_al(c, rd8(m, c->ss, frame_below(c, LOC_BASE_5)));
     cbw(c);
     c->cx = c->ax;
-    set_al(c, rd8(m, c->ss, frame_off(c, LOC_BASE_6)));
+    set_al(c, rd8(m, c->ss, frame_below(c, LOC_BASE_6)));
     cbw(c);
     c->dx = 0x32;
     mul16(c, c->dx);
@@ -86,10 +69,10 @@ static uint16_t cell_offset(machine *m, cpu *c)
 
 static uint16_t mul3_coord(machine *m, cpu *c, uint16_t local_neg, uint16_t table_base)
 {
-    set_al(c, rd8(m, c->ss, frame_off(c, local_neg)));
+    set_al(c, rd8(m, c->ss, frame_below(c, local_neg)));
     cbw(c);
     c->dx = c->ax;
-    set_al(c, rd8(m, c->ss, frame_off(c, LOC_VAL_1)));
+    set_al(c, rd8(m, c->ss, frame_below(c, LOC_VAL_1)));
     set_ah(c, 0);
     c->di = c->ax;
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + table_base)));
@@ -103,9 +86,9 @@ static uint16_t mul3_coord(machine *m, cpu *c, uint16_t local_neg, uint16_t tabl
 
 static bool search_existing(machine *m, cpu *c)
 {
-    wr8(m, c->ss, frame_off(c, LOC_IDX), 1);
+    wr8(m, c->ss, frame_below(c, LOC_IDX), 1);
     for (;;) {
-        uint8_t idx = rd8(m, c->ss, frame_off(c, LOC_IDX));
+        uint8_t idx = rd8(m, c->ss, frame_below(c, LOC_IDX));
         cmp8(c, idx, 9);
         if (idx >= 9)
             break;
@@ -121,25 +104,25 @@ static bool search_existing(machine *m, cpu *c)
             if (c->ax == arg_off)
                 break;
         }
-        wr8(m, c->ss, frame_off(c, LOC_IDX), inc8(c, rd8(m, c->ss, frame_off(c, LOC_IDX))));
+        wr8(m, c->ss, frame_below(c, LOC_IDX), inc8(c, rd8(m, c->ss, frame_below(c, LOC_IDX))));
     }
-    uint8_t idx = rd8(m, c->ss, frame_off(c, LOC_IDX));
+    uint8_t idx = rd8(m, c->ss, frame_below(c, LOC_IDX));
     cmp8(c, idx, 9);
     return idx >= 9;
 }
 
 static bool draw_cells(machine *m, cpu *c)
 {
-    wr8(m, c->ss, frame_off(c, LOC_IDX), 0);
+    wr8(m, c->ss, frame_below(c, LOC_IDX), 0);
     for (;;) {
-        set_al(c, rd8(m, c->ss, frame_off(c, LOC_VAL_1)));
+        set_al(c, rd8(m, c->ss, frame_below(c, LOC_VAL_1)));
         set_ah(c, 0);
         c->di = shl16(c, c->ax, 1);
         c->di = shl16(c, c->di, 1);
-        push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x5F2A)));
-        push_al(m, c, rd8(m, c->ss, frame_off(c, LOC_IDX)));
-        push_ss_local(m, c, LOC_OUT_3);
-        push_ss_local(m, c, LOC_OUT_4);
+        push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x5F2A)));
+        push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_IDX)));
+        push_local_address_below(m, c, LOC_OUT_3);
+        push_local_address_below(m, c, LOC_OUT_4);
         if (!call_near_0000(m, c, 0x0EEF))
             return false;
 
@@ -147,8 +130,8 @@ static bool draw_cells(machine *m, cpu *c)
         if (get_al(c) != 0) {
             push16(m, c, mul3_coord(m, c, LOC_OUT_3, 0x604A));
             push16(m, c, mul3_coord(m, c, LOC_OUT_4, 0x6092));
-            push_al(m, c, 0);
-            push_al(m, c, 5);
+            push_byte_arg(m, c, 0);
+            push_byte_arg(m, c, 5);
             push16(m, c, rd16(m, c->ds, 0x5F1C));
             push16(m, c, rd16(m, c->ds, 0x5F1A));
             push16(m, c, rd16(m, c->ds, 0x4A22));
@@ -157,11 +140,11 @@ static bool draw_cells(machine *m, cpu *c)
                 return false;
         }
 
-        uint8_t idx = rd8(m, c->ss, frame_off(c, LOC_IDX));
+        uint8_t idx = rd8(m, c->ss, frame_below(c, LOC_IDX));
         cmp8(c, idx, 3);
         if (idx == 3)
             break;
-        wr8(m, c->ss, frame_off(c, LOC_IDX), inc8(c, idx));
+        wr8(m, c->ss, frame_below(c, LOC_IDX), inc8(c, idx));
     }
     return call_0464_1B52(m, c, 0x0F4F);
 }
@@ -195,11 +178,11 @@ static void record_entry(machine *m, cpu *c)
     wr16(m, c->ds, (uint16_t)(c->di + 0x66D6), c->cx);
     wr16(m, c->ds, (uint16_t)(c->di + 0x66D8), c->bx);
 
-    set_cl(c, rd8(m, c->ss, frame_off(c, LOC_BASE_5)));
+    set_cl(c, rd8(m, c->ss, frame_below(c, LOC_BASE_5)));
     mul7_di(c, rd8(m, c->ds, 0x6715), false);
     wr8(m, c->ds, (uint16_t)(c->di + 0x66DA), get_cl(c));
 
-    set_cl(c, rd8(m, c->ss, frame_off(c, LOC_BASE_6)));
+    set_cl(c, rd8(m, c->ss, frame_below(c, LOC_BASE_6)));
     mul7_di(c, rd8(m, c->ds, 0x6715), false);
     wr8(m, c->ds, (uint16_t)(c->di + 0x66DB), get_cl(c));
 }
@@ -240,36 +223,36 @@ static bool body(machine *m, cpu *c)
     push_arg_ptr(m, c);
     if (!call_near_0C5F(m, c, 0x0E76))
         return false;
-    wr8(m, c->ss, frame_off(c, LOC_VAL_1), get_al(c));
+    wr8(m, c->ss, frame_below(c, LOC_VAL_1), get_al(c));
 
     push_arg_ptr(m, c);
     if (!call_near_0BE7(m, c, 0x0E83))
         return false;
-    wr8(m, c->ss, frame_off(c, LOC_BASE_5), get_al(c));
+    wr8(m, c->ss, frame_below(c, LOC_BASE_5), get_al(c));
 
     push_arg_ptr(m, c);
     if (!call_near_0C0F(m, c, 0x0E90))
         return false;
-    wr8(m, c->ss, frame_off(c, LOC_BASE_6), get_al(c));
+    wr8(m, c->ss, frame_below(c, LOC_BASE_6), get_al(c));
 
     push_arg_ptr(m, c);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_near_071A(m, c, 0x0EA0))
         return false;
 
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) == 0) {
-        push_al(m, c, rd8(m, c->ss, frame_off(c, LOC_BASE_5)));
-        push_al(m, c, rd8(m, c->ss, frame_off(c, LOC_BASE_6)));
-        push_al(m, c, 3);
-        push_al(m, c, 8);
+        push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_BASE_5)));
+        push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_BASE_6)));
+        push_byte_arg(m, c, 3);
+        push_byte_arg(m, c, 8);
         if (!call_near_0996(m, c, 0x0EB6))
             return false;
     }
 
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, rd8(m, c->ss, frame_off(c, LOC_VAL_1)));
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_VAL_1)));
     if (!call_near_052B(m, c, 0x0EC4))
         return false;
 
@@ -284,9 +267,9 @@ static bool body(machine *m, cpu *c)
     if (!call_0709_0DBE(m, c, 0x1018))
         return false;
 
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, rd8(m, c->ss, frame_off(c, LOC_VAL_1)));
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_VAL_1)));
     if (!call_near_052B(m, c, 0x1026))
         return false;
 
@@ -312,8 +295,8 @@ static bool body(machine *m, cpu *c)
     cbw(c);
     c->ax = add16(c, c->ax, 3);
     push16(m, c, c->ax);
-    push_al(m, c, 3);
-    push_al(m, c, 8);
+    push_byte_arg(m, c, 3);
+    push_byte_arg(m, c, 8);
     if (!call_near_0996(m, c, 0x1065))
         return false;
 

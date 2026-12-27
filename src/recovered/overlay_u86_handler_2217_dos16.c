@@ -1,6 +1,7 @@
 /* OVL_0086_2217, GAME.OVR unit 86h [2217h,2254h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 006B)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -21,18 +22,12 @@ static void push_global_pointer(machine *m, cpu *c)
 }
 
 /* MOV AL,value; PUSH AX -- AX is pushed whole, so AH keeps whatever it held. */
-static void push_al_value(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Everything between the prologue and the shared epilogue at 2250h. Returns false
  * when a callee never came back. */
 static bool body(machine *m, cpu *c)
 {
     push_global_pointer(m, c);
-    push_al_value(m, c, 0x21);
+    push_byte_arg(m, c, 0x21);
     if (!call_00B0_006B(m, c, 0x222D))     /* its 3 pushed words = 6 argument bytes */
         return false;
 
@@ -42,7 +37,7 @@ static bool body(machine *m, cpu *c)
 
     /* Arguments for the last call (10 bytes), then the 4 bytes for the runtime call. */
     push_global_pointer(m, c);
-    push_al_value(m, c, 1);
+    push_byte_arg(m, c, 1);
 
     /* LEA DI,[bp-8] computes the address only: the reserved locals, with their segment. */
     c->di = (uint16_t)(c->bp - LOCALS);

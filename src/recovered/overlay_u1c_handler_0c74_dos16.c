@@ -1,6 +1,7 @@
 /* OVL_001C_0C74, GAME.OVR unit 1Ch [0C74h,0DEFh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
 DOS16_CALL_FAR(002B, 0025)
@@ -28,12 +29,6 @@ static void store8(machine *m, cpu *c, int off, uint8_t v)
 }
 
 /* MOV AL,value; PUSH AX - the high half pushed is whatever AH already holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* AL = the byte at bp - 4, AH = 0, and DI = AL, which is where the byte at
  * bp + DI - 4 was read from. */
 static uint16_t index_di(machine *m, cpu *c)
@@ -68,8 +63,8 @@ static bool byte_loop(machine *m, cpu *c)
             wr16(m, c->ds, (uint16_t)(c->di + 0x6ab0), 0xffff);
         } else {
             /* The call at 0d90h takes that slot's byte, then the byte at bp - 4. */
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + index_di(m, c) - 4)));
-            push_al(m, c, local8(m, c, -0x04));
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + index_di(m, c) - 4)));
+            push_byte_arg(m, c, local8(m, c, -0x04));
             if (!call_03D5_003E(m, c, 0x0D95))
                 return false;
         }
@@ -94,12 +89,12 @@ static bool mark_cells(machine *m, cpu *c)
         uint16_t second = rd16(m, c->es, (uint16_t)(c->di + 0x1d0));
         cmp16(c, second, 0);
         if (second != 0) {
-            push_al(m, c, local8(m, c, -0x03));
-            push_al(m, c, 1);
+            push_byte_arg(m, c, local8(m, c, -0x03));
+            push_byte_arg(m, c, 1);
             if (!call_03D5_003E(m, c, 0x0D5D))
                 return false;
-            push_al(m, c, local8(m, c, -0x01));
-            push_al(m, c, 3);
+            push_byte_arg(m, c, local8(m, c, -0x01));
+            push_byte_arg(m, c, 3);
             if (!call_03D5_003E(m, c, 0x0D69))
                 return false;
             return true;
@@ -156,8 +151,8 @@ static bool copy_cell(machine *m, cpu *c)
                 return false;
 
             /* The call at 0d18h takes 0 and 0x28h. */
-            push_al(m, c, 0);
-            push_al(m, c, 0x28);
+            push_byte_arg(m, c, 0);
+            push_byte_arg(m, c, 0x28);
             if (!call_03E9_0025(m, c, 0x0D1D))
                 return false;
         }
@@ -175,7 +170,7 @@ static bool first_loop(machine *m, cpu *c)
             store8(m, c, -0x04, inc8(c, local8(m, c, -0x04)));
         first_pass = 0;
 
-        push_al(m, c, local8(m, c, -0x04));
+        push_byte_arg(m, c, local8(m, c, -0x04));
         if (!call_002B_0025(m, c, 0x0C99))
             return false;
 
@@ -195,7 +190,7 @@ static bool first_loop(machine *m, cpu *c)
 static bool body(machine *m, cpu *c)
 {
     /* The call at 0c7dh takes 3. */
-    push_al(m, c, 3);
+    push_byte_arg(m, c, 3);
     if (!call_002B_002A(m, c, 0x0C82))
         return false;
     wr8(m, c->ds, 0x4431, 1);
@@ -211,8 +206,8 @@ static bool body(machine *m, cpu *c)
         cmp8(c, third, 0x7f);
         if (third == 0x7f) {
             /* The call at 0d31h takes 0 and 1. */
-            push_al(m, c, 0);
-            push_al(m, c, 1);
+            push_byte_arg(m, c, 0);
+            push_byte_arg(m, c, 1);
             if (!call_03D5_003E(m, c, 0x0D36))
                 return false;
         } else if (!mark_cells(m, c))
@@ -237,7 +232,7 @@ static bool body(machine *m, cpu *c)
                 wr16(m, c->es, (uint16_t)(c->di + 0x18a), c->ax);
 
                 /* The call at 0ce1h takes the byte at bp - 3. */
-                push_al(m, c, local8(m, c, -0x03));
+                push_byte_arg(m, c, local8(m, c, -0x03));
                 if (!call_03D5_0043(m, c, 0x0CE6))
                     return false;
 

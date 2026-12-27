@@ -1,6 +1,7 @@
 /* OVL_006A_05A4, GAME.OVR unit 6Ah [05A4h,077Ah).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(025C)
 DOS16_CALL_FAR(00BA, 1037)
@@ -21,26 +22,6 @@ enum {
     LOC_HDR = 0x51,
     LOC_TMP_143 = 0x143
 };
-
-static void push_ss_loc(machine *m, cpu *c, uint16_t loc)
-{
-    c->di = (uint16_t)(c->bp - loc);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static uint16_t cell_offset(machine *m, cpu *c)
 {
@@ -73,9 +54,9 @@ static bool collect_cells(machine *m, cpu *c)
 
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_J), 1);
         for (;;) {
-            push_ss_loc(m, c, LOC_TMP_143);
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_J)));
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_I)));
+            push_local_address(m, c, LOC_TMP_143);
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_J)));
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_I)));
             if (!call_near_025C(m, c, 0x05DD))
                 return false;
             push16(m, c, c->ax);
@@ -104,7 +85,7 @@ static bool collect_cells(machine *m, cpu *c)
             uint8_t b = rd8(m, c->es, (uint16_t)(c->di + 0xB1));
             cmp8(c, b, 0);
             if (b == 0) {
-                push_cs_off(m, c, 0x056E);
+                push_cs_pointer(m, c, 0x056E);
                 c->di = cell_offset(m, c);
                 push16(m, c, c->ss);
                 push16(m, c, c->di);
@@ -139,12 +120,12 @@ static bool draw_rows(machine *m, cpu *c)
 {
     push16(m, c, rd16(m, c->ds, 0x5D94));
     push16(m, c, rd16(m, c->ds, 0x5D92));
-    push_ss_loc(m, c, LOC_HDR);
-    push_cs_off(m, c, 0x0570);
+    push_local_address(m, c, LOC_HDR);
+    push_cs_pointer(m, c, 0x0570);
     if (!call_0AF8_0B0B(m, c, 0x069E))
         return false;
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0);
     if (!call_00BA_16EC(m, c, 0x06A9))
         return false;
 
@@ -161,8 +142,8 @@ static bool draw_rows(machine *m, cpu *c)
             set_al(c, i);
             cmp8(c, i, 0);
             if (i == 0) {
-                push_cs_off(m, c, 0x057E);
-                push_ss_loc(m, c, LOC_TITLE);
+                push_cs_pointer(m, c, 0x057E);
+                push_local_address(m, c, LOC_TITLE);
                 c->ax = 0x28;
                 push16(m, c, c->ax);
                 if (!call_0AF8_0B25(m, c, 0x06DF))
@@ -170,8 +151,8 @@ static bool draw_rows(machine *m, cpu *c)
             } else {
                 cmp8(c, i, 1);
                 if (i == 1) {
-                    push_cs_off(m, c, 0x0591);
-                    push_ss_loc(m, c, LOC_TITLE);
+                    push_cs_pointer(m, c, 0x0591);
+                    push_local_address(m, c, LOC_TITLE);
                     c->ax = 0x28;
                     push16(m, c, c->ax);
                     if (!call_0AF8_0B25(m, c, 0x06F8))
@@ -179,13 +160,13 @@ static bool draw_rows(machine *m, cpu *c)
                 }
             }
 
-            push_al(m, c, 1);
+            push_byte_arg(m, c, 1);
             set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_CELLS)));
             set_ah(c, xor8(c, get_ah(c), get_ah(c)));
             c->ax = add16(c, c->ax, 0x11);
             push16(m, c, c->ax);
-            push_al(m, c, 0x0A);
-            push_ss_loc(m, c, LOC_TITLE);
+            push_byte_arg(m, c, 0x0A);
+            push_local_address(m, c, LOC_TITLE);
             if (!call_0709_0626(m, c, 0x0711))
                 return false;
 
@@ -200,7 +181,7 @@ static bool draw_rows(machine *m, cpu *c)
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                 c->ax = add16(c, c->ax, 0x11);
                 push16(m, c, c->ax);
-                push_al(m, c, 0x0A);
+                push_byte_arg(m, c, 0x0A);
                 c->di = cell_offset(m, c);
                 push16(m, c, c->ss);
                 push16(m, c, c->di);

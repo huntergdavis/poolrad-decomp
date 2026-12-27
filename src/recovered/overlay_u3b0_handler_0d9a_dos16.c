@@ -1,6 +1,7 @@
 /* OVL_03B0_0D9A, GAME.OVR unit 3B0h [0D9Ah,10AAh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_NEAR(0067)
@@ -75,12 +76,6 @@ enum {
 };
 
 /* Pushes the far pointer ss:(bp - neg_off) and leaves its offset in DI. */
-static void push_ss_off(machine *m, cpu *c, uint16_t neg_off) {
-    c->di = (uint16_t)(c->bp - neg_off);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Copies a STR_COPY_LEN-byte string from the far pointer at [bp + src_disp]
  * into ss:(bp - dst_neg_off) via 0AF8:0B25. */
 static bool copy_frame_str(machine *m, cpu *c, uint16_t src_disp,
@@ -88,7 +83,7 @@ static bool copy_frame_str(machine *m, cpu *c, uint16_t src_disp,
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + src_disp));
     push16(m, c, c->es);
     push16(m, c, c->di);
-    push_ss_off(m, c, dst_neg_off);
+    push_local_address(m, c, dst_neg_off);
     c->ax = STR_COPY_LEN;
     push16(m, c, c->ax);
     return call_0AF8_0B25(m, c, ret_ip);
@@ -98,8 +93,8 @@ static bool copy_frame_str(machine *m, cpu *c, uint16_t src_disp,
  * at ss:(bp - FRAME_DISP_STR) using FRAME_TEMP_STR as scratch. */
 static bool append_cs_tag(machine *m, cpu *c, uint16_t tag_off,
                           uint16_t ret_b0b, uint16_t ret_b98, uint16_t ret_b25) {
-    push_ss_off(m, c, FRAME_TEMP_STR);
-    push_ss_off(m, c, FRAME_DISP_STR);
+    push_local_address(m, c, FRAME_TEMP_STR);
+    push_local_address(m, c, FRAME_DISP_STR);
     if (!call_0AF8_0B0B(m, c, ret_b0b)) {
         return false;
     }
@@ -109,7 +104,7 @@ static bool append_cs_tag(machine *m, cpu *c, uint16_t tag_off,
     if (!call_0AF8_0B98(m, c, ret_b98)) {
         return false;
     }
-    push_ss_off(m, c, FRAME_DISP_STR);
+    push_local_address(m, c, FRAME_DISP_STR);
     c->ax = STR_COPY_LEN;
     push16(m, c, c->ax);
     return call_0AF8_0B25(m, c, ret_b25);
@@ -298,8 +293,8 @@ static bool ovl_03b0_0d9a_body(machine *m, cpu *c) {
             return false;
         }
 
-        push_ss_off(m, c, FRAME_STR2);
-        push_ss_off(m, c, FRAME_DISP_STR);
+        push_local_address(m, c, FRAME_STR2);
+        push_local_address(m, c, FRAME_DISP_STR);
         c->ax = STR_COPY_LEN;
         push16(m, c, c->ax);
         if (!call_0AF8_0B25(m, c, 0x0F0Du)) {
@@ -344,8 +339,8 @@ static bool ovl_03b0_0d9a_body(machine *m, cpu *c) {
             }
         }
 
-        push_ss_off(m, c, FRAME_STR1);
-        push_ss_off(m, c, FRAME_DISP_STR);
+        push_local_address(m, c, FRAME_STR1);
+        push_local_address(m, c, FRAME_DISP_STR);
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_OPT_24)));
         push16(m, c, c->ax);
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_OPT_22)));
@@ -356,7 +351,7 @@ static bool ovl_03b0_0d9a_body(machine *m, cpu *c) {
         push16(m, c, c->ax);
         set_al(c, 0u);
         push16(m, c, c->ax);
-        push_ss_off(m, c, FRAME_EXT_FLAG);
+        push_local_address(m, c, FRAME_EXT_FLAG);
         if (!call_near_03BD(m, c, 0x0FE0u)) {
             return false;
         }

@@ -1,6 +1,7 @@
 /* OVL_0038_2610, GAME.OVR unit 38h [2610h,264Bh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(0058)
@@ -13,12 +14,6 @@ static void push_frame_pointer(machine *m, cpu *c)
 }
 
 /* MOV AL,value; PUSH AX. The high byte pushed is whatever AH holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Body between prologue and the shared epilogue. False = callee never returned. */
 static bool body(machine *m, cpu *c)
 {
@@ -35,7 +30,7 @@ static bool body(machine *m, cpu *c)
 
     /* Push the frame's far pointer, then AL=6. */
     push_frame_pointer(m, c);
-    push_al(m, c, 6);
+    push_byte_arg(m, c, 6);
 
     /* Argument: the far pointer ss:(bp-0Bh). LEA only computes the address. */
     c->di = (uint16_t)(c->bp - 0x0B);
