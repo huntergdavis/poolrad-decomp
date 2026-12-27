@@ -86,4 +86,44 @@ MapPickStop map_try_door_p_action(const MapPickOps *ops, const unsigned *loopbac
 int16_t map_adjacent_coordinate(int8_t position, int8_t delta);
 uint8_t map_opposite_facing(uint8_t facing);
 
+#include "poolrad/recovered/overlay_u68_coordinate_writer.h"
+
+/* 0068:073B. The first call and the fill can change the inputs to
+ * later operations. Acquire each view at the point of use. */
+typedef struct {
+    void *context;
+    bool (*resident)(void *);
+    uint8_t *(*axis)(void *, bool y);
+    bool (*direction)(void *, bool y, uint8_t *delta);
+    bool (*wall)(void *, pr_u3bd_nibble_report *);
+    bool (*fill)(void *);
+    bool (*cell)(void *, pr_u3bd_cell_report *);
+    bool (*window_bit)(void *, unsigned *bit);
+    bool (*clock)(void *, uint16_t first, uint16_t second);
+} MapCommitOps;
+
+pr_u68_step_status map_commit_sequence(const MapCommitOps *ops, pr_u68_step_report *report);
+pr_u68_step_status map_commit_wrapped_party_step(pr_u68_step_state *party, pr_u68_step_report *report);
+
+#include "poolrad/recovered/overlay_u68_tile_step_0818.h"
+
+/* 0068:0818. The three local bytes may alias DS and window memory in
+ * a frame adapter. Do not retain the first window pointer for later use. */
+typedef struct {
+    void *context;
+    uint8_t *x, *y, *column;
+    uint8_t (*direction)(void *, bool y);
+    uint16_t (*window)(void *, uint16_t offset);
+    bool (*column_base)(void *, uint8_t *base);
+    bool (*tile)(void *, uint16_t address, uint8_t *tile);
+    pr_u68_0818_status (*message)(void *, uint8_t color);
+    bool (*can_move)(void *);
+    void (*store)(void *, uint16_t offset, uint16_t value);
+    bool (*clock)(void *, uint8_t n, uint8_t index, bool special);
+} MapTileOps;
+
+uint8_t map_blocked_tile_limit(uint8_t tile);
+pr_u68_0818_status map_tile_sequence(const MapTileOps *ops, pr_u68_0818_report *report);
+pr_u68_0818_status map_try_tile_map_step(pr_u68_0818_state *state, pr_u68_0818_report *report);
+
 #endif

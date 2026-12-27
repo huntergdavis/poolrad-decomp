@@ -19,9 +19,11 @@ preflight_up_grid_boundary.c,flat,no,no
 queries.c,flat,no,no
 set_door_state_to_one.c,flat,no,no
 step_party_and_refresh_geo_cache.c,flat,no,no
+tile_step.c,flat,no,no
 try_door_p_action.c,flat,no,no
 try_tile_map_step.c,flat,no,no
 up_boundary.c,flat,no,no
+wrapped_step.c,flat,no,no
 batch10a_vm_reg.c,flat,no,no
 batch12a_vm_reg.c,flat,no,no
 batch13a_vm_reg.c,flat,no,no
