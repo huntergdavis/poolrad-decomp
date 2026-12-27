@@ -1,8 +1,10 @@
 # Readable C, batch 2
 
 On 2026-12-26, 51 overlay routines from V2-01, V2-03, V2-06 and V2-08 were integrated
-as separate DOS16 implementations. The old C, strict-credit evidence, identities, and
-locked denominator do not change. The readable census goes from 511 to 562 of 771.
+as separate DOS16 implementations. The old C, strict-credit records and evidence
+documents, identities, and locked denominator do not change. The readable census goes
+from 511 to 562 of 771. The generated evidence-kind index follows the new checker
+registrations without adding or removing credits.
 
 ## Authorship and reading
 
