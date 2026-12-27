@@ -4328,3 +4328,2754 @@ ecl_load_monsters_and_append_party_records,routine,OVL_001C_0450,,proven,src/rec
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_TAIL));
         wr16(m, c->es, (uint16_t)(c->di + 0x104), c->ax);
         wr16(m, c->es, (uint16_t)(c->di + 0x106), c->dx);",docs/re/U_MIXED_7B7_IDENTITIES.md,"| `OVL_001C_0450` | Script's monster load and party attachment | `+0503h` and `+0506h` load the two words of the party head `DS:5D96/5D98` ([monster-load map](U1C_LOAD_MONSTER_0450_MAP.md)). The routine traverses that list and links new records to it, using the tail's links at offsets 104h and 106h. |",,,"ECL 0Bh gates monster loading by a live count, loads a template via the helper, walks the existing party links, and appends the loaded record and requested copies on the returning path. Ingress: src/recovered/overlay_u1c_handler_2f2d_dos16.c:74; src/recovered/batch16a/vm_ovl_001c_2f2d_cpu.c:212. Scope: The count gate can skip all load/append work. Party is the in-memory record chain, not an allegiance claim; no battle-start or memory-access parity conclusion.",,,
+scan_combat_slots_after_viewport_update,routine,OVL_03C6_0996,,proven,src/recovered/overlay_u3c6_handler_0996_dos16.c,"static bool body(machine *m, cpu *c)
+{
+    compute_next_pos(m, c);
+
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_NX)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_NY)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG)));
+    if (!call_near_07D4(m, c, 0x09DA))
+        return false;
+
+    set_al(c, or8(c, get_al(c), get_al(c)));
+    if (get_al(c) != 0) {
+        if (!scan_entries(m, c))
+            return false;
+    }",src/recovered/overlay_u3c6_handler_07d4_dos16.c,"return call_near_0068(m, c, 0x0989);
+}
+
+static bool body(machine *m, cpu *c)
+{
+    c->sp = sub16(c, c->sp, FRAME_SZ);
+    wr8(m, c->ss, (uint16_t)(c->bp - 1), 0);
+
+    wr8(m, c->ss, (uint16_t)(c->bp - 7), load_center(m, c, 2));
+    wr8(m, c->ss, (uint16_t)(c->bp - 8), load_center(m, c, 3));
+
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_MARGIN)));
+    wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
+    cmp8(c, get_al(c), 0xFF);
+    if (get_al(c) == 0xFF)
+        wr8(m, c->ss, (uint16_t)(c->bp - 2), 0);
+
+    wr8(m, c->ss, (uint16_t)(c->bp - 9), offset_bound(m, c, 7, false));
+    wr8(m, c->ss, (uint16_t)(c->bp - 0x0A), offset_bound(m, c, 7, true));
+    wr8(m, c->ss, (uint16_t)(c->bp - 0x0B), offset_bound(m, c, 8, false));
+    wr8(m, c->ss, (uint16_t)(c->bp - 0x0C), offset_bound(m, c, 8, true));
+
+    if (!is_inside_window(m, c)) {
+        shift_axis(m, c, ARG_X, 7, 9, 0x0A, 3, 0x2E);
+        shift_axis(m, c, ARG_Y, 8, 0x0B, 0x0C, 3, 0x15);
+        if (!draw_grid(m, c))
+            return false;
+        wr8(m, c->ss, (uint16_t)(c->bp - 1), 1);
+    }
+
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));",03E0:0052,,"Computes offset coordinates for +07D4, which can update/redraw the viewport. If +07D4 returns with AL nonzero, scans the counted slots and dispatches draws for eligible slots across the viewport using the +071A range path; this is not a lookup at the input point. Ingress: docs/re/U_MIXED_HELIUM_5_IDENTITIES.md:62-62. Scope: A zero AL skips the scan; callee nonreturn stops before it. Slot/record gates can skip draws, and no independent pixel-change, unique player action, or meaning of raw record gates is asserted.",,,
+select_linked_target_with_original_link_fallback,routine,OVL_0038_101D,,proven,src/recovered/overlay_u38_handler_101d_dos16.c,"/* Read far pointer at [arg_ptr]+0CCh; skip the call when it is 0:0. */
+    c->di = les(m, c, c->ss, arg_ptr);
+    c->ax = rd16(m, c->es, (uint16_t)(c->di + 0xCCu));
+    c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0xCEu)));
+    if (c->ax != 0u) {
+        /* Call 00BA:2E8B with [arg_ptr] and SS:&[local_off]. */
+        push16(m, c, rd16(m, c->ss, arg_seg));
+        push16(m, c, rd16(m, c->ss, arg_ptr));
+        c->di = local_off;
+        push16(m, c, c->ss);
+        push16(m, c, c->di);
+        if (!call_00BA_2E8B(m, c, 0x104Au))
+            return;
+
+        uint8_t found = get_al(c);
+        bool use_fallback;
+        wr8(m, c->ss, local_flag, found);
+        found = rd8(m, c->ss, local_flag);
+        cmp8(c, found, 0u);
+        use_fallback = (found == 0u);
+        if (!use_fallback) {
+            c->ax = rd16(m, c->ss, local_off);
+            c->ax = or16(c, c->ax, rd16(m, c->ss, local_seg));
+            use_fallback = (c->ax == 0u);
+        }
+        /* Copy [arg_ptr]+0CCh when the call returned AL == 0 or left [local_off] as 0:0. */
+        if (use_fallback) {
+            c->di = les(m, c, c->ss, arg_ptr);
+            c->ax = rd16(m, c->es, (uint16_t)(c->di + 0xCCu));
+            c->dx = rd16(m, c->es, (uint16_t)(c->di + 0xCEu));
+            wr16(m, c->ss, local_off, c->ax);
+            wr16(m, c->ss, local_seg, c->dx);
+        }
+    }
+
+    c->ax = rd16(m, c->ss, local_off);
+    c->dx = rd16(m, c->ss, local_seg);
+    wr16(m, c->ss, out_off, c->ax);
+    wr16(m, c->ss, out_seg, c->dx);
+    c->ax = rd16(m, c->ss, out_off);
+    c->dx = rd16(m, c->ss, out_seg);",docs/re/U38_TARGET_SELECTOR_CPU.md,"The resident routine clears a far output cell and selects the character's
++CC link or +F8/+FC alternatives according to an indexed DS flag byte. +101D
+falls back to the original +CC link when the selected output is null. +25BC
+uses the selected object's +2E index and DS table mask 81h to decide whether
+to halve DS:6818. Every source read, word write, local, argument, LES operand
+and return frame remains live.",,,"For a nonnull character link, calls the resident selector; on false AL or a null selected pointer reloads the original link, and returns the selected or fallback pointer in DX:AX. Ingress: src/recovered/overlay_u38_handler_1086_dos16.c:17-33; src/recovered/overlay_u38_handler_25bc_dos16.c:21-26; docs/re/U38_TARGET_SELECTOR_CPU.md:76-88. Scope: A null initial link skips selection and can return null. The wrapper is distinct from the resident output-cell/flag selector; does not identify the linked object's type.",,,
+gate_threshold_100_avoidance_by_selected_target,routine,OVL_0038_1086,,proven,src/recovered/overlay_u38_handler_1086_dos16.c,"static bool skip_0fac_for_target(machine *m, cpu *c)
+{
+    if (!select_target_for_live_member(m, c, 0x1095))
+        return false;
+    c->ax = or16(c, c->ax, c->dx);
+    if (c->ax == 0)
+        return true;
+
+    /* Reread the live member. Even a null second selection reads 0000:0032. */
+    if (!select_target_for_live_member(m, c, 0x10A5))
+        return false;
+    c->di = c->ax;
+    c->es = c->dx;
+    uint8_t target_byte = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+    cmp8(c, target_byte, 0);
+    return target_byte != 0;
+}
+
+static bool call_0fac_with_threshold(machine *m, cpu *c, uint8_t threshold, uint16_t return_ip)
+{
+    push_frame_word(m, c, ARG_E);
+    push_frame_word(m, c, ARG_C);
+    push_byte_arg(m, c, threshold); /* Push AX with AH still live. */
+    /* UNKNOWN: call_near_0FAC - takes the two caller words and AX; no result tested here */
+    return call_near_0FAC(m, c, return_ip);
+}
+
+static void ovl_0038_1086(machine *m, cpu *c)
+{
+    push16(m, c, c->bp);
+    c->bp = c->sp;
+
+    bool skip = skip_0fac_for_target(m, c);
+    if (m->status != PR_DOS16_OK)
+        return;
+    if (!skip && !call_0fac_with_threshold(m, c, 100, 0x10BD))
+        return;",docs/re/U38_HANDLER_1086.md,"## Exact behavior and dependency boundary
+
+`pr_u38_handler_1086` translates every reachable wrapper instruction over the
+existing 1 MiB A20-off RAM and 14-field CPU profile. It calls the translated
++0x101D selector with the active character pointer from `DS:5D92/5D94`. If the
+first result is null, the wrapper returns. Otherwise it **rereads** the active
+pointer and calls +0x101D again.
+
+The second result is not null-gated. The wrapper reads its byte at `+0x32` and
+returns when that byte is nonzero. Consequently, a null second result reads
+linear address `0x0032`. If the tested byte is zero, the wrapper pushes entry
+argument words `[BP+0x0E]` and `[BP+0x0C]`, sets `AL=0x64` while retaining AH,
+pushes CS, and near-calls the distinct +0x0FAC helper. A null second result",0041:00CF,,"Requires a nonnull first selection, then reselects from the live active character and checks the second result's byte +32; zero admits the avoidance helper with threshold 100. Ingress: docs/re/u9e_dispatch_handlers.json:745-752; docs/re/U38_HANDLER_1086.md:24-27. Scope: A null second result is not rejected before loading byte 0000:0032. Threshold 100 is an argument, not proof of guaranteed avoidance or a named target property.",,,
+roll_for_avoidance_and_clear_pending_damage,routine,OVL_0038_0FAC,,proven,src/recovered/overlay_u38_handler_0fac_dos16.c,"static bool body(machine *m, cpu *c)
+{
+    c->sp = sub16(c, c->sp, FRAME_SZ);
+    if (!has_link_word(m, c))
+        return true;
+
+    bool ok = true;
+    if (!check_255b(m, c, &ok))
+        return ok;
+    if (!check_0048(m, c, &ok))
+        return ok;
+    if (!show_text(m, c))
+        return false;
+
+    wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
+    wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, 0xFF);
+    /* Lower the byte at DS:6823 by 1. */
+    wr8(m, c->ds, DS_BYTE_6823, dec8(c, rd8(m, c->ds, DS_BYTE_6823)));",docs/re/MERGED_C_IDENTITIES_1.md,"| `OVL_0038_0FAC` | Test with the text ""Avoids it"" | Ends if the two link words `C+CCh` and `C+CEh` ([RESIDENT_CHARACTER_LINK_FLAGS.md](RESIDENT_CHARACTER_LINK_FLAGS.md)) of the active character `DS:5D92` are 0. Passes the active character and the pointer at `[BP+8]` to `00BA:255B` and ends if that returns at most 1. Passes 1 and 64h to `00B0:0048` and ends if the byte that returns is above the byte at `[BP+6]`. Otherwise passes the pointer, ""Avoids it"", 0Ah and 1 to `00BA:16EC`, sets `DS:6818` to 0 and `DS:6822` to FFh and lowers `DS:6823` by 1 | +0FB2h..+0FC0h; +0FC2h..+0FD7h; +0FD9h..+0FE7h; +0FE9h..+1013h |",,,"On admitted link and candidate-byte checks, performs the threshold roll; acceptance shows the avoids-it notice, clears pending damage, writes FF to the modified-check roll and decrements DS:6823. Ingress: docs/re/MERGED_C_IDENTITIES_1.md:38; src/recovered/overlay_u38_handler_1086_dos16.c:41-47; src/recovered/overlay_u38_handler_2bc8_dos16.c:43-49. Scope: No claim that an attack is avoided on every invocation, that the index represents a specific defensive property, or what DS:6823 counts.",,,
+halve_pending_damage_on_target_mask_81h,routine,OVL_0038_25BC,,proven,src/recovered/overlay_u38_handler_25bc_dos16.c,"static bool target_matches_mask(machine *m, cpu *c)
+{
+    if (c->ax == 0)
+        return false;
+
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, TARGET_OFF), FIELD_2E);
+    clear_ah(c);
+    c->di = c->ax;
+    set_cl(c, 4);
+    c->di = shl16(c, c->di, get_cl(c));
+    set_al(c, rd8(m, c->ds, (uint16_t)(PR_ITEM_EFFECT_HALVING_FLAGS + c->di)));
+    set_al(c, and8(c, get_al(c), 0x81));
+    return test_al(m, c) != 0;
+}
+
+static void ovl_0038_25bc(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 4);
+    if (!select_live_member_target(m, c, 0x25CE))
+        return;
+
+    if (target_matches_mask(m, c)) {
+        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PENDING_DAMAGE));
+        c->ax = shr16(c, c->ax, 1);
+        wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
+    }",docs/re/U38_TARGET_MASK81_25BC.md,"## Behavior and callback boundary
+
+The prefix passes the active character pointer at `DS:5D92/5D94` to
+`+0x101D` through its sole near call at `+0x25CB`. For a null returned
+target it leaves `DS:6818` unchanged. Otherwise it reads target byte
+`+0x2E`, scales it by 16, reads `DS:[0x5589 + 16*index]`, and tests bits
+`0x81`. If either bit is set, it halves the unsigned byte at `DS:6818`;
+otherwise it preserves that byte. It returns through `RETF 10`.",0041:01A6,,"Resolves the target, indexes the table with its +2E byte, and halves the unsigned pending-damage byte if the indexed byte has either bit of mask 81h. Ingress: docs/re/u9e_dispatch_handlers.json:1328-1335; docs/re/U38_TARGET_MASK81_25BC.md:16-25. Scope: No meaning assigned to the two bits or target type. A null target or zero mask result preserves the amount; the routine is not a final damage application.",,,
+clear_pending_damage_unless_target_bytes_block,routine,OVL_0038_264B,,proven,src/recovered/overlay_u38_handler_264b_dos16.c,"static bool should_clear_6818(machine *m, cpu *c)
+{
+    if (c->ax == 0)
+        return true;
+
+    c->di = les(m, c, c->ss, frame_address(c, TARGET_OFF));
+    uint8_t target_32 = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+    cmp8(c, target_32, 0);
+    if (target_32 != 0)
+        return false;
+
+    c->di = les(m, c, c->ss, frame_address(c, TARGET_OFF));
+    uint8_t target_31 = rd8(m, c->es, (uint16_t)(c->di + FIELD_31));
+    cmp8(c, target_31, 0xB1);
+    return target_31 != 0xB1;
+}
+
+static void ovl_0038_264b(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 4);
+    if (!select_live_member_target(m, c, 0x265D))
+        return;
+
+    if (should_clear_6818(m, c))
+        wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
+    LEAVE_FRAME(m, c, 0xA);",docs/re/U38_EFFECT_CLEAR_264B_CPU.md,"+CC/CE link, the DS:5590 table, and the +F8/FA and +FC/FE alternative pointers;
+its raw resident dependency implements selection precedence and +101D's
+null-output fallback. +264B stores the selected DX:AX pointer in stack locals,
+then clears DS:6818 when the pointer is null or when target byte +32 is zero
+and target byte +31 is not B1h. Otherwise it preserves DS:6818. It retains
+the original register, flag, stack, and memory effects in instruction order.",0041:01B0,,"Clears pending damage for null target, or when selected target +32 equals zero and its +31 is not B1h. Otherwise leaves it intact. Ingress: docs/re/u9e_dispatch_handlers.json:1350-1357; docs/re/U38_EFFECT_CLEAR_264B_CPU.md:42-47. Scope: No meaning assigned to either field or value B1h. Unlike +2D88, this body only clears or preserves, never halves.",,,
+halve_pending_damage_on_zero_or_bit0_target_entry,routine,OVL_0038_2A87,,proven,src/recovered/overlay_u38_handler_2a87_dos16.c,"static bool should_halve(machine *m, cpu *c)
+{
+    push_live_member(m, c);
+    /* 2A87 doc.md (Identity and complete closure): +101D selects the live
+     * character's target and returns its far pointer in DX:AX, with a null fallback. */
+    if (!call_near_101D(m, c, 0x2A99))
+        return false;
+    frame_store16(m, c, TARGET_OFF, c->ax);
+    frame_store16(m, c, TARGET_SEG, c->dx);
+    c->ax = frame_word(m, c, TARGET_OFF);
+    c->ax = or16(c, c->ax, frame_word(m, c, TARGET_SEG));
+    if (c->ax == 0)
+        return false;
+
+    uint8_t entry = read_target_table_byte(m, c);
+    cmp8(c, entry, 0);
+    if (entry == 0)
+        return true;
+
+    /* The bit test reloads the target, index and table byte. */
+    set_al(c, read_target_table_byte(m, c));
+    set_al(c, and8(c, get_al(c), 1));
+    return test_al(m, c) != 0;
+}
+
+static void ovl_0038_2a87(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 4);
+    bool halve = should_halve(m, c);
+    if (m->status != PR_DOS16_OK)
+        return;
+    if (halve) {
+        dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PENDING_DAMAGE));
+        c->ax = shr16(c, c->ax, 1);
+        wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
+    }",docs/re/U38_TARGET_INDEX_GATE_2A87_CPU.md,"`pr_u38_target_index_gate_2a87_cpu` executes the complete U38 +2A87 body
+through merged raw +101D and RES_00BA_2E8B. It extends the existing source
+and header, preserving the callback API and its source body. The new entry
+retains both original target-index reads. A nonnull target halves DS:6818
+when its indexed table byte is zero or has bit 0 set; all other cases
+preserve that byte.",0041:020F,,"For a nonnull target, halves pending damage if the indexed byte is zero or a separately reread entry has bit zero set. Ingress: docs/re/u9e_dispatch_handlers.json:1559-1566; docs/re/U38_TARGET_INDEX_GATE_2A87_CPU.md:43-47. Scope: This is a zero-or-bit gate, not the existing flag-bit-zero-only callback. The table/index are reread for the bit test; no target or flag semantics assumed.",,,
+halve_pending_damage_for_positive_target_byte_32h,routine,OVL_0038_2AE6,,proven,src/recovered/overlay_u38_handler_2ae6_dos16.c,"static void halve_amount(machine *m, cpu *c)
+{
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, PR_PENDING_DAMAGE));
+    c->ax = shr16(c, c->ax, 1);
+    wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c));
+}
+
+static bool target_allows_halving(machine *m, cpu *c)
+{
+    if (c->ax == 0)
+        return false;
+    c->di = les(m, c, c->ss, frame_address(c, LOC_TARGET_OFF));
+    uint8_t byte_32 = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+    cmp8(c, byte_32, 0);
+    return (int8_t)byte_32 > 0;
+}
+
+static void ovl_0038_2ae6(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 4);
+    if (!select_member_target(m, c, 0x2AF8))
+        return;
+    bool halve = target_allows_halving(m, c);
+    if (m->status != PR_DOS16_OK)
+        return;
+    if (halve)
+        halve_amount(m, c);",docs/re/U38_TARGET_GATE_2AE6_CPU.md,"The new `pr_u38_target_gate_2ae6_cpu` entry composes the complete
+wrapper with merged raw +101D and RES_00BA_2E8B. It extends the existing
+source and header; the callback API and its source body remain unchanged.
+A nonnull selected target with signed byte +32 greater than zero halves
+the unsigned byte at DS:6818. A null target, zero byte, or negative byte
+preserves the amount. All CPU, stack, and FLAGS effects follow original",0041:0214,,"Halves the pending-damage byte only when a nonnull selected target's +32 byte is signed positive. Ingress: docs/re/u9e_dispatch_handlers.json:1570-1577; docs/re/U38_TARGET_GATE_2AE6_CPU.md:45-49. Scope: Null, zero and negative bypass the write. +32 semantics and exclusive triggering action are not assigned.",,,
+clear_pending_damage_for_member_byte_gate,routine,OVL_0038_2B7D,,proven,src/recovered/overlay_u38_handler_2b7d_dos16.c,"static bool should_clear_6818(machine *m, cpu *c)
+{
+    if (c->ax != 0) {
+        c->di = les(m, c, c->ss, frame_address(c, TARGET_OFF));
+        uint8_t target_32 = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+        cmp8(c, target_32, 0);
+        if (target_32 != 0)
+            return false;
+    }
+
+    /* The target stores may have overwritten the live member pointer. */
+    load_live_member(m, c);
+    uint8_t member_2e = rd8(m, c->es, (uint16_t)(c->di + FIELD_2E));
+    cmp8(c, member_2e, 0);
+    if ((int8_t)member_2e > 0)
+        return true;
+
+    load_live_member(m, c);
+    uint8_t member_73 = rd8(m, c->es, (uint16_t)(c->di + FIELD_73));
+    cmp8(c, member_73, 4);
+    return (int8_t)member_73 < 4;
+}
+
+static void ovl_0038_2b7d(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 4);
+    if (!select_live_member_target(m, c, 0x2B8F))
+        return;
+
+    if (should_clear_6818(m, c))
+        wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
+    LEAVE_FRAME(m, c, 0xA);",docs/re/U38_TARGET_RESET_2B7D_CPU.md,"The new `pr_u38_target_reset_2b7d_cpu` entry executes the complete wrapper
+through merged raw +101D and RES_00BA_2E8B. It extends the existing source
+and header, leaving the callback API and its source body unchanged.
+A selected target with a nonzero +32 byte blocks the reset. Otherwise,
+the routine reloads the active character pointer and clears DS:6818 if
+signed character byte +2E is positive or signed byte +73 is less than four.",0041:0223,,"If a selected target exists with nonzero +32, suppresses the clear. Otherwise reloads the active character and clears pending damage if signed +2E is positive or signed +73 is below four. Ingress: docs/re/u9e_dispatch_handlers.json:1603-1610; docs/re/U38_TARGET_RESET_2B7D_CPU.md:41-45. Scope: Does not reset the target pointer; no meanings inferred for the three byte fields.",,,
+halve_or_clear_pending_damage_from_target_bytes,routine,OVL_0038_2D88,,proven,src/recovered/overlay_u38_handler_2d88_dos16.c,"static bool target_allows_halving(machine *m, cpu *c)
+{
+    if (!target_byte_32_is_zero(m, c))
+        return false;
+    c->di = les(m, c, c->ss, frame_address(c, LOC_TARGET_OFF));
+    uint8_t byte_31 = rd8(m, c->es, (uint16_t)(c->di + FIELD_31));
+    cmp8(c, byte_31, 0xB1);
+    return byte_31 == 0xB1;
+}
+
+static void adjust_amount(machine *m, cpu *c)
+{
+    if (c->ax == 0) {
+        wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
+        return;
+    }
+    if (target_allows_halving(m, c)) {
+        halve_amount(m, c);
+        return;
+    }
+
+    /* Repeat the read and comparison: this last test supplies the return flags. */
+    if (target_byte_32_is_zero(m, c))
+        wr8(m, c->ds, PR_PENDING_DAMAGE, 0);
+}",docs/re/U38_EFFECT_SCALE_CLEAR_2D88_CPU.md,"The new `pr_u38_effect_scale_clear_2d88_cpu` entry composes the complete
+wrapper with merged raw +101D and RES_00BA_2E8B. It extends the existing
+source and header; the callback API and its source body remain unchanged.
+A null target clears DS:6818. A nonnull target with byte +32 nonzero
+preserves it. Otherwise, byte +31 equal to B1h halves the unsigned amount,
+and other values clear it. Both byte-32 comparisons and their FLAGS effects",0041:0237,,"Clears pending damage for null target; preserves it for nonzero +32; on the other path +31 equal to B1h halves the amount, other values clear it. Ingress: docs/re/u9e_dispatch_handlers.json:1647-1654; docs/re/U38_EFFECT_SCALE_CLEAR_2D88_CPU.md:43-48. Scope: Only modifies a pending byte and retains the model's repeated +32 check. No name for the target fields or a spell or attack trigger.",,,
+select_character_target_by_link_table_flags,routine,RES_00BA_2E8B,,proven,src/recovered/resident_character_target_select.c,"/* 0x3A35..0x3A54: save the character link before clearing the
+     * caller's output slot, preserving alias effects and word order. */
+    if (!read_pair(io, character, 0xccu, &link) ||
+        !write_pair(io, output_slot, (pr_rec_select_far_ptr){0, 0}))
+        return PR_REC_TARGET_SELECT_MEMORY;
+
+    if ((uint16_t)(link.offset | link.segment) != 0) {
+        /* 0x3A60..0x3A73: linked byte +0x2E selects a 16-byte DS entry. */
+        if (!io->read_far_byte(io->context, link.segment,
+                               (uint16_t)(link.offset + 0x2eu), &index) ||
+            !io->read_global_byte(io->context,
+                                  (uint16_t)(0x5590u + ((uint16_t)index << 4)),
+                                  &flags))
+            return PR_REC_TARGET_SELECT_MEMORY;
+
+        /* 0x3A76..0x3A8F: bit 0x10 selects the original link. */
+        if ((flags & 0x10u) != 0 && !write_pair(io, output_slot, link))
+            return PR_REC_TARGET_SELECT_MEMORY;
+
+        if ((flags & 0x08u) != 0) {
+            /* 0x3A98..0x3AB8: bit 0x01 replaces it with character +0xF8. */
+            if ((flags & 0x01u) != 0) {
+                if (!read_pair(io, character, 0xf8u, &candidate) ||
+                    !write_pair(io, output_slot, candidate))
+                    return PR_REC_TARGET_SELECT_MEMORY;
+            }
+            /* 0x3AB8..0x3AD8: bit 0x80 has the last-write priority. */
+            if ((flags & 0x80u) != 0) {
+                if (!read_pair(io, character, 0xfcu, &candidate) ||
+                    !write_pair(io, output_slot, candidate))
+                    return PR_REC_TARGET_SELECT_MEMORY;
+            }
+        }
+    }
+
+    /* 0x3AD8..0x3AF7: reread both output words. AL is true for a
+     * non-null output or exactly flags 0x0A. AH is the high byte of OR. */
+    if (!read_pair(io, output_slot, 0, &final_pointer))",docs/re/RESIDENT_CHARACTER_TARGET_SELECT.md,"| `0x03A31..0x03A54` | Read character link words `+0xCC/+0xCE` into locals, then write zero to the output cell's offset and segment words, separately and in that order. |
+| `0x03A58..0x03A76` | If both link words are zero, skip the linked-object and table reads. Otherwise read linked byte `+0x2E`, multiply its unsigned value by 16, and read DS byte `0x5590 + 16 × index`. |
+| `0x03A76..0x03A8F` | If table bit `0x10` is set, write the saved character link to the output cell, offset word then segment word. |
+| `0x03A8F..0x03AB8` | If bit `0x08` is clear, skip both alternate slots. Otherwise, if bit `0x01` is set, read character far words `+0xF8/+0xFA` and overwrite both output words. |
+| `0x03AB8..0x03AD8` | If bit `0x80` is set under the bit-`0x08` gate, read character far words `+0xFC/+0xFE` and overwrite both output words last. The slots are not dereferenced here. |
+| `0x03AD8..0x03AF7` | Reread both output words. AL becomes one when their OR is nonzero or the complete table byte equals `0x0A`; otherwise AL is zero. AH is the high byte of that OR. |",00BA:2E8B,,Clears the output cell and uses the indexed table bits to choose the original link or ordered +F8/+FC alternatives; rereads the output and returns the success predicate in AL. Ingress: docs/re/RESIDENT_CHARACTER_TARGET_SELECT.md:22-27; src/recovered/overlay_u38_handler_101d_dos16.c:28-41. Scope: AL may be one with a null output when the complete indexed byte is 0Ah. Last overwrite can be null; no classification of objects or bits implied.,,,
+gate_avoidance_threshold_50_by_link_byte,routine,OVL_0038_2BC8,,proven,src/recovered/overlay_u38_handler_2bc8_dos16.c,"static bool linked_target_matches(machine *m, cpu *c)
+{
+    dos16_les_di_read_ax_dx(m, c, c->ds, PR_LIVE_MEMBER_PTR, MEMBER_LINK_OFF, MEMBER_LINK_SEG);
+    frame_store16(m, c, SAVED_LINK_OFF, c->ax);
+    frame_store16(m, c, SAVED_LINK_SEG, c->dx);
+
+    /* The high byte of the null test survives into the argument to +0FAC. */
+    c->ax = frame_word(m, c, SAVED_LINK_OFF);
+    c->ax = or16(c, c->ax, frame_word(m, c, SAVED_LINK_SEG));
+    if (c->ax == 0)
+        return false;
+
+    /* Only a miss on 57h reloads the far pointer and reads the byte again. */
+    return linked_byte_equals(m, c, 0x57) || linked_byte_equals(m, c, 0x58);
+}
+
+static bool call_0fac_with_threshold(machine *m, cpu *c, uint8_t threshold, uint16_t return_ip)
+{
+    push_frame_word(m, c, ARG_E);
+    push_frame_word(m, c, ARG_C);
+    push_byte_arg(m, c, threshold); /* Push AX with AH still live. */
+    /* UNKNOWN: call_near_0FAC - takes the two caller words and AX; no result tested here */
+    return call_near_0FAC(m, c, return_ip);
+}
+
+static void ovl_0038_2bc8(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 4);
+    if (linked_target_matches(m, c) && !call_0fac_with_threshold(m, c, 50, 0x2C0B))
+        return;
+    LEAVE_FRAME(m, c, 10);",docs/re/U38_LINK_MESSAGE_2BC8.md,"## Behavior and dependency
+
+The entry reads the active character pointer at `DS:5D92/5D94`, then
+its far link at character offsets `+0xCC/+0xCE`. A null link returns
+without a call. A nonnull link whose byte `+0x2E` equals `0x57` or
+`0x58` pushes caller words `[BP+0x0E]` and `[BP+0x0C]`, sets `AL=0x32`
+while retaining `AH` from the link-word OR, pushes `CS`, and near-calls
+`+0x0FAC` at `+0x2C08`. The call entry has return IP `2C0B`, the
+pushed CS, and three argument words; the callee uses `RETF 6`.",0041:0228,,"Checks the active character's nonnull link and invokes the avoidance helper with 32h only when linked +2E matches 57h or 58h. Ingress: docs/re/u9e_dispatch_handlers.json:1614-1621; docs/re/U38_LINK_MESSAGE_2BC8.md:14-28. Scope: Threshold 50 is the passed low byte, not a percentage guarantee; the helper can reject. Neither link value nor its object type is named.",,,
+update_combat_attack_count,routine,OVL_005E_0D23,,proven,src/recovered/overlay_u5e_handler_0d23_dos16.c,"wr8(m, c->ss, (uint16_t)(c->bp - LOC_FOUND), 0);
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
+    wr8(m, c->ss, (uint16_t)(c->bp - LOC_PREV), rd8(m, c->es, (uint16_t)(c->di + 0x113)));
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0xA1)));
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
+    wr8(m, c->es, (uint16_t)(c->di + 0x113), get_al(c));
+
+    if (!compute_target_byte(m, c))
+        return;
+
+    wr8(m, c->ds, 0x681D, 0);
+    push_byte_arg(m, c, 0x12);
+    push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
+    if (!call_00B0_002F(m, c, 0x0DBA))
+        return;
+
+    push_byte_arg(m, c, rd8(m, c->ds, 0x681A));
+    if (!call_near_0E52(m, c, 0x0DC2))
+        return;
+    wr8(m, c->ss, (uint16_t)(c->bp - LOC_VAL), get_al(c));
+
+    clamp_with_item(m, c);
+
+    if (should_store_value(m, c)) {
+        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_VAL)));
+        c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
+        wr8(m, c->es, (uint16_t)(c->di + 0x113), get_al(c));",docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md,"| `OVL_005E_0D23` | Works out the number of attacks of a record for this turn. | `+0D4Eh` tests the link of C (`00BA:2E03`, [RES_00BA_2E03_CPU.md](RES_00BA_2E03_CPU.md)); `+0D72h`/`+0D77h` read the link `C+CCh` and the linked byte `+2Eh`, which selects a table byte (`+0D83h`, `DS:5587` + 16 * value, no document for that byte). That byte, raised to 2 if it is lower, goes to `DS:681A` at `+0D97h`. Without a usable link (`00BA:2E03` or `00BA:2E8B` returns 0) `+0DA4h` puts the byte `C+113h` there instead, unchanged. The effect handlers called at `+0DB5h` can double or halve it ([U38_BROLY_1_IDENTITIES.md](U38_BROLY_1_IDENTITIES.md)) before `+0DBAh` reads it back. |",0068:003E,,"Seeds C+113, selects a link-dependent or fallback working attack-count byte, dispatches effects, halves via +0E52, applies item-cap handling and conditionally stores the result to C+113. Ingress: docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md:53; src/recovered/overlay_u5e_handler_0000_dos16.c:46-51. Scope: The final write is gated; this is not a count of attacks actually executed. No meanings assigned to the indexed table entry or raw cap inputs beyond their use here.",,,
+initialize_character_combat_runtime_fields,routine,OVL_005E_0000,,proven,src/recovered/overlay_u5e_handler_0000_dos16.c,"wr16(m, c->ss, state_slot, c->di);
+    wr16(m, c->ss, (uint16_t)(c->bp - 3), c->es);
+
+    c->di = les(m, c, c->ss, state_slot);
+    wr8(m, c->es, c->di, 0);
+    c->di = les(m, c, c->ss, state_slot);
+    wr8(m, c->es, (uint16_t)(c->di + 1), 1);
+    c->di = les(m, c, c->ss, state_slot);
+    wr8(m, c->es, (uint16_t)(c->di + 2), 1);
+    c->di = les(m, c, c->ss, state_slot);
+    wr8(m, c->es, (uint16_t)(c->di + 8), 0);
+    c->di = les(m, c, c->ss, state_slot);
+    wr8(m, c->es, (uint16_t)(c->di + 4), 2);
+
+    /* 003B-0042 */
+    push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_ACTOR));
+    if (!call_near_0D23(m, c, 0x0045))
+        return false;
+
+    /* 0045-005E */
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_ACTOR));
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0xA2)));
+    wr8(m, c->ds, 0x681A, get_al(c));
+    wr8(m, c->ds, 0x681D, 0);
+    push_byte_arg(m, c, 0x12);
+    push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_ACTOR));
+    if (!call_00B0_002F(m, c, 0x0063))
+        return false;
+
+    /* 0063-006E */
+    push_byte_arg(m, c, rd8(m, c->ds, 0x681A));
+    if (!call_near_0E52(m, c, 0x006B))
+        return false;
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_ACTOR));
+    wr8(m, c->es, (uint16_t)(c->di + 0x114), get_al(c));
+
+    /* 0073-007D: copy actor->[0x6B] to state->[5] */
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_ACTOR));
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x6B)));
+    c->di = les(m, c, c->ss, state_slot);
+    wr8(m, c->es, (uint16_t)(c->di + 5), get_al(c));",docs/re/U_MIXED_HELIUM_2_IDENTITIES.md,"| `OVL_005E_0000` | Initializes character `C+108h` record | Through runtime pointer `C+108h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) of `[BP+6]`, initializes bytes `+0=0`, `+1=1`, `+2=1`, `+8=0`, `+4=2`. Copies `C+A2h` to `DS:681A`, clears `DS:681D`, stores unit 0x5E `+0E52` result into `C+114h`, copies `C+6Bh` to `C+108h+5`. If `C+10Dh` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)) is nonzero, sets `C+108h+3` to the low byte of AL of `00BA:1168`, sign-extended, plus AL of `00B0:0048(1, 6)` (then raised to 1 if below 1, lowered by 6 if the low byte of `(C+10Eh + 1) & [49D6]+596h` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)), with `C+10Eh` sign-extended, is nonzero, zeroed if outside 0..20); else sets `+3=0`. Stores unit 0x5E `+0123` result into `C+108h+6` | +0006h..+0036h; +0045h..+007Dh; +0081h..+0102h; +0107h..+0119h |",0068:0025,,"Initializes a subset of the supplied character's +108-linked combat fields, runs linked setup/effect work and writes computed record/runtime bytes. Ingress: src/recovered/overlay_u2f_handler_007a_dos16.c:93-105. Scope: Not a full reset of every byte. No unique battle phase or semantics for individual initialized fields are asserted solely from the stores.",,,
+halve_byte_after_flagged_wrapping_increment,routine,OVL_005E_0E52,,proven,src/recovered/overlay_u5e_handler_0e52_dos16.c,"value = rd8(m, c->ss, arg_byte);
+    set_al(c, value);
+    wr8(m, c->ss, tmp_byte, value);
+
+    /* Increment local byte when bit 0 of DS:6DE3h is set. */
+    ds_6de3 = rd8(m, c->ds, 0x6DE3u);
+    set_al(c, shr8(c, ds_6de3, 1u));
+    if ((ds_6de3 & 1u) != 0u)
+        wr8(m, c->ss, tmp_byte, inc8(c, rd8(m, c->ss, tmp_byte)));
+
+    set_al(c, rd8(m, c->ss, tmp_byte));
+    set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+    c->ax = shr16(c, c->ax, 1u);
+    result = get_al(c);
+    wr8(m, c->ss, out_byte, result);
+    set_al(c, rd8(m, c->ss, out_byte));",docs/re/U5E_HALF_0E52.md,"The API starts after the call, with return IP/CS at SS:SP and the
+argument word at SS:SP+4. Only its low byte is used. It performs:
+
+1. Push old BP, establish BP, reserve two local bytes.
+2. Read `[BP+6]` and write local byte `[BP-2]`.
+3. Read DS `[0x6DE3]` **after** those writes. If its low bit is set,
+   increment `[BP-2]` modulo 256.
+4. Reload the local, zero AH, shift AX right once, and copy AL through
+   `[BP-1]` before returning it.
+5. Restore BP; read the four-byte far-return frame contiguously; consume
+   the return frame and argument, leaving SP advanced by six bytes.",,,"If bit zero of DS:6DE3 is set, increments the local argument byte modulo 256; then zero-extends and halves it, returning AL. Ingress: src/recovered/overlay_u5e_handler_0000_dos16.c:63-67; src/recovered/overlay_u5e_handler_0d23_dos16.c:161-164. Scope: Not a generic ceiling division: FFh with the increment wraps and returns zero. No semantics assigned to the flag byte.",,,
+double_adjusted_character_byte_and_dispatch_effects,routine,OVL_005E_0123,,proven,src/recovered/overlay_u5e_handler_0123_dos16.c,"static bool body(machine *m, cpu *c)
+{
+    /* keep record field 11Ch in the local byte at bp-2 */
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + 6));
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x11C)));
+    wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
+
+    /* if field 10Eh is zero, add the word at es:[di+6E4h] to AX */
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + 6));
+    uint8_t field = rd8(m, c->es, (uint16_t)(c->di + 0x10E));
+    cmp8(c, field, 0);
+    if (field == 0) {
+        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
+        set_ah(c, xor8(c, get_ah(c), get_ah(c)));   /* XOR AH,AH */
+        c->di = les(m, c, c->ds, 0x49D6);
+        c->ax = add16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0x6E4)));
+        wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
+    }
+
+    /* global flag 681Dh = 1; the local byte becomes 1 unless it is 1 to 60h */
+    wr8(m, c->ds, 0x681D, 1);
+    uint8_t v = rd8(m, c->ss, (uint16_t)(c->bp - 2));
+    cmp8(c, v, 1);
+    if (v < 1) {
+        wr8(m, c->ss, (uint16_t)(c->bp - 2), 1);
+    } else {
+        cmp8(c, v, 0x60);
+        if (v > 0x60)                           /* JBE skips the clamp */
+            wr8(m, c->ss, (uint16_t)(c->bp - 2), 1);
+    }
+
+    /* the clamped byte doubled: MOV AL,[bp-2]; XOR AH,AH; SHL AX,1 -> global 681Ah */
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
+    set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+    c->ax = shl16(c, c->ax, 1);
+    wr8(m, c->ds, 0x681A, get_al(c));
+
+    /* 00B0:002F with 12h and the caller's far pointer (bp+8 then bp+6) */
+    push_byte_arg(m, c, 0x12);
+    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 8)));
+    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 6)));
+    if (!call_00B0_002F(m, c, 0x017D))
+        return false;
+
+    /* flag off; copy global 681Ah through the local at bp-1 back to AL */
+    wr8(m, c->ds, 0x681D, 0);
+    set_al(c, rd8(m, c->ds, 0x681A));
+    wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));",docs/re/U_MIXED_HELIUM_3_IDENTITIES.md,"| `OVL_005E_0123` | Value from C+11Ch, doubled | Reads `C+11Ch`; if `C+10Eh` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) is 0, adds the word at window 1 +6E4h. A byte result below 1 or above 60h becomes 1. Stores twice the value in `DS:681A`, passes 12h and C to `00B0:002F` with `DS:681D` set to 1 during the call, and returns `DS:681A`. `C+11Ch` and the word at window 1 +6E4h have no documented meaning; the row rests on `C+10Eh` alone, which decides whether that word is added | +0129h..+0131h; +0134h..+014Dh; +0155h..+0161h; +0165h..+016Ch, +0150h, +016Fh..+0188h |",0068:002A,,"Reads C+11C, conditionally adds a window word and normalizes the resulting byte, doubles it into DS:681A, dispatches effects and returns the resulting live byte. Ingress: src/recovered/overlay_u5e_handler_0000_dos16.c:139-145; src/recovered/overlay_u5e_handler_2908_dos16.c:59-75. Scope: The returned value need not equal the initial doubled byte after effects. The controlling latch clears only after the dispatcher returns; no meanings guessed for the source fields.",,,
+choose_combat_notice_then_clear_linked_bytes,routine,OVL_005E_0C6A,,proven,src/recovered/overlay_u5e_handler_0c6a_dos16.c,"/* 0CD3: CMP byte ptr [bp-2],0; JE 0CF8h takes the other branch. */
+    uint8_t marker = rd8(m, c->ss, (uint16_t)(c->bp - L2));
+    cmp8(c, marker, 0);
+    if (marker != 0) {
+        /* 0CD9: the pair, AL=3, then the frame offset bp-0Dh and the word 0C4Fh. */
+        push_pair(m, c);
+        push_byte_arg(m, c, 3);
+        c->di = (uint16_t)(c->bp - 0x0D);
+        push16(m, c, c->ss);
+        push16(m, c, c->di);
+        c->di = 0x0C4F;
+        push16(m, c, c->cs);
+        push16(m, c, c->di);
+        if (!call_0AF8_0B0B(m, c, 0x0CF1))
+            return false;
+        if (!call_00B0_0057(m, c, 0x0CF6)) /* 0CF1 */
+            return false;
+    } else {
+        /* 0CF8: LEA DI,[bp-16h], then the word 0C58h. */
+        c->di = (uint16_t)(c->bp - 0x16);
+        push16(m, c, c->ss);
+        push16(m, c, c->di);
+        c->di = 0x0C58;
+        push16(m, c, c->cs);
+        push16(m, c, c->di);
+        if (!call_0AF8_0B0B(m, c, 0x0D07))
+            return false;
+        if (!call_00BA_1693(m, c, 0x0D0C)) /* 0D07 */
+            return false;
+    }
+
+    /* 0D0C */
+    push_pair(m, c);
+    if (!call_00BA_2637(m, c, 0x0D17))
+        return false;
+
+    wr8(m, c->ss, (uint16_t)(c->bp - L1), get_al(c));
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - L1)));",docs/re/RESIDENT_CHARACTER_TARGET_RESET.md,"GAME.OVR unit `0x077:+0x1C00..+0x1C10` passes DS far pointer
+`[0x5D92]/[0x5D94]`, the active character pointer established by the
+[character trace](../formats/DOS_CHARACTER.md) and the reviewed
+[unit 0x38 effect evidence](OVERLAY_UNIT38_EFFECT_ENTRIES.md). Unit
+`0x038:+0x133F..+0x1352` passes its character-record argument and
+tests the returned AL. The record's in-memory far slot at `+0x108`
+is independently written and dereferenced by character-state paths
+documented in those references. The four bytes cleared here belong
+to the object reached through that slot. This is a character-state
+routine used by game callers, not an identified Turbo Pascal library
+primitive; **game-specific** is the recommended classification for PM
+review. The linked object's type and the gameplay meaning of bytes
+`+0`, `+3`, `+6`, and `+7` remain unresolved. This branch does not edit
+the shared issue #24 ledgers or increase a count before review.
+
+## Complete instruction behavior
+
+A bounded Capstone 5.0.7 decode found **20 instruction starts / 70 bytes**,
+zero calls, zero branches, and one `RETF 4` at `0x0321A`. The sole
+argument is a far character-record pointer at `[BP+6,+8]`. There is no
+null test or other conditional path in the DOS body.
+
+| Expanded-image addresses | Observed effect |
+| --- | --- |
+| `0x031DD..0x031EA` | Follow record far words `+0x108/+0x10A`; write zero to target byte `+3`. |
+| `0x031EA..0x031F6` | Follow those same record words again; write zero to target byte `+0`. |
+| `0x031F6..0x03203` | Follow the record words again; write zero to target byte `+7`. |
+| `0x03203..0x03210` | Follow the record words a fourth time; write zero to target byte `+6`. |",0068:0039,,"Takes the zero-candidate shortcut or compares the halved member value with the party maximum (roll on equality), then chooses one of two notice paths. After the notice call returns normally, forwards the original record argument to 00BA:2637, which rereads the record’s +108h/+10Ah far link before each zero store, in order +3, +0, +7, +6. A normal 2637 return supplies the resulting AL. Ingress: src/recovered/overlay_u2f_handler_09df_dos16.c:191-196; src/recovered/overlay_u31_handler_07f2_dos16.c:164-169. Scope: Both ingress sites forward ARG_REC, not a separately selected pointer. The linked object type and four byte meanings are unresolved; neither the link itself nor a combat target is claimed to be reset. The clearing path is not guaranteed on a nonreturning notice/dependency.",,,
+find_max_halved_value_of_eligible_party_members,routine,OVL_005E_2908,,proven,src/recovered/overlay_u5e_handler_2908_dos16.c,"static bool loop(machine *m, cpu *c)
+{
+    for (;;) {
+        c->ax = rd16(m, c->ss, frame(c, M7));
+        c->ax = or16(c, c->ax, rd16(m, c->ss, frame(c, M5)));
+        if (c->ax == 0)
+            break;
+
+        push_frame_far(m, c);
+        if (!call_00BA_23B7(m, c, 0x2932))
+            return false;
+
+        pair_pointer(m, c);
+        uint8_t probe = rd8(m, c->es, (uint16_t)(c->di + 0x10E));
+        cmp8(c, get_al(c), probe);
+        if (get_al(c) == probe) {
+            /* Only now is the byte at es:[di + 10Dh] tested, and the near call
+               is made only when it is not zero. */
+            uint8_t gate = rd8(m, c->es, (uint16_t)(c->di + 0x10D));
+            cmp8(c, gate, 0);
+            if (gate != 0) {
+                push_pair_far(m, c);
+                if (!call_near_0123(m, c, 0x2951))
+                    return false;
+
+                /* AH is cleared, AX shifts right one, AL is kept at bp-3. */
+                set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+                c->ax = shr16(c, c->ax, 1);
+                wr8(m, c->ss, frame(c, M3), get_al(c));
+
+                set_al(c, rd8(m, c->ss, frame(c, M3)));
+                uint8_t previous = rd8(m, c->ss, frame(c, M2));
+                cmp8(c, get_al(c), previous);
+                if (get_al(c) > previous) {
+                    /* JBE at 295Eh keeps bp-2; only a larger AL replaces it. */
+                    set_al(c, rd8(m, c->ss, frame(c, M3)));
+                    wr8(m, c->ss, frame(c, M2), get_al(c));
+                }
+            }
+        }
+
+        /* 2966h: the pair is read again from the pointer at bp-7 and stored back. */
+        pair_pointer(m, c);
+        c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104));
+        c->dx = rd16(m, c->es, (uint16_t)(c->di + 0x106));
+        wr16(m, c->ss, frame(c, M7), c->ax);
+        wr16(m, c->ss, frame(c, M5), c->dx);
+    }",docs/re/U_MIXED_7B6_IDENTITIES.md,"| `OVL_005E_2908` | Finds the largest qualifying value across the party list. | Reads the party head `DS:5D96/5D98` (`+2912h`, `+2915h`) and follows each record's far link at `C+104h`/`C+106h` (`+2969h`, `+296Eh`; [RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). A matching `C+10Eh` byte and nonzero `C+10Dh` select the path that calls near `005E:0123` (`+2935h`, `+293Fh`, `+294Eh`; [RESIDENT_CHARACTER_FIELD_ZERO.md](RESIDENT_CHARACTER_FIELD_ZERO.md), [RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). Compares the returned value after halving it as an unsigned value (`+2953h`, `+295Bh`); does not assign a new meaning to either condition byte. |",0068:0084,,"Walks the party list and for admitted members takes the +0123 result, halves it and updates the maximum only for strictly larger bytes. Ingress: docs/re/U_MIXED_7B6_IDENTITIES.md:37; src/recovered/overlay_u5e_handler_0c6a_dos16.c:38-49. Scope: Returns the initial zero if no nonzero maximum is found. Not a best-member pointer or an inferred morale score; +0123 may run effects during the scan.",,,
+select_and_ready_combat_equipment,routine,OVL_0031_13CA,,proven,src/recovered/overlay_u31_handler_13ca_dos16.c,"}
+        if (same)
+            wr8(m, c->ss, (uint16_t)(c->bp - LOC_DO_SWAP), 0);
+    }
+
+    uint8_t do_swap = rd8(m, c->ss, (uint16_t)(c->bp - LOC_DO_SWAP));
+    cmp8(c, do_swap, 0);
+    if (do_swap != 0) {
+        c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
+        c->ax = rd16(m, c->es, (uint16_t)(c->di + 0xCC));
+        c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0xCE)));
+        if (c->ax != 0) {
+            c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
+            push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0xCE)));
+            push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0xCC)));
+            if (!call_0085_0043(m, c, 0x1797))
+                return false;
+        }
+        push_fp(m, c, (uint16_t)(c->bp + ARG_REC));
+        if (!call_00BA_0BB8(m, c, 0x17A2))
+            return false;
+
+        c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
+        c->ax = rd16(m, c->es, (uint16_t)(c->di + 0xD0));
+        c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0xD2)));
+        if (c->ax != 0) {
+            c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
+            c->di = les(m, c, c->es, (uint16_t)(c->di + 0xD0));
+            uint8_t lock = rd8(m, c->es, (uint16_t)(c->di + 0x36));
+            cmp8(c, lock, 0);
+            if (lock == 0)
+                subtract_slot_cost(m, c, 0xD0);
+        }
+
+        if (!ptr_is_null(m, c, (uint16_t)(c->bp - LOC_CUR))) {
+            push_fp(m, c, (uint16_t)(c->bp - LOC_CUR));
+            if (!call_0085_0043(m, c, 0x1803))
+                return false;
+        }
+        wr8(m, c->ss, (uint16_t)(c->bp - LOC_CHANGED), 1);",docs/re/U_MIXED_7B7_IDENTITIES.md,"| `OVL_0031_13CA` | Ready an item for the combatant | The identity rests on calls to the credited ready-item entry `OVL_0077_14D0`, for example the call via stub `0085:0043` at `+1792h`, not on assigning types to an arbitrary argument ([item routine](U_MIXED_7B5_IDENTITIES.md)). |",,,"Scans item candidates, chooses according to the active state, and invokes the known item-readiness worker on admitted change paths, with conditional display refresh. Ingress: docs/re/U_MIXED_7B7_IDENTITIES.md:88; src/recovered/overlay_u31_handler_000f_dos16.c:163-165. Scope: Not a guarantee an item is equipped or that a single weapon kind is involved. No guessed meanings for score fields or arbitrary arguments.",,,
+run_battle_turn_loop_and_cleanup,routine,OVL_002F_007A,,proven,src/recovered/overlay_u2f_handler_007a_dos16.c,"for (;;) {
+        uint8_t val_loc1 = rd8(m, c->ss, (uint16_t)(c->bp - LOC_01));
+        cmp8(c, val_loc1, 0u);
+        if (val_loc1 != 0u)
+            break;
+
+        if (!call_00BA_23DB(m, c, 0x00B8u))
+            return;
+        c->ax = rd16(m, c->ds, DS_5D96);
+        c->dx = rd16(m, c->ds, DS_5D98);
+        store_local_ptr(m, c, (uint16_t)(c->bp - LOC_05));
+
+        /* Pass far pointer [bp-5] to 0068:0025h and advance it from ES:[DI+0104h/0106h] until 0:0. */
+        while (is_local_ptr_nonzero(m, c, (uint16_t)(c->bp - LOC_05))) {
+            push_local_ptr_val(m, c, (uint16_t)(c->bp - LOC_05));
+            if (!call_0068_0025(m, c, 0x00D8u))
+                return;
+            c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_05));
+            c->ax = rd16(m, c->es, (uint16_t)(c->di + ES_DI_0104));
+            c->dx = rd16(m, c->es, (uint16_t)(c->di + ES_DI_0106));
+            store_local_ptr(m, c, (uint16_t)(c->bp - LOC_05));
+        }
+
+        /* Clear word ES:[DI+0596h] via [DS:49D6h], then pass &[bp-5] to 0131h. */
+        c->di = les(m, c, c->ds, DS_49D6);
+        c->ax = xor16(c, c->ax, c->ax);
+        wr16(m, c->es, (uint16_t)(c->di + ES_DI_0596), c->ax);
+
+        push_local_addr(m, c, (uint16_t)(c->bp - LOC_05));
+        if (!call_near_0131(m, c, 0x0101u))
+            return;
+
+        /* Pass [bp-5] to 01F6h and &[bp-5] to 0131h while [bp-5] is nonzero. */
+        while (is_local_ptr_nonzero(m, c, (uint16_t)(c->bp - LOC_05))) {
+            push_local_ptr_val(m, c, (uint16_t)(c->bp - LOC_05));
+            if (!call_near_01F6(m, c, 0x0113u))
+                return;
+            push_local_addr(m, c, (uint16_t)(c->bp - LOC_05));
+            if (!call_near_0131(m, c, 0x011Cu))
+                return;
+        }
+
+        /* Pass &[bp-1] to 0880h. */
+        push_local_addr(m, c, (uint16_t)(c->bp - LOC_01));
+        if (!call_near_0880(m, c, 0x0127u))
+            return;
+    }
+
+    if (!call_near_0000(m, c, 0x012Du))
+        return;",docs/re/U_MIXED_PACKET_9_IDENTITIES.md,| `OVL_002F_007A` | identity (c): runs a battle | Credited `OVL_001C_179B` calls at `+1827h` through stub `0035:0025`. Writes mode 5 to `DS:49F3h` at `+0080h`; [DOS save layout](../formats/DOS_SAVGAM.md) identifies the mode field. `+009Bh` and `+00A2h` test `DS:6814h/6815h`; no meaning for those two bytes is needed for the identity. |,0035:0025,,"Sets combat mode and installs a procedure pointer, invokes battle setup, loops over party preparation/selection/turns and a continuation step, then dispatches resource cleanup on exit. Ingress: src/recovered/overlay_u1c_handler_179b_dos16.c:100-102. Scope: Initial checks can bypass all turn loops; cleanup is not guaranteed on nonreturn. No meanings asserted for the two raw end-gate bytes.",,,
+process_party_and_check_battle_continuation,routine,OVL_002F_0880,,proven,src/recovered/overlay_u2f_handler_0880_dos16.c,"uint8_t b6814 = rd8(m, c->ds, 0x6814);
+    cmp8(c, b6814, 0);
+    bool set_one = (b6814 == 0);
+    if (!set_one) {
+        uint8_t b6815 = rd8(m, c->ds, 0x6815);
+        cmp8(c, b6815, 0);
+        if (b6815 == 0)
+            set_one = true;
+    }
+    if (set_one) {
+        c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_OFF));
+        wr8(m, c->es, c->di, 1);
+    }
+
+    b6814 = rd8(m, c->ds, 0x6814);
+    cmp8(c, b6814, 0);
+    if (b6814 > 0) {
+        uint8_t b6815 = rd8(m, c->ds, 0x6815);
+        cmp8(c, b6815, 0);
+        if (b6815 == 0) {
+            uint8_t b49f4 = rd8(m, c->ds, 0x49F4);
+            cmp8(c, b49f4, 0);
+            if (b49f4 == 0) {
+                push_local_and_cs(m, c, LOC_STR_17, 0x086F);
+                if (!call_0AF8_0B0B(m, c, 0x0995))
+                    return false;
+                push_byte_arg(m, c, 0x0D);
+                push_byte_arg(m, c, 0x0A);
+                push_byte_arg(m, c, 0x0F);
+                if (!call_03C5_0039(m, c, 0x09A3))
+                    return false;
+                cmp8(c, get_al(c), 'Y');
+                if (get_al(c) == 'Y') {
+                    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_OFF));
+                    wr8(m, c->es, c->di, 0);
+                }
+            }
+        }",docs/re/U_MIXED_HELIUM_5_IDENTITIES.md,"| `OVL_002F_0880` | Party walk, then ""Continue Battle:"" | Passes 1 and 1 to `008C:0025`, adds 1 to `DS:6DE3` and calls `0068:007F`. Walks the party list from `DS:5D96/5D98` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)) by `C+104h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)): passes each record with 13h to `00B0:002F` and alone to `00B0:0034`. If C+10Ch is 5, adds 1 to byte +0Eh behind the runtime pointer `C+108h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) and, if that byte is then above 9, sets C+10Ch to 6. Passes 0 to unit 0x2F `+0FFF` and, if that returns nonzero, loads ""Your Teammate is Dying"" and calls `00BA:1693`. Calls `00BA:23DB`, which counts into `DS:6814` and `DS:6815` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). Passes the bytes +2 and +3 behind the pointer `DS:6716` ([OVL_03C6_02D5_CPU.md](OVL_03C6_02D5_CPU.md)), each sign-extended to a word and then plus 3, with FFh and 8 to `03E0:0052`. Stores 1 behind the pointer at `[BP+6]` if one of the two counts is 0. If `DS:6814` is not 0 and `DS:6815` and `DS:49F4` are 0, loads ""Continue Battle:"", calls `03C5:0039` and on 59h stores 0 there instead | +0886h..+0895h; +089Ah..+0911h; +0913h..+092Dh; +0932h; +0937h..+0957h; +095Ch..+096Dh; +0971h..+09AAh |",,,"Walks and processes party members, redraws, then conditionally writes the caller's stop byte or prompts to continue the battle and clears the byte for the affirmative path. Ingress: src/recovered/overlay_u2f_handler_007a_dos16.c:127-130. Scope: Prompt and output updates are state-dependent, not a general end-battle action or any guaranteed player input.",,,
+initialize_battle_grid_and_party_state,routine,OVL_0033_1E31,,proven,src/recovered/overlay_u33_handler_1e31_dos16.c,"if (!call_near_1244(m, c, 0x1EE1)) /* 1EDD PUSH CS; 1EDE CALL 1244 */
+        return false;
+    if (!call_0899_0122(m, c, 0x1EE6)) /* 1EE1 LCALL 0899:0122 */
+        return false;
+    if (!call_near_12E1(m, c, 0x1EEA)) /* 1EE6 PUSH CS; 1EE7 CALL 12E1 */
+        return false;
+    if (!call_0899_0122(m, c, 0x1EEF)) /* 1EEA LCALL 0899:0122 */
+        return false;
+    if (!call_near_19F5(m, c, 0x1EF3)) /* 1EEF PUSH CS; 1EF0 CALL 19F5 */
+        return false;
+    if (!call_0899_0122(m, c, 0x1EF8)) /* 1EF3 LCALL 0899:0122 */
+        return false;
+
+    /* 1EF8..1F10 */
+    c->ax = 0x18;
+    push16(m, c, c->ax);
+    c->ax = 3;
+    push16(m, c, c->ax);
+    push_byte_arg(m, c, 4);
+    push_byte_arg(m, c, 1);
+    push_ds_off(m, c, 0x6E36);
+    if (!call_0464_248E(m, c, 0x1F10)) /* 1F0B LCALL 0464:248E */
+        return false;
+
+    /* 1F10..1F47 */
+    push16(m, c, rd16(m, c->ds, 0x5D98));
+    push16(m, c, rd16(m, c->ds, 0x5D96));
+    if (!call_03E0_005C(m, c, 0x1F1D)) /* 1F18 LCALL 03E0:005C */
+        return false;
+    cbw(c);
+    c->ax = sub16(c, c->ax, 3);
+    c->di = les(m, c, c->ds, 0x6716);
+    wr8(m, c->es, (uint16_t)(c->di + 2), get_al(c));
+
+    push16(m, c, rd16(m, c->ds, 0x5D98));
+    push16(m, c, rd16(m, c->ds, 0x5D96));
+    if (!call_03E0_0061(m, c, 0x1F36)) /* 1F31 LCALL 03E0:0061 */
+        return false;
+    cbw(c);
+    c->ax = sub16(c, c->ax, 3);
+    c->di = les(m, c, c->ds, 0x6716);
+    wr8(m, c->es, (uint16_t)(c->di + 3), get_al(c));
+
+    if (!call_00BA_2B88(m, c, 0x1F47)) /* 1F42 LCALL 00BA:2B88 */
+        return false;
+
+    /* 1F47..1F7F */
+    c->ax = rd16(m, c->ds, 0x5D96);
+    c->dx = rd16(m, c->ds, 0x5D98);
+    wr16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF), c->ax);
+    wr16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG), c->dx);
+    for (;;) { /* 1F54..1F7D */
+        c->ax = rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
+        c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG)));
+        if (c->ax == 0) /* 1F5A JE 1F7F */
+            break;
+        push_byte_arg(m, c, 8);
+        push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG)));
+        push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF)));
+        if (!call_00B0_002F(m, c, 0x1F6A)) /* 1F65 LCALL 00B0:002F */
+            return false;
+        c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF));
+        c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104));
+        c->dx = rd16(m, c->es, (uint16_t)(c->di + 0x106));
+        wr16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF), c->ax);
+        wr16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG), c->dx);
+    }
+
+    /* 1F7F..1F89 */
+    if (!call_0068_007F(m, c, 0x1F84)) /* 1F7F LCALL 0068:007F */
+        return false;
+    wr8(m, c->ds, PR_GAME_MODE, 5);",docs/re/U_MIXED_HELIUM_1_IDENTITIES.md,"| `OVL_0033_1E31` | Starts a battle | Shows ""A battle begins..."". Calls credited `OVL_0033_1244`. Puts the position of the party head `DS:5D96`, minus 3, in bytes 2 and 3 of the grid `DS:6716`. Walks the party list by C+104h, calling `00B0:002F` per member. Sets the mode byte `DS:49F3` to 5, the value the docs give for combat | +1E72h; +1EDEh; +1F10h..+1F42h; +1F47h..+1F7Dh; +1F84h |",003B:0025,,"Runs battle setup calls, including combatant placement, writes map origin relative to the party head, processes the party list, and sets combat mode. Ingress: src/recovered/overlay_u2f_handler_007a_dos16.c:63-70. Scope: Separate from the outer battle turn loop. Does not guarantee placement of every record or assign meanings to all reset globals.",,,
+publish_scaled_party_byte_ratio,routine,OVL_005E_2879,,proven,src/recovered/overlay_u5e_handler_2879_dos16.c,"uint8_t byte_10d = rd8(m, c->es, (uint16_t)(c->di + 0x10Du));
+            cmp8(c, byte_10d, 0u);
+            if (byte_10d != 0u) {
+                c->di = les(m, c, c->ss, ptr_addr);
+                set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x11Bu)));
+                set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+                c->ax = add16(c, c->ax, rd16(m, c->ss, carried_addr));
+                wr16(m, c->ss, carried_addr, c->ax);
+            }
+            c->di = les(m, c, c->ss, ptr_addr);
+            set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x32u)));
+            set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+            c->ax = add16(c, c->ax, rd16(m, c->ss, total_addr));
+            wr16(m, c->ss, total_addr, c->ax);
+        }
+
+        c->di = les(m, c, c->ss, ptr_addr);
+        c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104u));
+        c->dx = rd16(m, c->es, (uint16_t)(c->di + 0x106u));
+        wr16(m, c->ss, ptr_addr, c->ax);
+        wr16(m, c->ss, (uint16_t)(ptr_addr + 2u), c->dx);
+    }
+
+    uint16_t total = rd16(m, c->ss, total_addr);
+    cmp16(c, total, 0u);
+    if (total != 0u) {
+        c->ax = 0x14u;
+        mul16(c, rd16(m, c->ss, carried_addr));
+        c->dx = xor16(c, c->dx, c->dx);
+        div16(c, rd16(m, c->ss, total_addr));
+        c->si = c->ax;
+        c->ax = shl16(c, c->ax, 1u);
+        c->ax = shl16(c, c->ax, 1u);
+        c->ax = add16(c, c->ax, c->si);
+        wr8(m, c->ds, 0x6E2Fu, get_al(c));
+    }",docs/re/U5E_PARTY_VALUE_2879.md,"At `+0x2896..+0x28E6`, each pass rereads the local far pointer. A
+zero offset **and** segment ends the loop. If node byte `+0x10E`
+equals 1, the routine adds node byte `+0x11B` to `[BP-4]` only when
+node byte `+0x10D` is nonzero, and always adds node byte `+0x32` to
+`[BP-2]`. Both sums wrap at 16 bits. It then reads the far next
+pointer from node `+0x104/+0x106` and loops.
+
+At `+0x28E8`, a zero `[BP-2]` leaves `DS:0x6E2F` unchanged. Otherwise
+the source multiplies `[BP-4]` by 20, **discards the high word** with
+`XOR DX,DX`, divides the low 16-bit product by `[BP-2]`, multiplies
+that integer quotient by five through two shifts and one add, and
+stores only AL at `DS:0x6E2F`. The public CPU result includes the",0068:007F,,"Accumulates two conditionally gated party-byte sums; if the denominator is nonzero, divides the low word of 20 times the other sum and stores five times the quotient as a low byte to DS:6E2F. Ingress: docs/re/U5E_PARTY_VALUE_2879.md:25-33; src/recovered/overlay_u33_handler_1e31_dos16.c:172-175. Scope: Not a normal percentage function: wrapped sums, truncation, and zero-denominator preservation matter. The two summed fields and final game value are not semantically named.",,,
+pick_party_member_by_runtime_byte_and_roll,routine,OVL_002F_0131,,proven,src/recovered/overlay_u2f_handler_0131_dos16.c,"static void consider_node(machine *m, cpu *c)
+{
+    /* A strictly better byte resets the tie breaker before the second comparison. */
+    compare_candidate(m, c);
+    if ((int16_t)c->ax > (int16_t)c->dx)
+        save_roll(m, c);
+
+    compare_candidate(m, c);
+    if ((int16_t)c->ax < (int16_t)c->dx)
+        return;
+    set_al(c, frame_byte(m, c, CURRENT_ROLL));
+    uint8_t best_roll = frame_byte(m, c, BEST_ROLL);
+    cmp8(c, get_al(c), best_roll);
+    if (get_al(c) < best_roll)
+        return;
+
+    save_roll(m, c);
+    load_candidate_byte(m, c);
+    frame_store8(m, c, BEST_BYTE, get_al(c));
+    c->ax = frame_word(m, c, NODE_OFF);
+    c->dx = frame_word(m, c, NODE_SEG);
+    dos16_les_di_write_ax(m, c, c->ss, frame_address(c, RESULT_POINTER), 0);
+    wr16(m, c->es, (uint16_t)(c->di + 2), c->dx);",docs/re/U2F_PARTY_PICK_0131.md,"and the current node far pointer `[BP-7/-5]`.
+
+With current := the head, it loops while either pointer word is nonzero:
+it pushes count 1 and range `64h` as live AX words (AH retained), calls
+entry 8 and stores AL as this roll. It then forms DX := the best byte,
+LES the node, LES its `+108` pointer, sign-extends that record's byte
+`+3` and compares; a byte above the best makes this roll the best roll.
+The same comparison is formed again; a byte not below the best whose roll
+is not below the best roll (unsigned) makes this roll the best roll, the
+byte the best byte, and stores the node's offset and segment through the
+result pointer. Current := the node's `+104/+106` link. After the walk, a
+best byte of zero clears both result words with `XOR AX,AX`; otherwise
+the final `CMP` of that byte with zero supplies the returned flags. AX and
+DX return as the null pointer words left them; BX, CX, SI, ES and DI are
+whatever the last roll's generator and LES left. A cyclic list never
+returns, in DOS and in C.",,,"Rolls per party node, ranks by the signed linked +3 byte with a live roll tie-break, and writes the chosen far pointer through the output cell. Ingress: src/recovered/overlay_u2f_handler_007a_dos16.c:113-124; docs/re/U2F_PARTY_PICK_0131.md:40-46. Scope: No claim that the byte means initiative or speed. Zero final best byte clears the result, later equal rolls can overwrite, and a cyclic list need not return.",,,
+populate_combatant_slots_for_battle_placement,routine,OVL_0033_19F5,,proven,src/recovered/overlay_u33_handler_19f5_dos16.c,"wr8(m, c->ss, (uint16_t)(bp - 0x0B), 1);
+    wr8(m, c->ds, 0x5F2A, 1);
+    c->ax = rd16(m, c->ds, 0x5D96);
+    c->dx = rd16(m, c->ds, 0x5D98);
+    wr16(m, c->ss, (uint16_t)(bp - 0x06), c->ax);
+    wr16(m, c->ss, (uint16_t)(bp - 0x04), c->dx);
+    c->ax = rd16(m, c->ds, 0x5D96);
+    c->dx = rd16(m, c->ds, 0x5D98);
+    wr16(m, c->ss, (uint16_t)(bp - 0x0A), c->ax);
+    wr16(m, c->ss, (uint16_t)(bp - 0x08), c->dx);
+
+    while ((c->ax = or16(c, rd16(m, c->ss, (uint16_t)(bp - 0x0A)),
+                         rd16(m, c->ss, (uint16_t)(bp - 0x08)))) != 0) {
+        if (!call_0899_0122(m, c, 0x1C20))
+            return;
+
+        c->cx = rd16(m, c->ss, (uint16_t)(bp - 0x0A));
+        c->bx = rd16(m, c->ss, (uint16_t)(bp - 0x08));
+        c->di = slot_off(m, c, bp);
+        wr16(m, c->ds, (uint16_t)(c->di + 0x65B9), c->cx);
+        wr16(m, c->ds, (uint16_t)(c->di + 0x65BB), c->bx);
+
+        c->di = les(m, c, c->ss, (uint16_t)(bp - 0x0A));
+        set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x010E)));
+        wr8(m, c->ds, 0x4658, get_al(c));
+
+        set_dl(c, rd8(m, c->ss, (uint16_t)(bp - 0x0B)));
+        c->di = slot_off(m, c, bp);
+        wr8(m, c->ds, (uint16_t)(c->di + 0x5F29), get_dl(c));
+
+        c->di = les(m, c, c->ss, (uint16_t)(bp - 0x0A));
+        set_al(c, and8(c, rd8(m, c->es, (uint16_t)(c->di + 0x006C)), 7));
+        set_dl(c, get_al(c));
+        c->di = slot_off(m, c, bp);
+        wr8(m, c->ds, (uint16_t)(c->di + 0x5F2A), get_dl(c));
+
+        /* Push AX = [bp-0x0B] with AH = 0 from slot_off, then call near 1577. */
+        set_al(c, rd8(m, c->ss, (uint16_t)(bp - 0x0B)));
+        push16(m, c, c->ax);
+        if (!call_near_1577(m, c, 0x1C78))
+            return;
+
+        if (or8(c, get_al(c), get_al(c)) != 0) {
+            c->ax = rd16(m, c->ss, (uint16_t)(bp - 0x0A));
+            c->dx = rd16(m, c->ss, (uint16_t)(bp - 0x08));
+            wr16(m, c->ss, (uint16_t)(bp - 0x06), c->ax);
+            wr16(m, c->ss, (uint16_t)(bp - 0x04), c->dx);
+
+            c->di = les(m, c, c->ss, (uint16_t)(bp - 0x0A));
+            uint8_t b10d = rd8(m, c->es, (uint16_t)(c->di + 0x010D));
+            cmp8(c, b10d, 0);
+            if (b10d == 0) {
+                c->di = slot_off(m, c, bp);
+                wr8(m, c->ds, (uint16_t)(c->di + 0x5F2A), 0);
+                uint8_t b84d4 = rd8(m, c->ds, 0x84D4);",docs/re/U_MIXED_PACKET_9_IDENTITIES.md,"| `OVL_0033_19F5` | identity (c): places combatants | Credited `OVL_0033_1E31` calls at `+1EF0h`. Sets the slot count `DS:5F2Ah` to 1 at `+1BF1h`, writes the indexed shape byte at `DS:5F2Ah+4*slot` (`+1C6Ch`), and the combatant pointer words at `DS:65B9h/65BBh+4*slot` (`+1C31h`, `+1C35h`); see [occupancy rebuild](U3C6_REBUILD_03A0.md) and [slot getters](U3C6_SLOT_GETTERS_CPU.md). |",,,"Clears prior shape bytes, seeds slot count, fills combatant pointers and shape/placement fields, and tries placement through the associated helpers. Ingress: src/recovered/overlay_u33_handler_1e31_dos16.c:108-113. Scope: Placement may reject a slot or clear its shape on some branches. No game meaning assigned to each placement scratch array or record byte.",,,
+release_battle_resources_and_rebind_procvar,routine,OVL_002F_0000,,proven,src/recovered/overlay_u2f_handler_0000_dos16.c,"static bool free_list(machine *m, cpu *c)
+{
+    for (;;) {
+        c->ax = rd16(m, c->ds, LIST_HEAD);
+        c->ax = or16(c, c->ax, rd16(m, c->ds, LIST_HEAD + 2));
+        if (c->ax == 0)
+            return true;
+
+        /* Save the link before freeing the node; reload it from the frame afterward. */
+        dos16_les_di_read_ax_dx(m, c, c->ds, LIST_HEAD, NODE_LINK_OFF, NODE_LINK_SEG);
+        frame_store16(m, c, NEXT_OFF, c->ax);
+        frame_store16(m, c, NEXT_SEG, c->dx);
+        if (!free_block(m, c, LIST_HEAD, NODE_BYTES, 0x0032))
+            return false;
+        c->ax = frame_word(m, c, NEXT_OFF);
+        c->dx = frame_word(m, c, NEXT_SEG);
+        wr16(m, c->ds, LIST_HEAD, c->ax);
+        wr16(m, c->ds, LIST_HEAD + 2, c->dx);
+    }
+}
+
+static void ovl_002f_0000(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 6);
+    if (!free_list(m, c))
+        return;
+
+    if (!free_block(m, c, MAP_GRID, GRID_BYTES, 0x0052))
+        return;
+    c->ax = xor16(c, c->ax, c->ax);
+    wr16(m, c->ds, MAP_GRID, c->ax);
+    wr16(m, c->ds, MAP_GRID + 2, c->ax);
+
+    /* The bitmap release takes the address of the pointer, not its contents. */
+    c->di = BITMAP_POINTER;
+    push_far_pointer(m, c, c->ds, c->di);
+    if (!call_0464_2595(m, c, 0x0064))
+        return;
+    /* UNKNOWN: call_03E0_002F - no stack arguments; no result tested before installing the procedure. */
+    if (!call_03E0_002F(m, c, 0x0069))
+        return;
+
+    /* Same procedure slot and entry offset as OVL_0086_3413. */
+    c->ax = 0x34;
+    c->dx = dos16_seg(m, c, 0x006D);
+    wr16(m, c->ds, U86_PROC_0034, c->ax);
+    wr16(m, c->ds, U86_PROC_0034 + 2, c->dx);",docs/re/U2F_HANDLER_0000.md,"| Call | Lift offsets (args/call) | Callee | Pushed words (stack at callee entry) | Case(s) and captured call-boundary values that pin this call |
+|---|---|---|---|---|
+| 1 (loop) | 0021h push [6DBDh], 0025h push [6DBBh], 0029h-002Ch AX=0013h push, 002Dh CALL FAR 0AF8:0254 ret 0032h | 0AF8h:0254h RETF 6 | `[SP+0]=0032h [SP+2]=caller CS [SP+4]=0013h [SP+6]=ptr off [SP+8]=ptr seg` | `two_iterations_then_exit_jz_not_taken_then_taken` call[0]: sees `0013h,1000h,2000h`, globals `6DBB=1000h 6DBD=2000h`, locals `BP-4=3000h BP-2=4000h` (node A next). call[1]: sees `0013h,3000h,4000h`, globals `6DBB=3000h 6DBD=4000h` (stored after call[0]), locals `BP-4=0000h BP-2=0000h`. Distinct args/locals pin each iteration and the 0038h/003Bh stores. |
+| 2 (exit) | 0041h push [6718h], 0045h push [6716h], 0049h-004Ch AX=04E9h push, 004Dh CALL FAR 0AF8:0254 ret 0052h | 0AF8h:0254h RETF 6 | `[SP+0]=0052h [SP+2]=caller CS [SP+4]=04E9h [SP+6]=6716h value [SP+8]=6718h value` | `zero_ptr_exit_jz_taken` call[0]: sees `04E9h,1234h,5678h`, globals `6716=1234h 6718=5678h`. `two_iterations_then_exit_jz_not_taken_then_taken` call[2]: sees `04E9h,AA02h,BB02h` (the values call[1]'s stub wrote to 6716h/6718h over the initial `4321h,8765h`), globals `6DBB=0000h 6DBD=0000h` proving loop stores completed. |
+| 3 (exit) | 005Ah DI=6E36h, 005Dh PUSH DS, 005Eh PUSH DI, 005Fh CALL FAR 0464:2595 ret 0064h | 0464h:2595h RETF 4 | `[SP+0]=0064h [SP+2]=caller CS [SP+4]=6E36h [SP+6]=DS` | `zero_ptr_exit_jz_taken` call[1]: sees `6E36h,1000h`, globals `6716=0000h 6718=0000h` proving 0054h/0057h stores happened after call[0]. `two_iterations_then_exit_jz_not_taken_then_taken` call[3]: sees `6E36h,1000h`, globals `6716=0000h 6718=0000h`. |
+| 4 (exit) | 0064h CALL FAR 03E0:002F ret 0069h | 03E0h:002Fh RETF 0 (stub -> 03C6h:0105h) | `[SP+0]=0069h [SP+2]=caller CS` (no args) | `zero_ptr_exit_jz_taken` call[2]: sees no args, globals `6B84=1111h 6B86=2222h` (stub scribble from call[1], proving 006Fh/0072h not yet stored). `two_iterations_then_exit_jz_not_taken_then_taken` call[4]: sees no args, globals `6B84=1111h 6B86=2222h` (stub scribble from call[3]). Full RAM compare pins final `6B84h=0034h, 6B86h=0096h+load_base`. |
+
+## Every-store placement
+
+- `[BP-4]` / `[BP-2]` (001Bh/001Eh): stored before each loop call from `ES:[DI+4]` / `ES:[DI+6]`; read after the call at 0032h/0035h. Initial RAM fill is A5h so locals start as A5A5h (different from stored values). Case 2 records locals at call[0] as `3000h,4000h` and at call[1] as `0000h,0000h`.
+- `[6DBBh]` / `[6DBDh]` (0038h/003Bh): stored after each loop call from locals. Call[0] stub scribbles them to `DEADh/BEEFh`; call[1] entry records `3000h/4000h` proving the store happened. Call[1] stub scribbles to `CAFEh/BABEh`; call[2] entry records `0000h/0000h`.
+- `[6716h]` / `[6718h]` (0054h/0057h): stored after exit call 0AF8:0254 with XOR-zeroed AX. Initial values are nonzero (`1234h/5678h`, `4321h/8765h`). The exit 0AF8:0254 stub scribbles them to `AAAAh/BBBBh`; the next call record shows `0000h/0000h`.
+- `[6B84h]` / `[6B86h]` (006Fh/0072h): stored after 03E0:002F. The 03E0:002F stub scribbles them to `3333h/4444h`; final full RAM compare requires `0034h` and `0096h+load_base`.",,,"Frees the linked list and grid block, clears the grid pointer, calls bitmap-release and the following helper, and reinstalls the 0086 procedure variable. Ingress: src/recovered/overlay_u2f_handler_007a_dos16.c:127-137; docs/re/U2F_HANDLER_0000.md:15-19. Scope: Does not free every battle object or guarantee all cleanup if a callee does not return. No purpose assigned to the freed list node type from the free loop alone.",,,
+print_pascal_string_at,routine,RES_0709_0626,,proven,src/recovered/resident_0709_0626_dos16.c,"static bool print_line(machine *m, cpu *c)
+{
+    /* The Pascal length and the loop limit occupy distinct bytes. */
+    set_al(c, frame_byte(m, c, MESSAGE));
+    frame_store8(m, c, LENGTH, get_al(c));
+    set_al(c, frame_byte(m, c, LENGTH));
+    frame_store8(m, c, LAST_INDEX, get_al(c));
+
+    set_al(c, 1);
+    uint8_t limit = frame_byte(m, c, LAST_INDEX);
+    cmp8(c, get_al(c), limit);
+    if (get_al(c) > limit)
+        return true;
+
+    frame_store8(m, c, CHAR_INDEX, get_al(c));
+    for (;;) {
+        if (!draw_current_glyph(m, c))
+            return false;
+        frame_store8(m, c, COLUMN, inc8(c, frame_byte(m, c, COLUMN)));
+
+        set_al(c, frame_byte(m, c, CHAR_INDEX));
+        limit = frame_byte(m, c, LAST_INDEX);
+        cmp8(c, get_al(c), limit);
+        if (get_al(c) == limit)
+            return true;",docs/re/RES_0709_PRINTER_0626_CPU.md,"The five words after the far return pair are string offset, string segment,
+color, y and x. StrStore first copies the length-prefixed source, with cap255,
+into SS:BP-100h. That copy occurs even when the later x/y guards reject the
+operation. It retains forward-copy overlap behavior and clears DF.
+
+The outer guard accepts x and y bytes at most39. Empty strings return.
+Each character is passed to +01DF with transform1 and count1; that callee
+independently rejects y>24 or x>39. The outer loop still increments x after
+each successful glyph return, including rejected glyphs. X wraps as a byte,
+so a long string starting at39 can resume rendering after wrapping through0.
+The copied bytes, local counters and arguments remain live memory reads.",0709:0626,,"Copies a length-prefixed string, checks start coordinates, and walks its bytes through the glyph renderer at successive byte x positions. Ingress: src/recovered/resident_00ba_1693_dos16.c:47; src/recovered/resident_00ba_1816_dos16.c:64-68. Scope: Not the word-wrapping printer; the glyph callee applies its own stricter y limit, and x can wrap.",,,
+run_key_menu_with_wrapping_highlight,routine,OVL_03B0_03BD,,proven,src/recovered/overlay_u3b0_handler_03bd_dos16.c,"cmp8(c, get_al(c), 0x2C);
+    if (get_al(c) == 0x2C) {
+        uint8_t cur = rd8(m, c->ds, DS_6B2B);
+        cmp8(c, cur, 1);
+        if (cur == 1)
+            wr8(m, c->ds, DS_6B2B, rd8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT)));
+        else
+            wr8(m, c->ds, DS_6B2B, dec8(c, cur));
+        return call_01da(m, c, 0x05E5);
+    }
+
+    cmp8(c, get_al(c), 0x2E);
+    if (get_al(c) == 0x2E) {
+        uint8_t cur = rd8(m, c->ds, DS_6B2B);
+        uint8_t cnt = rd8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT));
+        cmp8(c, cur, cnt);
+        if (cur == cnt)
+            wr8(m, c->ds, DS_6B2B, 1);
+        else
+            wr8(m, c->ds, DS_6B2B, inc8(c, cur));
+        return call_01da(m, c, 0x0609);
+    }
+
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));",docs/re/U_MIXED_7B7_IDENTITIES.md,"| `OVL_03B0_03BD` | Key-menu highlight movement | On the 2Ch key path, `+05C8h` tests `DS:6B2B` against 1; the equal case wraps to the saved last index at `+05D3h`, otherwise `+05D8h` decrements it. The 2Eh path wraps to 1 at `+05F5h` or increments at `+05FCh` ([highlight index](GAMEPLAY_PATH.md)). The window-0 word at +3FEh and `DS:6ABF` are not identity grounds; their meanings are not established here. |",03C5:002A,,"Runs the key menu, updates the highlight with wrap at both ends on the two movement branches, and returns a key or configured timeout result. Ingress: src/recovered/overlay_u1e_handler_0d09_dos16.c:222-224; src/recovered/overlay_u23_handler_053e_dos16.c:254-258. Scope: No meaning assigned to the cleared window word or other incidental fields, nor to a unique triggering menu.",,,
+appraise_gems_and_jewelry,routine,OVL_007F_19B2,,proven,src/recovered/overlay_u7f_handler_19b2_dos16.c,"if (!draw_and_prompt(m, c))
+            return false;
+
+        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
+        cmp8(c, get_al(c), 0x47);
+        if (get_al(c) == 0x47) {
+            if (!handle_gem(m, c)) return false;
+        } else {
+            cmp8(c, get_al(c), 0x4A);
+            if (get_al(c) == 0x4A) {
+                if (!handle_jewelry(m, c)) return false;
+            } else {
+                cmp8(c, get_al(c), 0x45);
+                if (get_al(c) != 0x45)
+                    cmp8(c, get_al(c), 0);
+                if (get_al(c) == 0x45 || get_al(c) == 0)
+                    wr8(m, c->ss, (uint16_t)(c->bp - LOC_DONE), 1);",docs/re/U_MIXED_PACKET_11_IDENTITIES.md,"| `OVL_007F_19B2` | With (a, c) | Far calls from `OVL_001E_0D09` at `+0E05h` and `OVL_0023_053E` at `+0674h`. | The body supplies the gem/jewelry reading: it dispatches on `G` (`47h`) at `+1C4Dh` and `J` (`4Ah`) at `+1EDAh` and runs distinct roll ranges. It reads the [active-character pointer at `DS:5D92h/5D94h`](OVL_0023_0239_CPU.md), then compares the [money words](OVL_007F_0A88_CPU.md#identity-two-factors) `ES:[DI+92h]` and `ES:[DI+94h]` with zero at `+19C4h/+19D0h`. That document defines the money-word layout, not the meanings of individual money kinds. A nonzero result at either comparison branches to `+19F7h`; a nonzero first word skips the second comparison. On the corresponding appraisal paths, `+1C67h` decrements the word at `ES:[DI+92h]`, and `+1EF4h` decrements the word at `ES:[DI+94h]`. On the item-creation path, `+1E00h/+1E04h` clear the new item's link words with AX=0, and `+1E3Dh` stores the amount from `SS:[BP−0A8h]` via AX to `ES:[DI+3Ah]`. When the existing [item chain](OVL_0023_0239_CPU.md) is nonempty, `+1EB6h/+1EBAh` append the new pointer, AX/DX, to the tail's `ES:[DI+2Ah]`/`ES:[DI+2Ch]`. |",008F:0066,,"Runs the separate G and J appraisal branches, testing available quantities first and conditionally creating an item and linking it onto the chain. Ingress: src/recovered/overlay_u1e_handler_0d09_dos16.c:158-161; src/recovered/overlay_u23_handler_053e_dos16.c:204-208. Scope: The name identifies the menu operation, not a complete mapping of money kinds, item bytes, or random outcomes.",,,
+show_timed_status_line_message,routine,RES_00BA_1693,,proven,src/recovered/resident_00ba_1693_dos16.c,"set_al(c, 0);
+    push16(m, c, c->ax);
+    set_al(c, 0x18);
+    push16(m, c, c->ax);
+    set_al(c, 0x27);
+    push16(m, c, c->ax);
+    set_al(c, 0x18);
+    push16(m, c, c->ax);
+    if (!call_03F1_0137(m, c, 0x16bd)) {
+        return;
+    }
+
+    set_al(c, 0);
+    push16(m, c, c->ax);
+    set_al(c, 0x18);
+    push16(m, c, c->ax);
+    set_al(c, 0x0a);
+    push16(m, c, c->ax);
+    c->di = buf;
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+    if (!call_0709_0626(m, c, 0x16d0)) {
+        return;
+    }
+
+    if (!call_0709_0DBE(m, c, 0x16d5)) {
+        return;
+    }
+
+    set_al(c, 0);
+    push16(m, c, c->ax);
+    set_al(c, 0x18);
+    push16(m, c, c->ax);
+    set_al(c, 0x27);
+    push16(m, c, c->ax);
+    set_al(c, 0x18);
+    push16(m, c, c->ax);
+    if (!call_03F1_0137(m, c, 0x16e6)) {
+        return;",docs/re/RES_00BA_DISPLAY_1693_CPU.md,"The raw CPU implementation composes five original call sites through four
+existing contracts. It copies at most 40 bytes from a live Pascal string into
+SS:BP-41, clears row 24, prints at column 0 / row 24 / color 10, delays, clears
+row 24 again, and returns with RETF 4. No callee is replaced by a callback.",00BA:1693,,"Copies at most 40 bytes from the Pascal string, clears row 24, prints there, delays, and clears that row again. Ingress: src/recovered/overlay_u5e_handler_116a_dos16.c:222; docs/re/RES_00BA_DISPLAY_1693_CPU.md:31-36. Scope: Timed message rather than the key-returning prompt; no unique ingress claim.",,,
+print_node_text_with_optional_suffix,routine,RES_00BA_1816,,proven,src/recovered/resident_00ba_1816_dos16.c,"{
+    ENTER_FRAME(m, c, 4);
+    frame_store8(m, c, LOCAL_STYLE, node_print_style(m, c));
+    push_byte_arg(m, c, frame_byte(m, c, ARG_X));
+    push_print_y_and_style(m, c);
+    dos16_les_di_push_pointer(m, c, c->ss, frame_address(c, ARG_NODE));
+    if (!call_0709_0626(m, c, 0x1858))
+        return;
+
+    uint8_t append_suffix = frame_byte(m, c, ARG_APPEND_SUFFIX);
+    cmp8(c, append_suffix, 0);
+    if (append_suffix != 0 && !print_suffix(m, c))
+        return;
+    LEAVE_FRAME(m, c, 0xA);",docs/re/RES_00BA_DISPLAY_1816_CPU.md,"Five argument words follow the far return pair: flag, row, column, node
+offset and node segment. Only the low scalar bytes are consumed initially.
+Node byte +10Dh selects color12 when zero. Otherwise byte +10Eh selects
+color14 when exactly1 and color11 for every other value.
+
+The first printer receives the node's Pascal string, original row/column
+and selected color. After it returns, a zero flag byte skips the optional
+path. Otherwise the caller rereads the node pointer and length, adds that
+length to the original column as a zero-extended **word** sum, and pushes
+that sum. It then copies CS:1813 into SS:BP-4 using raw StrLoad and prints
+the copied suffix. StrLoad's RETF4 leaves the destination pointer already
+on the stack for the printer call. The epilogue preserves the final",00BA:1816,,"Prints the node's leading Pascal string with selected color, then optionally appends the copied suffix after its live length. Ingress: src/recovered/resident_00ba_16ec_dos16.c:49; src/recovered/resident_00ba_16ec_dos16.c:98. Scope: No semantic names for the bytes driving color and no claim about the suffix payload or a unique call route.",,,
+draw_party_status_list,routine,RES_00BA_0767,,proven,src/recovered/resident_00ba_0767_dos16.c,"if (c->dx == arg_hi) {
+            uint16_t arg_lo = rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR));
+            cmp16(c, c->ax, arg_lo);
+            eq = (c->ax == arg_lo);
+        }
+
+        if (eq) {
+            push_byte_arg(m, c, rd8(m, c->ss, LOC_B5(c->bp)));
+            push_byte_arg(m, c, rd8(m, c->ss, LOC_B6(c->bp)));
+            push_byte_arg(m, c, 0x0F);
+            c->di = les(m, c, c->ss, LOC_PTR(c->bp));
+            push16(m, c, c->es);
+            push16(m, c, c->di);
+            if (!call_0709_0626(m, c, 0x0814))
+                return false;
+        } else {
+            push_loc_ptr(m, c);
+            push_byte_arg(m, c, rd8(m, c->ss, LOC_B5(c->bp)));
+            push_byte_arg(m, c, rd8(m, c->ss, LOC_B6(c->bp)));
+            push_byte_arg(m, c, 0);
+            if (!call_near_1816(m, c, 0x082B))
+                return false;",docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md,"| `RES_00BA_0767` | Draws the party list with ""Name"", ""AC"" and ""HP"" and marks the record given in the arguments. | `+076Dh` compares the mode byte `DS:49F3` with 0 ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) and chooses the column. Walks the party from `DS:5D96/5D98` (`+07C3h`, `+07C6h`) by `C+104h` (`+08C0h`; [RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)), and `+07F5h`/`+07FAh` compare each member with the argument to highlight it. |",00BA:0767,,"Walks the party list, draws the Name/AC/HP rows, and uses a different display path for the pointer-matched row. Ingress: docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md:66; src/recovered/overlay_u23_handler_053e_dos16.c:73-78. Scope: Display only; no character selection, party-record mutation, or undocumented score-byte meanings inferred.",,,
+run_shop_menu,routine,OVL_0023_053E,,proven,src/recovered/overlay_u23_handler_053e_dos16.c,"static bool dispatch_key(machine *m, cpu *c)
+{
+    uint8_t key = rd8(m, c->ss, frame_below(c, LOC_KEY));
+    set_al(c, key);
+
+    cmp8(c, key, 'B');
+    if (key == 'B')
+        return call_near_0361(m, c, 0x062D);
+
+    cmp8(c, key, 'V');
+    if (key == 'V') {
+        push_local_address_below(m, c, LOC_FLAG_2C);
+        return call_0085_0039(m, c, 0x063E);
+    }
+
+    cmp8(c, key, 'T');
+    if (key == 'T')
+        return call_008F_0034(m, c, 0x064A);
+
+    cmp8(c, key, 'P');
+    if (key == 'P') {
+        uint8_t f = rd8(m, c->ss, frame_below(c, LOC_FLAG_2C));
+        cmp8(c, f, 0);
+        if (f == 0)
+            return call_008F_002A(m, c, 0x065C);
+        return true;
+    }
+
+    cmp8(c, key, 'S');
+    if (key == 'S')
+        return call_008F_002F(m, c, 0x0668);
+
+    cmp8(c, key, 'A');
+    if (key == 'A') {
+        push_local_address_below(m, c, LOC_FLAG_32);
+        return call_008F_0066(m, c, 0x0679);
+    }
+
+    cmp8(c, key, 'E');
+    if (key == 'E')
+        return handle_exit_key(m, c);
+
+    cmp8(c, key, 'G');
+    if (key == 'G') {
+        push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_KEY)));
+        return call_0085_0052(m, c, 0x074E);
+    }
+
+    cmp8(c, key, 'O');
+    if (key == 'O') {
+        push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_KEY)));
+        return call_0085_0052(m, c, 0x075D);
+    }",docs/re/U_MIXED_7B4_IDENTITIES.md,"| `OVL_0023_053E` | The shop: ""Buy View Take Pool Share Appraise Exit"". | `+0545h` sets the mode byte `DS:49F3` to 1 ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)), `+0568h` clears the money pool `DS:67F4` ([OVL_007F_0A88_CPU.md](OVL_007F_0A88_CPU.md)) and `+0571h` clears `DS:6DC0` ([U7F_CLEAR_0508.md](U7F_CLEAR_0508.md)). `+057Ah`/`+057Dh` walk the list whose head is `DS:6810/6812` ([U1C_CLEARMONSTERS_125D.md](U1C_CLEARMONSTERS_125D.md)) and show each entry. |",0028:0025,,"Sets up and dispatches the shop menu, including Buy/View/Take/Pool/Share/Appraise/Exit paths. Ingress: src/recovered/overlay_u1c_handler_179b_dos16.c:63-65. Scope: Menu driver and initialization, not a guarantee that any purchase or transfer completes.",,,
+run_temple_menu,routine,OVL_001E_0D09,,proven,src/recovered/overlay_u1e_handler_0d09_dos16.c,"return call_near_09D7(m, c, 0x0DBE);
+        return true;
+    }
+
+    cmp8(c, get_al(c), 0x56);
+    if (get_al(c) == 0x56) {
+        push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_FLAG_03));
+        return call_0085_0039(m, c, 0x0DCF);
+    }
+
+    cmp8(c, get_al(c), 0x54);
+    if (get_al(c) == 0x54)
+        return call_008F_0034(m, c, 0x0DDB);
+
+    cmp8(c, get_al(c), 0x50);
+    if (get_al(c) == 0x50) {
+        uint8_t f03 = rd8(m, c->ss, (uint16_t)(c->bp - LOC_FLAG_03));
+        cmp8(c, f03, 0);
+        if (f03 == 0)
+            return call_008F_002A(m, c, 0x0DED);
+        return true;
+    }
+
+    cmp8(c, get_al(c), 0x53);
+    if (get_al(c) == 0x53)
+        return call_008F_002F(m, c, 0x0DF9);
+
+    cmp8(c, get_al(c), 0x41);
+    if (get_al(c) == 0x41) {
+        push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_FLAG_30));
+        return call_008F_0066(m, c, 0x0E0A);",docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md,"| `OVL_001E_0D09` | Menu ""Heal View Take Pool Share Appraise Exit"" | Sets the mode byte `DS:49F3` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) to 1, passes the active character `DS:5D92/5D94` ([OVL_0023_0239_CPU.md](OVL_0023_0239_CPU.md)) to `00BA:0767`, passes the address of the money pool `DS:67F4` ([OVL_007F_0A88_CPU.md](OVL_007F_0A88_CPU.md)) with 1Ch and 0 to `0AF8:16A8`, and clears `DS:6DC0`. Then repeats: takes the longer or the shorter of two menu texts by a byte that `008F:004D` stores, gets a key from `03C5:002A` and calls another routine for H, V, T, P, S, A, G or O; H and P only if the last byte that `03C5:002A` stored is 0. E calls `008F:004D` again: if the byte that this call stores at `[BP-2Dh]` is 0, the menu ends; if not, it copies two texts, the second of them ""Do you want to go back and retrieve your money?"", calls `0709:0768` after each, and then calls `002B:0061`; the menu ends only if that returns 1 | +0D0Fh; +0D19h..+0D37h; +0D55h..+0D6Ah; +0E7Ch; +0F18h..+0F1Ch |",0022:0025,,Runs the outer Heal/View/Take/Pool/Share/Appraise/Exit menu and dispatches Heal to the separate service picker. Ingress: src/recovered/overlay_u1c_handler_179b_dos16.c:73-74; docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:66. Scope: Does not itself describe a particular heal or claim a unique player trigger.,,,
+redraw_screen_for_game_mode,routine,RES_00BA_27D9,,proven,src/recovered/resident_00ba_27d9_dos16.c,"static bool dispatch(machine *m, cpu *c)
+{
+    cmp8(c, get_al(c), 0);
+    if (get_al(c) == 0)
+        return case_zero(m, c);
+    cmp8(c, get_al(c), 1);
+    if (get_al(c) == 1)
+        return case_one(m, c);
+    cmp8(c, get_al(c), 2);
+    if (get_al(c) == 2)
+        return case_two(m, c);
+    cmp8(c, get_al(c), 4);
+    if (get_al(c) == 4)
+        return case_four(m, c);
+    cmp8(c, get_al(c), 3);
+    if (get_al(c) == 3)
+        return case_three(m, c);
+    cmp8(c, get_al(c), 6);
+    if (get_al(c) == 6)
+        return case_six(m, c);
+    return true;
+}
+
+static void res_00ba_27d9(machine *m, cpu *c)
+{
+    push16(m, c, c->bp);
+    c->bp = c->sp;
+    c->sp = sub16(c, c->sp, 4);
+    set_al(c, rd8(m, c->ds, PR_GAME_MODE));
+    if (!dispatch(m, c))
+        return;
+    c->sp = c->bp;",docs/re/START_EXE_PACKET_6_IDENTITIES.md,"| `RES_00BA_27D9` | Draws the screen for the game mode | Already accepted: [NEAR_ONLY_GAME_SEGMENT_IDENTITY.md](NEAR_ONLY_GAME_SEGMENT_IDENTITY.md), which cites this routine by its branches on the mode byte `DS:49F3`. Mode 0: passes 1, 1, 26h, 16h, 0, 0Fh and an empty text to `03F1:02E8`. Mode 1: passes 1 to `00BA:272A`, the bytes `DS:49FD` and `DS:49FE` to `03D0:003E` and 3, 3, 1 to `03D0:0039`. Mode 2: passes 1 to `00BA:272A`, ""PIC"", 1Dh, 0 and the address `DS:6ABE` to `03D0:002A`, the pointer `DS:5D92/5D94` to `00BA:0767`, and calls `00BA:290B`. Modes 4 and 3: pass 1 and 0 to `00BA:272A`, call `03CA:0025`, then the same two calls. Mode 6: as mode 2 with 1 for 1Dh and without `00BA:290B`. Any other value: nothing | +27DFh..+2807h; +280Fh..+2830h; +2838h..+286Fh; +2874h..+28B3h; +28B8h..+28EBh |",00BA:27D9,,"Reads the game mode and dispatches distinct screen drawing paths for 0, 1, 2, 3/4 and 6. Ingress: src/recovered/overlay_u1c_handler_2dd3_dos16.c:39; src/recovered/overlay_u20_handler_0c06_dos16.c:215. Scope: No draw for other values; no field meanings or mode transitions added.",,,
+run_temple_service_picker,routine,OVL_001E_09D7,,proven,src/recovered/overlay_u1e_handler_09d7_dos16.c,"static bool dispatch_selection(machine *m, cpu *c)
+{
+    uint16_t sel = rd16(m, c->ss, frame_below(c, LOC_SEL));
+    c->ax = sel;
+    cmp16(c, sel, 0); if (sel == 0) return call_near_0249(m, c, 0x0B8F);
+    cmp16(c, sel, 1); if (sel == 1) return call_near_02ED(m, c, 0x0B9A);
+    cmp16(c, sel, 2); if (sel == 2) { push_byte_arg(m, c, 1); return call_near_0401(m, c, 0x0BA8); }
+    cmp16(c, sel, 3); if (sel == 3) { push_byte_arg(m, c, 2); return call_near_0401(m, c, 0x0BB6); }
+    cmp16(c, sel, 4); if (sel == 4) { push_byte_arg(m, c, 3); return call_near_0401(m, c, 0x0BC4); }
+    cmp16(c, sel, 5); if (sel == 5) return call_near_0751(m, c, 0x0BCF);
+    cmp16(c, sel, 6); if (sel == 6) return call_near_0510(m, c, 0x0BDA);
+    cmp16(c, sel, 7); if (sel == 7) return call_near_083A(m, c, 0x0BE5);
+    cmp16(c, sel, 8); if (sel == 8) return call_near_0928(m, c, 0x0BF0);
+    cmp16(c, sel, 9); if (sel == 9) wr8(m, c->ss, frame_below(c, LOC_DONE), 1);
+    return true;",docs/re/U_MIXED_7B5_IDENTITIES.md,"| `OVL_001E_09D7` | Temple menu ""how can we help you?"": shows the name of the active character, builds the list of services and calls the routine of the one chosen. It only hands the pointer `DS:5D92` on (for the name to `0AF8:0B0B`); it reads no field of the record itself and changes no character itself. |",,,"Builds and displays the service choices and dispatches the selected near handler, or exits on the exit choice. Ingress: src/recovered/overlay_u1e_handler_0d09_dos16.c:126-131; docs/re/U_MIXED_7B5_IDENTITIES.md:48. Scope: This routine passes the active pointer on and does not itself apply the selected service to a character.",,,
+clear_display_rectangle_0709,routine,RES_0709_0DD3,,proven,src/recovered/resident_0709_0dd3_dos16.c,"mode = rd8(m, c->ds, 0x4A1Eu);
+    set_al(c, mode);
+    cmp8(c, mode, 0u);
+    if (mode == 0u) {
+        /* Mode 0: compute row range [BP-2]..[BP-4] and byte span [BP-8] */
+        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0Au)));
+        cbw(c);
+        c->ax = shl16(c, c->ax, 1u);
+        c->ax = shl16(c, c->ax, 1u);
+        wr16(m, c->ss, start_off, c->ax);
+
+        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 6u)));
+        cbw(c);
+        c->ax = shl16(c, c->ax, 1u);
+        c->ax = shl16(c, c->ax, 1u);
+        c->ax = add16(c, c->ax, 3u);
+        wr16(m, c->ss, end_off, c->ax);
+
+        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0Cu)));
+        cbw(c);",docs/re/RES_0709_CLEAR_0DD3_CPU.md,"Four words follow the far return pair: bottom,right,top,left. The mode byte
+DS:4A1E is read once after establishing the local frame. Coordinate low
+bytes are sign-extended where used, arithmetic wraps at16 bits, and packed
+row comparisons are unsigned.
+
+| Mode | Behavior |
+| --- | --- |
+|0|Rows top*4 through bottom*4+3 inclusive, stride80, left*2, width(right-left+1)*2; zero-fill B800 and BA00.|
+|1|Call rectangle +00B7 twice with color0, pages0 then1; reread arguments for each call.|
+|2|Rows top*2 through bottom*2+1 inclusive, stride160, left*4, width(right-left+1)*4; zero-fill B800, BA00, BC00 and BE00.|
+|other|Return without drawing.|
+
+Packed modes skip when the unsigned starting row exceeds the ending row.",0709:0DD3,,"Clears a rectangle in display modes 0, 1 or 2 using packed-row zero fills or the local planar rectangle path. Ingress: src/recovered/overlay_u1c_handler_2b14_dos16.c:23; src/recovered/overlay_u1c_handler_2b33_dos16.c:35. Scope: Unknown selector values do not draw; not synonymous with the separately callable 03F1 path or a parity claim.",,,
+run_treasure_menu,routine,OVL_0020_0ECD,,proven,src/recovered/overlay_u20_handler_0ecd_dos16.c,"static bool menu_iteration(machine *m, cpu *c)
+{
+    push_local_address_below(m, c, LOC_FLAG_1);
+    push_local_address_below(m, c, LOC_FLAG_2);
+    if (!call_008F_004D(m, c, 0x0EF6))
+        return false;
+
+    if (!copy_cs_str(m, c, 0x0E2E, LOC_STR_103, 0x00FF, 0x0F0A))
+        return false;
+    wr8(m, c->ss, frame_below(c, LOC_IDX), 0);
+    if (!copy_cs_str(m, c, 0x0E3D, LOC_STR_11A, 0x000D, 0x0F23))
+        return false;
+    wr8(m, c->ss, frame_below(c, LOC_FOUND), 0);
+
+    find_matching_entry(m, c);
+
+    uint8_t found = rd8(m, c->ss, frame_below(c, LOC_FOUND));
+    cmp8(c, found, 0);
+    if (found != 0) {
+        if (!copy_cs_str(m, c, 0x0E43, LOC_STR_11A, 0x000D, 0x0F9C))
+            return false;
+    }
+
+    uint8_t f1 = rd8(m, c->ss, frame_below(c, LOC_FLAG_1));
+    cmp8(c, f1, 0);
+    if (f1 != 0) {
+        if (!concat_and_copy(m, c, LOC_STR_21A, 0x0E50, 0x0FB2, 0x0FBD, 0x0FCC))
+            return false;
+    } else {
+        uint8_t f2 = rd8(m, c->ss, frame_below(c, LOC_FLAG_2));
+        cmp8(c, f2, 0);
+        if (f2 != 0) {
+            if (!concat_and_copy(m, c, LOC_STR_21A, 0x0E65, 0x0FE4, 0x0FEF, 0x0FFE))
+                return false;
+        }
+    }
+
+    push_local_address_below(m, c, LOC_BUF_108);
+    push_local_address_below(m, c, LOC_STR_103);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_local_address_below(m, c, LOC_FLAG_106);
+    if (!call_03C5_002A(m, c, 0x1024))
+        return false;
+
+    wr8(m, c->ss, frame_below(c, LOC_KEY), get_al(c));
+    return dispatch_key(m, c);
+}",docs/re/U_MIXED_7B6_IDENTITIES.md,"| `OVL_0020_0ECD` | Runs the treasure menu, with choices that depend on availability and the active character. | Reads the active-character pointer `DS:5D92/5D94` (`+0F42h`, `+0F55h`, `+0F6Dh`; [DOS_CHARACTER_DISPLAY_FIELDS.md](../formats/DOS_CHARACTER_DISPLAY_FIELDS.md)). It searches the 21 bytes `C+17h` to `C+2Bh` for 5 and 0Bh (`+0F48h`, `+0F5Bh`, index 0 to 14h); a hit opens the path that can offer Detect. No meaning is asserted for the bytes. On the G and O paths calls the credited character selector (`+116Fh`, `+118Ch`; [U77_ACTIVE_SELECT_27DF.md](U77_ACTIVE_SELECT_27DF.md)), then fetches the active pointer again (`+1174h`, `+1178h`, `+1191h`, `+1195h`). |",,,Builds and dispatches the treasure menu with availability checks and options dependent on the active character. Ingress: src/recovered/overlay_u20_handler_1527_dos16.c:43-51. Scope: No name assigned to the scanned character bytes or guarantee about which choices appear in a given replay.,,,
+print_wrapped_text_in_window,routine,RES_0709_0768,,proven,src/recovered/resident_0709_0768_dos16.c,"static bool wrap_and_skip_spaces(machine *m, cpu *c)
+{
+    next_row(m, c);
+    push16(m, c, c->bp);
+    if (!call_near_0714(m, c, 0x0964))
+        return false;
+
+    set_al(c, rd8(m, c->ds, CURSOR_ROW));
+    uint8_t bottom = frame_byte(m, c, BOTTOM_ROW);
+    cmp8(c, get_al(c), bottom);
+    if (get_al(c) <= bottom)
+        return true;
+
+    /* At the final byte even a wrap past the bottom bypasses the clear. */
+    set_al(c, frame_byte(m, c, CHAR_INDEX));
+    uint8_t length = frame_byte(m, c, LENGTH);
+    cmp8(c, get_al(c), length);
+    return get_al(c) >= length;
+}
+
+static bool draw_or_wrap(machine *m, cpu *c)
+{
+    compare_last_column(m, c);
+    if ((int16_t)c->ax <= (int16_t)c->bx)
+        return draw_word(m, c, 0x09BE);
+
+    /* 0919 rereads all four bytes. With unchanged inputs the equality
+     * branch cannot follow the signed greater-than result above. */
+    compare_last_column(m, c);
+    if (c->ax == c->bx && ends_with_space(m, c)) {
+        frame_store8(m, c, WORD_END, dec8(c, frame_byte(m, c, WORD_END)));
+        if (!draw_word(m, c, 0x0955))
+            return false;
+    }
+
+    bool keep_window = wrap_and_skip_spaces(m, c);
+    if (m->status != PR_DOS16_OK)
+        return false;
+    return keep_window || start_new_window(m, c);
+}",docs/re/RES_0709_PRINTER_0768_CPU.md,"`0709:[0768,09E3)`: 635 bytes, 246 instructions, one `RETF 10h`, sha256 `baedd54c…76668`. It is the game's text-window
+printer. It copies a Pascal string, word-wraps it into the window `(x1, y1)..(x2, y2)` at the cursor `DS:5E24/5E25`, and
+prints each word through `06A7`. When the window fills, it shows the `CS:074E` literal ""Press any key to continue"" through
+`0BF5`, clears the window and continues.",0709:0768,,"Word-wraps a copied Pascal string in the caller's window at the saved cursor, prompts at page boundaries where selected, clears, and continues. Ingress: src/recovered/resident_00ba_16ec_dos16.c:63; src/recovered/overlay_u77_handler_1cee_dos16.c:194. Scope: Does not imply normal termination for invalid geometry; uses the documented complete body rather than the shorter ledger marker.",,,
+run_treasure_take_menu,routine,OVL_0020_0D38,,proven,src/recovered/overlay_u20_handler_0d38_dos16.c,"static bool dispatch_key(machine *m, cpu *c)
+{
+    uint8_t key = rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY));
+    set_al(c, key);
+    cmp8(c, key, 0x4D);
+    if (key == 0x4D) {
+        if (!call_008F_0034(m, c, 0x0DA0)) return false;
+        return call_00BA_27D9(m, c, 0x0DA5);
+    }
+    cmp8(c, key, 0x49);
+    if (key == 0x49)
+        return call_near_0C06(m, c, 0x0DAF);
+    cmp8(c, key, 0x45);
+    if (key == 0x45) {
+        wr8(m, c->ss, (uint16_t)(c->bp - LOC_DONE), 1);
+        return true;
+    }
+    cmp8(c, key, 0);
+    if (key == 0) {
+        wr8(m, c->ss, (uint16_t)(c->bp - LOC_DONE), 1);
+        return true;",docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md,"| `OVL_0020_0D38` | Menu ""Take: Money Items Exit"". Calls other routines by the key and ends by two bytes behind its arguments. Only hands on the pointer to the active character `DS:5D92` and reads nothing behind it |",,,"Runs the Take submenu's Money/Items/Exit dispatch and consults two byte outputs; setup can go straight to the item path. Ingress: src/recovered/overlay_u20_handler_0ecd_dos16.c:195-202; docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:68. Scope: No additional semantics assigned to the output bytes, and the menu driver is not the transfer implementation.",,,
+write_pool_and_item_list_presence_flags,routine,OVL_007F_0F7E,,proven,src/recovered/overlay_u7f_handler_0f7e_dos16.c,"ENTER_FRAME(m, c, 2);
+    write_flag(m, c, ARG_TOTALS_OUT, 0);
+    write_flag(m, c, ARG_HEAD_OUT, 0);
+
+    /* Repeat the output write for every nonzero total: it can alias the index. */
+    frame_store8(m, c, RESOURCE_INDEX, 0);
+    for (;;) {
+        set_al(c, frame_byte(m, c, RESOURCE_INDEX));
+        cbw(c);
+        c->di = c->ax;
+        c->di = shl16(c, c->di, 1);
+        c->di = shl16(c, c->di, 1);
+        c->ax = rd16(m, c->ds, (uint16_t)(RESOURCE_TOTALS + c->di));
+        c->ax = or16(c, c->ax, rd16(m, c->ds, (uint16_t)(RESOURCE_TOTALS + c->di + 2)));
+        if (c->ax != 0)
+            write_flag(m, c, ARG_TOTALS_OUT, 1);
+
+        uint8_t index = frame_byte(m, c, RESOURCE_INDEX);
+        cmp8(c, index, LAST_RESOURCE);
+        if (index == LAST_RESOURCE)
+            break;
+        frame_store8(m, c, RESOURCE_INDEX, inc8(c, frame_byte(m, c, RESOURCE_INDEX)));
+    }
+
+    c->ax = rd16(m, c->ds, LIST_HEAD_OFF);
+    c->ax = or16(c, c->ax, rd16(m, c->ds, LIST_HEAD_SEG));
+    if (c->ax != 0)
+        write_flag(m, c, ARG_HEAD_OUT, 1);",docs/re/U7F_STATE_FLAGS_0F7E.md,"`pr_u7f_state_flags_0f7e` translates the complete call-free public
+entry 9 `+0x0F7E..+0x0FD1`. For disjoint state it writes two byte flags:
+whether any of the seven dwords at DS `0x67F4..0x680F` is nonzero,
+and whether the head pair at DS `0x6810/0x6812` is nonzero.
+The algorithm retains the original output order and shared-RAM aliases.",008F:004D,,Writes one byte for any nonzero of seven dword totals and one for non-nullness of the item-list head pair. Ingress: src/recovered/overlay_u1e_handler_0d09_dos16.c:199-201; src/recovered/overlay_u20_handler_0ecd_dos16.c:256-262. Scope: Does not identify individual pool kinds; disjoint-input summary does not supersede the ordered alias behavior.,,,
+draw_frame_with_optional_centered_caption,routine,RES_03F1_02E8,,proven,src/recovered/resident_03f1_02e8_dos16.c,"/* Push bytes at bp+0x14, bp+0x12, bp+0x10, bp+0x0E to call_near_0137. */
+    push_args_14_to_0e(m, c);
+    if (!call_near_0137(m, c, 0x0315))
+        return;
+
+    /* Push bytes at bp+0x14..bp+0x0C to call_near_0000. */
+    push_args_14_to_0e(m, c);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0C)));
+    if (!call_near_0000(m, c, 0x032D))
+        return;
+
+    /* If byte at bp-0x29 is nonzero, compute midpoint and call 0709:0626. */
+    uint8_t len = rd8(m, c->ss, (uint16_t)(c->bp - BP_M29));
+    cmp8(c, len, 0);
+    if (len != 0) {
+        set_al(c, len);
+        set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+        c->cx = c->ax;
+        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + BP_P10)));
+        cbw(c);
+        c->dx = c->ax;
+        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + BP_P14)));
+        cbw(c);
+        c->ax = add16(c, c->ax, c->dx);
+        c->ax = sub16(c, c->ax, c->cx);
+        cwd(c);
+        c->cx = 2;
+        idiv16(c, c->cx);
+        push16(m, c, c->ax);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + BP_P12)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0A)));
+        push_bp_m29_far(m, c);
+        if (!call_0709_0626(m, c, 0x0361))
+            return;
+    }",docs/re/RES_03F1_02E8_IDENTITY.md,"## Body and inputs
+
+The requested `[02E8,0364)` command decodes 124 bytes and reports no DS cells.
+The complete body is **`03F1:[02E8,0367)`, 127 bytes, 61 instruction starts**:
+`RETF 10h` starts at `0364` and occupies three bytes. Its SHA-256 is
+`71dfae69a38bb9aadad319291d7218cd65523ba14162fb45e5e699ca2d6816d1`.
+Every explicit memory operand in this body addresses its SS:BP frame;
+there is no direct DS or ES game-object operand. The outgoing calls are
+`02FC -> 0AF8:0B25`, `0312 -> 0137`, `032A -> 0000`, and
+`035C -> 0709:0626`. The `0000` near call follows `PUSH CS` at `0329`.",03F1:02E8,,"Clears and frames the supplied rectangle, then prints a nonempty copied caption at the signed half of left plus right minus string length. Ingress: src/recovered/overlay_u19_handler_00fd_dos16.c:77; docs/re/START_EXE_PACKET_6_IDENTITIES.md:40. Scope: No argument-borne game object proven; caption positioning follows signed integer arithmetic, not pixel measurement.",,,
+take_selected_pooled_resource,routine,OVL_007F_0CEB,,proven,src/recovered/overlay_u7f_handler_0ceb_dos16.c,"uint16_t di = table_67f4_off(c, rd8(m, c->ss, frame_below(c, LOC_KIND)));
+        push16(m, c, rd16(m, c->ds, (uint16_t)(di + 0x67F4)));
+        push_local_address_below(m, c, LOC_STR_114);
+        push_byte_arg(m, c, 0x0A);
+        if (!call_near_0294(m, c, 0x0F11))
+            return false;
+        wr16(m, c->ss, frame_below(c, LOC_WORD_116), c->ax);
+
+        push16(m, c, rd16(m, c->ds, 0x5D94));
+        push16(m, c, rd16(m, c->ds, 0x5D92));
+        push16(m, c, rd16(m, c->ss, frame_below(c, LOC_WORD_116)));
+        push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_KIND)));
+        if (!call_near_0A88(m, c, 0x0F29))
+            return false;
+
+        push_local_address_below(m, c, LOC_HEAD_OFF);
+        if (!call_03C5_0043(m, c, 0x0F33))
+            return false;
+
+        wr8(m, c->ds, 0x6DC0, 0);
+        wr8(m, c->ss, frame_below(c, LOC_DONE), 1);
+        wr8(m, c->ss, frame_below(c, LOC_IDX), 0);",docs/re/U_MIXED_7B7_IDENTITIES.md,"| `OVL_007F_0CEB` | Take pooled resources | Tests the high and low words of indexed paired amounts `DS:67F4/67F6` at `+0D46h` and `+0D52h` ([paired resource amounts](U7F_STATE_FLAGS_0F7E.md), [party transfer](U7F_RECORD_SUBTRACT_0020.md)). |",008F:0034,,"Enumerates seven pool kinds, offers eligible entries, obtains a quantity for the selected kind, and invokes the transfer helper with the active record, kind and amount. Ingress: src/recovered/overlay_u20_handler_0d38_dos16.c:27-33; src/recovered/overlay_u1e_handler_0d09_dos16.c:137-143. Scope: The Money-menu option is an ingress, not a currency-only classification. Cancellation, amount, and callee admission make any transfer conditional; no individual pool-kind semantics or live selection are claimed.",,,
+clear_display_rectangle_03f1,routine,RES_03F1_0137,,proven,src/recovered/resident_03f1_0137_dos16.c,"static bool clear_by_mode(machine *m, cpu *c)
+{
+    set_al(c, rd8(m, c->ds, CLEAR_MODE));
+    cmp8(c, get_al(c), 0);
+    if (get_al(c) == 0) {
+        prepare_two_banks(m, c);
+        return clear_rows(m, c, TWO_BANK_STRIDE);
+    }
+    cmp8(c, get_al(c), 1);
+    if (get_al(c) == 1)
+        return fill_rectangle(m, c, 0, 0x01F6) && fill_rectangle(m, c, 1, 0x0211);
+
+    cmp8(c, get_al(c), 2);
+    if (get_al(c) != 2)
+        return true;
+    prepare_four_banks(m, c);
+    return clear_rows(m, c, FOUR_BANK_STRIDE);
+}",docs/re/RES_03F1_CLEAR_0137_CPU.md,"Four argument words follow the far return pair: bottom, right, top, left.
+The mode byte DS:4A1E is loaded once, after establishing the local frame.
+The coordinate low bytes are sign-extended to words where used. Arithmetic
+wraps at 16 bits, and packed-row comparisons are unsigned.
+
+| Mode | Caller behavior | Evidence scope |
+| --- | --- | --- |
+|0|Rows from top*4 through bottom*4+3 inclusive; stride80, left*2, width(right-left+1)*2; zero-fill B800 and BA00 each row.|Original CPU/ordinary-RAM parity; native pre-write arithmetic checkpoint only.|
+|1|Call raw +00B7 twice, with color0 and pages0 then1, rereading arguments for each call.|Original state/I/O and native EGA planes.|
+|2|Rows from top*2 through bottom*2+1 inclusive; stride160, left*4, width(right-left+1)*4; zero-fill B800, BA00, BC00, BE00.|Original CPU/ordinary-RAM parity; native pre-write arithmetic checkpoint only.|
+|other|Return without drawing.|Original and native control-state checks.|
+
+Packed modes skip their loops when the unsigned start row exceeds the",03F1:0137,,"Clears the specified rectangle using mode-dependent packed-row fills or resident planar fill from 03F1. Ingress: src/recovered/resident_00ba_1693_dos16.c:26-35; src/recovered/overlay_u77_handler_1cee_dos16.c:213. Scope: Unsupported modes do not draw; the suffix distinguishes the separate entry, not a claimed difference in coordinate system.",,,
+pick_linked_list_entry,routine,OVL_03B0_0D9A,,proven,src/recovered/overlay_u3b0_handler_0d9a_dos16.c,"continue;
+            }
+            cmp8(c, key, KEY_NEXT);
+            if (key == KEY_NEXT) {
+                if (!call_with_bp_byte(m, c, 1u, call_near_0C33, 0x105Au)) {
+                    return false;
+                }
+                continue;
+            }
+            cmp8(c, key, KEY_ESC);
+            if (key != KEY_ESC) {
+                cmp8(c, key, KEY_EXIT);
+                if (key != KEY_EXIT) {
+                    cmp8(c, key, KEY_NUL);
+                    if (key != KEY_NUL) {
+                        c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_SEL_PTR));
+                        push16(m, c, rd16(m, c->es, c->di));
+                        push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_HEAD_SEG)));
+                        push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_HEAD_OFF)));
+                        if (!call_near_0000(m, c, 0x108Cu)) {
+                            return false;
+                        }
+                        c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_NODE_PTR));
+                        wr16(m, c->es, c->di, c->ax);
+                        wr16(m, c->es, (uint16_t)(c->di + 2u), c->dx);
+                        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_KEY)));
+                        wr8(m, c->ss, (uint16_t)(c->bp - FRAME_RET_VAL), get_al(c));
+                        break;
+                    }
+                }
+            }
+        }",docs/re/U_MIXED_PACKET_15_IDENTITIES.md,"| `OVL_03B0_0D9A` | Interactive list picker; identity factors (a, c). | `OVL_001E_09D7` +0B70h, `OVL_0020_0B14` +0BE1h, and [`OVL_0077_0EF8`](U77_SPLIT_17ED_IDENTITY.md) +128Fh call the `03C5:0034` loader entry for this body. +0DEAh initializes byte `DS:6B2B` to one (highlight index; see [the gameplay path](GAMEPLAY_PATH.md)). +0E97h reads and +0EA8h updates the [list base G](U3B0_CURSOR_STEP_0CC5.md) at `DS:6B29`. The cancel path clears both words of the caller's far-pointer output at +106Dh and +1070h; another path fills both at +108Fh and +1092h. |",03C5:0034,,"Runs the interactive list picker and writes either a selected node pointer or a zero pair on cancel. Ingress: src/recovered/overlay_u1e_handler_09d7_dos16.c:206-211; docs/re/U_MIXED_PACKET_15_IDENTITIES.md:34. Scope: Does not identify the caller's node type, the outcome of a particular keypress, or player intent.",,,
+draw_combatant_status_box,routine,RES_00BA_09E3,,proven,src/recovered/resident_00ba_09e3_dos16.c,"push_byte_arg(m, c, 0x17);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x15);
+    if (!call_03F1_0137(m, c, 0x09FA))
+        return false;
+
+    wr8(m, c->ss, frame_below(c, 2), 1);
+
+    /* Push [bp+6] far pointer, copy cs:09C9 to bp-4, push bp-2 and 0, call near 16EC. */
+    push_arg_ptr(m, c);
+    if (!call_copy_cs(m, c, 4, 0x09C9, 0x0A13))
+        return false;
+    push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, 2)));
+    push_byte_arg(m, c, 0);
+    if (!call_near_16EC(m, c, 0x0A1E))
+        return false;
+
+    wr8(m, c->ss, frame_below(c, 2), inc8(c, rd8(m, c->ss, frame_below(c, 2))));
+
+    /* Call 0709:0626 with (0x17, [bp-2]+1, 0x0A, ss:[bp-0x0C] from cs:09CB). */
+    push_byte_arg(m, c, 0x17);
+    push_row_plus_1(m, c);
+    push_byte_arg(m, c, 0x0A);
+    if (!call_copy_cs(m, c, 0x0C, 0x09CB, 0x0A3D))
+        return false;
+    if (!call_0709_0626(m, c, 0x0A42))
+        return false;
+
+    /* Call near 0973 with [bp+6], 0x21, [bp-2]+1, 0. */
+    push_arg_ptr(m, c);
+    push_byte_arg(m, c, 0x21);
+    push_row_plus_1(m, c);
+    push_byte_arg(m, c, 0);
+    if (!call_near_0973(m, c, 0x0A59))
+        return false;",docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md,"| `RES_00BA_09E3` | Draws the status box of one combatant: name, ""Hitpoints"", ""AC"", the linked item and its condition. | `+0A9Eh`/`+0AA3h` test the link `C+CCh/CEh` and, if it is set, `+0AF4h` prints the linked record ([RESIDENT_CHARACTER_LINK_FLAGS.md](RESIDENT_CHARACTER_LINK_FLAGS.md)). `+0B0Ch` tests `C+10Dh` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)): at 0 the text is taken from a table at `DS:1047` by the byte `C+10Ch` (`+0B24h`; neither is used as ground), otherwise ""(Helpless)"" is shown if `+0B73h` says so. The text row is kept in `DS:5E25` (`+0A98h`, `+0B00h`; [RES_0709_TEXT_06A7_CPU.md](RES_0709_TEXT_06A7_CPU.md)). |",00BA:09E3,,"Clears the box and presents one record's name, HP and AC, with conditional detail for a linked item and status. Ingress: docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md:67; src/recovered/overlay_u2f_handler_01f6_dos16.c:83. Scope: The source does not make every status branch or raw status byte a newly named field.",,,
+format_item_display_line,routine,RES_00BA_0442,,proven,src/recovered/resident_00ba_0442_dos16.c,"static bool body(machine *m, cpu *c)
+{
+    c->sp = sub16(c, c->sp, FRAME_SZ);
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
+    wr8(m, c->es, c->di, 0);
+
+    if (!build_prefix(m, c))
+        return false;
+    compute_part_mask(m, c);
+    if (!append_parts(m, c))
+        return false;
+
+    uint8_t show = rd8(m, c->ss, (uint16_t)(c->bp + ARG_SHOW));
+    cmp8(c, show, 0);
+    if (show != 0) {
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_X)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_Y)));
+        push_byte_arg(m, c, 0x0A);
+        c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
+        push16(m, c, c->es);
+        push16(m, c, c->di);
+        return call_0709_0626(m, c, 0x0755);
+    }
+    return true;",docs/re/U_MIXED_7B5_IDENTITIES.md,"| `RES_00BA_0442` | Builds the text line of an item. | `+0459h` reads the item byte `+34h`, the readied mark ([U_MIXED_HELIUM_5_IDENTITIES.md](U_MIXED_HELIUM_5_IDENTITIES.md)), and writes "" Yes  "" or "" No   "" when the argument at `+0450h` asks for it. Separately, `+048Ch`..`+04D4h` walk the party from `DS:5D96/5D98` by `C+104h` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)) and ask the members' effect lists for key 5 through `+2199h` until one has it ([EFFECT_LIST_NODE.md](EFFECT_LIST_NODE.md)), whose result `+04D6h` tests, with the item bytes `+32h`, `+33h` and `+36h` (no document used for them), before a second mark is added. |",00BA:0442,,"Builds an item line in the caller buffer, conditionally adds marks, and can print the result when asked. Ingress: src/recovered/resident_00ba_09e3_dos16.c:123-129; src/recovered/overlay_u77_handler_1cee_dos16.c:173. Scope: No new meanings for item bytes +32h/+33h/+36h or for every mark.",,,
+run_treasure_or_show_end_text,routine,OVL_0020_1527,,proven,src/recovered/overlay_u20_handler_1527_dos16.c,"if (!call_near_04C9(m, c, 0x1546))
+        return false;
+    if (!call_near_11AC(m, c, 0x154A))
+        return false;
+
+    bool do_first = false;
+    uint8_t b = rd8(m, c->ds, 0x49FF);
+    cmp8(c, b, 0);
+    if (b == 0) {
+        do_first = true;
+    } else {
+        b = rd8(m, c->ds, 0x84D4);
+        cmp8(c, b, 0);
+        if (b != 0)
+            do_first = true;
+    }
+
+    if (do_first) {
+        if (!call_near_12E8(m, c, 0x155C))
+            return false;
+        push16(m, c, rd16(m, c->ds, 0x84D8));
+        push16(m, c, rd16(m, c->ds, 0x84D6));
+        if (!call_near_0916(m, c, 0x1568))
+            return false;
+        if (!call_near_0ECD(m, c, 0x156C))
+            return false;",docs/re/U_MIXED_HELIUM_5_IDENTITIES.md,"| `OVL_0020_1527` | Frees the item list or loads the end texts | Clears window 1 +58Eh ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)), sets the mode byte `DS:49F3` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) to 6 and calls unit 0x20 `+04C9` and `+11AC`. If `DS:49FF` ([GAMEPLAY_PATH.md](GAMEPLAY_PATH.md)) is 0 or `DS:84D4` is not 0: calls `+12E8`, passes the pointer at `DS:84D6` to `+0916`, calls `+0ECD`, then passes every node of the list at `DS:6810/6812` ([U1C_CLEARMONSTERS_125D.md](U1C_CLEARMONSTERS_125D.md)) with 3Fh to `0AF8:0254` and clears the head. Otherwise sets window 1 +58Eh to 80h, loads ""The END!"" and calls `03F1:02E8`, sets the text cursor `DS:5E24` to 2 and `DS:5E25` to 6 ([RES_0709_TEXT_06A7_CPU.md](RES_0709_TEXT_06A7_CPU.md)), loads ""The monsters rejoice for the party has been destroyed"" and calls `0709:0768`, loads ""Press any key to continue"" and calls `0709:0BF5`. In both cases sets `DS:4A00` to 1 and clears the window-1 words +6E0h, +6E2h, +6E4h, +5C6h and +5CCh | +152Dh..+1547h; +154Ah..+1556h; +1558h..+1569h; +156Ch..+15B4h; +15B9h..+162Ch; +1631h..+1668h |",0025:0025,,Runs the treasure flow and releases the item list on one branch; presents end text and a key prompt on the other. Ingress: src/recovered/overlay_u1c_handler_179b_dos16.c:75-77; src/recovered/overlay_u1c_handler_179b_dos16.c:100-104. Scope: No new flag meaning or statement that the player won or that a particular input reaches this path.,,,
+subtract_party_shares_from_pool,routine,OVL_0020_12E8,,proven,src/recovered/overlay_u20_handler_12e8_dos16.c,"static bool body(machine *m, cpu *c)
+{
+    wr8(m, c->ss, (uint16_t)(c->bp + LOCAL_CHANGED), 0);
+    tally_party_shares(m, c);
+    if (!subtract_shares(m, c))
+        return false;
+    uint8_t changed = rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_CHANGED));
+    cmp8(c, changed, 0);
+    if (changed == 0)
+        return true;
+    return print_messages(m, c);",docs/re/U_MIXED_HELIUM_5_IDENTITIES.md,"| `OVL_0020_12E8` | Subtracts shares from seven totals | Walks the party list from `DS:5D96/5D98` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)) by `C+104h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)). For a record with C+84h above 7Fh and C+10Ch equal to 0, adds the low three bits of C+85h to two frame bytes; for any other record adds 1 to the second. If the first sum is not 0, takes each of the seven dwords from `DS:67F4` on ([OVL_007F_0A88_CPU.md](OVL_007F_0A88_CPU.md)) that is above 0 as a signed number, passes it and the second sum to `0AF8:0A76`, multiplies the low byte of the result by the first sum and subtracts the low word of the product, sign-extended to a dword. If the first sum was not 0 and at least one of the seven was above 0, even when what it subtracted was 0, calls `03F1:02E8` and walks the list again: for each record with C+84h above 7Fh, C+10Ch equal to 0 and C+85h not 0, passes the string at C+00h, joined with "" takes and hides his share."", to `0709:0768`. Then loads ""press <enter>/<return> to continue"" and calls `03C5:002A` | +12F3h..+1358h; +135Ah..+13D5h; +13D7h..+1401h; +1406h..+148Eh; +1490h..+14C7h |",,,"Tallies party shares and subtracts the computed share portion on admitted positive pool totals. The subtraction path sets a latch that makes the message path eligible. Ingress: src/recovered/overlay_u20_handler_1527_dos16.c:43-46; docs/re/U_MIXED_HELIUM_5_IDENTITIES.md:50. Scope: The latch shows that the subtraction path ran, not that a total changed. A zero low-byte quotient can produce a zero deduction. No meanings inferred for the raw weighting fields.",,,
+prompt_on_status_line_for_key,routine,RES_0709_0BF5,,proven,src/recovered/resident_0709_0bf5_dos16.c,"if (!call_near_05EB(m, c, 0x0C1Eu))
+        return;
+
+    /* Call near 0626h with AL=0, 18h, byte [bp+0Ah], and ss:(bp-29h). */
+    set_al(c, 0u);
+    push16(m, c, c->ax);
+    set_al(c, 0x18u);
+    push16(m, c, c->ax);
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0Au)));
+    push16(m, c, c->ax);
+    c->di = local_buf;
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+    if (!call_near_0626(m, c, 0x0C31u))
+        return;
+
+    /* Call 0899:0059 and store AL into [bp-2Ah]. */
+    if (!call_0899_0059(m, c, 0x0C36u))
+        return;
+    wr8(m, c->ss, (uint16_t)(c->bp - 0x2Au), get_al(c));",docs/re/RES_0709_MSGBOX_0BF5_CPU.md,"This raw CPU body copies a Pascal message onto the stack, clears row 24 of the display, prints the message there in the caller's
+colour, waits for a key, and returns the key. It is a body of the game's resident segment 0709, a callee of `OVL_006F_0EC4` and of nine
+other overlay sites, and a **direct dependency of the 0EC4 program**. This change adds the model, its checker and this document. It",0709:0BF5,,"Copies and prints a Pascal prompt on row 24 after clearing it, waits for input, and returns the key. Ingress: src/recovered/overlay_u6f_handler_0ec4_dos16.c:128; docs/re/RES_0709_PRINTER_0768_CPU.md:31-34. Scope: Unlike the transient status-line message, this is not a timed clear-after-print helper.",,,
+distribute_pool_to_party,routine,OVL_007F_063A,,proven,src/recovered/overlay_u7f_handler_063a_dos16.c,"{
+    ENTER_FRAME(m, c, 0x2A);
+    start_party_walk(m, c);
+    if (!prepare_shares(m, c))
+        return;
+    if (!distribute_shares(m, c))
+        return;
+    if (!distribute_remainders(m, c))
+        return;
+    publish_remainders(m, c);
+    LEAVE_FRAME(m, c, 0);",docs/re/OVL_007F_063A_CPU.md,"The recovered body distributes seven signed pool dwords at DS:67F4 over
+party-node words at +88h, subject to the class threshold and node total at
++102h. It makes two passes, preserves residual pools, and sets DS:6DC0 when
+a pool remains nonzero. The names of the seven pool types are not established
+by this evidence.
+
+The second pass does not repeat the first pass's status test. Its available
+capacity is the unsigned word subtraction `threshold - node_total`, including
+wraparound for an already oversized total. These are original behaviors,",008F:002F,,"Distributes seven pool totals to party nodes in two passes, preserving and publishing remainders. Ingress: src/recovered/overlay_u1e_handler_0d09_dos16.c:153-155; src/recovered/overlay_u20_handler_0ecd_dos16.c:212-215. Scope: No meanings for individual pool kinds; second pass has its original different status gating and unsigned capacity arithmetic.",,,
+load_bitmap_object_from_archive_block,routine,RES_0464_0111,,proven,src/recovered/resident_0464_0111_dos16.c,"push16(m, c, c->ss);
+    push16(m, c, c->di);
+    c->di = (uint16_t)(bp - 0x119u);
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+    if (!call_0802_0716(m, c, 0x016Cu))
+        return;
+
+    uint16_t count = rd16(m, c->ss, (uint16_t)(bp - 0x113u));
+    cmp16(c, count, 0u);
+    if (count != 0u) {
+        /* Use the returned pointer/values in the following field and call sequence. */",docs/re/RES_0464_LOAD_0111_CPU.md,"## Behavior
+
+Frame after `PUSH BP`:
+
+- `[BP+6]`/`[BP+8]`: the far slot;
+- `[BP+0Ah]`: the selector byte for 02A5;
+- `[BP+0Ch]`: the flag byte (248E's auxiliary bit, also passed to 02A5);
+- `[BP+0Eh]`: the block-ID byte;
+- `[BP+10h]`: the far name string.
+
+1. StrStore the name (at most 255 bytes) into a local.
+2. If the slot is non-nil, release its object through 2595.
+3. StrLoad the extension constant `CS:010C` beside the name, then load the
+   block through 0716 into a local far pointer and size.
+4. If the size is zero, return at once (`+0171` → `+029F`, no 0899:0104).
+   Otherwise:
+   - Move the header fields into locals;
+   - construct the object with 248E (dimension words, the depth byte, the
+     flag byte, the slot);
+   - store header words +4 and +6;
+   - Move the 8-byte table to object +9;
+   - postprocess with 02A5 (source offset 11h);
+   - FreeMem the block;
+   - call 0899:0104.",0464:0111,,"Releases a non-nil prior object, loads the numbered archive block, and on a nonzero length constructs a bitmap in the supplied slot, copies fields/payload, postprocesses it and releases the temporary block. Ingress: src/recovered/overlay_u3ce_handler_01c8_dos16.c:123-145; src/recovered/overlay_u36_handler_002d_dos16.c:282-290. Scope: Zero size skips construction and the final idle call. This is object loading, not rendering or a guarantee that file/heap callees return.",,,
+return_without_key_poll,routine,RES_0899_0104,,proven,src/recovered/resident_0899_0104_dos16.c,"static void res_0899_0104(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 2);
+    LEAVE_FRAME(m, c, 0);
+}",docs/re/RES_0709_0768_PURE_CALLEES_CPU.md,"| Span | `0899:0104..0121` of the expanded START.EXE |
+| Size | 30 bytes, 7 instructions reachable from the entry |
+| SHA-256 | `1a9b687c96c69b4b791be00bd72730f6df05513ce522a18d53041f8846ce4d93` |
+
+The routine runs `PUSH BP; MOV BP,SP; SUB SP,2; JMP 011E; MOV SP,BP; POP
+BP; RETF`. Its flags are those of `SUB SP,2`. The `KeyPressed`/`ReadKey`
+loop at `010C..011D` is never reached from `0104`.",0899:0104,,"Allocates and unwinds its two-byte frame and returns before the nearby KeyPressed/ReadKey loop; leaves the frame SUB's flags. Ingress: src/recovered/resident_0464_0111_dos16.c:154-158; src/recovered/overlay_u3b9_handler_05d9_dos16.c:106-109. Scope: Not a keyboard drain or general idle action. The entry-only gate excludes starts 010Ch, 0111h, 0113h, 0115h, 0116h, 0119h, 011Ch and both 0113h outcomes.",,,
+load_picture_pair_into_slot,routine,OVL_03CE_01C8,,proven,src/recovered/overlay_u3ce_handler_01c8_dos16.c,"push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 8)));      /* 0297h */
+    push_al(m, c, 1);
+    push_al(m, c, 0);
+    push_table_slot(m, c, 6, 0x5E5A);
+    if (!call_0464_0111(m, c, 0x02B7))
+        return false;
+
+    push_local_pair(m, c, -0x403);                     /* 02B7h */
+    push_local_pair(m, c, -0x100);
+    if (!call_0AF8_0B0B(m, c, 0x02C8))
+        return false;
+    push_local_pair(m, c, -0x102);
+    if (!call_0AF8_0B98(m, c, 0x02D3))
+        return false;
+
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 8)));          /* 02D3h */
+    set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+    c->ax = add16(c, c->ax, 0x80);                        /* 02D8h */
+    push16(m, c, c->ax);
+    push_al(m, c, 1);
+    push_al(m, c, 0);
+    push_table_slot(m, c, 6, 0x5E5E);
+    if (!call_0464_0111(m, c, 0x02F8))
+        return false;",docs/re/U3CE_ENTRY4_01C8.md,"| Path | Condition | Effects (in order) |
+|---|---|---|
+| A | `Copy(s,1,5)` equals `cs:0x1B0` or `cs:0x1B6` | if `UpCase(s[len]) = 'T'` then p3 += 0x40; s := Copy(s,1,len-1); `load(s, p3, slot.first)`, `load(s, p3+0x80, slot.second)` |
+| B6 | s equals `cs:0x1BC` | the same two loads, p3 unchanged |
+| B4 | s equals `cs:0x1C3` | the two loads, then `palette(cs:0xCD2, cs:0xCF2, slot.first)` and `palette(..., slot.second)` |
+| C | none of the above | suffix := Str([0x5376], max 1); `load(s+suffix, p3, first)`, `palette(0xCD2, 0xCE2, first)`, `load(s+suffix, p3+0x80, second)`, `palette(..., second)` |
+
+`load` = `0x464:0x0111(name, p3 byte, 1, 0, DS 0x5E5A + 8*slot [+4 for the second])`, `palette` = `0x464:0x1E5C`, and every path then calls `0x899:0x0104`",03E9:0034,,Loads two numbered bitmap blocks into the two far-pointer cells of the requested picture-table slot; some resource-name paths also call the remap helper. Ingress: src/recovered/overlay_u1c_handler_0450_dos16.c:264-273; src/recovered/overlay_u36_handler_002d_dos16.c:300-311. Scope: No picture content or unique use inferred. The older document's comment on the trailing 0104 loop is not adopted; that entry returns before polling.,,,
+load_8x8_symbol_set_into_slot,routine,OVL_040C_003B,,proven,src/recovered/overlay_u40c_handler_003b_dos16.c,"static bool load_slot(machine *m, cpu *c)
+{
+    /* Disk, kind and size code retain AH. Pass the slot's address, not its contents. */
+    push_byte_arg(m, c, frame_byte(m, c, DISK));
+    PUSH_BYTE_ARGS(m, c, 1, 0x0D);
+    index_tile_set(m, c, SLOT);
+    c->di = add16(c, c->di, TILE_SETS);
+    push_far_pointer(m, c, c->ds, c->di);
+    return load_bitmap_block(m, c, 0x00C3);
+}",docs/re/OVL_040C_003B_CPU.md,"## Behaviour
+
+003B tests the slot byte `[BP+6]` against the code-segment set at `CS:0000`
+(SYSTEM set IN 0DC0); a non-member returns at once. A member builds the file
+name from the `CS:0020` prefix, `Str(DS:[5376],1)` and `Str([BP+8],3)` in
+`SS:BP-108h`, then calls 0464:0111 with (far pointer `DS:5E3A+4*slot`, size
+code 0Dh, kind 1, disk `[BP+8]`, name). A non-nil result reaches 0899:0104
+and returns. A nil result restores the video mode (0464:00FF), writes the
+`CS:0025` message, the name and `CS:0039` to Output, Writeln, ReadKey, restores
+the mode again and calls QUIT 0899:0000, which reaches Halt and **never
+returns** (status EXIT, never claimed as a return).",0428:0025,,"Tests membership of the supplied slot, prepares the name, and loads an 8x8 symbol set into the indexed bitmap slot. On the returning loader path a nil slot triggers the documented error/quit sequence. Ingress: src/recovered/overlay_u36_handler_002d_dos16.c:274-280; src/recovered/overlay_u3bd_handler_0e08_dos16.c:274-282. Scope: Nonmember slots return without loading; no claim that the helper succeeds or that the quit path returns.",,,
+initialize_startup_windows_and_assets,routine,OVL_0036_002D,,proven,src/recovered/overlay_u36_handler_002d_dos16.c,"if (!alloc_to(m, c, 0x0800, 0x49D2, 0x003D)) return;
+    if (!alloc_to(m, c, 0x0800, 0x49D6, 0x004D)) return;
+    if (!alloc_to(m, c, 0x0400, 0x49DA, 0x005D)) return;
+    if (!alloc_to(m, c, 0x1E00, 0x49DE, 0x006D)) return;
+    if (!alloc_to(m, c, 0x0588, 0x5E20, 0x007D)) return;
+    if (!alloc_to(m, c, 0x0924, 0x6A58, 0x008D)) return;
+    if (!alloc_to(m, c, 0x0400, 0x6A5C, 0x009D)) return;
+
+    if (!init_win(m, c, 0x0008, 0x0001, 1, 0, 0x5E4E, 0x00BC)) return;
+    if (!init_win(m, c, 0x00A8, 0x0015, 1, 0, 0x4A20, 0x00D4)) return;
+    if (!init_win(m, c, 0x0018, 0x0003, 1, 0, 0x4A24, 0x00EC)) return;
+
+    if (!memset_ds(m, c, 0x4A28, 0x00A8, 0x00, 0x00FD)) return;
+    if (!memset_ds(m, c, 0x4AD0, 0x0150, 0x00, 0x010E)) return;
+    if (!memset_ds(m, c, 0x4C20, 0x0150, 0xFF, 0x011F)) return;
+    if (!memset_ds(m, c, 0x4D70, 0x0150, 0x00, 0x0130)) return;",docs/re/U_MIXED_PACKET_14_IDENTITIES.md,"| `OVL_0036_002D` | With (c): startup initialization | The program body `0000:00F6` far-calls loader stub `003E:0025` at image `+00FDh`. [GAMEPLAY_PATH.md](GAMEPLAY_PATH.md) maps it to unit `36h` entry 1, the `+082Dh` alias of `+002Dh`. `+003Dh` stores AX into `DS:49D2h`, the window-0 pointer offset ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)); `+03BAh/+03BDh` clear the active-character far pointer `DS:5D92h/5D94h` with AX=0 from `+03B8h`, and `+03D0h` writes byte 1 to the initial ECL file cell `DS:5376h` (same two documents). |",003E:0025,,"Allocates and clears startup windows/buffers, initializes bitmap objects and tables, and calls the startup symbol and picture loading paths before later setup calls. Ingress: src/recovered/resident_0000_00f6_dos16.c:19-24. Scope: An initializer reached from the program entry, not the main entry itself or a claim that any particular startup screen is displayed.",,,
+restore_selected_saved_game,routine,OVL_006F_1602,,proven,src/recovered/overlay_u6f_handler_1602_dos16.c,"static bool body(machine *m, cpu *c)
+{
+    if (!call_near_02AE(m, c, 0x160D))
+        return false;
+
+    /* body() must not read byte [bp - 211h] after the menu: the outside call
+     * 03C5:002Ah inside the menu loop is given that byte's address, so only
+     * select_save_letter's own reads at +16A8h and +1743h decide the way out.
+     * MENU_LEFT_16AF and MENU_LEFT_174A are the original's jmp +1CC1h, which
+     * reaches the epilogue without loading the main file. */
+    enum menu_leave leave = select_save_letter(m, c);
+    if (leave == MENU_REFUSED)
+        return false;
+    if (leave != MENU_LOAD_174D)
+        return true;
+    if (!load_main_file(m, c))
+        return false;
+    if (!load_party_entries(m, c))
+        return false;
+    if (!copy_node_files(m, c))
+        return false;
+    return finalize_load(m, c);
+}",docs/re/U_MIXED_PACKET_10_IDENTITIES.md,"| `OVL_006F_1602` | With (c) | Far call from `OVL_006C_0161` at `+0406h`. | Loads a saved game. Restores the [Monsters and Portraits bytes `DS:49F6h/49F5h`](U_MIXED_HELIUM_7B2_IDENTITIES.md) from [saved window 0, `+1FEh`](SLOT_A_POST_TRANSFER.md) with AL stores at `+18F5h/+1904h`. Copies the party-head words `DS:5D96h/5D98h` into the [active-character far pointer `DS:5D92h/5D94h`](OVL_0023_0239_CPU.md) with AX/DX stores at `+1B85h/+1B88h`. |",007C:0048,,"Runs the save-slot menu; on its admitted load path reads the save windows and party data, handles the companion node files and finalizes the restored state and active pointer. Ingress: src/recovered/overlay_u6c_handler_0161_dos16.c:306-319. Scope: Selection can leave without load and a nested operation can stop after partial effects; no particular user choice or exact replay parity claimed.",,,
+read_key_with_game_hotkeys,routine,RES_0899_0059,,proven,src/recovered/resident_0899_0059_dos16.c,"if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
+        input = rd8(m, c->ss, (uint16_t)(c->bp - 2));
+        cmp8(c, input, 4);
+        if (input == 4) {
+            uint8_t byte_49f7 = rd8(m, c->ds, 0x49f7);
+            cmp8(c, byte_49f7, 0);
+            set_al(c, 0);
+            if (byte_49f7 == 0) {
+                c->ax = inc16(c, c->ax);
+            }
+            wr8(m, c->ds, 0x49f7, get_al(c));
+        }
+        input = rd8(m, c->ss, (uint16_t)(c->bp - 2));
+        cmp8(c, input, 3);
+        if (input == 3) {
+            if (!call_near_0000(m, c, 0x00de)) {
+                return;
+            }
+        }
+    }
+
+    input = rd8(m, c->ss, (uint16_t)(c->bp - 2));
+    cmp8(c, input, 0);
+    if (input != 0) {
+        for (;;) {
+            if (!call_0A40_02FD(m, c, 0x00e9)) {
+                return;
+            }
+            or8(c, get_al(c), get_al(c));
+            if (get_al(c) == 0) {
+                break;
+            }
+            if (!call_0A40_030F(m, c, 0x00f2)) {
+                return;
+            }
+            wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
+        }
+    }",docs/re/RES_0899_READKEY_0059_CPU.md,"## Behaviour
+
+    0059  PUSH BP ; MOV BP,SP ; SUB SP,102h        [BP-2] key, [BP-1] result, [BP-102h] string[255]
+    0060  key := ReadKey
+    0068  key = 13h (Ctrl-S): if [5372] <> 2 then [5373] := [5372]; 08AE:00DC([2612]); [5372] := 2     sound off
+                              else if [5373] IN {0,1} then [5372] := [5373]; 08AE:017B                  sound on
+    00A6  ParamStr(1) into [BP-102h]; compare with CS:'STING'
+    00C1  only when equal: key = 04 toggles [49F7]; key = 03 does PUSH CS; CALL 0000 (QUIT, never returns)
+    00DE  if key <> 0: while KeyPressed do key := ReadKey     drain, keeping the last key
+    00F7  result := key ; AL := result ; MOV SP,BP ; POP BP ; RETF
+
+**The STING gate and what ""feasible"" means.** The key 04 and key 03 branches are reachable only when the first
+command-line word is exactly `STING`. The audit **exercises them from synthetic state**, a PSP tail that reads `STING`.",0899:0059,,"Reads a key, runs sound/control hotkey branches, and for nonzero input can drain pending input, keeping the last key returned; otherwise forwards the existing result. Ingress: src/recovered/resident_0709_0bf5_dos16.c:48-54; src/recovered/resident_0802_0193_dos16.c:54-59. Scope: Special hotkeys are conditional and quit or break can prevent return. This is the game wrapper, not the BIOS or SYSTEM key primitive.",,,
+load_wall_set_into_slots,routine,OVL_03BD_0E08,,proven,src/recovered/overlay_u3bd_handler_0e08_dos16.c,"static bool load_wall_set(machine *m, cpu *c)
+{
+    if (!valid_first_slot(m, c))
+        return true;
+    bool fits = load_block_and_check_size(m, c);
+    if (m->status != PR_DOS16_OK)
+        return false;
+    if (!fits && !report_load_failure(m, c))
+        return false;
+
+    set_piece_delta(m, c);
+    if (!copy_and_free_block(m, c) || !process_records(m, c))
+        return false;
+    record_first_slot(m, c);
+    return true;",docs/re/OVL_03BD_0E08_CPU.md,"| 0E0F | slot `[BP+6]` outside 1..3: return at once |
+| 0E1E | name := ""WALLDEF"" + Str(DS:[5376],1); ext "".dax""; 0802:0716 loads block id `[BP+8]` (size `[BP-2]`, block `[BP-6]`) |
+| 0E75 | size 0, or size/30Ch + slot > 4: 00FF, Write ""Unable to load wallset in LoadWallSet."", Writeln, ReadKey, 00FF, QUIT → Halt (EXIT, never a return) |
+| 0EC1 | `[BP-0Ah]` := DS:[2722+2·slot] − DS:[2724]; copy 30Ch-byte records into DS:[6A58] at 30Ch·(slot+k−2); FreeMem the block |
+| 0F39 | for k = 1..n: if slot+k−1 ∈ {1,2,3}: mark DS:[6AAE/6AB0+4(slot+k−1)] := FFFFh, add `[BP-0Ah]` to every byte ≥ DS:[272C] over rows 1..5 × columns 0..9Bh, then U40C:003B(slot+k−1, id·10+k or id) |
+| 1061 | DS:[6AAE+4·slot] := id (10 stored as 0); DS:[6AB0+4·slot] := slot |",03D5:003E,,"Checks the first slot, loads the WALLDEF archive block, copies fixed-size records, adjusts selected bytes, and dispatches associated symbol-set loads before storing the slot's ID/number. Ingress: src/recovered/overlay_u1c_handler_0c74_dos16.c:202-213; src/recovered/overlay_u25_handler_0a74_dos16.c:141-148. Scope: Invalid slots and load/size failures are separate paths. A-LIMITED excludes 0F3Fh fallthrough and start 0F41h; no unreachable ruling or full-path parity.",,,
+restore_sound_and_video_then_quit,routine,RES_0899_0000,,proven,src/recovered/resident_0899_0000_dos16.c,"set_al(c, rd8(m, c->ds, 0x5373u));
+    wr8(m, c->ds, 0x5372u, get_al(c));
+    push16(m, c, rd16(m, c->ds, 0x2612u));
+    if (!call_08AE_00DC(m, c, 0x0012u))
+        return;
+
+    /* Zero DS:4A03, copy DS:4A1C to DS:4A02, call 0A32:000B with AL=10h and DS:4A02 */
+    wr8(m, c->ds, 0x4A03u, 0u);
+    set_al(c, rd8(m, c->ds, 0x4A1Cu));
+    wr8(m, c->ds, 0x4A02u, get_al(c));
+    set_al(c, 0x10u);
+    push16(m, c, c->ax);
+    c->di = 0x4A02u;
+    push16(m, c, c->ds);
+    push16(m, c, c->di);
+    if (!call_0A32_000B(m, c, 0x002Au))
+        return;
+
+    /* Clear AX and call 0AF8:00E9 */
+    c->ax = xor16(c, c->ax, c->ax);
+    if (!call_0AF8_00E9(m, c, 0x0031u))
+        return;",docs/re/RES_0899_QUIT_0000_CPU.md,"## Behaviour
+
+    0000  PUSH BP ; MOV BP,SP
+    0003  MOV AL,[5373] ; MOV [5372],AL          restore the saved sound state
+    0009  PUSH WORD [2612] ; LCALL 08AE:00DC      the driver dispatch with argument [2612]
+    0012  MOV BYTE [4A03],0 ; MOV AL,[4A1C] ; MOV [4A02],AL     Regs.AX = (AH 0 = set mode, AL = saved video mode)
+    001D  MOV AL,10h ; PUSH AX ; MOV DI,4A02h ; PUSH DS ; PUSH DI ; LCALL 0A32:000B     Intr($10, Regs)
+    002A  XOR AX,AX ; LCALL 0AF8:00E9              Halt(0)
+    0031  POP BP ; RETF                            DEAD CODE
+
+**Every path ends at EXIT.** Halt runs the ExitProc chain, restores the vectors and issues `INT 21h` AH=4Ch; it never
+returns (DECLARED_BOUNDARY_0AF8_00E9.md). So `POP BP; RETF` at +0031/+0032 is **dead code**, not",0899:0000,,"Restores the saved sound state through the driver, requests the saved video mode and calls Halt with status zero. Ingress: src/recovered/overlay_u6f_handler_0ec4_dos16.c:125-131; src/recovered/resident_0000_00f6_dos16.c:60-65. Scope: This is a termination path, not a return or evidence that a specific hotkey triggered it.",,,
+load_numbered_dax_block,routine,RES_0802_0716,,proven,src/recovered/resident_0802_0716_dos16.c,"push_ds_off(m, c, DS_PTR);
+    push16(m, c, rd16(m, c->ss, local_len));
+    if (!call_near_0020(m, c, 0x08BF))
+        return;
+
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_W));
+    push16(m, c, rd16(m, c->es, c->di));
+    if (!call_0AF8_023F(m, c, 0x08CA))
+        return;
+
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_DW));
+    wr16(m, c->es, c->di, c->ax);
+    wr16(m, c->es, (uint16_t)(c->di + 2u), c->dx);
+
+    push_ss_off(m, c, local_obj);
+    c->ax = rd16(m, c->ss, local_base);
+    c->dx = xor16(c, c->dx, c->dx);
+    c->ax = add16(c, c->ax, rd16(m, c->ss, local_off_lo));
+    c->dx = adc16(c, c->dx, rd16(m, c->ss, local_off_hi));
+    push16(m, c, c->dx);
+    push16(m, c, c->ax);
+    if (!call_0AF8_1563(m, c, 0x08ED))
+        return;
+    if (!call_0AF8_04A9(m, c, 0x08F2))
+        return;
+
+    push_ss_off(m, c, local_obj);
+    c->di = les(m, c, c->ds, DS_PTR);
+    push16(m, c, c->es);
+    push16(m, c, c->di);
+    push16(m, c, rd16(m, c->ss, local_len));
+    push_ss_off(m, c, local_err);
+    if (!call_0AF8_14FB(m, c, 0x090B))
+        return;
+    if (!call_0AF8_04A9(m, c, 0x0910))
+        return;
+
+    push_ss_off(m, c, local_obj);
+    push_ss_off(m, c, local_hdr);
+    if (!call_near_06E7(m, c, 0x0920))
+        return;
+
+    push_ds_off(m, c, DS_PTR);
+    push_les_arg(m, c, ARG_OUT_DW);
+    push_ss_off(m, c, local_len);
+    push_les_arg(m, c, ARG_OUT_W);
+    if (!call_near_050F(m, c, 0x0938))
+        return;
+
+    push_ds_off(m, c, DS_PTR);
+    push16(m, c, rd16(m, c->ss, local_len));
+    if (!call_near_0000(m, c, 0x0944))
+        return;",docs/re/RES_0802_0716_CPU.md,"| 071D | name to `[BP-15h]`, ext to `[BP-2Ah]` (StrStore, max 20 each); path `[BP-23Dh]` := `DS:547C` + name (string load, concat) |
+| 0775 | `CALL 05CD` (open): path, ext, `&header` `[BP-135h]`, FileRecs `[BP-0B3h]` and `[BP-133h]`. **Stop OPEN** |
+| 0778 | AL = 0: U^ := 0, P^ := nil, return |
+| 0793 | the 9-byte directory row from file `[BP-133h]`: BlockRead of the id (1), offset (4), U^ (2) and packed size `[BP-2Ch]` (2), each followed by IOCheck |
+| 080B | packed > 8CA0h: Str(packed) into `[BP-13Dh]`; message := `CS:070C` + it; `CALL 0193` (prompt). **Stop PROMPT** |
+| 084D | then `LCALL 0899:0000` (Quit). **Terminal stop QUIT** |
+| 0852 | id ≠ wanted: FilePos (+ IOCheck); loop while the position is below the header length (a signed 32-bit compare) |
+| 0884 | still ≠ wanted: U^ := 0, P^ := nil; `CALL 06E7` (close both). **Stop CLOSE**, resume 08B0, return |
+| 08B3 | `CALL 0020` (`DS:557E` := a buffer of packed bytes). **Stop ALLOC** |
+| 08BF | P^ := GetMem(U^); Seek(file `[BP-0B3h]`, header + offset) + IOCheck; BlockRead(it, `DS:557E^`, packed) + IOCheck |
+| 091D | `CALL 06E7` (close both). **Stop CLOSE** |
+| 0935 | `CALL 050F` (decode `DS:557E` into P^, &packed, U). **Stop DECODE** |
+| 0941 | `CALL 0000` (free `DS:557E`, packed). **Stop FREE** |",0802:0716,,"Opens the named archive, scans its directory for the requested block ID, reads and decodes the matching packed bytes into an allocated buffer, and supplies length and pointer outputs. Ingress: src/recovered/resident_0464_0111_dos16.c:53-66; src/recovered/overlay_u3b9_handler_00a2_dos16.c:198-210. Scope: Absent input or no match can clear the outputs; an oversized packed block can prompt and quit. This is not ECL-only or a new file/device parity claim.",,,
+load_picture_block_into_24x24_tile_set,routine,OVL_03CE_0022,,proven,src/recovered/overlay_u3ce_handler_0022_dos16.c,"if (!call_0464_0111(m, c, 0x0088))
+        return false;
+
+    /* 0088: length byte * the record size at +0x11 -> first product word. */
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x104));
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + 8)));
+    clear_ah(c);
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x104));
+    mul16(c, rd16(m, c->es, (uint16_t)(c->di + 0x11)));
+    wr16(m, c->ss, (uint16_t)(c->bp - 0x106), c->ax);
+
+    /* 009E: mode byte * the same record size -> second product word. */
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 8)));
+    clear_ah(c);
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x104));
+    mul16(c, rd16(m, c->es, (uint16_t)(c->di + 0x11)));
+    wr16(m, c->ss, (uint16_t)(c->bp - 0x108), c->ax);
+
+    /* 00AF: when the two words at 0x5E52/0x5E54 are not both zero, copy the records. */
+    c->ax = rd16(m, c->ds, 0x5E52);
+    c->ax = or16(c, c->ax, rd16(m, c->ds, 0x5E54));
+    if (c->ax != 0) {
+        /* The offset half of the far pointer stored at bp-0x104; ES keeps its
+         * segment from the LES at 00A3, so this pair pushes that pointer +0x17. */
+        c->di = rd16(m, c->ss, (uint16_t)(c->bp - 0x104));
+        c->di = add16(c, c->di, 0x17);
+        push_far(m, c, c->es, c->di);
+        c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 0x108));
+        c->di = les(m, c, c->ds, 0x5E52);
+        c->di = add16(c, c->di, c->ax);
+        c->di = add16(c, c->di, 0x17);
+        push_far(m, c, c->es, c->di);
+        push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 0x106)));
+        if (!call_0AF8_1685(m, c, 0x00DB))
+            return false;
+    }
+
+    /* 00DB: release the buffer, then the tail call. */
+    c->di = (uint16_t)(c->bp - 0x104);
+    push_far(m, c, c->ss, c->di);
+    if (!call_0464_2595(m, c, 0x00E6))
+        return false;
+    return call_0899_0104(m, c, 0x00EB);",docs/re/NINE_MORE_ROUTINES_IDENTITIES.md,"| `OVL_03CE_0022` | Loads a picture block into the 24x24 tile set | Copies the caller's text. If the byte at `[BP+8]` is above 7Fh, prints an error text and calls `0899:0000`. Loads a picture block with `0464:0111` into a pointer in its frame, and if `DS:5E52/5E54` is not null, copies its data, byte +8 times word +11h of the block, to the tile set at `DS:5E52`, at +17h plus the byte at `[BP+8]` times that word. `OVL_03CE_00F1` (strict credit) draws tiles from this set ([OVL_03CE_00F1_CPU.md](OVL_03CE_00F1_CPU.md)) | +003Dh..+0055h; +0064h..+0083h; +0088h..+00ABh; +00AFh..+00D6h |",03E9:0025,,"Loads a picture into a temporary bitmap and copies a computed span into the indexed position of the 24x24 tile-set object when present; releases the temporary bitmap afterward. Ingress: src/recovered/overlay_u1c_handler_0c74_dos16.c:151-158; src/recovered/overlay_u1c_handler_179b_dos16.c:115-122. Scope: An out-of-range byte goes to the error/quit path; nil destination skips the copy, not the loaded header reads. No missing-block safety, visual output, or asset identity asserted.",,,
+load_monster_record_and_linked_data,routine,OVL_006F_0EC4,,proven,src/recovered/overlay_u6f_handler_0ec4_dos16.c,"if (!call_0AF8_1366(m, c, 0x0ee5)) return;
+
+    if (!call_with_cs_operand(m, c, bp, 0x0e9c, 0x0f2c)) return;
+
+    uint16_t size = rd16(m, c->ss, (uint16_t)(bp - 2));
+    cmp16(c, size, 0);
+    if (size == 0) {
+        set_al(c, 0x0f);
+        push16(m, c, c->ax);
+        c->di = (uint16_t)(bp - 0x2b);
+        push16(m, c, c->ss);
+        push16(m, c, c->di);
+        c->di = 0x0ea5;
+        push16(m, c, c->cs);
+        push16(m, c, c->di);
+        if (!call_0AF8_0B0B(m, c, 0x0f44)) return;
+        if (!call_0709_0BF5(m, c, 0x0f49)) return;
+        if (!call_0899_0000(m, c, 0x0f4e)) return;
+    }
+
+    /* Pass two far pointers and 11Dh to 0AF8:1685. */
+    uint16_t src_off = les(m, c, c->ss, (uint16_t)(bp - 6));
+    uint16_t src_seg = c->es;
+    push16(m, c, src_seg);
+    push16(m, c, src_off);
+    uint16_t dst_off = les(m, c, c->ss, (uint16_t)(bp + 6));
+    uint16_t dst_seg = c->es;
+    c->di = dst_off;
+    push16(m, c, dst_seg);
+    push16(m, c, dst_off);
+    c->ax = 0x11d;
+    push16(m, c, c->ax);
+    if (!call_0AF8_1685(m, c, 0x0f61)) return;
+
+    const uint16_t record_pointer = (uint16_t)(bp - 0x18u);
+    c->di = les(m, c, c->ss, (uint16_t)(bp + 6u));
+    wr16(m, c->ss, record_pointer, c->di);
+    wr16(m, c->ss, (uint16_t)(record_pointer + 2u), c->es);
+
+    /* +0F6A/+0F79/+0F87/+0F96 each reload the far pair. */
+    const uint16_t pair_fields[] = {0xc8u, 0x7fu, 0x104u, 0x108u};
+    for (unsigned i = 0; i < sizeof pair_fields / sizeof *pair_fields; ++i) {
+        c->di = les(m, c, c->ss, record_pointer);
+        c->ax = xor16(c, c->ax, c->ax);
+        wr16(m, c->es, (uint16_t)(c->di + pair_fields[i]), c->ax);
+        wr16(m, c->es, (uint16_t)(c->di + pair_fields[i] + 2u), c->ax);
+    }",docs/re/OVL_006F_0EC4_CPU.md,"Frame: a far call leaves `[SP]` IP, `[SP+2]` CS, `[SP+4]/[SP+6]` the far record R (offset, segment), `[SP+0Ah]` the block id (a word slot, read as a byte). RETF 6.
+
+1. `PUSH BP; MOV BP,SP; SUB SP,11Ah`; **Str** `0AF8:1366` makes the digit string of `DS:[5376]` (Width 0, maximum length **1**, so the name holds the first digit only).
+2. Block 1: name := c0E98 + digit + c0E9C (StrLoad, StrConcat, StrConcat), extension := c0EA0, then `0802:0716` (id, `&size [BP-2]`, `&block [BP-6]`).
+3. **Size 0:** the message c0EA5 through StrLoad, `0709:0BF5` (colour 0Fh, waits for a key), then `0899:0000` (QUIT). Neither returns on its own: QUIT ends in Halt.
+4. Otherwise `Move(11Dh, block, R)`; R+C8/CA, +7F/81, +104/106, +108/10A := 0; the class byte R+C0 := 1 when the loaded byte at R+2E is 1, 3 or 5, := 2 when it is
+   2, 4, 6 or 7, else it keeps the loaded value; **five rolls** through the stub `00B0:0048` (count 1, sides 6) store `((r+8)<<4)+r` (low byte) at R+C1, C2, C3, then R+C4 := C4h,
+   then R+C5, C6; `FreeMem(block, size)`; **`DS:[557C] := 1`**.
+5. Block 2 (name c0E98 + digit + c0EBC): size 0 skips; otherwise 9-byte cells chained from R+7F/81 (GetMem 9, Move 9, link at +5/+7, do-while the running offset is below the size); FreeMem.
+6. Block 3 (c0EC0): the same with 3Fh-byte cells chained from R+C8/CA, link at +2A/+2C.
+7. **`DS:[557C] := 0`**; `0899:0104` (the idle prologue); `MOV SP,BP; POP BP; RETF 6`. No value is returned.",007C:003E,,"Loads the primary monster archive block into the caller's record, initializes record fields, and conditionally builds its linked data from the companion blocks. Ingress: src/recovered/overlay_u25_handler_0411_dos16.c:51-60; src/recovered/overlay_u6f_handler_1262_dos16.c:151-158. Scope: Missing primary data prompts then quits; companion lists can be absent. No battle start, particular record identity, or new overlay-manager parity claimed.",,,
+load_picture_bitmap_set,routine,OVL_03B9_00A2,,proven,src/recovered/overlay_u3b9_handler_00a2_dos16.c,"if (ok) {
+                wr8(m, c->ss, bp_m(c, BP_M_23), inc8(c, rd8(m, c->ss, bp_m(c, BP_M_23))));
+
+                push16(m, c, rd16(m, c->ss, bp_m(c, BP_M_14)));
+                push16(m, c, rd16(m, c->ss, bp_m(c, BP_M_16)));
+                set_al(c, 1);
+                push16(m, c, c->ax);
+                set_al(c, rd8(m, c->ss, bp_p(c, BP_P_0A)));
+                push16(m, c, c->ax);
+                c->di = load_entry_ptr(m, c, rd8(m, c->ss, bp_m(c, BP_M_12)));
+                c->di = add16(c, c->di, 0xFFFE);
+                push_far(m, c, c->es, c->di);
+                if (!call_0464_248E(m, c, 0x029D)) return;
+
+                c->di = load_entry_ptr(m, c, rd8(m, c->ss, bp_m(c, BP_M_12)));
+                c->di = les(m, c, c->es, (uint16_t)(c->di - 2u));
+                wr16(m, c->ss, bp_m(c, BP_M_2C), c->di);
+                wr16(m, c->ss, bp_m(c, BP_M_2A), c->es);
+
+                c->di = les(m, c, c->ss, bp_m(c, BP_M_2C));
+                if (!copy_from_m0f(m, c, c->es, c->di, 4, true, 2, 0x02D1)) return;
+                wr16(m, c->ss, bp_m(c, BP_M_11), add16(c, rd16(m, c->ss, bp_m(c, BP_M_11)), 2));
+
+                c->di = les(m, c, c->ss, bp_m(c, BP_M_2C));
+                if (!copy_from_m0f(m, c, c->es, c->di, 6, true, 2, 0x02F1)) return;",docs/re/U_MIXED_PACKET_10_IDENTITIES.md,"| `OVL_03B9_00A2` | With (a) | Far calls from `OVL_001C_0856` at `+08DFh`, `OVL_0025_054E` at `+05B4h/+0663h` and `OVL_0075_0006` at `+0047h`. | Loads a picture set. Reads the [saved ECL file byte](../formats/DOS_SAVGAM.md) at `DS:5376h` (`+0126h`) into the filename-building sequence; `+031Ah` branches on a nonzero EGA flag (`DS:4A1Eh`), `+0413h` branches when it is zero. |",03D0:002A,,"Selects the requested picture archive block, releases or reuses prior set state as gated, and constructs/loads set entries using bitmap allocation and postprocessing helpers. Ingress: src/recovered/overlay_u1c_handler_0856_dos16.c:78-86; src/recovered/overlay_u75_handler_0006_dos16.c:172-179. Scope: A matching cached request can skip reload and a missing block can return. Remapping is conditional; the name does not imply drawing the set.",,,
+construct_bitmap_object,routine,RES_0464_248E,,proven,src/recovered/resident_0464_248e_dos16.c,"/* Compute size = (uint8_t)[bp+0Ch] * row. */
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + FRAME_BYTE)));
+    set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+    mul16(c, rd16(m, c->ss, (uint16_t)(c->bp - FRAME_ROW)));
+    wr16(m, c->ss, (uint16_t)(c->bp - FRAME_SIZE), c->ax);
+
+    /* Call 0AF8:023F with size + 17h and store DX:AX into *[bp+6]. */
+    c->ax = add16(c, rd16(m, c->ss, (uint16_t)(c->bp - FRAME_SIZE)), 0x17u);
+    push16(m, c, c->ax);
+    if (!call_0AF8_023F(m, c, 0x24C5u))
+        return;
+
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + FRAME_OUT_PTR));
+    wr16(m, c->es, c->di, c->ax);
+    wr16(m, c->es, (uint16_t)(c->di + 2u), c->dx);
+
+    /* Call 0AF8:16A8 with *[bp+6], size + 17h, and AX with AL cleared (AH retained). */
+    load_target_ptr(m, c);
+    push16(m, c, c->es);
+    push16(m, c, c->di);
+    c->ax = add16(c, rd16(m, c->ss, (uint16_t)(c->bp - FRAME_SIZE)), 0x17u);
+    push16(m, c, c->ax);
+    set_al(c, 0u);
+    push16(m, c, c->ax);
+    if (!call_0AF8_16A8(m, c, 0x24E6u))
+        return;
+
+    /* Fill header fields in the block pointed to by *[bp+6]. */
+    c->ax = rd16(m, c->ss, (uint16_t)(c->bp + FRAME_WORD_10));
+    load_target_ptr(m, c);
+    wr16(m, c->es, c->di, c->ax);
+
+    c->ax = rd16(m, c->ss, (uint16_t)(c->bp + FRAME_WORD_E));
+    load_target_ptr(m, c);
+    wr16(m, c->es, (uint16_t)(c->di + 2u), c->ax);
+
+    c->ax = rd16(m, c->ss, (uint16_t)(c->bp - FRAME_ROW));
+    load_target_ptr(m, c);
+    wr16(m, c->es, (uint16_t)(c->di + 0x11u), c->ax);
+
+    set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + FRAME_BYTE)));
+    load_target_ptr(m, c);
+    wr8(m, c->es, (uint16_t)(c->di + 8u), get_al(c));
+
+    /* When bit 0 of [bp+0Ah] is set, call 0AF8:023F and 0AF8:16A8 for the far pair at offset 13h (effects UNKNOWN here). */",docs/re/RES_0464_CTOR_248E_CPU.md,"## Behavior
+
+Frame after `PUSH BP`:
+
+- `[BP+6]`/`[BP+8]`: the far pointer slot;
+- `[BP+0Ah]`: the flag byte;
+- `[BP+0Ch]`: the depth byte;
+- `[BP+0Eh]` and `[BP+10h]`: the dimension words.
+
+All arithmetic keeps the low 16 bits.
+
+1. span := `[BP+10h]` × `[BP+0Eh]` × 2, doubled again unless `DS:[4A1E] = 0`.
+2. size := depth × span.
+3. The slot receives GetMem(size + 17h). FillChar clears that block, then
+   the header is written through the reread slot: +0 and +2 the dimension
+   words, +11h the span, +8 the depth.
+4. If flag bit 0 is clear, return.
+5. Otherwise the auxiliary pointer at +13h/+15h receives GetMem(size / 4)
+   when `DS:[4A1E] = 1`, else GetMem(size). FillChar clears that block,
+   through the pointer reread from the object.",0464:248E,,"Allocates and zero-fills the primary bitmap block, publishes its far pointer, fills the header, and optionally allocates an auxiliary block using the display-mode size rule. Ingress: src/recovered/resident_0464_0111_dos16.c:100-110; src/recovered/overlay_u3b9_handler_00a2_dos16.c:282-295. Scope: Header and size calculations retain machine widths; auxiliary allocation is flag-gated. No rendering or rollback after a failed nested call promised.",,,
+remap_bitmap_colors_by_display_mode,routine,RES_0464_1E5C,,proven,src/recovered/resident_0464_1e5c_dos16.c,"wr8(m, c->ss, foff(c, -0x36), 0);
+    for (;;) {
+        if (!setup_offsets(m, c, 0x1F82))
+            return false;
+
+        set_al(c, rd8(m, c->ss, foff(c, -0x36)));
+        set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+        c->di = c->ax;
+        set_dl(c, rd8(m, c->ss, (uint16_t)(c->bp + c->di - 0x20)));
+
+        set_al(c, rd8(m, c->ss, foff(c, -0x36)));
+        set_ah(c, xor8(c, get_ah(c), get_ah(c)));
+        c->di = c->ax;
+        set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + c->di - 0x10)));
+
+        cmp8(c, get_al(c), get_dl(c));
+        if (get_al(c) != get_dl(c)) {
+            c->di = les(m, c, c->ss, foff(c, -0x3A));
+            wr16(m, c->ss, foff(c, -0x3E), c->di);
+            wr16(m, c->ss, foff(c, -0x3C), c->es);
+
+            set_al(c, rd8(m, c->ds, DS_MODE));
+            cmp8(c, get_al(c), 0);
+            if (get_al(c) == 0) {
+                if (!mode0_loop(m, c))
+                    return false;
+            } else {
+                cmp8(c, get_al(c), 1);
+                if (get_al(c) == 1) {
+                    if (!mode1_loop(m, c))
+                        return false;
+                } else {
+                    cmp8(c, get_al(c), 2);
+                    if (get_al(c) == 2) {
+                        if (!mode2_loop(m, c))
+                            return false;
+                    }
+                }
+            }
+        }
+
+        uint8_t idx = rd8(m, c->ss, foff(c, -0x36));
+        cmp8(c, idx, 0x0F);
+        if (idx == 0x0F)
+            break;
+        wr8(m, c->ss, foff(c, -0x36), inc8(c, idx));",docs/re/U6F_0482_PICTURE_BUILD.md,"| unit 0x3CE entry 3 (`+014E`, `retf 2`): releases both pictures of a slot through `0x464:0x2595` when non-nil (122 bytes, decoded read-only for this note) | this note | boundary here |
+| near +032F (327 bytes, no calls, `retf 8`): ORs the source picture's bytes at +0x17.. into the destination's and ANDs the two far-pointed planes at +0x13, with the width from +0x11 and the mode byte `DS:[0x4A1E]` (decoded read-only for this note; its callers here pass `DS:[0x5EB2]` / `DS:[0x5EB6]` as the source and the slot pictures as the destination) | this note | unowned leaf; boundary here, candidate for a later inline translation |
+| resident `0x464:0x1E5C`: (map_a, map_b, word, word, picture) copies both 16-byte maps and remaps a non-nil picture (image 0x0649C; decoded read-only to its first branch) | [U3CE_ENTRY4_01C8.md](U3CE_ENTRY4_01C8.md) names it the palette hook | resident lane; boundary here |",0464:1E5C,,"Copies two color maps and uses a temporary bitmap and the display-mode-specific loops to replace differing map entries in the bitmap span, then copies results back and releases the temporary object. Ingress: src/recovered/overlay_u3b9_handler_00a2_dos16.c:399-417; src/recovered/overlay_u6c_handler_35be_dos16.c:134-145. Scope: Null input skips remapping after map copies. Equal entries and unsupported selectors do not run a replacement loop; no blanket claim about hardware palette registers or frame parity.",,,
+release_bitmap_object_and_clear_slot,routine,RES_0464_2595,,proven,src/recovered/resident_0464_2595_dos16.c,"/* If far pointer at es:[di+0x13] is non-null, call 0AF8:0254 on it */
+        c->di = les(m, c, c->ss, saved);
+        c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x13u));
+        c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0x15u)));
+        if (c->ax != 0u) {
+            uint8_t mode = rd8(m, c->ds, 0x4A1Eu);
+            cmp8(c, mode, 1u);
+            if (mode == 1u) {
+                c->di = les(m, c, c->ss, saved);
+                push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x15u)));
+                push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x13u)));
+                c->ax = rd16(m, c->ss, size);
+                c->ax = shr16(c, c->ax, 1u);
+                c->ax = shr16(c, c->ax, 1u);
+                push16(m, c, c->ax);
+                if (!call_0AF8_0254(m, c, 0x25F5u))
+                    return;
+            } else {
+                c->di = les(m, c, c->ss, saved);
+                push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x15u)));
+                push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x13u)));
+                push16(m, c, rd16(m, c->ss, size));
+                if (!call_0AF8_0254(m, c, 0x260Au))
+                    return;
+            }
+        }
+
+        /* Call 0AF8:0254 with *([BP+6]) and ([BP-2] + 0x17) */
+        c->di = les(m, c, c->ss, slot);
+        push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 2u)));
+        push16(m, c, rd16(m, c->es, c->di));
+        c->ax = add16(c, rd16(m, c->ss, size), 0x17u);
+        push16(m, c, c->ax);
+        if (!call_0AF8_0254(m, c, 0x2620u))
+            return;
+
+        /* Clear the far pointer at [BP+6] */
+        c->di = les(m, c, c->ss, slot);
+        c->ax = xor16(c, c->ax, c->ax);
+        wr16(m, c->es, c->di, c->ax);
+        wr16(m, c->es, (uint16_t)(c->di + 2u), c->ax);",docs/re/RES_0464_BITMAP_RELEASE_2595_CPU.md,"## Contract and effects
+
+`pr_r0464_bitmap_release_2595_cpu` enters at IP2595 after a far call.
+SS:SP contains return IP, return CS, pointer-slot offset, pointer-slot segment.
+Success executes RETF4. The slot stores a far pointer to the bitmap header.
+A completely nil bitmap pointer returns without freeing; a partially nil
+pointer is followed as the original follows it.
+
+The low word of header byte+8 times word+11 is saved in the stack frame.
+If auxiliary pointer+13/+15 is non-nil, it is freed first. Mode byte DS:4A1E
+is read live; mode1 divides the truncated product by four using two SHR
+instructions, while every other mode uses the full truncated product.
+The caller then rereads its pointer slot, frees the primary allocation with
+product+23 modulo65536, and clears offset then segment in the slot. A
+failed primary free retains the prior auxiliary free; there is no rollback.",0464:2595,,"Frees the optional bitmap auxiliary block with mode-dependent size, then frees the primary allocation and clears the caller's pointer slot after a returning release. Ingress: src/recovered/overlay_u3b9_handler_048f_dos16.c:30-36; src/recovered/overlay_u17_handler_0627_dos16.c:204-211. Scope: Nil input does not free; a later failure can leave an earlier release applied. Distinct from walking and resetting a set of bitmaps.",,,
+refresh_two_portrait_bitmap_cache_slots,routine,OVL_03B9_05D9,,proven,src/recovered/overlay_u3b9_handler_05d9_dos16.c,"/* Update first slot ([BP+8], DS:6B00h, CS:05CFh, DS:6B01h) when changed and not FFh. */
+    if (needs_update(m, c, arg_hi_off, 0x6B00u)) {
+        if (!load_slot(m, c, 0x05CFu, arg_hi_off, 0x6B01u, 0x6B00u, 0x061Fu, 0x0629u, 0x063Du))
+            return;
+    }
+
+    /* Update second slot ([BP+6], DS:6B05h, CS:05D4h, DS:6B06h) when changed and not FFh. */
+    if (needs_update(m, c, arg_lo_off, 0x6B05u)) {
+        if (!load_slot(m, c, 0x05D4u, arg_lo_off, 0x6B06u, 0x6B05u, 0x0668u, 0x0672u, 0x0686u))
+            return;
+    }
+
+    if (!call_0899_0104(m, c, 0x0691u))
+        return;",docs/re/OVL_03B9_05D9_CPU.md,"Pascal string or file behavior. It sources the archive suffix from `DS:5376`
+(`src/recovered/overlay_u3b9_entry6_05d9_cpu.c:104`); the selector has a
+verified game writer in `OVL_0036_002D`
+([`docs/re/RES_0802_05CD_CPU.md:182`](RES_0802_05CD_CPU.md#L182)). The
+`FFh` argument skips a slot. Otherwise `DS:6B00`/`DS:6B05` are the two
+cache tags: a matching non-`FFh` tag suppresses the load, whereas an unset
+or different tag triggers it (`src/recovered/overlay_u3b9_entry6_05d9_cpu.c:117–123,147–153`).
+The corresponding game bitmap far slots are `DS:6B01`/`DS:6B06`
+(`src/recovered/overlay_u3b9_entry6_05d9_cpu.c:141–144,171–174`;
+[`docs/re/RES_0464_LOAD_0111_CPU.md:25`](RES_0464_LOAD_0111_CPU.md#L25)).
+It sets each tag after its `0111` call returns, even for a zero-size
+absent-file return (`src/recovered/overlay_u3b9_entry6_05d9_cpu.c:145–146,175–176`).",03D0:003E,,"Checks two requested portrait IDs against independent cache tags and loads the corresponding bitmap slots when required, then writes each updated slot's tag. Ingress: src/recovered/overlay_u25_handler_0511_dos16.c:25-35; src/recovered/resident_00ba_27d9_dos16.c:66-75. Scope: FFh requests and matching non-FFh tags skip. Tag publication after return does not prove the loader found a block or that a portrait was drawn.",,,
+clear_status_row_with_spaces,routine,OVL_03B0_06FB,,proven,src/recovered/overlay_u3b0_handler_06fb_dos16.c,"static void ovl_03b0_06fb(machine *m, cpu *c) {
+  push16(m, c, c->bp);
+  c->bp = c->sp;
+  set_al(c, 0x00);
+  push16(m, c, c->ax);
+  set_al(c, 0x18);
+  push16(m, c, c->ax);
+  set_al(c, 0x00);
+  push16(m, c, c->ax);
+  set_al(c, 0x28);
+  push16(m, c, c->ax);
+  if (!call_0709_05EB(m, c, 0x070F)) {
+    return;
+  }
+  c->bp = pop16(m, c);
+  retf(m, c, 0);",docs/re/U3B0_ROW_CLEAR_06FB_CPU.md,"The wrapper saves BP, pushes x0/y24/color0/count40, retains all caller
+FLAGS before the call, and guards CALL opcode/offset before pushing its
+return frame. The live segment operand selects the loaded resident body.
+Diagnostics retain the space status and both nested diagnostic levels.
+Any nonzero callee status preserves partial CPU/RAM/EGA effects. A successful
+callee returning to a different CS:IP produces TRANSFER with that state.
+Invalid host arguments reject before CPU/RAM/EGA mutation and reset
+diagnostics to -1; a null diagnostic is supported.",03C5:002F,,"Calls the resident space-run worker at column zero, row 24, with color zero and count 40. Ingress: src/recovered/overlay_u25_handler_0341_dos16.c:39-46; src/recovered/overlay_u36_handler_002d_dos16.c:261-268. Scope: Not a full-screen clear, text prompt, or claim about pixel output on an unsupported display path.",,,
+open_data_file_with_optional_disk_retry,routine,RES_0802_025D,,proven,src/recovered/resident_0802_025d_dos16.c,"static bool probe_until_ready(machine *m, cpu *c)
+{
+    do {
+        dos16_push_ss_di_offset(m, c, frame_address(c, LOC_PATH));
+        if (!call_probe_file(m, c, 0x0292))
+            return false;
+        frame_store8(m, c, LOC_PROBE, get_al(c));
+        bool prompt = prompt_needed(m, c);
+        if (m->status != PR_DOS16_OK)
+            return false;
+        if (prompt) {
+            push_byte_arg(m, c, 0x0E);
+            dos16_push_ss_di_offset(m, c, frame_address(c, LOC_PROMPT));
+            if (!call_status_prompt(m, c, 0x02AD))
+                return false;
+        }
+        /* Retest both live slots even when no prompt was shown. */
+    } while (prompt_needed(m, c));
+    return true;
+}
+
+static bool open_file(machine *m, cpu *c)
+{
+    dos16_les_di_push_pointer(m, c, c->ss, frame_address(c, ARG_FILE));
+    dos16_push_ss_di_offset(m, c, frame_address(c, LOC_PATH));
+    if (!call_tp_assign(m, c, 0x02CE))
+        return false;
+
+    dos16_les_di_push_pointer(m, c, c->ss, frame_address(c, ARG_FILE));
+    push_word_arg(m, c, 1);
+    return call_tp_reset(m, c, 0x02DC);",docs/re/RES_0802_025D_CPU.md,"## Behaviour
+
+    025D PUSH BP; MOV BP,SP; SUB SP,54h
+    0263 name    [BP+10h] -> [BP-2Ah] (StrStore, max 40)
+    0276 message [BP+0Ch] -> [BP-53h] (StrStore, max 40)
+    0289 loop: [BP-54h] := FileExists(name)            (PUSH CS; CALL 02EB)
+    0295   if not found and flag byte [BP+0Ah] = 0:
+    02A1     PUSH 0Eh; PUSH message; PUSH CS; CALL 0193 (the prompt; returns by RETF 6)
+    02AD   repeat while not found and the flag byte is 0
+    02B9 if found: Assign(f = [BP+6], name); Reset(f, 1)
+    02DC AL := found; MOV SP,BP; POP BP; RETF 0Eh
+
+- **The flag is a byte.** 05CD pushes it at +064F as `MOV AL,[557C]; PUSH AX`, so the word's high byte is a stale AH. The
+  body tests only the low byte. The audit's `flag-high-byte-only` (0100h) and `insert-disk-flag-ff` (FF00h) cases pin this:
+  both prompt.
+- **With `[557C]` ≠ 0, a missing file returns 0 at once.** There is no prompt, and `f` is not touched.
+- **With `[557C]` = 0, the loop does not end until the file exists.** Each pass is one FileExists (open + close), and each
+  miss is one prompt. A missing file the player never supplies loops forever, which is the original's behaviour.
+- **On success, the file is opened twice.** FileExists opens and closes it, then Reset(f, 1) opens it again, leaving `f` open",0802:025D,,"Probes the supplied filename, optionally prompts and retries on a miss, and on a found path assigns and opens the caller's file record. Ingress: src/recovered/overlay_u6f_handler_1602_dos16.c:230-245; src/recovered/overlay_u36_handler_002d_dos16.c:349-356. Scope: A nonzero prompt-mode byte permits a missing-file return without a prompt; a zero-mode miss can repeat. No drive, disk or path contents inferred.",,,
+show_status_prompt_wait_and_clear,routine,RES_0802_0193,,proven,src/recovered/resident_0802_0193_dos16.c,"static void res_0802_0193(machine *m, cpu *c)
+{
+    ENTER_FRAME(m, c, 0x2A);
+    if (!copy_string_argument(m, c, ARG_MESSAGE, LOC_MESSAGE, PROMPT_CAPACITY, 0x01AC))
+        return;
+    if (!clear_status_line(m, c, 0x01BC))
+        return;
+    if (!write_status_message(m, c))
+        return;
+
+    /* ReadKey can exit or break before the second clear. */
+    if (!call_0899_0059(m, c, 0x01D4))
+        return;
+    frame_store8(m, c, LOC_KEY, get_al(c));
+    if (!clear_status_line(m, c, 0x01E7))
+        return;
+    LEAVE_FRAME(m, c, 6);
+}",docs/re/RES_0802_0193_CPU.md,"## Behaviour
+
+Arguments: `[SP+4]` the far address of the Pascal message, `[SP+8]` the attribute index (a byte in a word slot).
+
+    0193 PUSH BP; MOV BP,SP; SUB SP,2Ah
+    0199 message -> [BP-29h] (StrStore, max 40)                          LCALL 0AF8:0B25
+    01AC blank row 24:   0175(column 0, row 18h, attribute 0, count 28h)    PUSH CS; CALL 0175
+    01BC write it:       0105(column 0, row 18h, attribute [BP+0Ah], the copy)  PUSH CS; CALL 0105
+    01CF wait:           key := 0899:0059; [BP-2Ah] := AL                  LCALL 0899:0059
+    01D7 blank row 24 again: 0175(0, 18h, 0, 28h)
+    01E7 MOV SP,BP; POP BP; RETF 6
+
+**The prompt path: the message is written, ReadKey waits, row 24 is blanked twice (before and after).** The message is truncated to **40 characters** by StrStore (a 60- or 255-character message writes 40 cells), so, unlike 0105 where the maximum 255 makes StrStore's clamp unreachable, the
+clamp **is** reached here (StrStore 16/16 starts). The key ReadKey returns is stored in `[BP-2Ah]` and otherwise unused.",0802:0193,,"Copies a capped message, blanks row 24, writes the prompt in the caller's attribute, waits for a key and blanks the row again if the key routine returns. Ingress: src/recovered/resident_0802_0716_dos16.c:179-195; src/recovered/resident_0802_025d_dos16.c:53-70. Scope: The key is stored locally rather than a named returned selection. The documented display evidence is text-mode only; no second clear on a nonreturning key path.",,,
+place_symbol_tile_by_band,routine,OVL_040C_015D,,proven,src/recovered/overlay_u40c_handler_015d_dos16.c,"static bool place_tile(machine *m, cpu *c)
+{
+    if (tile_set_is_nil(m, c, BAND))
+        return true;
+
+    dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, BAND));
+    c->di = c->ax;
+    c->di = shl16(c, c->di, 1);
+    c->ax = rd16(m, c->ds, (uint16_t)(c->di + BAND_BASES));
+    frame_store16(m, c, ITEM, sub16(c, frame_word(m, c, TILE_NUMBER), c->ax));
+
+    uint8_t direct = frame_byte(m, c, USE_DIRECT);
+    cmp8(c, direct, 0);
+    if (direct != 0)
+        return place_directly(m, c);
+    return copy_and_blit(m, c);",docs/re/OVL_040C_015D_CPU.md,"## Behaviour
+
+**Band selection.** The tile number `[BP+0Ah]` selects a band, stored in `[BP-1]`:
+
+| Number | Band |
+| --- | --- |
+| `1..2Dh` | 0 |
+| `2Eh..73h` | 1 |
+| `74h..B9h` | 2 |
+| `BAh..FFh` | 3 |
+| `100h..11Eh` | 4 |
+
+**Error branch.** A number of 0, or `11Fh..7FFFh`, takes the error branch:
+
+1. `0464:00FF` restores the video mode.
+2. `Write(Output, CS:013A, 0)` writes the message in the unit's code segment. The message is game text and stays in
+   `resources/`.
+3. `Writeln(Output)`.
+4. `0899:0059` ReadKey, with the key stored in `[BP-2]`.
+5. `0899:0000` QUIT, which never returns.
+
+**Stale band.** `8000h..FFFFh` passes no test and falls through with `[BP-1]` as it was on the stack. The model carries
+that stale byte faithfully.
+
+**Placement.** If the band's far pointer `DS:5E3A[band]` is null, the routine returns. Otherwise `[BP+0Ah] -=
+DS:2722[band]`, then:
+
+- **`[BP+8]` byte non-zero:** `0464:08D4(DS:4A20 object, tile set, flag [BP+6] in AL, item, sign-extended [BP+0Ch],
+  [BP+0Eh])`. The pushed item word keeps AH from the preceding `CBW`.
+- **`[BP+8]` byte zero:** `Move(tile set + 17h + item * row size (+11h), DS:5E4E object + 17h, row size)`. The `MUL`
+  leaves DX = the high product. Then `0464:1951(DS:5E4E object, sign-extended [BP+0Ch], [BP+0Eh])`.",0428:002A,,"Chooses a tile band from the supplied number, adjusts it by the band's base, and uses direct placement or a scratch-bitmap copy and blit according to the argument. Ingress: src/recovered/overlay_u3bd_handler_0000_dos16.c:114-125; src/recovered/overlay_u3bd_handler_0211_dos16.c:103-112. Scope: Nil slot skips placement; some numbers go to diagnostics while high unsigned values can retain the prior band byte. A-LIMITED leaves 01BEh taken unrun, not exempt.",,,
+postprocess_bitmap_block_by_display_mode,routine,RES_0464_02A5,,proven,src/recovered/resident_0464_02a5_dos16.c,"static bool convert_record(machine *m, cpu *c)
+{
+    c->ax = frame_word(m, c, RECORD_ARG);
+    c->ax = or16(c, c->ax, frame_word(m, c, RECORD_ARG + 2));
+    if (c->ax == 0)
+        return true;
+
+    c->di = les(m, c, c->ss, frame_address(c, RECORD_ARG));
+    frame_store16(m, c, RECORD_PTR, c->di);
+    frame_store16(m, c, RECORD_PTR + 2, c->es);
+    c->ax = xor16(c, c->ax, c->ax);
+    frame_store16(m, c, OUTPUT_OFFSET, c->ax);
+    c->ax = xor16(c, c->ax, c->ax);
+    frame_store16(m, c, MASK_OFFSET, c->ax);
+
+    set_al(c, rd8(m, c->ds, CONVERSION_MODE));
+    cmp8(c, get_al(c), TABLE_MODE);
+    if (get_al(c) == TABLE_MODE)
+        return run_passes(m, c, TABLE_MODE);
+    cmp8(c, get_al(c), LANE_MODE);
+    if (get_al(c) == LANE_MODE)
+        return run_passes(m, c, LANE_MODE);
+    cmp8(c, get_al(c), COPY_MODE);
+    if (get_al(c) == COPY_MODE)
+        return run_passes(m, c, COPY_MODE);
+    return true;",docs/re/RES_0464_POSTPROCESS_02A5_CPU.md,"# Resident 0464:02A5 block postprocessor
+
+The loaded far entry reads the object pointer, selector, ignored byte, mutable source offset and source far pointer. The outer return is `RETF 0Eh` at `+08D1`. The [postprocessor map](RESIDENT_464_POSTPROCESS_MAP.md) pins the 1,583-byte complete original extent and call sites. The measured domain is a loaded entry with its original relocation words, flat 1 MiB A20-off RAM, EGA detached, and enough caller-supplied loop budget to reach the far return.
+
+The C API rejects an attached EGA before changing CPU or RAM; this is a model restriction, not an original entry check. The game mode byte at `DS:4A1E` is distinct from whether the host bus has an attached EGA device. The original always terminates when its live loop frame is unaliased and loaded code/bindings remain intact: the cached bounds and finite 8- and 16-bit counters drive the loops. It has no caller-supplied `max_loopbacks` parameter. The C model uses it as a host-only guard shared across 15 taken backward branches (`+03BD` through `+08CB`) and returns `LIMIT` before the next back-edge on exhaustion. The registered completion differential supplies `1,000,000` loopbacks. [#2175](https://github.com/huntergdavis/poolrad-decomp/issues/2175) found that the bitmask caller did not propagate the callee's `DI=0003h`; it now copies DI back. The supplemental LIMIT probes compare state at matched original stop sites, not DOS returns or universal exhaustion parity. Attached-EGA and physical display parity are not claimed.",0464:02A5,,"Converts or copies source bitmap spans into the supplied object using table, lane or copy mode and conditional mask handling. Ingress: src/recovered/resident_0464_0111_dos16.c:137-149; src/recovered/overlay_u3b9_handler_00a2_dos16.c:387-398. Scope: Nil destination or unsupported display selector can return without conversion. A-LIMITED retains excluded 0300h/031Dh/0623h/0640h and their incoming directions; no attached-EGA or full-domain parity asserted.",,,
+probe_file_by_open_and_close,routine,RES_0802_02EB,,proven,src/recovered/resident_0802_02eb_dos16.c,"if (!call_0AF8_0B25(m, c, 0x0305))
+        return;
+
+    c->di = (uint16_t)(frame - 0xaa);
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+    c->di = (uint16_t)(frame - 0x2a);
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+    if (!call_0AF8_13E2(m, c, 0x0315))
+        return;
+
+    c->di = (uint16_t)(frame - 0xaa);
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+    c->ax = 0x80;
+    push16(m, c, c->ax);
+    if (!call_0AF8_1410(m, c, 0x0324))
+        return;
+
+    c->di = (uint16_t)(frame - 0xaa);
+    push16(m, c, c->ss);
+    push16(m, c, c->di);
+    if (!call_0AF8_1491(m, c, 0x032F))
+        return;
+
+    if (!call_0AF8_04A2(m, c, 0x0334))
+        return;
+
+    wr16(m, c->ds, 0x49ce, c->ax);
+    const uint16_t compared_63 = rd16(m, c->ds, 0x49ce);
+    cmp16(c, compared_63, 0);
+    if (compared_63 == 0) {
+        const uint8_t compared_65 = rd8(m, c->ss, (uint16_t)(frame - 0x2a));
+        cmp8(c, compared_65, 0);
+        if (compared_65 != 0)
+            ret_val = 1;
+        else
+            ret_val = 0;
+    } else {
+        ret_val = 0;
+    }
+
+    set_al(c, ret_val);
+    wr8(m, c->ss, (uint16_t)(frame - 1), ret_val);",docs/re/RES_0802_02EB_CPU.md,"## Behaviour
+
+    02EB PUSH BP; MOV BP,SP; SUB SP,0AAh
+    02F2 name -> [BP-2Ah] (StrStore, max 40)
+    0305 Assign(f = [BP-0AAh], name); 0315 Reset(f, 128); 0324 Close(f)
+    032F DS:[49CE] := IOResult          (no IOCheck: the unit is compiled {$I-})
+    0337 AL := 1 when [49CE] = 0 and the copied name is not empty, else 0
+    0350 MOV SP,BP; POP BP; RETF 4
+
+Three results the audit pins, each of which a plausible re-implementation would get wrong:
+
+- **An absent file yields IOResult 103, not 2.** The open fails with DOS error 2, but the following Close finds a record that
+  is not open and overwrites InOutRes with 103. Real DOS confirmed this natively.
+- **An empty name yields 0 although IOResult is 0.** Reset of an empty name opens no file and uses handle 0, and Close of
+  handle 0 issues no INT. The answer comes from the length test.
+- **A pending InOutRes survives.** Reset still opens and Close still closes, and neither clears it. IOResult then returns the
+  stale value, so FileExists answers 0 for a file that exists.
+
+**The third result is a defect in the game, and the model keeps it on purpose.** With a stale InOutRes the model reproduces a
+**false negative for a file that exists**, and that is the correct behaviour for this project. A model that ""fixed"" it would
+pass every happy-path test and diverge exactly where the game misbehaves. A decomp reproduces the game's behaviour, not the",0802:02EB,,"Copies and assigns the supplied name, tries Reset and Close, stores IOResult, and returns a positive result only for a nonempty name and zero status. Ingress: src/recovered/resident_0802_025d_dos16.c:53-61; src/recovered/overlay_u6f_handler_1602_dos16.c:127-137. Scope: This is an open/close probe, not an infallible filesystem existence check; stale status can give a false negative.",,,
+release_bitmap_set_and_reset_state,routine,OVL_03B9_048F,,proven,src/recovered/overlay_u3b9_handler_048f_dos16.c,"cmp8(c, 1, count);
+    if ((int8_t)count >= 1) {
+        wr8(m, c->ds, 0x70c7, 1);
+        for (;;) {
+            set_al(c, rd8(m, c->ds, 0x70c7));
+            cbw(c);
+            set_cl(c, 3);
+            c->ax = shl16(c, c->ax, get_cl(c));
+            c->di = les(m, c, c->ss, (uint16_t)(c->bp - 4));
+            c->di = add16(c, c->di, c->ax);
+            c->di = add16(c, c->di, 0xfffe);
+            push16(m, c, c->es);
+            push16(m, c, c->di);
+            if (!call_0464_2595(m, c, 0x04cf))
+                return;
+
+            set_al(c, rd8(m, c->ds, 0x70c7));
+            count = rd8(m, c->ss, (uint16_t)(c->bp - 5));
+            cmp8(c, get_al(c), count);
+            if (get_al(c) == count)
+                break;
+            wr8(m, c->ds, 0x70c7, inc8(c, rd8(m, c->ds, 0x70c7)));
+        }
+    }
+
+    c->di = les(m, c, c->ss, (uint16_t)(c->bp + 6));
+    push16(m, c, c->es);
+    push16(m, c, c->di);
+    c->ax = 0x42;
+    push16(m, c, c->ax);
+    set_al(c, 0);
+    push16(m, c, c->ax);
+    if (!call_0AF8_16A8(m, c, 0x04e8))
+        return;
+
+    wr8(m, c->ds, 0x6b0a, 0);
+    wr8(m, c->ds, 0x6b1c, 0xff);",docs/re/U3B9_BITMAP_SET_RELEASE_048F_CPU.md,"## Semantics and API boundary
+
+The far Pascal argument points to a bitmap set. Its first byte is a signed
+count copied into a stack local. Counts 1..127 enter the release loop;
+0 and 128..255 skip it. DS:70C7 is the live byte counter. Each iteration
+passes set + 8*signextend(counter) - 2 to raw resident release. The bound,
+base pointer, counter, and callee effects are read from live emulated RAM.
+There is no restriction to the usual eight entries. On completion, raw
+FillChar zeroes exactly 66 bytes, DS:6B0A becomes 0, DS:6B1C becomes FF,
+and RETF4 restores the frame from live RAM.",03D0:002F,,"Walks the positive-count bitmap-set entries and invokes object release, then zeros the set and resets the two bookkeeping bytes. Ingress: src/recovered/overlay_u3b9_handler_00a2_dos16.c:139-147; src/recovered/overlay_u75_handler_0006_dos16.c:207-214. Scope: Nonpositive signed count bypasses the release loop; callee failure can leave partial cleanup. Does not free the containing set itself.",,,
