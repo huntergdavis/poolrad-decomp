@@ -8,9 +8,9 @@ enum {
     NODE = 6,
     CHARACTER = 0xA,
     NODE_TABLE_INDEX = 0x2E,
-    FIELD_32 = 0x32,   /* UNKNOWN: FIELD_32 - nonzero node byte permits the increase */
-    FIELD_37 = 0x37,   /* UNKNOWN: FIELD_37 - node word compared with 150, 151 and 399 */
-    FIELD_72 = 0x72,   /* UNKNOWN: FIELD_72 - character byte copied for the lowest range */
+    PR_ITEM_MODIFIER = 0x32,   /* nonzero node byte permits the increase */
+    PR_ITEM_UNIT_ENCUMBRANCE = 0x37,   /* node word compared with 150, 151 and 399 */
+    PR_CHARACTER_BASE_MOVEMENT_RATE = 0x72,   /* character byte copied for the lowest range */
     FIELD_11C = 0x11C, /* UNKNOWN: FIELD_11C - character byte set from +72h, 9 or 6 */
     SLOT_CODE_TABLE = 0x5582,
 };
@@ -27,11 +27,11 @@ static void index_node_table(machine *m, cpu *c, int node_slot)
 
 static void set_base_byte(machine *m, cpu *c)
 {
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, NODE), FIELD_37);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, NODE), PR_ITEM_UNIT_ENCUMBRANCE);
     cmp16(c, c->ax, 0); /* The unsigned word cannot be below zero. */
     cmp16(c, c->ax, 150);
     if (c->ax <= 150) {
-        dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_72);
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_BASE_MOVEMENT_RATE);
         dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_11C);
         return;
     }
@@ -52,7 +52,7 @@ static void set_base_byte(machine *m, cpu *c)
 static void add_three_if_eligible(machine *m, cpu *c)
 {
     c->di = les(m, c, c->ss, frame_address(c, NODE));
-    uint8_t enabled = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+    uint8_t enabled = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_MODIFIER));
     cmp8(c, enabled, 0);
     if (enabled == 0)
         return;

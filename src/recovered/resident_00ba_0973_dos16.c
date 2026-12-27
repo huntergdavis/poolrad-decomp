@@ -14,7 +14,7 @@ enum {
     ARG_NODE = 0xC,
     LOCAL_STYLE = -1,
     LOCAL_TEXT = -0x102,
-    FIELD_32 = 0x32,   /* UNKNOWN: FIELD_32 - byte used as the unsigned style threshold */
+    PR_CHARACTER_MAXIMUM_HP = 0x32,   /* byte used as the unsigned style threshold */
     FIELD_11B = 0x11B, /* UNKNOWN: FIELD_11B - displayed byte; sources disagree on its meaning */
 };
 
@@ -22,7 +22,7 @@ static void select_print_style(machine *m, cpu *c)
 {
     dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_NODE), FIELD_11B);
     c->di = les(m, c, c->ss, frame_address(c, ARG_NODE));
-    uint8_t threshold = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+    uint8_t threshold = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_MAXIMUM_HP));
     cmp8(c, get_al(c), threshold);
     frame_store8(m, c, LOCAL_STYLE, get_al(c) < threshold ? 0x0E : 0x0A);
 

@@ -45,16 +45,16 @@ enum {
     FIELD_39 = 0x39, /* UNKNOWN: FIELD_39 - unsigned multiplier byte, ignored when zero */
 
     /* Character fields. */
-    FIELD_2D = 0x2D, /* UNKNOWN: FIELD_2D - initial byte for +110h */
+    PR_CHARACTER_BASE_ATTACK_RATING = 0x2D, /* initial byte for +110h */
     FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - signed byte tested before copying +98h */
     FIELD_6B = 0x6B, /* UNKNOWN: FIELD_6B - byte set to +98h or 1 */
-    FIELD_72 = 0x72, /* UNKNOWN: FIELD_72 - initial byte for +11Ch */
+    PR_CHARACTER_BASE_MOVEMENT_RATE = 0x72, /* initial byte for +11Ch */
     FIELD_88 = 0x88, /* UNKNOWN: FIELD_88 - indexed words added to +102h */
     FIELD_98 = 0x98, /* UNKNOWN: FIELD_98 - signed byte copied to +6Bh if both tests pass */
     FIELD_A2 = 0xA2, /* UNKNOWN: FIELD_A2 - one-based byte source for +114h plus index */
     FIELD_A4 = 0xA4, /* UNKNOWN: FIELD_A4 - one-based byte source for +116h plus index */
     FIELD_A6 = 0xA6, /* UNKNOWN: FIELD_A6 - one-based byte source for +118h plus index */
-    FIELD_A9 = 0xA9, /* UNKNOWN: FIELD_A9 - initial byte for +111h */
+    PR_CHARACTER_BASE_ARMOR_RATING = 0xA9, /* initial byte for +111h */
     NODE_COUNT = 0xC7,
     LIST_HEAD = 0xC8,
     SLOT_ZERO = 0xCC,
@@ -63,16 +63,16 @@ enum {
     INDEX_49_PTR = 0xF8,
     INDEX_1C_PTR = 0xFC,
     FIELD_100 = 0x100, /* UNKNOWN: FIELD_100 - byte sum of selected nodes' table bytes */
-    FIELD_101 = 0x101, /* UNKNOWN: FIELD_101 - byte cleared here and updated by 0282 */
+    PR_CHARACTER_SAVING_THROW_MODIFIER = 0x101, /* byte cleared here and updated by 0282 */
     FIELD_102 = 0x102, /* UNKNOWN: FIELD_102 - word total of scaled node values and indexed words */
     FIELD_110 = 0x110, /* UNKNOWN: FIELD_110 - adjusted byte initialized from +2Dh */
     FIELD_111 = 0x111, /* UNKNOWN: FIELD_111 - byte used as a lower bound, then replaced by the term sum */
-    FIELD_112 = 0x112, /* UNKNOWN: FIELD_112 - low byte of the last three terms' sum minus two */
+    PR_CHARACTER_ALTERNATE_ARMOR_RATING = 0x112, /* low byte of the last three terms' sum minus two */
     FIELD_114 = 0x114, /* UNKNOWN: FIELD_114 - one-based byte destination for +A2h plus index */
     FIELD_116 = 0x116, /* UNKNOWN: FIELD_116 - one-based byte destination for +A4h plus index */
     FIELD_118 = 0x118, /* UNKNOWN: FIELD_118 - one-based byte destination for +A6h plus index */
     FIELD_119 = 0x119, /* UNKNOWN: FIELD_119 - signed byte adjusted using 1325 */
-    FIELD_11C = 0x11C, /* UNKNOWN: FIELD_11C - byte initialized from +72h and updated by 01FB */
+    PR_CHARACTER_MOVEMENT_RATE = 0x11C, /* byte initialized from +72h and updated by 01FB */
 
     SLOT_CODE_TABLE = 0x5582,
 };
@@ -316,10 +316,10 @@ static void initialize_terms_and_fields(machine *m, cpu *c)
         wr8(m, c->ss, term_address(m, c), 0);
     } while (advance_index(m, c, TERM_INDEX, 4));
     frame_store8(m, c, SUPPRESS_SLOT_9, 0);
-    store_character_byte(m, c, FIELD_101, 0);
-    copy_character_byte(m, c, FIELD_A9, FIELD_111);
-    copy_character_byte(m, c, FIELD_72, FIELD_11C);
-    copy_character_byte(m, c, FIELD_2D, FIELD_110);
+    store_character_byte(m, c, PR_CHARACTER_SAVING_THROW_MODIFIER, 0);
+    copy_character_byte(m, c, PR_CHARACTER_BASE_ARMOR_RATING, FIELD_111);
+    copy_character_byte(m, c, PR_CHARACTER_BASE_MOVEMENT_RATE, PR_CHARACTER_MOVEMENT_RATE);
+    copy_character_byte(m, c, PR_CHARACTER_BASE_ATTACK_RATING, FIELD_110);
 }
 
 /* Add signed AL to the zero-extended character byte. */
@@ -477,7 +477,7 @@ static void sum_last_three_minus_two(machine *m, cpu *c)
     c->ax = add16(c, c->ax, c->cx);
     c->ax = dec16(c, c->ax);
     c->ax = dec16(c, c->ax);
-    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_112);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ALTERNATE_ARMOR_RATING);
 }
 
 static bool character_byte_positive(machine *m, cpu *c, uint16_t field)

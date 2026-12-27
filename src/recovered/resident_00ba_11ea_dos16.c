@@ -11,9 +11,9 @@ enum {
     /* UNKNOWN: FIELD_10 - first byte tested, with a separate case for 18.
      * GUESS: Strength; because 2F57 documents Strength at this offset on a character. */
     FIELD_10 = 0x10,
-    /* UNKNOWN: FIELD_16 - byte consulted only for +10 equal to 18.
-     * GUESS: exceptional Strength percentile; because the six cases partition 0 through 100. */
-    FIELD_16 = 0x16,
+    /* Byte consulted only for +10 equal to 18. The six cases partition
+     * 0 through 100; a legal range is not established. */
+    PR_CHARACTER_STRENGTH_SUFFIX = 0x16,
 };
 
 /* Compare the upper bound only when the unsigned lower-bound test passes. */
@@ -28,7 +28,7 @@ static bool al_in_unsigned_range(cpu *c, uint8_t low, uint8_t high)
 
 static void split_value_18(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), FIELD_16);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), PR_CHARACTER_STRENGTH_SUFFIX);
     cmp8(c, get_al(c), 0);
     if (get_al(c) == 0)
         frame_store8(m, c, LOCAL_RESULT, 18);
