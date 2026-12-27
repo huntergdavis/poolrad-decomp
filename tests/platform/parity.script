@@ -1,0 +1,15 @@
+# Synthetic input; pad 7 and stick 8 overlap and then disconnect independently.
+0 key RIGHT
+100 connect 7 pad
+100 connect 8 stick
+110 direction 7 5
+120 direction 8 3
+130 button 7 1 1
+140 disconnect 7
+150 mouse 62 50
+160 touch 84 77
+170 button 8 256 1
+180 disconnect 8
+200 key s
+300 key s ctrl
+900 key q
