@@ -1,6 +1,7 @@
 /* OVL_0086_185B, GAME.OVR unit 86h [185Bh,1904h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 2199)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -16,12 +17,6 @@ static void push_far(machine *m, cpu *c, uint16_t off)
 }
 
 /* MOV AL,value ; PUSH AX (AH keeps whatever it held). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool body(machine *m, cpu *c)
 {
     uint16_t ptrslot = (uint16_t)(c->bp - 8);
@@ -45,7 +40,7 @@ static bool body(machine *m, cpu *c)
 
     /* 1883: call 00BA:2199 with the pointer, 37h and the address bp-4 */
     push_far(m, c, ptrslot);
-    push_al(m, c, 0x37);
+    push_byte_arg(m, c, 0x37);
     c->di = (uint16_t)(c->bp - 4);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -70,10 +65,10 @@ static bool body(machine *m, cpu *c)
      * the address CS:184Fh of the text is for 0AF8:0B0B */
     set_al(c, rd8(m, c->ds, 0x681B));
     push16(m, c, c->ax);
-    push_al(m, c, 0xFF);
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x00);
-    push_al(m, c, 0x00);
+    push_byte_arg(m, c, 0xFF);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x00);
+    push_byte_arg(m, c, 0x00);
     c->di = (uint16_t)(c->bp - 0x14);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -87,23 +82,23 @@ static bool body(machine *m, cpu *c)
         return false;
 
     /* 18D1: call 00B0:0025 */
-    push_al(m, c, 0x4E);
+    push_byte_arg(m, c, 0x4E);
     push_far(m, c, ptrslot);
     c->ax = xor16(c, c->ax, c->ax);
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);
     push16(m, c, c->ax);
-    push_al(m, c, 0x01);
+    push_byte_arg(m, c, 0x01);
     if (!call_00B0_0025(m, c, 0x18E8))
         return false;
 
     /* 18E8: call 00B0:0052 */
     push_far(m, c, ptrslot);
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, 0x0F);
     c->ax = 0x000A;
     push16(m, c, c->ax);
-    push_al(m, c, 0xFF);
-    push_al(m, c, 0x01);
+    push_byte_arg(m, c, 0xFF);
+    push_byte_arg(m, c, 0x01);
     return call_00B0_0052(m, c, 0x1900);
 }
 

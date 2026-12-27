@@ -1,6 +1,7 @@
 /* OVL_0038_0C4B, GAME.OVR unit 38h [0C4Bh,0CA8h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 16EC)
@@ -12,19 +13,7 @@ enum {
 };
 
 /* Push a far pointer stored in the frame: segment first, then offset. */
-static void push_frame_pointer(machine *m, cpu *c, uint16_t slot)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
-}
-
 /* MOV AL,value; PUSH AX. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Everything between the prologue and the epilogue.
    Returns false if a called routine did not come back. */
 static bool body(machine *m, cpu *c)
@@ -63,7 +52,7 @@ static bool body(machine *m, cpu *c)
 
         /* 0C71: PUSH WORD PTR [BP + 0E] */
         /* 0C74: PUSH WORD PTR [BP + 0C] */
-        push_frame_pointer(m, c, RECORD_ARG);
+        push_frame_far_pointer(m, c, RECORD_ARG);
 
         /* 0C77: LEA DI, [BP - 5]
            This loads the effective address of the local variable,
@@ -90,10 +79,10 @@ static bool body(machine *m, cpu *c)
             return false;
 
         /* 0C86: MOV AL, 0AH; PUSH AX */
-        push_al(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0A);
 
         /* 0C89: MOV AL, 1; PUSH AX */
-        push_al(m, c, 0x01);
+        push_byte_arg(m, c, 0x01);
 
         /* 0C8C: LCALL 00BA:16EC */
         if (!call_00BA_16EC(m, c, 0x0C91))

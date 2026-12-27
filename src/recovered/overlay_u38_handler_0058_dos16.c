@@ -1,6 +1,7 @@
 /* OVL_0038_0058, GAME.OVR unit 38h [0058h,010Dh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(00BA, 16EC)
@@ -36,19 +37,7 @@ enum { SRC_STRING = 0x06, ITEM = 0x0C, RECORD = 0x0E, MODE = 0x0A,
        BUFFER = 0x29 };           /* lea di, [bp - 0x29] */
 
 /* Push the far pointer stored in the frame: segment first, then offset. */
-static void push_frame_pointer(machine *m, cpu *c, uint16_t slot)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
-}
-
 /* MOV AL,v; PUSH AX (high byte keeps whatever AH held). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* CMP AL, n -- leaves the comparison flags whatever way we branch. */
 static bool al_equals(cpu *c, uint8_t n)
 {
@@ -73,12 +62,12 @@ static bool body(machine *m, cpu *c)
         return false;
 
     /* --- 0071: the record-processing helper --- */
-    push_frame_pointer(m, c, ITEM);   /* [bp+0xE],[bp+0xC]: pointer slot is 0xC */
+    push_frame_far_pointer(m, c, ITEM);   /* [bp+0xE],[bp+0xC]: pointer slot is 0xC */
     c->di = (uint16_t)(c->bp - BUFFER);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x00);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x00);
     if (!call_00BA_16EC(m, c, 0x0087))
         return false;
 
@@ -99,12 +88,12 @@ static bool body(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ITEM));
     wr8(m, c->es, (uint16_t)(c->di + 0x11B), 0);
 
-    push_frame_pointer(m, c, ITEM);   /* [bp+0xE],[bp+0xC]: pointer slot is 0xC */
+    push_frame_far_pointer(m, c, ITEM);   /* [bp+0xE],[bp+0xC]: pointer slot is 0xC */
     if (!call_00B0_0061(m, c, 0x00C5))
         return false;
 
-    push_al(m, c, 0x0D);
-    push_frame_pointer(m, c, ITEM);   /* [bp+0xE],[bp+0xC]: pointer slot is 0xC */
+    push_byte_arg(m, c, 0x0D);
+    push_frame_far_pointer(m, c, ITEM);   /* [bp+0xE],[bp+0xC]: pointer slot is 0xC */
     if (!call_00B0_002F(m, c, 0x00D3))
         return false;
 
@@ -113,7 +102,7 @@ static bool body(machine *m, cpu *c)
     uint8_t state = rd8(m, c->es, (uint16_t)(c->di + 0x10D));
     sub8(c, state, 0);                    /* CMP byte ..., 0 */
     if (state == 0) {
-        push_frame_pointer(m, c, ITEM);   /* [bp+0xE],[bp+0xC] */
+        push_frame_far_pointer(m, c, ITEM);   /* [bp+0xE],[bp+0xC] */
         if (!call_03E0_0075(m, c, 0x00E9))
             return false;
     }                                       /* JNE 00E9: skips only the call above */

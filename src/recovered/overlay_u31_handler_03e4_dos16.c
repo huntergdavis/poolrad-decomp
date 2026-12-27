@@ -1,6 +1,7 @@
 /* OVL_0031_03E4, GAME.OVR unit 31h [03E4h,0545h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(00BA, 23B7)
@@ -35,12 +36,6 @@ static void storew(machine *m, cpu *c, int off, uint16_t v)
 }
 
 /* MOV AL,value; PUSH AX - the high half pushed is whatever AH already holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* The two bytes at bp - 8 and bp - 7, read from the address kept at bp - 0x10. */
 static void marks(machine *m, cpu *c)
 {
@@ -103,8 +98,8 @@ static bool choose_record(machine *m, cpu *c)
      * then the bytes kept at bp - 8 and bp - 2. */
     push16(m, c, rd16(m, c->ss, frame(c, 0x08)));
     push16(m, c, rd16(m, c->ss, frame(c, 0x06)));
-    push_al(m, c, local8(m, c, -0x08));
-    push_al(m, c, local8(m, c, -0x02));
+    push_byte_arg(m, c, local8(m, c, -0x08));
+    push_byte_arg(m, c, local8(m, c, -0x02));
     if (!call_near_02EB(m, c, 0x04EE))
         return false;
 
@@ -204,8 +199,8 @@ static bool body(machine *m, cpu *c)
     store8(m, c, -0x02, 7);
 
     /* The call at 0400h takes the two words pushed as 1 and 7. */
-    push_al(m, c, 1);
-    push_al(m, c, 7);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 7);
     if (!call_00B0_0048(m, c, 0x0405))
         return false;
     store8(m, c, -0x03, get_al(c));

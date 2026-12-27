@@ -1,6 +1,7 @@
 /* OVL_006A_1A97, GAME.OVR unit 6Ah [1A97h,1BF0h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 1037)
@@ -35,12 +36,6 @@ static const uint16_t LOCAL_PROMPT = (uint16_t)(-0x0037);
 static const uint16_t LOCAL_TMP    = (uint16_t)(-0x012B);
 static const uint16_t LOCAL_LINE   = (uint16_t)(-0x022B);
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool append_menu_option(machine *m, cpu *c, uint16_t str_off,
                                uint16_t ret_b0b, uint16_t ret_b98, uint16_t ret_b25)
 {
@@ -67,9 +62,9 @@ static bool append_menu_option(machine *m, cpu *c, uint16_t str_off,
 
 static bool draw_status_and_menu(machine *m, cpu *c)
 {
-    push_al(m, c, 1);
-    push_al(m, c, 0x12);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x12);
+    push_byte_arg(m, c, 0x0A);
     c->di = (uint16_t)(c->bp + LOCAL_LINE);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -81,7 +76,7 @@ static bool draw_status_and_menu(machine *m, cpu *c)
     c->di = (uint16_t)(c->bp + LOCAL_TMP);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    push_al(m, c, rd8(m, c->ds, DS_VALUE_49E2));
+    push_byte_arg(m, c, rd8(m, c->ds, DS_VALUE_49E2));
     if (!call_00BA_1037(m, c, 0x1AC6))
         return false;
     if (!call_0AF8_0B98(m, c, 0x1ACB))
@@ -164,11 +159,11 @@ static bool body(machine *m, cpu *c)
         c->di = (uint16_t)(c->bp + LOCAL_MENU);
         push16(m, c, c->ss);
         push16(m, c, c->di);
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x0F);
-        push_al(m, c, 1);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0F);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 1);
         c->di = (uint16_t)(c->bp + LOCAL_EXT);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -178,7 +173,7 @@ static bool body(machine *m, cpu *c)
         wr8(m, c->ss, (uint16_t)(c->bp + LOCAL_KEY), get_al(c));
         apply_key(m, c);
 
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_KEY)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + LOCAL_KEY)));
         c->di = SET_STOP;
         push16(m, c, c->cs);
         push16(m, c, c->di);

@@ -1,6 +1,7 @@
 /* OVL_002F_0880, GAME.OVR unit 2Fh [0880h,09B4h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(008C, 0025)
 DOS16_CALL_FAR(0068, 007F)
@@ -27,20 +28,9 @@ enum {
     LOC_STR_1D = 0x1D
 };
 
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t val)
-{
-    set_al(c, val);
-    push16(m, c, c->ax);
-}
-
 static void push_local_and_cs(machine *m, cpu *c, uint16_t loc_neg, uint16_t cs_off)
 {
-    c->di = frame_off(c, loc_neg);
+    c->di = frame_below(c, loc_neg);
     push16(m, c, c->ss);
     push16(m, c, c->di);
     c->di = cs_off;
@@ -52,60 +42,60 @@ static bool walk_party(machine *m, cpu *c)
 {
     c->ax = rd16(m, c->ds, 0x5D96);
     c->dx = rd16(m, c->ds, 0x5D98);
-    wr16(m, c->ss, frame_off(c, LOC_NODE_OFF), c->ax);
-    wr16(m, c->ss, frame_off(c, LOC_NODE_SEG), c->dx);
-    wr8(m, c->ss, frame_off(c, LOC_IDX), 1);
+    wr16(m, c->ss, frame_below(c, LOC_NODE_OFF), c->ax);
+    wr16(m, c->ss, frame_below(c, LOC_NODE_SEG), c->dx);
+    wr8(m, c->ss, frame_below(c, LOC_IDX), 1);
 
     for (;;) {
-        c->ax = rd16(m, c->ss, frame_off(c, LOC_NODE_OFF));
-        c->ax = or16(c, c->ax, rd16(m, c->ss, frame_off(c, LOC_NODE_SEG)));
+        c->ax = rd16(m, c->ss, frame_below(c, LOC_NODE_OFF));
+        c->ax = or16(c, c->ax, rd16(m, c->ss, frame_below(c, LOC_NODE_SEG)));
         if (c->ax == 0)
             break;
 
-        push_al(m, c, 0x13);
-        push16(m, c, rd16(m, c->ss, frame_off(c, LOC_NODE_SEG)));
-        push16(m, c, rd16(m, c->ss, frame_off(c, LOC_NODE_OFF)));
+        push_byte_arg(m, c, 0x13);
+        push16(m, c, rd16(m, c->ss, frame_below(c, LOC_NODE_SEG)));
+        push16(m, c, rd16(m, c->ss, frame_below(c, LOC_NODE_OFF)));
         if (!call_00B0_002F(m, c, 0x08C1))
             return false;
 
-        push16(m, c, rd16(m, c->ss, frame_off(c, LOC_NODE_SEG)));
-        push16(m, c, rd16(m, c->ss, frame_off(c, LOC_NODE_OFF)));
+        push16(m, c, rd16(m, c->ss, frame_below(c, LOC_NODE_SEG)));
+        push16(m, c, rd16(m, c->ss, frame_below(c, LOC_NODE_OFF)));
         if (!call_00B0_0034(m, c, 0x08CC))
             return false;
 
-        c->di = les(m, c, c->ss, frame_off(c, LOC_NODE_OFF));
+        c->di = les(m, c, c->ss, frame_below(c, LOC_NODE_OFF));
         uint8_t b10c = rd8(m, c->es, (uint16_t)(c->di + 0x010C));
         cmp8(c, b10c, 5);
         if (b10c == 5) {
-            c->di = les(m, c, c->ss, frame_off(c, LOC_NODE_OFF));
+            c->di = les(m, c, c->ss, frame_below(c, LOC_NODE_OFF));
             c->di = les(m, c, c->es, (uint16_t)(c->di + 0x0108));
             wr8(m, c->es, (uint16_t)(c->di + 0x0E),
                 inc8(c, rd8(m, c->es, (uint16_t)(c->di + 0x0E))));
 
-            c->di = les(m, c, c->ss, frame_off(c, LOC_NODE_OFF));
+            c->di = les(m, c, c->ss, frame_below(c, LOC_NODE_OFF));
             c->di = les(m, c, c->es, (uint16_t)(c->di + 0x0108));
             uint8_t cnt = rd8(m, c->es, (uint16_t)(c->di + 0x0E));
             cmp8(c, cnt, 9);
             if (cnt > 9) {
-                c->di = les(m, c, c->ss, frame_off(c, LOC_NODE_OFF));
+                c->di = les(m, c, c->ss, frame_below(c, LOC_NODE_OFF));
                 wr8(m, c->es, (uint16_t)(c->di + 0x010C), 6);
             }
         }
 
-        wr8(m, c->ss, frame_off(c, LOC_IDX), inc8(c, rd8(m, c->ss, frame_off(c, LOC_IDX))));
-        c->di = les(m, c, c->ss, frame_off(c, LOC_NODE_OFF));
+        wr8(m, c->ss, frame_below(c, LOC_IDX), inc8(c, rd8(m, c->ss, frame_below(c, LOC_IDX))));
+        c->di = les(m, c, c->ss, frame_below(c, LOC_NODE_OFF));
         c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x0104));
         c->dx = rd16(m, c->es, (uint16_t)(c->di + 0x0106));
-        wr16(m, c->ss, frame_off(c, LOC_NODE_OFF), c->ax);
-        wr16(m, c->ss, frame_off(c, LOC_NODE_SEG), c->dx);
+        wr16(m, c->ss, frame_below(c, LOC_NODE_OFF), c->ax);
+        wr16(m, c->ss, frame_below(c, LOC_NODE_SEG), c->dx);
     }
     return true;
 }
 
 static bool body(machine *m, cpu *c)
 {
-    push_al(m, c, 1);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_008C_0025(m, c, 0x0891))
         return false;
 
@@ -116,7 +106,7 @@ static bool body(machine *m, cpu *c)
     if (!walk_party(m, c))
         return false;
 
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_near_0FFF(m, c, 0x091A))
         return false;
     set_al(c, or8(c, get_al(c), get_al(c)));
@@ -142,8 +132,8 @@ static bool body(machine *m, cpu *c)
     cbw(c);
     c->ax = add16(c, c->ax, 3);
     push16(m, c, c->ax);
-    push_al(m, c, 0xFF);
-    push_al(m, c, 8);
+    push_byte_arg(m, c, 0xFF);
+    push_byte_arg(m, c, 8);
     if (!call_03E0_0052(m, c, 0x095C))
         return false;
 
@@ -173,9 +163,9 @@ static bool body(machine *m, cpu *c)
                 push_local_and_cs(m, c, LOC_STR_17, 0x086F);
                 if (!call_0AF8_0B0B(m, c, 0x0995))
                     return false;
-                push_al(m, c, 0x0D);
-                push_al(m, c, 0x0A);
-                push_al(m, c, 0x0F);
+                push_byte_arg(m, c, 0x0D);
+                push_byte_arg(m, c, 0x0A);
+                push_byte_arg(m, c, 0x0F);
                 if (!call_03C5_0039(m, c, 0x09A3))
                     return false;
                 cmp8(c, get_al(c), 'Y');

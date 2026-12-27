@@ -1,6 +1,7 @@
 /* OVL_0075_02A4, GAME.OVR unit 75h [02A4h,06B3h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 1366)
 DOS16_CALL_FAR(0709, 0DD3)
@@ -17,27 +18,21 @@ enum {
     LOC_BUF_100 = 0x100
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool clear_text_area(machine *m, cpu *c, uint16_t ret_ip)
 {
-    push_al(m, c, 1);
-    push_al(m, c, 0x11);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x11);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
     return call_0709_0DD3(m, c, ret_ip);
 }
 
 static bool draw_text_row(machine *m, cpu *c, uint8_t row, uint16_t loc,
                           uint16_t cs_off, uint16_t r_copy, uint16_t r_draw)
 {
-    push_al(m, c, 1);
-    push_al(m, c, row);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, row);
+    push_byte_arg(m, c, 0x0A);
     c->di = (uint16_t)(c->bp - loc);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -64,9 +59,9 @@ static bool open_and_blit(machine *m, cpu *c, uint8_t id, uint16_t x, uint16_t y
     push16(m, c, c->di);
     if (!call_0AF8_0B98(m, c, r_cat)) return false;
 
-    push_al(m, c, id);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, id);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     c->di = 0x470E;
     push16(m, c, c->ds);
     push16(m, c, c->di);
@@ -80,8 +75,8 @@ static bool open_and_blit(machine *m, cpu *c, uint8_t id, uint16_t x, uint16_t y
     if (y == 0)
         c->ax = xor16(c, c->ax, c->ax);
     push16(m, c, c->ax);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     push16(m, c, rd16(m, c->ds, 0x4710));
     push16(m, c, rd16(m, c->ds, 0x470E));
     push16(m, c, rd16(m, c->ds, 0x4A22));
@@ -95,7 +90,7 @@ static bool call_pause_scaled(machine *m, cpu *c, uint16_t a1, uint16_t a2, uint
     push16(m, c, c->ax);
     c->ax = a2;
     push16(m, c, c->ax);
-    push_al(m, c, a3);
+    push_byte_arg(m, c, a3);
     set_al(c, rd8(m, c->ds, 0x49E2));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->dx = c->ax;
@@ -186,8 +181,8 @@ static void ovl_0075_02a4(machine *m, cpu *c)
     push16(m, c, c->ax);
     c->ax = 1;
     push16(m, c, c->ax);
-    push_al(m, c, 8);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 8);
+    push_byte_arg(m, c, 1);
     if (!call_near_0006(m, c, 0x0695)) return;
 
     if (!call_0709_0DBE(m, c, 0x069A)) return;

@@ -1,6 +1,7 @@
 /* OVL_03B6_0207, GAME.OVR unit 3B6h [0207h,0283h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03F1, 02E8)
@@ -12,22 +13,16 @@ enum {
 };
 
 /* MOV AL,value; PUSH AX. The high byte pushed is whatever AH holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Push rectangle coordinates, zero flags, and empty title string pointer, then draw via 03F1:02E8. */
 static bool draw_box(machine *m, cpu *c, uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2,
                      uint16_t ret_str, uint16_t ret_draw)
 {
-    push_al(m, c, x1);
-    push_al(m, c, y1);
-    push_al(m, c, x2);
-    push_al(m, c, y2);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, x1);
+    push_byte_arg(m, c, y1);
+    push_byte_arg(m, c, x2);
+    push_byte_arg(m, c, y2);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
 
     c->di = (uint16_t)(c->bp - 1);
     push16(m, c, c->ss);

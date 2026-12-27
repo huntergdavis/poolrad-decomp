@@ -1,6 +1,7 @@
 /* OVL_006C_29AE, GAME.OVR unit 6Ch [29AEh,304Fh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(0709, 0D68)
@@ -102,25 +103,8 @@ enum {
 };
 
 /* Pushes an 8-bit value in AL as a 16-bit AX argument (preserving AH). */
-static void push_byte(machine *m, cpu *c, uint8_t value) {
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Pushes the far pointer ss:(bp - neg_off). */
-static void push_ss_off(machine *m, cpu *c, uint16_t neg_off) {
-    c->di = (uint16_t)(c->bp - neg_off);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Pushes the far pointer cs:off. */
-static void push_cs_off(machine *m, cpu *c, uint16_t off) {
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
 /* Pushes the current character far pointer from DS:5D94:5D92. */
 static void push_char_ptr(machine *m, cpu *c) {
     push16(m, c, rd16(m, c->ds, DS_CHAR_PTR_SEG));
@@ -153,12 +137,12 @@ static uint8_t read_class_mask(machine *m, cpu *c, uint8_t cls) {
 /* Displays a CS-string error message in color ERR_COLOR. */
 static bool show_error(machine *m, cpu *c, uint16_t buf_neg, uint16_t str_off,
                        uint16_t ret_b0b, uint16_t ret_d68) {
-    push_ss_off(m, c, buf_neg);
-    push_cs_off(m, c, str_off);
+    push_local_address(m, c, buf_neg);
+    push_cs_pointer(m, c, str_off);
     if (!call_0AF8_0B0B(m, c, ret_b0b)) {
         return false;
     }
-    push_byte(m, c, ERR_COLOR);
+    push_byte_arg(m, c, ERR_COLOR);
     return call_0709_0D68(m, c, ret_d68);
 }
 
@@ -336,15 +320,15 @@ static bool print_eligible_class(machine *m, cpu *c, uint16_t str_off,
                                  uint16_t r_b0b, uint16_t r_1037,
                                  uint16_t r_b98a, uint16_t r_b98b,
                                  uint16_t r_b98c, uint16_t r_626) {
-    push_byte(m, c, 6u);
-    push_byte(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_ROW)));
-    push_byte(m, c, 0x0Au);
-    push_ss_off(m, c, FRAME_BUF_221);
-    push_cs_off(m, c, str_off);
+    push_byte_arg(m, c, 6u);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_ROW)));
+    push_byte_arg(m, c, 0x0Au);
+    push_local_address(m, c, FRAME_BUF_221);
+    push_cs_pointer(m, c, str_off);
     if (!call_0AF8_0B0B(m, c, r_b0b)) {
         return false;
     }
-    push_ss_off(m, c, FRAME_BUF_121);
+    push_local_address(m, c, FRAME_BUF_121);
     set_al(c, read_class_level(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_CLS))));
     cbw(c);
     c->ax = inc16(c, c->ax);
@@ -355,7 +339,7 @@ static bool print_eligible_class(machine *m, cpu *c, uint16_t str_off,
     if (!call_0AF8_0B98(m, c, r_b98a)) {
         return false;
     }
-    push_cs_off(m, c, CS_SEP);
+    push_cs_pointer(m, c, CS_SEP);
     if (!call_0AF8_0B98(m, c, r_b98b)) {
         return false;
     }
@@ -578,19 +562,19 @@ static bool ovl_006c_29ae_body(machine *m, cpu *c) {
         }
     }
 
-    push_byte(m, c, 1u);
-    push_byte(m, c, 1u);
-    push_byte(m, c, 0x26u);
-    push_byte(m, c, 0x16u);
+    push_byte_arg(m, c, 1u);
+    push_byte_arg(m, c, 1u);
+    push_byte_arg(m, c, 0x26u);
+    push_byte_arg(m, c, 0x16u);
     if (!call_03F1_0137(m, c, 0x2D39u)) {
         return false;
     }
 
     wr8(m, c->ss, (uint16_t)(c->bp - FRAME_ROW), MENU_START_ROW);
     push_char_ptr(m, c);
-    push_byte(m, c, 4u);
-    push_byte(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_ROW)));
-    push_byte(m, c, 0u);
+    push_byte_arg(m, c, 4u);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_ROW)));
+    push_byte_arg(m, c, 0u);
     if (!call_00BA_1816(m, c, 0x2D54u)) {
         return false;
     }
@@ -600,10 +584,10 @@ static bool ovl_006c_29ae_body(machine *m, cpu *c) {
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = add16(c, c->ax, 4u);
     push16(m, c, c->ax);
-    push_byte(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_ROW)));
-    push_byte(m, c, 0x0Au);
-    push_ss_off(m, c, FRAME_BUF_2F);
-    push_cs_off(m, c, CS_HDR_FORMAT);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_ROW)));
+    push_byte_arg(m, c, 0x0Au);
+    push_local_address(m, c, FRAME_BUF_2F);
+    push_cs_pointer(m, c, CS_HDR_FORMAT);
     if (!call_0AF8_0B0B(m, c, 0x2D76u)) {
         return false;
     }
@@ -646,14 +630,14 @@ static bool ovl_006c_29ae_body(machine *m, cpu *c) {
         wr8(m, c->ss, (uint16_t)(c->bp - FRAME_CLS), inc8(c, cls));
     }
 
-    push_ss_off(m, c, FRAME_BUF_38);
-    push_cs_off(m, c, CS_PROMPT_TRAIN);
+    push_local_address(m, c, FRAME_BUF_38);
+    push_cs_pointer(m, c, CS_PROMPT_TRAIN);
     if (!call_0AF8_0B0B(m, c, 0x2E8Fu)) {
         return false;
     }
-    push_byte(m, c, 0x0Du);
-    push_byte(m, c, 0x0Au);
-    push_byte(m, c, 0x0Fu);
+    push_byte_arg(m, c, 0x0Du);
+    push_byte_arg(m, c, 0x0Au);
+    push_byte_arg(m, c, 0x0Fu);
     if (!call_03C5_0039(m, c, 0x2E9Du)) {
         return false;
     }
@@ -665,8 +649,8 @@ static bool ovl_006c_29ae_body(machine *m, cpu *c) {
         }
     }
 
-    push_ss_off(m, c, FRAME_BUF_34);
-    push_cs_off(m, c, CS_MSG_TRAINING);
+    push_local_address(m, c, FRAME_BUF_34);
+    push_cs_pointer(m, c, CS_MSG_TRAINING);
     if (!call_0AF8_0B0B(m, c, 0x2EB3u)) {
         return false;
     }
@@ -758,10 +742,10 @@ static bool ovl_006c_29ae_body(machine *m, cpu *c) {
         if ((int8_t)new_9b > (int8_t)old_9b) {
             wr16(m, c->ss, (uint16_t)(c->bp - FRAME_MENU_SEL), 0xFFFFu);
             for (;;) {
-                push_byte(m, c, 4u);
-                push_byte(m, c, 4u);
-                push_ss_off(m, c, FRAME_MENU_SEL);
-                push_ss_off(m, c, FRAME_FLAG_1C);
+                push_byte_arg(m, c, 4u);
+                push_byte_arg(m, c, 4u);
+                push_local_address(m, c, FRAME_MENU_SEL);
+                push_local_address(m, c, FRAME_FLAG_1C);
                 if (!call_0085_005C(m, c, 0x2F86u)) {
                     return false;
                 }
@@ -786,7 +770,7 @@ static bool ovl_006c_29ae_body(machine *m, cpu *c) {
     }
 
     push_char_ptr(m, c);
-    push_byte(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_TRAIN_MASK)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - FRAME_TRAIN_MASK)));
     if (!call_near_4235(m, c, 0x2FB4u)) {
         return false;
     }

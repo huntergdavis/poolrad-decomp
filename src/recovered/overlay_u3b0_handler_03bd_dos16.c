@@ -1,6 +1,7 @@
 /* OVL_03B0_03BD, GAME.OVR unit 3B0h [03BDh,06FBh).
  * Written by Gemini Helium (a rewrite of Qwen3.8-Flash-Next Coder's C) from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_NEAR(00CB)
@@ -58,12 +59,6 @@ enum {
     DS_6B32 = 0x6B32
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static void push_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 {
     c->di = off;
@@ -73,7 +68,7 @@ static void push_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 
 static bool call_01da(machine *m, cpu *c, uint16_t ret_ip)
 {
-    push_al(m, c, rd8(m, c->ds, DS_6B2B));
+    push_byte_arg(m, c, rd8(m, c->ds, DS_6B2B));
     push16(m, c, c->bp);
     return call_near_01DA(m, c, ret_ip);
 }
@@ -150,9 +145,9 @@ static bool init_menu(machine *m, cpu *c)
     uint8_t plen = rd8(m, c->ss, (uint16_t)(c->bp - LOC_PROMPT));
     cmp8(c, plen, 0);
     if (plen != 0) {
-        push_al(m, c, 0);
-        push_al(m, c, 0x18);
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_COLOR_12)));
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0x18);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_COLOR_12)));
         push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_PROMPT));
         if (!call_0709_0626(m, c, 0x047A))
             return false;
@@ -184,7 +179,7 @@ static bool step_animation(machine *m, cpu *c)
 
     c->ax = 3; push16(m, c, c->ax);
     c->ax = 3; push16(m, c, c->ax);
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG_0A)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG_0A)));
     set_al(c, rd8(m, c->ds, DS_6ABF));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
@@ -311,12 +306,12 @@ static bool handle_key(machine *m, cpu *c)
         return call_01da(m, c, 0x0609);
     }
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
     if (!call_0AF8_182A(m, c, 0x0615))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_KEY), get_al(c));
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
     push_ptr(m, c, c->cs, 0x037D);
     if (!call_0AF8_0DC0(m, c, 0x0626))
         return false;
@@ -376,7 +371,7 @@ static bool handle_key(machine *m, cpu *c)
     if (f0c == 0)
         return true;
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
     push_ptr(m, c, c->cs, 0x039D);
     if (!call_0AF8_0DC0(m, c, 0x06A5))
         return false;

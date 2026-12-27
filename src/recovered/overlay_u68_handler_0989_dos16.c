@@ -1,6 +1,7 @@
 /* OVL_0068_0989, GAME.OVR unit 68h [0989h,0D4Ch).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03C5, 002A)
@@ -31,50 +32,25 @@ enum {
     LOC_STR_3B = 0x3B
 };
 
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
-static void push_ss_local(machine *m, cpu *c, uint16_t neg)
-{
-    c->di = frame_off(c, neg);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t val)
-{
-    set_al(c, val);
-    push16(m, c, c->ax);
-}
-
 static bool push_prompt_and_read_key(machine *m, cpu *c, uint16_t ds_off,
                                      uint16_t r_b0b, uint16_t r_2a)
 {
-    push_ss_local(m, c, LOC_STR_33);
-    push_cs_off(m, c, 0x097A);
+    push_local_address_below(m, c, LOC_STR_33);
+    push_cs_pointer(m, c, 0x097A);
     if (!call_0AF8_0B0B(m, c, r_b0b))
         return false;
     c->di = ds_off;
     push16(m, c, c->ds);
     push16(m, c, c->di);
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
-    push_al(m, c, 1);
-    push_al(m, c, 0);
-    push_ss_local(m, c, LOC_EXTENDED);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0);
+    push_local_address_below(m, c, LOC_EXTENDED);
     if (!call_03C5_002A(m, c, r_2a))
         return false;
-    wr8(m, c->ss, frame_off(c, LOC_KEY), get_al(c));
+    wr8(m, c->ss, frame_below(c, LOC_KEY), get_al(c));
     return true;
 }
 
@@ -92,13 +68,13 @@ static bool handle_l_key(machine *m, cpu *c, uint16_t r_25)
     c->ax = or16(c, rd16(m, c->es, (uint16_t)(c->di + 0x0594)), 2);
     c->di = les(m, c, c->ds, 0x49D6);
     wr16(m, c->es, (uint16_t)(c->di + 0x0594), c->ax);
-    push_al(m, c, 1);
-    push_al(m, c, 2);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 2);
     if (!call_008C_0025(m, c, r_25))
         return false;
     c->ax = rd16(m, c->ds, 0x49E5);
     wr16(m, c->ds, 0x49ED, c->ax);
-    wr8(m, c->ss, frame_off(c, LOC_DONE), 1);
+    wr8(m, c->ss, frame_below(c, LOC_DONE), 1);
     return true;
 }
 
@@ -127,22 +103,22 @@ static bool rotate_dir(machine *m, cpu *c, uint16_t delta, bool call_8ae,
             return false;
     }
 
-    push_al(m, c, rd8(m, c->ds, 0x6AAD));
-    push_al(m, c, rd8(m, c->ds, 0x6AAE));
-    push_al(m, c, rd8(m, c->ds, 0x6AAF));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
     if (!call_03D5_002A(m, c, r_2a))
         return false;
     wr8(m, c->ds, 0x6AB0, get_al(c));
 
-    push_al(m, c, rd8(m, c->ds, 0x6AAD));
-    push_al(m, c, rd8(m, c->ds, 0x6AAE));
-    push_al(m, c, rd8(m, c->ds, 0x6AAF));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
     return call_03D5_0039(m, c, r_39);
 }
 
 static bool handle_mode1_normal_key(machine *m, cpu *c)
 {
-    uint8_t key = rd8(m, c->ss, frame_off(c, LOC_KEY));
+    uint8_t key = rd8(m, c->ss, frame_below(c, LOC_KEY));
     set_al(c, key);
 
     cmp8(c, key, 'A');
@@ -157,16 +133,16 @@ static bool handle_mode1_normal_key(machine *m, cpu *c)
             if (cur == 0)
                 c->ax = inc16(c, c->ax);
             wr8(m, c->ds, 0x6AAC, get_al(c));
-            push_al(m, c, rd8(m, c->ds, 0x6AAD));
-            push_al(m, c, rd8(m, c->ds, 0x6AAE));
-            push_al(m, c, rd8(m, c->ds, 0x6AAF));
+            push_byte_arg(m, c, rd8(m, c->ds, 0x6AAD));
+            push_byte_arg(m, c, rd8(m, c->ds, 0x6AAE));
+            push_byte_arg(m, c, rd8(m, c->ds, 0x6AAF));
             return call_03D5_0039(m, c, 0x0A12);
         }
-        push_ss_local(m, c, LOC_STR_3B);
-        push_cs_off(m, c, 0x097B);
+        push_local_address_below(m, c, LOC_STR_3B);
+        push_cs_pointer(m, c, 0x097B);
         if (!call_0AF8_0B0B(m, c, 0x0A23))
             return false;
-        push_al(m, c, 0x0E);
+        push_byte_arg(m, c, 0x0E);
         return call_0709_0D68(m, c, 0x0A2B);
     }
 
@@ -182,13 +158,13 @@ static bool handle_mode1_normal_key(machine *m, cpu *c)
 
     cmp8(c, key, 'V');
     if (key == 'V') {
-        push_ss_local(m, c, LOC_FLAG_2E);
+        push_local_address_below(m, c, LOC_FLAG_2E);
         return call_0085_0039(m, c, 0x0A52);
     }
 
     cmp8(c, key, 'E');
     if (key == 'E') {
-        wr8(m, c->ss, frame_off(c, LOC_DONE), 1);
+        wr8(m, c->ss, frame_below(c, LOC_DONE), 1);
         return true;
     }
 
@@ -206,14 +182,14 @@ static bool handle_mode1_normal_key(machine *m, cpu *c)
 
 static bool handle_mode1_extended_key(machine *m, cpu *c)
 {
-    uint8_t key = rd8(m, c->ss, frame_off(c, LOC_KEY));
+    uint8_t key = rd8(m, c->ss, frame_below(c, LOC_KEY));
     set_al(c, key);
 
     cmp8(c, key, 'H');
     if (key == 'H') {
         if (!call_near_068D(m, c, 0x0AB5))
             return false;
-        wr8(m, c->ss, frame_off(c, LOC_DONE), 1);
+        wr8(m, c->ss, frame_below(c, LOC_DONE), 1);
         return true;
     }
     cmp8(c, key, 'P');
@@ -226,7 +202,7 @@ static bool handle_mode1_extended_key(machine *m, cpu *c)
     if (key == 'M')
         return rotate_dir(m, c, 2, true, 0x0B5E, 0x0B6F, 0x0B83);
 
-    push_al(m, c, rd8(m, c->ss, frame_off(c, LOC_KEY)));
+    push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_KEY)));
     if (!call_0085_0052(m, c, 0x0B8E))
         return false;
     push16(m, c, rd16(m, c->ds, 0x5D94));
@@ -236,12 +212,12 @@ static bool handle_mode1_extended_key(machine *m, cpu *c)
 
 static bool run_mode1_loop(machine *m, cpu *c)
 {
-    wr8(m, c->ss, frame_off(c, LOC_DONE), 0);
+    wr8(m, c->ss, frame_below(c, LOC_DONE), 0);
     for (;;) {
         if (!push_prompt_and_read_key(m, c, 0x04B6, 0x09B7, 0x09D5))
             return false;
 
-        uint8_t ext = rd8(m, c->ss, frame_off(c, LOC_EXTENDED));
+        uint8_t ext = rd8(m, c->ss, frame_below(c, LOC_EXTENDED));
         cmp8(c, ext, 0);
         if (ext == 0) {
             if (!handle_mode1_normal_key(m, c))
@@ -253,7 +229,7 @@ static bool run_mode1_loop(machine *m, cpu *c)
 
         if (!call_00BA_290B(m, c, 0x0BA0))
             return false;
-        uint8_t done = rd8(m, c->ss, frame_off(c, LOC_DONE));
+        uint8_t done = rd8(m, c->ss, frame_below(c, LOC_DONE));
         cmp8(c, done, 0);
         if (done != 0)
             break;
@@ -264,12 +240,12 @@ static bool run_mode1_loop(machine *m, cpu *c)
 static bool draw_mode2_banner(machine *m, cpu *c, uint8_t a1, uint8_t a2,
                               uint16_t r_b0b, uint16_t r_34)
 {
-    push_ss_local(m, c, LOC_STR_37);
-    push_cs_off(m, c, 0x0984);
+    push_local_address_below(m, c, LOC_STR_37);
+    push_cs_pointer(m, c, 0x0984);
     if (!call_0AF8_0B0B(m, c, r_b0b))
         return false;
-    push_al(m, c, a1);
-    push_al(m, c, a2);
+    push_byte_arg(m, c, a1);
+    push_byte_arg(m, c, a2);
     return call_03E9_0034(m, c, r_34);
 }
 
@@ -288,26 +264,26 @@ static bool run_mode2_loop(machine *m, cpu *c)
             return false;
     }
 
-    wr8(m, c->ss, frame_off(c, LOC_DONE), 0);
+    wr8(m, c->ss, frame_below(c, LOC_DONE), 0);
     for (;;) {
         if (!push_prompt_and_read_key(m, c, 0x04DF, 0x0C27, 0x0C45))
             return false;
 
-        uint8_t ext = rd8(m, c->ss, frame_off(c, LOC_EXTENDED));
+        uint8_t ext = rd8(m, c->ss, frame_below(c, LOC_EXTENDED));
         cmp8(c, ext, 0);
         if (ext == 0) {
-            uint8_t key = rd8(m, c->ss, frame_off(c, LOC_KEY));
+            uint8_t key = rd8(m, c->ss, frame_below(c, LOC_KEY));
             set_al(c, key);
             cmp8(c, key, 'C');
             if (key == 'C') {
                 if (!call_0075_002A(m, c, 0x0C5A))
                     return false;
             } else if (cmp8(c, key, 'V'), key == 'V') {
-                push_ss_local(m, c, LOC_FLAG_2E);
+                push_local_address_below(m, c, LOC_FLAG_2E);
                 if (!call_0085_0039(m, c, 0x0C6A))
                     return false;
             } else if (cmp8(c, key, 'E'), key == 'E') {
-                wr8(m, c->ss, frame_off(c, LOC_DONE), 1);
+                wr8(m, c->ss, frame_below(c, LOC_DONE), 1);
             } else if (cmp8(c, key, 'S'), key == 'S') {
                 toggle_594_bit1(m, c);
             } else if (cmp8(c, key, 'L'), key == 'L') {
@@ -315,8 +291,8 @@ static bool run_mode2_loop(machine *m, cpu *c)
                     return false;
             }
         } else {
-            wr8(m, c->ss, frame_off(c, LOC_DONE), 1);
-            uint8_t key = rd8(m, c->ss, frame_off(c, LOC_KEY));
+            wr8(m, c->ss, frame_below(c, LOC_DONE), 1);
+            uint8_t key = rd8(m, c->ss, frame_below(c, LOC_KEY));
             set_al(c, key);
             cmp8(c, key, 'H');
             if (key == 'H') {
@@ -328,20 +304,20 @@ static bool run_mode2_loop(machine *m, cpu *c)
             } else if (cmp8(c, key, 'K'), key == 'K') {
                 wr8(m, c->ds, 0x6AAF, 6);
             } else {
-                push_al(m, c, rd8(m, c->ss, frame_off(c, LOC_KEY)));
+                push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, LOC_KEY)));
                 if (!call_0085_0052(m, c, 0x0CFD))
                     return false;
                 push16(m, c, rd16(m, c->ds, 0x5D94));
                 push16(m, c, rd16(m, c->ds, 0x5D92));
                 if (!call_00BA_0767(m, c, 0x0D0A))
                     return false;
-                wr8(m, c->ss, frame_off(c, LOC_DONE), 0);
+                wr8(m, c->ss, frame_below(c, LOC_DONE), 0);
             }
         }
 
         if (!call_00BA_290B(m, c, 0x0D13))
             return false;
-        uint8_t done = rd8(m, c->ss, frame_off(c, LOC_DONE));
+        uint8_t done = rd8(m, c->ss, frame_below(c, LOC_DONE));
         cmp8(c, done, 0);
         if (done != 0)
             break;
@@ -377,18 +353,18 @@ static bool body(machine *m, cpu *c)
     uint8_t init_flag = rd8(m, c->ds, 0x84E4);
     cmp8(c, init_flag, 0);
     if (init_flag == 0) {
-        push_al(m, c, 1);
-        push_al(m, c, 0x11);
-        push_al(m, c, 0x26);
-        push_al(m, c, 0x16);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 0x11);
+        push_byte_arg(m, c, 0x26);
+        push_byte_arg(m, c, 0x16);
         if (!call_03F1_0137(m, c, 0x0D3A))
             return false;
         wr8(m, c->ds, 0x84E4, 1);
     }
 
-    set_al(c, rd8(m, c->ss, frame_off(c, LOC_KEY)));
-    wr8(m, c->ss, frame_off(c, LOC_RESULT), get_al(c));
-    set_al(c, rd8(m, c->ss, frame_off(c, LOC_RESULT)));
+    set_al(c, rd8(m, c->ss, frame_below(c, LOC_KEY)));
+    wr8(m, c->ss, frame_below(c, LOC_RESULT), get_al(c));
+    set_al(c, rd8(m, c->ss, frame_below(c, LOC_RESULT)));
     return true;
 }
 

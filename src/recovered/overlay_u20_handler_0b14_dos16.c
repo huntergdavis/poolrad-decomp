@@ -1,27 +1,22 @@
 /* OVL_0020_0B14, GAME.OVR unit 20h [0B14h,0C06h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03F1, 02E8)
 DOS16_CALL_FAR(00BA, 0442)
 DOS16_CALL_FAR(03C5, 0034)
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool body(machine *m, cpu *c)
 {
     wr8(m, c->ss, (uint16_t)(c->bp - 0x18), 1);
-    push_al(m, c, 1);
-    push_al(m, c, 1);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
-    push_al(m, c, 0);
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0x0F);
     c->di = (uint16_t)(c->bp - 0x21);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -48,10 +43,10 @@ static bool body(machine *m, cpu *c)
         push16(m, c, c->ax);
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 0x1A)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 0x1C)));
-        push_al(m, c, 0);
-        push_al(m, c, 0);
-        push_al(m, c, 0);
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
         if (!call_00BA_0442(m, c, 0x0B76))
             return false;
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x1C));
@@ -84,16 +79,16 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x0BB4))
         return false;
 
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
-    push_al(m, c, 1);
-    push_al(m, c, 4);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 4);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 2)));
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 4)));
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     c->di = (uint16_t)(c->bp - 0x18);
     push16(m, c, c->ss);
     push16(m, c, c->di);

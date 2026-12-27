@@ -47,7 +47,7 @@ static bool count_matches(machine *m, cpu *c)
         if (!call_0AF8_0C10(m, c, 0x06D2))
             return false;
 
-        if (/* FLAGS: ZF returned by 0AF8:0C10 indicates equality. */ flag_z(c)) {
+        if (/* FLAGS: ZF returned by 0AF8:0C10 (equality) */ flag_z(c)) {
             uint8_t count = rd8(m, c->ds, DS_MATCH_COUNT);
             wr8(m, c->ds, DS_MATCH_COUNT, inc8(c, count));
         }

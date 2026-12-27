@@ -1,6 +1,7 @@
 /* OVL_002F_031A, GAME.OVR unit 2Fh [031Ah,05F9h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0096, 0039)
 DOS16_CALL_FAR(00BA, 2637)
@@ -46,25 +47,12 @@ static void push_far_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 }
 
 /* Push the address of local variable ss:(bp - disp). */
-static void push_local_addr(machine *m, cpu *c, uint16_t disp)
-{
-    c->di = (uint16_t)(c->bp - disp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Copy a CS text string into local buffer ss:(bp - disp) and pass it to 00BA:1693. */
 static bool show_cs_text(machine *m, cpu *c, uint16_t disp, uint16_t cs_off,
                          uint16_t ret_copy, uint16_t ret_show)
 {
-    push_local_addr(m, c, disp);
+    push_local_address(m, c, disp);
     c->di = cs_off;
     push16(m, c, c->cs);
     push16(m, c, c->di);
@@ -76,7 +64,7 @@ static bool show_cs_text(machine *m, cpu *c, uint16_t disp, uint16_t cs_off,
 /* Handle 'V' (call_0085_0039) or 'U' (call_0085_003E), then 0068:003E and optionally 00BA:2B88. */
 static bool handle_v_or_u(machine *m, cpu *c, bool is_u)
 {
-    push_local_addr(m, c, 2);
+    push_local_address(m, c, 2);
     if (is_u) {
         if (!call_0085_003E(m, c, 0x040A))
             return false;
@@ -188,7 +176,7 @@ static bool dispatch_cmd(machine *m, cpu *c, uint8_t cmd)
     cmp8(c, cmd, 0x4D);
     if (cmd == 0x4D) {
         push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
-        push_local_addr(m, c, 2);
+        push_local_address(m, c, 2);
         return call_near_09DF(m, c, 0x03AD);
     }
     cmp8(c, cmd, 0x56);
@@ -198,11 +186,11 @@ static bool dispatch_cmd(machine *m, cpu *c, uint8_t cmd)
     cmp8(c, cmd, 0x41);
     if (cmd == 0x41) {
         push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
-        push_al(m, c, 0xFF);
-        push_al(m, c, 1);
-        push_al(m, c, 0);
-        push_local_addr(m, c, 2);
-        push_local_addr(m, c, 0x0D);
+        push_byte_arg(m, c, 0xFF);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 0);
+        push_local_address(m, c, 2);
+        push_local_address(m, c, 0x0D);
         return call_0068_0075(m, c, 0x03F9);
     }
     cmp8(c, cmd, 0x55);
@@ -211,9 +199,9 @@ static bool dispatch_cmd(machine *m, cpu *c, uint8_t cmd)
 
     cmp8(c, cmd, 0x43);
     if (cmd == 0x43) {
-        push_al(m, c, 0);
-        push_al(m, c, 0);
-        push_local_addr(m, c, 2);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
+        push_local_address(m, c, 2);
         return call_0068_006B(m, c, 0x0437);
     }
     cmp8(c, cmd, 0x54);
@@ -247,7 +235,7 @@ static bool dispatch_cmd(machine *m, cpu *c, uint8_t cmd)
     cmp8(c, cmd, 0x44);
     if (cmd == 0x44) {
         push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
-        push_local_addr(m, c, 2);
+        push_local_address(m, c, 2);
         return call_near_0E45(m, c, 0x04A0);
     }
     cmp8(c, cmd, 0x32);
@@ -270,8 +258,8 @@ static bool dispatch_cmd(machine *m, cpu *c, uint8_t cmd)
         set_al(c, or8(c, get_al(c), get_al(c)));
         if (get_al(c) != 0) {
             push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
-            push_al(m, c, 3);
-            push_al(m, c, 0);
+            push_byte_arg(m, c, 3);
+            push_byte_arg(m, c, 0);
             if (!call_03E0_007F(m, c, 0x05A4))
                 return false;
             wr8(m, c->ss, (uint16_t)(c->bp - 2), 1);
@@ -310,10 +298,10 @@ static bool body(machine *m, cpu *c)
         c->di = les(m, c, c->es, (uint16_t)(c->di + 0x108));
         wr8(m, c->es, c->di, 0);
 
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0E)));
-        push_al(m, c, 0);
-        push_al(m, c, 1);
-        push_local_addr(m, c, 2);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x0E)));
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 1);
+        push_local_address(m, c, 2);
         if (!call_0096_0039(m, c, 0x036A))
             return false;
 
@@ -332,7 +320,7 @@ static bool body(machine *m, cpu *c)
             break;
 
         push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
-        push_local_addr(m, c, 1);
+        push_local_address(m, c, 1);
         if (!call_near_0666(m, c, 0x0397))
             return false;
 
@@ -344,8 +332,8 @@ static bool body(machine *m, cpu *c)
         cmp8(c, done, 0);
         if (done == 0) {
             push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
-            push_al(m, c, 2);
-            push_al(m, c, 1);
+            push_byte_arg(m, c, 2);
+            push_byte_arg(m, c, 1);
             if (!call_03E0_007F(m, c, 0x05D5))
                 return false;
             push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));

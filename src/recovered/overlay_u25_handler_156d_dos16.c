@@ -1,6 +1,7 @@
 /* OVL_0025_156D, GAME.OVR unit 25h [156Dh,1664h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0DC0)
 DOS16_CALL_FAR(0AF8, 0CBC)
@@ -24,14 +25,9 @@ enum {
     LOC_STR_202 = 0x202
 };
 
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
 static void src_char_di(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ss, frame_off(c, LOC_IDX)));
+    set_al(c, rd8(m, c->ss, frame_below(c, LOC_IDX)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_SRC_STR));
     c->di = add16(c, c->di, c->ax);
@@ -67,7 +63,7 @@ static bool process_char(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_SRC_STR));
     push16(m, c, c->es);
     push16(m, c, c->di);
-    set_al(c, rd8(m, c->ss, frame_off(c, LOC_IDX)));
+    set_al(c, rd8(m, c->ss, frame_below(c, LOC_IDX)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     push16(m, c, c->ax);
     c->ax = 1;
@@ -85,7 +81,7 @@ static bool process_char(machine *m, cpu *c)
     src_char_di(m, c);
     wr8(m, c->es, c->di, get_dl(c));
 
-    c->di = frame_off(c, LOC_STR_202);
+    c->di = frame_below(c, LOC_STR_202);
     push16(m, c, c->ss);
     push16(m, c, c->di);
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_DST_STR));
@@ -94,7 +90,7 @@ static bool process_char(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x1627))
         return false;
 
-    c->di = frame_off(c, LOC_STR_102);
+    c->di = frame_below(c, LOC_STR_102);
     push16(m, c, c->ss);
     push16(m, c, c->di);
     src_char_di(m, c);
@@ -119,26 +115,26 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->es, c->di, 0);
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_SRC_STR));
     set_al(c, rd8(m, c->es, c->di));
-    wr8(m, c->ss, frame_off(c, LOC_LEN), get_al(c));
+    wr8(m, c->ss, frame_below(c, LOC_LEN), get_al(c));
 
     set_al(c, 1);
-    uint8_t len = rd8(m, c->ss, frame_off(c, LOC_LEN));
+    uint8_t len = rd8(m, c->ss, frame_below(c, LOC_LEN));
     cmp8(c, get_al(c), len);
     if (get_al(c) > len)
         return true;
 
-    wr8(m, c->ss, frame_off(c, LOC_IDX), get_al(c));
+    wr8(m, c->ss, frame_below(c, LOC_IDX), get_al(c));
     for (;;) {
         if (!process_char(m, c))
             return false;
 
-        uint8_t idx = rd8(m, c->ss, frame_off(c, LOC_IDX));
+        uint8_t idx = rd8(m, c->ss, frame_below(c, LOC_IDX));
         set_al(c, idx);
-        len = rd8(m, c->ss, frame_off(c, LOC_LEN));
+        len = rd8(m, c->ss, frame_below(c, LOC_LEN));
         cmp8(c, idx, len);
         if (idx == len)
             break;
-        wr8(m, c->ss, frame_off(c, LOC_IDX), inc8(c, idx));
+        wr8(m, c->ss, frame_below(c, LOC_IDX), inc8(c, idx));
     }
     return true;
 }

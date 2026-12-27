@@ -2,6 +2,7 @@
  * Written by Gemini Helium from the disassembly, then made more readable;
  * checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 16EC)
@@ -23,12 +24,6 @@ static const uint16_t LOCAL_DELTA  = (uint16_t)(-0x0001);
 static const uint16_t LOCAL_WEIGHT = (uint16_t)(-0x0002);
 static const uint16_t LOCAL_IDX    = (uint16_t)(-0x0003);
 static const uint16_t LOCAL_BUF    = (uint16_t)(-0x000E);
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static uint8_t compute_weight(machine *m, cpu *c)
 {
@@ -110,8 +105,8 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, 0x024E))
         return false;
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_16EC(m, c, 0x0259))
         return false;
 
@@ -125,11 +120,11 @@ static bool body(machine *m, cpu *c)
     if (con >= 0x14) {
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_REC + 2)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_REC)));
-        push_al(m, c, 0x3E);
+        push_byte_arg(m, c, 0x3E);
         c->ax = 0x003C;
         push16(m, c, c->ax);
-        push_al(m, c, 0xFF);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 0xFF);
+        push_byte_arg(m, c, 1);
         return call_00B0_0052(m, c, 0x0282);
     }
 

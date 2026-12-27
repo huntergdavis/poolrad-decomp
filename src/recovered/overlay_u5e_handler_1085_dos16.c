@@ -1,6 +1,7 @@
 /* OVL_005E_1085, GAME.OVR unit 5Eh [1085h,1130h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 002F)
 
@@ -12,12 +13,6 @@ static void push_far(machine *m, cpu *c, uint16_t off)
 }
 
 /* MOV AL,value ; PUSH AX (AH keeps whatever it held). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Everything before 1127; false = a callee never returned. */
 static bool body(machine *m, cpu *c)
 {
@@ -48,7 +43,7 @@ static bool body(machine *m, cpu *c)
 
     /* 10B0: clear DS:681E, then call 00B0:002F with 1 and the pointer at bp+6 */
     wr8(m, c->ds, 0x681E, 0);
-    push_al(m, c, 0x01);
+    push_byte_arg(m, c, 0x01);
     push_far(m, c, (uint16_t)(c->bp + 6));
     if (!call_00B0_002F(m, c, 0x10C3))
         return false;
@@ -72,7 +67,7 @@ static bool body(machine *m, cpu *c)
         wr16(m, c->es, (uint16_t)(c->di + 0x0A), c->ax);
         wr16(m, c->es, (uint16_t)(c->di + 0x0C), c->dx);
 
-        push_al(m, c, 0x00);
+        push_byte_arg(m, c, 0x00);
         push_far(m, c, (uint16_t)(c->bp + 0x0A));
         if (!call_00B0_002F(m, c, 0x1104))
             return false;

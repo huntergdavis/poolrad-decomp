@@ -1,6 +1,7 @@
 /* OVL_005E_2414, GAME.OVR unit 5Eh [2414h,2574h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0085, 005C)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -26,12 +27,6 @@ enum {
     LOCAL_BUF_19 = 0x19,
     LOCAL_BUF_1A = 0x1A
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static void push_local_ptr(machine *m, cpu *c)
 {
@@ -67,8 +62,8 @@ static bool body(machine *m, cpu *c)
     uint8_t index = rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX));
     cmp8(c, index, 0);
     if (index == 0) { /* 2441 JNE 245B */
-        push_al(m, c, 0);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 1);
         c->di = (uint16_t)(c->bp - LOCAL_WORD_5);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -109,8 +104,8 @@ static bool body(machine *m, cpu *c)
         if (!call_00BA_2B88(m, c, 0x2496)) /* 2491 LCALL 00BA:2B88 */
             return false;
         push_local_ptr(m, c);
-        push_al(m, c, 3);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 3);
+        push_byte_arg(m, c, 1);
         if (!call_03E0_007F(m, c, 0x24A7)) /* 24A2 LCALL 03E0:007F */
             return false;
         push_local_ptr(m, c);
@@ -137,9 +132,9 @@ static bool body(machine *m, cpu *c)
     uint8_t div3 = rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_DIV3));
     cmp8(c, div3, 0);
     if (div3 == 0) { /* 24D9 JNE 2503 */
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX)));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_MODE)));
-        push_al(m, c, 1);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_INDEX)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_MODE)));
+        push_byte_arg(m, c, 1);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_PTR));
         push16(m, c, c->es);
         push16(m, c, c->di);
@@ -165,8 +160,8 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, 0x251F)) /* 251A LCALL 0AF8:0B0B */
         return false;
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_16EC(m, c, 0x252A)) /* 2525 LCALL 00BA:16EC */
         return false;
 

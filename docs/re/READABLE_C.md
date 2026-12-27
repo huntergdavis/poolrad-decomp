@@ -17,6 +17,7 @@ from the evidence document, the checker or test it names, or a matching name and
 | `machine` | one case per instruction, a table indexed by IP, or a register machine of its own that keeps registers, return addresses and flags by hand; also a function that only hands over to one | no |
 
 Register-level helpers of `dos16.h` (`cpu->di`, `push16`, `cmp8`) are allowed.
+The copies replaced by the shared-helper change on 2026-12-26 use the shared header without changing register, flag, or memory-access behavior.
 
 **Reads of FLAGS** (in a condition, an assignment, a `?:`, a macro or one of the repository's own headers) are allowed only where the original really uses a flag that no plain comparison of values
 expresses: the carry of a multi-word addition, an overflow, a flag that a call returns. The reason stands in a comment

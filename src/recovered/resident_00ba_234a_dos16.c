@@ -1,6 +1,7 @@
 /* RES_00BA_234A, START.EXE segment BAh [234Ah,23B7h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_NEAR(16EC)
@@ -27,12 +28,6 @@ enum {
 };
 
 /* MOV AL,value; PUSH AX. The high byte pushed is whatever AH holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Copy a Pascal string from CS:src_off into the local buffer at [bp - 0x29]. */
 static bool copy_cs_string(machine *m, cpu *c, uint16_t src_off, uint16_t ret_ip)
 {
@@ -70,8 +65,8 @@ static bool body(machine *m, cpu *c)
     c->di = (uint16_t)(c->bp - 0x29);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     if (!call_near_16EC(m, c, 0x239E))
         return false;
 

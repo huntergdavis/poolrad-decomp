@@ -1,6 +1,7 @@
 /* OVL_0038_1399, GAME.OVR unit 38h [1399h,1452h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 16EC)
@@ -8,19 +9,7 @@ DOS16_CALL_NEAR(001F)
 DOS16_CALL_NEAR(0058)
 
 /* Push the far pointer stored in the frame: segment first, then offset. */
-static void push_frame_pointer(machine *m, cpu *c, uint16_t slot)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
-}
-
 /* MOV AL, value; PUSH AX (preserves AH). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool body(machine *m, cpu *c)
 {
     c->sp = sub16(c, c->sp, 0x10);
@@ -30,7 +19,7 @@ static bool body(machine *m, cpu *c)
     if (flag != 0)
         return true;
 
-    push_frame_pointer(m, c, 0x0C);
+    push_frame_far_pointer(m, c, 0x0C);
     c->di = (uint16_t)(c->bp - 0x08);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -40,8 +29,8 @@ static bool body(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x13BE))
         return false;
 
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_16EC(m, c, 0x13C9))
         return false;
 
@@ -76,10 +65,10 @@ static bool body(machine *m, cpu *c)
         uint8_t b = rd8(m, c->es, (uint16_t)(c->di + 3));
         wr8(m, c->es, (uint16_t)(c->di + 3), sub8(c, b, 0x10));
 
-        push_frame_pointer(m, c, 0x0C);
-        push_al(m, c, 0x39);
+        push_frame_far_pointer(m, c, 0x0C);
+        push_byte_arg(m, c, 0x39);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + 0x08));
-        push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 3)));
+        push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 3)));
         c->ax = 0xA8C0;
         push16(m, c, c->ax);
         if (!call_near_001F(m, c, 0x142A))
@@ -90,8 +79,8 @@ static bool body(machine *m, cpu *c)
         return true;
     }
 
-    push_frame_pointer(m, c, 0x0C);
-    push_al(m, c, 8);
+    push_frame_far_pointer(m, c, 0x0C);
+    push_byte_arg(m, c, 8);
     c->di = (uint16_t)(c->bp - 0x0F);
     push16(m, c, c->ss);
     push16(m, c, c->di);

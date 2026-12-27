@@ -1,6 +1,7 @@
 /* OVL_0086_151B, GAME.OVR unit 86h [151Bh,1650h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(00BA, 2199)
@@ -13,12 +14,6 @@ enum {
     LOC_COUNT = 0x06,
     LOC_TXT_12 = 0x12
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static uint16_t slot_offset(machine *m, cpu *c)
 {
@@ -92,7 +87,7 @@ static bool process_entries(machine *m, cpu *c)
             off = slot_offset(m, c);
             push16(m, c, rd16(m, c->ds, (uint16_t)(off + 0x6C93)));
             push16(m, c, rd16(m, c->ds, (uint16_t)(off + 0x6C91)));
-            push_al(m, c, 0x35);
+            push_byte_arg(m, c, 0x35);
             c->di = (uint16_t)(c->bp - LOC_BUF_05);
             push16(m, c, c->ss);
             push16(m, c, c->di);
@@ -137,19 +132,19 @@ static void ovl_0086_151b(machine *m, cpu *c)
     c->sp = sub16(c, c->sp, 0x12);
 
     wr8(m, c->ds, 0x6820, 1);
-    push_al(m, c, 4);
-    push_al(m, c, 4);
+    push_byte_arg(m, c, 4);
+    push_byte_arg(m, c, 4);
     if (!call_00B0_0048(m, c, 0x1531)) return;
     wr8(m, c->ds, 0x4844, get_al(c));
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT), rd8(m, c->ds, 0x6C94));
 
     if (!process_entries(m, c)) return;
 
-    push_al(m, c, rd8(m, c->ds, 0x681B));
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     c->di = (uint16_t)(c->bp - LOC_TXT_12);
     push16(m, c, c->ss);
     push16(m, c, c->di);

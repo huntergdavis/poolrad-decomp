@@ -1,6 +1,7 @@
 /* OVL_0038_09C0, GAME.OVR unit 38h [09C0h,0A3Dh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_NEAR(0000)
@@ -28,12 +29,6 @@ static void push_record(machine *m, cpu *c)
 }
 
 /* MOV AL,value; PUSH AX (the high byte pushed is whatever AH already holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* The address of the length byte of the item pointer: ES:[DI+3] after LES. */
 static uint16_t item_key(machine *m, cpu *c)
 {
@@ -46,7 +41,7 @@ static uint16_t item_key(machine *m, cpu *c)
 static bool body(machine *m, cpu *c)
 {
     /* 09C6: MOV AL,1 / PUSH AX */
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
 
     /* 09C9: LES DI,PTR[BP+8] / MOV AL,BYTE ES:[DI+3] */
     uint16_t key = item_key(m, c);
@@ -79,7 +74,7 @@ static bool body(machine *m, cpu *c)
         return true;
 
     /* 09EB: MOV AL,0 / PUSH AX, then PUSH CS / CALL 0 */
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_near_0000(m, c, 0x09F2))
         return false;
 
@@ -97,8 +92,8 @@ static bool body(machine *m, cpu *c)
         return false;
 
     /* 0A07: MOV AL,0Ah / PUSH AX / MOV AL,1 / PUSH AX */
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_16EC(m, c, 0x0A12))
         return false;
 
@@ -117,7 +112,7 @@ static bool body(machine *m, cpu *c)
 
     /* 0A23: push the record pointer, 0001Ch, then DX and AX cleared to zero */
     push_record(m, c);
-    push_al(m, c, 0x1C);
+    push_byte_arg(m, c, 0x1C);
     c->ax = xor16(c, c->ax, c->ax);
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);

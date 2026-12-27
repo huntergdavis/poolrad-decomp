@@ -1,6 +1,7 @@
 /* OVL_005E_37E4, GAME.OVR unit 5Eh [37E4h,39C9h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(1085)
 DOS16_CALL_FAR(00BA, 2433)
@@ -26,12 +27,6 @@ static void push_far_at(machine *m, cpu *c, uint16_t seg, uint16_t off)
 {
     push16(m, c, rd16(m, seg, (uint16_t)(off + 2)));
     push16(m, c, rd16(m, seg, off));
-}
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
 }
 
 static uint16_t load_rec_108(machine *m, cpu *c)
@@ -226,7 +221,7 @@ static bool search_candidates(machine *m, cpu *c)
 
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_TRIES), 0x14);
         push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_BYTE_A)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_BYTE_A)));
         if (!call_00BA_2433(m, c, 0x38B3))
             return false;
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT), get_al(c));
@@ -246,8 +241,8 @@ static bool search_candidates(machine *m, cpu *c)
                 break;
 
             wr8(m, c->ss, (uint16_t)(c->bp - LOC_TRIES), dec8(c, tries));
-            push_al(m, c, 1);
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT)));
+            push_byte_arg(m, c, 1);
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT)));
             if (!call_00B0_0048(m, c, 0x38E0))
                 return false;
             wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX), get_al(c));

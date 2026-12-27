@@ -1,6 +1,7 @@
 /* OVL_0077_14D0, GAME.OVR unit 77h [14D0h,1718h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 1693)
@@ -25,12 +26,6 @@ static void push_far_at(machine *m, cpu *c, uint16_t seg, uint16_t off)
     push16(m, c, rd16(m, seg, off));
 }
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool show_cs_text(machine *m, cpu *c, uint16_t buf_loc, uint16_t cs_off, uint16_t ret_copy, uint16_t ret_show)
 {
     c->di = (uint16_t)(c->bp - buf_loc);
@@ -47,10 +42,10 @@ static bool show_cs_text(machine *m, cpu *c, uint16_t buf_loc, uint16_t cs_off, 
 static bool call_b0_0025_with_flag(machine *m, cpu *c, uint8_t flag, uint16_t ret_ip)
 {
     c->di = les(m, c, c->ss, ARG_ITEM + c->bp);
-    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x3E)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x3E)));
     push_far_at(m, c, c->ss, (uint16_t)(c->bp - LOC_REC));
     push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_ITEM));
-    push_al(m, c, flag);
+    push_byte_arg(m, c, flag);
     return call_00B0_0025(m, c, ret_ip);
 }
 
@@ -174,10 +169,10 @@ static bool handle_slot_occupied(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_REC));
     c->di = add16(c, c->di, c->ax);
     push_far_at(m, c, c->es, (uint16_t)(c->di + 0xCC));
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_00BA_0442(m, c, 0x16B8))
         return false;
 

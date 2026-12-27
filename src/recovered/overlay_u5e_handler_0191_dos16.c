@@ -1,6 +1,7 @@
 /* OVL_005E_0191, GAME.OVR unit 5Eh [0191h,0232h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 004D)
 DOS16_CALL_NEAR(2574)
@@ -18,12 +19,6 @@ static void push_far_at(machine *m, cpu *c, uint16_t seg, uint16_t off)
     push16(m, c, rd16(m, seg, off));
 }
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static uint16_t indexed_a_addr(machine *m, cpu *c)
 {
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_IDX)));
@@ -36,9 +31,9 @@ static uint16_t indexed_a_addr(machine *m, cpu *c)
 static bool body(machine *m, cpu *c)
 {
     uint16_t off = indexed_a_addr(m, c);
-    push_al(m, c, rd8(m, c->es, (uint16_t)(off + 0x114)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(off + 0x114)));
     off = indexed_a_addr(m, c);
-    push_al(m, c, rd8(m, c->es, (uint16_t)(off + 0x116)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(off + 0x116)));
     if (!call_00B0_004D(m, c, 0x01B9))
         return false;
 
@@ -73,12 +68,12 @@ static bool body(machine *m, cpu *c)
     }
 
     wr8(m, c->ds, 0x6819, 0);
-    push_al(m, c, 4);
+    push_byte_arg(m, c, 4);
     push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_A));
     if (!call_00B0_002F(m, c, 0x0220))
         return false;
 
-    push_al(m, c, 5);
+    push_byte_arg(m, c, 5);
     push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_B));
     return call_00B0_002F(m, c, 0x022E);
 }

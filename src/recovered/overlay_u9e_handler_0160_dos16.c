@@ -1,6 +1,7 @@
 /* OVL_009E_0160, GAME.OVR unit 9Eh [0160h,02FAh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 2199)
 DOS16_CALL_FAR(0AF8, 0DC0)
@@ -39,12 +40,6 @@ static void push_ss_ptr(machine *m, cpu *c, uint16_t off)
 }
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Copy BUF_LEN bytes between DS:671B and local buffer ss:(bp - 0xD8). */
 static bool copy_buf_671b(machine *m, cpu *c, bool save, uint16_t ret_ip)
 {
@@ -88,7 +83,7 @@ static bool check_mode_5_match(machine *m, cpu *c)
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 0xE3)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     push16(m, c, c->ax);
-    push_al(m, c, 0xFF);
+    push_byte_arg(m, c, 0xFF);
     push_ss_ptr(m, c, (uint16_t)(c->bp - 0xDC));
     if (!call_03E0_0066(m, c, 0x0247))
         return false;
@@ -152,7 +147,7 @@ static bool search_list(machine *m, cpu *c)
             break;
 
         push_ss_ptr(m, c, (uint16_t)(c->bp - 0xDC));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
         c->di = (uint16_t)(c->bp - 0xE0);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -192,7 +187,7 @@ static bool body(machine *m, cpu *c)
     wr16(m, c->ss, (uint16_t)(c->bp - 0xDA), c->dx);
 
     push_ss_ptr(m, c, (uint16_t)(c->bp + ARG_PTR));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
     c->di = (uint16_t)(c->bp - 0xE0);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -203,7 +198,7 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) != 0) {
         wr8(m, c->ss, (uint16_t)(c->bp - 0xE1), 1);
     } else {
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
         c->di = CS_SET_0140;
         push16(m, c, c->cs);
         push16(m, c, c->di);
@@ -218,10 +213,10 @@ static bool body(machine *m, cpu *c)
     uint8_t found = rd8(m, c->ss, (uint16_t)(c->bp - 0xE1));
     cmp8(c, found, 0);
     if (found != 0) {
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
         push_ss_ptr(m, c, (uint16_t)(c->bp + ARG_PTR));
         push_ss_ptr(m, c, (uint16_t)(c->bp - 0xE0));
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 0);
         return call_near_0000(m, c, 0x02F4);
     }
     return true;

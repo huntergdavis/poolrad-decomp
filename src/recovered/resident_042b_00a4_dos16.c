@@ -1,6 +1,7 @@
 /* RES_042B_00A4, START.EXE segment 42Bh [00A4h,0390h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0802, 0212)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -52,23 +53,10 @@ enum {
     DS_8608 = 0x8608,
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static void push_ds_off(machine *m, cpu *c, uint16_t off)
 {
     c->di = off;
     push16(m, c, c->ds);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
     push16(m, c, c->di);
 }
 
@@ -90,7 +78,7 @@ static bool print_8608_cs_msg(machine *m, cpu *c, uint16_t cs_off,
                               uint16_t ret_919, uint16_t ret_84a)
 {
     push_ds_off(m, c, DS_8608);
-    push_cs_off(m, c, cs_off);
+    push_cs_pointer(m, c, cs_off);
     c->ax = xor16(c, c->ax, c->ax);
     push16(m, c, c->ax);
     if (!call_0AF8_0919(m, c, ret_919))
@@ -133,7 +121,7 @@ static bool body(machine *m, cpu *c)
     c->di = (uint16_t)(c->bp - 9);
     push16(m, c, c->ss);
     push16(m, c, c->di);
-    push_cs_off(m, c, 0x0000);
+    push_cs_pointer(m, c, 0x0000);
     if (!call_0AF8_0B0B(m, c, 0x00BE))
         return false;
     if (!call_0AA2_0012(m, c, 0x00C3))
@@ -142,7 +130,7 @@ static bool body(machine *m, cpu *c)
     /* Loop until [0x49CD] becomes 0. */
     for (;;) {
         push_ds_off(m, c, DS_494D);
-        push_cs_off(m, c, 0x0009);
+        push_cs_pointer(m, c, 0x0009);
         if (!call_0AF8_13E2(m, c, 0x00D2))
             return false;
 
@@ -177,7 +165,7 @@ static bool body(machine *m, cpu *c)
 
     wr8(m, c->ds, 0x84F0, 0);
     push_ds_off(m, c, DS_484D);
-    push_cs_off(m, c, 0x002E);
+    push_cs_pointer(m, c, 0x002E);
     if (!call_0AF8_04F7(m, c, 0x0133))
         return false;
 
@@ -200,7 +188,7 @@ static bool body(machine *m, cpu *c)
         return false;
 
     wr8(m, c->ds, 0x4A03, 0x0F);
-    push_al(m, c, 0x10);
+    push_byte_arg(m, c, 0x10);
     push_ds_off(m, c, DS_4A02);
     if (!call_0A32_000B(m, c, 0x0188))
         return false;
@@ -216,15 +204,15 @@ static bool body(machine *m, cpu *c)
     cmp8(c, ch, 0x45);
     if (ch == 0x45) {
         wr8(m, c->ds, DS_4A1E, 1);
-        push_al(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0D);
         if (!call_0464_00CF(m, c, 0x01A8))
             return false;
         wr8(m, c->ds, DS_4A1B, 0);
         wr8(m, c->ds, DS_4A1A, 0);
-        push_al(m, c, rd8(m, c->ds, DS_4A1B));
+        push_byte_arg(m, c, rd8(m, c->ds, DS_4A1B));
         if (!call_0709_0071(m, c, 0x01BB))
             return false;
-        push_al(m, c, rd8(m, c->ds, DS_4A1A));
+        push_byte_arg(m, c, rd8(m, c->ds, DS_4A1A));
         if (!call_0709_00A0(m, c, 0x01C4))
             return false;
     } else {
@@ -232,12 +220,12 @@ static bool body(machine *m, cpu *c)
         if (ch == 0x54) {
             wr8(m, c->ds, DS_4A1E, 2);
             adjust_4408_440a(m, c);
-            push_al(m, c, 9);
+            push_byte_arg(m, c, 9);
             if (!call_0464_00CF(m, c, 0x01F7))
                 return false;
         } else {
             wr8(m, c->ds, DS_4A1E, 0);
-            push_al(m, c, 4);
+            push_byte_arg(m, c, 4);
             if (!call_0464_00CF(m, c, 0x0206))
                 return false;
         }
@@ -282,7 +270,7 @@ static bool body(machine *m, cpu *c)
         if (!call_0464_00FF(m, c, 0x0240))
             return false;
         push_ds_off(m, c, DS_8608);
-        push_cs_off(m, c, 0x004F);
+        push_cs_pointer(m, c, 0x004F);
         c->ax = xor16(c, c->ax, c->ax);
         push16(m, c, c->ax);
         if (!call_0AF8_0919(m, c, 0x0252))
@@ -301,7 +289,7 @@ static bool body(machine *m, cpu *c)
         push16(m, c, c->ax);
         if (!call_0AF8_09AF(m, c, 0x026F))
             return false;
-        push_cs_off(m, c, 0x0079);
+        push_cs_pointer(m, c, 0x0079);
         c->ax = xor16(c, c->ax, c->ax);
         push16(m, c, c->ax);
         if (!call_0AF8_0919(m, c, 0x027C))

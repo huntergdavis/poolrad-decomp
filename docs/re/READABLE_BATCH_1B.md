@@ -81,8 +81,9 @@ Controls changing only those loads or their order in main matched all traces
 of the two rows. Two known differences from the original **already exist on
 main and are not changed here**: OVL_006C_056C reuses the byte from 0661 at
 066C, and OVL_0036_002D reuses the compared DS:465Ch byte for the increments
-in the first three loops (0137, 02D1, 0365). Its fourth increment, at 0509,
-was repaired to reread the byte on the continuing path after 052E/0533.
+in the first three loops (0137, 02D1, 0365). Pre-batch main [deaad93c](https://github.com/huntergdavis/poolrad-decomp/blob/deaad93cdfb328a6ebc0938d9ae6097b6701c10c/src/recovered/overlay_u36_handler_002d_dos16.c#L309-L313)
+already reread DS:465C separately for INC 0509 on the continuing path after 052E/0533.
+Batch 1b did not repair that read.
 
 ## Earlier routines (87)
 
@@ -91,14 +92,14 @@ was repaired to reread the byte on the continuing path after 052E/0533.
 | OVL_0019_00FD | 1 | 0 | — | 29 | — |
 | OVL_001C_0001 | 4 | 0 | — | 33 | — |
 | OVL_001C_0994 | 1 | 0 | — | 46 | — |
-| OVL_001C_10D1 | 1 | 1 | ZF from 0AF8:0C10 (equality) | 68 | — |
+| OVL_001C_10D1 | 1 | 1 | ZF returned by 0AF8:0C10 (equality) | 68 | — |
 | OVL_001C_179B | 8 | 0 | — | 63 | — |
 | OVL_001C_2AA2 | 1 | 0 | — | 41 | — |
 | OVL_001C_2F2D | 1 | 0 | — | 121 | — |
 | OVL_001E_0401 | 4 | 0 | — | 60 | — |
 | OVL_0025_156D | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 30 | — |
 | OVL_0025_1684 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 52 | — |
-| OVL_0025_1A6F | 1 | 1 | ZF from 0AF8:0C10 (equality) | 30 | — |
+| OVL_0025_1A6F | 1 | 1 | ZF returned by 0AF8:0C10 (equality) | 30 | — |
 | OVL_002F_0666 | 2 | 2 | 2 × ZF from 0AF8:0DC0 (membership) | 80 | — |
 | OVL_002F_0E45 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 73 | — |
 | OVL_002F_10F6 | 3 | 1 | ZF from 0AF8:0DC0 (membership) | 57 | — |
@@ -123,22 +124,22 @@ was repaired to reread the byte on the continuing path after 052E/0533.
 | OVL_005E_2DFA | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 153 | — |
 | OVL_005E_3558 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 79 | — |
 | OVL_005E_39D2 | 2 | 0 | — | 44 | — |
-| OVL_005E_3B93 | 3 | 1 | ZF from 0AF8:0C10 (equality) | 49 | — |
+| OVL_005E_3B93 | 3 | 1 | ZF returned by 0AF8:0C10 (equality) | 49 | — |
 | OVL_0068_073B | 6 | 0 | — | 47 | — |
-| OVL_0068_0D6D | 2 | 2 | 2 × ZF from 0AF8:0C10 (equality) | 136 | — |
+| OVL_0068_0D6D | 2 | 2 | 2 × ZF returned by 0AF8:0C10 (equality) | 136 | — |
 | OVL_006A_13F1 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 66 | — |
 | OVL_006A_1780 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 61 | — |
 | OVL_006A_1A97 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 69 | — |
 | OVL_006A_1C59 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 78 | — |
 | OVL_006A_1E6F | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 74 | — |
-| OVL_006C_0161 | 3 | 3 | 2 × ZF from 0AF8:0DC0 (membership); ZF from 0AF8:0C10 (equality) | 133 | — |
+| OVL_006C_0161 | 3 | 3 | 2 × ZF from 0AF8:0DC0 (membership); ZF returned by 0AF8:0C10 (equality) | 133 | — |
 | OVL_006C_056C | 25 | 1 | ZF from 0AF8:0DC0 (membership) | 256 | — |
 | OVL_006C_1F37 | 4 | 0 | — | 65 | — |
-| OVL_006C_306D | 1 | 1 | ZF from 0AF8:0C10 (equality) | 94 | — |
+| OVL_006C_306D | 1 | 1 | ZF returned by 0AF8:0C10 (equality) | 94 | — |
 | OVL_006C_34DF | 1 | 0 | — | 47 | — |
 | OVL_006C_382D | 3 | 3 | 3 × ZF from 0AF8:0DC0 (membership) | 215 | — |
 | OVL_006C_42ED | 1 | 0 | — | 59 | 43BE fall-through; 43C7 taken |
-| OVL_006F_0010 | 1 | 1 | ZF from 0AF8:0C10 (equality) | 58 | — |
+| OVL_006F_0010 | 1 | 1 | ZF returned by 0AF8:0C10 (equality) | 58 | — |
 | OVL_006F_0482 | 3 | 0 | — | 56 | — |
 | OVL_006F_1262 | 1 | 0 | — | 54 | — |
 | OVL_006F_1602 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 154 | 1737 fall-through; 19AF taken |
@@ -164,17 +165,17 @@ was repaired to reread the byte on the continuing path after 052E/0533.
 | OVL_009E_1869 | 3 | 0 | — | 49 | — |
 | OVL_03B0_03BD | 2 | 2 | 2 × ZF from 0AF8:0DC0 (membership) | 126 | — |
 | OVL_03B0_10D1 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 44 | — |
-| OVL_03B9_00A2 | 4 | 4 | 4 × ZF from 0AF8:0C10 (equality) | 67 | — |
+| OVL_03B9_00A2 | 4 | 4 | 4 × ZF returned by 0AF8:0C10 (equality) | 67 | — |
 | OVL_03B9_0697 | 1 | 0 | — | 43 | — |
 | OVL_03BD_10C7 | 2 | 0 | — | 57 | — |
 | OVL_03C6_00E3 | 1 | 0 | — | 42 | — |
 | OVL_03CE_0022 | 3 | 0 | — | 50 | — |
-| OVL_03CE_01C8 | 6 | 5 | 5 × ZF from 0AF8:0C10 (equality) | 78 | — |
+| OVL_03CE_01C8 | 6 | 5 | 5 × ZF returned by 0AF8:0C10 (equality) | 78 | — |
 | OVL_03D2_0004 | 1 | 0 | — | 53 | — |
-| RES_0000_00F6 | 1 | 1 | ZF from 0AF8:0C10 (equality) | 22 | — |
+| RES_0000_00F6 | 1 | 1 | ZF returned by 0AF8:0C10 (equality) | 22 | — |
 | RES_00BA_0442 | 1 | 0 | — | 97 | — |
 | RES_00BA_2C48 | 1 | 1 | ZF from 0AF8:0DC0 (membership) | 69 | — |
-| RES_0802_0356 | 1 | 1 | ZF from 0AF8:0C10 (equality) | 46 | — |
+| RES_0802_0356 | 1 | 1 | ZF returned by 0AF8:0C10 (equality) | 46 | — |
 
 ## Remaining borderline routines from batch 1 (20)
 
@@ -199,4 +200,4 @@ was repaired to reread the byte on the continuing path after 052E/0533.
 | OVL_03B9_048F | 4 | 0 | — | 5 | — |
 | RES_00BA_2228 | 9 | 1 | ZF from 0AF8:0DC0 (membership) | 8 | — |
 | RES_0464_0111 | 1 | 0 | — | 17 | — |
-| RES_0899_0059 | 9 | 2 | ZF from 0AF8:0DC0 (membership); ZF from 0AF8:0C10 (equality) | 17 | — |
+| RES_0899_0059 | 9 | 2 | ZF from 0AF8:0DC0 (membership); ZF returned by 0AF8:0C10 (equality) | 17 | — |

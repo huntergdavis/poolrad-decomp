@@ -1,6 +1,7 @@
 /* RES_00BA_2B88, START.EXE segment BAh [2B88h,2C19h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E0, 002A)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -18,22 +19,16 @@ enum {
 };
 
 /* MOV AL,value; PUSH AX. The high byte pushed is whatever AH holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Draw a framed box with empty title string at CS:2B87. */
 static bool draw_box(machine *m, cpu *c, uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2,
                      uint16_t ret_str, uint16_t ret_draw)
 {
-    push_al(m, c, x1);
-    push_al(m, c, y1);
-    push_al(m, c, x2);
-    push_al(m, c, y2);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, x1);
+    push_byte_arg(m, c, y1);
+    push_byte_arg(m, c, x2);
+    push_byte_arg(m, c, y2);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
 
     c->di = (uint16_t)(c->bp - 1);
     push16(m, c, c->ss);
@@ -69,17 +64,17 @@ static bool body(machine *m, cpu *c)
     if (!draw_box(m, c, 0x17, 0x01, 0x26, 0x15, 0x2BDA, 0x2BDF))
         return false;
 
-    push_al(m, c, 0x00);
-    push_al(m, c, 0x17);
-    push_al(m, c, 0x27);
-    push_al(m, c, 0x18);
+    push_byte_arg(m, c, 0x00);
+    push_byte_arg(m, c, 0x17);
+    push_byte_arg(m, c, 0x27);
+    push_byte_arg(m, c, 0x18);
     if (!call_03F1_0137(m, c, 0x2BF0))
         return false;
 
     push_view_coord(m, c, VIEW_X);
     push_view_coord(m, c, VIEW_Y);
-    push_al(m, c, 0xFF);
-    push_al(m, c, 0x08);
+    push_byte_arg(m, c, 0xFF);
+    push_byte_arg(m, c, 0x08);
     return call_03E0_0052(m, c, 0x2C15);
 }
 

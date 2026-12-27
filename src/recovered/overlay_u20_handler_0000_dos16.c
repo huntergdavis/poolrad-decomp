@@ -1,6 +1,7 @@
 /* OVL_0020_0000, GAME.OVR unit 20h [0000h,0355h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(0AF8, 023F)
@@ -42,12 +43,6 @@ enum {
     DS_84D4 = 0x84D4,
     DS_84D5 = 0x84D5
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static void push_fp(machine *m, cpu *c, uint16_t disp)
 {
@@ -104,7 +99,7 @@ static bool clone_item(machine *m, cpu *c, bool has_prev,
 
     push_fp(m, c, LOC_PTR);
     push_fp(m, c, LOC_ITEM);
-    push_al(m, c, 0); push_al(m, c, 0); push_al(m, c, 0); push_al(m, c, 0);
+    push_byte_arg(m, c, 0); push_byte_arg(m, c, 0); push_byte_arg(m, c, 0); push_byte_arg(m, c, 0);
     if (!call_00BA_0442(m, c, r_442)) return false;
 
     c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_ITEM));
@@ -224,7 +219,7 @@ static bool collect_from_party(machine *m, cpu *c)
                         uint8_t cnt = rd8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT));
                         cmp8(c, cnt, 8);
                         if (cnt < 8) {
-                            push_al(m, c, 1); push_al(m, c, 0x0A);
+                            push_byte_arg(m, c, 1); push_byte_arg(m, c, 0x0A);
                             if (!call_00B0_0048(m, c, 0x0133)) return false;
                             cmp8(c, get_al(c), 3);
                             take = (get_al(c) <= 3);

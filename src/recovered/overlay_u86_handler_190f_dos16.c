@@ -1,6 +1,7 @@
 /* OVL_0086_190F, GAME.OVR unit 86h [190Fh,19C2h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(08C3)
@@ -25,12 +26,6 @@ enum {
 };
 
 /* MOV AL,v; PUSH AX. The high byte pushed is whatever AH holds. */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* The two words kept for the record in the data-segment tables, and the
  * byte copied out of the leaf table. */
 static void start_scan(machine *m, cpu *c)
@@ -123,10 +118,10 @@ static bool finish(machine *m, cpu *c)
 {
     set_al(c, rd8(m, c->ds, D_CHOICE));
     push16(m, c, c->ax);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
 
     c->di = (uint16_t)(c->bp + S_ARG);
     push16(m, c, c->ss);

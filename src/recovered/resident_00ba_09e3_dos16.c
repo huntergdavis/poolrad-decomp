@@ -1,6 +1,7 @@
 /* RES_00BA_09E3, START.EXE segment BAh [09E3h,0B73h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03F1, 0137)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -18,17 +19,6 @@ enum {
     DS_BYTE_5E25 = 0x5E25
 };
 
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 static void push_arg_ptr(machine *m, cpu *c)
 {
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_PTR_6 + 2)));
@@ -38,7 +28,7 @@ static void push_arg_ptr(machine *m, cpu *c)
 /* Load byte at bp-2, zero-extend AH, increment AX, and push AX. */
 static void push_row_plus_1(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ss, frame_off(c, 2)));
+    set_al(c, rd8(m, c->ss, frame_below(c, 2)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = inc16(c, c->ax);
     push16(m, c, c->ax);
@@ -47,7 +37,7 @@ static void push_row_plus_1(machine *m, cpu *c)
 /* Push ss:(bp - dst_neg) and cs:src_off, then call 0AF8:0B0B. */
 static bool call_copy_cs(machine *m, cpu *c, uint16_t dst_neg, uint16_t src_off, uint16_t ret_ip)
 {
-    c->di = frame_off(c, dst_neg);
+    c->di = frame_below(c, dst_neg);
     push16(m, c, c->ss);
     push16(m, c, c->di);
     c->di = src_off;
@@ -59,30 +49,30 @@ static bool call_copy_cs(machine *m, cpu *c, uint16_t dst_neg, uint16_t src_off,
 static bool body(machine *m, cpu *c)
 {
     /* Call 03F1:0137 with (0x17, 0x01, 0x26, 0x15). */
-    push_al(m, c, 0x17);
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x15);
+    push_byte_arg(m, c, 0x17);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x15);
     if (!call_03F1_0137(m, c, 0x09FA))
         return false;
 
-    wr8(m, c->ss, frame_off(c, 2), 1);
+    wr8(m, c->ss, frame_below(c, 2), 1);
 
     /* Push [bp+6] far pointer, copy cs:09C9 to bp-4, push bp-2 and 0, call near 16EC. */
     push_arg_ptr(m, c);
     if (!call_copy_cs(m, c, 4, 0x09C9, 0x0A13))
         return false;
-    push_al(m, c, rd8(m, c->ss, frame_off(c, 2)));
-    push_al(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ss, frame_below(c, 2)));
+    push_byte_arg(m, c, 0);
     if (!call_near_16EC(m, c, 0x0A1E))
         return false;
 
-    wr8(m, c->ss, frame_off(c, 2), inc8(c, rd8(m, c->ss, frame_off(c, 2))));
+    wr8(m, c->ss, frame_below(c, 2), inc8(c, rd8(m, c->ss, frame_below(c, 2))));
 
     /* Call 0709:0626 with (0x17, [bp-2]+1, 0x0A, ss:[bp-0x0C] from cs:09CB). */
-    push_al(m, c, 0x17);
+    push_byte_arg(m, c, 0x17);
     push_row_plus_1(m, c);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0A);
     if (!call_copy_cs(m, c, 0x0C, 0x09CB, 0x0A3D))
         return false;
     if (!call_0709_0626(m, c, 0x0A42))
@@ -90,18 +80,18 @@ static bool body(machine *m, cpu *c)
 
     /* Call near 0973 with [bp+6], 0x21, [bp-2]+1, 0. */
     push_arg_ptr(m, c);
-    push_al(m, c, 0x21);
+    push_byte_arg(m, c, 0x21);
     push_row_plus_1(m, c);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_near_0973(m, c, 0x0A59))
         return false;
 
-    wr8(m, c->ss, frame_off(c, 2), add8(c, rd8(m, c->ss, frame_off(c, 2)), 2));
+    wr8(m, c->ss, frame_below(c, 2), add8(c, rd8(m, c->ss, frame_below(c, 2)), 2));
 
     /* Call 0709:0626 with (0x17, [bp-2]+1, 0x0A, ss:[bp-5] from cs:09D5). */
-    push_al(m, c, 0x17);
+    push_byte_arg(m, c, 0x17);
     push_row_plus_1(m, c);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0A);
     if (!call_copy_cs(m, c, 5, 0x09D5, 0x0A79))
         return false;
     if (!call_0709_0626(m, c, 0x0A7E))
@@ -109,13 +99,13 @@ static bool body(machine *m, cpu *c)
 
     /* Call near 08EF with [bp+6], 0x1A, [bp-2]+1. */
     push_arg_ptr(m, c);
-    push_al(m, c, 0x1A);
+    push_byte_arg(m, c, 0x1A);
     push_row_plus_1(m, c);
     if (!call_near_08EF(m, c, 0x0A92))
         return false;
 
     /* Save [bp-2]+1 into ds:0x5E25. */
-    set_al(c, rd8(m, c->ss, frame_off(c, 2)));
+    set_al(c, rd8(m, c->ss, frame_below(c, 2)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = inc16(c, c->ax);
     wr8(m, c->ds, DS_BYTE_5E25, get_al(c));
@@ -125,29 +115,29 @@ static bool body(machine *m, cpu *c)
     c->ax = rd16(m, c->es, (uint16_t)(c->di + 0xCC));
     c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + 0xCE)));
     if (c->ax != 0) {
-        wr8(m, c->ss, frame_off(c, 2), add8(c, rd8(m, c->ss, frame_off(c, 2)), 2));
-        wr8(m, c->ss, frame_off(c, 1), 0x17);
+        wr8(m, c->ss, frame_below(c, 2), add8(c, rd8(m, c->ss, frame_below(c, 2)), 2));
+        wr8(m, c->ss, frame_below(c, 1), 0x17);
 
         push_arg_ptr(m, c);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR_6));
         push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0xCE)));
         push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0xCC)));
         for (int i = 0; i < 4; i++)
-            push_al(m, c, 0);
+            push_byte_arg(m, c, 0);
         if (!call_near_0442(m, c, 0x0AD5))
             return false;
 
-        push_al(m, c, 0x17);
+        push_byte_arg(m, c, 0x17);
         push_row_plus_1(m, c);
-        push_al(m, c, 0x26);
-        set_al(c, rd8(m, c->ss, frame_off(c, 2)));
+        push_byte_arg(m, c, 0x26);
+        set_al(c, rd8(m, c->ss, frame_below(c, 2)));
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
         c->ax = inc16(c, c->ax);
         c->ax = inc16(c, c->ax);
         c->ax = inc16(c, c->ax);
         push16(m, c, c->ax);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 1);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR_6));
         c->di = les(m, c, c->es, (uint16_t)(c->di + 0xCC));
         push16(m, c, c->es);
@@ -160,16 +150,16 @@ static bool body(machine *m, cpu *c)
     set_al(c, rd8(m, c->ds, DS_BYTE_5E25));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = inc16(c, c->ax);
-    wr8(m, c->ss, frame_off(c, 2), get_al(c));
+    wr8(m, c->ss, frame_below(c, 2), get_al(c));
 
     /* Branch on es:[di+0x10D] == 0. */
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR_6));
     uint8_t b = rd8(m, c->es, (uint16_t)(c->di + 0x10D));
     cmp8(c, b, 0);
     if (b == 0) {
-        push_al(m, c, 0x17);
+        push_byte_arg(m, c, 0x17);
         push_row_plus_1(m, c);
-        push_al(m, c, 0x0F);
+        push_byte_arg(m, c, 0x0F);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR_6));
         set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x10C)));
         cbw(c);
@@ -187,9 +177,9 @@ static bool body(machine *m, cpu *c)
             return false;
         set_al(c, or8(c, get_al(c), get_al(c)));
         if (get_al(c) != 0) {
-            push_al(m, c, 0x17);
+            push_byte_arg(m, c, 0x17);
             push_row_plus_1(m, c);
-            push_al(m, c, 0x0F);
+            push_byte_arg(m, c, 0x0F);
             if (!call_copy_cs(m, c, 0x0D, 0x09D8, 0x0B68))
                 return false;
             if (!call_0709_0626(m, c, 0x0B6D))

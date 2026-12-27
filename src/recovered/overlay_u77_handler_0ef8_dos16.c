@@ -1,6 +1,7 @@
 /* OVL_0077_0EF8, GAME.OVR unit 77h [0EF8h,1494h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0DC0)
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -59,12 +60,6 @@ enum {
     DS_6821 = 0x6821
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static void push_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 {
     c->di = off;
@@ -96,7 +91,7 @@ static bool append_menu_word(machine *m, cpu *c, uint16_t cs_off,
 
 static int check_can_keep_going(machine *m, cpu *c)
 {
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
     push_ptr(m, c, c->cs, 0x0E63);
     if (!call_0AF8_0DC0(m, c, 0x0F3E))
         return -1;
@@ -237,10 +232,10 @@ static bool walk_list(machine *m, cpu *c)
 
         push_fp(m, c, LOC_REC_PTR);
         push_fp(m, c, LOC_NODE_PTR);
-        push_al(m, c, 0);
-        push_al(m, c, 0);
-        push_al(m, c, 1);
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 0);
         if (!call_00BA_0442(m, c, 0x1181))
             return false;
 
@@ -257,18 +252,18 @@ static bool redraw_screen(machine *m, cpu *c)
     if (!call_0709_0CAB(m, c, 0x11A9))
         return false;
 
-    push_al(m, c, 1);
-    push_al(m, c, 1);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
+    push_byte_arg(m, c, 0);
     if (!call_03F1_0000(m, c, 0x11BD))
         return false;
 
     push_fp(m, c, LOC_REC_PTR);
-    push_al(m, c, 1);
-    push_al(m, c, 1);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_1816(m, c, 0x11D1))
         return false;
 
@@ -277,8 +272,8 @@ static bool redraw_screen(machine *m, cpu *c)
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = add16(c, c->ax, 4);
     push16(m, c, c->ax);
-    push_al(m, c, 1);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_LBL_47));
     push_ptr(m, c, c->cs, 0x0EB2);
     if (!call_0AF8_0B0B(m, c, 0x11F2))
@@ -286,12 +281,12 @@ static bool redraw_screen(machine *m, cpu *c)
     if (!call_0709_0626(m, c, 0x11F7))
         return false;
 
-    push_al(m, c, 1);
-    push_al(m, c, 3);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 3);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_TITLE_42));
     push_ptr(m, c, c->cs, 0x0E64);
     if (!call_0AF8_0B0B(m, c, 0x1218))
@@ -299,9 +294,9 @@ static bool redraw_screen(machine *m, cpu *c)
     if (!call_03F1_02E8(m, c, 0x121D))
         return false;
 
-    push_al(m, c, 1);
-    push_al(m, c, 3);
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 3);
+    push_byte_arg(m, c, 0x0F);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_HDR_4C));
     push_ptr(m, c, c->cs, 0x0EB8);
     if (!call_0AF8_0B0B(m, c, 0x1235))
@@ -383,19 +378,19 @@ static bool handle_key_d(machine *m, cpu *c)
 
     push_fp(m, c, LOC_REC_PTR);
     push_fp(m, c, LOC_SEL_PTR);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_00BA_0442(m, c, 0x138C))
         return false;
 
-    push_al(m, c, 1);
-    push_al(m, c, 0x15);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
-    push_al(m, c, 0x0E);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x15);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
+    push_byte_arg(m, c, 0x0E);
+    push_byte_arg(m, c, 1);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_LONG_BUF));
     push_ptr(m, c, c->cs, 0x0ED3);
     if (!call_0AF8_0B0B(m, c, 0x13AE))
@@ -417,9 +412,9 @@ static bool handle_key_d(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x13D6))
         return false;
 
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
     if (!call_03C5_0039(m, c, 0x13E4))
         return false;
 
@@ -433,10 +428,10 @@ static bool handle_key_d(machine *m, cpu *c)
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_DIRTY_2D), 1);
     }
 
-    push_al(m, c, 1);
-    push_al(m, c, 0x15);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x15);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
     return call_03F1_0137(m, c, 0x1410);
 }
 
@@ -561,17 +556,17 @@ static bool body(machine *m, cpu *c)
                 return false;
 
             push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_MENU_BUF));
-            push_al(m, c, 0x0D);
-            push_al(m, c, 0x0A);
-            push_al(m, c, 0x0F);
-            push_al(m, c, 1);
-            push_al(m, c, 5);
-            push_al(m, c, 0x26);
-            push_al(m, c, 0x16);
+            push_byte_arg(m, c, 0x0D);
+            push_byte_arg(m, c, 0x0A);
+            push_byte_arg(m, c, 0x0F);
+            push_byte_arg(m, c, 1);
+            push_byte_arg(m, c, 5);
+            push_byte_arg(m, c, 0x26);
+            push_byte_arg(m, c, 0x16);
             c->di = les(m, c, c->ss, (uint16_t)(c->bp - LOC_REC_PTR));
             push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0xCA)));
             push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0xC8)));
-            push_al(m, c, 1);
+            push_byte_arg(m, c, 1);
             push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_DIRTY_2D));
             push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_SEL_IDX));
             push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_SEL_PTR));

@@ -1,6 +1,7 @@
 /* OVL_0038_0FAC, GAME.OVR unit 38h [0FACh,101Dh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 255B)
 DOS16_CALL_FAR(00B0, 0048)
@@ -31,12 +32,6 @@ static void push_far_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 }
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* True if the words at +CCh and +CEh behind the pointer DS:5D92 are not both 0. */
 static bool has_link_word(machine *m, cpu *c)
 {
@@ -63,8 +58,8 @@ static bool check_255b(machine *m, cpu *c, bool *ok)
 /* Call 00B0:0048 with byte args 1 and 0x64; returns true if AL <= [bp+6]. */
 static bool check_0048(machine *m, cpu *c, bool *ok)
 {
-    push_al(m, c, 1);
-    push_al(m, c, 0x64);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0x64);
     if (!call_00B0_0048(m, c, 0x0FE4)) {
         *ok = false;
         return false;
@@ -88,8 +83,8 @@ static bool show_text(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x0FFE))
         return false;
 
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     return call_00BA_16EC(m, c, 0x1009);
 }
 

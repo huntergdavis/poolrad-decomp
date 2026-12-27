@@ -1,6 +1,7 @@
 /* OVL_0038_10DE, GAME.OVR unit 38h [10DEh,1168h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(001F)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -21,18 +22,12 @@ static void push_frame_pointer(machine *m, cpu *c)
 }
 
 /* MOV AL, value; PUSH AX (the high byte pushed is whatever AH still holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* The 1134 block: the low-count path, reached by the JBE at 1109.
  * Returns false if a callee never came back. */
 static bool low_count_path(machine *m, cpu *c)
 {
     push_frame_pointer(m, c);
-    push_al(m, c, 0x1F);
+    push_byte_arg(m, c, 0x1F);
 
     /* LEA DI, [BP - 4]: a stack slot address, no memory read. */
     c->di = (uint16_t)(c->bp - 4);
@@ -46,11 +41,11 @@ static bool low_count_path(machine *m, cpu *c)
         return true;
 
     push_frame_pointer(m, c);
-    push_al(m, c, 0x1F);
+    push_byte_arg(m, c, 0x1F);
     c->ax = xor16(c, c->ax, c->ax);                /* XOR AX,AX: AX = 0, FLAGS set */
     push16(m, c, c->ax);
-    push_al(m, c, 0xFF);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0xFF);
+    push_byte_arg(m, c, 0);
     return call_00B0_0052(m, c, 0x1162);
 }
 
@@ -59,9 +54,9 @@ static bool body(machine *m, cpu *c)
 {
     /* 10E4-10FA: call 001F with the frame pointer, 43, one byte of the item, 60. */
     push_frame_pointer(m, c);
-    push_al(m, c, 0x2B);
+    push_byte_arg(m, c, 0x2B);
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ITEM));
-    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 3)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 3)));
     c->ax = 0x003C;
     push16(m, c, c->ax);
     if (!call_near_001F(m, c, 0x10FD))
@@ -90,8 +85,8 @@ static bool body(machine *m, cpu *c)
         return false;
 
     /* 1120: call 00BA:16EC with 10 and 1 more. */
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_16EC(m, c, 0x112B))
         return false;
 

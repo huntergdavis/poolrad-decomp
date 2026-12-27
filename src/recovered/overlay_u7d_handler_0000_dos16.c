@@ -1,6 +1,7 @@
 /* OVL_007D_0000, GAME.OVR unit 7Dh [0000h,02F2h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 16A8)
 DOS16_CALL_FAR(00B0, 002A)
@@ -31,29 +32,24 @@ enum {
     LOC_CUR_SEG = 0x19
 };
 
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
 static uint16_t rd_local16(machine *m, cpu *c, uint16_t neg)
 {
-    return rd16(m, c->ss, frame_off(c, neg));
+    return rd16(m, c->ss, frame_below(c, neg));
 }
 
 static uint8_t rd_local8(machine *m, cpu *c, uint16_t neg)
 {
-    return rd8(m, c->ss, frame_off(c, neg));
+    return rd8(m, c->ss, frame_below(c, neg));
 }
 
 static void wr_local16(machine *m, cpu *c, uint16_t neg, uint16_t val)
 {
-    wr16(m, c->ss, frame_off(c, neg), val);
+    wr16(m, c->ss, frame_below(c, neg), val);
 }
 
 static void wr_local8(machine *m, cpu *c, uint16_t neg, uint8_t val)
 {
-    wr8(m, c->ss, frame_off(c, neg), val);
+    wr8(m, c->ss, frame_below(c, neg), val);
 }
 
 static void store_far_local(machine *m, cpu *c, uint16_t off_neg, uint16_t seg_neg,
@@ -72,7 +68,7 @@ static uint16_t load_far_local_or(machine *m, cpu *c, uint16_t off_neg, uint16_t
 
 static void load_far_field(machine *m, cpu *c, uint16_t ptr_neg, uint16_t field_off)
 {
-    c->di = les(m, c, c->ss, frame_off(c, ptr_neg));
+    c->di = les(m, c, c->ss, frame_below(c, ptr_neg));
     c->ax = rd16(m, c->es, (uint16_t)(c->di + field_off));
     c->dx = rd16(m, c->es, (uint16_t)(c->di + field_off + 2));
 }
@@ -256,7 +252,7 @@ static bool process_outer_node(machine *m, cpu *c)
                 wr_local8(m, c, LOC_AT_TAIL, 1);
         }
 
-        c->di = les(m, c, c->ss, frame_off(c, LOC_CUR_OFF));
+        c->di = les(m, c, c->ss, frame_below(c, LOC_CUR_OFF));
         uint16_t cur_val = rd16(m, c->es, (uint16_t)(c->di + 1));
         cmp16(c, cur_val, 0);
         if (cur_val == 0) {
@@ -265,13 +261,13 @@ static bool process_outer_node(machine *m, cpu *c)
         } else {
             set_al(c, rd_local8(m, c, LOC_CHUNK));
             set_ah(c, 0);
-            c->di = les(m, c, c->ss, frame_off(c, LOC_CUR_OFF));
+            c->di = les(m, c, c->ss, frame_below(c, LOC_CUR_OFF));
             cur_val = rd16(m, c->es, (uint16_t)(c->di + 1));
             cmp16(c, c->ax, cur_val);
             if (c->ax < cur_val) {
                 set_al(c, rd_local8(m, c, LOC_CHUNK));
                 set_ah(c, 0);
-                c->di = les(m, c, c->ss, frame_off(c, LOC_CUR_OFF));
+                c->di = les(m, c, c->ss, frame_below(c, LOC_CUR_OFF));
                 uint16_t rem = sub16(c, rd16(m, c->es, (uint16_t)(c->di + 1)), c->ax);
                 wr16(m, c->es, (uint16_t)(c->di + 1), rem);
                 set_al(c, rd_local8(m, c, LOC_IDX));
@@ -285,7 +281,7 @@ static bool process_outer_node(machine *m, cpu *c)
                 store_far_local(m, c, LOC_NEXT_OFF, LOC_NEXT_SEG, c->ax, c->dx);
                 push16(m, c, rd_local16(m, c, LOC_OUTER_SEG));
                 push16(m, c, rd_local16(m, c, LOC_OUTER_OFF));
-                c->di = les(m, c, c->ss, frame_off(c, LOC_CUR_OFF));
+                c->di = les(m, c, c->ss, frame_below(c, LOC_CUR_OFF));
                 set_al(c, rd8(m, c->es, c->di));
                 push16(m, c, c->ax);
                 push16(m, c, rd_local16(m, c, LOC_CUR_SEG));
@@ -295,7 +291,7 @@ static bool process_outer_node(machine *m, cpu *c)
 
                 c->ax = rd_local16(m, c, LOC_PREV_OFF);
                 c->dx = rd_local16(m, c, LOC_PREV_SEG);
-                c->di = les(m, c, c->ss, frame_off(c, LOC_OUTER_OFF));
+                c->di = les(m, c, c->ss, frame_below(c, LOC_OUTER_OFF));
                 uint16_t head_seg = rd16(m, c->es, (uint16_t)(c->di + 0x81));
                 uint16_t head_off;
                 bool same = false;
@@ -320,7 +316,7 @@ static bool process_outer_node(machine *m, cpu *c)
     }
 
     while (load_far_local_or(m, c, LOC_CUR_OFF, LOC_CUR_SEG) != 0) {
-        c->di = les(m, c, c->ss, frame_off(c, LOC_CUR_OFF));
+        c->di = les(m, c, c->ss, frame_below(c, LOC_CUR_OFF));
         uint16_t cur_val = rd16(m, c->es, (uint16_t)(c->di + 1));
         cmp16(c, cur_val, 0);
         if (cur_val > 0) {

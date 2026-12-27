@@ -1,6 +1,7 @@
 /* OVL_006F_0AEC, GAME.OVR unit 6Fh [0AECh,0E98h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -32,26 +33,6 @@ enum {
     LOC_TMP_3B9 = 0x3B9
 };
 
-static void push_ss_loc(machine *m, cpu *c, uint16_t loc)
-{
-    c->di = (uint16_t)(c->bp - loc);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool load_linked_file(machine *m, cpu *c, uint16_t ext_off,
                              uint16_t field_off, uint16_t next_off, uint16_t size,
                              uint16_t node_loc,
@@ -60,10 +41,10 @@ static bool load_linked_file(machine *m, cpu *c, uint16_t ext_off,
                              uint16_t r_open, uint16_t r_read, uint16_t r_eof1,
                              uint16_t r_alloc2, uint16_t r_eof2, uint16_t r_close)
 {
-    push_ss_loc(m, c, LOC_TMP_2B9);
-    push_ss_loc(m, c, LOC_BASE);
+    push_local_address(m, c, LOC_TMP_2B9);
+    push_local_address(m, c, LOC_BASE);
     if (!call_0AF8_0B0B(m, c, r_copy1)) return false;
-    push_cs_off(m, c, ext_off);
+    push_cs_pointer(m, c, ext_off);
     if (!call_0AF8_0B98(m, c, r_cat1)) return false;
     if (!call_0802_02EB(m, c, r_exists)) return false;
     set_al(c, or8(c, get_al(c), get_al(c)));
@@ -82,25 +63,25 @@ static bool load_linked_file(machine *m, cpu *c, uint16_t ext_off,
     wr16(m, c->ss, (uint16_t)(c->bp - node_loc), c->ax);
     wr16(m, c->ss, (uint16_t)(c->bp - (node_loc - 2)), c->dx);
 
-    push_ss_loc(m, c, LOC_TMP_3B9);
-    push_ss_loc(m, c, LOC_BASE);
+    push_local_address(m, c, LOC_TMP_3B9);
+    push_local_address(m, c, LOC_BASE);
     if (!call_0AF8_0B0B(m, c, r_copy2)) return false;
-    push_cs_off(m, c, ext_off);
+    push_cs_pointer(m, c, ext_off);
     if (!call_0AF8_0B98(m, c, r_cat2)) return false;
-    push_ss_loc(m, c, LOC_FNAME);
-    push_al(m, c, 0);
-    push_ss_loc(m, c, LOC_FILE);
+    push_local_address(m, c, LOC_FNAME);
+    push_byte_arg(m, c, 0);
+    push_local_address(m, c, LOC_FILE);
     if (!call_0802_025D(m, c, r_open)) return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_IO_OK), get_al(c));
 
     for (;;) {
-        push_ss_loc(m, c, LOC_FILE);
+        push_local_address(m, c, LOC_FILE);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - node_loc));
         push16(m, c, c->es);
         push16(m, c, c->di);
         c->ax = size;
         push16(m, c, c->ax);
-        push_ss_loc(m, c, LOC_READ);
+        push_local_address(m, c, LOC_READ);
         if (!call_0AF8_14FB(m, c, r_read)) return false;
 
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - node_loc));
@@ -108,7 +89,7 @@ static bool load_linked_file(machine *m, cpu *c, uint16_t ext_off,
         wr16(m, c->es, (uint16_t)(c->di + next_off), c->ax);
         wr16(m, c->es, (uint16_t)(c->di + next_off + 2), c->ax);
 
-        push_ss_loc(m, c, LOC_FILE);
+        push_local_address(m, c, LOC_FILE);
         if (!call_0AF8_15C5(m, c, r_eof1)) return false;
         set_al(c, or8(c, get_al(c), get_al(c)));
         if (get_al(c) == 0) {
@@ -125,14 +106,14 @@ static bool load_linked_file(machine *m, cpu *c, uint16_t ext_off,
             wr16(m, c->ss, (uint16_t)(c->bp - (node_loc - 2)), c->dx);
         }
 
-        push_ss_loc(m, c, LOC_FILE);
+        push_local_address(m, c, LOC_FILE);
         if (!call_0AF8_15C5(m, c, r_eof2)) return false;
         set_al(c, or8(c, get_al(c), get_al(c)));
         if (get_al(c) != 0)
             break;
     }
 
-    push_ss_loc(m, c, LOC_FILE);
+    push_local_address(m, c, LOC_FILE);
     return call_0AF8_1491(m, c, r_close);
 }
 
@@ -141,7 +122,7 @@ static bool build_base_name(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_NAME));
     push16(m, c, c->es);
     push16(m, c, c->di);
-    push_ss_loc(m, c, LOC_BASE);
+    push_local_address(m, c, LOC_BASE);
     c->ax = 0xFF;
     push16(m, c, c->ax);
     if (!call_0AF8_0B25(m, c, 0x0B07)) return false;
@@ -149,36 +130,36 @@ static bool build_base_name(machine *m, cpu *c)
     uint8_t flag6 = rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG_6));
     cmp8(c, flag6, 0);
     if (flag6 != 0) {
-        push_ss_loc(m, c, LOC_TMP_3B9);
+        push_local_address(m, c, LOC_TMP_3B9);
         c->di = 0x537A;
         push16(m, c, c->ds);
         push16(m, c, c->di);
         if (!call_0AF8_0B0B(m, c, 0x0B1D)) return false;
-        push_ss_loc(m, c, LOC_TMP_2B9);
-        push_ss_loc(m, c, LOC_BASE);
+        push_local_address(m, c, LOC_TMP_2B9);
+        push_local_address(m, c, LOC_BASE);
         if (!call_0802_0425(m, c, 0x0B2E)) return false;
         if (!call_0AF8_0B98(m, c, 0x0B33)) return false;
-        push_ss_loc(m, c, LOC_BASE);
+        push_local_address(m, c, LOC_BASE);
         c->ax = 0xFF;
         push16(m, c, c->ax);
         if (!call_0AF8_0B25(m, c, 0x0B42)) return false;
 
-        push_ss_loc(m, c, LOC_TMP_3B9);
-        push_cs_off(m, c, 0x0AC4);
+        push_local_address(m, c, LOC_TMP_3B9);
+        push_cs_pointer(m, c, 0x0AC4);
         if (!call_0AF8_0B0B(m, c, 0x0B52)) return false;
-        push_ss_loc(m, c, LOC_TMP_2B9);
-        push_al(m, c, rd8(m, c->ds, 0x537B));
+        push_local_address(m, c, LOC_TMP_2B9);
+        push_byte_arg(m, c, rd8(m, c->ds, 0x537B));
         if (!call_0AF8_0C3B(m, c, 0x0B61)) return false;
         if (!call_0AF8_0B98(m, c, 0x0B66)) return false;
-        push_cs_off(m, c, 0x0AD6);
+        push_cs_pointer(m, c, 0x0AD6);
         if (!call_0AF8_0B98(m, c, 0x0B70)) return false;
-        push_ss_loc(m, c, LOC_FNAME);
+        push_local_address(m, c, LOC_FNAME);
         c->ax = 0x28;
         push16(m, c, c->ax);
         return call_0AF8_0B25(m, c, 0x0B7F);
     }
 
-    push_ss_loc(m, c, LOC_TMP_3B9);
+    push_local_address(m, c, LOC_TMP_3B9);
     set_al(c, rd8(m, c->ds, 0x5376));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->dx = 0x1E;
@@ -187,13 +168,13 @@ static bool build_base_name(machine *m, cpu *c)
     push16(m, c, c->ds);
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, 0x0B9E)) return false;
-    push_ss_loc(m, c, LOC_TMP_2B9);
-    push_al(m, c, rd8(m, c->ds, 0x547D));
+    push_local_address(m, c, LOC_TMP_2B9);
+    push_byte_arg(m, c, rd8(m, c->ds, 0x547D));
     if (!call_0AF8_0C3B(m, c, 0x0BAD)) return false;
     if (!call_0AF8_0B98(m, c, 0x0BB2)) return false;
-    push_cs_off(m, c, 0x0AD6);
+    push_cs_pointer(m, c, 0x0AD6);
     if (!call_0AF8_0B98(m, c, 0x0BBC)) return false;
-    push_ss_loc(m, c, LOC_FNAME);
+    push_local_address(m, c, LOC_FNAME);
     c->ax = 0x28;
     push16(m, c, c->ax);
     return call_0AF8_0B25(m, c, 0x0BCB);
@@ -209,32 +190,32 @@ static void ovl_006f_0aec(machine *m, cpu *c)
 
     uint8_t flag8 = rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG_8));
     cmp8(c, flag8, 0);
-    push_cs_off(m, c, flag8 != 0 ? 0x0AD8 : 0x0ADD);
-    push_ss_loc(m, c, LOC_EXT);
+    push_cs_pointer(m, c, flag8 != 0 ? 0x0AD8 : 0x0ADD);
+    push_local_address(m, c, LOC_EXT);
     c->ax = 4;
     push16(m, c, c->ax);
     if (!call_0AF8_0B25(m, c, flag8 != 0 ? 0x0BE5 : 0x0BFB)) return;
 
-    push_ss_loc(m, c, LOC_TMP_2B9);
-    push_ss_loc(m, c, LOC_BASE);
+    push_local_address(m, c, LOC_TMP_2B9);
+    push_local_address(m, c, LOC_BASE);
     if (!call_0AF8_0B0B(m, c, 0x0C0C)) return;
-    push_ss_loc(m, c, LOC_EXT);
+    push_local_address(m, c, LOC_EXT);
     if (!call_0AF8_0B98(m, c, 0x0C17)) return;
-    push_ss_loc(m, c, LOC_FNAME);
-    push_al(m, c, 0);
-    push_ss_loc(m, c, LOC_FILE);
+    push_local_address(m, c, LOC_FNAME);
+    push_byte_arg(m, c, 0);
+    push_local_address(m, c, LOC_FILE);
     if (!call_0802_025D(m, c, 0x0C2B)) return;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_IO_OK), get_al(c));
 
-    push_ss_loc(m, c, LOC_FILE);
+    push_local_address(m, c, LOC_FILE);
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
     push16(m, c, c->es);
     push16(m, c, c->di);
     c->ax = 0x11D;
     push16(m, c, c->ax);
-    push_ss_loc(m, c, LOC_READ);
+    push_local_address(m, c, LOC_READ);
     if (!call_0AF8_14FB(m, c, 0x0C49)) return;
-    push_ss_loc(m, c, LOC_FILE);
+    push_local_address(m, c, LOC_FILE);
     if (!call_0AF8_1491(m, c, 0x0C54)) return;
 
     const uint16_t ptr_fields[4] = { 0x104, 0xC8, 0x7F, 0x108 };

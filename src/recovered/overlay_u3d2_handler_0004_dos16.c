@@ -1,6 +1,7 @@
 /* OVL_03D2_0004, GAME.OVR unit 3D2h [0004h,00F7h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 1366)
@@ -25,12 +26,6 @@ static void push_frame(machine *m, cpu *c, int off)
 }
 
 /* mov al, v; push ax */
-static void push_byte(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* mov al, byte ptr [bp + off]; xor ah, ah; xor dx, dx; push dx; push ax;
    xor ax, ax; push ax; then the frame word at bp + word_off. */
 static bool one_record(machine *m, cpu *c, int off, int word_off, uint16_t ret1)
@@ -67,15 +62,15 @@ static bool body(machine *m, cpu *c)
         return false;                                 /* 0043h: the same shape twice */
     if (!one_record(m, c, 6, -0x329, 0x0079))
         return false;                                 /* 005eh */
-    push_byte(m, c, 0);                               /* 0079h */
-    push_byte(m, c, 0);                               /* 007ch */
-    push_byte(m, c, 0x27);                            /* 007fh */
-    push_byte(m, c, 0);                               /* 0082h */
+    push_byte_arg(m, c, 0);                               /* 0079h */
+    push_byte_arg(m, c, 0);                               /* 007ch */
+    push_byte_arg(m, c, 0x27);                            /* 007fh */
+    push_byte_arg(m, c, 0);                               /* 0082h */
     if (!call_0709_0DD3(m, c, 0x008A))
         return false;                                 /* 0085h */
-    push_byte(m, c, 0);                               /* 008ah */
-    push_byte(m, c, 0);                               /* 008dh */
-    push_byte(m, c, 0xe);                             /* 0090h */
+    push_byte_arg(m, c, 0);                               /* 008ah */
+    push_byte_arg(m, c, 0);                               /* 008dh */
+    push_byte_arg(m, c, 0xe);                             /* 0090h */
     push_frame(m, c, -0x429);                         /* 0093h */
     push_frame(m, c, -0x129);                         /* 0099h */
     if (!call_0AF8_0B0B(m, c, 0x00A4))
@@ -98,14 +93,14 @@ static bool body(machine *m, cpu *c)
         return false;                                 /* 00c9h */
     if (!call_0709_0626(m, c, 0x00D3))
         return false;                                 /* 00ceh */
-    push_byte(m, c, 0xe);                             /* 00d3h */
+    push_byte_arg(m, c, 0xe);                             /* 00d3h */
     push_frame(m, c, -0x29);                          /* 00d6h */
     if (!call_0709_0BF5(m, c, 0x00E0))
         return false;                                 /* 00dbh */
-    push_byte(m, c, 0);                               /* 00e0h */
-    push_byte(m, c, 0);                               /* 00e3h */
-    push_byte(m, c, 0x27);                            /* 00e6h */
-    push_byte(m, c, 0);                               /* 00e9h */
+    push_byte_arg(m, c, 0);                               /* 00e0h */
+    push_byte_arg(m, c, 0);                               /* 00e3h */
+    push_byte_arg(m, c, 0x27);                            /* 00e6h */
+    push_byte_arg(m, c, 0);                               /* 00e9h */
     return call_0709_0DD3(m, c, 0x00F1);      /* 00ech */
 }
 

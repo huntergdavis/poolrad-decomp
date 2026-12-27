@@ -1,6 +1,7 @@
 /* OVL_0038_1CAD, GAME.OVR unit 38h [1CADh,1E63h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(00BA, 16EC)
@@ -28,31 +29,6 @@ enum {
     LOC_STR_13 = 0x13,
     LOC_STR_16 = 0x16
 };
-
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t val)
-{
-    set_al(c, val);
-    push16(m, c, c->ax);
-}
-
-static void push_ss_local(machine *m, cpu *c, uint16_t neg)
-{
-    c->di = frame_off(c, neg);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
 
 static void push_far_arg(machine *m, cpu *c)
 {
@@ -103,38 +79,38 @@ static bool call_1a29_between(machine *m, cpu *c, bool arg_first,
         return false;
     push16(m, c, c->ax);
 
-    push_al(m, c, 4);
-    push_al(m, c, 0x2D);
+    push_byte_arg(m, c, 4);
+    push_byte_arg(m, c, 0x2D);
     return call_00BA_1A29(m, c, r5);
 }
 
 static bool search_and_reflect(machine *m, cpu *c)
 {
-    wr8(m, c->ss, frame_off(c, LOC_FOUND), 0);
+    wr8(m, c->ss, frame_below(c, LOC_FOUND), 0);
     c->di = les(m, c, c->ds, 0x6826);
     c->ax = rd16(m, c->es, (uint16_t)(c->di + 0xC8));
     c->dx = rd16(m, c->es, (uint16_t)(c->di + 0xCA));
-    wr16(m, c->ss, frame_off(c, LOC_NODE_OFF), c->ax);
-    wr16(m, c->ss, frame_off(c, LOC_NODE_SEG), c->dx);
+    wr16(m, c->ss, frame_below(c, LOC_NODE_OFF), c->ax);
+    wr16(m, c->ss, frame_below(c, LOC_NODE_SEG), c->dx);
 
     for (;;) {
-        c->ax = rd16(m, c->ss, frame_off(c, LOC_NODE_OFF));
-        c->ax = or16(c, c->ax, rd16(m, c->ss, frame_off(c, LOC_NODE_SEG)));
+        c->ax = rd16(m, c->ss, frame_below(c, LOC_NODE_OFF));
+        c->ax = or16(c, c->ax, rd16(m, c->ss, frame_below(c, LOC_NODE_SEG)));
         if (c->ax == 0)
             break;
-        uint8_t found = rd8(m, c->ss, frame_off(c, LOC_FOUND));
+        uint8_t found = rd8(m, c->ss, frame_below(c, LOC_FOUND));
         cmp8(c, found, 0);
         if (found != 0)
             break;
 
-        c->di = les(m, c, c->ss, frame_off(c, LOC_NODE_OFF));
+        c->di = les(m, c, c->ss, frame_below(c, LOC_NODE_OFF));
         uint8_t b34 = rd8(m, c->es, (uint16_t)(c->di + 0x34));
         cmp8(c, b34, 0);
         if (b34 != 0) {
             bool match = false;
             static const uint16_t offs[3] = { 0x2F, 0x30, 0x31 };
             for (int i = 0; i < 3; i++) {
-                c->di = les(m, c, c->ss, frame_off(c, LOC_NODE_OFF));
+                c->di = les(m, c, c->ss, frame_below(c, LOC_NODE_OFF));
                 uint8_t b = rd8(m, c->es, (uint16_t)(c->di + offs[i]));
                 cmp8(c, b, 0x76);
                 if (b == 0x76) {
@@ -144,17 +120,17 @@ static bool search_and_reflect(machine *m, cpu *c)
             }
             if (match) {
                 push_far_global(m, c);
-                push_ss_local(m, c, LOC_STR_16);
-                push_cs_off(m, c, 0x1C96);
+                push_local_address_below(m, c, LOC_STR_16);
+                push_cs_pointer(m, c, 0x1C96);
                 if (!call_0AF8_0B0B(m, c, 0x1DB9))
                     return false;
-                push_al(m, c, 0x0C);
-                push_al(m, c, 0);
+                push_byte_arg(m, c, 0x0C);
+                push_byte_arg(m, c, 0);
                 if (!call_00BA_16EC(m, c, 0x1DC4))
                     return false;
                 if (!call_1a29_between(m, c, false, 0x1DD1, 0x1DDF, 0x1DEB, 0x1DF7, 0x1E03))
                     return false;
-                wr8(m, c->ss, frame_off(c, LOC_FOUND), 1);
+                wr8(m, c->ss, frame_below(c, LOC_FOUND), 1);
                 c->ax = rd16(m, c->ss, (uint16_t)(c->bp + ARG_REC_C));
                 c->dx = rd16(m, c->ss, (uint16_t)(c->bp + ARG_REC_E));
                 wr16(m, c->ds, 0x6826, c->ax);
@@ -162,11 +138,11 @@ static bool search_and_reflect(machine *m, cpu *c)
             }
         }
 
-        c->di = les(m, c, c->ss, frame_off(c, LOC_NODE_OFF));
+        c->di = les(m, c, c->ss, frame_below(c, LOC_NODE_OFF));
         c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x2A));
         c->dx = rd16(m, c->es, (uint16_t)(c->di + 0x2C));
-        wr16(m, c->ss, frame_off(c, LOC_NODE_OFF), c->ax);
-        wr16(m, c->ss, frame_off(c, LOC_NODE_SEG), c->dx);
+        wr16(m, c->ss, frame_below(c, LOC_NODE_OFF), c->ax);
+        wr16(m, c->ss, frame_below(c, LOC_NODE_SEG), c->dx);
     }
     return true;
 }
@@ -181,16 +157,16 @@ static bool body(machine *m, cpu *c)
     wr16(m, c->ds, 0x6828, c->dx);
 
     push_far_arg(m, c);
-    push_ss_local(m, c, LOC_STR_12);
-    push_cs_off(m, c, 0x1C8D);
+    push_local_address_below(m, c, LOC_STR_12);
+    push_cs_pointer(m, c, 0x1C8D);
     if (!call_0AF8_0B0B(m, c, 0x1CDF))
         return false;
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0);
     if (!call_00BA_16EC(m, c, 0x1CEA))
         return false;
 
-    push_al(m, c, 0x12);
+    push_byte_arg(m, c, 0x12);
     if (!call_00BA_19DE(m, c, 0x1CF2))
         return false;
 
@@ -198,8 +174,8 @@ static bool body(machine *m, cpu *c)
         return false;
 
     push_far_arg(m, c);
-    push_al(m, c, 0x7F);
-    push_ss_local(m, c, LOC_BUF_9);
+    push_byte_arg(m, c, 0x7F);
+    push_local_address_below(m, c, LOC_BUF_9);
     if (!call_00BA_2199(m, c, 0x1D44))
         return false;
 
@@ -210,17 +186,17 @@ static bool body(machine *m, cpu *c)
     }
 
     push_far_global(m, c);
-    push_al(m, c, 1);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0);
     if (!call_00B0_0043(m, c, 0x1E3B))
         return false;
 
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) == 0) {
         push_far_global(m, c);
-        push_al(m, c, 7);
-        push_ss_local(m, c, LOC_STR_13);
-        push_cs_off(m, c, 0x1CA3);
+        push_byte_arg(m, c, 7);
+        push_local_address_below(m, c, LOC_STR_13);
+        push_cs_pointer(m, c, 0x1CA3);
         if (!call_0AF8_0B0B(m, c, 0x1E59))
             return false;
         return call_near_0058(m, c, 0x1E5D);

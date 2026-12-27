@@ -2,6 +2,7 @@
  * Written by Gemini Helium from the disassembly; structured rewrite by Poolrad Researcher.
  * Checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
 DOS16_CALL_FAR(002B, 0025)
@@ -21,12 +22,6 @@ enum {
     CHAR_NEXT = 0x104,
     CHAR_NEXT_SEG = 0x106
 };
-
-static void push_byte_arg(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 /* OR sets AX and FLAGS even when the link is nil. */
 static bool party_link_present(machine *m, cpu *c, uint16_t link_lo, uint16_t link_hi)

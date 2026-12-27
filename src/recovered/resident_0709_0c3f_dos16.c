@@ -1,6 +1,7 @@
 /* RES_0709_0C3F, START.EXE segment 709h [0C3Fh,0CABh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0A32, 00A2)
 DOS16_CALL_FAR(0AF8, 0A5B)
@@ -15,24 +16,12 @@ enum {
     LOC_HUND = 0x0C
 };
 
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
-static void push_ss_local(machine *m, cpu *c, uint16_t neg)
-{
-    c->di = frame_off(c, neg);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 static void add_scaled(machine *m, cpu *c, uint16_t scale, uint16_t local_neg)
 {
     c->cx = c->ax;
     c->bx = c->dx;
     c->ax = scale;
-    mul16(c, rd16(m, c->ss, frame_off(c, local_neg)));
+    mul16(c, rd16(m, c->ss, frame_below(c, local_neg)));
     c->dx = xor16(c, c->dx, c->dx);
     c->ax = add16(c, c->ax, c->cx);
     c->dx = adc16(c, c->dx, c->bx);
@@ -40,14 +29,14 @@ static void add_scaled(machine *m, cpu *c, uint16_t scale, uint16_t local_neg)
 
 static bool body(machine *m, cpu *c)
 {
-    push_ss_local(m, c, LOC_HOUR);
-    push_ss_local(m, c, LOC_MIN);
-    push_ss_local(m, c, LOC_SEC);
-    push_ss_local(m, c, LOC_HUND);
+    push_local_address_below(m, c, LOC_HOUR);
+    push_local_address_below(m, c, LOC_MIN);
+    push_local_address_below(m, c, LOC_SEC);
+    push_local_address_below(m, c, LOC_HUND);
     if (!call_0A32_00A2(m, c, 0x0C5E))
         return false;
 
-    c->ax = rd16(m, c->ss, frame_off(c, LOC_HOUR));
+    c->ax = rd16(m, c->ss, frame_below(c, LOC_HOUR));
     c->dx = xor16(c, c->dx, c->dx);
     c->cx = 0x7E40;
     c->bx = 0x0005;
@@ -59,15 +48,15 @@ static bool body(machine *m, cpu *c)
 
     c->cx = c->ax;
     c->bx = c->dx;
-    c->ax = rd16(m, c->ss, frame_off(c, LOC_HUND));
+    c->ax = rd16(m, c->ss, frame_below(c, LOC_HUND));
     c->dx = xor16(c, c->dx, c->dx);
     c->ax = add16(c, c->ax, c->cx);
     c->dx = adc16(c, c->dx, c->bx);
 
-    wr16(m, c->ss, frame_off(c, LOC_RESULT_LO), c->ax);
-    wr16(m, c->ss, frame_off(c, LOC_RESULT_HI), c->dx);
-    c->ax = rd16(m, c->ss, frame_off(c, LOC_RESULT_LO));
-    c->dx = rd16(m, c->ss, frame_off(c, LOC_RESULT_HI));
+    wr16(m, c->ss, frame_below(c, LOC_RESULT_LO), c->ax);
+    wr16(m, c->ss, frame_below(c, LOC_RESULT_HI), c->dx);
+    c->ax = rd16(m, c->ss, frame_below(c, LOC_RESULT_LO));
+    c->dx = rd16(m, c->ss, frame_below(c, LOC_RESULT_HI));
     return true;
 }
 

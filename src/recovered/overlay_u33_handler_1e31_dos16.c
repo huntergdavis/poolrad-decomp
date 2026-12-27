@@ -1,6 +1,7 @@
 /* OVL_0033_1E31, GAME.OVR unit 33h [1E31h,1F8Dh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03D0, 002F)
 DOS16_CALL_FAR(0464, 2595)
@@ -26,12 +27,6 @@ enum {
     LOCAL_NODE_OFF = 0x0E,
     LOCAL_BUF_21 = 0x21
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static void push_ds_off(machine *m, cpu *c, uint16_t off)
 {
@@ -60,9 +55,9 @@ static bool body(machine *m, cpu *c)
         return false;
     if (!call_0709_0DBE(m, c, 0x1E69)) /* 1E64 LCALL 0709:0DBE */
         return false;
-    push_al(m, c, 0);
-    push_al(m, c, 0x18);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0x18);
+    push_byte_arg(m, c, 0x0A);
     c->di = (uint16_t)(c->bp - LOCAL_BUF_21);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -88,7 +83,7 @@ static bool body(machine *m, cpu *c)
     push_ds_off(m, c, 0x66DD);
     c->ax = 0x0038;
     push16(m, c, c->ax);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_0AF8_16A8(m, c, 0x1EBB)) /* 1EB6 LCALL 0AF8:16A8 */
         return false;
 
@@ -123,8 +118,8 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->ax);
     c->ax = 3;
     push16(m, c, c->ax);
-    push_al(m, c, 4);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 4);
+    push_byte_arg(m, c, 1);
     push_ds_off(m, c, 0x6E36);
     if (!call_0464_248E(m, c, 0x1F10)) /* 1F0B LCALL 0464:248E */
         return false;
@@ -161,7 +156,7 @@ static bool body(machine *m, cpu *c)
         c->ax = or16(c, c->ax, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG)));
         if (c->ax == 0) /* 1F5A JE 1F7F */
             break;
-        push_al(m, c, 8);
+        push_byte_arg(m, c, 8);
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_SEG)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - LOCAL_NODE_OFF)));
         if (!call_00B0_002F(m, c, 0x1F6A)) /* 1F65 LCALL 00B0:002F */

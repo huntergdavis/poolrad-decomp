@@ -1,6 +1,7 @@
 /* OVL_006C_34DF, GAME.OVR unit 6Ch [34DFh,35BEh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0464, 2632)
 DOS16_CALL_FAR(03E9, 0039)
@@ -11,12 +12,6 @@ enum {
     ARG_ROW = 0x08,
     ARG_COL = 0x0A
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static bool call_draw(machine *m, cpu *c, uint8_t mode, uint16_t ret_ip)
 {
@@ -37,7 +32,7 @@ static bool call_draw(machine *m, cpu *c, uint8_t mode, uint16_t ret_ip)
     push16(m, c, c->ax);
     c->ax = 0x0018;
     push16(m, c, c->ax);
-    push_al(m, c, mode);
+    push_byte_arg(m, c, mode);
     c->di = 0x260A;
     push16(m, c, c->ds);
     push16(m, c, c->di);
@@ -49,11 +44,11 @@ static bool call_draw(machine *m, cpu *c, uint8_t mode, uint16_t ret_ip)
 static bool call_pair(machine *m, cpu *c, uint8_t value,
                       uint16_t ret_a, uint16_t ret_b)
 {
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_COL)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_ROW)));
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_al(m, c, value);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_COL)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_ROW)));
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, value);
     if (!call_03E9_0039(m, c, ret_a))
         return false;
 
@@ -61,10 +56,10 @@ static bool call_pair(machine *m, cpu *c, uint8_t value,
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = add16(c, c->ax, 3);
     push16(m, c, c->ax);
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_ROW)));
-    push_al(m, c, 0);
-    push_al(m, c, 1);
-    push_al(m, c, value);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_ROW)));
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, value);
     return call_03E9_0039(m, c, ret_b);
 }
 

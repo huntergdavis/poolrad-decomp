@@ -1,6 +1,7 @@
 /* OVL_005E_3A86, GAME.OVR unit 5Eh [3A86h,3B79h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 002A)
 DOS16_CALL_NEAR(1884)
@@ -16,18 +17,6 @@ enum {
     DS_6828 = 0x6828,
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
-static void push_frame_ptr(machine *m, cpu *c, uint16_t slot)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
-}
-
 static void push_ds_6826(machine *m, cpu *c)
 {
     push16(m, c, rd16(m, c->ds, DS_6828));
@@ -36,9 +25,9 @@ static void push_ds_6826(machine *m, cpu *c)
 
 static bool call_b0_2a_4a(machine *m, cpu *c, uint16_t ret_ip)
 {
-    push_frame_ptr(m, c, ARG_PC);
-    push_al(m, c, 0x4A);
-    push_frame_ptr(m, c, ARG_P8);
+    push_frame_far_pointer(m, c, ARG_PC);
+    push_byte_arg(m, c, 0x4A);
+    push_frame_far_pointer(m, c, ARG_P8);
     return call_00B0_002A(m, c, ret_ip);
 }
 
@@ -75,7 +64,7 @@ static bool body(machine *m, cpu *c)
 
     if (!second) {
         push_ds_6826(m, c);
-        push_al(m, c, 0x3A);
+        push_byte_arg(m, c, 0x3A);
         c->ax = xor16(c, c->ax, c->ax);
         c->dx = xor16(c, c->dx, c->dx);
         push16(m, c, c->dx);
@@ -103,9 +92,9 @@ static bool body(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PC));
     wr8(m, c->es, (uint16_t)(c->di + 0x117), 4);
 
-    push_frame_ptr(m, c, ARG_PC);
+    push_frame_far_pointer(m, c, ARG_PC);
     push_ds_6826(m, c);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     c->ax = xor16(c, c->ax, c->ax);
     c->dx = xor16(c, c->dx, c->dx);
     push16(m, c, c->dx);
@@ -116,7 +105,7 @@ static bool body(machine *m, cpu *c)
     if (!call_near_1884(m, c, 0x3B45))
         return false;
 
-    push_frame_ptr(m, c, ARG_PC);
+    push_frame_far_pointer(m, c, ARG_PC);
     if (!call_00BA_2637(m, c, 0x3B50))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_M1), get_al(c));

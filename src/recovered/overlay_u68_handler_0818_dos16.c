@@ -1,16 +1,11 @@
 /* OVL_0068_0818, GAME.OVR unit 68h [0818h,097Ah).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(0709, 0D68)
 DOS16_CALL_FAR(008C, 0025)
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static bool is_blocked_tile(cpu *c, uint8_t t)
 {
@@ -128,7 +123,7 @@ static bool body(machine *m, cpu *c)
             push16(m, c, c->di);
             if (!call_0AF8_0B0B(m, c, 0x0920))
                 return false;
-            push_al(m, c, 0x0E);
+            push_byte_arg(m, c, 0x0E);
             return call_0709_0D68(m, c, 0x0928);
         }
     }
@@ -143,8 +138,8 @@ static bool body(machine *m, cpu *c)
     c->di = les(m, c, c->ds, 0x49D2);
     wr16(m, c->es, (uint16_t)(c->di + 0x188), c->ax);
 
-    push_al(m, c, 0x0C);
-    push_al(m, c, 3);
+    push_byte_arg(m, c, 0x0C);
+    push_byte_arg(m, c, 3);
     return call_008C_0025(m, c, water ? 0x094F : 0x0976);
 }
 

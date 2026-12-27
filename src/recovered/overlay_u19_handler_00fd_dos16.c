@@ -1,5 +1,6 @@
 /* OVL_0019_00FD: Gemini Helium draft with DOS16 harness integration. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 11C0)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -12,23 +13,6 @@ DOS16_CALL_FAR(0709, 09E3)
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 0C10)
 
-static void push_byte(machine *m, cpu *c, uint8_t value) {
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
-static void push_ss_local(machine *m, cpu *c, uint16_t neg_off) {
-    c->di = (uint16_t)(c->bp - neg_off);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off) {
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
 static void select_row(machine *m, cpu *c) {
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x2Au)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -39,27 +23,27 @@ static void select_row(machine *m, cpu *c) {
 
 static bool draw_row_char(machine *m, cpu *c, uint8_t col, uint8_t row,
                           uint8_t field_off, uint16_t ret_ip) {
-    push_byte(m, c, col);
-    push_byte(m, c, row);
-    push_byte(m, c, 0x0Cu);
-    push_byte(m, c, 1u);
+    push_byte_arg(m, c, col);
+    push_byte_arg(m, c, row);
+    push_byte_arg(m, c, 0x0Cu);
+    push_byte_arg(m, c, 1u);
     select_row(m, c);
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + field_off)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->ax = add16(c, c->ax, 0x40u);
     push16(m, c, c->ax);
-    push_byte(m, c, 0u);
+    push_byte_arg(m, c, 0u);
     return call_0709_01DF(m, c, ret_ip);
 }
 
 static bool load_and_print(machine *m, cpu *c, uint8_t col, uint8_t row,
                            uint8_t attr, uint16_t buf_neg_off, uint16_t str_off,
                            uint16_t ret_b0b, uint16_t ret_626) {
-    push_byte(m, c, col);
-    push_byte(m, c, row);
-    push_byte(m, c, attr);
-    push_ss_local(m, c, buf_neg_off);
-    push_cs_off(m, c, str_off);
+    push_byte_arg(m, c, col);
+    push_byte_arg(m, c, row);
+    push_byte_arg(m, c, attr);
+    push_local_address(m, c, buf_neg_off);
+    push_cs_pointer(m, c, str_off);
     if (!call_0AF8_0B0B(m, c, ret_b0b)) {
         return false;
     }
@@ -79,14 +63,14 @@ static void ovl_0019_00fd(machine *m, cpu *c) {
     }
     wr8(m, c->ss, (uint16_t)(c->bp - 0x2Au), get_al(c));
 
-    push_byte(m, c, 1u);
-    push_byte(m, c, 1u);
-    push_byte(m, c, 0x26u);
-    push_byte(m, c, 0x16u);
-    push_byte(m, c, 0u);
-    push_byte(m, c, 0u);
-    push_ss_local(m, c, 0x2Cu);
-    push_cs_off(m, c, 0x0000u);
+    push_byte_arg(m, c, 1u);
+    push_byte_arg(m, c, 1u);
+    push_byte_arg(m, c, 0x26u);
+    push_byte_arg(m, c, 0x16u);
+    push_byte_arg(m, c, 0u);
+    push_byte_arg(m, c, 0u);
+    push_local_address(m, c, 0x2Cu);
+    push_cs_pointer(m, c, 0x0000u);
     if (!call_0AF8_0B0B(m, c, 0x013Au)) {
         return;
     }
@@ -131,11 +115,11 @@ static void ovl_0019_00fd(machine *m, cpu *c) {
         return;
     }
 
-    push_byte(m, c, 1u);
-    push_byte(m, c, 0x0Du);
-    push_byte(m, c, 0x0Cu);
-    push_ss_local(m, c, 0x12Bu);
-    push_cs_off(m, c, 0x00A3u);
+    push_byte_arg(m, c, 1u);
+    push_byte_arg(m, c, 0x0Du);
+    push_byte_arg(m, c, 0x0Cu);
+    push_local_address(m, c, 0x12Bu);
+    push_cs_pointer(m, c, 0x00A3u);
     if (!call_0AF8_0B0B(m, c, 0x02A4u)) {
         return;
     }
@@ -157,27 +141,27 @@ static void ovl_0019_00fd(machine *m, cpu *c) {
         return;
     }
 
-    push_ss_local(m, c, 0x141u);
-    push_ss_local(m, c, 0x41u);
-    push_cs_off(m, c, 0x00CEu);
+    push_local_address(m, c, 0x141u);
+    push_local_address(m, c, 0x41u);
+    push_cs_pointer(m, c, 0x00CEu);
     if (!call_0AF8_0B0B(m, c, 0x02F7u)) {
         return;
     }
 
-    push_byte(m, c, 0x0Du);
-    push_byte(m, c, 6u);
+    push_byte_arg(m, c, 0x0Du);
+    push_byte_arg(m, c, 6u);
     if (!call_0709_09E3(m, c, 0x0302u)) {
         return;
     }
 
-    push_ss_local(m, c, 0x29u);
+    push_local_address(m, c, 0x29u);
     c->ax = 0x28u;
     push16(m, c, c->ax);
     if (!call_0AF8_0B25(m, c, 0x0310u)) {
         return;
     }
 
-    push_ss_local(m, c, 0x29u);
+    push_local_address(m, c, 0x29u);
     select_row(m, c);
     c->di = add16(c, c->di, 2u);
     push16(m, c, c->ds);

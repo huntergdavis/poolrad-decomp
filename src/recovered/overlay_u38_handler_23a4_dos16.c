@@ -1,6 +1,7 @@
 /* OVL_0038_23A4, GAME.OVR unit 38h [23A4h,23C2h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(2122)
 
@@ -8,12 +9,6 @@ DOS16_CALL_NEAR(2122)
 enum { RECORD = 0x0C };
 
 /* MOV AL,value; PUSH AX. AX is pushed whole, so AH keeps whatever it held. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Between prologue and epilogue. Returns false when a callee never came back. */
 static bool body(machine *m, cpu *c)
 {
@@ -24,7 +19,7 @@ static bool body(machine *m, cpu *c)
     /* 23AF-23B9: push that far pointer, segment word first, then the flag argument. */
     push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x0C)));
     push16(m, c, rd16(m, c->es, (uint16_t)(c->di + 0x0A)));
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
 
     /* 23BA-23BB: push cs plus a near call is one far call inside this unit. */
     return call_near_2122(m, c, 0x23BE);

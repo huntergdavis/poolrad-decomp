@@ -1,6 +1,7 @@
 /* OVL_0020_04C9, GAME.OVR unit 20h [04C9h,083Ch).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(0000)
 DOS16_CALL_NEAR(0355)
@@ -28,12 +29,6 @@ enum {
     DS_84D8 = 0x84D8,
     DS_84DA = 0x84DA
 };
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static void load_head(machine *m, cpu *c)
 {
@@ -86,8 +81,8 @@ static bool call_0078_on_cur(machine *m, cpu *c, uint16_t ret_ip)
     c->dx = rd16(m, c->ss, (uint16_t)(c->bp - LOC_PTR + 2));
     wr16(m, c->ds, DS_5D92, c->ax);
     wr16(m, c->ds, DS_5D94, c->dx);
-    push_al(m, c, 0);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 1);
     return call_0078_002A(m, c, ret_ip);
 }
 

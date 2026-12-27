@@ -1,6 +1,7 @@
 /* OVL_0038_0B1B, GAME.OVR unit 38h [0B1Bh,0BACh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_NEAR(0058)
@@ -13,19 +14,7 @@ enum {
 };
 
 /* Push a far pointer stored in the current frame: segment first, then offset. */
-static void push_frame_pointer(machine *m, cpu *c, uint16_t slot)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + slot)));
-}
-
 /* MOV AL,value; PUSH AX.  AH is left alone. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* LEA DI,[BP-0xA]; PUSH SS; PUSH DI.  This pushes a far pointer to the locals. */
 static void push_locals_pointer(machine *m, cpu *c)
 {
@@ -65,8 +54,8 @@ static bool body(machine *m, cpu *c)
     /* 0B2E: JNE 0xB4C -- execute the calls only when the byte is zero. */
     if (gate == 0) {
         /* Arguments for the later near call, pushed first. */
-        push_frame_pointer(m, c, RECORD);
-        push_al(m, c, 6);
+        push_frame_far_pointer(m, c, RECORD);
+        push_byte_arg(m, c, 6);
         push_locals_pointer(m, c);
 
         /* Arguments for 0AF8:0B0B, pushed last. */

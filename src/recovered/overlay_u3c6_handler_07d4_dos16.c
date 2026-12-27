@@ -1,6 +1,7 @@
 /* OVL_03C6_07D4, GAME.OVR unit 3C6h [07D4h,0996h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E9, 002A)
 DOS16_CALL_NEAR(0068)
@@ -21,12 +22,6 @@ enum {
 };
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Read byte at [6716] + field_off, sign-extend, and add 3. */
 static uint8_t load_center(machine *m, cpu *c, uint16_t field_off)
 {
@@ -158,8 +153,8 @@ static bool draw_grid(machine *m, cpu *c)
 
         for (uint8_t col = 0; ; col = inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 5)))) {
             wr8(m, c->ss, (uint16_t)(c->bp - 5), col);
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 4)));
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 3)));
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 4)));
 
             set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 7)));
             cbw(c);
@@ -176,8 +171,8 @@ static bool draw_grid(machine *m, cpu *c)
             c->di = c->ax;
             c->di = shl16(c, c->di, 1);
             c->di = shl16(c, c->di, 1);
-            push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_TBL_2747)));
-            push_al(m, c, 1);
+            push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_TBL_2747)));
+            push_byte_arg(m, c, 1);
             if (!call_03E9_002A(m, c, 0x096B))
                 return false;
 

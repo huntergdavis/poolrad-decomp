@@ -1,6 +1,7 @@
 /* OVL_001C_2B7E, GAME.OVR unit 1Ch [2B7Eh,2C03h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(002B, 002A)
 DOS16_CALL_FAR(002B, 0025)
@@ -14,12 +15,6 @@ DOS16_CALL_FAR(00BA, 0767)
  * to 007C:0043 and selects field 10Eh: 1 if it is 18h, otherwise 0. */
 
 /* MOV AL,value; PUSH AX (AX is pushed whole). */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* LES the far pointer stored at DS:5D92h into DI (helper sets ES). */
 static void load_rec_pointer(machine *m, cpu *c)
 {
@@ -30,10 +25,10 @@ static void load_rec_pointer(machine *m, cpu *c)
 static bool body(machine *m, cpu *c)
 {
     /* 002B:002A(2), 002B:0025(1); result byte -> local at bp-5 */
-    push_al(m, c, 2);
+    push_byte_arg(m, c, 2);
     if (!call_002B_002A(m, c, 0x2B8C))
         return false;
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_002B_0025(m, c, 0x2B94))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - 5), get_al(c));
@@ -46,7 +41,7 @@ static bool body(machine *m, cpu *c)
 
     /* 002B:0025(2); result byte -> local at bp-6, then AH=0, SHR AX,1,
      * store AL back, re-read and OR with 80h, store and re-read again. */
-    push_al(m, c, 2);
+    push_byte_arg(m, c, 2);
     if (!call_002B_0025(m, c, 0x2BA8))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - 6), get_al(c));

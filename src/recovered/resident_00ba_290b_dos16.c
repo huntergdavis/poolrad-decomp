@@ -2,6 +2,7 @@
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; comments and names corrected
  * by the coordinator; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(1073)
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -29,20 +30,7 @@ static void push_local(machine *m, cpu *c, int off)
 }
 
 /* MOV DI, text; PUSH CS; PUSH DI: a Pascal string constant in the code segment. */
-static void push_text(machine *m, cpu *c, uint16_t text)
-{
-    c->di = text;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
 /* MOV AL, value; PUSH AX. Only AL changes, so AX is pushed with AH as it stands. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* MOV AX, value; PUSH AX: a whole word, so both bytes change. */
 static void push_word(machine *m, cpu *c, uint16_t value)
 {
@@ -132,7 +120,7 @@ static bool pad_with_zero(machine *m, cpu *c, int string_off, uint16_t ret_copy,
                         uint16_t ret_append, uint16_t ret_store)
 {
     push_local(m, c, -0x131);
-    push_text(m, c, 0x28f2);
+    push_cs_pointer(m, c, 0x28f2);
     if (!call_0AF8_0B0B(m, c, ret_copy))
         return false;
     push_local(m, c, string_off);
@@ -192,7 +180,7 @@ static bool start_with_numbers(machine *m, cpu *c)
         push_local_byte(m, c, -1);
         if (!call_near_1037(m, c, 0x2A1C))
             return false;
-        push_text(m, c, 0x28f4);
+        push_cs_pointer(m, c, 0x28f4);
         if (!call_0AF8_0B98(m, c, 0x2A26))
             return false;
         push_local(m, c, -0x231);
@@ -201,7 +189,7 @@ static bool start_with_numbers(machine *m, cpu *c)
             return false;
         if (!call_0AF8_0B98(m, c, 0x2A39))
             return false;
-        push_text(m, c, 0x28f6);
+        push_cs_pointer(m, c, 0x28f6);
         if (!call_0AF8_0B98(m, c, 0x2A43))
             return false;
         return store_line(m, c, 0x2A51);
@@ -231,7 +219,7 @@ static bool append_table_text(machine *m, cpu *c)
     push16(m, c, c->di);
     if (!call_0AF8_0B98(m, c, 0x2A79))
         return false;
-    push_text(m, c, 0x28f6);
+    push_cs_pointer(m, c, 0x28f6);
     if (!call_0AF8_0B98(m, c, 0x2A83))
         return false;
     return store_line(m, c, 0x2A91);
@@ -245,7 +233,7 @@ static bool append_digits(machine *m, cpu *c)
     push_local(m, c, -5);
     if (!call_0AF8_0B98(m, c, 0x2AAB))
         return false;
-    push_text(m, c, 0x28f8);
+    push_cs_pointer(m, c, 0x28f8);
     if (!call_0AF8_0B98(m, c, 0x2AB5))
         return false;
     push_local(m, c, -8);
@@ -263,7 +251,7 @@ static bool append_state(machine *m, cpu *c)
     if (mode == 2) {
         if (!copy_line(m, c, 0x2AE4))
             return false;
-        push_text(m, c, 0x28fa);
+        push_cs_pointer(m, c, 0x28fa);
         if (!call_0AF8_0B98(m, c, 0x2AEE))
             return false;
         return store_line(m, c, 0x2AFC);
@@ -277,7 +265,7 @@ static bool append_state(machine *m, cpu *c)
     if (flag_set) {
         if (!copy_line(m, c, 0x2B1E))
             return false;
-        push_text(m, c, 0x2903);
+        push_cs_pointer(m, c, 0x2903);
         if (!call_0AF8_0B98(m, c, 0x2B28))
             return false;
         return store_line(m, c, 0x2B36);
@@ -288,15 +276,15 @@ static bool append_state(machine *m, cpu *c)
 /* Clear a rectangle with 03F1:0137 and show the line with 0709:0626. */
 static bool show_line(machine *m, cpu *c)
 {
-    push_al(m, c, 0x11);
-    push_al(m, c, 0xf);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0xf);
+    push_byte_arg(m, c, 0x11);
+    push_byte_arg(m, c, 0xf);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0xf);
     if (!call_03F1_0137(m, c, 0x2B47))
         return false;
-    push_al(m, c, 0x11);
-    push_al(m, c, 0xf);
-    push_al(m, c, 0xa);
+    push_byte_arg(m, c, 0x11);
+    push_byte_arg(m, c, 0xf);
+    push_byte_arg(m, c, 0xa);
     push_local(m, c, -0x31);
     return call_0709_0626(m, c, 0x2B5A);
 }

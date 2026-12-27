@@ -1,6 +1,7 @@
 /* OVL_002F_01F6, GAME.OVR unit 2Fh [01F6h,02F5h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 002F)
 DOS16_CALL_FAR(03E0, 007F)
@@ -29,12 +30,6 @@ static void les_subobj(machine *m, cpu *c)
     c->di = les(m, c, c->es, (uint16_t)(c->di + 0x0108));
 }
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool body(machine *m, cpu *c)
 {
     /* Clear bytes at +0x0F, +0x12, and +7 in the nested pointer at [bp+6]+0x108. */
@@ -46,7 +41,7 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->es, (uint16_t)(c->di + 7), 0);
 
     /* Push 7 and [bp+6] to call_00B0_002F. */
-    push_al(m, c, 7);
+    push_byte_arg(m, c, 7);
     push_bp6_ptr(m, c);
     if (!call_00B0_002F(m, c, 0x0231))
         return false;
@@ -75,8 +70,8 @@ static bool body(machine *m, cpu *c)
 
     /* Push [bp+6], 2, 1 to call_03E0_007F. */
     push_bp6_ptr(m, c);
-    push_al(m, c, 2);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 2);
+    push_byte_arg(m, c, 1);
     if (!call_03E0_007F(m, c, 0x027D))
         return false;
 
@@ -87,7 +82,7 @@ static bool body(machine *m, cpu *c)
     push_bp6_ptr(m, c);
     if (!call_00BA_09E3(m, c, 0x0293))
         return false;
-    push_al(m, c, 0x0F);
+    push_byte_arg(m, c, 0x0F);
     push_bp6_ptr(m, c);
     if (!call_00B0_002F(m, c, 0x02A1))
         return false;

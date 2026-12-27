@@ -1,6 +1,7 @@
 /* OVL_009E_1656, GAME.OVR unit 9Eh [1656h,173Dh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_NEAR(02FA)
@@ -33,27 +34,8 @@ enum {
 };
 
 /* Push a far pointer stored at ss:off (segment word first, then offset word). */
-static void push_frame_ptr(machine *m, cpu *c, uint16_t off)
-{
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + off + 2)));
-    push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + off)));
-}
-
 /* Push the address of the local at [bp - disp]. */
-static void push_local_address(machine *m, cpu *c, uint16_t disp)
-{
-    c->di = (uint16_t)(c->bp - disp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Decide whether to show the text at CS:1648 instead of modifying the list. */
 static bool should_show_only(machine *m, cpu *c)
 {
@@ -75,7 +57,7 @@ static bool should_show_only(machine *m, cpu *c)
 /* Show the text at CS:1648 using local buffer [bp - 0x3C]. */
 static bool show_text(machine *m, cpu *c)
 {
-    push_frame_ptr(m, c, ARG_PTR_16);
+    push_frame_far_pointer(m, c, ARG_PTR_16);
     push_local_address(m, c, 0x3C);
     c->di = CS_TEXT_1648;
     push16(m, c, c->cs);
@@ -83,8 +65,8 @@ static bool show_text(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x16AA))
         return false;
 
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     return call_00BA_16EC(m, c, 0x16B5);
 }
 
@@ -112,27 +94,27 @@ static bool should_remove_found(machine *m, cpu *c)
 /* Search by key, optionally remove the found entry, pass the key to 0E52, and call 00BA:1FEB and 00BA:17E3 if the text copied to [bp - 0x29] is not empty. */
 static bool update_entry(machine *m, cpu *c)
 {
-    push_frame_ptr(m, c, ARG_PTR_16);
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
+    push_frame_far_pointer(m, c, ARG_PTR_16);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
     push_local_address(m, c, 0x2D);
     if (!call_00BA_2199(m, c, 0x16CC))
         return false;
 
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) != 0 && should_remove_found(m, c)) {
-        push_frame_ptr(m, c, ARG_PTR_16);
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
+        push_frame_far_pointer(m, c, ARG_PTR_16);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 0x2B)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 0x2D)));
         if (!call_near_0026(m, c, 0x1700))
             return false;
     }
 
-    push_frame_ptr(m, c, ARG_PTR_16);
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
+    push_frame_far_pointer(m, c, ARG_PTR_16);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + ARG_WORD_12)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_BYTE_10)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_BYTE_E)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_BYTE_10)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_BYTE_E)));
     if (!call_near_0E52(m, c, 0x1719))
         return false;
 
@@ -141,8 +123,8 @@ static bool update_entry(machine *m, cpu *c)
     if (msg_len == 0)
         return true;
 
-    push_frame_ptr(m, c, ARG_PTR_16);
-    push_al(m, c, 1);
+    push_frame_far_pointer(m, c, ARG_PTR_16);
+    push_byte_arg(m, c, 1);
     push_local_address(m, c, 0x29);
     if (!call_00BA_1FEB(m, c, 0x1732))
         return false;
@@ -166,8 +148,8 @@ static bool body(machine *m, cpu *c)
     /* Store the key byte at DS:6817 and call near 02FA. */
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
     wr8(m, c->ds, DS_KEY_6817, get_al(c));
-    push_al(m, c, 9);
-    push_frame_ptr(m, c, ARG_PTR_16);
+    push_byte_arg(m, c, 9);
+    push_frame_far_pointer(m, c, ARG_PTR_16);
     if (!call_near_02FA(m, c, 0x1682))
         return false;
 

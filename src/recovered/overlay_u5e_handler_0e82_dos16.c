@@ -1,6 +1,7 @@
 /* OVL_005E_0E82, GAME.OVR unit 5Eh [0E82h,1085h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 255B)
 DOS16_CALL_FAR(00BA, 2433)
@@ -34,12 +35,6 @@ static void push_ss_ptr(machine *m, cpu *c, uint16_t off)
 }
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Compute table index DI = DS:6DE4[idx] * 4 for far pointer table DS:65B9. */
 static uint16_t table_off_for_slot(machine *m, cpu *c, uint8_t idx)
 {
@@ -91,7 +86,7 @@ static bool can_proceed(machine *m, cpu *c, bool *ok)
 static bool count_entries(machine *m, cpu *c)
 {
     push_ss_ptr(m, c, (uint16_t)(c->bp + ARG_PTR_A));
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_2433(m, c, 0x0ED8))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
@@ -209,7 +204,7 @@ static bool process_entries(machine *m, cpu *c)
 
                 push_ss_ptr(m, c, (uint16_t)(c->bp + ARG_PTR_A));
                 push_ss_ptr(m, c, (uint16_t)(c->bp - 9));
-                push_al(m, c, 0);
+                push_byte_arg(m, c, 0);
                 c->ax = xor16(c, c->ax, c->ax);
                 c->dx = xor16(c, c->dx, c->dx);
                 push16(m, c, c->dx);
@@ -280,8 +275,8 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, 0x0F85))
         return false;
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_16EC(m, c, 0x0F90))
         return false;
 

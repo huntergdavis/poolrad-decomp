@@ -1,6 +1,7 @@
 /* OVL_0086_008A, GAME.OVR unit 86h [008Ah,0287h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(0AF8, 0DC0)
@@ -31,33 +32,13 @@ enum {
 };
 
 /* Push the address of local variable ss:(bp - disp). */
-static void push_local_addr(machine *m, cpu *c, uint16_t disp)
-{
-    c->di = (uint16_t)(c->bp - disp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Push the address of cs:off. */
-static void push_cs_addr(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Copy a CS string into local buffer ss:(bp - disp) with max length 0x28. */
 static bool copy_cs_str(machine *m, cpu *c, uint16_t cs_off, uint16_t disp, uint16_t ret_ip)
 {
-    push_cs_addr(m, c, cs_off);
-    push_local_addr(m, c, disp);
+    push_cs_pointer(m, c, cs_off);
+    push_local_address(m, c, disp);
     c->ax = STR_MAX_LEN;
     push16(m, c, c->ax);
     return call_0AF8_0B25(m, c, ret_ip);
@@ -67,8 +48,8 @@ static bool copy_cs_str(machine *m, cpu *c, uint16_t cs_off, uint16_t disp, uint
 static bool matches_cs_set(machine *m, cpu *c, uint8_t value, uint16_t cs_off,
                            uint16_t ret_ip, bool *ok)
 {
-    push_al(m, c, value);
-    push_cs_addr(m, c, cs_off);
+    push_byte_arg(m, c, value);
+    push_cs_pointer(m, c, cs_off);
     if (!call_0AF8_0DC0(m, c, ret_ip)) {
         *ok = false;
         return false;
@@ -123,14 +104,14 @@ static bool init_layout(machine *m, cpu *c)
     uint16_t val = rd16(m, c->es, c->di);
     cmp16(c, val, 0);
     if ((int16_t)val < 0) {
-        push_al(m, c, 0x01);
-        push_al(m, c, 0x03);
-        push_al(m, c, 0x26);
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x5E)));
-        push_al(m, c, 0);
-        push_al(m, c, 0);
-        push_local_addr(m, c, 0x62);
-        push_cs_addr(m, c, CS_STR_001C);
+        push_byte_arg(m, c, 0x01);
+        push_byte_arg(m, c, 0x03);
+        push_byte_arg(m, c, 0x26);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x5E)));
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
+        push_local_address(m, c, 0x62);
+        push_cs_pointer(m, c, CS_STR_001C);
         if (!call_0AF8_0B0B(m, c, 0x0173))
             return false;
         if (!call_03F1_02E8(m, c, 0x0178))
@@ -162,23 +143,23 @@ static bool run_selector_loop(machine *m, cpu *c)
 
     bool ok = true;
     do {
-        push_local_addr(m, c, 0x32);
-        push_local_addr(m, c, 0x5B);
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x0F);
-        push_al(m, c, 0x01);
-        push_al(m, c, 0x05);
-        push_al(m, c, 0x26);
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x5E)));
+        push_local_address(m, c, 0x32);
+        push_local_address(m, c, 0x5B);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0F);
+        push_byte_arg(m, c, 0x01);
+        push_byte_arg(m, c, 0x05);
+        push_byte_arg(m, c, 0x26);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x5E)));
         push16(m, c, rd16(m, c->ds, (uint16_t)(DS_PTR_4766 + 2)));
         push16(m, c, rd16(m, c->ds, DS_PTR_4766));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x60)));
-        push_local_addr(m, c, 0x61);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x60)));
+        push_local_address(m, c, 0x61);
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR));
         push16(m, c, c->es);
         push16(m, c, c->di);
-        push_local_addr(m, c, 5);
+        push_local_address(m, c, 5);
         if (!call_03C5_0034(m, c, 0x01DC))
             return false;
         wr8(m, c->ss, (uint16_t)(c->bp - 0x5F), get_al(c));

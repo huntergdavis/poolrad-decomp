@@ -1,6 +1,7 @@
 /* OVL_0038_176F, GAME.OVR unit 38h [176Fh,18B5h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 002A)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -24,12 +25,6 @@ static void push_far_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 }
 
 /* MOV AL, value; PUSH AX (preserving whatever AH currently holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool can_affect(machine *m, cpu *c)
 {
     uint8_t flag = rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG));
@@ -67,7 +62,7 @@ static bool body(machine *m, cpu *c)
     if (!can_affect(m, c)) {
         /* 17B0-17C1 */
         push_far_ptr(m, c, c->ds, 0x6826);
-        push_al(m, c, 0x3A);
+        push_byte_arg(m, c, 0x3A);
         c->ax = xor16(c, c->ax, c->ax);
         c->dx = xor16(c, c->dx, c->dx);
         push16(m, c, c->dx);
@@ -82,7 +77,7 @@ static bool body(machine *m, cpu *c)
             c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_ITEM));
             wr8(m, c->es, (uint16_t)(c->di + 4), 0);
             push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_ACTOR));
-            push_al(m, c, 0x4B);
+            push_byte_arg(m, c, 0x4B);
             push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_ITEM));
             if (!call_00B0_002A(m, c, 0x17E8))
                 return false;
@@ -115,14 +110,14 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, 0x1824))
         return false;
-    push_al(m, c, 0x0A);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 1);
     if (!call_00BA_16EC(m, c, 0x182F))
         return false;
 
     /* 182F-183A: 00B0:004D with 1 and 4, AL into [bp-2] */
-    push_al(m, c, 1);
-    push_al(m, c, 4);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 4);
     if (!call_00B0_004D(m, c, 0x183A))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - 2), get_al(c));
@@ -130,9 +125,9 @@ static bool body(machine *m, cpu *c)
     /* 183D-1859: apply to target */
     wr8(m, c->ds, 0x6819, 0);
     push_far_ptr(m, c, c->ds, 0x6826);
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_00B0_007F(m, c, 0x1859))
         return false;
 
@@ -168,7 +163,7 @@ static bool body(machine *m, cpu *c)
     }
 
     push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_ACTOR));
-    push_al(m, c, 0x4B);
+    push_byte_arg(m, c, 0x4B);
     push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_ITEM));
     return call_00B0_002A(m, c, 0x18AF);
 }

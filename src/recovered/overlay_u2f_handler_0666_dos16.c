@@ -1,6 +1,7 @@
 /* OVL_002F_0666, GAME.OVR unit 2Fh [0666h,0858h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 002F)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -26,12 +27,6 @@ static void store8(machine *m, cpu *c, int off, uint8_t v)
 }
 
 /* MOV AL,value; PUSH AX - the high byte pushed is whatever AH holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* LES DI, PTR [bp + 0xa]; LES DI, PTR ES:[DI + 0x108] - the record inside the
  * record that the byte at 0x108 into it points at. */
 static void follow_far(machine *m, cpu *c)
@@ -117,11 +112,11 @@ static bool tail_loop(machine *m, cpu *c)
         c->di = fr(c, -0x29);
         push16(m, c, c->ss);
         push16(m, c, c->di);
-        push_al(m, c, 0xd);
-        push_al(m, c, 0xa);
-        push_al(m, c, 0xf);
-        push_al(m, c, 1);
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 0xd);
+        push_byte_arg(m, c, 0xa);
+        push_byte_arg(m, c, 0xf);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 0);
         c->di = fr(c, -0x2b);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -170,7 +165,7 @@ static bool tail_loop(machine *m, cpu *c)
 static bool body(machine *m, cpu *c)
 {
     /* The call at 0676h takes 0fh and the two words at bp + 0xc and bp + 0xa. */
-    push_al(m, c, 0xf);
+    push_byte_arg(m, c, 0xf);
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0xc)));
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 0xa)));
     if (!call_00B0_002F(m, c, 0x067B))

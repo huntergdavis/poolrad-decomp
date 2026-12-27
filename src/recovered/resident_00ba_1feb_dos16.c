@@ -1,6 +1,7 @@
 /* RES_00BA_1FEB, START.EXE segment BAh [1FEBh,2199h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(08AE, 01A5)
@@ -47,27 +48,14 @@ static void push_far_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 }
 
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Push the address of local buffer ss:(bp - disp). */
-static void push_local_addr(machine *m, cpu *c, uint16_t disp)
-{
-    c->di = (uint16_t)(c->bp - disp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Call near 16EC with [bp+0xC], local buffer address [bp-0x29], byte 0x0A, and mode byte. */
 static bool call_16ec_with_local_str(machine *m, cpu *c, uint8_t mode, uint16_t ret_ip)
 {
     push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR_C));
-    push_local_addr(m, c, 0x29);
-    push_al(m, c, 0x0A);
-    push_al(m, c, mode);
+    push_local_address(m, c, 0x29);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, mode);
     return call_near_16EC(m, c, ret_ip);
 }
 
@@ -83,12 +71,12 @@ static bool setup_mode_5(machine *m, cpu *c)
     cmp8(c, flag, 0);
     wr8(m, c->ss, (uint16_t)(c->bp - 0x2C), (flag != 0) ? 0x16 : 0x17);
 
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x2C)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x2C)));
     if (!call_near_19DE(m, c, 0x202E))
         return false;
 
     push_far_ptr(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR_C));
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     if (!call_03E0_004D(m, c, 0x203C))
         return false;
 
@@ -104,8 +92,8 @@ static bool setup_mode_5(machine *m, cpu *c)
             return false;
         push16(m, c, c->ax);
 
-        push_al(m, c, 3);
-        push_al(m, c, 8);
+        push_byte_arg(m, c, 3);
+        push_byte_arg(m, c, 8);
         if (!call_03E0_0052(m, c, 0x2063))
             return false;
     }
@@ -158,8 +146,8 @@ static bool run_draw_loops(machine *m, cpu *c)
             set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x2B)));
             cbw(c);
             push16(m, c, c->ax);
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x2D)));
-            push_al(m, c, 5);
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x2D)));
+            push_byte_arg(m, c, 5);
             push_far_ptr(m, c, c->ds, DS_PTR_6E36);
             push_far_ptr(m, c, c->ds, DS_PTR_4A20);
             if (!call_0464_0D71(m, c, 0x2122))
@@ -178,8 +166,8 @@ static bool run_draw_loops(machine *m, cpu *c)
             set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x2B)));
             cbw(c);
             push16(m, c, c->ax);
-            push_al(m, c, 0);
-            push_al(m, c, 0);
+            push_byte_arg(m, c, 0);
+            push_byte_arg(m, c, 0);
             push_far_ptr(m, c, c->ds, DS_PTR_4A24);
             push_far_ptr(m, c, c->ds, DS_PTR_4A20);
             if (!call_0464_0D71(m, c, 0x2155))
@@ -209,7 +197,7 @@ static bool body(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_STR_PTR));
     push16(m, c, c->es);
     push16(m, c, c->di);
-    push_local_addr(m, c, 0x29);
+    push_local_address(m, c, 0x29);
     c->ax = COPY_LEN;
     push16(m, c, c->ax);
     if (!call_0AF8_0B25(m, c, 0x2004))

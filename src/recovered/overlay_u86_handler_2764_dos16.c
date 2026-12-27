@@ -1,6 +1,7 @@
 /* OVL_0086_2764, GAME.OVR unit 86h [2764h,2888h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B25)
 DOS16_CALL_FAR(00BA, 26C2)
@@ -20,15 +21,10 @@ enum {
 };
 
 /* Negative frame offsets from BP (subtract from c->bp as uint16_t). */
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
 /* Compute index = (uint16_t)(byte at bp-0x2b) * 4 into DI, updating AX/DI/FLAGS. */
 static uint16_t table_index(machine *m, cpu *c)
 {
-    set_al(c, rd8(m, c->ss, frame_off(c, 0x2B)));
+    set_al(c, rd8(m, c->ss, frame_below(c, 0x2B)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
     c->di = shl16(c, c->di, 1);
@@ -51,7 +47,7 @@ static bool body(machine *m, cpu *c)
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_PTR_6));
     push16(m, c, c->es);
     push16(m, c, c->di);
-    c->di = frame_off(c, 0x29);
+    c->di = frame_below(c, 0x29);
     push16(m, c, c->ss);
     push16(m, c, c->di);
     c->ax = 0x0028;
@@ -66,17 +62,17 @@ static bool body(machine *m, cpu *c)
     if (!call_00BA_26C2(m, c, 0x278B))
         return false;
 
-    wr8(m, c->ss, frame_off(c, 0x2A), get_al(c));
+    wr8(m, c->ss, frame_below(c, 0x2A), get_al(c));
     uint8_t count1 = rd8(m, c->ds, DS_BYTE_6C94);
     set_al(c, count1);
-    wr8(m, c->ss, frame_off(c, 0x2C), count1);
+    wr8(m, c->ss, frame_below(c, 0x2C), count1);
 
     /* First loop over 1..[bp-0x2c], testing es:[di+0x10e] against [bp+0x0a]. */
     set_al(c, 1);
-    uint8_t limit1 = rd8(m, c->ss, frame_off(c, 0x2C));
+    uint8_t limit1 = rd8(m, c->ss, frame_below(c, 0x2C));
     cmp8(c, 1, limit1);
     if (1 <= limit1) {
-        wr8(m, c->ss, frame_off(c, 0x2B), 1);
+        wr8(m, c->ss, frame_below(c, 0x2B), 1);
         for (;;) {
             uint16_t di = table_index(m, c);
             c->di = les(m, c, c->ds, (uint16_t)(di + DS_TABLE_6C91));
@@ -87,12 +83,12 @@ static bool body(machine *m, cpu *c)
             if (b != arg_a) {
                 clear_table_entry(m, c);
             } else {
-                uint8_t rem = rd8(m, c->ss, frame_off(c, 0x2A));
+                uint8_t rem = rd8(m, c->ss, frame_below(c, 0x2A));
                 cmp8(c, rem, 0);
                 if (rem == 0) {
                     clear_table_entry(m, c);
                 } else {
-                    wr8(m, c->ss, frame_off(c, 0x2A), dec8(c, rem));
+                    wr8(m, c->ss, frame_below(c, 0x2A), dec8(c, rem));
                     uint16_t di2 = table_index(m, c);
                     push16(m, c, rd16(m, c->ds, (uint16_t)(di2 + DS_TABLE_6C91 + 2)));
                     push16(m, c, rd16(m, c->ds, (uint16_t)(di2 + DS_TABLE_6C91)));
@@ -106,13 +102,13 @@ static bool body(machine *m, cpu *c)
                 }
             }
 
-            uint8_t cur = rd8(m, c->ss, frame_off(c, 0x2B));
+            uint8_t cur = rd8(m, c->ss, frame_below(c, 0x2B));
             set_al(c, cur);
-            uint8_t lim = rd8(m, c->ss, frame_off(c, 0x2C));
+            uint8_t lim = rd8(m, c->ss, frame_below(c, 0x2C));
             cmp8(c, cur, lim);
             if (cur == lim)
                 break;
-            wr8(m, c->ss, frame_off(c, 0x2B), inc8(c, cur));
+            wr8(m, c->ss, frame_below(c, 0x2B), inc8(c, cur));
         }
     }
 
@@ -123,7 +119,7 @@ static bool body(machine *m, cpu *c)
         set_al(c, 0);
         push16(m, c, c->ax);
     }
-    c->di = frame_off(c, 0x29);
+    c->di = frame_below(c, 0x29);
     push16(m, c, c->ss);
     push16(m, c, c->di);
     if (!call_near_08C3(m, c, 0x2835))
@@ -132,12 +128,12 @@ static bool body(machine *m, cpu *c)
     /* Second loop over 1..[bp-0x2c]: call 00B0:002F for non-null entries. */
     uint8_t count2 = rd8(m, c->ds, DS_BYTE_6C94);
     set_al(c, count2);
-    wr8(m, c->ss, frame_off(c, 0x2C), count2);
+    wr8(m, c->ss, frame_below(c, 0x2C), count2);
     set_al(c, 1);
-    uint8_t limit2 = rd8(m, c->ss, frame_off(c, 0x2C));
+    uint8_t limit2 = rd8(m, c->ss, frame_below(c, 0x2C));
     cmp8(c, 1, limit2);
     if (1 <= limit2) {
-        wr8(m, c->ss, frame_off(c, 0x2B), 1);
+        wr8(m, c->ss, frame_below(c, 0x2B), 1);
         for (;;) {
             uint16_t di = table_index(m, c);
             c->ax = rd16(m, c->ds, (uint16_t)(di + DS_TABLE_6C91));
@@ -152,13 +148,13 @@ static bool body(machine *m, cpu *c)
                     return false;
             }
 
-            uint8_t cur = rd8(m, c->ss, frame_off(c, 0x2B));
+            uint8_t cur = rd8(m, c->ss, frame_below(c, 0x2B));
             set_al(c, cur);
-            uint8_t lim = rd8(m, c->ss, frame_off(c, 0x2C));
+            uint8_t lim = rd8(m, c->ss, frame_below(c, 0x2C));
             cmp8(c, cur, lim);
             if (cur == lim)
                 break;
-            wr8(m, c->ss, frame_off(c, 0x2B), inc8(c, cur));
+            wr8(m, c->ss, frame_below(c, 0x2B), inc8(c, cur));
         }
     }
 

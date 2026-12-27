@@ -1,6 +1,7 @@
 /* OVL_005E_0D23, GAME.OVR unit 5Eh [0D23h,0E52h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 2E03)
 DOS16_CALL_FAR(00BA, 2E8B)
@@ -21,12 +22,6 @@ static void push_far_at(machine *m, cpu *c, uint16_t seg, uint16_t off)
 {
     push16(m, c, rd16(m, seg, (uint16_t)(off + 2)));
     push16(m, c, rd16(m, seg, off));
-}
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
 }
 
 static bool compute_target_byte(machine *m, cpu *c)
@@ -158,12 +153,12 @@ static void ovl_005e_0d23(machine *m, cpu *c)
         return;
 
     wr8(m, c->ds, 0x681D, 0);
-    push_al(m, c, 0x12);
+    push_byte_arg(m, c, 0x12);
     push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
     if (!call_00B0_002F(m, c, 0x0DBA))
         return;
 
-    push_al(m, c, rd8(m, c->ds, 0x681A));
+    push_byte_arg(m, c, rd8(m, c->ds, 0x681A));
     if (!call_near_0E52(m, c, 0x0DC2))
         return;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_VAL), get_al(c));

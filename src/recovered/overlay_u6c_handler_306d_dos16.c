@@ -1,6 +1,7 @@
 /* OVL_006C_306D, GAME.OVR unit 6Ch [306Dh,3291h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03F1, 0137)
 DOS16_CALL_FAR(007C, 0025)
@@ -36,53 +37,33 @@ static void push_ss_ptr(machine *m, cpu *c, uint16_t off)
 }
 
 /* Push the address of local variable ss:(bp - disp). */
-static void push_local_addr(machine *m, cpu *c, uint16_t disp)
-{
-    c->di = (uint16_t)(c->bp - disp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* Push the address of cs:off. */
-static void push_cs_addr(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
 /* Set AL to value and push AX (keeping whatever AH holds). */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* Copy CS:304F and CS:3061 into local buffers and call 03C5:0034; stores AL in [bp - 0x13]. */
 static bool prompt_selection(machine *m, cpu *c)
 {
-    push_local_addr(m, c, 0x28);
-    push_cs_addr(m, c, CS_STR_304F);
+    push_local_address(m, c, 0x28);
+    push_cs_pointer(m, c, CS_STR_304F);
     if (!call_0AF8_0B0B(m, c, 0x30BE))
         return false;
 
-    push_local_addr(m, c, 0x31);
-    push_cs_addr(m, c, CS_STR_3061);
+    push_local_address(m, c, 0x31);
+    push_cs_pointer(m, c, CS_STR_3061);
     if (!call_0AF8_0B0B(m, c, 0x30CD))
         return false;
 
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x02);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x02);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
     push_ss_ptr(m, c, (uint16_t)(c->bp - 4));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x14)));
-    push_local_addr(m, c, 0x15);
-    push_local_addr(m, c, 0x12);
-    push_local_addr(m, c, 8);
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x14)));
+    push_local_address(m, c, 0x15);
+    push_local_address(m, c, 0x12);
+    push_local_address(m, c, 8);
     if (!call_03C5_0034(m, c, 0x3100))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - 0x13), get_al(c));
@@ -103,13 +84,13 @@ static bool load_candidate(machine *m, cpu *c)
     push16(m, c, c->es);
     push16(m, c, c->di);
     push_ss_ptr(m, c, (uint16_t)(c->bp - 0x0C));
-    push_al(m, c, 0);
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 1);
     if (!call_007C_0039(m, c, 0x3144))
         return false;
 
-    push_local_addr(m, c, 0x116);
-    push_cs_addr(m, c, CS_STR_306A);
+    push_local_address(m, c, 0x116);
+    push_cs_pointer(m, c, CS_STR_306A);
     if (!call_0AF8_0B0B(m, c, 0x3154))
         return false;
 
@@ -221,7 +202,7 @@ static bool try_add_candidate(machine *m, cpu *c)
         push_ss_ptr(m, c, (uint16_t)(c->bp - 0x0C));
         if (!call_007C_0052(m, c, 0x318F))
             return false;
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 1);
         return call_007C_002F(m, c, 0x3197);
     }
 
@@ -231,7 +212,7 @@ static bool try_add_candidate(machine *m, cpu *c)
         push_ss_ptr(m, c, (uint16_t)(c->bp - 0x0C));
         if (!call_007C_0052(m, c, 0x3230))
             return false;
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 1);
         if (!call_007C_002F(m, c, 0x3238))
             return false;
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 0x0C));
@@ -274,14 +255,14 @@ static bool should_continue(machine *m, cpu *c)
 static bool body(machine *m, cpu *c)
 {
     c->sp = sub16(c, c->sp, FRAME_SZ);
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x01);
-    push_al(m, c, 0x26);
-    push_al(m, c, 0x16);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x01);
+    push_byte_arg(m, c, 0x26);
+    push_byte_arg(m, c, 0x16);
     if (!call_03F1_0137(m, c, 0x3085))
         return false;
 
-    push_local_addr(m, c, 4);
+    push_local_address(m, c, 4);
     if (!call_007C_0025(m, c, 0x308F))
         return false;
 
@@ -323,7 +304,7 @@ static bool body(machine *m, cpu *c)
     push_ss_ptr(m, c, (uint16_t)(c->bp - 4));
     if (!call_007C_002A(m, c, 0x3283))
         return false;
-    push_local_addr(m, c, 4);
+    push_local_address(m, c, 4);
     return call_03C5_0043(m, c, 0x328D);
 }
 

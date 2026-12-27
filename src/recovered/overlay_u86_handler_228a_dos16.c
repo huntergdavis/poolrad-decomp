@@ -1,6 +1,7 @@
 /* OVL_0086_228A, GAME.OVR unit 86h [228Ah,232Fh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 006B)
 DOS16_CALL_FAR(00B0, 002A)
@@ -17,12 +18,6 @@ static void push_global_pointer(machine *m, cpu *c)
 }
 
 /* MOV AL,value; PUSH AX (AX is pushed whole). */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* XOR AX,AX; XOR DX,DX; PUSH DX; PUSH AX - the zero pair for 00B0:002A. */
 static void push_zero_pair(machine *m, cpu *c)
 {
@@ -40,7 +35,7 @@ static bool body(machine *m, cpu *c)
 
     /* 00B0:006B with 22h; non-zero result marks bp-1 */
     push_global_pointer(m, c);
-    push_al(m, c, 0x22);
+    push_byte_arg(m, c, 0x22);
     if (!call_00B0_006B(m, c, 0x22A9))
         return false;
     set_al(c, or8(c, get_al(c), get_al(c)));
@@ -51,19 +46,19 @@ static bool body(machine *m, cpu *c)
 
     /* 00B0:006B with 2Bh; on a non-zero result run the 02A pair block */
     push_global_pointer(m, c);
-    push_al(m, c, 0x2B);
+    push_byte_arg(m, c, 0x2B);
     if (!call_00B0_006B(m, c, 0x22C1))
         return false;
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) != 0) {
         wr8(m, c->ss, (uint16_t)(c->bp - 1), 1);
         push_global_pointer(m, c);
-        push_al(m, c, 0x2C);
+        push_byte_arg(m, c, 0x2C);
         push_zero_pair(m, c);
         if (!call_00B0_002A(m, c, 0x22DF))
             return false;
         push_global_pointer(m, c);
-        push_al(m, c, 0x1F);
+        push_byte_arg(m, c, 0x1F);
         push_zero_pair(m, c);
         if (!call_00B0_002A(m, c, 0x22F5))
             return false;
@@ -71,14 +66,14 @@ static bool body(machine *m, cpu *c)
 
     /* 00B0:006B with 32h; non-zero marks bp-1 and asks 00B0:002A with 39h */
     push_global_pointer(m, c);
-    push_al(m, c, 0x32);
+    push_byte_arg(m, c, 0x32);
     if (!call_00B0_006B(m, c, 0x2305))
         return false;
     set_al(c, or8(c, get_al(c), get_al(c)));
     if (get_al(c) != 0) {
         wr8(m, c->ss, (uint16_t)(c->bp - 1), 1);
         push_global_pointer(m, c);
-        push_al(m, c, 0x39);
+        push_byte_arg(m, c, 0x39);
         push_zero_pair(m, c);
         if (!call_00B0_002A(m, c, 0x2323))
             return false;

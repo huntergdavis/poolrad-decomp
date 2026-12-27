@@ -1,6 +1,7 @@
 /* OVL_0075_06B3, GAME.OVR unit 75h [06B3h,08F6h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03CD, 0025)
 DOS16_CALL_FAR(0464, 1B52)
@@ -21,14 +22,9 @@ enum {
     DS_PAIR_5E56 = 0x5E56
 };
 
-static uint16_t frame_off(cpu *c, uint16_t neg)
-{
-    return (uint16_t)(c->bp - neg);
-}
-
 static uint16_t byte_index(machine *m, cpu *c, uint16_t neg)
 {
-    set_al(c, rd8(m, c->ss, frame_off(c, neg)));
+    set_al(c, rd8(m, c->ss, frame_below(c, neg)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
     c->di = c->ax;
     return c->di;
@@ -80,30 +76,30 @@ static bool body(machine *m, cpu *c)
             return false;
 
         /* Outer loop bp-2 from 0 to 8. */
-        wr8(m, c->ss, frame_off(c, 2), 0);
+        wr8(m, c->ss, frame_below(c, 2), 0);
         for (;;) {
             /* Inner loop over DS_TBL_0900 (0..0x0A) with flag 1. */
-            wr8(m, c->ss, frame_off(c, 1), 0);
+            wr8(m, c->ss, frame_below(c, 1), 0);
             for (;;) {
                 if (!call_entry(m, c, DS_TBL_0900, DS_PTR_092D, 1, 0x071E, 0x0748))
                     return false;
-                uint8_t cur = rd8(m, c->ss, frame_off(c, 1));
+                uint8_t cur = rd8(m, c->ss, frame_below(c, 1));
                 cmp8(c, cur, 0x0A);
                 if (cur == 0x0A)
                     break;
-                wr8(m, c->ss, frame_off(c, 1), inc8(c, cur));
+                wr8(m, c->ss, frame_below(c, 1), inc8(c, cur));
             }
 
             /* Inner loop over DS_TBL_090B (0..0x11) with flag 1. */
-            wr8(m, c->ss, frame_off(c, 1), 0);
+            wr8(m, c->ss, frame_below(c, 1), 0);
             for (;;) {
                 if (!call_entry(m, c, DS_TBL_090B, DS_PTR_093D, 1, 0x078F, 0x07B9))
                     return false;
-                uint8_t cur = rd8(m, c->ss, frame_off(c, 1));
+                uint8_t cur = rd8(m, c->ss, frame_below(c, 1));
                 cmp8(c, cur, 0x11);
                 if (cur == 0x11)
                     break;
-                wr8(m, c->ss, frame_off(c, 1), inc8(c, cur));
+                wr8(m, c->ss, frame_below(c, 1), inc8(c, cur));
             }
 
             /* Call 03CD:0025 with word entries from DS_TBL_094D and DS_TBL_095F, then 0464:1B52. */
@@ -118,36 +114,36 @@ static bool body(machine *m, cpu *c)
             if (!call_0464_1B52(m, c, 0x07E3))
                 return false;
 
-            uint8_t outer = rd8(m, c->ss, frame_off(c, 2));
+            uint8_t outer = rd8(m, c->ss, frame_below(c, 2));
             cmp8(c, outer, 8);
             if (outer == 8)
                 break;
-            wr8(m, c->ss, frame_off(c, 2), inc8(c, outer));
+            wr8(m, c->ss, frame_below(c, 2), inc8(c, outer));
         }
     }
 
     /* Loop over DS_TBL_0900 (0..0x0A) with flag 0. */
-    wr8(m, c->ss, frame_off(c, 1), 0);
+    wr8(m, c->ss, frame_below(c, 1), 0);
     for (;;) {
         if (!call_entry(m, c, DS_TBL_0900, DS_PTR_092D, 0, 0x082D, 0x0857))
             return false;
-        uint8_t cur = rd8(m, c->ss, frame_off(c, 1));
+        uint8_t cur = rd8(m, c->ss, frame_below(c, 1));
         cmp8(c, cur, 0x0A);
         if (cur == 0x0A)
             break;
-        wr8(m, c->ss, frame_off(c, 1), inc8(c, cur));
+        wr8(m, c->ss, frame_below(c, 1), inc8(c, cur));
     }
 
     /* Loop over DS_TBL_090B (0..0x11) with flag 0. */
-    wr8(m, c->ss, frame_off(c, 1), 0);
+    wr8(m, c->ss, frame_below(c, 1), 0);
     for (;;) {
         if (!call_entry(m, c, DS_TBL_090B, DS_PTR_093D, 0, 0x089E, 0x08C8))
             return false;
-        uint8_t cur = rd8(m, c->ss, frame_off(c, 1));
+        uint8_t cur = rd8(m, c->ss, frame_below(c, 1));
         cmp8(c, cur, 0x11);
         if (cur == 0x11)
             break;
-        wr8(m, c->ss, frame_off(c, 1), inc8(c, cur));
+        wr8(m, c->ss, frame_below(c, 1), inc8(c, cur));
     }
 
     uint8_t arg2 = rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG_6));

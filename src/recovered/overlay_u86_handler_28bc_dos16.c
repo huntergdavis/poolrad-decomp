@@ -1,17 +1,12 @@
 /* OVL_0086_28BC, GAME.OVR unit 86h [28BCh,295Bh).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E0, 003E)
 DOS16_CALL_FAR(00B0, 0043)
 DOS16_CALL_FAR(00B0, 007F)
 DOS16_CALL_FAR(00BA, 19DE)
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
 
 static bool body(machine *m, cpu *c)
 {
@@ -19,8 +14,8 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->es, c->di, 0);
 
     /* Args for call_03E0_003E: [bp+10h], [bp+0Eh], ss:[bp-5], ss:[bp-6]. */
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x10)));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0E)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x10)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0E)));
     c->di = (uint16_t)(c->bp - 5);
     push16(m, c, c->ss);
     push16(m, c, c->di);
@@ -63,12 +58,12 @@ static bool body(machine *m, cpu *c)
         /* Args for call_00B0_007F (outer) and call_00B0_0043 (inner). */
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 2)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 4)));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0C)));
-        push_al(m, c, 2);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0C)));
+        push_byte_arg(m, c, 2);
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 2)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 4)));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0A)));
-        push_al(m, c, 0);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + 0x0A)));
+        push_byte_arg(m, c, 0);
         if (!call_00B0_0043(m, c, 0x2942))
             return false;
 
@@ -76,7 +71,7 @@ static bool body(machine *m, cpu *c)
         if (!call_00B0_007F(m, c, 0x2948))
             return false;
 
-        push_al(m, c, 0x13);
+        push_byte_arg(m, c, 0x13);
         if (!call_00BA_19DE(m, c, 0x2950))
             return false;
 

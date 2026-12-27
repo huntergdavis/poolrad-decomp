@@ -1,6 +1,7 @@
 /* RES_00BA_272A, START.EXE segment BAh [272Ah,27D4h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03F1, 02E8)
@@ -11,23 +12,17 @@ enum {
     LOC_M1 = 0x01,
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool call_pair(machine *m, cpu *c,
                       uint8_t a1, uint8_t a2, uint8_t a3,
                       uint8_t a4, uint8_t a5, uint8_t a6,
                       uint16_t ret_b0b, uint16_t ret_2e8)
 {
-    push_al(m, c, a1);
-    push_al(m, c, a2);
-    push_al(m, c, a3);
-    push_al(m, c, a4);
-    push_al(m, c, a5);
-    push_al(m, c, a6);
+    push_byte_arg(m, c, a1);
+    push_byte_arg(m, c, a2);
+    push_byte_arg(m, c, a3);
+    push_byte_arg(m, c, a4);
+    push_byte_arg(m, c, a5);
+    push_byte_arg(m, c, a6);
     c->di = (uint16_t)(c->bp - LOC_M1);
     push16(m, c, c->ss);
     push16(m, c, c->di);

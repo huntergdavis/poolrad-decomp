@@ -1,6 +1,7 @@
 /* OVL_006C_056C, GAME.OVR unit 6Ch [056Ch,1ED2h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 023F)
 DOS16_CALL_FAR(0AF8, 16A8)
@@ -31,21 +32,15 @@ DOS16_CALL_NEAR(382D)
 DOS16_CALL_FAR(007C, 0034)
 DOS16_CALL_FAR(0AF8, 0254)
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool call_b0_52(machine *m, cpu *c, uint8_t id, uint16_t ret_ip)
 {
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 2)));
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 4)));
-    push_al(m, c, id);
+    push_byte_arg(m, c, id);
     c->ax = xor16(c, c->ax, c->ax);
     push16(m, c, c->ax);
-    push_al(m, c, 0xFF);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0xFF);
+    push_byte_arg(m, c, 0);
     return call_00B0_0052(m, c, ret_ip);
 }
 
@@ -78,16 +73,16 @@ static bool run_menu(machine *m, cpu *c, uint16_t ret_b0b_1, uint16_t ret_b0b_2,
         if (!call_0AF8_0B0B(m, c, ret_b0b_2))
             return false;
 
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x0F);
-        push_al(m, c, 1);
-        push_al(m, c, 2);
-        push_al(m, c, 0x26);
-        push_al(m, c, 0x16);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0F);
+        push_byte_arg(m, c, 1);
+        push_byte_arg(m, c, 2);
+        push_byte_arg(m, c, 0x26);
+        push_byte_arg(m, c, 0x16);
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 0x0A)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 0x0C)));
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x22)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 0x22)));
         c->di = (uint16_t)(c->bp - 0x23);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -130,7 +125,7 @@ static bool step_alloc_and_init(machine *m, cpu *c)
     push16(m, c, c->di);
     c->ax = 0x011D;
     push16(m, c, c->ax);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, 0);
     if (!call_0AF8_16A8(m, c, 0x0593))
         return false;
 
@@ -852,9 +847,9 @@ static bool step_roll_age(machine *m, cpu *c)
         wr16(m, c->ss, (uint16_t)(c->bp - BP_STAT_CUR_REC), c->di);
         wr16(m, c->ss, (uint16_t)(c->bp - (BP_STAT_CUR_REC - 2)), c->ds);
         load_cur_rec(m, c);
-        push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 2)));
+        push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 2)));
         load_cur_rec(m, c);
-        push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 3)));
+        push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 3)));
         if (!call_00B0_0048(m, c, 0x0F2B))
             return false;
         set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -1160,8 +1155,8 @@ static bool step_roll_stats(machine *m, cpu *c)
 
             wr8(m, c->ss, (uint16_t)(c->bp - BP_STAT_ROLL_TRY), 1);
             for (;;) {
-                push_al(m, c, 3);
-                push_al(m, c, 6);
+                push_byte_arg(m, c, 3);
+                push_byte_arg(m, c, 6);
                 if (!call_00B0_0048(m, c, 0x1233))
                     return false;
                 wr8(m, c->ss, (uint16_t)(c->bp - BP_STAT_ROLL_VAL), get_al(c));
@@ -1307,7 +1302,7 @@ static bool step_roll_stats(machine *m, cpu *c)
                 cmp8(c, wis_val, WIS_PALADIN_MIN);
                 if (wis_val < WIS_PALADIN_MIN) {
                     load_cur_rec(m, c);
-                    push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + REC_CLASS)));
+                    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + REC_CLASS)));
                     c->di = 0x0525;
                     push16(m, c, c->cs);
                     push16(m, c, c->di);
@@ -1342,8 +1337,8 @@ static bool step_roll_stats(machine *m, cpu *c)
             }
 
             s = rd8(m, c->ss, (uint16_t)(c->bp - 0x1B));
-            push_al(m, c, s);
-            push_al(m, c, 0);
+            push_byte_arg(m, c, s);
+            push_byte_arg(m, c, 0);
             if (!call_0085_002F(m, c, 0x1BD8))
                 return false;
 
@@ -1393,13 +1388,13 @@ static bool step_roll_stats(machine *m, cpu *c)
                 cbw(c);
                 c->di = c->ax;
                 c->di = shl16(c, c->di, 1);
-                push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x4263)));
+                push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x4263)));
                 i = rd8(m, c->ss, (uint16_t)(c->bp - 0x19));
                 set_al(c, i);
                 cbw(c);
                 c->di = c->ax;
                 c->di = shl16(c, c->di, 1);
-                push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x4264)));
+                push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + 0x4264)));
                 if (!call_00B0_0048(m, c, 0x1C88))
                     return false;
                 wr8(m, c->ss, (uint16_t)(c->bp - 0x21), add8(c, rd8(m, c->ss, (uint16_t)(c->bp - 0x21)), get_al(c)));
@@ -1474,7 +1469,7 @@ static bool step_roll_stats(machine *m, cpu *c)
 
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 2)));
         push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - 4)));
-        push_al(m, c, 0xFF);
+        push_byte_arg(m, c, 0xFF);
         if (!call_near_4235(m, c, 0x1D3E))
             return false;
         write_cur_rec_u8(m, c, 0xB1, get_al(c));
@@ -1558,9 +1553,9 @@ static bool step_roll_stats(machine *m, cpu *c)
         if (!call_0AF8_0B0B(m, c, 0x1E13))
             return false;
 
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x0F);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0F);
         if (!call_03C5_0039(m, c, 0x1E21))
             return false;
         wr8(m, c->ss, (uint16_t)(c->bp - 0x16), get_al(c));
@@ -1594,8 +1589,8 @@ static bool step_name_and_finish(machine *m, cpu *c)
         push16(m, c, c->di);
         if (!call_0AF8_0B0B(m, c, 0x1E54))
             return false;
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0F);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0F);
         if (!call_0709_09E3(m, c, 0x1E5F))
             return false;
         c->di = les(m, c, c->ss, (uint16_t)(c->bp - 4));

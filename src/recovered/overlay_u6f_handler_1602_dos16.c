@@ -1,6 +1,7 @@
 /* OVL_006F_1602, GAME.OVR unit 6Fh [1602h,1CC5h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_NEAR(02AE)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -84,12 +85,6 @@ enum {
     DS_6AB0 = 0x6AB0
 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static void push_ptr(machine *m, cpu *c, uint16_t seg, uint16_t off)
 {
     c->di = off;
@@ -106,7 +101,7 @@ static bool check_slot_exists(machine *m, cpu *c, uint16_t r1, uint16_t r2,
     push_ptr(m, c, c->cs, 0x157F);
     if (!call_0AF8_0B98(m, c, r2)) return false;
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_BUF_411));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_LETTER)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_LETTER)));
     if (!call_0AF8_0C3B(m, c, r3)) return false;
     if (!call_0AF8_0B98(m, c, r4)) return false;
     push_ptr(m, c, c->cs, 0x1586);
@@ -143,7 +138,7 @@ static enum menu_leave select_save_letter(machine *m, cpu *c)
             push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_LIST_211));
             if (!call_0AF8_0B0B(m, c, 0x1670)) return MENU_REFUSED;
             push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_BUF_511));
-            push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_LETTER)));
+            push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_LETTER)));
             if (!call_0AF8_0C3B(m, c, 0x1680)) return MENU_REFUSED;
             if (!call_0AF8_0B98(m, c, 0x1685)) return MENU_REFUSED;
             push_ptr(m, c, c->cs, 0x158B);
@@ -172,16 +167,16 @@ static enum menu_leave select_save_letter(machine *m, cpu *c)
         push_ptr(m, c, c->cs, 0x158D);
         if (!call_0AF8_0B0B(m, c, 0x16C2)) return MENU_REFUSED;
         push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_LIST_211));
-        push_al(m, c, 0x0D);
-        push_al(m, c, 0x0A);
-        push_al(m, c, 0x0F);
-        push_al(m, c, 0);
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 0x0D);
+        push_byte_arg(m, c, 0x0A);
+        push_byte_arg(m, c, 0x0F);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0);
         push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_CANCEL));
         if (!call_03C5_002A(m, c, 0x16E2)) return MENU_REFUSED;
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_LETTER), get_al(c));
 
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_LETTER)));
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_LETTER)));
         push_ptr(m, c, c->cs, 0x159F);
         if (!call_0AF8_0DC0(m, c, 0x16F5)) return MENU_REFUSED;
 
@@ -240,15 +235,15 @@ static bool load_main_file(machine *m, cpu *c)
     if (!call_0AF8_0B0B(m, c, 0x1796)) return false;
     push_ptr(m, c, c->ds, DS_537A);
     if (!call_0AF8_0B98(m, c, 0x17A0)) return false;
-    push_al(m, c, 1);
+    push_byte_arg(m, c, 1);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_FILE_BUF));
     if (!call_0802_025D(m, c, 0x17AE)) return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_SAVED_1FA), get_al(c));
     if (!call_03C5_002F(m, c, 0x17B7)) return false;
 
-    push_al(m, c, 0);
-    push_al(m, c, 0x18);
-    push_al(m, c, 0x0A);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0x18);
+    push_byte_arg(m, c, 0x0A);
     push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_HDR_227));
     push_ptr(m, c, c->cs, 0x15D1);
     if (!call_0AF8_0B0B(m, c, 0x17D0)) return false;
@@ -329,8 +324,8 @@ static bool load_party_entries(machine *m, cpu *c)
             push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_TMP_1F6));
             push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - LOC_PTR + 2)));
             push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - LOC_PTR)));
-            push_al(m, c, 1);
-            push_al(m, c, 1);
+            push_byte_arg(m, c, 1);
+            push_byte_arg(m, c, 1);
             if (!call_near_0AEC(m, c, 0x19DA)) return false;
             push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - LOC_PTR + 2)));
             push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp - LOC_PTR)));
@@ -450,7 +445,7 @@ static bool finalize_load(machine *m, cpu *c)
         c->ax = or16(c, c->ax, rd16(m, c->ds, DS_5D94));
         if (c->ax == 0)
             break;
-        push_al(m, c, 1);
+        push_byte_arg(m, c, 1);
         if (!call_near_0482(m, c, 0x1B9C)) return false;
         c->di = les(m, c, c->ds, DS_5D92);
         c->ax = rd16(m, c->es, (uint16_t)(c->di + 0x104));
@@ -472,7 +467,7 @@ static bool finalize_load(machine *m, cpu *c)
     cmp8(c, n, 2);
     if (n < 2) {
         c->di = les(m, c, c->ds, DS_49D2);
-        push_al(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x18A)));
+        push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x18A)));
         if (!call_03D5_0043(m, c, 0x1BE3)) return false;
     }
 
@@ -482,8 +477,8 @@ static bool finalize_load(machine *m, cpu *c)
         push_ptr(m, c, c->ss, (uint16_t)(c->bp - LOC_MSG_216));
         push_ptr(m, c, c->cs, 0x15FD);
         if (!call_0AF8_0B0B(m, c, 0x1BFA)) return false;
-        push_al(m, c, 0);
-        push_al(m, c, 0x0B);
+        push_byte_arg(m, c, 0);
+        push_byte_arg(m, c, 0x0B);
         if (!call_03E9_0034(m, c, 0x1C05)) return false;
     } else {
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX), 1);
@@ -525,12 +520,12 @@ static bool finalize_load(machine *m, cpu *c)
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                 c->di = shl16(c, c->ax, 1);
                 c->di = shl16(c, c->di, 1);
-                push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_6AAE)));
+                push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_6AAE)));
                 set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX)));
                 set_ah(c, xor8(c, get_ah(c), get_ah(c)));
                 c->di = shl16(c, c->ax, 1);
                 c->di = shl16(c, c->di, 1);
-                push_al(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_6AB0)));
+                push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_6AB0)));
                 if (!call_03D5_003E(m, c, 0x1C99)) return false;
             }
             uint8_t idx = rd8(m, c->ss, (uint16_t)(c->bp - LOC_IDX));
@@ -545,7 +540,7 @@ static bool finalize_load(machine *m, cpu *c)
     uint16_t w344 = rd16(m, c->es, (uint16_t)(c->di + 0x344));
     cmp16(c, w344, 0);
     if (w344 != 0) {
-        push_al(m, c, 0);
+        push_byte_arg(m, c, 0);
         if (!call_0082_002A(m, c, 0x1CB7)) return false;
     }
     if (!call_0899_0104(m, c, 0x1CBC)) return false;

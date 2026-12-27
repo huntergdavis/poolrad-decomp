@@ -1,6 +1,7 @@
 /* OVL_001E_0249, GAME.OVR unit 1Eh [0249h,02CFh).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00BA, 2199)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -28,12 +29,6 @@ static void push_local_pointer(machine *m, cpu *c, int16_t frame_offset)
 }
 
 /* MOV AL,value; PUSH AX (AX is pushed whole). */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* Everything between prologue and epilogue. False = callee never returned. */
 static bool body(machine *m, cpu *c)
 {
@@ -42,7 +37,7 @@ static bool body(machine *m, cpu *c)
 
     /* 00BA:2199 with the global pointer, 21h and the slot at bp-4 */
     push_global_pointer(m, c);
-    push_al(m, c, 0x21);
+    push_byte_arg(m, c, 0x21);
     push_local_pointer(m, c, -4);
     if (!call_00BA_2199(m, c, 0x026F))
         return false;
@@ -84,7 +79,7 @@ static bool body(machine *m, cpu *c)
         cmp8(c, sentinel, 0x59);
         if (sentinel == 0x59) {
             push_global_pointer(m, c);
-            push_al(m, c, 0x21);
+            push_byte_arg(m, c, 0x21);
             c->ax = xor16(c, c->ax, c->ax);   /* XOR AX,AX */
             c->dx = xor16(c, c->dx, c->dx);   /* XOR DX,DX */
             push16(m, c, c->dx);

@@ -1,6 +1,7 @@
 /* OVL_005E_0123, GAME.OVR unit 5Eh [0123h,0191h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 002F)
 
@@ -9,12 +10,6 @@ DOS16_CALL_FAR(00B0, 002F)
  * globals 681Ah/681Dh and asks 00B0:002F about it. */
 
 /* MOV AL,value; PUSH AX (AX is pushed whole). */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* Everything between prologue and epilogue. False = callee never returned. */
 static bool body(machine *m, cpu *c)
 {
@@ -54,7 +49,7 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ds, 0x681A, get_al(c));
 
     /* 00B0:002F with 12h and the caller's far pointer (bp+8 then bp+6) */
-    push_al(m, c, 0x12);
+    push_byte_arg(m, c, 0x12);
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 8)));
     push16(m, c, rd16(m, c->ss, (uint16_t)(c->bp + 6)));
     if (!call_00B0_002F(m, c, 0x017D))

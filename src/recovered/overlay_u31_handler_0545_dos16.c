@@ -1,6 +1,7 @@
 /* OVL_0031_0545, GAME.OVR unit 31h [0545h,0675h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(00BA, 23B7)
@@ -26,12 +27,6 @@ static void store8(machine *m, cpu *c, int off, uint8_t v)
 }
 
 /* MOV AL,value; PUSH AX - the high half pushed is whatever AH already holds. */
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* AL = the byte at bp - 0x21, AH = 0, then DI = AL + the word stored at bp + 6,
  * which is where the byte at DI + 0x17 was read from. */
 static uint16_t cell8(machine *m, cpu *c)
@@ -82,8 +77,8 @@ static bool finish(machine *m, cpu *c)
     uint8_t left = local8(m, c, -0x23);
     cmp8(c, left, 0);
     if (left != 0) {
-        push_al(m, c, left);
-        push_al(m, c, 1);
+        push_byte_arg(m, c, left);
+        push_byte_arg(m, c, 1);
         c->di = frame(c, -0x1d);
         push16(m, c, c->ss);
         push16(m, c, c->di);
@@ -127,8 +122,8 @@ static bool passes(machine *m, cpu *c)
             if (stop != 0)
                 break;
 
-            push_al(m, c, 1);
-            push_al(m, c, local8(m, c, -0x20));
+            push_byte_arg(m, c, 1);
+            push_byte_arg(m, c, local8(m, c, -0x20));
             if (!call_00B0_0048(m, c, 0x060D))
                 return false;
 
@@ -145,8 +140,8 @@ static bool passes(machine *m, cpu *c)
              * then the bytes kept at bp - 0x22 and bp - 0x1b. */
             push16(m, c, rd16(m, c->ss, frame(c, 0x08)));
             push16(m, c, rd16(m, c->ss, frame(c, 0x06)));
-            push_al(m, c, local8(m, c, -0x22));
-            push_al(m, c, local8(m, c, -0x1b));
+            push_byte_arg(m, c, local8(m, c, -0x22));
+            push_byte_arg(m, c, local8(m, c, -0x1b));
             if (!call_near_02EB(m, c, 0x0632))
                 return false;
 
@@ -179,8 +174,8 @@ static bool body(machine *m, cpu *c)
     store8(m, c, -0x1b, 7);
 
     /* The call at 05a7h takes the two words pushed as 1 and 7. */
-    push_al(m, c, 1);
-    push_al(m, c, 7);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 7);
     if (!call_00B0_0048(m, c, 0x05AC))
         return false;
 

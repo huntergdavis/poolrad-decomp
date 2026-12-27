@@ -2,6 +2,7 @@
  * Written by Gemini Helium from the disassembly, made more readable by the coordinator;
  * checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(0AF8, 0DC0)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -18,45 +19,25 @@ DOS16_CALL_NEAR(077A)
  * DONE is the pointer argument: the loop ends when the byte it points to is not 0. */
 enum { KEY = 1, OTHER = 2, TEXT = 3, DONE = 6 };
 
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 /* The address of a frame byte. */
-static void push_frame_address(machine *m, cpu *c, uint16_t below_bp)
-{
-    c->di = (uint16_t)(c->bp - below_bp);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
 /* The address of a constant in the code segment. */
-static void push_code_address(machine *m, cpu *c, uint16_t offset)
-{
-    c->di = offset;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
 /* Sets the byte OTHER and the byte KEY, which is what 03C5:002A returns. */
 static bool read_key(machine *m, cpu *c)
 {
-    push_frame_address(m, c, TEXT);
-    push_code_address(m, c, 0x13D2);
+    push_local_address(m, c, TEXT);
+    push_cs_pointer(m, c, 0x13D2);
     if (!call_0AF8_0B0B(m, c, 0x1429))
         return false;
 
     c->di = 0x0531;
     push16(m, c, c->ds);
     push16(m, c, c->di);
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
-    push_al(m, c, 1);
-    push_al(m, c, 1);
-    push_frame_address(m, c, OTHER);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 1);
+    push_local_address(m, c, OTHER);
     if (!call_03C5_002A(m, c, 0x1447))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - KEY), get_al(c));
@@ -66,7 +47,7 @@ static bool read_key(machine *m, cpu *c)
 /* OTHER is not 0: the key goes to 0085:0052, the pointer at DS:5D92 to 00BA:0767. */
 static bool pass_key_on(machine *m, cpu *c)
 {
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - KEY)));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - KEY)));
     if (!call_0085_0052(m, c, 0x1459))
         return false;
     push16(m, c, rd16(m, c->ds, 0x5D94));
@@ -114,8 +95,8 @@ static bool body(machine *m, cpu *c)
             return true;
 
         /* 0AF8:0DC0 gets the key and the address 13D1h and answers in ZF: 0 ends the loop. */
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - KEY)));
-        push_code_address(m, c, 0x13D1);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - KEY)));
+        push_cs_pointer(m, c, 0x13D1);
         if (!call_0AF8_0DC0(m, c, 0x1415))
             return false;
         if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))

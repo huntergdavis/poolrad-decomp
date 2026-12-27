@@ -1,6 +1,7 @@
 /* OVL_0086_13D8, GAME.OVR unit 86h [13D8h,1438h).
  * Written by Qwen3.8-Flash-Next Coder from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(00B0, 0048)
 DOS16_CALL_FAR(0AF8, 0B0B)
@@ -19,12 +20,6 @@ static void load_rec_pointer(machine *m, cpu *c)
 }
 
 /* PUSH value in AL; PUSH AX pushes AX whole, so set AL. */
-static void push_al(machine *m, cpu *c, uint8_t v)
-{
-    set_al(c, v);
-    push16(m, c, c->ax);
-}
-
 /* Everything between prologue and epilogue. False = callee never returned. */
 static bool body(machine *m, cpu *c)
 {
@@ -34,8 +29,8 @@ static bool body(machine *m, cpu *c)
 
     /* call 00B0:0048 with arguments 2, 4 (removes 4 bytes); its return value
      * is left in AL and is added to the field where the original adds AL. */
-    push_al(m, c, 2);
-    push_al(m, c, 4);
+    push_byte_arg(m, c, 2);
+    push_byte_arg(m, c, 4);
     if (!call_00B0_0048(m, c, 0x13F4))
         return false;
 
@@ -56,11 +51,11 @@ static bool body(machine *m, cpu *c)
     /* Push the six arguments for the nested calls:
      * byte [681Bh], the local byte, 1, 0, 0, then the far pointer
      * ss:(bp-0xD), and finally the far pointer CS:13CC. */
-    push_al(m, c, rd8(m, c->ds, 0x681B));
-    push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
-    push_al(m, c, 1);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
+    push_byte_arg(m, c, rd8(m, c->ds, 0x681B));
+    push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
+    push_byte_arg(m, c, 1);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
     c->di = (uint16_t)(c->bp - 0xD);
     push16(m, c, c->ss);
     push16(m, c, c->di);

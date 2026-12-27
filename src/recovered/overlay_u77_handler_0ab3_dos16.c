@@ -1,6 +1,7 @@
 /* OVL_0077_0AB3, GAME.OVR unit 77h [0AB3h,0D20h).
  * Written by Gemini Helium (a rewrite of Qwen3.8-Flash-Next Coder's C) from the disassembly; checked by check_dos16_handlers.py. */
 #include "dos16.h"
+#include "poolrad/readable/dos_helpers.h"
 
 DOS16_CALL_FAR(03E0, 002F)
 DOS16_CALL_NEAR(004A)
@@ -31,35 +32,15 @@ enum {
     LOC_TMP_132 = 0x132
 };
 
-static void push_ss_loc(machine *m, cpu *c, uint16_t loc)
-{
-    c->di = (uint16_t)(c->bp - loc);
-    push16(m, c, c->ss);
-    push16(m, c, c->di);
-}
-
-static void push_cs_off(machine *m, cpu *c, uint16_t off)
-{
-    c->di = off;
-    push16(m, c, c->cs);
-    push16(m, c, c->di);
-}
-
-static void push_al(machine *m, cpu *c, uint8_t value)
-{
-    set_al(c, value);
-    push16(m, c, c->ax);
-}
-
 static bool append_menu_item(machine *m, cpu *c, uint16_t cs_off,
                              uint16_t r_copy, uint16_t r_cat, uint16_t r_store)
 {
-    push_ss_loc(m, c, LOC_TMP_132);
-    push_ss_loc(m, c, LOC_MENU);
+    push_local_address(m, c, LOC_TMP_132);
+    push_local_address(m, c, LOC_MENU);
     if (!call_0AF8_0B0B(m, c, r_copy)) return false;
-    push_cs_off(m, c, cs_off);
+    push_cs_pointer(m, c, cs_off);
     if (!call_0AF8_0B98(m, c, r_cat)) return false;
-    push_ss_loc(m, c, LOC_MENU);
+    push_local_address(m, c, LOC_MENU);
     c->ax = 0x28;
     push16(m, c, c->ax);
     return call_0AF8_0B25(m, c, r_store);
@@ -165,17 +146,17 @@ static bool menu_step(machine *m, cpu *c)
     if (!append_menu_item(m, c, 0x0A88, 0x0C57, 0x0C61, 0x0C6F))
         return false;
 
-    push_ss_loc(m, c, LOC_TITLE);
-    push_cs_off(m, c, 0x0A8D);
+    push_local_address(m, c, LOC_TITLE);
+    push_cs_pointer(m, c, 0x0A8D);
     if (!call_0AF8_0B0B(m, c, 0x0C7E)) return false;
 
-    push_ss_loc(m, c, LOC_MENU);
-    push_al(m, c, 0x0D);
-    push_al(m, c, 0x0A);
-    push_al(m, c, 0x0F);
-    push_al(m, c, 0);
-    push_al(m, c, 0);
-    push_ss_loc(m, c, LOC_MENU_OUT);
+    push_local_address(m, c, LOC_MENU);
+    push_byte_arg(m, c, 0x0D);
+    push_byte_arg(m, c, 0x0A);
+    push_byte_arg(m, c, 0x0F);
+    push_byte_arg(m, c, 0);
+    push_byte_arg(m, c, 0);
+    push_local_address(m, c, LOC_MENU_OUT);
     if (!call_03C5_002A(m, c, 0x0C9C)) return false;
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_KEY), get_al(c));
     wr16(m, c->ss, (uint16_t)(c->bp - LOC_RES), 0xFFFF);
@@ -191,10 +172,10 @@ static bool menu_step(machine *m, cpu *c)
     } else {
         cmp8(c, key, 0x53);
         if (key == 0x53) {
-            push_al(m, c, 0);
-            push_al(m, c, 0);
-            push_ss_loc(m, c, LOC_RES);
-            push_ss_loc(m, c, LOC_HAS_A);
+            push_byte_arg(m, c, 0);
+            push_byte_arg(m, c, 0);
+            push_local_address(m, c, LOC_RES);
+            push_local_address(m, c, LOC_HAS_A);
             if (!call_near_299C(m, c, 0x0CCE)) return false;
             wr8(m, c->ss, (uint16_t)(c->bp - LOC_I), get_al(c));
         } else {
@@ -215,8 +196,8 @@ static bool menu_step(machine *m, cpu *c)
     uint8_t flag = rd8(m, c->es, c->di);
     cmp8(c, flag, 0);
     if (flag == 0) {
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
-        push_cs_off(m, c, 0x0A93);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
+        push_cs_pointer(m, c, 0x0A93);
         if (!call_0AF8_0DC0(m, c, 0x0D00)) return false;
         if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c)) {
             if (!call_near_004A(m, c, 0x0D06)) return false;
@@ -247,8 +228,8 @@ static void ovl_0077_0ab3(machine *m, cpu *c)
     if (!call_near_004A(m, c, 0x0AE3)) return;
 
     for (;;) {
-        push_al(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
-        push_cs_off(m, c, 0x0A4C);
+        push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - LOC_KEY)));
+        push_cs_pointer(m, c, 0x0A4C);
         if (!call_0AF8_0DC0(m, c, 0x0AF1)) return;
         if (/* FLAGS: ZF returned by 0AF8:0DC0 (membership) */ !flag_z(c))
             break;
