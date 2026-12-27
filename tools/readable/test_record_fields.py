@@ -106,6 +106,34 @@ class Records(unittest.TestCase):
         table(n.CSV, n.COLUMNS, [self.basic])
         self.sites = n.CSV.with_name("record_sites.csv")
 
+    def test_external_routine_requires_resident_identity_and_evidence(self):
+        row = dict.fromkeys(n.COLUMNS, "")
+        row.update(name="external_copy", kind="external_routine", id="RES_FFFE_0020",
+                   confidence="proven", source=DOC, quote=MEANING, far_call="FFFE:0020")
+        self.assertEqual(n.problems([row]), [])
+        for changes, expected in (
+            ({"quote": ""}, "missing source or quote"),
+            ({"quote": "Not a witness."}, "quote not found"),
+            ({"source2": C}, "missing source or quote"),
+            ({"id": "FFFE:0020"}, "invalid routine id or value"),
+            ({"id": "OVL_FFFE_0020"}, "invalid routine id or value"),
+            ({"far_call": "FFFE:0021"}, "resident call does not match entry"),
+            ({"near_call": "0021"}, "near call does not match entry"),
+            ({"kind": "not_a_catalogue_kind"}, "unknown kind"),
+        ):
+            with self.subTest(changes=changes):
+                self.assertTrue(any(expected in error for error in n.problems([dict(row, **changes)])))
+
+    def test_external_routine_does_not_change_numeric_alias_or_allow_duplicate_id(self):
+        row = dict.fromkeys(n.COLUMNS, "")
+        row.update(name="external_copy", kind="external_routine", id="RES_FFFE_0020",
+                   confidence="proven", source=DOC, quote=MEANING, far_call="FFFE:0020")
+        alias = dict(row, name="roll_dice", kind="routine", id="00B0:0048", far_call="00B0:0048")
+        self.assertEqual(n.problems([row, alias]), [])
+        duplicate = dict(row, name="second_copy", kind="routine")
+        self.assertTrue(any("duplicate key RES_FFFE_0020" in error
+                            for error in n.problems([row, alias, duplicate])))
+
     def test_recursive_area_proof_must_be_local_and_match_the_ledger(self):
         source = "src/game/a/b/named.c"
         path = self.root / source

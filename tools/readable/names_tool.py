@@ -62,10 +62,13 @@ def load():
 
 def check_identity(row):
     name, kind, key = row["name"], row["kind"], row["id"]
-    if kind == "routine":
+    if kind in ("routine", "external_routine"):
+        # External resident helpers retain documentary names and call evidence,
+        # but consumers counting kind=routine must not count them.
+        pattern = rf"RES_{WORD}_{WORD}" if kind == "external_routine" else rf"{ROUTINE}|{WORD}:{WORD}"
         if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
             yield "invalid routine name"
-        if row["value"] or not re.fullmatch(rf"{ROUTINE}|{WORD}:{WORD}", key):
+        if row["value"] or not re.fullmatch(pattern, key):
             yield "invalid routine id or value"
         if row["near_call"] and row["near_call"] != key[-4:]:
             yield "near call does not match entry"
@@ -340,9 +343,10 @@ def problems(rows, proofs=()):
 
         for message in check_identity(row):
             error(message)
-        if (kind, key) in keys:
+        identity_kind = "routine" if kind == "external_routine" else kind
+        if (identity_kind, key) in keys:
             error(f"duplicate key {key}")
-        keys.add((kind, key))
+        keys.add((identity_kind, key))
         if row["same_as"]:
             first = names.get(name)
             if (kind != "field" or not first or first["kind"] != "field"
