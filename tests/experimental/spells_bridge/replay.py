@@ -468,3 +468,7 @@ def main():
     print(json.dumps({k: v for k, v in result.items() if k not in ('bridge', 'inputs', 'tools')}, sort_keys=True), flush=True)
     return 0 if passed else 1
 
+
+
+if __name__ == '__main__':
+    raise SystemExit('use run.py: it measures the bridge source before executing it')

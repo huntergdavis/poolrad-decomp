@@ -69,10 +69,12 @@ with tempfile.TemporaryDirectory(dir=ROOT / 'resources') as box:
     code, text = bind(env={'PYTHONPYCACHEPREFIX': str(Path(box) / 'elsewhere'), 'PYTHONPATH': str(cache.parent)})
     check(code == 0 and 'POISON' not in text, 'Python environment settings do not matter')
     shutil.rmtree(cache.parent)
-    check(subprocess.run([sys.executable, '-B', str(bridge / 'replay.py'), 'spells_c', 'x'], capture_output=True).stdout == b'' and
-          'use run.py' in subprocess.run([sys.executable, '-B', '-c', "import sys; sys.argv = ['x', 'spells_c', 'resources/direct']\n"
-                                          'import replay; replay.main()'], cwd=bridge, capture_output=True, text=True).stderr,
-          'the replay refuses to run unmeasured')
+    for name in ('replay', 'wrong'):
+        run = subprocess.run([sys.executable, '-B', str(bridge / (name + '.py')), 'spells_c', 'x'], capture_output=True, text=True)
+        check(run.returncode and 'use run.py' in run.stderr, name + '.py refuses direct use')
+    code = f"import sys; sys.argv = ['x', 'spells_c', {str(clone / 'resources/direct')!r}]; import replay; replay.main()"
+    run = subprocess.run([sys.executable, '-B', '-c', code], cwd=bridge, capture_output=True, text=True)
+    check(run.returncode and 'executed bridge source is not measured' in run.stderr, 'imported modules refuse to run unmeasured')
 
     # Changed, shadowing or uncommitted bridge source.
     original = source.read_text()
