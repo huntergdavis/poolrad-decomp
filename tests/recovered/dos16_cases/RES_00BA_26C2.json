@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_26C2",
- "source": "src/recovered/resident_00ba_26c2_dos16.c",
- "symbol": "pr_res_00ba_26c2",
+ "source": "src/game/spells/select_effect_byte_from_active_record_or_default.c",
+ "symbol": "pr_select_effect_byte_from_active_record_or_default",
  "segment": 186,
  "start": 9922,
  "end": 10025,

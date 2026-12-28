@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_122B",
- "source": "src/recovered/overlay_u2f_handler_122b_dos16.c",
- "symbol": "pr_ovl_002f_122b",
+ "source": "src/game/combat/mark_record_and_clear_link_on_matching_record_byte.c",
+ "symbol": "pr_mark_record_and_clear_link_on_matching_record_byte",
  "unit": 47,
  "start": 4651,
  "end": 4730,

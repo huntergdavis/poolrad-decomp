@@ -38,17 +38,17 @@ static int test_slots(void)
     s.slot_ptr[1] = &a; s.slot_ptr[2] = &b; s.slot_ptr[3] = &c; s.slot_ptr[4] = &d; s.slot_ptr[5] = &a;
     for (j = 0; j < sizeof s.bytes; j++) s.bytes[j] = (uint8_t)(j * 7u + 1u);
     s.bytes[3] = 3;
-    CHECK(pr_u3c6_entry15(&s, &a) == 1 && pr_u3c6_entry15(&s, &b) == 2 && pr_u3c6_entry15(&s, &c) == 3);
-    CHECK(pr_u3c6_entry15(&s, &d) == 0);                 /* slot 4 is past the count */
-    CHECK(pr_u3c6_entry15(&s, &i) == 0);
-    CHECK(pr_u3c6_entry12(&s, &b) == s.bytes[8] && pr_u3c6_entry13(&s, &b) == s.bytes[9] && pr_u3c6_entry14(&s, &b) == s.bytes[11]);
-    CHECK(pr_u3c6_entry12(&s, &i) == s.bytes[0] && pr_u3c6_entry13(&s, &i) == s.bytes[1]);   /* slot 0 */
-    CHECK(pr_u3c6_entry14(&s, &i) == 3);                 /* slot 0: [0x5F2A] is the count byte itself */
+    CHECK(pr_find_slot_index_by_far_pointer(&s, &a) == 1 && pr_find_slot_index_by_far_pointer(&s, &b) == 2 && pr_find_slot_index_by_far_pointer(&s, &c) == 3);
+    CHECK(pr_find_slot_index_by_far_pointer(&s, &d) == 0);                 /* slot 4 is past the count */
+    CHECK(pr_find_slot_index_by_far_pointer(&s, &i) == 0);
+    CHECK(pr_read_slot_byte_at_5f27(&s, &b) == s.bytes[8] && pr_read_slot_byte_at_5f28(&s, &b) == s.bytes[9] && pr_read_slot_byte_at_5f2a(&s, &b) == s.bytes[11]);
+    CHECK(pr_read_slot_byte_at_5f27(&s, &i) == s.bytes[0] && pr_read_slot_byte_at_5f28(&s, &i) == s.bytes[1]);   /* slot 0 */
+    CHECK(pr_read_slot_byte_at_5f2a(&s, &i) == 3);                 /* slot 0: [0x5F2A] is the count byte itself */
     /* count 0: the byte counter walks 1..255 and 0 */
     s.bytes[3] = 0;
-    CHECK(pr_u3c6_entry15(&s, &d) == 4 && pr_u3c6_entry15(&s, &a) == 1);
+    CHECK(pr_find_slot_index_by_far_pointer(&s, &d) == 4 && pr_find_slot_index_by_far_pointer(&s, &a) == 1);
     s.slot_ptr[200] = &i;
-    CHECK(pr_u3c6_entry15(&s, &i) == 200);
+    CHECK(pr_find_slot_index_by_far_pointer(&s, &i) == 200);
     for (j = 0; j < 400; j++) {            /* generated: counts 0..8 */
         pr_u3c6_state g; int k; void *keys[9]; unsigned n = j % 9u, x;
         memset(&g, 0, sizeof g);
@@ -56,8 +56,8 @@ static int test_slots(void)
         for (x = 0; x < 9; x++) keys[x] = &keys[x];
         for (x = 1; x < 12; x++) g.slot_ptr[x] = ((x * 5u + j) % 4u) ? keys[(x + j) % 9u] : NULL;
         for (k = 0; k < 9; k++) {
-            CHECK(pr_u3c6_entry15(&g, keys[k]) == ref_slot(&g, keys[k]));
-            CHECK(pr_u3c6_entry15(&g, NULL) == ref_slot(&g, NULL));
+            CHECK(pr_find_slot_index_by_far_pointer(&g, keys[k]) == ref_slot(&g, keys[k]));
+            CHECK(pr_find_slot_index_by_far_pointer(&g, NULL) == ref_slot(&g, NULL));
         }
     }
     return 0;

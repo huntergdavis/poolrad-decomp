@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_263D",
- "source": "src/recovered/overlay_u5e_handler_263d_dos16.c",
- "symbol": "pr_ovl_005e_263d",
+ "source": "src/game/combat/find_first_accepted_slot_direction.c",
+ "symbol": "pr_find_first_accepted_slot_direction",
  "unit": 94,
  "start": 9789,
  "end": 9904,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_0E45",
- "source": "src/recovered/overlay_u2f_handler_0e45_dos16.c",
- "symbol": "pr_ovl_002f_0e45",
+ "source": "src/game/combat/run_secondary_combat_menu_and_dispatch_choice.c",
+ "symbol": "pr_run_secondary_combat_menu_and_dispatch_choice",
  "unit": 47,
  "start": 3653,
  "end": 4083,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1BA8",
- "source": "src/recovered/overlay_u38_handler_1ba8_dos16.c",
- "symbol": "pr_ovl_0038_1ba8",
+ "source": "src/game/spells/party_walk_request_key_52_removal_and_stage_key_34.c",
+ "symbol": "pr_party_walk_request_key_52_removal_and_stage_key_34",
  "unit": 56,
  "start": 7080,
  "end": 7309,

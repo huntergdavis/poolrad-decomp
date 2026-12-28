@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_0161",
- "source": "src/recovered/overlay_u6c_handler_0161_dos16.c",
- "symbol": "pr_ovl_006c_0161",
+ "source": "src/game/party/dispatch_main_party_menu.c",
+ "symbol": "pr_dispatch_main_party_menu",
  "unit": 108,
  "start": 353,
  "end": 1265,

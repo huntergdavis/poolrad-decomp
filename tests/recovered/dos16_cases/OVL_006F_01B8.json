@@ -1,7 +1,7 @@
 {
  "id": "OVL_006F_01B8",
- "source": "src/recovered/overlay_u6f_handler_01b8_dos16.c",
- "symbol": "pr_ovl_006f_01b8",
+ "source": "src/game/save/write_roster_text_file.c",
+ "symbol": "pr_write_roster_text_file",
  "unit": 111,
  "start": 440,
  "end": 666,

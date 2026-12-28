@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_1509",
- "source": "src/recovered/resident_0464_1509_dos16.c",
- "symbol": "pr_res_0464_1509",
+ "source": "src/game/display/reverse_word_two_bit_groups_using_mask_table.c",
+ "symbol": "pr_reverse_word_two_bit_groups_using_mask_table",
  "segment": 1124,
  "start": 5385,
  "end": 5526,

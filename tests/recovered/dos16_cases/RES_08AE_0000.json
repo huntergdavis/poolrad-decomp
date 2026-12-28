@@ -1,7 +1,7 @@
 {
  "id": "RES_08AE_0000",
- "source": "src/recovered/resident_08ae_0000_dos16.c",
- "symbol": "pr_res_08ae_0000",
+ "source": "src/game/platform/read_driver_time_of_day.c",
+ "symbol": "pr_read_driver_time_of_day",
  "segment": 2222,
  "start": 0,
  "end": 108,

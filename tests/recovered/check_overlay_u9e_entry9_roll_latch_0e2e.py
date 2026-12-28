@@ -271,7 +271,7 @@ def main():
         subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Wpedantic",
                         "-Werror", "-shared", "-fPIC", "-I", str(ROOT / "include"),
                         str(ROOT / "src/recovered/overlay_u9e_entry9_roll_latch_0e2e.c"),
-                        str(ROOT / "src/recovered/overlay_u9e_entry8_roll.c"),
+                        str(ROOT / "src/game/shared/roll_dice.c"),
                         # 08de57fb added pr_u9e_roll_latch_0e2e_cpu to the same file; the
                         # library cannot load without that function's dice-chain closure.
                         *(str(ROOT / "src/recovered" / name) for name in (
@@ -289,7 +289,7 @@ def main():
         model.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t,
                           ctypes.POINTER(Cpu), callback_type, ctypes.c_void_p]
         model.restype = ctypes.c_int
-        helper = dll.pr_u9e_entry8_roll
+        helper = dll.pr_roll_dice
         helper.argtypes = [ctypes.c_uint16, ctypes.c_uint16,
                            ctypes.POINTER(ctypes.c_uint32),
                            ctypes.POINTER(ctypes.c_uint8), ctypes.c_void_p]

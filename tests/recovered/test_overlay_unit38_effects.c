@@ -73,12 +73,12 @@ static int test_entry2(void)
         pr_u38_state s = seeded(v), before;
         s.b6825 = (uint8_t)v; s.b6822 = (uint8_t)(255u - v);
         before = s;
-        CHECK(pr_u38_entry2(&s) == PR_U38_OK);
+        CHECK(pr_bless_morale_check_modifier(&s) == PR_U38_OK);
         CHECK(s.b6825 == (uint8_t)(v + 5u));
         CHECK(s.b6822 == (uint8_t)(255u - v + 1u));
         CHECK(state_equal_except(&s, &before, "b6825 b6822"));
     }
-    CHECK(pr_u38_entry2(NULL) == PR_U38_ARGUMENT);
+    CHECK(pr_bless_morale_check_modifier(NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -90,7 +90,7 @@ static int test_entry3(void)
         unsigned paths = 99u;
         s.b6825 = (uint8_t)v; s.b6822 = (uint8_t)v;
         before = s;
-        CHECK(pr_u38_entry3(&s, &paths) == PR_U38_OK);
+        CHECK(pr_curse_morale_check_modifier(&s, &paths) == PR_U38_OK);
         if (v >= 5u) {
             CHECK(s.b6825 == (uint8_t)(v - 5u));
             CHECK(paths == PR_U38_PATH_EFFECT);
@@ -104,10 +104,10 @@ static int test_entry3(void)
     /* entry 2 then entry 3 restores [0x6825] when the subtract path runs */
     {
         pr_u38_state s = seeded(1); s.b6825 = 0xFC; s.b6822 = 0x10;
-        CHECK(pr_u38_entry2(&s) == PR_U38_OK && s.b6825 == 0x01);
-        CHECK(pr_u38_entry3(&s, NULL) == PR_U38_OK && s.b6825 == 0 && s.b6822 == 0x10);
+        CHECK(pr_bless_morale_check_modifier(&s) == PR_U38_OK && s.b6825 == 0x01);
+        CHECK(pr_curse_morale_check_modifier(&s, NULL) == PR_U38_OK && s.b6825 == 0 && s.b6822 == 0x10);
     }
-    CHECK(pr_u38_entry3(NULL, NULL) == PR_U38_ARGUMENT);
+    CHECK(pr_curse_morale_check_modifier(NULL, NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -142,22 +142,22 @@ static int test_bit_halvers(void)
 {
     pr_u38_state s;
     unsigned paths;
-    CHECK(sweep_bit_halver(pr_u38_entry18, 0x01u, 3u) == 0);
-    CHECK(sweep_bit_halver(pr_u38_entry77, 0x01u, 0u) == 0);
-    CHECK(sweep_bit_halver(pr_u38_entry98, 0x04u, 0u) == 0);
-    CHECK(sweep_bit_halver(pr_u38_entry102, 0x02u, 0u) == 0);
+    CHECK(sweep_bit_halver(pr_resist_fire_damage_save_modifier, 0x01u, 3u) == 0);
+    CHECK(sweep_bit_halver(pr_flag_bit_0_pending_damage_halver, 0x01u, 0u) == 0);
+    CHECK(sweep_bit_halver(pr_flag_bit_2_pending_damage_halver, 0x04u, 0u) == 0);
+    CHECK(sweep_bit_halver(pr_flag_bit_1_pending_damage_halver, 0x02u, 0u) == 0);
     /* each tested bit alone selects exactly its own routines */
     s = seeded(3); s.b6819 = 0x01; s.b6818 = 0x80; s.b6816 = 0xFE;
-    CHECK(pr_u38_entry98(&s, &paths) == PR_U38_OK && paths == 0 && s.b6818 == 0x80);
-    CHECK(pr_u38_entry102(&s, &paths) == PR_U38_OK && paths == 0 && s.b6818 == 0x80);
-    CHECK(pr_u38_entry77(&s, &paths) == PR_U38_OK && paths == 1 && s.b6818 == 0x40);
-    CHECK(pr_u38_entry18(&s, &paths) == PR_U38_OK && paths == 1 && s.b6818 == 0x20);
+    CHECK(pr_flag_bit_2_pending_damage_halver(&s, &paths) == PR_U38_OK && paths == 0 && s.b6818 == 0x80);
+    CHECK(pr_flag_bit_1_pending_damage_halver(&s, &paths) == PR_U38_OK && paths == 0 && s.b6818 == 0x80);
+    CHECK(pr_flag_bit_0_pending_damage_halver(&s, &paths) == PR_U38_OK && paths == 1 && s.b6818 == 0x40);
+    CHECK(pr_resist_fire_damage_save_modifier(&s, &paths) == PR_U38_OK && paths == 1 && s.b6818 == 0x20);
     CHECK(s.b6816 == 0x01);                     /* 0xFE + 3 wraps */
     /* repeated halving reaches zero and stays there */
     s.b6819 = 0x02; s.b6818 = 0xFF;
-    { int i; for (i = 0; i < 8; ++i) CHECK(pr_u38_entry102(&s, NULL) == PR_U38_OK); }
+    { int i; for (i = 0; i < 8; ++i) CHECK(pr_flag_bit_1_pending_damage_halver(&s, NULL) == PR_U38_OK); }
     CHECK(s.b6818 == 0);
-    CHECK(pr_u38_entry102(&s, NULL) == PR_U38_OK && s.b6818 == 0);
+    CHECK(pr_flag_bit_1_pending_damage_halver(&s, NULL) == PR_U38_OK && s.b6818 == 0);
     return 0;
 }
 
@@ -167,15 +167,15 @@ static int test_entry25(void)
     for (v = 0; v < 256u; ++v) {
         pr_u38_state s = seeded(v), before;
         s.b6818 = (uint8_t)v; before = s;
-        CHECK(pr_u38_entry25(&s) == PR_U38_OK);
+        CHECK(pr_ray_of_enfeeblement_pending_damage_modifier(&s) == PR_U38_OK);
         CHECK(s.b6818 == (uint8_t)(v - (v >> 2)));
         CHECK(s.b6818 <= v);                      /* never wraps */
         CHECK(state_equal_except(&s, &before, "b6818"));
     }
-    { pr_u38_state s = seeded(0); s.b6818 = 0xFF; CHECK(pr_u38_entry25(&s) == PR_U38_OK && s.b6818 == 0xC0); }
-    { pr_u38_state s = seeded(0); s.b6818 = 3; CHECK(pr_u38_entry25(&s) == PR_U38_OK && s.b6818 == 3); }
-    { pr_u38_state s = seeded(0); s.b6818 = 4; CHECK(pr_u38_entry25(&s) == PR_U38_OK && s.b6818 == 3); }
-    CHECK(pr_u38_entry25(NULL) == PR_U38_ARGUMENT);
+    { pr_u38_state s = seeded(0); s.b6818 = 0xFF; CHECK(pr_ray_of_enfeeblement_pending_damage_modifier(&s) == PR_U38_OK && s.b6818 == 0xC0); }
+    { pr_u38_state s = seeded(0); s.b6818 = 3; CHECK(pr_ray_of_enfeeblement_pending_damage_modifier(&s) == PR_U38_OK && s.b6818 == 3); }
+    { pr_u38_state s = seeded(0); s.b6818 = 4; CHECK(pr_ray_of_enfeeblement_pending_damage_modifier(&s) == PR_U38_OK && s.b6818 == 3); }
+    CHECK(pr_ray_of_enfeeblement_pending_damage_modifier(NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -185,11 +185,11 @@ static int test_entry36(void)
     for (v = 0; v < 256u; ++v) {
         pr_u38_state s = seeded(v), before;
         s.b681a = (uint8_t)v; before = s;
-        CHECK(pr_u38_entry36(&s) == PR_U38_OK);
+        CHECK(pr_slow_effect_byte_modifier(&s) == PR_U38_OK);
         CHECK(s.b681a == (uint8_t)(v >> 1));
         CHECK(state_equal_except(&s, &before, "b681a"));
     }
-    CHECK(pr_u38_entry36(NULL) == PR_U38_ARGUMENT);
+    CHECK(pr_slow_effect_byte_modifier(NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -199,12 +199,12 @@ static int test_entry59(void)
     for (v = 0; v < 256u; ++v) {
         pr_u38_state s = seeded(v), before;
         s.b6822 = (uint8_t)v; s.b681e = (uint8_t)(v ^ 0x5A); before = s;
-        CHECK(pr_u38_entry59(&s) == PR_U38_OK);
+        CHECK(pr_target_veto_and_modified_check_penalty(&s) == PR_U38_OK);
         CHECK(s.b681e == 1);
         CHECK(s.b6822 == (uint8_t)(v - 4u));
         CHECK(state_equal_except(&s, &before, "b681e b6822"));
     }
-    CHECK(pr_u38_entry59(NULL) == PR_U38_ARGUMENT);
+    CHECK(pr_target_veto_and_modified_check_penalty(NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -218,14 +218,14 @@ static int test_entry13(void)
         for (i = 0; i < sizeof record; ++i) record[i] = (uint8_t)(i * 3u + v);
         memcpy(copy, record, sizeof record);
         source[0] = (uint8_t)~v; source[1] = 0x11; source[2] = 0x22; source[3] = (uint8_t)v;
-        CHECK(pr_u38_entry13(record, source) == PR_U38_OK);
+        CHECK(pr_friends_charisma_payload_copy(record, source) == PR_U38_OK);
         CHECK(record[0x15] == (uint8_t)v);
         copy[0x15] = (uint8_t)v;
         CHECK(memcmp(record, copy, sizeof record) == 0);   /* nothing else written */
         CHECK(source[3] == (uint8_t)v);                     /* source untouched */
     }
-    CHECK(pr_u38_entry13(NULL, source) == PR_U38_ARGUMENT);
-    CHECK(pr_u38_entry13(record, NULL) == PR_U38_ARGUMENT);
+    CHECK(pr_friends_charisma_payload_copy(NULL, source) == PR_U38_ARGUMENT);
+    CHECK(pr_friends_charisma_payload_copy(record, NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -241,7 +241,7 @@ static int test_entry16(void)
             record[0x111] = (uint8_t)v;
             memcpy(copy, record, sizeof record);
             s.b681b = (uint8_t)b; before = s;
-            CHECK(pr_u38_entry16(&s, record, &paths) == PR_U38_OK);
+            CHECK(pr_shield_saving_damage_modifier(&s, record, &paths) == PR_U38_OK);
             if (v < 0x39u) { expect |= PR_U38_PATH_EFFECT; copy[0x111] = 0x39; }
             CHECK(record[0x111] == (v < 0x39u ? 0x39u : v));
             CHECK(memcmp(record, copy, sizeof record) == 0);
@@ -252,8 +252,8 @@ static int test_entry16(void)
             CHECK(state_equal_except(&s, &before, "b6816 b6818"));
         }
     }
-    { pr_u38_state s = seeded(1); CHECK(pr_u38_entry16(&s, NULL, NULL) == PR_U38_ARGUMENT); }
-    CHECK(pr_u38_entry16(NULL, record, NULL) == PR_U38_ARGUMENT);
+    { pr_u38_state s = seeded(1); CHECK(pr_shield_saving_damage_modifier(&s, NULL, NULL) == PR_U38_ARGUMENT); }
+    CHECK(pr_shield_saving_damage_modifier(NULL, record, NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -267,7 +267,7 @@ static int test_entry28(void)
         record[0x111] = (uint8_t)v; record[0x112] = (uint8_t)(v + 2u);
         memcpy(copy, record, sizeof record);
         s.b6822 = (uint8_t)(v + 1u); s.b6816 = (uint8_t)(v + 3u); before = s;
-        CHECK(pr_u38_entry28(&s, record) == PR_U38_OK);
+        CHECK(pr_cause_blindness_associated_roll_stat_penalty(&s, record) == PR_U38_OK);
         CHECK(s.b6822 == (uint8_t)(v + 1u - 4u));
         CHECK(record[0x111] == (uint8_t)(v - 4u));
         CHECK(record[0x112] == (uint8_t)(v + 2u - 4u));
@@ -276,8 +276,8 @@ static int test_entry28(void)
         CHECK(memcmp(record, copy, sizeof record) == 0);
         CHECK(state_equal_except(&s, &before, "b6822 b6816"));
     }
-    { pr_u38_state s = seeded(1); CHECK(pr_u38_entry28(&s, NULL) == PR_U38_ARGUMENT); }
-    CHECK(pr_u38_entry28(NULL, record) == PR_U38_ARGUMENT);
+    { pr_u38_state s = seeded(1); CHECK(pr_cause_blindness_associated_roll_stat_penalty(&s, NULL) == PR_U38_ARGUMENT); }
+    CHECK(pr_cause_blindness_associated_roll_stat_penalty(NULL, record) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -294,7 +294,7 @@ static int test_entry32(void)
         put_far(record + 0x108, 0x40, 0x2000);
         f.seg_a[0x40 + 3] = (uint8_t)v;
         before = s;
-        CHECK(pr_u38_entry32(&s, record, resolve, &f, &paths) == PR_U38_OK);
+        CHECK(pr_blink_target_veto_callback(&s, record, resolve, &f, &paths) == PR_U38_OK);
         CHECK(f.calls == 1 && f.last.offset == 0x40 && f.last.segment == 0x2000 && f.last_need == 4);
         if (v >= 1u && v <= 0x7Fu) {            /* signed > 0 */
             CHECK(paths == PR_U38_PATH_EFFECT && s.b681e == 1 && s.b6822 == 0xFF);
@@ -310,11 +310,11 @@ static int test_entry32(void)
         unsigned paths = 99u;
         memset(&f, 0, sizeof f);
         put_far(record + 0x108, 0x10, 0x4000);
-        CHECK(pr_u38_entry32(&s, record, resolve, &f, &paths) == PR_U38_ARGUMENT);
+        CHECK(pr_blink_target_veto_callback(&s, record, resolve, &f, &paths) == PR_U38_ARGUMENT);
         CHECK(paths == 0 && state_equal_except(&s, &before, ""));
-        CHECK(pr_u38_entry32(NULL, record, resolve, &f, NULL) == PR_U38_ARGUMENT);
-        CHECK(pr_u38_entry32(&s, NULL, resolve, &f, NULL) == PR_U38_ARGUMENT);
-        CHECK(pr_u38_entry32(&s, record, NULL, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_blink_target_veto_callback(NULL, record, resolve, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_blink_target_veto_callback(&s, NULL, resolve, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_blink_target_veto_callback(&s, record, NULL, &f, NULL) == PR_U38_ARGUMENT);
     }
     return 0;
 }
@@ -332,7 +332,7 @@ static int test_entry48(void)
         memset(record, 0x5A, sizeof record);
         put_far(record + 0x108, 0x80, 0x2000);
         s.b681d = (uint8_t)v; before = s;
-        CHECK(pr_u38_entry48(&s, record, resolve, &f, &paths) == PR_U38_OK);
+        CHECK(pr_clear_linked_byte_6_and_conditionally_clear_shared_byte(&s, record, resolve, &f, &paths) == PR_U38_OK);
         CHECK(f.calls == 1 && f.last_need == 7);
         CHECK(f.seg_a[0x80 + 6] == 0);
         CHECK(f.seg_a[0x80 + 5] == 0xEE && f.seg_a[0x80 + 7] == 0xEE);
@@ -344,11 +344,11 @@ static int test_entry48(void)
         pr_u38_state s = seeded(2), before = s;
         memset(&f, 0, sizeof f);
         put_far(record + 0x108, 0x1FC, 0x2000);   /* 7 bytes do not fit */
-        CHECK(pr_u38_entry48(&s, record, resolve, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_clear_linked_byte_6_and_conditionally_clear_shared_byte(&s, record, resolve, &f, NULL) == PR_U38_ARGUMENT);
         CHECK(state_equal_except(&s, &before, ""));
-        CHECK(pr_u38_entry48(NULL, record, resolve, &f, NULL) == PR_U38_ARGUMENT);
-        CHECK(pr_u38_entry48(&s, NULL, resolve, &f, NULL) == PR_U38_ARGUMENT);
-        CHECK(pr_u38_entry48(&s, record, NULL, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_clear_linked_byte_6_and_conditionally_clear_shared_byte(NULL, record, resolve, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_clear_linked_byte_6_and_conditionally_clear_shared_byte(&s, NULL, resolve, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_clear_linked_byte_6_and_conditionally_clear_shared_byte(&s, record, NULL, &f, NULL) == PR_U38_ARGUMENT);
     }
     return 0;
 }
@@ -364,7 +364,7 @@ static int test_entry74(void)
                 unsigned paths = 99u;
                 s.b6de3 = (uint8_t)de3; s.b6822 = (uint8_t)b22; before = s;
                 source[0] = 1; source[1] = 2; source[2] = 3; source[3] = (uint8_t)src;
-                CHECK(pr_u38_entry74(&s, source, &paths) == PR_U38_OK);
+                CHECK(pr_modified_roll_override_and_payload_flag_gate(&s, source, &paths) == PR_U38_OK);
                 CHECK(source[0] == 1 && source[1] == 2 && source[2] == 3);
                 if (de3 == 0 && b22 == 0) {
                     CHECK(paths == PR_U38_PATH_EFFECT);
@@ -387,12 +387,12 @@ static int test_entry74(void)
     {
         pr_u38_state s = seeded(4); unsigned paths;
         s.b6de3 = 0; s.b6822 = 1; source[3] = 0x0A;
-        CHECK(pr_u38_entry74(&s, source, &paths) == PR_U38_OK && paths == PR_U38_PATH_SECOND && source[3] == 0x1A && s.b6822 == 0xFF);
-        CHECK(pr_u38_entry74(&s, source, &paths) == PR_U38_OK && paths == 0 && source[3] == 0x1A);
+        CHECK(pr_modified_roll_override_and_payload_flag_gate(&s, source, &paths) == PR_U38_OK && paths == PR_U38_PATH_SECOND && source[3] == 0x1A && s.b6822 == 0xFF);
+        CHECK(pr_modified_roll_override_and_payload_flag_gate(&s, source, &paths) == PR_U38_OK && paths == 0 && source[3] == 0x1A);
         s.b6822 = 0;
-        CHECK(pr_u38_entry74(&s, source, &paths) == PR_U38_OK && paths == PR_U38_PATH_EFFECT && source[3] == 0x0A);
-        CHECK(pr_u38_entry74(NULL, source, NULL) == PR_U38_ARGUMENT);
-        CHECK(pr_u38_entry74(&s, NULL, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_modified_roll_override_and_payload_flag_gate(&s, source, &paths) == PR_U38_OK && paths == PR_U38_PATH_EFFECT && source[3] == 0x0A);
+        CHECK(pr_modified_roll_override_and_payload_flag_gate(NULL, source, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_modified_roll_override_and_payload_flag_gate(&s, NULL, NULL) == PR_U38_ARGUMENT);
     }
     return 0;
 }
@@ -412,7 +412,7 @@ static int test_entry4(void)
         memset(f.seg_b + 0x100, (int)(v ^ 0xA5u), 0xA0);
         f.seg_b[0x100 + 0x9F] = (uint8_t)v;
         before = s;
-        CHECK(pr_u38_entry4(&s, record, resolve, &f, &paths) == PR_U38_OK);
+        CHECK(pr_linked_category_damage_check_plus_two_modifier(&s, record, resolve, &f, &paths) == PR_U38_OK);
         CHECK(f.calls == 2 && f.last.offset == 0x100 && f.last.segment == 0x3000 && f.last_need == 0xA0);
         CHECK(s.scratch_6826.offset == 0x100 && s.scratch_6826.segment == 0x3000);
         if (v == 4u) {
@@ -432,7 +432,7 @@ static int test_entry4(void)
         put_far(record + 0x108, 0x20, 0x2000);
         put_far(f.seg_a + 0x20 + 0x0A, 0x100, 0x3000);
         f.seg_b[0x100 + 0x9F] = 4; s.b6822 = 0xFF; s.b6818 = 0xFE;
-        CHECK(pr_u38_entry4(&s, record, resolve, &f, &paths) == PR_U38_OK && paths == 1);
+        CHECK(pr_linked_category_damage_check_plus_two_modifier(&s, record, resolve, &f, &paths) == PR_U38_OK && paths == 1);
         CHECK(s.b6822 == 0x01 && s.b6818 == 0x00);
     }
     /* P unresolvable: scratch untouched; Q unresolvable: scratch already written */
@@ -440,16 +440,16 @@ static int test_entry4(void)
         pr_u38_state s = seeded(5), before = s; unsigned paths = 99u;
         memset(&f, 0, sizeof f);
         put_far(record + 0x108, 0x20, 0x7000);
-        CHECK(pr_u38_entry4(&s, record, resolve, &f, &paths) == PR_U38_ARGUMENT);
+        CHECK(pr_linked_category_damage_check_plus_two_modifier(&s, record, resolve, &f, &paths) == PR_U38_ARGUMENT);
         CHECK(paths == 0 && f.calls == 1 && state_equal_except(&s, &before, ""));
         put_far(record + 0x108, 0x20, 0x2000);
         put_far(f.seg_a + 0x20 + 0x0A, 0x1F0, 0x3000);   /* 0xA0 bytes do not fit */
-        CHECK(pr_u38_entry4(&s, record, resolve, &f, &paths) == PR_U38_ARGUMENT);
+        CHECK(pr_linked_category_damage_check_plus_two_modifier(&s, record, resolve, &f, &paths) == PR_U38_ARGUMENT);
         CHECK(f.calls == 3 && s.scratch_6826.offset == 0x1F0 && s.scratch_6826.segment == 0x3000);
         CHECK(state_equal_except(&s, &before, "scratch"));
-        CHECK(pr_u38_entry4(NULL, record, resolve, &f, NULL) == PR_U38_ARGUMENT);
-        CHECK(pr_u38_entry4(&s, NULL, resolve, &f, NULL) == PR_U38_ARGUMENT);
-        CHECK(pr_u38_entry4(&s, record, NULL, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_linked_category_damage_check_plus_two_modifier(NULL, record, resolve, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_linked_category_damage_check_plus_two_modifier(&s, NULL, resolve, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_linked_category_damage_check_plus_two_modifier(&s, record, NULL, &f, NULL) == PR_U38_ARGUMENT);
     }
     return 0;
 }
@@ -459,9 +459,9 @@ static int test_family_composition(void)
 {
     pr_u38_state s = seeded(9);
     s.b6822 = 0x10; s.b6816 = 0x20; s.b6825 = 0x00; s.b681e = 0;
-    CHECK(pr_u38_entry2(&s) == PR_U38_OK);              /* 6825=5, 6822=0x11 */
-    CHECK(pr_u38_entry59(&s) == PR_U38_OK);             /* 681e=1, 6822=0x0D */
-    CHECK(pr_u38_entry3(&s, NULL) == PR_U38_OK);        /* 6825=0, 6822=0x0C */
+    CHECK(pr_bless_morale_check_modifier(&s) == PR_U38_OK);              /* 6825=5, 6822=0x11 */
+    CHECK(pr_target_veto_and_modified_check_penalty(&s) == PR_U38_OK);             /* 681e=1, 6822=0x0D */
+    CHECK(pr_curse_morale_check_modifier(&s, NULL) == PR_U38_OK);        /* 6825=0, 6822=0x0C */
     CHECK(s.b6825 == 0 && s.b6822 == 0x0C && s.b681e == 1 && s.b6816 == 0x20);
     return 0;
 }

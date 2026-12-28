@@ -1,7 +1,7 @@
 {
  "id": "OVL_009B_0255",
- "source": "src/recovered/overlay_u9b_handler_0255_dos16.c",
- "symbol": "pr_ovl_009b_0255",
+ "source": "src/game/party/seed_and_lower_five_record_bytes_from_class_tables.c",
+ "symbol": "pr_seed_and_lower_five_record_bytes_from_class_tables",
  "unit": 155,
  "start": 597,
  "end": 809,

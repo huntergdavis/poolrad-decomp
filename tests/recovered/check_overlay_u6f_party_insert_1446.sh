@@ -6,7 +6,7 @@ build_dir="$repo_dir/resources/build-u6f-party-insert"
 mkdir -p "$build_dir"
 cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror \
     -I"$repo_dir/include" \
-    "$repo_dir/src/recovered/overlay_u9b_record_incr_01af.c" \
+    "$repo_dir/src/game/party/increment_nonzero_record_counters_above_thresholds.c" \
     "$repo_dir/src/recovered/overlay_u6f_party_insert_1446.c" \
     "$repo_dir/tests/recovered/test_overlay_u6f_party_insert_1446.c" \
     -o "$build_dir/test_u6f_party_insert"

@@ -50,7 +50,7 @@ static int test_pinned(void)
         fill(tpl, sizeof tpl, 3u); memcpy(blk, tpl, sizeof blk);
         /* every slot, both halves, starts non-zero so the clears and the zero high words are observable */
         memset(blk, 0xA5, 0x14);
-        CHECK(pr_u7f_entry11(blk, sizeof blk, (uint16_t)cases[k][0], &rep) == PR_U7F_DWORDS_OK);
+        CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(blk, sizeof blk, (uint16_t)cases[k][0], &rep) == PR_U7F_DWORDS_OK);
         CHECK(rep.quotient == cases[k][1] && rep.remainder == cases[k][2]);
         CHECK(rep.cleared_slots == 5 && rep.first_offset == 0 && rep.last_offset == 0x13);
         CHECK(slots_ok(blk, cases[k][1], cases[k][2]));
@@ -59,7 +59,7 @@ static int test_pinned(void)
     /* 65535: quotient 0x3333 at 0x10/0x11 with 0x12/0x13 zero; remainder 0 at 0x0C..0x0F (a signed
      * division would give 0xFFFF at 0x0C/0x0D) */
     fill(blk, sizeof blk, 9u);
-    CHECK(pr_u7f_entry11(blk, sizeof blk, 65535u, NULL) == PR_U7F_DWORDS_OK);   /* report optional */
+    CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(blk, sizeof blk, 65535u, NULL) == PR_U7F_DWORDS_OK);   /* report optional */
     CHECK(blk[0x0C] == 0 && blk[0x0D] == 0 && blk[0x0E] == 0 && blk[0x0F] == 0);
     CHECK(blk[0x10] == 0x33 && blk[0x11] == 0x33 && blk[0x12] == 0 && blk[0x13] == 0);
     return 0;
@@ -75,7 +75,7 @@ static int test_exhaustive(void)
         if (v != 0) { if (++rm == 5u) { rm = 0; ++q; } }
         memcpy(blk, tpl, sizeof blk);
         blk[0x00] = (uint8_t)v; blk[0x0B] = (uint8_t)(v >> 8); blk[0x0E] = 0xFF; blk[0x13] = 0xFF;
-        CHECK(pr_u7f_entry11(blk, sizeof blk, (uint16_t)v, &rep) == PR_U7F_DWORDS_OK);
+        CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(blk, sizeof blk, (uint16_t)v, &rep) == PR_U7F_DWORDS_OK);
         CHECK(rep.quotient == q && rep.remainder == rm);
         CHECK((unsigned)rep.quotient * 5u + rep.remainder == v && rep.remainder < 5u && rep.quotient <= 13107u);
         CHECK(slots_ok(blk, q, rm));
@@ -92,28 +92,28 @@ static int test_bounds(void)
     fill(tpl, sizeof tpl, 1u);
     /* null block: ARGUMENT, report cleared */
     memset(&rep, 0xEE, sizeof rep);
-    CHECK(pr_u7f_entry11(NULL, PR_U7F_DWORDS_BLOCK_SIZE, 7, &rep) == PR_U7F_DWORDS_ARGUMENT);
+    CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(NULL, PR_U7F_DWORDS_BLOCK_SIZE, 7, &rep) == PR_U7F_DWORDS_ARGUMENT);
     CHECK(rep.cleared_slots == 0 && rep.quotient == 0 && rep.remainder == 0);
-    CHECK(pr_u7f_entry11(NULL, 0, 7, NULL) == PR_U7F_DWORDS_ARGUMENT);
+    CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(NULL, 0, 7, NULL) == PR_U7F_DWORDS_ARGUMENT);
     /* sizes 0..0x13: ARGUMENT and no write; exactly 0x14: accepted, all twenty bytes written */
     for (n = 0; n < 0x14u; ++n) {
         memcpy(blk, tpl, sizeof blk);
-        CHECK(pr_u7f_entry11(blk, n, 12345, &rep) == PR_U7F_DWORDS_ARGUMENT);
+        CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(blk, n, 12345, &rep) == PR_U7F_DWORDS_ARGUMENT);
         CHECK(memcmp(blk, tpl, sizeof blk) == 0);
     }
     memcpy(blk, tpl, sizeof blk);
-    CHECK(pr_u7f_entry11(blk, 0x14u, 12345, &rep) == PR_U7F_DWORDS_OK);
+    CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(blk, 0x14u, 12345, &rep) == PR_U7F_DWORDS_OK);
     CHECK(slots_ok(blk, 2469, 0) && memcmp(blk + 0x14u, tpl + 0x14u, sizeof blk - 0x14u) == 0);
     /* the engine's 28-byte block and a larger host buffer: only the twenty bytes change */
     memcpy(blk, tpl, sizeof blk);
-    CHECK(pr_u7f_entry11(blk, PR_U7F_DWORDS_BLOCK_SIZE, 0xFFFFu, &rep) == PR_U7F_DWORDS_OK);
+    CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(blk, PR_U7F_DWORDS_BLOCK_SIZE, 0xFFFFu, &rep) == PR_U7F_DWORDS_OK);
     CHECK(slots_ok(blk, 13107, 0) && rest_untouched(blk, tpl, sizeof blk));
     memcpy(blk, tpl, sizeof blk);
-    CHECK(pr_u7f_entry11(blk, sizeof blk, 0xFFFFu, &rep) == PR_U7F_DWORDS_OK);
+    CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(blk, sizeof blk, 0xFFFFu, &rep) == PR_U7F_DWORDS_OK);
     CHECK(slots_ok(blk, 13107, 0) && rest_untouched(blk, tpl, sizeof blk));
     /* repeated calls replace rather than accumulate */
-    CHECK(pr_u7f_entry11(blk, sizeof blk, 0xFFFFu, &rep) == PR_U7F_DWORDS_OK && slots_ok(blk, 13107, 0));
-    CHECK(pr_u7f_entry11(blk, sizeof blk, 4, &rep) == PR_U7F_DWORDS_OK && slots_ok(blk, 0, 4));
+    CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(blk, sizeof blk, 0xFFFFu, &rep) == PR_U7F_DWORDS_OK && slots_ok(blk, 13107, 0));
+    CHECK(pr_clear_five_pool_dwords_and_store_divide_by_five_split(blk, sizeof blk, 4, &rep) == PR_U7F_DWORDS_OK && slots_ok(blk, 0, 4));
     return 0;
 }
 

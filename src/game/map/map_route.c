@@ -76,20 +76,20 @@ bool map_find_knock(MapRoute *r, pr_u68_far *node)
     pr_u68_mutable_segment_view member;
     pr_u68_far seen, head = map_member_view(r, &member);
     pr_u68_segment_view view = {member.selector, member.bytes, member.size};
-    return pr_u68_list_search(head, &view, 1, 0x1f, node, &seen, 1) == PR_U68_LIST_OK;
+    return pr_find_first_linked_record_with_matching_byte(head, &view, 1, 0x1f, node, &seen, 1) == PR_U68_LIST_OK;
 }
 
 bool map_eligible(MapRoute *route, uint8_t k, uint8_t *result)
 {
     pr_u68_0236_node head = {route->member, 285, 0, NULL};
-    return pr_u68_0236(&head, k, result, NULL) == PR_U68_0236_OK;
+    return pr_test_for_positive_signed_indexed_party_byte(&head, k, result, NULL) == PR_U68_0236_OK;
 }
 
 bool map_roll(MapRoute *route, uint8_t n, uint8_t sides, uint8_t *result)
 {
     uint8_t *p = route->ds + 0x4428;
     uint32_t seed = word(p) | (uint32_t)word(p + 2) << 16;
-    if (pr_u9e_entry8_roll(n, sides, &seed, result, NULL) != PR_U9E_ENTRY8_OK)
+    if (pr_roll_dice(n, sides, &seed, result, NULL) != PR_U9E_ENTRY8_OK)
         return false;
     for (unsigned i = 0; i != 4; ++i) p[i] = (uint8_t)(seed >> (8 * i));
     return true;
@@ -253,7 +253,7 @@ pr_map_result pr_map_explore(const pr_map_binding *b, uint8_t *ram, size_t size,
     r.segment = (MapSegment){r.geo - off, 65536, off};
     r.w0 = ram + b->window[0].start;
     r.w1 = ram + b->window[1].start;
-    pr_dos16_status status = pr_ovl_001c_32f8(ram, size, c, caller_call, &r);
+    pr_dos16_status status = pr_run_gameplay_loop(ram, size, c, caller_call, &r);
     if (status == PR_DOS16_TRANSFER) return PR_MAP_TRANSFER;
     if (status != PR_DOS16_OK && r.status == PR_MAP_RETURNED) return PR_MAP_INVALID;
     return r.status;

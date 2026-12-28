@@ -61,7 +61,7 @@ typedef struct {
 } pr_u68_0236_report;
 
 /* The routine. `head` = far [0x5D96], `k` = the low byte of [bp+6]. On OK, *result = AL (0 or 1). */
-pr_u68_0236_status pr_u68_0236(const pr_u68_0236_node *head, uint8_t k, uint8_t *result,
+pr_u68_0236_status pr_test_for_positive_signed_indexed_party_byte(const pr_u68_0236_node *head, uint8_t k, uint8_t *result,
                                pr_u68_0236_report *report);
 
 #endif

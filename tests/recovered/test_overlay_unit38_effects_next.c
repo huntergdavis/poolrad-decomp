@@ -73,7 +73,7 @@ static int test_entry6(void)
         memset(f.seg_b + 0x100, (int)(~v & 0xFFu), 0xA0);
         f.seg_b[0x100 + 0x9F] = (uint8_t)v;
         before = s;
-        CHECK(pr_u38_entry6(&s, record, resolve, &f, &cls) == PR_U38_OK);
+        CHECK(pr_linked_category_damage_check_scaling(&s, record, resolve, &f, &cls) == PR_U38_OK);
         expect = (v == 0x0Au) ? 1u : (v == 0x09u || v == 0x0Cu) ? 2u : (v == 0x04u) ? 3u : 0u;
         CHECK(cls == expect);
         CHECK(f.calls == 2 && f.last_need == 0xA0);
@@ -90,7 +90,7 @@ static int test_entry6(void)
         put_far(record + 0x108, 0x20, 0x2000);
         put_far(f.seg_a + 0x20 + 0x0A, 0x100, 0x3000);
         f.seg_b[0x100 + 0x9F] = 4; s.b6822 = 0xFE; s.b6818 = 0xFF; s.b6819 = 0;
-        CHECK(pr_u38_entry6(&s, record, resolve, &f, &cls) == PR_U38_OK && cls == 3);
+        CHECK(pr_linked_category_damage_check_scaling(&s, record, resolve, &f, &cls) == PR_U38_OK && cls == 3);
         CHECK(s.b6822 == 0x01 && s.b6818 == 0x02 && s.b6819 == 9);
     }
     /* P unresolvable: nothing written; Q unresolvable: only the scratch pointer */
@@ -98,16 +98,16 @@ static int test_entry6(void)
         pr_u38n_state s = seeded(3), before = s; unsigned cls = 99u;
         memset(&f, 0, sizeof f);
         put_far(record + 0x108, 0x20, 0x5000);
-        CHECK(pr_u38_entry6(&s, record, resolve, &f, &cls) == PR_U38_ARGUMENT);
+        CHECK(pr_linked_category_damage_check_scaling(&s, record, resolve, &f, &cls) == PR_U38_ARGUMENT);
         CHECK(cls == 0 && f.calls == 1 && same_except(&s, &before, ""));
         put_far(record + 0x108, 0x20, 0x2000);
         put_far(f.seg_a + 0x20 + 0x0A, 0x1F0, 0x3000);
-        CHECK(pr_u38_entry6(&s, record, resolve, &f, &cls) == PR_U38_ARGUMENT);
+        CHECK(pr_linked_category_damage_check_scaling(&s, record, resolve, &f, &cls) == PR_U38_ARGUMENT);
         CHECK(s.scratch_6826.offset == 0x1F0 && s.scratch_6826.segment == 0x3000);
         CHECK(same_except(&s, &before, "scratch") && s.b6819 == before.b6819);
-        CHECK(pr_u38_entry6(NULL, record, resolve, &f, NULL) == PR_U38_ARGUMENT);
-        CHECK(pr_u38_entry6(&s, NULL, resolve, &f, NULL) == PR_U38_ARGUMENT);
-        CHECK(pr_u38_entry6(&s, record, NULL, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_linked_category_damage_check_scaling(NULL, record, resolve, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_linked_category_damage_check_scaling(&s, NULL, resolve, &f, NULL) == PR_U38_ARGUMENT);
+        CHECK(pr_linked_category_damage_check_scaling(&s, record, NULL, &f, NULL) == PR_U38_ARGUMENT);
     }
     return 0;
 }
@@ -132,7 +132,7 @@ static int test_entry75(void)
         unsigned paths = 99u, br = 99u;
         s.b682a = (uint8_t)v; before = s;
         memset(record, 10, sizeof record);
-        CHECK(pr_u38_entry75(&s, record, 0x77, &paths, &br) == PR_U38_OK);
+        CHECK(pr_category_zero_constitution_saving_roll_modifier(&s, record, 0x77, &paths, &br) == PR_U38_OK);
         CHECK(paths == 0 && br == 0 && same_except(&s, &before, ""));
     }
     /* every record value with three residues; defined brackets ignore the residue */
@@ -144,7 +144,7 @@ static int test_entry75(void)
             memset(record, (int)(v ^ 0xC3u), sizeof record);
             record[0x14] = (uint8_t)v;
             memcpy(copy, record, sizeof record);
-            CHECK(pr_u38_entry75(&s, record, (uint8_t)residue, &paths, &br) == PR_U38_OK);
+            CHECK(pr_category_zero_constitution_saving_roll_modifier(&s, record, (uint8_t)residue, &paths, &br) == PR_U38_OK);
             CHECK(memcmp(record, copy, sizeof record) == 0);
             if (expect) {
                 CHECK(paths == PR_U38_PATH_EFFECT && br == expect);
@@ -166,13 +166,13 @@ static int test_entry75(void)
             pr_u38n_state s = seeded(1); unsigned br;
             s.b682a = 0; s.b6816 = 0xFE;
             memset(record, 0, sizeof record); record[0x14] = (uint8_t)edge[i].v;
-            CHECK(pr_u38_entry75(&s, record, 9, NULL, &br) == PR_U38_OK);
+            CHECK(pr_category_zero_constitution_saving_roll_modifier(&s, record, 9, NULL, &br) == PR_U38_OK);
             CHECK(br == (edge[i].br ? edge[i].br : 9u));
             CHECK(s.b6816 == (uint8_t)(0xFEu + br));
         }
     }
-    { pr_u38n_state s = seeded(2); CHECK(pr_u38_entry75(&s, NULL, 0, NULL, NULL) == PR_U38_ARGUMENT); }
-    CHECK(pr_u38_entry75(NULL, record, 0, NULL, NULL) == PR_U38_ARGUMENT);
+    { pr_u38n_state s = seeded(2); CHECK(pr_category_zero_constitution_saving_roll_modifier(&s, NULL, 0, NULL, NULL) == PR_U38_ARGUMENT); }
+    CHECK(pr_category_zero_constitution_saving_roll_modifier(NULL, record, 0, NULL, NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -186,7 +186,7 @@ static int test_entry82(void)
             memset(record, (int)(v + cap), sizeof record);
             record[0x11B] = (uint8_t)v; record[0x32] = (uint8_t)cap;
             memcpy(copy, record, sizeof record);
-            CHECK(pr_u38_entry82(record, &paths) == PR_U38_OK);
+            CHECK(pr_add_three_to_record_byte_11bh_then_cap_by_byte_32h(record, &paths) == PR_U38_OK);
             if (plus3 > cap) { CHECK(paths == PR_U38_PATH_EFFECT && record[0x11B] == cap); copy[0x11B] = (uint8_t)cap; }
             else { CHECK(paths == 0 && record[0x11B] == plus3); copy[0x11B] = (uint8_t)plus3; }
             CHECK(memcmp(record, copy, sizeof record) == 0);
@@ -194,11 +194,11 @@ static int test_entry82(void)
     }
     /* the add wraps before the compare: 0xFE + 3 = 0x01 is not clamped by a cap of 0x10 */
     memset(record, 0, sizeof record); record[0x11B] = 0xFE; record[0x32] = 0x10;
-    CHECK(pr_u38_entry82(record, NULL) == PR_U38_OK && record[0x11B] == 0x01);
+    CHECK(pr_add_three_to_record_byte_11bh_then_cap_by_byte_32h(record, NULL) == PR_U38_OK && record[0x11B] == 0x01);
     /* equal to the cap after the add: not clamped */
     record[0x11B] = 0x0D; record[0x32] = 0x10;
-    CHECK(pr_u38_entry82(record, NULL) == PR_U38_OK && record[0x11B] == 0x10);
-    CHECK(pr_u38_entry82(NULL, NULL) == PR_U38_ARGUMENT);
+    CHECK(pr_add_three_to_record_byte_11bh_then_cap_by_byte_32h(record, NULL) == PR_U38_OK && record[0x11B] == 0x10);
+    CHECK(pr_add_three_to_record_byte_11bh_then_cap_by_byte_32h(NULL, NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -225,7 +225,7 @@ static int test_entry97(void)
         unsigned iterations = 99u;
         s.b6819 = (uint8_t)cases[i].flags; s.b681c = (uint8_t)cases[i].limit;
         s.b6818 = (uint8_t)cases[i].start; before = s;
-        CHECK(pr_u38_entry97(&s, &iterations) == PR_U38_OK);
+        CHECK(pr_flag_gated_wrapped_pending_damage_decrement_by_latched_count(&s, &iterations) == PR_U38_OK);
         CHECK(iterations == cases[i].iterations);
         CHECK(s.b6818 == cases[i].result);
         CHECK(same_except(&s, &before, "b6818"));
@@ -236,12 +236,12 @@ static int test_entry97(void)
         pr_u38n_state s = seeded(limit);
         unsigned iterations;
         s.b6819 = 1; s.b681c = (uint8_t)limit; s.b6818 = 0x80;
-        CHECK(pr_u38_entry97(&s, &iterations) == PR_U38_OK);
+        CHECK(pr_flag_gated_wrapped_pending_damage_decrement_by_latched_count(&s, &iterations) == PR_U38_OK);
         CHECK(iterations == limit);
         CHECK(s.b6818 >= limit);
         CHECK(s.b6818 == (0x80u > limit ? (0x80u - limit > limit ? 0x80u - limit : limit) : limit));
     }
-    CHECK(pr_u38_entry97(NULL, NULL) == PR_U38_ARGUMENT);
+    CHECK(pr_flag_gated_wrapped_pending_damage_decrement_by_latched_count(NULL, NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 

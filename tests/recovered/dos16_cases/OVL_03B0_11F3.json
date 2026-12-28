@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_11F3",
- "source": "src/recovered/overlay_u3b0_handler_11f3_dos16.c",
- "symbol": "pr_ovl_03b0_11f3",
+ "source": "src/game/shared/release_menu_list_nodes_without_clearing_head_cell.c",
+ "symbol": "pr_release_menu_list_nodes_without_clearing_head_cell",
  "unit": 944,
  "start": 4595,
  "end": 4677,

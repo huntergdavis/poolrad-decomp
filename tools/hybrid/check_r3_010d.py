@@ -21,7 +21,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_16
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_MEM_WRITE
 
 SOURCE = ROOT / 'src/recovered/overlay_u9e_dispatch_0000_cpu.c'
-SEMANTIC = ROOT / 'src/recovered/overlay_unit38_effects.c'
+SEMANTIC = ROOT / 'src/game/spells/unit38_effect_callbacks.c'
 SYMBOL = 'pr_u38_entry2_010d_cpu'
 
 

@@ -1,7 +1,7 @@
 {
  "id": "RES_0899_0000",
- "source": "src/recovered/resident_0899_0000_dos16.c",
- "symbol": "pr_res_0899_0000",
+ "source": "src/game/platform/restore_sound_and_video_then_quit.c",
+ "symbol": "pr_restore_sound_and_video_then_quit",
  "segment": 2201,
  "start": 0,
  "end": 51,

@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_0C3F",
- "source": "src/recovered/resident_0709_0c3f_dos16.c",
- "symbol": "pr_res_0709_0c3f",
+ "source": "src/game/platform/read_dos_clock_hundredths.c",
+ "symbol": "pr_read_dos_clock_hundredths",
  "segment": 1801,
  "start": 3135,
  "end": 3243,

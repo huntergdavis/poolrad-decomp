@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_0BCF",
- "source": "src/recovered/overlay_u38_handler_0bcf_dos16.c",
- "symbol": "pr_ovl_0038_0bcf",
+ "source": "src/game/spells/cause_disease_two_stage_callback.c",
+ "symbol": "pr_cause_disease_two_stage_callback",
  "unit": 56,
  "start": 3023,
  "end": 3078,

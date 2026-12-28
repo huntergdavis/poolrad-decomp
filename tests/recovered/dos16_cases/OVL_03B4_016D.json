@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B4_016D",
- "source": "src/recovered/overlay_u3b4_handler_016d_dos16.c",
- "symbol": "pr_ovl_03b4_016d",
+ "source": "src/game/display/refresh_selected_exploration_view.c",
+ "symbol": "pr_refresh_selected_exploration_view",
  "unit": 948,
  "start": 365,
  "end": 672,

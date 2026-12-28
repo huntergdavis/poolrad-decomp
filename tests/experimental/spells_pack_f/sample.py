@@ -10,6 +10,41 @@ BASE = '41551dc18200f11196dce3317b6963033b1edbaf'
 TREE = 'ac38f319f3f2b5718fd9b2738ce6b1992d97f902'
 SELECTION = 'a8df1f896e856c2e1d84b28e6207f043a573af9d67aecd88694add4e60ffd252'
 LOCK = 'c664ecd91e46adeeefed0da0a4572d83908d289f8afb237505fee83eeb702a8e'
+MOVE220_BASE = '6d010b90bfe79495234d12d381bd5f9857e2005f'
+MOVE220 = '22e3980d372a514b4f34561e25a4ed35e7b2eab0'
+MOVE220_TREE = '32711f2f98364c48c4503311f31ca34f284dbb16'
+MOVE220_LOCK = '61b572288a077a722cebf4d066a668847d6c120e80201ceaf0ac30d1e343ca04'
+LOCK_PATH = 'tests/experimental/spells_pack_f/sample_lock.json'
+
+
+def locator_phase():
+    file = ROOT/LOCK_PATH
+    require(not file.is_symlink() and file.is_file() and not file.stat().st_mode & 0o111,
+            'F manifest working mode drift')
+    data = file.read_bytes()
+    sha = digest(data)
+    require(sha in (LOCK, MOVE220_LOCK), 'F manifest drift')
+    moved = sha == MOVE220_LOCK
+    pin, tree = (MOVE220, MOVE220_TREE) if moved else (BASE, TREE)
+    require(git('rev-parse',pin+'^{tree}').decode().strip()==tree, 'F locator tree drift')
+    lock_pin = MOVE220 if moved else MOVE220_BASE
+    oid = b'e078c6223ce7ce5c0c9130fa3f4e74097e1d90e1' if moved else b'a95af84ca0fca53ed495303c325d47a20a9878fe'
+    tail = b'\t' + LOCK_PATH.encode() + b'\0'
+    tree_entry = b'100644 blob ' + oid + tail
+    require(git('show',lock_pin+':'+LOCK_PATH)==data and
+            git('hash-object','--no-filters','--',LOCK_PATH).strip()==oid and
+            git('ls-tree','-z',lock_pin,'--',LOCK_PATH)==tree_entry and
+            git('ls-tree','-z','HEAD','--',LOCK_PATH)==tree_entry and
+            git('ls-files','--stage','-z','--',LOCK_PATH)==b'100644 '+oid+b' 0'+tail,
+            'F manifest working, tracked or snapshot object/mode drift')
+    return moved, pin, json.loads(data)
+
+
+def move220_rows():
+    prior = git('show',MOVE220_BASE+':'+LOCK_PATH)
+    moved = git('show',MOVE220+':'+LOCK_PATH)
+    require(digest(prior)==LOCK and digest(moved)==MOVE220_LOCK, 'F historical lock drift')
+    return zip(json.loads(prior)['rows'], json.loads(moved)['rows'], strict=True)
 
 def require(ok, message):
     if not ok:
@@ -27,9 +62,7 @@ def show(path):
 def selected():
     from f_bridge import ROWS, ROUTINES, row_key
     from projection import FIELDS, FRAMES
-    data=(HERE/'sample_lock.json').read_bytes()
-    require(digest(data)==LOCK,'F manifest drift')
-    lock=json.loads(data)
+    moved, pin, lock = locator_phase()
     require((lock['base'],lock['tree'],lock['selection_sha256'])==(BASE,TREE,SELECTION) and
             git('rev-parse',BASE+'^{tree}').decode().strip()==TREE, 'F base drift')
     rows=lock['rows']
@@ -46,9 +79,9 @@ def selected():
     loaded=[]
     for row in rows:
         for path, key in ((row['fixture'],'fixture_sha256'),(row['path'],'sha256')):
-            pinned=show(path)
+            pinned=git('show',pin+':'+path)
             require(digest(pinned)==row[key] and (ROOT/path).read_bytes()==pinned, 'unbound F input '+row['id'])
-        body=json.loads(show(row['fixture']))
+        body=json.loads(git('show',pin+':'+row['fixture']))
         require((body['id'],body['source'],body['symbol'],len(body['cases']),
                  sum(c['stop'] is not None for c in body['cases']))==
                 (row['id'],row['path'],row['symbol'],row['cases'],row['stops']), 'unbound F metadata')

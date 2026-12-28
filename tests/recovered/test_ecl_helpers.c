@@ -17,14 +17,14 @@ static int test_char_remap(void) {
     unsigned c;
     for (c = 0; c < 256; ++c) {
         uint8_t expect = c <= 0x1Fu ? (uint8_t)(c + 0x40u) : (uint8_t)c;
-        CHECK(pr_rec_ecl_char_remap((uint8_t)c) == expect);
+        CHECK(pr_remap_ecl_text_code_below_32((uint8_t)c) == expect);
     }
-    CHECK(pr_rec_ecl_char_remap(0x01) == 'A');
-    CHECK(pr_rec_ecl_char_remap(0x1A) == 'Z');
-    CHECK(pr_rec_ecl_char_remap(0x1F) == '_');
-    CHECK(pr_rec_ecl_char_remap(0x20) == ' ');
-    CHECK(pr_rec_ecl_char_remap(0x30) == '0');
-    CHECK(pr_rec_ecl_char_remap(0x3F) == '?');
+    CHECK(pr_remap_ecl_text_code_below_32(0x01) == 'A');
+    CHECK(pr_remap_ecl_text_code_below_32(0x1A) == 'Z');
+    CHECK(pr_remap_ecl_text_code_below_32(0x1F) == '_');
+    CHECK(pr_remap_ecl_text_code_below_32(0x20) == ' ');
+    CHECK(pr_remap_ecl_text_code_below_32(0x30) == '0');
+    CHECK(pr_remap_ecl_text_code_below_32(0x3F) == '?');
     return 0;
 }
 
@@ -133,10 +133,10 @@ static int test_address_class(void) {
     unsigned i;
     unsigned long a;
     for (i = 0; i < 4; ++i) {
-        CHECK(pr_rec_ecl_address_class(ranges[i].lo) == ranges[i].cls);
-        CHECK(pr_rec_ecl_address_class(ranges[i].hi) == ranges[i].cls);
-        CHECK(pr_rec_ecl_address_class((uint16_t)(ranges[i].lo - 1)) != ranges[i].cls);
-        CHECK(pr_rec_ecl_address_class((uint16_t)(ranges[i].hi + 1)) != ranges[i].cls);
+        CHECK(pr_classify_ecl_address_window(ranges[i].lo) == ranges[i].cls);
+        CHECK(pr_classify_ecl_address_window(ranges[i].hi) == ranges[i].cls);
+        CHECK(pr_classify_ecl_address_window((uint16_t)(ranges[i].lo - 1)) != ranges[i].cls);
+        CHECK(pr_classify_ecl_address_window((uint16_t)(ranges[i].hi + 1)) != ranges[i].cls);
     }
     /* Exhaustive: every address maps to exactly the range that contains it. */
     for (a = 0; a < 0x10000ul; ++a) {
@@ -144,10 +144,10 @@ static int test_address_class(void) {
         for (i = 0; i < 4; ++i) {
             if (a >= ranges[i].lo && a <= ranges[i].hi) expect = ranges[i].cls;
         }
-        CHECK(pr_rec_ecl_address_class((uint16_t)a) == expect);
+        CHECK(pr_classify_ecl_address_window((uint16_t)a) == expect);
     }
-    CHECK(pr_rec_ecl_address_class(0x98FF) == 2 && pr_rec_ecl_address_class(0x9900) == 3);
-    CHECK(pr_rec_ecl_address_class(0x0000) == 4 && pr_rec_ecl_address_class(0xFFFF) == 4);
+    CHECK(pr_classify_ecl_address_window(0x98FF) == 2 && pr_classify_ecl_address_window(0x9900) == 3);
+    CHECK(pr_classify_ecl_address_window(0x0000) == 4 && pr_classify_ecl_address_window(0xFFFF) == 4);
     return 0;
 }
 
@@ -441,19 +441,19 @@ static int test_op_print_return(void) {
     loader_setup(&st, s, sizeof s, 0x9900);
     /* branch 1: flag clear -> PC+1, b5e24 = 1, b5e25 += 1, flag stays clear */
     st.b84df = 0; st.b5e24 = 0; st.b5e25 = 7;
-    CHECK(pr_rec_ecl_op_print_return(&st) == PR_REC_ECL_HANDLER_OK);
+    CHECK(pr_ecl_print_return(&st) == PR_REC_ECL_HANDLER_OK);
     CHECK(st.pc == 0x9901 && st.b5e24 == 1 && st.b5e25 == 8 && st.b84df == 0);
     /* branch 2: flag set -> same window effect and the flag is cleared */
     st.b84df = 0x5A; st.b5e24 = 0;
-    CHECK(pr_rec_ecl_op_print_return(&st) == PR_REC_ECL_HANDLER_OK);
+    CHECK(pr_ecl_print_return(&st) == PR_REC_ECL_HANDLER_OK);
     CHECK(st.pc == 0x9902 && st.b5e24 == 1 && st.b5e25 == 9 && st.b84df == 0);
     /* b5e25 is a byte: it wraps like the engine's inc byte */
     st.b5e25 = 0xFF;
-    CHECK(pr_rec_ecl_op_print_return(&st) == PR_REC_ECL_HANDLER_OK && st.b5e25 == 0 && st.pc == 0x9903);
+    CHECK(pr_ecl_print_return(&st) == PR_REC_ECL_HANDLER_OK && st.b5e25 == 0 && st.pc == 0x9903);
     /* no script read happens: PC past the buffer is still fine */
     st.pc = 0xFFFF;
-    CHECK(pr_rec_ecl_op_print_return(&st) == PR_REC_ECL_HANDLER_OK && st.pc == 0x0000);
-    CHECK(pr_rec_ecl_op_print_return(NULL) == PR_REC_ECL_HANDLER_ARGUMENT);
+    CHECK(pr_ecl_print_return(&st) == PR_REC_ECL_HANDLER_OK && st.pc == 0x0000);
+    CHECK(pr_ecl_print_return(NULL) == PR_REC_ECL_HANDLER_ARGUMENT);
     return 0;
 }
 
@@ -470,23 +470,23 @@ static int test_u38_entry8(void) {
         unsigned expect = (v == 2 || v == 5 || v == 8) ? 1u : 0u;
         rec[PR_REC_CHAR_OFFSET_A0] = (uint8_t)v;
         m.b6816 = 10; m.b6822 = 10;
-        CHECK(pr_rec_u38_entry8(&m, rec, &applied) == PR_REC_EFFECT_OK);
+        CHECK(pr_protection_from_evil_saving_check_modifier(&m, rec, &applied) == PR_REC_EFFECT_OK);
         CHECK(applied == expect);
         CHECK(m.b6816 == (expect ? 12 : 10) && m.b6822 == (expect ? 8 : 10));
     }
     /* byte wraparound of add/sub byte */
     rec[PR_REC_CHAR_OFFSET_A0] = 5; m.b6816 = 0xFF; m.b6822 = 0x01;
-    CHECK(pr_rec_u38_entry8(&m, rec, NULL) == PR_REC_EFFECT_OK && m.b6816 == 0x01 && m.b6822 == 0xFF);
+    CHECK(pr_protection_from_evil_saving_check_modifier(&m, rec, NULL) == PR_REC_EFFECT_OK && m.b6816 == 0x01 && m.b6822 == 0xFF);
     /* repeated application accumulates; other record bytes are irrelevant */
     rec[PR_REC_CHAR_OFFSET_A0] = 8; m.b6816 = 0; m.b6822 = 0;
     memset(rec, 0x02, PR_REC_CHAR_OFFSET_A0);   /* bytes before 0xA0 set to a trigger value: must not matter */
-    CHECK(pr_rec_u38_entry8(&m, rec, &applied) == PR_REC_EFFECT_OK && applied == 1);
-    CHECK(pr_rec_u38_entry8(&m, rec, &applied) == PR_REC_EFFECT_OK && applied == 1);
+    CHECK(pr_protection_from_evil_saving_check_modifier(&m, rec, &applied) == PR_REC_EFFECT_OK && applied == 1);
+    CHECK(pr_protection_from_evil_saving_check_modifier(&m, rec, &applied) == PR_REC_EFFECT_OK && applied == 1);
     CHECK(m.b6816 == 4 && m.b6822 == 0xFC);
     /* null contracts: nothing changes, applied cleared */
     applied = 7;
-    CHECK(pr_rec_u38_entry8(NULL, rec, &applied) == PR_REC_EFFECT_ARGUMENT && applied == 0);
-    CHECK(pr_rec_u38_entry8(&m, NULL, &applied) == PR_REC_EFFECT_ARGUMENT && applied == 0);
+    CHECK(pr_protection_from_evil_saving_check_modifier(NULL, rec, &applied) == PR_REC_EFFECT_ARGUMENT && applied == 0);
+    CHECK(pr_protection_from_evil_saving_check_modifier(&m, NULL, &applied) == PR_REC_EFFECT_ARGUMENT && applied == 0);
     CHECK(m.b6816 == 4 && m.b6822 == 0xFC);
     return 0;
 }
@@ -504,7 +504,7 @@ static int test_u38_entry9(void) {
         unsigned expect = (v == 0 || v == 3 || v == 6) ? 1u : 0u;
         rec[PR_REC_CHAR_OFFSET_A0] = (uint8_t)v;
         m.b6816 = 10; m.b6822 = 10;
-        CHECK(pr_rec_u38_entry9(&m, rec, &applied) == PR_REC_EFFECT_OK);
+        CHECK(pr_protection_from_good_saving_check_modifier(&m, rec, &applied) == PR_REC_EFFECT_OK);
         CHECK(applied == expect);
         CHECK(m.b6816 == (expect ? 12 : 10) && m.b6822 == (expect ? 8 : 10));
     }
@@ -512,21 +512,21 @@ static int test_u38_entry9(void) {
     for (v = 0; v < 256; ++v) {
         unsigned a8, a9;
         rec[PR_REC_CHAR_OFFSET_A0] = (uint8_t)v; m.b6816 = 0; m.b6822 = 0;
-        pr_rec_u38_entry8(&m, rec, &a8); pr_rec_u38_entry9(&m, rec, &a9);
+        pr_protection_from_evil_saving_check_modifier(&m, rec, &a8); pr_protection_from_good_saving_check_modifier(&m, rec, &a9);
         CHECK(!(a8 && a9));
     }
     /* byte wraparound */
     rec[PR_REC_CHAR_OFFSET_A0] = 3; m.b6816 = 0xFE; m.b6822 = 0x00;
-    CHECK(pr_rec_u38_entry9(&m, rec, NULL) == PR_REC_EFFECT_OK && m.b6816 == 0x00 && m.b6822 == 0xFE);
+    CHECK(pr_protection_from_good_saving_check_modifier(&m, rec, NULL) == PR_REC_EFFECT_OK && m.b6816 == 0x00 && m.b6822 == 0xFE);
     /* accumulation and insensitivity to other bytes */
     rec[PR_REC_CHAR_OFFSET_A0] = 6; memset(rec, 0x00, PR_REC_CHAR_OFFSET_A0); m.b6816 = 1; m.b6822 = 1;
-    CHECK(pr_rec_u38_entry9(&m, rec, &applied) == PR_REC_EFFECT_OK && applied == 1);
-    CHECK(pr_rec_u38_entry9(&m, rec, &applied) == PR_REC_EFFECT_OK && applied == 1);
+    CHECK(pr_protection_from_good_saving_check_modifier(&m, rec, &applied) == PR_REC_EFFECT_OK && applied == 1);
+    CHECK(pr_protection_from_good_saving_check_modifier(&m, rec, &applied) == PR_REC_EFFECT_OK && applied == 1);
     CHECK(m.b6816 == 5 && m.b6822 == 0xFD);
     /* host invalid input */
     applied = 9;
-    CHECK(pr_rec_u38_entry9(NULL, rec, &applied) == PR_REC_EFFECT_ARGUMENT && applied == 0);
-    CHECK(pr_rec_u38_entry9(&m, NULL, &applied) == PR_REC_EFFECT_ARGUMENT && applied == 0);
+    CHECK(pr_protection_from_good_saving_check_modifier(NULL, rec, &applied) == PR_REC_EFFECT_ARGUMENT && applied == 0);
+    CHECK(pr_protection_from_good_saving_check_modifier(&m, NULL, &applied) == PR_REC_EFFECT_ARGUMENT && applied == 0);
     CHECK(m.b6816 == 5 && m.b6822 == 0xFD);
     return 0;
 }
@@ -542,7 +542,7 @@ static int test_u38_entry10(void) {
         unsigned expect = (v & 2u) ? 1u : 0u;
         memset(&m, 0, sizeof m);
         m.b6819 = (uint8_t)v; m.b6818 = 0x81; m.b6816 = 0x10; m.b6822 = 0x55;
-        CHECK(pr_rec_u38_entry10(&m, &applied) == PR_REC_EFFECT_OK);
+        CHECK(pr_resist_cold_damage_save_modifier(&m, &applied) == PR_REC_EFFECT_OK);
         CHECK(applied == expect);
         CHECK(m.b6818 == (expect ? 0x40 : 0x81) && m.b6816 == (expect ? 0x13 : 0x10));
         CHECK(m.b6822 == 0x55 && m.b6819 == (uint8_t)v);   /* untouched */
@@ -550,24 +550,24 @@ static int test_u38_entry10(void) {
     /* the shift is on the zero-extended byte: every value halves without a carry-in */
     for (w = 0; w < 256; ++w) {
         memset(&m, 0, sizeof m); m.b6819 = 2; m.b6818 = (uint8_t)w;
-        CHECK(pr_rec_u38_entry10(&m, NULL) == PR_REC_EFFECT_OK && m.b6818 == (uint8_t)(w >> 1));
+        CHECK(pr_resist_cold_damage_save_modifier(&m, NULL) == PR_REC_EFFECT_OK && m.b6818 == (uint8_t)(w >> 1));
     }
     /* byte wraparound of the +3 and repeated halving to zero */
     memset(&m, 0, sizeof m); m.b6819 = 0xFF; m.b6816 = 0xFE; m.b6818 = 0x05;
-    CHECK(pr_rec_u38_entry10(&m, &applied) == PR_REC_EFFECT_OK && applied == 1 && m.b6816 == 0x01 && m.b6818 == 0x02);
-    CHECK(pr_rec_u38_entry10(&m, &applied) == PR_REC_EFFECT_OK && m.b6816 == 0x04 && m.b6818 == 0x01);
-    CHECK(pr_rec_u38_entry10(&m, &applied) == PR_REC_EFFECT_OK && m.b6816 == 0x07 && m.b6818 == 0x00);
-    CHECK(pr_rec_u38_entry10(&m, &applied) == PR_REC_EFFECT_OK && m.b6816 == 0x0A && m.b6818 == 0x00);
+    CHECK(pr_resist_cold_damage_save_modifier(&m, &applied) == PR_REC_EFFECT_OK && applied == 1 && m.b6816 == 0x01 && m.b6818 == 0x02);
+    CHECK(pr_resist_cold_damage_save_modifier(&m, &applied) == PR_REC_EFFECT_OK && m.b6816 == 0x04 && m.b6818 == 0x01);
+    CHECK(pr_resist_cold_damage_save_modifier(&m, &applied) == PR_REC_EFFECT_OK && m.b6816 == 0x07 && m.b6818 == 0x00);
+    CHECK(pr_resist_cold_damage_save_modifier(&m, &applied) == PR_REC_EFFECT_OK && m.b6816 == 0x0A && m.b6818 == 0x00);
     /* host invalid input */
     applied = 3;
-    CHECK(pr_rec_u38_entry10(NULL, &applied) == PR_REC_EFFECT_ARGUMENT && applied == 0);
+    CHECK(pr_resist_cold_damage_save_modifier(NULL, &applied) == PR_REC_EFFECT_ARGUMENT && applied == 0);
     /* entries 8 and 9 leave the new bytes alone */
     {
         uint8_t rec[PR_REC_CHAR_RECORD_SIZE]; memset(rec, 0, sizeof rec); rec[PR_REC_CHAR_OFFSET_A0] = 2;
         memset(&m, 0, sizeof m); m.b6818 = 0x33; m.b6819 = 0x44;
-        CHECK(pr_rec_u38_entry8(&m, rec, NULL) == PR_REC_EFFECT_OK && m.b6818 == 0x33 && m.b6819 == 0x44);
+        CHECK(pr_protection_from_evil_saving_check_modifier(&m, rec, NULL) == PR_REC_EFFECT_OK && m.b6818 == 0x33 && m.b6819 == 0x44);
         rec[PR_REC_CHAR_OFFSET_A0] = 3;
-        CHECK(pr_rec_u38_entry9(&m, rec, NULL) == PR_REC_EFFECT_OK && m.b6818 == 0x33 && m.b6819 == 0x44);
+        CHECK(pr_protection_from_good_saving_check_modifier(&m, rec, NULL) == PR_REC_EFFECT_OK && m.b6818 == 0x33 && m.b6819 == 0x44);
     }
     return 0;
 }
@@ -582,22 +582,22 @@ static int test_u38_entry31(void) {
     for (v = 0; v < 256; ++v) {
         memset(&m, 0, sizeof m);
         m.b6816 = (uint8_t)v; m.b6822 = (uint8_t)(255 - v); m.b6818 = 0x77; m.b6819 = 0x88;
-        CHECK(pr_rec_u38_entry31(&m) == PR_REC_EFFECT_OK);
+        CHECK(pr_bestow_curse_roll_penalty(&m) == PR_REC_EFFECT_OK);
         CHECK(m.b6816 == (uint8_t)(v - 4) && m.b6822 == (uint8_t)(255 - v - 4));
         CHECK(m.b6818 == 0x77 && m.b6819 == 0x88);
     }
     /* wraparound through zero and accumulation */
     memset(&m, 0, sizeof m); m.b6816 = 3; m.b6822 = 0;
-    CHECK(pr_rec_u38_entry31(&m) == PR_REC_EFFECT_OK && m.b6816 == 0xFF && m.b6822 == 0xFC);
-    CHECK(pr_rec_u38_entry31(&m) == PR_REC_EFFECT_OK && m.b6816 == 0xFB && m.b6822 == 0xF8);
+    CHECK(pr_bestow_curse_roll_penalty(&m) == PR_REC_EFFECT_OK && m.b6816 == 0xFF && m.b6822 == 0xFC);
+    CHECK(pr_bestow_curse_roll_penalty(&m) == PR_REC_EFFECT_OK && m.b6816 == 0xFB && m.b6822 == 0xF8);
     /* interaction with entry 8: +2 then -4 nets -2 */
     {
         uint8_t rec[PR_REC_CHAR_RECORD_SIZE]; memset(rec, 0, sizeof rec); rec[PR_REC_CHAR_OFFSET_A0] = 5;
         memset(&m, 0, sizeof m); m.b6816 = 10; m.b6822 = 10;
-        CHECK(pr_rec_u38_entry8(&m, rec, NULL) == PR_REC_EFFECT_OK);
-        CHECK(pr_rec_u38_entry31(&m) == PR_REC_EFFECT_OK && m.b6816 == 8 && m.b6822 == 4);
+        CHECK(pr_protection_from_evil_saving_check_modifier(&m, rec, NULL) == PR_REC_EFFECT_OK);
+        CHECK(pr_bestow_curse_roll_penalty(&m) == PR_REC_EFFECT_OK && m.b6816 == 8 && m.b6822 == 4);
     }
-    CHECK(pr_rec_u38_entry31(NULL) == PR_REC_EFFECT_ARGUMENT);
+    CHECK(pr_bestow_curse_roll_penalty(NULL) == PR_REC_EFFECT_ARGUMENT);
     return 0;
 }
 
@@ -611,19 +611,19 @@ static int test_u38_entry30(void) {
     for (v = 0; v < 256; ++v) {
         memset(&m, 0, sizeof m);
         m.b6816 = (uint8_t)v; m.b6822 = (uint8_t)(255 - v); m.b6818 = 0x55; m.b6819 = 0x66;
-        CHECK(pr_rec_u38_entry30(&m) == PR_REC_EFFECT_OK);
+        CHECK(pr_raise_saving_roll_and_modified_check_by_one(&m) == PR_REC_EFFECT_OK);
         CHECK(m.b6816 == (uint8_t)(v + 1) && m.b6822 == (uint8_t)(255 - v + 1));
         CHECK(m.b6818 == 0x55 && m.b6819 == 0x66);
     }
     /* wraparound at 0xFF and accumulation */
     memset(&m, 0, sizeof m); m.b6816 = 0xFF; m.b6822 = 0xFE;
-    CHECK(pr_rec_u38_entry30(&m) == PR_REC_EFFECT_OK && m.b6816 == 0x00 && m.b6822 == 0xFF);
-    CHECK(pr_rec_u38_entry30(&m) == PR_REC_EFFECT_OK && m.b6816 == 0x01 && m.b6822 == 0x00);
+    CHECK(pr_raise_saving_roll_and_modified_check_by_one(&m) == PR_REC_EFFECT_OK && m.b6816 == 0x00 && m.b6822 == 0xFF);
+    CHECK(pr_raise_saving_roll_and_modified_check_by_one(&m) == PR_REC_EFFECT_OK && m.b6816 == 0x01 && m.b6822 == 0x00);
     /* composition with entry 31: +1 then -4 nets -3 on both bytes */
     memset(&m, 0, sizeof m); m.b6816 = 10; m.b6822 = 20;
-    CHECK(pr_rec_u38_entry30(&m) == PR_REC_EFFECT_OK);
-    CHECK(pr_rec_u38_entry31(&m) == PR_REC_EFFECT_OK && m.b6816 == 7 && m.b6822 == 17);
-    CHECK(pr_rec_u38_entry30(NULL) == PR_REC_EFFECT_ARGUMENT);
+    CHECK(pr_raise_saving_roll_and_modified_check_by_one(&m) == PR_REC_EFFECT_OK);
+    CHECK(pr_bestow_curse_roll_penalty(&m) == PR_REC_EFFECT_OK && m.b6816 == 7 && m.b6822 == 17);
+    CHECK(pr_raise_saving_roll_and_modified_check_by_one(NULL) == PR_REC_EFFECT_ARGUMENT);
     return 0;
 }
 
@@ -634,17 +634,17 @@ static int test_u3bd_entry1(void) {
     unsigned i;
     memset(&v, 0xEE, sizeof v);
     /* the program body's call (image 0x012C..0x0138): pushes 0x0B, 0, 7, 6 */
-    CHECK(pr_rec_u3bd_entry1(&v, 0x0B, 0, 7, 6) == PR_REC_EFFECT_OK);
+    CHECK(pr_store_four_view_parameter_bytes(&v, 0x0B, 0, 7, 6) == PR_REC_EFFECT_OK);
     CHECK(v.b6a60 == 0x0B && v.b6a61 == 0 && v.b6a62 == 7 && v.b6a63 == 6);
     for (i = 0; i < 256; ++i) {
         uint8_t a = (uint8_t)i, b = (uint8_t)(255 - i), c = (uint8_t)(i ^ 0x5A), d = (uint8_t)(i * 3);
-        CHECK(pr_rec_u3bd_entry1(&v, a, b, c, d) == PR_REC_EFFECT_OK);
+        CHECK(pr_store_four_view_parameter_bytes(&v, a, b, c, d) == PR_REC_EFFECT_OK);
         CHECK(v.b6a60 == a && v.b6a61 == b && v.b6a62 == c && v.b6a63 == d);
     }
     /* the view refresh pushes the four bytes back in the same order: identity */
-    CHECK(pr_rec_u3bd_entry1(&v, v.b6a60, v.b6a61, v.b6a62, v.b6a63) == PR_REC_EFFECT_OK);
+    CHECK(pr_store_four_view_parameter_bytes(&v, v.b6a60, v.b6a61, v.b6a62, v.b6a63) == PR_REC_EFFECT_OK);
     CHECK(v.b6a60 == 255 && v.b6a61 == 0 && v.b6a62 == (255 ^ 0x5A) && v.b6a63 == (uint8_t)(255 * 3));
-    CHECK(pr_rec_u3bd_entry1(NULL, 1, 2, 3, 4) == PR_REC_EFFECT_ARGUMENT);
+    CHECK(pr_store_four_view_parameter_bytes(NULL, 1, 2, 3, 4) == PR_REC_EFFECT_ARGUMENT);
     return 0;
 }
 
@@ -1172,7 +1172,7 @@ static int test_run_stops_on_hook(void) {
     CHECK(steps == 2 && hs == PR_REC_ECL_HANDLER_OK && st.window0[0] == 3 && r.calls == 1 && st.pc == 0x990C);
     return 0;
 }
-static pr_rec_ecl_handler_status print_return_adapter(pr_rec_ecl_loader_state *st, void *ctx) { (void)ctx; return pr_rec_ecl_op_print_return(st); }
+static pr_rec_ecl_handler_status print_return_adapter(pr_rec_ecl_loader_state *st, void *ctx) { (void)ctx; return pr_ecl_print_return(st); }
 
 /* Composition smoke: block load, initializer, then a run from the first head
  * entry through two SAVEs, a GOTO, and the next handled opcode (PRINT
@@ -1413,14 +1413,14 @@ static int test_load_word_class4(void) {
     {
         static const uint16_t near_miss[] = { 0x00B0, 0x00B2, 0x00FA, 0x00FD, 0x033C, 0x033E, 0x0000, 0x00FF, 0x0360, 0x0100 };
         for (i = 0; i < sizeof near_miss / sizeof near_miss[0]; ++i) {
-            CHECK(pr_rec_ecl_address_class(near_miss[i]) == 4u);
+            CHECK(pr_classify_ecl_address_window(near_miss[i]) == 4u);
             CHECK(pr_rec_ecl_load_word(&st, near_miss[i], &v) == PR_REC_ECL_WINDOW_UNRESOLVED && v == 0x7777);
         }
     }
     /* every class-4 address below 0xC04B other than the four pairs, and every one above 0xC04F, is unresolved;
        classes 0-3 never reach the table */
     for (a = 0; a < 0x10000u; ++a) {
-        uint8_t cls = pr_rec_ecl_address_class((uint16_t)a);
+        uint8_t cls = pr_classify_ecl_address_window((uint16_t)a);
         pr_rec_ecl_window_status ws;
         if (cls != 4u) continue;
         v = 0x7777;
@@ -1690,7 +1690,7 @@ static int test_store_word_84e8(void) {
     for (i = 0; i < sizeof near / sizeof near[0]; ++i) {
         uint16_t addr = near[i];
         st.b84e8 = 0;
-        if (pr_rec_ecl_address_class(addr) != 0u) continue;
+        if (pr_classify_ecl_address_window(addr) != 0u) continue;
         CHECK(pr_rec_ecl_store_word(&st, addr, 0x3333) == PR_REC_ECL_WINDOW_OK && st.window0[addr - 0x4900u] == 0x3333 && st.b84e8 == 0);
         st.b84e8 = 1;
         CHECK(pr_rec_ecl_store_word(&st, addr, 0x4444) == PR_REC_ECL_WINDOW_OK && st.b84e8 == 1);   /* not cleared */

@@ -8,8 +8,8 @@
  "fixups": [[5105, 9029], [5138, 9029], [5170, 9029]],
  "ret": "iret",
  "events": ["int", "ljmp", "out"],
- "source": "src/recovered/resident_08ae_13ea_dos16.c",
- "symbol": "pr_res_08ae_13ea",
+ "source": "src/game/platform/service_timer_interrupt_and_chain_saved_vector.c",
+ "symbol": "pr_service_timer_interrupt_and_chain_saved_vector",
  "cases": [
   {"seed": 101, "layout": 0, "pokes": [[0, 144939, "0000"], [0, 144936, "01"], [0, 144935, "02"]], "al": {}, "stop": null},
   {"seed": 102, "layout": 0, "pokes": [[0, 144939, "0500"], [0, 144936, "01"], [0, 144935, "01"], [0, 988024, "21433412"]], "al": {}, "stop": null},

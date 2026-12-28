@@ -455,7 +455,7 @@ static int h_010d(call_t *m)
     pr_u38_state st; uint8_t a6825, a6822;
     frame_enter(m);
     load_state(m->ram, m->cpu, &st); a6825 = st.b6825; a6822 = st.b6822;
-    if (pr_u38_entry2(&st) != PR_U38_OK) return 1;
+    if (pr_bless_morale_check_modifier(&st) != PR_U38_OK) return 1;
     store_state(m->ram, m->cpu, &st);
     add8_flags(m->cpu, a6825, 5u); inc8_flags(m->cpu, a6822);
     frame_leave(m, 0x0Au);
@@ -511,7 +511,7 @@ static int h_011d(call_t *m)
     pr_u38_state st; unsigned paths = 0; uint8_t a6825, a6822;
     frame_enter(m);
     load_state(m->ram, m->cpu, &st); a6825 = st.b6825; a6822 = st.b6822;
-    if (pr_u38_entry3(&st, &paths) != PR_U38_OK) return 1;
+    if (pr_curse_morale_check_modifier(&st, &paths) != PR_U38_OK) return 1;
     store_state(m->ram, m->cpu, &st);
     m->cpu->flags = (uint16_t)((m->cpu->flags & ~0x0001u) | (a6825 < 5u ? 0x0001u : 0u));
     dec8_flags(m->cpu, a6822);
@@ -524,7 +524,7 @@ static int h_0c06(call_t *m)
     pr_rec_modifier_state mods; uint8_t a6816, a6822;
     frame_enter(m);
     load_mods(m->ram, m->cpu, &mods); a6816 = mods.b6816; a6822 = mods.b6822;
-    if (pr_rec_u38_entry30(&mods) != PR_REC_EFFECT_OK) return 1;
+    if (pr_raise_saving_roll_and_modified_check_by_one(&mods) != PR_REC_EFFECT_OK) return 1;
     store_mods(m->ram, m->cpu, &mods);
     inc8_flags(m->cpu, a6816); inc8_flags(m->cpu, a6822);
     frame_leave(m, 0x0Au);
@@ -536,7 +536,7 @@ static int h_0c15(call_t *m)
     pr_rec_modifier_state mods; uint8_t a6816, a6822;
     frame_enter(m);
     load_mods(m->ram, m->cpu, &mods); a6816 = mods.b6816; a6822 = mods.b6822;
-    if (pr_rec_u38_entry31(&mods) != PR_REC_EFFECT_OK) return 1;
+    if (pr_bestow_curse_roll_penalty(&mods) != PR_REC_EFFECT_OK) return 1;
     store_mods(m->ram, m->cpu, &mods);
     sub8_flags(m->cpu, a6822, 4u); sub8_flags(m->cpu, a6816, 4u);
     frame_leave(m, 0x0Au);
@@ -548,7 +548,7 @@ static int h_171f(call_t *m)
     pr_u38_state st; uint8_t a6822;
     frame_enter(m);
     load_state(m->ram, m->cpu, &st); a6822 = st.b6822;
-    if (pr_u38_entry59(&st) != PR_U38_OK) return 1;
+    if (pr_target_veto_and_modified_check_penalty(&st) != PR_U38_OK) return 1;
     store_state(m->ram, m->cpu, &st);
     sub8_flags(m->cpu, a6822, 4u);
     frame_leave(m, 0x0Au);
@@ -568,16 +568,16 @@ static int halve_adapter(call_t *m, uint8_t mask, pr_u38_status (*model)(pr_u38_
     frame_leave(m, 0x0Au);
     return 0;
 }
-static int h_25a2(call_t *m) { return halve_adapter(m, 0x01u, pr_u38_entry77); }
-static int h_2a6d(call_t *m) { return halve_adapter(m, 0x04u, pr_u38_entry98); }
-static int h_2b63(call_t *m) { return halve_adapter(m, 0x02u, pr_u38_entry102); }
+static int h_25a2(call_t *m) { return halve_adapter(m, 0x01u, pr_flag_bit_0_pending_damage_halver); }
+static int h_2a6d(call_t *m) { return halve_adapter(m, 0x04u, pr_flag_bit_2_pending_damage_halver); }
+static int h_2b63(call_t *m) { return halve_adapter(m, 0x02u, pr_flag_bit_1_pending_damage_halver); }
 /* +10C1: MOV AL,[681A]; XOR AH,AH; SHR AX,1; MOV [681A],AL (pr_u38_entry36) */
 static int h_10c1(call_t *m)
 {
     pr_u38_state st; uint8_t a681a;
     frame_enter(m);
     load_state(m->ram, m->cpu, &st); a681a = st.b681a;
-    if (pr_u38_entry36(&st) != PR_U38_OK) return 1;
+    if (pr_slow_effect_byte_modifier(&st) != PR_U38_OK) return 1;
     store_state(m->ram, m->cpu, &st);
     m->cpu->ax = (uint16_t)(a681a >> 1); shr16_flags(m->cpu, a681a);
     frame_leave(m, 0x0Au);
@@ -621,7 +621,7 @@ static int h_03e1(call_t *m)
     pr_rec_modifier_state mods; unsigned applied = 0; uint8_t a6819, a6818, a6816;
     frame_enter(m);
     load_mods(m->ram, m->cpu, &mods); a6819 = mods.b6819; a6818 = mods.b6818; a6816 = mods.b6816;
-    if (pr_rec_u38_entry10(&mods, &applied) != PR_REC_EFFECT_OK) return 1;
+    if (pr_resist_cold_damage_save_modifier(&mods, &applied) != PR_REC_EFFECT_OK) return 1;
     store_mods(m->ram, m->cpu, &mods);
     gated_halve_add3_regs(m->cpu, 0x02u, a6819, a6818, a6816);
     frame_leave(m, 0x0Au);
@@ -633,7 +633,7 @@ static int h_06e4(call_t *m)
     pr_u38_state st; unsigned paths = 0; uint8_t a6819, a6818, a6816;
     frame_enter(m);
     load_state(m->ram, m->cpu, &st); a6819 = st.b6819; a6818 = st.b6818; a6816 = st.b6816;
-    if (pr_u38_entry18(&st, &paths) != PR_U38_OK) return 1;
+    if (pr_resist_fire_damage_save_modifier(&st, &paths) != PR_U38_OK) return 1;
     store_state(m->ram, m->cpu, &st);
     gated_halve_add3_regs(m->cpu, 0x01u, a6819, a6818, a6816);
     frame_leave(m, 0x0Au);
@@ -645,7 +645,7 @@ static int h_0a3d(call_t *m)
     pr_u38_state st; uint8_t a;
     frame_enter(m);
     load_state(m->ram, m->cpu, &st); a = st.b6818;
-    if (pr_u38_entry25(&st) != PR_U38_OK) return 1;
+    if (pr_ray_of_enfeeblement_pending_damage_modifier(&st) != PR_U38_OK) return 1;
     store_state(m->ram, m->cpu, &st);
     m->cpu->dx = (uint16_t)(a >> 2); m->cpu->ax = (uint16_t)(a - (a >> 2));
     sub16_flags(m->cpu, a, (uint16_t)(a >> 2));
@@ -660,7 +660,7 @@ static int h_2a28(call_t *m)
     cpu_t *c = m->cpu;
     frame_enter(m);
     load_n(m->ram, c, &st); a6819 = st.b6819; limit = st.b681c;
-    if (pr_u38_entry97(&st, &iterations) != PR_U38_OK) return 1;
+    if (pr_flag_gated_wrapped_pending_damage_decrement_by_latched_count(&st, &iterations) != PR_U38_OK) return 1;
     store_n(m->ram, c, &st);
     logic8_flags(c, (uint8_t)(a6819 & 1u)); set_al_(c, (uint8_t)(a6819 & 1u));
     if (a6819 & 1u) {
@@ -708,7 +708,7 @@ static int h_05d6(call_t *m)
     memset(&xs, 0, sizeof xs); x->m = m; frame_enter(m);
     far_arg(m, 0x0Cu, &rs, &ro); far_arg(m, 0x08u, &ss_, &so);
     rec = xb_get(x, rs, ro, 0x16u); src = xb_get(x, ss_, so, 4u);
-    if (rec && src && pr_u38_entry13(rec, src) == PR_U38_OK) {
+    if (rec && src && pr_friends_charisma_payload_copy(rec, src) == PR_U38_OK) {
         xb_flush(x); set_al_(m->cpu, src[3]); set_es_di(m->cpu, rs, ro);
         frame_leave(m, 0x0Au); rc = 0;
     }
@@ -721,7 +721,7 @@ static int h_064e(call_t *m)
     memset(&xs, 0, sizeof xs); x->m = m; frame_enter(m); far_arg(m, 0x0Cu, &rs, &ro);
     load_state(m->ram, m->cpu, &st); a681b = st.b681b;
     rec = xb_get(x, rs, ro, 0x112u);
-    if (rec && pr_u38_entry16(&st, rec, &paths) == PR_U38_OK) {
+    if (rec && pr_shield_saving_damage_modifier(&st, rec, &paths) == PR_U38_OK) {
         xb_flush(x); store_state(m->ram, m->cpu, &st);
         sub8_flags(m->cpu, a681b, 0x0Fu); set_es_di(m->cpu, rs, ro);
         frame_leave(m, 0x0Au); rc = 0;
@@ -735,7 +735,7 @@ static int h_0bac(call_t *m)
     memset(&xs, 0, sizeof xs); x->m = m; frame_enter(m); far_arg(m, 0x0Cu, &rs, &ro);
     load_state(m->ram, m->cpu, &st); a6816 = st.b6816;
     rec = xb_get(x, rs, ro, 0x113u);
-    if (rec && pr_u38_entry28(&st, rec) == PR_U38_OK) {
+    if (rec && pr_cause_blindness_associated_roll_stat_penalty(&st, rec) == PR_U38_OK) {
         xb_flush(x); store_state(m->ram, m->cpu, &st);
         sub8_flags(m->cpu, a6816, 4u); set_es_di(m->cpu, rs, ro);
         frame_leave(m, 0x0Au); rc = 0;
@@ -749,7 +749,7 @@ static int h_0c26(call_t *m)
     memset(&xs, 0, sizeof xs); x->m = m; frame_enter(m); far_arg(m, 0x0Cu, &rs, &ro);
     load_state(m->ram, m->cpu, &st);
     rec = xb_get(x, rs, ro, 0x10Cu);
-    if (rec && pr_u38_entry32(&st, rec, xb_resolve, x, &paths) == PR_U38_OK) {
+    if (rec && pr_blink_target_veto_callback(&st, rec, xb_resolve, x, &paths) == PR_U38_OK) {
         po = (uint16_t)(rec[0x108] | rec[0x109] << 8); ps = (uint16_t)(rec[0x10A] | rec[0x10B] << 8);
         store_state(m->ram, m->cpu, &st); xb_flush(x);
         sub8_flags(m->cpu, xb_byte(m, ps, po, 3u), 0u); set_es_di(m->cpu, ps, po);
@@ -764,7 +764,7 @@ static int h_1452(call_t *m)
     memset(&xs, 0, sizeof xs); x->m = m; frame_enter(m); far_arg(m, 0x0Cu, &rs, &ro);
     load_state(m->ram, m->cpu, &st); a681d = st.b681d;
     rec = xb_get(x, rs, ro, 0x10Cu);
-    if (rec && pr_u38_entry48(&st, rec, xb_resolve, x, &paths) == PR_U38_OK) {
+    if (rec && pr_clear_linked_byte_6_and_conditionally_clear_shared_byte(&st, rec, xb_resolve, x, &paths) == PR_U38_OK) {
         po = (uint16_t)(rec[0x108] | rec[0x109] << 8); ps = (uint16_t)(rec[0x10A] | rec[0x10B] << 8);
         store_state(m->ram, m->cpu, &st); xb_flush(x);
         sub8_flags(m->cpu, a681d, 0u); set_es_di(m->cpu, ps, po);
@@ -782,7 +782,7 @@ static int h_2490(call_t *m)
     src = xb_get(x, ss_, so, 4u);
     if (src) {
         s3 = src[3];
-        if (pr_u38_entry74(&st, src, &paths) == PR_U38_OK) {
+        if (pr_modified_roll_override_and_payload_flag_gate(&st, src, &paths) == PR_U38_OK) {
             xb_flush(x); store_state(m->ram, m->cpu, &st);
             if (paths == PR_U38_PATH_EFFECT) al = (uint8_t)(s3 & 0x0Fu);
             else if (paths == PR_U38_PATH_SECOND) al = (uint8_t)(s3 | 0x10u);
@@ -801,7 +801,7 @@ static int h_2700(call_t *m)
     rec = xb_get(x, rs, ro, 0x11Cu);
     if (rec) {
         v = (uint8_t)(rec[0x11B] + 3u); lim = rec[0x32];
-        if (pr_u38_entry82(rec, &paths) == PR_U38_OK) {
+        if (pr_add_three_to_record_byte_11bh_then_cap_by_byte_32h(rec, &paths) == PR_U38_OK) {
             xb_flush(x); sub8_flags(m->cpu, v, lim); set_al_(m->cpu, v > lim ? lim : v); set_es_di(m->cpu, rs, ro);
             frame_leave(m, 0x0Au); rc = 0;
         }
@@ -815,7 +815,7 @@ static int h_013b(call_t *m)
     memset(&xs, 0, sizeof xs); x->m = m; frame_enter(m); far_arg(m, 0x0Cu, &rs, &ro);
     load_state(m->ram, m->cpu, &st); a6818 = st.b6818;
     rec = xb_get(x, rs, ro, 0x10Cu);
-    if (rec && pr_u38_entry4(&st, rec, xb_resolve, x, &paths) == PR_U38_OK) {
+    if (rec && pr_linked_category_damage_check_plus_two_modifier(&st, rec, xb_resolve, x, &paths) == PR_U38_OK) {
         po = (uint16_t)(rec[0x108] | rec[0x109] << 8); ps = (uint16_t)(rec[0x10A] | rec[0x10B] << 8);
         store_state(m->ram, m->cpu, &st); xb_flush(x);
         m->cpu->ax = (uint16_t)(xb_byte(m, ps, po, 0xAu) | xb_byte(m, ps, po, 0xBu) << 8); m->cpu->dx = (uint16_t)(xb_byte(m, ps, po, 0xCu) | xb_byte(m, ps, po, 0xDu) << 8);
@@ -841,7 +841,7 @@ static int gated_alignment(call_t *m, int second, uint8_t k3)
     rec = xb_get(x, rs, ro, PR_REC_CHAR_RECORD_SIZE);
     if (rec) {
         b = rec[0xA0];
-        if ((second ? pr_rec_u38_entry9(&mods, rec, &applied) : pr_rec_u38_entry8(&mods, rec, &applied)) == PR_REC_EFFECT_OK) {
+        if ((second ? pr_protection_from_good_saving_check_modifier(&mods, rec, &applied) : pr_protection_from_evil_saving_check_modifier(&mods, rec, &applied)) == PR_REC_EFFECT_OK) {
             store_mods(m->ram, c, &mods); xb_flush(x);
             if (applied) sub8_flags(c, a6822, 2u); else sub8_flags(c, b, k3);
             set_es_di(c, rs, ro);
@@ -973,7 +973,7 @@ static int h_01c3(call_t *m)
     chain_t x = {m, 0, 0, {0}}; cpu_t *c = m->cpu;
     frame_enter(m); load_n(m->ram, c, &st); a6818 = st.b6818;
     chain_record(m, rec);
-    if (pr_u38_entry6(&st, rec, chain_resolve, &x, &klass) != PR_U38_OK) return 1;
+    if (pr_linked_category_damage_check_scaling(&st, rec, chain_resolve, &x, &klass) != PR_U38_OK) return 1;
     m->ram[physical(c->ss, (uint16_t)(c->bp - 1u))] = (uint8_t)klass;
     ds_set8(m->ram, c, 0x6822u, st.b6822);
     ds_set8(m->ram, c, 0x6818u, st.b6818);
@@ -1001,7 +1001,7 @@ static int range_adapter(call_t *m, int second)
         ws.b6816 = st.b6816; ws.b682a = gate;
         if (pr_categories_2_4_constitution_saving_roll_modifier(&ws, rec, residue, &paths, &bracket) != PR_U38_OK) return 1;
         st.b6816 = ws.b6816;
-    } else if (pr_u38_entry75(&st, rec, residue, &paths, &bracket) != PR_U38_OK) return 1;
+    } else if (pr_category_zero_constitution_saving_roll_modifier(&st, rec, residue, &paths, &bracket) != PR_U38_OK) return 1;
     if (paths & PR_U38_PATH_EFFECT) {
         if (!(paths & PR_U38_PATH_SECOND))
             m->ram[physical(c->ss, (uint16_t)(c->bp - 1u))] = (uint8_t)bracket;

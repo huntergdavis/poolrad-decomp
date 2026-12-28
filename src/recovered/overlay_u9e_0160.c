@@ -86,9 +86,9 @@ pr_u9e0160_status pr_u9e0160_run(pr_u9e0160_state *st, pr_u7d0_member *character
                         uint16_t a, b, c;
                         uint8_t mode_word, count, k, mine;
                         mode_word = (type == PR_U9E0160_SPECIAL_TYPE) ? 6u : 1u;   /* +0x0202..+0x020F */
-                        a = pr_u3c6_entry12(&st->slots, cur);              /* +0x0214..+0x021C */
-                        b = pr_u3c6_entry13(&st->slots, cur);              /* +0x0222..+0x022A */
-                        c = pr_u3c6_entry14(&st->slots, cur);              /* +0x023A..+0x0242 */
+                        a = pr_read_slot_byte_at_5f27(&st->slots, cur);              /* +0x0214..+0x021C */
+                        b = pr_read_slot_byte_at_5f28(&st->slots, cur);              /* +0x0222..+0x022A */
+                        c = pr_read_slot_byte_at_5f2a(&st->slots, cur);              /* +0x023A..+0x0242 */
                         pr_u9e0160_log(r, PR_U9E0160_CALL_SCAN);
                         r->scans++;
                         if (st->scan)                                       /* +0x0248..+0x0250: far [0x6718]:[0x6716] */
@@ -100,7 +100,7 @@ pr_u9e0160_status pr_u9e0160_run(pr_u9e0160_state *st, pr_u7d0_member *character
                         if (count >= 1) {
                             k = 1;
                             for (;;) {
-                                mine = pr_u3c6_entry15(&st->slots, character);   /* +0x0274 (0x3E0:0x6B) */
+                                mine = pr_find_slot_index_by_far_pointer(&st->slots, character);   /* +0x0274 (0x3E0:0x6B) */
                                 if (st->scratch[PR_U9E0160_RECORDS_DS - PR_U9E0160_SCRATCH_DS + 3u * k] == mine)
                                     found = 1;
                                 if (k == count)

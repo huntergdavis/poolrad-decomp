@@ -7,7 +7,7 @@ mkdir -p "$build_dir"
 
 cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror \
     -I"$repo_dir/include" \
-    "$repo_dir/src/recovered/ecl_helpers.c" \
+    "$repo_dir/src/game/shared/ecl_helpers.c" \
     "$repo_dir/src/recovered/overlay_u1c_and_or_0def.c" \
     "$repo_dir/src/recovered/overlay_u1c_exit_0001.c" \
     "$repo_dir/src/replay/slot_a_ecl_live.c" \

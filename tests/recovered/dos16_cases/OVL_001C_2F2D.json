@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_2F2D",
- "source": "src/recovered/overlay_u1c_handler_2f2d_dos16.c",
- "symbol": "pr_ovl_001c_2f2d",
+ "source": "src/game/encounters/dispatch_current_ecl_opcode.c",
+ "symbol": "pr_dispatch_current_ecl_opcode",
  "unit": 28,
  "start": 12077,
  "end": 12657,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_0923",
- "source": "src/recovered/overlay_u3b0_handler_0923_dos16.c",
- "symbol": "pr_ovl_03b0_0923",
+ "source": "src/game/display/find_trailing_space_scan_bound_in_short_string.c",
+ "symbol": "pr_find_trailing_space_scan_bound_in_short_string",
  "unit": 944,
  "start": 2339,
  "end": 2409,

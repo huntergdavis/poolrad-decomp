@@ -1,7 +1,7 @@
 {
  "id": "OVL_0017_0000",
- "source": "src/recovered/overlay_u17_handler_0000_dos16.c",
- "symbol": "pr_ovl_0017_0000",
+ "source": "src/game/platform/wait_for_key_poll_or_clock_deadline.c",
+ "symbol": "pr_wait_for_key_poll_or_clock_deadline",
  "unit": 23,
  "start": 0,
  "end": 74,

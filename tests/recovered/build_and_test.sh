@@ -8,6 +8,7 @@ OUT=${1:-/tmp/poolrad-recovered-build}
 CC=${CC:-cc}
 mkdir -p "$OUT"
 "$CC" -std=c11 -Wall -Wextra -Wpedantic -Werror -I"$ROOT/include" \
-  "$ROOT/src/recovered/ecl_helpers.c" "$ROOT/tests/recovered/test_ecl_helpers.c" \
+  "$ROOT/src/game/shared/ecl_helpers.c" "$ROOT/src/recovered/overlay_ecl_store_hook.c" \
+  "$ROOT/tests/recovered/test_ecl_helpers.c" \
   -o "$OUT/poolrad_recovered_tests"
 "$OUT/poolrad_recovered_tests"

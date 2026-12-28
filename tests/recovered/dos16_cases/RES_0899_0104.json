@@ -34,7 +34,7 @@
   "id": "RES_0899_0104",
   "segment": 2201,
   "sha256": "1a9b687c96c69b4b791be00bd72730f6df05513ce522a18d53041f8846ce4d93",
-  "source": "src/recovered/resident_0899_0104_dos16.c",
+  "source": "src/game/platform/return_without_key_poll.c",
   "start": 260,
-  "symbol": "pr_res_0899_0104"
+  "symbol": "pr_return_without_key_poll"
 }

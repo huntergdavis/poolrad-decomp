@@ -28,7 +28,7 @@ typedef struct {
  * that pointer, use linked byte +0x2E as a 16-byte DS-table index from
  * 0x558E, and return AL=1 iff the indexed byte is >1. The meanings of
  * the link and table remain raw. On host failure *result is unchanged. */
-pr_rec_character_link_check_status pr_rec_res_00ba_2e03(
+pr_rec_character_link_check_status pr_test_character_link_table_byte_gt_one(
     const pr_rec_character_link_check_io *io, pr_rec_far_ptr character,
     uint8_t *result);
 

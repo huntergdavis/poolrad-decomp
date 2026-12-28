@@ -20,7 +20,7 @@ pr_u68_clear_status map_consume_knock_slot_for_door_k_action(MapKnockList list,
 
     enum { KNOCK = 0x1f };
     pr_u68_far node;
-    switch (pr_u68_list_search(head, list.readers, list.count, KNOCK, &node,
+    switch (pr_find_first_linked_record_with_matching_byte(head, list.readers, list.count, KNOCK, &node,
                                list.visited, list.visit_capacity)) {
     case PR_U68_LIST_CYCLE: return PR_U68_CLEAR_CYCLE;
     case PR_U68_LIST_CAPACITY: return PR_U68_CLEAR_CAPACITY;
@@ -35,7 +35,7 @@ pr_u68_clear_status map_consume_knock_slot_for_door_k_action(MapKnockList list,
         const pr_u68_mutable_segment_view *s = &list.segments[i];
         if (s->selector != node.segment) continue;
         uint16_t index;
-        if (pr_u68_record_scan(s->bytes, s->size, node.offset, KNOCK, &index) != PR_U68_RECORD_SCAN_OK)
+        if (pr_find_byte_index_in_twenty_one_record_slots(s->bytes, s->size, node.offset, KNOCK, &index) != PR_U68_RECORD_SCAN_OK)
             return PR_U68_CLEAR_ARGUMENT;
         s->bytes[(uint16_t)(node.offset + PR_U68_RECORD_SCAN_START + index)] = 0;
         *used = 1;

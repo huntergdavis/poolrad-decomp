@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_0B3C",
- "source": "src/recovered/overlay_u31_handler_0b3c_dos16.c",
- "symbol": "pr_ovl_0031_0b3c",
+ "source": "src/game/combat/select_and_execute_combatant_action.c",
+ "symbol": "pr_select_and_execute_combatant_action",
  "unit": 49,
  "start": 2876,
  "end": 3919,

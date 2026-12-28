@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_0F4F",
- "source": "src/recovered/overlay_u31_handler_0f4f_dos16.c",
- "symbol": "pr_ovl_0031_0f4f",
+ "source": "src/game/combat/dispatch_guard_or_reset_after_checks.c",
+ "symbol": "pr_dispatch_guard_or_reset_after_checks",
  "unit": 49,
  "start": 3919,
  "end": 4014,

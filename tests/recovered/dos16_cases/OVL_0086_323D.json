@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_323D",
- "source": "src/recovered/overlay_u86_handler_323d_dos16.c",
- "symbol": "pr_ovl_0086_323d",
+ "source": "src/game/shared/test_nonnull_record_table_byte_between_10_and_14.c",
+ "symbol": "pr_test_nonnull_record_table_byte_between_10_and_14",
  "unit": 134,
  "start": 12861,
  "end": 12938,

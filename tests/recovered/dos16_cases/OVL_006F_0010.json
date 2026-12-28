@@ -1,7 +1,7 @@
 {
  "id": "OVL_006F_0010",
- "source": "src/recovered/overlay_u6f_handler_0010_dos16.c",
- "symbol": "pr_ovl_006f_0010",
+ "source": "src/game/save/read_roster_names_and_mark_party.c",
+ "symbol": "pr_read_roster_names_and_mark_party",
  "unit": 111,
  "start": 16,
  "end": 407,

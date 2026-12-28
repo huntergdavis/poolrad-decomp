@@ -16,7 +16,35 @@ from projection import CONTRACT, ProjectionError, audit
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SOURCE = ROOT / 'src/experimental/spells_pilot1'
-LOCKS = json.loads((HERE / 'locks.json').read_text())
+LOCK_PATH = 'tests/experimental/spells_pilot1/locks.json'
+LOCK_TUPLES = {
+    '38dcf0014b1448419ac53429030c88e1f240dbe26ea010c085fc4c3d6ea1f1f0',
+    '6cc03acd6f2b63d995f35e3986bddf6d626b3540d393f9a3849d0c559bce3402',
+    'cd1c9cf0502b487ac7975da756b8e7cb23f6f6acf60494e00b8ba59d978950ab',
+}
+
+
+def tracked_input(path):
+    file = ROOT / path
+    mode = b'100755' if path == 'tools/overlay/overlay_inventory.py' else b'100644'
+    if file.is_symlink() or not file.is_file():
+        raise ValueError(f'pilot input mode drift: {path}')
+    exec_bits = file.stat().st_mode & 0o111
+    if (mode == b'100755' and not exec_bits & 0o100) or (mode == b'100644' and exec_bits):
+        raise ValueError(f'pilot input mode drift: {path}')
+    commit = sp.check_output(['git','ls-tree','-z','HEAD','--',path],cwd=ROOT)
+    entries = sp.check_output(['git','ls-files','--stage','-z','--',path],cwd=ROOT)
+    oid = sp.check_output(['git','hash-object','--no-filters','--',path],cwd=ROOT).strip()
+    suffix = b'\t' + path.encode() + b'\0'
+    if commit != mode + b' blob ' + oid + suffix or entries != mode + b' ' + oid + b' 0' + suffix:
+        raise ValueError(f'pilot tracked input blob or mode drift: {path}')
+    return file.read_bytes()
+
+
+LOCK_BYTES = tracked_input(LOCK_PATH)
+if hashlib.sha256(LOCK_BYTES).hexdigest() not in LOCK_TUPLES:
+    raise ValueError('unrecognized or mixed pilot input tuple')
+LOCKS = json.loads(LOCK_BYTES)
 
 
 def pinned(path, digest):
@@ -35,7 +63,13 @@ def pinned(path, digest):
 if set(LOCKS['rows'])!=set(EXPECTED):
     raise ValueError('source-lock IDs differ from the pilot selection')
 for name,digest in LOCKS['inputs'].items():
-    pinned(name,digest)
+    if hashlib.sha256(tracked_input(name)).hexdigest()!=digest:
+        raise ValueError(f'pilot inherited input drift: {name}')
+for row in LOCKS['rows'].values():
+    for field,seal in (('source','source_sha256'),('fixture','fixture_sha256')):
+        path = row[field]
+        if hashlib.sha256(tracked_input(path)).hexdigest()!=row[seal]:
+            raise ValueError(f'pilot locked row input drift: {path}')
 sys.path.insert(0,str(ROOT/'tests/recovered'))
 import check_dos16_handlers as runner
 

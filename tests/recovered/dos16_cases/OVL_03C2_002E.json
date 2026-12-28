@@ -186,8 +186,8 @@
   ],
   "id": "OVL_03C2_002E",
   "sha256": "81e890a18c92bd83b78b50a33c1295975183a2706ec5b03b52e7cf550544ca3f",
-  "source": "src/recovered/overlay_u3c2_handler_002e_dos16.c",
+  "source": "src/game/combat/sort_three_byte_candidates_by_distance_and_direction_tie_tests.c",
   "start": 46,
-  "symbol": "pr_ovl_03c2_002e",
+  "symbol": "pr_sort_three_byte_candidates_by_distance_and_direction_tie_tests",
   "unit": 962
 }

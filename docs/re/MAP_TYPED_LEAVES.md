@@ -30,7 +30,7 @@ inventory, not a proof against indirect entry.
 | [0350](U3BD_FIELD_ENTRY3.md) | 035F → 0362 | OR AL,AL before gate; nested nibble then possible page 3 read |
 | [047B](U3BD_NIBBLE_ENTRY2.md) | 048A → 048D | OR AL,AL before gate; pages 0/1 or unwritten residue |
 | [057A](OVL_03BD_057A_CPU.md) | 0589 → 058C | OR AL,AL before gate; page 2 can overlap the frame |
-| [05FD](../../src/recovered/overlay_u3bd_handler_05fd_dos16.c) | 06E4 → 06E7 | first sweep fallback; OR AL,AL before another possible nibble call |
+| [05FD](../../src/game/display/draw_directional_wall_view_or_map_fallback.c) | 06E4 → 06E7 | first sweep fallback; OR AL,AL before another possible nibble call |
 | [05FD](SLOT_A_U3BD_LEAF_CALL_07F9.md) | 0805 → 0808 | opposite fallback, same test; one observed (13,4) input |
 
 OR replaces the tested arithmetic flags but does not establish all FLAGS

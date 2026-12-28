@@ -43,7 +43,7 @@ typedef struct {
 /* source = [BP+6,+8], character = [BP+0xA,+0xC]. Allocate/copy a complete
  * sidecar, clear its next far pointer at +0x2A, then append it to the
  * character's list headed at +0xC8. The DOS routine returns with RETF 8. */
-pr_rec_append_status pr_rec_res_00ba_15f7(const pr_rec_append_io *io,
+pr_rec_append_status pr_append_copied_character_sidecar_node(const pr_rec_append_io *io,
                                            pr_rec_far_ptr source,
                                            pr_rec_far_ptr character);
 

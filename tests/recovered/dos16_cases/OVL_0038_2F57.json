@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2F57",
- "source": "src/recovered/overlay_u38_handler_2f57_dos16.c",
- "symbol": "pr_ovl_0038_2f57",
+ "source": "src/game/spells/strength_pair_replacement_and_character_refresh.c",
+ "symbol": "pr_strength_pair_replacement_and_character_refresh",
  "unit": 56,
  "start": 12119,
  "end": 12453,

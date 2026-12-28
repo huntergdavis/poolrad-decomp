@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2E02",
- "source": "src/recovered/overlay_u86_handler_2e02_dos16.c",
- "symbol": "pr_ovl_0086_2e02",
+ "source": "src/game/spells/request_key_2a_removal_or_call_spell_worker.c",
+ "symbol": "pr_request_key_2a_removal_or_call_spell_worker",
  "unit": 134,
  "start": 11778,
  "end": 11843,

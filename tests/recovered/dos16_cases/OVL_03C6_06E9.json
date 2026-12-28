@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_06E9",
- "source": "src/recovered/overlay_u3c6_handler_06e9_dos16.c",
- "symbol": "pr_ovl_03c6_06e9",
+ "source": "src/game/combat/test_signed_byte_pair_in_0_to_6.c",
+ "symbol": "pr_test_signed_byte_pair_in_0_to_6",
  "unit": 966,
  "start": 1769,
  "end": 1818,

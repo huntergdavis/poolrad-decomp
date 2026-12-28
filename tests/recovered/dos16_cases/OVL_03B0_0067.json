@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_0067",
- "source": "src/recovered/overlay_u3b0_handler_0067_dos16.c",
- "symbol": "pr_ovl_03b0_0067",
+ "source": "src/game/display/count_nodes_in_far_linked_list.c",
+ "symbol": "pr_count_nodes_in_far_linked_list",
  "unit": 944,
  "start": 103,
  "end": 171,

@@ -61,7 +61,7 @@ typedef struct {
  * On PR_U7F_DIV5_OK bytes 0x88..0x91 hold, little-endian: 0, 0, 0,
  * value % 5, value / 5; every other byte is untouched. `report` may be
  * NULL. */
-pr_u7f_div5_status pr_u7f_entry10(uint8_t *record, size_t record_size, uint16_t value,
+pr_u7f_div5_status pr_clear_five_record_words_and_store_divide_by_five_split(uint8_t *record, size_t record_size, uint16_t value,
                                   pr_u7f_div5_report *report);
 
 #endif

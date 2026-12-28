@@ -1,7 +1,7 @@
 {
  "id": "OVL_006F_069E",
- "source": "src/recovered/overlay_u6f_handler_069e_dos16.c",
- "symbol": "pr_ovl_006f_069e",
+ "source": "src/game/save/write_character_files.c",
+ "symbol": "pr_write_character_files",
  "unit": 111,
  "start": 1694,
  "end": 2756,

@@ -7,8 +7,8 @@
  "calls": [],
  "fixups": [],
  "events": ["out"],
- "source": "src/recovered/resident_0709_0000_dos16.c",
- "symbol": "pr_res_0709_0000",
+ "source": "src/game/display/reset_ega_registers.c",
+ "symbol": "pr_reset_ega_registers",
  "cases": [
   {"seed": 1, "layout": 0, "pokes": [], "al": {}, "stop": null},
   {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": 1},

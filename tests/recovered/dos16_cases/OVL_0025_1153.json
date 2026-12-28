@@ -420,8 +420,8 @@
   ],
   "id": "OVL_0025_1153",
   "sha256": "51ffb0a24648a5c249b00849c36964bfb21ebdc2bc2802269d11d4e47dad5fcd",
-  "source": "src/recovered/overlay_u25_handler_1153_dos16.c",
+  "source": "src/game/encounters/rec_ecl_unpack_text.c",
   "start": 4435,
-  "symbol": "pr_ovl_0025_1153",
+  "symbol": "pr_rec_ecl_unpack_text_dos16",
   "unit": 37
 }

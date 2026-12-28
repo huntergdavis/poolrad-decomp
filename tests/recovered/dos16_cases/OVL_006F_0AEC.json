@@ -1,7 +1,7 @@
 {
  "id": "OVL_006F_0AEC",
- "source": "src/recovered/overlay_u6f_handler_0aec_dos16.c",
- "symbol": "pr_ovl_006f_0aec",
+ "source": "src/game/save/load_character_items_and_effects.c",
+ "symbol": "pr_load_character_items_and_effects",
  "unit": 111,
  "start": 2796,
  "end": 3736,

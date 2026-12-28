@@ -43,7 +43,7 @@ int main(void)
     pr_u68_far result = {0xBEEFu, 0xCAFEu};
 
     /* Original OR-of-two-words null check returns 0:0 without reading ES. */
-    CHECK(pr_u68_list_search(zero, NULL, 0, 0x1Fu, &result, NULL, 0)
+    CHECK(pr_find_first_linked_record_with_matching_byte(zero, NULL, 0, 0x1Fu, &result, NULL, 0)
           == PR_U68_LIST_OK);
     CHECK(result.offset == 0 && result.segment == 0);
 
@@ -51,7 +51,7 @@ int main(void)
     reset_segments();
     first_segment[first.offset + 0x17u + 7u] = 0x1F;
     result = zero;
-    CHECK(pr_u68_list_search(first, views, 1, 0xAB1Fu, &result, visited, 4)
+    CHECK(pr_find_first_linked_record_with_matching_byte(first, views, 1, 0xAB1Fu, &result, visited, 4)
           == PR_U68_LIST_OK);
     CHECK(result.offset == first.offset && result.segment == first.segment);
 
@@ -61,14 +61,14 @@ int main(void)
     put_next(second_segment, second, zero);
     second_segment[second.offset + 0x17u + 20u] = 0x1F;
     result = zero;
-    CHECK(pr_u68_list_search(first, views, 2, 0x1Fu, &result, visited, 4)
+    CHECK(pr_find_first_linked_record_with_matching_byte(first, views, 2, 0x1Fu, &result, visited, 4)
           == PR_U68_LIST_OK);
     CHECK(result.offset == second.offset && result.segment == second.segment);
 
     /* Both nodes miss: the returned AX:DX is the null pointer. */
     second_segment[second.offset + 0x17u + 20u] = 0xA5;
     result = first;
-    CHECK(pr_u68_list_search(first, views, 2, 0x1Fu, &result, visited, 4)
+    CHECK(pr_find_first_linked_record_with_matching_byte(first, views, 2, 0x1Fu, &result, visited, 4)
           == PR_U68_LIST_OK);
     CHECK(result.offset == 0 && result.segment == 0);
 
@@ -76,7 +76,7 @@ int main(void)
     reset_segments();
     first_segment[0x17u] = 0x1F;
     result = zero;
-    CHECK(pr_u68_list_search((pr_u68_far){0, 0x1111u}, views, 1, 0x1Fu,
+    CHECK(pr_find_first_linked_record_with_matching_byte((pr_u68_far){0, 0x1111u}, views, 1, 0x1Fu,
                              &result, visited, 4) == PR_U68_LIST_OK);
     CHECK(result.offset == 0 && result.segment == 0x1111u);
 
@@ -85,7 +85,7 @@ int main(void)
     put_next(first_segment, (pr_u68_far){0xFF00u, 0x1111u}, second);
     second_segment[second.offset + 0x17u] = 0x1F;
     result = zero;
-    CHECK(pr_u68_list_search((pr_u68_far){0xFF00u, 0x1111u}, views, 2,
+    CHECK(pr_find_first_linked_record_with_matching_byte((pr_u68_far){0xFF00u, 0x1111u}, views, 2,
                              0x1Fu, &result, visited, 4) == PR_U68_LIST_OK);
     CHECK(result.offset == second.offset && result.segment == second.segment);
 
@@ -93,31 +93,31 @@ int main(void)
     reset_segments();
     put_next(first_segment, first, first);
     result = second;
-    CHECK(pr_u68_list_search(first, views, 1, 0x1Fu, &result, visited, 4)
+    CHECK(pr_find_first_linked_record_with_matching_byte(first, views, 1, 0x1Fu, &result, visited, 4)
           == PR_U68_LIST_CYCLE);
     CHECK(result.offset == second.offset && result.segment == second.segment);
     put_next(first_segment, first, second);
     put_next(second_segment, second, first);
-    CHECK(pr_u68_list_search(first, views, 2, 0x1Fu, &result, visited, 4)
+    CHECK(pr_find_first_linked_record_with_matching_byte(first, views, 2, 0x1Fu, &result, visited, 4)
           == PR_U68_LIST_CYCLE);
     CHECK(result.offset == second.offset && result.segment == second.segment);
 
     /* Finite scratch capacity and invalid host mappings reject safely. */
-    CHECK(pr_u68_list_search(first, views, 2, 0x1Fu, &result, visited, 1)
+    CHECK(pr_find_first_linked_record_with_matching_byte(first, views, 2, 0x1Fu, &result, visited, 1)
           == PR_U68_LIST_CAPACITY);
     CHECK(result.offset == second.offset && result.segment == second.segment);
     views[0].size = sizeof first_segment - 1u;
-    CHECK(pr_u68_list_search(first, views, 2, 0x1Fu, &result, visited, 4)
+    CHECK(pr_find_first_linked_record_with_matching_byte(first, views, 2, 0x1Fu, &result, visited, 4)
           == PR_U68_LIST_ARGUMENT);
     views[0].size = sizeof first_segment;
-    CHECK(pr_u68_list_search(first, views, 1, 0x1Fu, &result, visited, 4)
+    CHECK(pr_find_first_linked_record_with_matching_byte(first, views, 1, 0x1Fu, &result, visited, 4)
           == PR_U68_LIST_ARGUMENT); /* second selector not mapped */
     reset_segments();
-    CHECK(pr_u68_list_search((pr_u68_far){0xFEFBu, 0x1111u}, views, 1,
+    CHECK(pr_find_first_linked_record_with_matching_byte((pr_u68_far){0xFEFBu, 0x1111u}, views, 1,
                              0x1Fu, &result, visited, 4) == PR_U68_LIST_ARGUMENT);
-    CHECK(pr_u68_list_search((pr_u68_far){0xFEF9u, 0x1111u}, views, 1,
+    CHECK(pr_find_first_linked_record_with_matching_byte((pr_u68_far){0xFEF9u, 0x1111u}, views, 1,
                              0x1Fu, &result, visited, 4) == PR_U68_LIST_ARGUMENT);
-    CHECK(pr_u68_list_search(first, views, 2, 0x1Fu, NULL, visited, 4)
+    CHECK(pr_find_first_linked_record_with_matching_byte(first, views, 2, 0x1Fu, NULL, visited, 4)
           == PR_U68_LIST_ARGUMENT);
     CHECK(result.offset == second.offset && result.segment == second.segment);
 

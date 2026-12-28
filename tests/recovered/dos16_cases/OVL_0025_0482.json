@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_0482",
- "source": "src/recovered/overlay_u25_handler_0482_dos16.c",
- "symbol": "pr_ovl_0025_0482",
+ "source": "src/game/map/probe_wall_nibble_for_up_to_two_steps.c",
+ "symbol": "pr_probe_wall_nibble_for_up_to_two_steps",
  "unit": 37,
  "start": 1154,
  "end": 1297,

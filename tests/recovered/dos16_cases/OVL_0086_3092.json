@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_3092",
- "source": "src/recovered/overlay_u86_handler_3092_dos16.c",
- "symbol": "pr_ovl_0086_3092",
+ "source": "src/game/spells/return_from_empty_spell_handler.c",
+ "symbol": "pr_return_from_empty_spell_handler",
  "unit": 134,
  "start": 12434,
  "end": 12439,

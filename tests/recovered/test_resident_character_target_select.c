@@ -136,7 +136,7 @@ static void test_null_link_and_plain_flags(void)
     put_far(f.character, 0x01cc, (pr_rec_select_far_ptr){0, 0});
     io = io_for(&f);
     ax = 0xabcd;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert_slot(&f, 0, 0);
     assert(ax == 0 && f.successful_writes == 2);
@@ -145,7 +145,7 @@ static void test_null_link_and_plain_flags(void)
     prepare(&f, 0x01);
     io = io_for(&f);
     ax = 0xabcd;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert_slot(&f, 0, 0);
     assert(ax == 0 && f.successful_writes == 2);
@@ -161,7 +161,7 @@ static void test_link_and_special_result(void)
     prepare(&f, 0x10);
     io = io_for(&f);
     ax = 0xabcd;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert_slot(&f, 0x0200, LINK_SEG);
     assert(ax == 0x2201 && f.successful_writes == 4);
@@ -170,7 +170,7 @@ static void test_link_and_special_result(void)
     prepare(&f, 0x0a);
     io = io_for(&f);
     ax = 0xffff;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert_slot(&f, 0, 0);
     assert(ax == 1 && f.successful_writes == 2);
@@ -179,7 +179,7 @@ static void test_link_and_special_result(void)
     prepare(&f, 0x08);
     io = io_for(&f);
     ax = 0xffff;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert(ax == 0);
 }
@@ -192,7 +192,7 @@ static void test_replacements_and_priority(void)
     prepare(&f, 0x09);
     io = io_for(&f);
     ax = 0;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert_slot(&f, 0x0400, 0x4444);
     assert(ax == 0x4401);
@@ -201,7 +201,7 @@ static void test_replacements_and_priority(void)
     prepare(&f, 0x88);
     io = io_for(&f);
     ax = 0;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert_slot(&f, 0x0500, 0x5555);
     assert(ax == 0x5501);
@@ -210,7 +210,7 @@ static void test_replacements_and_priority(void)
     prepare(&f, 0x99);
     io = io_for(&f);
     ax = 0;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert_slot(&f, 0x0500, 0x5555);
     assert(ax == 0x5501 && f.successful_writes == 8);
@@ -223,7 +223,7 @@ static void test_replacements_and_priority(void)
     put_far(f.character, 0x01fc, (pr_rec_select_far_ptr){0, 0});
     io = io_for(&f);
     ax = 0xffff;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert_slot(&f, 0, 0);
     assert(ax == 0);
@@ -244,7 +244,7 @@ static void test_wrap_and_partial_link(void)
     f.globals[0x6580] = 0x10;
     io = io_for(&f);
     ax = 0;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert_slot(&f, 0xfff0, LINK_SEG);
     assert(ax == 0xff01);
@@ -257,7 +257,7 @@ static void test_wrap_and_partial_link(void)
     f.linked[0x002e] = 7;
     io = io_for(&f);
     ax = 0;
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     assert_slot(&f, 0, LINK_SEG);
     assert(ax == 0x2201);
@@ -275,7 +275,7 @@ static void test_callback_boundaries(void)
         f.fail_at = failed;
         io = io_for(&f);
         ax = 0xaffe;
-        assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, &ax) ==
+        assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, &ax) ==
                PR_REC_TARGET_SELECT_MEMORY);
         assert(ax == 0xaffe && f.event_count == failed);
         prior_writes = 0;
@@ -286,9 +286,9 @@ static void test_callback_boundaries(void)
     prepare(&f, 0);
     io = io_for(&f);
     ax = 0;
-    assert(pr_rec_res_00ba_2e8b(NULL, f.character_ptr, f.slot_ptr, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(NULL, f.character_ptr, f.slot_ptr, &ax) ==
            PR_REC_TARGET_SELECT_ARGUMENT);
-    assert(pr_rec_res_00ba_2e8b(&io, f.character_ptr, f.slot_ptr, NULL) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, f.character_ptr, f.slot_ptr, NULL) ==
            PR_REC_TARGET_SELECT_ARGUMENT);
 }
 

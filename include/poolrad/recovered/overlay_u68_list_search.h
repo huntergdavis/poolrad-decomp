@@ -33,7 +33,7 @@ typedef enum {
     PR_U68_LIST_CAPACITY
 } pr_u68_list_status;
 
-pr_u68_list_status pr_u68_list_search(pr_u68_far head,
+pr_u68_list_status pr_find_first_linked_record_with_matching_byte(pr_u68_far head,
                                       const pr_u68_segment_view *views,
                                       size_t view_count,
                                       uint16_t value_word,

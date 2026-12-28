@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_3B93",
- "source": "src/recovered/overlay_u5e_handler_3b93_dos16.c",
- "symbol": "pr_ovl_005e_3b93",
+ "source": "src/game/combat/apply_intervention_if_first_argument_matches.c",
+ "symbol": "pr_apply_intervention_if_first_argument_matches",
  "unit": 94,
  "start": 15251,
  "end": 15469,

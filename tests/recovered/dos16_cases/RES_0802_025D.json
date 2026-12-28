@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_025D",
- "source": "src/recovered/resident_0802_025d_dos16.c",
- "symbol": "pr_res_0802_025d",
+ "source": "src/game/platform/open_data_file_with_optional_disk_retry.c",
+ "symbol": "pr_open_data_file_with_optional_disk_retry",
  "segment": 2050,
  "start": 605,
  "end": 747,

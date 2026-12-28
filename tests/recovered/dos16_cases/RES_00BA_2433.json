@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_2433",
- "source": "src/recovered/resident_00ba_2433_dos16.c",
- "symbol": "pr_res_00ba_2433",
+ "source": "src/game/combat/filter_candidates_and_publish_slot_ids.c",
+ "symbol": "pr_filter_candidates_and_publish_slot_ids",
  "segment": 186,
  "start": 9267,
  "end": 9563,

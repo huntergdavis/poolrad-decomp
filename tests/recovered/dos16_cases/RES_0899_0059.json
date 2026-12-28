@@ -1,7 +1,7 @@
 {
  "id": "RES_0899_0059",
- "source": "src/recovered/resident_0899_0059_dos16.c",
- "symbol": "pr_res_0899_0059",
+ "source": "src/game/platform/read_key_with_game_hotkeys.c",
+ "symbol": "pr_read_key_with_game_hotkeys",
  "segment": 2201,
  "start": 89,
  "end": 260,

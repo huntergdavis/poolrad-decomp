@@ -6,8 +6,8 @@
  "sha256": "aae1673000ebd85e67c66df978d2b986de8e4d52cdd7994ade46f1ac5d50bb2a",
  "calls": [{"seg": 0, "off": 4988, "far": 0, "load": 0, "args": 0}, {"seg": 0, "off": 6062, "far": 0, "load": 0, "args": 2}, {"seg": 0, "off": 5954, "far": 0, "load": 0, "args": 2}, {"seg": 0, "off": 6170, "far": 0, "load": 0, "args": 2}, {"seg": 0, "off": 108, "far": 0, "load": 0, "args": 2}, {"seg": 0, "off": 5041, "far": 0, "load": 0, "args": 0}],
  "fixups": [],
- "source": "src/recovered/resident_08ae_00dc_dos16.c",
- "symbol": "pr_res_08ae_00dc",
+ "source": "src/game/platform/dispatch_device_command.c",
+ "symbol": "pr_dispatch_device_command",
  "cases": [
   {"seed": 1, "layout": 0, "pokes": [[0, 217970, "02"]], "al": {}, "stop": null},
   {"seed": 2, "layout": 0, "pokes": [[0, 217970, "00000100"], [0, 950276, "0000"], [4, 217972, "0100"]], "al": {}, "stop": null},

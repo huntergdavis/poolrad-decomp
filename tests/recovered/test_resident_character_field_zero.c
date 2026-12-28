@@ -36,19 +36,19 @@ static int test_result_paths(void) {
     pr_rec_far_ptr character = {0x0100u, 0x2000u};
     uint8_t result = 0xA5u;
 
-    CHECK(pr_rec_res_00ba_23b7(&io, character, &result) ==
+    CHECK(pr_test_character_byte_10e_is_zero(&io, character, &result) ==
           PR_REC_CHARACTER_FIELD_ZERO_OK);
     CHECK(result == 1u && state.calls == 1u && !state.address_mismatch);
 
     state.value = 1u;
     result = 0xA5u;
-    CHECK(pr_rec_res_00ba_23b7(&io, character, &result) ==
+    CHECK(pr_test_character_byte_10e_is_zero(&io, character, &result) ==
           PR_REC_CHARACTER_FIELD_ZERO_OK);
     CHECK(result == 0u && state.calls == 2u && !state.address_mismatch);
 
     state.value = 0xFFu;
     result = 0xA5u;
-    CHECK(pr_rec_res_00ba_23b7(&io, character, &result) ==
+    CHECK(pr_test_character_byte_10e_is_zero(&io, character, &result) ==
           PR_REC_CHARACTER_FIELD_ZERO_OK);
     CHECK(result == 0u && state.calls == 3u && !state.address_mismatch);
     return 0;
@@ -61,7 +61,7 @@ static int test_far_address_and_failure(void) {
     uint8_t result = 0xA5u;
 
     /* Both words may be zero independently; DOS does not test the pointer. */
-    CHECK(pr_rec_res_00ba_23b7(&io, character, &result) ==
+    CHECK(pr_test_character_byte_10e_is_zero(&io, character, &result) ==
           PR_REC_CHARACTER_FIELD_ZERO_OK);
     CHECK(result == 1u && state.calls == 1u && !state.address_mismatch);
 
@@ -71,17 +71,17 @@ static int test_far_address_and_failure(void) {
     state.expected_offset = 0x010Eu;
     state.fail = 1;
     result = 0xA5u;
-    CHECK(pr_rec_res_00ba_23b7(&io, character, &result) ==
+    CHECK(pr_test_character_byte_10e_is_zero(&io, character, &result) ==
           PR_REC_CHARACTER_FIELD_ZERO_MEMORY);
     CHECK(result == 0xA5u && state.calls == 2u && !state.address_mismatch);
 
-    CHECK(pr_rec_res_00ba_23b7(NULL, character, &result) ==
+    CHECK(pr_test_character_byte_10e_is_zero(NULL, character, &result) ==
           PR_REC_CHARACTER_FIELD_ZERO_ARGUMENT);
-    CHECK(pr_rec_res_00ba_23b7(&io, character, NULL) ==
+    CHECK(pr_test_character_byte_10e_is_zero(&io, character, NULL) ==
           PR_REC_CHARACTER_FIELD_ZERO_ARGUMENT);
     CHECK(state.calls == 2u);
     io.read_far_byte = NULL;
-    CHECK(pr_rec_res_00ba_23b7(&io, character, &result) ==
+    CHECK(pr_test_character_byte_10e_is_zero(&io, character, &result) ==
           PR_REC_CHARACTER_FIELD_ZERO_ARGUMENT);
     CHECK(state.calls == 2u && result == 0xA5u);
     return 0;

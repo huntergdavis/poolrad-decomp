@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1A19",
- "source": "src/recovered/overlay_u38_handler_1a19_dos16.c",
- "symbol": "pr_ovl_0038_1a19",
+ "source": "src/game/spells/flag_09h_dice_damage_stage.c",
+ "symbol": "pr_flag_09h_dice_damage_stage",
  "unit": 56,
  "start": 6681,
  "end": 6732,

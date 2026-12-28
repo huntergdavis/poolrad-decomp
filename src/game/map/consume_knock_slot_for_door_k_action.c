@@ -30,7 +30,7 @@ pr_u68_clear_status pr_u68_record_clear(pr_u68_far head,
     }
 
     /* +0x064E..+0x0652: the argument's low byte is 0x1F. */
-    status = pr_u68_list_search(head, read_views, view_count, 0x001Fu,
+    status = pr_find_first_linked_record_with_matching_byte(head, read_views, view_count, 0x001Fu,
                                 &found, visited, visited_capacity);
     if (status == PR_U68_LIST_CYCLE)
         return PR_U68_CLEAR_CYCLE;
@@ -57,7 +57,7 @@ pr_u68_clear_status pr_u68_record_clear(pr_u68_far head,
         uint16_t target;
         /* +0x0663..+0x0670: repeat the scan and zero AH. The original
          * does not test a second miss; index 0xFF still selects a byte. */
-        if (pr_u68_record_scan(views[i].bytes, views[i].size, found.offset,
+        if (pr_find_byte_index_in_twenty_one_record_slots(views[i].bytes, views[i].size, found.offset,
                                0x001Fu, &index) != PR_U68_RECORD_SCAN_OK)
             return PR_U68_CLEAR_ARGUMENT;
         target = (uint16_t)(found.offset + 0x17u + index);

@@ -91,7 +91,7 @@ int main(void)
     /* The original dispatch prefix saves SI at +1614h. Expect only that RAM write. */
     ram_before[flat(TEST_DS, TEST_SAVED_SI)] = (uint8_t)TEST_SI;
     ram_before[flat(TEST_DS, TEST_SAVED_SI + 1u)] = (uint8_t)(TEST_SI >> 8);
-    st = pr_res_08ae_160b(ram, sizeof ram, &cpu, no_outside_calls, NULL);
+    st = pr_decode_channel_stream_entries_and_save_cursor(ram, sizeof ram, &cpu, no_outside_calls, NULL);
     if (st != PR_DOS16_TRANSFER) {
         printf("FAIL overwritten: status %d != PR_DOS16_TRANSFER (%d)\n", st, PR_DOS16_TRANSFER);
         ++failures;
@@ -107,7 +107,7 @@ int main(void)
 
     /* Unchanged table entry 0 -> 164Eh: must return PR_DOS16_OK. */
     cpu = setup_state(0x164Eu);
-    st = pr_res_08ae_160b(ram, sizeof ram, &cpu, no_outside_calls, NULL);
+    st = pr_decode_channel_stream_entries_and_save_cursor(ram, sizeof ram, &cpu, no_outside_calls, NULL);
     if (st != PR_DOS16_OK) {
         printf("FAIL unchanged: status %d != PR_DOS16_OK (%d)\n", st, PR_DOS16_OK);
         ++failures;

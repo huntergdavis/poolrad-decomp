@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_1F41",
- "source": "src/recovered/overlay_u86_handler_1f41_dos16.c",
- "symbol": "pr_ovl_0086_1f41",
+ "source": "src/game/spells/strength_spell_application.c",
+ "symbol": "pr_strength_spell_application",
  "unit": 134,
  "start": 8001,
  "end": 8291,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0019_00FD",
- "source": "src/recovered/overlay_u19_handler_00fd_dos16.c",
- "symbol": "pr_ovl_0019_00fd",
+ "source": "src/game/platform/prompt_startup_code_word.c",
+ "symbol": "pr_prompt_startup_code_word",
  "unit": 25,
  "start": 253,
  "end": 857,

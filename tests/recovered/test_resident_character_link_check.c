@@ -95,7 +95,7 @@ static int test_null_and_table_branches(void) {
     uint8_t result = 0xA5u;
     state.first_link.offset = 0u;
     state.first_link.segment = 0u;
-    CHECK(pr_rec_res_00ba_2e03(&io, state.character, &result) ==
+    CHECK(pr_test_character_link_table_byte_gt_one(&io, state.character, &result) ==
           PR_REC_CHARACTER_LINK_CHECK_OK);
     CHECK(result == 0u && strcmp(state.trace, "WW") == 0);
     CHECK(state.word_reads == 2u && state.far_byte_reads == 0u &&
@@ -105,7 +105,7 @@ static int test_null_and_table_branches(void) {
     io = make_io(&state);
     state.first_link.offset = 0u; /* high word alone is non-null */
     state.table_value = 1u;
-    CHECK(pr_rec_res_00ba_2e03(&io, state.character, &result) ==
+    CHECK(pr_test_character_link_table_byte_gt_one(&io, state.character, &result) ==
           PR_REC_CHARACTER_LINK_CHECK_OK);
     CHECK(result == 0u && strcmp(state.trace, "WWWWBG") == 0);
     CHECK(state.word_reads == 4u && state.far_byte_reads == 1u &&
@@ -115,14 +115,14 @@ static int test_null_and_table_branches(void) {
     io = make_io(&state);
     state.first_link.segment = 0u; /* low word alone is non-null */
     state.table_value = 0u;
-    CHECK(pr_rec_res_00ba_2e03(&io, state.character, &result) ==
+    CHECK(pr_test_character_link_table_byte_gt_one(&io, state.character, &result) ==
           PR_REC_CHARACTER_LINK_CHECK_OK);
     CHECK(result == 0u && !state.address_mismatch);
 
     state = make_fixture();
     io = make_io(&state);
     state.table_value = 2u;
-    CHECK(pr_rec_res_00ba_2e03(&io, state.character, &result) ==
+    CHECK(pr_test_character_link_table_byte_gt_one(&io, state.character, &result) ==
           PR_REC_CHARACTER_LINK_CHECK_OK);
     CHECK(result == 1u && strcmp(state.trace, "WWWWBG") == 0);
     CHECK(!state.address_mismatch);
@@ -138,7 +138,7 @@ static int test_reread_and_wrapped_offsets(void) {
     state.second_link.segment = 0x4000u;
     state.raw_index = 0xFFu; /* table address is 0x657E */
     state.table_value = 0xFFu;
-    CHECK(pr_rec_res_00ba_2e03(&io, state.character, &result) ==
+    CHECK(pr_test_character_link_table_byte_gt_one(&io, state.character, &result) ==
           PR_REC_CHARACTER_LINK_CHECK_OK);
     CHECK(result == 1u && strcmp(state.trace, "WWWWBG") == 0);
     CHECK(state.word_reads == 4u && state.far_byte_reads == 1u &&
@@ -156,7 +156,7 @@ static int test_host_failures(void) {
         io = make_io(&state);
         state.fail_word_at = fail_at;
         result = 0xA5u;
-        CHECK(pr_rec_res_00ba_2e03(&io, state.character, &result) ==
+        CHECK(pr_test_character_link_table_byte_gt_one(&io, state.character, &result) ==
               PR_REC_CHARACTER_LINK_CHECK_MEMORY);
         CHECK(result == 0xA5u && state.word_reads == fail_at);
         CHECK(state.far_byte_reads == 0u && state.global_reads == 0u);
@@ -167,7 +167,7 @@ static int test_host_failures(void) {
     io = make_io(&state);
     state.fail_far_byte = 1;
     result = 0xA5u;
-    CHECK(pr_rec_res_00ba_2e03(&io, state.character, &result) ==
+    CHECK(pr_test_character_link_table_byte_gt_one(&io, state.character, &result) ==
           PR_REC_CHARACTER_LINK_CHECK_MEMORY);
     CHECK(result == 0xA5u && strcmp(state.trace, "WWWWB") == 0);
 
@@ -175,18 +175,18 @@ static int test_host_failures(void) {
     io = make_io(&state);
     state.fail_global = 1;
     result = 0xA5u;
-    CHECK(pr_rec_res_00ba_2e03(&io, state.character, &result) ==
+    CHECK(pr_test_character_link_table_byte_gt_one(&io, state.character, &result) ==
           PR_REC_CHARACTER_LINK_CHECK_MEMORY);
     CHECK(result == 0xA5u && strcmp(state.trace, "WWWWBG") == 0);
 
     state = make_fixture();
     io = make_io(&state);
-    CHECK(pr_rec_res_00ba_2e03(NULL, state.character, &result) ==
+    CHECK(pr_test_character_link_table_byte_gt_one(NULL, state.character, &result) ==
           PR_REC_CHARACTER_LINK_CHECK_ARGUMENT);
-    CHECK(pr_rec_res_00ba_2e03(&io, state.character, NULL) ==
+    CHECK(pr_test_character_link_table_byte_gt_one(&io, state.character, NULL) ==
           PR_REC_CHARACTER_LINK_CHECK_ARGUMENT);
     io.read_far_word = NULL;
-    CHECK(pr_rec_res_00ba_2e03(&io, state.character, &result) ==
+    CHECK(pr_test_character_link_table_byte_gt_one(&io, state.character, &result) ==
           PR_REC_CHARACTER_LINK_CHECK_ARGUMENT);
     CHECK(state.word_reads == 0u);
     return 0;

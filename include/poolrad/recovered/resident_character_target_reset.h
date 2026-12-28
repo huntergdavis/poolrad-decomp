@@ -27,7 +27,7 @@ typedef enum {
  * each ordered zero write at target +3, +0, +7, +6. On success AL becomes
  * one and AH retains its input value. Host callback failure stops after
  * preceding writes and leaves AX unchanged. */
-pr_rec_target_reset_status pr_rec_res_00ba_2637(
+pr_rec_target_reset_status pr_clear_four_character_runtime_target_bytes(
     const pr_rec_target_reset_io *io, pr_rec_reset_far_ptr character,
     uint16_t *ax);
 

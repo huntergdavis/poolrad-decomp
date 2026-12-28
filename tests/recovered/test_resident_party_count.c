@@ -144,7 +144,7 @@ static int test_empty_and_skipped_character(void) {
     pr_rec_far_ptr first = ptr(0x0100u, 0x2000u);
     state.globals[0x6814u] = 8u;
     state.globals[0x6815u] = 9u;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_OK);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_OK);
     CHECK(state.globals[0x6814u] == 0u && state.globals[0x6815u] == 0u);
     CHECK(trace_is(&state, "WWHH"));
 
@@ -152,7 +152,7 @@ static int test_empty_and_skipped_character(void) {
     io = make_io(&state, 2u);
     set_head(&state, first);
     set_character(&state, first, 0u, 1u, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_OK);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_OK);
     CHECK(state.globals[0x6814u] == 0u && state.globals[0x6815u] == 0u);
     CHECK(trace_is(&state, "WWHHBFF"));
     return 0;
@@ -168,7 +168,7 @@ static int test_mixed_party_and_byte_wrap(void) {
     set_character(&state, first, 0u, 0u, second);
     set_character(&state, second, 1u, 0u, third);
     set_character(&state, third, 2u, 1u, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_OK);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_OK);
     CHECK(state.globals[0x6814u] == 1u && state.globals[0x6815u] == 1u);
     CHECK(trace_is(&state, "WWHH" "BFF" "BBRWFF" "BBRWFF"));
 
@@ -177,7 +177,7 @@ static int test_mixed_party_and_byte_wrap(void) {
     set_head(&state, first);
     set_character(&state, first, 1u, 2u, ptr(0u, 0u));
     state.globals[0x6816u] = 0xFFu;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_OK);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_OK);
     CHECK(state.globals[0x6814u] == 0u && state.globals[0x6815u] == 0u);
     CHECK(state.globals[0x6816u] == 0u);
     CHECK(trace_is(&state, "WWHHBBRWFF"));
@@ -191,7 +191,7 @@ static int test_signed_index_and_far_wrap(void) {
     set_head(&state, first);
     set_character(&state, first, 1u, 0xFFu, ptr(0u, 0u));
     state.globals[0x6813u] = 6u;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_OK);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_OK);
     CHECK(state.globals[0x6813u] == 7u);
     CHECK(state.globals[0x6814u] == 0u && state.globals[0x6815u] == 0u);
     CHECK(trace_is(&state, "WWHHBBRWFF"));
@@ -201,7 +201,7 @@ static int test_signed_index_and_far_wrap(void) {
     first = ptr(0u, 0x2000u); /* one zero word remains non-null */
     set_head(&state, first);
     set_character(&state, first, 1u, 1u, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_OK);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_OK);
     CHECK(state.globals[0x6815u] == 1u);
     return 0;
 }
@@ -214,27 +214,27 @@ static int test_cycle_and_host_failures(void) {
     set_head(&state, first);
     set_character(&state, first, 1u, 0u, second);
     set_character(&state, second, 1u, 0u, first);
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_LIMIT);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_LIMIT);
     CHECK(state.globals[0x6814u] == 2u);
     CHECK(trace_is(&state, "WWHH" "BBRWFF" "BBRWFF"));
 
     memset(&state, 0, sizeof state);
     io = make_io(&state, 1u);
     state.fail_global_write_at = 1u;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_MEMORY);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_MEMORY);
     CHECK(trace_is(&state, "W"));
 
     memset(&state, 0, sizeof state);
     io = make_io(&state, 1u);
     state.fail_global_word_at = 1u;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_MEMORY);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_MEMORY);
     CHECK(trace_is(&state, "WWH"));
 
     memset(&state, 0, sizeof state);
     io = make_io(&state, 1u);
     set_head(&state, first);
     state.fail_far_byte_at = 1u;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_MEMORY);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_MEMORY);
     CHECK(trace_is(&state, "WWHHB"));
 
     memset(&state, 0, sizeof state);
@@ -242,7 +242,7 @@ static int test_cycle_and_host_failures(void) {
     set_head(&state, first);
     set_character(&state, first, 1u, 0u, ptr(0u, 0u));
     state.fail_far_byte_at = 2u;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_MEMORY);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_MEMORY);
     CHECK(trace_is(&state, "WWHHBB"));
 
     memset(&state, 0, sizeof state);
@@ -250,7 +250,7 @@ static int test_cycle_and_host_failures(void) {
     set_head(&state, first);
     set_character(&state, first, 1u, 0u, ptr(0u, 0u));
     state.fail_global_byte_at = 1u;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_MEMORY);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_MEMORY);
     CHECK(trace_is(&state, "WWHHBBR"));
 
     memset(&state, 0, sizeof state);
@@ -258,7 +258,7 @@ static int test_cycle_and_host_failures(void) {
     set_head(&state, first);
     set_character(&state, first, 1u, 0u, ptr(0u, 0u));
     state.fail_global_write_at = 3u;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_MEMORY);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_MEMORY);
     CHECK(state.globals[0x6814u] == 0u);
     CHECK(trace_is(&state, "WWHHBBRW"));
 
@@ -267,12 +267,12 @@ static int test_cycle_and_host_failures(void) {
     set_head(&state, first);
     set_character(&state, first, 0u, 0u, ptr(0u, 0u));
     state.fail_far_word_at = 1u;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_MEMORY);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_MEMORY);
     CHECK(trace_is(&state, "WWHHBF"));
 
-    CHECK(pr_rec_res_00ba_23db(NULL) == PR_REC_PARTY_COUNT_ARGUMENT);
+    CHECK(pr_count_flagged_party_records(NULL) == PR_REC_PARTY_COUNT_ARGUMENT);
     io.max_nodes = 0u;
-    CHECK(pr_rec_res_00ba_23db(&io) == PR_REC_PARTY_COUNT_ARGUMENT);
+    CHECK(pr_count_flagged_party_records(&io) == PR_REC_PARTY_COUNT_ARGUMENT);
     return 0;
 }
 

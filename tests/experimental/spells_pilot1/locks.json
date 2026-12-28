@@ -10,7 +10,7 @@
     "src/recovered/ds_names.h": "c4b5cea5028ef3f5fc66634dd0558b16da8c4d0db9c023599fc00e3dd505e25c",
     "include/poolrad/readable/dos_helpers.h": "12ca353d3ed62f5d2cf6120423925862c85c33f671ad175636916070cf2f85b8",
     "include/poolrad/recovered/names.h": "29f516b995f70e0ed2d0adac4a2789ef6f068462486ab15ad5b8b9f325fbb255",
-    "include/poolrad/recovered/dos16_handlers.h": "7b5d41879d4888a9929d377870bc44ded88d7d12fe517b343cce544af093afa5",
+    "include/poolrad/recovered/dos16_handlers.h": "dabe8d5b890f116800f7732a2911e2edd3f0ee021266a6df4d1914c7c9c5025a",
     "tools/overlay/resident_inventory.py": "8e4937da5d6c38c48493fdaca87904be152edb94db00d53cf27ff189119b6ca0"
   },
   "rows": {
@@ -43,18 +43,18 @@
       "symbol": "pr_gated_effect_node_healing_and_notice"
     },
     "OVL_0038_1490": {
-      "source": "src/recovered/overlay_u38_handler_1490_dos16.c",
-      "source_sha256": "7228752a205e2441506d4a2bd8d4e4e92789d1fa8cb80de9203521a4a3602094",
+      "source": "src/game/spells/flag_gated_wrapped_damage_subtraction_and_save_increment.c",
+      "source_sha256": "0bdd61d663e36acb3dfc5799e3f8b5be635281682affbfe53939ceeb739ebfc1",
       "fixture": "tests/recovered/dos16_cases/OVL_0038_1490.json",
-      "fixture_sha256": "88bcf690a3bd4f78b74549ef26af08cf447f01578e502ef55ea69410755010f3",
-      "symbol": "pr_ovl_0038_1490"
+      "fixture_sha256": "61a543f0674711bcd534afc56131dbd3b13253361e672507ee9161ab152bd2b5",
+      "symbol": "pr_flag_gated_wrapped_damage_subtraction_and_save_increment"
     },
     "OVL_0038_28BF": {
-      "source": "src/recovered/overlay_u38_handler_28bf_dos16.c",
-      "source_sha256": "8fc9d2b9679867ebcc82826aadc4318a989c689a8826c750c405aa61baa51907",
+      "source": "src/game/spells/guard_clearing_linked_effect_notice_stage.c",
+      "source_sha256": "d52a508eaf92c2f1e74c893441f901a5aa90d4a700dca83febebee4f2260c96c",
       "fixture": "tests/recovered/dos16_cases/OVL_0038_28BF.json",
-      "fixture_sha256": "51144f76fe65ae9352dda67bb08aae72b216dec375790ed1ef43e38567bfbce7",
-      "symbol": "pr_ovl_0038_28bf"
+      "fixture_sha256": "8c2522af009dfc1938553e7b8566d7d1df42b14318f87852d89fdc5cfbe018f2",
+      "symbol": "pr_guard_clearing_linked_effect_notice_stage"
     },
     "OVL_0086_14C7": {
       "source": "src/game/spells/shocking_grasp_spell_wrapper.c",
@@ -71,18 +71,18 @@
       "symbol": "pr_haste_spell_wrapper"
     },
     "OVL_0086_2E02": {
-      "source": "src/recovered/overlay_u86_handler_2e02_dos16.c",
-      "source_sha256": "9fb3da974c5ecdba073e6b602e46ece36b46c2f8015c61c078ca6ea1cbbc61e6",
+      "source": "src/game/spells/request_key_2a_removal_or_call_spell_worker.c",
+      "source_sha256": "879cab3f073d9ef9098005142cb920eea9e112f161588122432bda4c34fd4377",
       "fixture": "tests/recovered/dos16_cases/OVL_0086_2E02.json",
-      "fixture_sha256": "4cefd06fa7d215d02492b6cb0fee03b904e87cc18f36cac4755d6fafdbe40801",
-      "symbol": "pr_ovl_0086_2e02"
+      "fixture_sha256": "a7763deebd3988fb0ce0127b478690cb98c84af1f292325958088f60c4cef0d0",
+      "symbol": "pr_request_key_2a_removal_or_call_spell_worker"
     },
     "OVL_0086_2EE5": {
-      "source": "src/recovered/overlay_u86_handler_2ee5_dos16.c",
-      "source_sha256": "1f3aec454f9eaf84d44e50064770061515e2cdbfcae643ffa6be994cab1524ac",
+      "source": "src/game/spells/fixed_strength_pair_request_and_effect_append_request.c",
+      "source_sha256": "82e862b64230f7b8f1f6cf3e0732640d0ae4c1e7d97b567c8f0eca9e52b5ea10",
       "fixture": "tests/recovered/dos16_cases/OVL_0086_2EE5.json",
-      "fixture_sha256": "649d1b7db992a201da6f92ef3fa1124e7af392b860c0ead65ce9df588579e379",
-      "symbol": "pr_ovl_0086_2ee5"
+      "fixture_sha256": "c56fce45f4c643bc80694b96f66246425135ed29e6ed02ef77e429e5d29b8122",
+      "symbol": "pr_fixed_strength_pair_request_and_effect_append_request"
     }
   }
 }

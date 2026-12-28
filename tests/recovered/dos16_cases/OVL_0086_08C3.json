@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_08C3",
- "source": "src/recovered/overlay_u86_handler_08c3_dos16.c",
- "symbol": "pr_ovl_0086_08c3",
+ "source": "src/game/spells/apply_spell_to_target_list.c",
+ "symbol": "pr_apply_spell_to_target_list",
  "unit": 134,
  "start": 2243,
  "end": 2686,

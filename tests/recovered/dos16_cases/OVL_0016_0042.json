@@ -7,8 +7,8 @@
  "calls": [{"seg": 2808, "off": 2827, "far": 1, "load": 9029, "args": 4}, {"seg": 1801, "off": 3061, "far": 1, "load": 13980, "args": 6}, {"seg": 124, "off": 77, "far": 1, "load": 18931, "args": 0}, {"seg": 2201, "off": 0, "far": 1, "load": 23882, "args": 0}],
  "fixups": [[98, 9029], [103, 13980], [115, 18931], [145, 9029], [150, 13980], [161, 23882]],
  "unit_header": {"exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd", "offset": 352},
- "source": "src/recovered/overlay_u16_handler_0042_dos16.c",
- "symbol": "pr_ovl_0016_0042",
+ "source": "src/game/platform/heap_error_hook.c",
+ "symbol": "pr_heap_error_hook",
  "cases": [
   {"seed": 201, "layout": 0, "pokes": [[0, 950276, "0000"]], "al": {}, "stop": null},
   {"seed": 202, "layout": 1, "pokes": [[0, 225284, "0000"]], "al": {}, "stop": null},

@@ -14,7 +14,7 @@ cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror \
     -I"$repo_dir/include" \
     "$repo_dir/src/formats/dos_savgam.c" \
     "$repo_dir/src/replay/slot_a_native_save.c" \
-    "$repo_dir/src/recovered/ecl_helpers.c" \
+    "$repo_dir/src/game/shared/ecl_helpers.c" \
     "$repo_dir/src/recovered/overlay_u1c_exit_0001.c" \
     "$repo_dir/tests/replay/test_slot_a_exit_gate.c" \
     -o "$build_dir/test_slot_a_exit_gate"

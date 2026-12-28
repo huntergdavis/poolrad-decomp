@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_0233",
- "source": "src/recovered/overlay_u38_handler_0233_dos16.c",
- "symbol": "pr_ovl_0038_0233",
+ "source": "src/game/spells/constitution_boost_effect_stage.c",
+ "symbol": "pr_constitution_boost_effect_stage",
  "unit": 56,
  "start": 563,
  "end": 887,

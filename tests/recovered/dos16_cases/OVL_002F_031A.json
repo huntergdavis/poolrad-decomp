@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_031A",
- "source": "src/recovered/overlay_u2f_handler_031a_dos16.c",
- "symbol": "pr_ovl_002f_031a",
+ "source": "src/game/combat/dispatch_combat_keys.c",
+ "symbol": "pr_dispatch_combat_keys",
  "unit": 47,
  "start": 794,
  "end": 1529,

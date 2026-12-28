@@ -30,7 +30,7 @@ static int vectors(void)
         uint32_t seed = v[i].initial_seed;
         uint8_t al = 0xA5;
         pr_u9e_entry8_report r;
-        CHECK(pr_u9e_entry8_roll(v[i].count, v[i].range, &seed, &al, &r)
+        CHECK(pr_roll_dice(v[i].count, v[i].range, &seed, &al, &r)
               == PR_U9E_ENTRY8_OK);
         CHECK(seed == v[i].final_seed && al == v[i].al);
         CHECK(r.count == (uint8_t)v[i].count);
@@ -46,11 +46,11 @@ static int intermediate_seed(void)
     uint32_t seed = 0;
     uint8_t al;
     pr_u9e_entry8_report r;
-    CHECK(pr_u9e_entry8_roll(1, 6, &seed, &al, &r) == PR_U9E_ENTRY8_OK);
+    CHECK(pr_roll_dice(1, 6, &seed, &al, &r) == PR_U9E_ENTRY8_OK);
     CHECK(seed == UINT32_C(1) && al == 1 && r.final_seed == seed);
-    CHECK(pr_u9e_entry8_roll(1, 6, &seed, &al, &r) == PR_U9E_ENTRY8_OK);
+    CHECK(pr_roll_dice(1, 6, &seed, &al, &r) == PR_U9E_ENTRY8_OK);
     CHECK(seed == UINT32_C(0x08088406) && al == 5 && r.final_seed == seed);
-    CHECK(pr_u9e_entry8_roll(1, 0, &seed, &al, &r) == PR_U9E_ENTRY8_OK);
+    CHECK(pr_roll_dice(1, 0, &seed, &al, &r) == PR_U9E_ENTRY8_OK);
     CHECK(seed == UINT32_C(0xDC6DAC1F) && al == 1 && r.final_seed == seed);
     return 0;
 }
@@ -60,14 +60,14 @@ static int boundaries(void)
     uint32_t seed = UINT32_C(0x12345678);
     uint8_t al = 0xA5;
     pr_u9e_entry8_report r;
-    CHECK(pr_u9e_entry8_roll(0, 6, NULL, &al, &r) == PR_U9E_ENTRY8_OK);
+    CHECK(pr_roll_dice(0, 6, NULL, &al, &r) == PR_U9E_ENTRY8_OK);
     CHECK(al == 0 && r.random_calls == 0);
     al = 0xA5;
-    CHECK(pr_u9e_entry8_roll(1, 6, NULL, &al, &r) == PR_U9E_ENTRY8_SEED_MISSING);
+    CHECK(pr_roll_dice(1, 6, NULL, &al, &r) == PR_U9E_ENTRY8_SEED_MISSING);
     CHECK(al == 0xA5 && r.random_calls == 0);
-    CHECK(pr_u9e_entry8_roll(1, 6, &seed, NULL, &r) == PR_U9E_ENTRY8_ARGUMENT);
+    CHECK(pr_roll_dice(1, 6, &seed, NULL, &r) == PR_U9E_ENTRY8_ARGUMENT);
     CHECK(seed == UINT32_C(0x12345678));
-    CHECK(pr_u9e_entry8_roll(1, 6, &seed, &al, NULL) == PR_U9E_ENTRY8_OK);
+    CHECK(pr_roll_dice(1, 6, &seed, &al, NULL) == PR_U9E_ENTRY8_OK);
     CHECK(seed == UINT32_C(0xCB5B9059));
     return 0;
 }

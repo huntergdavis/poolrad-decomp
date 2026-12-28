@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_32F8",
- "source": "src/recovered/overlay_u1c_handler_32f8_dos16.c",
- "symbol": "pr_ovl_001c_32f8",
+ "source": "src/game/shared/run_gameplay_loop.c",
+ "symbol": "pr_run_gameplay_loop",
  "unit": 28,
  "start": 13048,
  "end": 13576,

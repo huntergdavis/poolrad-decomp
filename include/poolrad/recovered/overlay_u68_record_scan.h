@@ -25,7 +25,7 @@ typedef enum {
     PR_U68_RECORD_SCAN_ARGUMENT
 } pr_u68_record_scan_status;
 
-pr_u68_record_scan_status pr_u68_record_scan(const uint8_t *segment,
+pr_u68_record_scan_status pr_find_byte_index_in_twenty_one_record_slots(const uint8_t *segment,
                                              size_t segment_size,
                                              uint16_t record_offset,
                                              uint16_t value_word,

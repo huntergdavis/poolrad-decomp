@@ -145,8 +145,8 @@
   "fixups": [],
   "id": "OVL_006C_408C",
   "sha256": "a6f888761ea4f984f7562342143d2a366885d4248d4c047b5f0b42cdf26ff97e",
-  "source": "src/recovered/overlay_u6c_handler_408c_dos16.c",
+  "source": "src/game/party/average_weighted_record_entries_with_active_adjustment.c",
   "start": 16524,
-  "symbol": "pr_ovl_006c_408c",
+  "symbol": "pr_average_weighted_record_entries_with_active_adjustment",
   "unit": 108
 }

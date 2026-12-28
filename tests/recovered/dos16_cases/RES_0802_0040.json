@@ -122,7 +122,7 @@
   "id": "RES_0802_0040",
   "segment": 2050,
   "sha256": "371aba1b1f82444f7021284640b7eed635a7d0a9f97b25333fb9723071d798cd",
-  "source": "src/recovered/resident_0802_0040_dos16.c",
+  "source": "src/game/platform/write_bios_character_run_on_selected_pages.c",
   "start": 64,
-  "symbol": "pr_res_0802_0040"
+  "symbol": "pr_write_bios_character_run_on_selected_pages"
 }

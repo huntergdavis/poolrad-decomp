@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C2_02CC",
- "source": "src/recovered/overlay_u3c2_handler_02cc_dos16.c",
- "symbol": "pr_ovl_03c2_02cc",
+ "source": "src/game/shared/advance_line_record_and_store_step_direction.c",
+ "symbol": "pr_advance_line_record_and_store_step_direction",
  "unit": 962,
  "start": 716,
  "end": 1058,

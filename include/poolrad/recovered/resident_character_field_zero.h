@@ -24,7 +24,7 @@ typedef struct {
 /* Character = [BP+6,+8]. Read character byte +0x10E once; set *is_zero to
  * AL=1 for zero and AL=0 for nonzero. The field's gameplay meaning remains
  * unknown. On host failure, leave *is_zero unchanged. */
-pr_rec_character_field_zero_status pr_rec_res_00ba_23b7(
+pr_rec_character_field_zero_status pr_test_character_byte_10e_is_zero(
     const pr_rec_character_field_zero_io *io, pr_rec_far_ptr character,
     uint8_t *is_zero);
 

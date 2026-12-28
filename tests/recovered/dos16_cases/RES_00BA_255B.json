@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_255B",
- "source": "src/recovered/resident_00ba_255b_dos16.c",
- "symbol": "pr_res_00ba_255b",
+ "source": "src/game/combat/read_halved_candidate_entry_byte.c",
+ "symbol": "pr_read_halved_candidate_entry_byte",
  "segment": 186,
  "start": 9563,
  "end": 9783,

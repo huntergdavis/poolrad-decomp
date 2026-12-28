@@ -137,7 +137,7 @@ static pr_rec_remove_io make_io(fixture *state, size_t max_nodes) {
 static int test_null_target(void) {
     fixture state = {0};
     pr_rec_remove_io io = make_io(&state, 4u);
-    CHECK(pr_rec_res_00ba_1509(&io, ptr(0u, 0u), ptr(0x100u, 0x200u)) ==
+    CHECK(pr_unlink_and_release_character_sidecar_node(&io, ptr(0u, 0u), ptr(0x100u, 0x200u)) ==
           PR_REC_REMOVE_REPORTED_NULL);
     CHECK(strcmp(state.trace, "CP") == 0);
     CHECK(state.copied_segment == 0xBAu);
@@ -152,7 +152,7 @@ static int test_empty_head(void) {
     pr_rec_remove_io io = make_io(&state, 4u);
     pr_rec_far_ptr owner = ptr(0x100u, 0x200u);
     CHECK(put_far(&state, owner, 0xC8u, ptr(0u, 0u)));
-    CHECK(pr_rec_res_00ba_1509(&io, ptr(0x300u, 0x400u), owner) ==
+    CHECK(pr_unlink_and_release_character_sidecar_node(&io, ptr(0x300u, 0x400u), owner) ==
           PR_REC_REMOVE_REPORTED_MISSING);
     CHECK(strcmp(state.trace, "RRCP") == 0);
     CHECK(state.copied_literal == PR_REC_REMOVE_MISSING_LITERAL);
@@ -168,7 +168,7 @@ static int test_head(void) {
     pr_rec_far_ptr next = ptr(0x500u, 0x400u);
     CHECK(put_far(&state, owner, 0xC8u, target));
     CHECK(put_far(&state, target, 0x2Au, next));
-    CHECK(pr_rec_res_00ba_1509(&io, target, owner) == PR_REC_REMOVE_OK);
+    CHECK(pr_unlink_and_release_character_sidecar_node(&io, target, owner) == PR_REC_REMOVE_OK);
     CHECK(equals_far(&state, owner, 0xC8u, next));
     CHECK(equals_far(&state, target, 0x2Au, ptr(0u, 0u)));
     CHECK(strcmp(state.trace, "RRRRWWRRWWWWF") == 0);
@@ -189,7 +189,7 @@ static int test_middle_and_tail(void) {
     CHECK(put_far(&state, a, 0x2Au, b));
     CHECK(put_far(&state, b, 0x2Au, c));
     CHECK(put_far(&state, c, 0x2Au, ptr(0u, 0u)));
-    CHECK(pr_rec_res_00ba_1509(&io, b, owner) == PR_REC_REMOVE_OK);
+    CHECK(pr_unlink_and_release_character_sidecar_node(&io, b, owner) == PR_REC_REMOVE_OK);
     CHECK(equals_far(&state, owner, 0xC8u, a));
     CHECK(equals_far(&state, a, 0x2Au, c));
     CHECK(equals_far(&state, b, 0x2Au, ptr(0u, 0u)));
@@ -197,7 +197,7 @@ static int test_middle_and_tail(void) {
 
     memset(state.trace, 0, sizeof state.trace);
     state.trace_len = 0u;
-    CHECK(pr_rec_res_00ba_1509(&io, c, owner) == PR_REC_REMOVE_OK);
+    CHECK(pr_unlink_and_release_character_sidecar_node(&io, c, owner) == PR_REC_REMOVE_OK);
     CHECK(equals_far(&state, a, 0x2Au, ptr(0u, 0u)));
     CHECK(equals_far(&state, c, 0x2Au, ptr(0u, 0u)));
     CHECK(strcmp(state.trace, "RRRRRRWWWWF") == 0);
@@ -215,7 +215,7 @@ static int test_not_found_and_cycle_guard(void) {
     CHECK(put_far(&state, owner, 0xC8u, a));
     CHECK(put_far(&state, a, 0x2Au, b));
     CHECK(put_far(&state, b, 0x2Au, ptr(0u, 0u)));
-    CHECK(pr_rec_res_00ba_1509(&io, target, owner) ==
+    CHECK(pr_unlink_and_release_character_sidecar_node(&io, target, owner) ==
           PR_REC_REMOVE_REPORTED_MISSING);
     CHECK(strcmp(state.trace, "RRRRRRRRRRCP") == 0);
     CHECK(state.copied_literal == PR_REC_REMOVE_MISSING_LITERAL);
@@ -226,7 +226,7 @@ static int test_not_found_and_cycle_guard(void) {
     state.trace_len = 0u;
     CHECK(put_far(&state, b, 0x2Au, a));
     io.max_nodes = 2u;
-    CHECK(pr_rec_res_00ba_1509(&io, target, owner) == PR_REC_REMOVE_LIMIT);
+    CHECK(pr_unlink_and_release_character_sidecar_node(&io, target, owner) == PR_REC_REMOVE_LIMIT);
     CHECK(strcmp(state.trace, "RRRRRRRRRR") == 0);
     CHECK(state.release_calls == 0u);
     return 0;
@@ -240,7 +240,7 @@ static int test_wrap_and_failures(void) {
     CHECK(put_far(&state, owner, 0xC8u, target));
     CHECK(put_far(&state, target, 0x2Au, ptr(0u, 0u)));
     state.reject_release = 1;
-    CHECK(pr_rec_res_00ba_1509(&io, target, owner) ==
+    CHECK(pr_unlink_and_release_character_sidecar_node(&io, target, owner) ==
           PR_REC_REMOVE_RELEASE_ABORT);
     CHECK(strcmp(state.trace, "RRRRWWRRWWWWF") == 0);
     CHECK(equals_far(&state, owner, 0xC8u, ptr(0u, 0u)));
@@ -248,11 +248,11 @@ static int test_wrap_and_failures(void) {
 
     memset(&state, 0, sizeof state);
     io = make_io(&state, 2u);
-    CHECK(pr_rec_res_00ba_1509(&io, target, owner) == PR_REC_REMOVE_MEMORY);
+    CHECK(pr_unlink_and_release_character_sidecar_node(&io, target, owner) == PR_REC_REMOVE_MEMORY);
     CHECK(strcmp(state.trace, "R") == 0);
-    CHECK(pr_rec_res_00ba_1509(NULL, target, owner) == PR_REC_REMOVE_ARGUMENT);
+    CHECK(pr_unlink_and_release_character_sidecar_node(NULL, target, owner) == PR_REC_REMOVE_ARGUMENT);
     io.max_nodes = 0u;
-    CHECK(pr_rec_res_00ba_1509(&io, target, owner) == PR_REC_REMOVE_ARGUMENT);
+    CHECK(pr_unlink_and_release_character_sidecar_node(&io, target, owner) == PR_REC_REMOVE_ARGUMENT);
     return 0;
 }
 

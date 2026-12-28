@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C2_0422",
- "source": "src/recovered/overlay_u3c2_handler_0422_dos16.c",
- "symbol": "pr_ovl_03c2_0422",
+ "source": "src/game/combat/trace_grid_line_against_tile_height_and_range.c",
+ "symbol": "pr_trace_grid_line_against_tile_height_and_range",
  "unit": 962,
  "start": 1058,
  "end": 1403,

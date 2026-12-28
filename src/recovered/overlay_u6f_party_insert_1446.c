@@ -197,7 +197,7 @@ pr_u6f_insert_status pr_u6f_party_insert_1446(
     record.segment = record_view->bytes;
     record.segment_size = record_view->size;
     record.offset = incoming.offset;
-    if (pr_u9b_record_incr(&record, &result.callee) != PR_U9B_INCR_OK) {
+    if (pr_increment_nonzero_record_counters_above_thresholds(&record, &result.callee) != PR_U9B_INCR_OK) {
         *out = result;
         return PR_U6F_INSERT_CALLEE_BOUNDARY;
     }

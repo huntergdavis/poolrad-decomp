@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_1B1E",
- "source": "src/recovered/overlay_u5e_handler_1b1e_dos16.c",
- "symbol": "pr_ovl_005e_1b1e",
+ "source": "src/game/combat/add_two_then_three_on_positive_adjustment_differences.c",
+ "symbol": "pr_add_two_then_three_on_positive_adjustment_differences",
  "unit": 94,
  "start": 6942,
  "end": 7128,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_0FAC",
- "source": "src/recovered/overlay_u38_handler_0fac_dos16.c",
- "symbol": "pr_ovl_0038_0fac",
+ "source": "src/game/combat/roll_for_avoidance_and_clear_pending_damage.c",
+ "symbol": "pr_roll_for_avoidance_and_clear_pending_damage",
  "unit": 56,
  "start": 4012,
  "end": 4125,

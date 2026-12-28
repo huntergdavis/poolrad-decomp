@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_2414",
- "source": "src/recovered/overlay_u5e_handler_2414_dos16.c",
- "symbol": "pr_ovl_005e_2414",
+ "source": "src/game/spells/cast_spell_in_combat.c",
+ "symbol": "pr_cast_spell_in_combat",
  "unit": 94,
  "start": 9236,
  "end": 9588,

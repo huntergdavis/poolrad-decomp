@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_0716",
- "source": "src/recovered/resident_0802_0716_dos16.c",
- "symbol": "pr_res_0802_0716",
+ "source": "src/game/platform/load_numbered_dax_block.c",
+ "symbol": "pr_load_numbered_dax_block",
  "segment": 2050,
  "start": 1814,
  "end": 2378,

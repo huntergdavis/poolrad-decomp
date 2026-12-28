@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Original-byte checker for eleven credited models in src/recovered/ecl_helpers.c that cited only shared tooling.
+"""Original-byte checker for eleven credited models in src/game/shared/ecl_helpers.c that cited only shared tooling.
 
 Each body runs from the ORIGINAL bytes under Unicorn: GAME.OVR units 1Ch, 25h and 38h loaded at their own segments with their
 segment fixups applied, and the loader-expanded START.EXE (hash-checked, its relocation table applied) for the SYSTEM leaves
@@ -8,13 +8,13 @@ the compares call (StrStore 0B25, FillChar 16A8, StrCmp 0C10). The C model is ca
 the whole 64 KiB data segment after the call, which must differ from the state before the call in exactly the model's
 bytes. Nothing is masked.
 
-  unit 1Ch +2AEB  PRINT RETURN        pr_rec_ecl_op_print_return     [49ED] += 1; [5E24] := 1; [5E25] += 1; [84DF] := 0 if set
+  unit 1Ch +2AEB  PRINT RETURN        pr_ecl_print_return     [49ED] += 1; [5E24] := 1; [5E25] += 1; [84DF] := 0 if set
   unit 25h +06AF  operand word        pr_rec_ecl_operand_word        AX = (high << 8) + low
-  unit 25h +06D3  text code remap     pr_rec_ecl_char_remap          AL
-  unit 25h +06FB  address class       pr_rec_ecl_address_class       AL
+  unit 25h +06D3  text code remap     pr_remap_ecl_text_code_below_32          AL
+  unit 25h +06FB  address class       pr_classify_ecl_address_window       AL
   unit 25h +1815  string compare      pr_rec_ecl_compare_strings     [6F78..6F7D]
   unit 25h +18EB  word compare        pr_rec_ecl_compare_words       [6F78..6F7D]
-  unit 38h +0377, +03AC, +03E1, +0C06, +0C15  pr_rec_u38_entry8/9/10/30/31  [6816], [6822], [6818], [6819] (8 and 9 read record +A0h)
+  unit 38h +0377, +03AC, +03E1, +0C06, +0C15  the five retained saving-roll modifiers  [6816], [6822], [6818], [6819] (8 and 9 read record +A0h)
 
 python3 tools/overlay/ecl_helpers_original_audit.py [--compile-only] [--output report.json]
 Media stays under ignored resources/; only counts and hashes are reported."""
@@ -60,7 +60,7 @@ def phys(seg, off):
 def library(directory):
     so = directory / 'eclshim.so'
     subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared', '-I', str(ROOT / 'include'),
-                    str(ROOT / 'tools/overlay/ecl_helpers_original_shim.c'), str(ROOT / 'src/recovered/ecl_helpers.c'), '-o', str(so)],
+                    str(ROOT / 'tools/overlay/ecl_helpers_original_shim.c'), str(ROOT / 'src/game/shared/ecl_helpers.c'), '-o', str(so)],
                    check=True)
     lib = ctypes.CDLL(str(so))
     u8, u16, p8 = ctypes.c_uint8, ctypes.c_uint16, ctypes.POINTER(ctypes.c_uint8)

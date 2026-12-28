@@ -6,8 +6,8 @@
  "sha256": "f03f1ed3f490c274e18fa550c29af9b1bb41112ad6cb741781582721fed52446",
  "calls": [{"seg": 0, "off": 0, "far": 0, "load": 0, "args": 0}],
  "fixups": [],
- "source": "src/recovered/resident_08ae_006c_dos16.c",
- "symbol": "pr_res_08ae_006c",
+ "source": "src/game/platform/wait_driver_clock_interval.c",
+ "symbol": "pr_wait_driver_clock_interval",
  "cases": [
   {"seed": 1, "layout": 0, "pokes": [[0, 950276, "0200"]], "al": {}, "stop": null},
   {"seed": 2, "layout": 0, "pokes": [[0, 950276, "0000"]], "al": {}, "stop": null},

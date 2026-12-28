@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_0255",
- "source": "src/recovered/overlay_u31_handler_0255_dos16.c",
- "symbol": "pr_ovl_0031_0255",
+ "source": "src/game/combat/test_for_candidate_with_different_record_field.c",
+ "symbol": "pr_test_for_candidate_with_different_record_field",
  "unit": 49,
  "start": 597,
  "end": 747,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0017_0627",
- "source": "src/recovered/overlay_u17_handler_0627_dos16.c",
- "symbol": "pr_ovl_0017_0627",
+ "source": "src/game/platform/gate_title_screen_palette.c",
+ "symbol": "pr_gate_title_screen_palette",
  "unit": 23,
  "start": 1575,
  "end": 2057,

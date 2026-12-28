@@ -161,7 +161,7 @@ static int test_empty_head_and_wrap(void) {
     pr_rec_far_ptr owner = ptr(0xFF50u, 0x2000u);
     state.block = ptr(0x0300u, 0x4000u);
     seed_source(&state, source);
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) == PR_REC_APPEND_OK);
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) == PR_REC_APPEND_OK);
     CHECK(strcmp(state.trace, "ACWWRRWW") == 0);
     CHECK(state.allocated_bytes == 0x3Fu && state.copied_bytes == 0x3Fu);
     CHECK(same(state.copied_source, source));
@@ -184,7 +184,7 @@ static int test_one_and_two_node_tails(void) {
     seed_source(&state, source);
     set_far(&state, owner, 0xC8u, first);
     set_far(&state, first, 0x2Au, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) == PR_REC_APPEND_OK);
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) == PR_REC_APPEND_OK);
     CHECK(strcmp(state.trace, "ACWWRRRRWW") == 0);
     CHECK(same(get_far(&state, owner, 0xC8u), first));
     CHECK(same(get_far(&state, first, 0x2Au), state.block));
@@ -197,7 +197,7 @@ static int test_one_and_two_node_tails(void) {
     set_far(&state, owner, 0xC8u, first);
     set_far(&state, first, 0x2Au, second);
     set_far(&state, second, 0x2Au, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) == PR_REC_APPEND_OK);
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) == PR_REC_APPEND_OK);
     CHECK(strcmp(state.trace, "ACWWRRRRRRRRWW") == 0);
     CHECK(same(get_far(&state, first, 0x2Au), second));
     CHECK(same(get_far(&state, second, 0x2Au), state.block));
@@ -215,7 +215,7 @@ static int test_half_zero_pointer_and_cycle(void) {
     seed_source(&state, source);
     set_far(&state, owner, 0xC8u, first);
     set_far(&state, first, 0x2Au, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) == PR_REC_APPEND_OK);
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) == PR_REC_APPEND_OK);
     CHECK(strcmp(state.trace, "ACWWRRRRWW") == 0);
     CHECK(same(get_far(&state, first, 0x2Au), state.block));
 
@@ -226,7 +226,7 @@ static int test_half_zero_pointer_and_cycle(void) {
     set_far(&state, owner, 0xC8u, first);
     set_far(&state, first, 0x2Au, second);
     set_far(&state, second, 0x2Au, first);
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) == PR_REC_APPEND_LIMIT);
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) == PR_REC_APPEND_LIMIT);
     CHECK(strcmp(state.trace, "ACWWRRRRRRRRRR") == 0);
     CHECK(same(get_far(&state, second, 0x2Au), first));
     CHECK(same(get_far(&state, state.block, 0x2Au), ptr(0u, 0u)));
@@ -240,13 +240,13 @@ static int test_host_failures(void) {
     pr_rec_far_ptr owner = ptr(0x0200u, 0x2000u);
     state.block = ptr(0x0300u, 0x4000u);
     state.fail_allocate = 1;
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) ==
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) ==
           PR_REC_APPEND_ALLOCATE_ABORT);
     CHECK(strcmp(state.trace, "A") == 0);
 
     memset(&state, 0, sizeof state);
     io = make_io(&state, 1u);
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) ==
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) ==
           PR_REC_APPEND_ALLOCATE_ABORT);
     CHECK(strcmp(state.trace, "A") == 0);
 
@@ -254,7 +254,7 @@ static int test_host_failures(void) {
     io = make_io(&state, 1u);
     state.block = ptr(0x0300u, 0x4000u);
     state.fail_copy = 1;
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) ==
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) ==
           PR_REC_APPEND_COPY_FAILURE);
     CHECK(strcmp(state.trace, "AC") == 0);
 
@@ -262,19 +262,19 @@ static int test_host_failures(void) {
     io = make_io(&state, 1u);
     state.block = ptr(0x0300u, 0x4000u);
     state.fail_read_at = 1u;
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) == PR_REC_APPEND_MEMORY);
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) == PR_REC_APPEND_MEMORY);
     CHECK(strcmp(state.trace, "ACWWR") == 0);
 
     memset(&state, 0, sizeof state);
     io = make_io(&state, 1u);
     state.block = ptr(0x0300u, 0x4000u);
     state.fail_write_at = 1u;
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) == PR_REC_APPEND_MEMORY);
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) == PR_REC_APPEND_MEMORY);
     CHECK(strcmp(state.trace, "ACW") == 0);
 
-    CHECK(pr_rec_res_00ba_15f7(NULL, source, owner) == PR_REC_APPEND_ARGUMENT);
+    CHECK(pr_append_copied_character_sidecar_node(NULL, source, owner) == PR_REC_APPEND_ARGUMENT);
     io.max_nodes = 0u;
-    CHECK(pr_rec_res_00ba_15f7(&io, source, owner) == PR_REC_APPEND_ARGUMENT);
+    CHECK(pr_append_copied_character_sidecar_node(&io, source, owner) == PR_REC_APPEND_ARGUMENT);
     return 0;
 }
 
