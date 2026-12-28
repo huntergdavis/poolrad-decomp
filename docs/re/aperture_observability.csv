@@ -530,6 +530,7 @@ check_save_directory_and_prompt_until_accepted_status.c,flat,no,no
 load_character_items_and_effects.c,flat,no,no
 read_roster_names_and_mark_party.c,flat,no,no
 restore_selected_saved_game.c,flat,no,no
+save.c,flat,no,no
 save_game_to_selected_slot.c,flat,no,no
 write_character_files.c,flat,no,no
 write_roster_text_file.c,flat,no,no
