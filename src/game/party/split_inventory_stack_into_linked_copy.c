@@ -24,7 +24,7 @@ enum {
     MESSAGE = -0x17,
     NEXT_OFF = 0x2A,
     NEXT_SEG = 0x2C,
-    FIELD_34 = 0x34, /* UNKNOWN: FIELD_34 - byte cleared only in the copy. */
+    PR_ITEM_READIED = 0x34, /* Resolved: PR_ITEM_READIED - Split clears the readied mark in the new inventory node. */
     STACK_COUNT = 0x39,
     NODE_BYTES = 63,
     CS_CANNOT_SPLIT = 0x17DC,
@@ -49,7 +49,7 @@ static void insert_split_stack(machine *m, cpu *c)
     set_al(c, frame_byte(m, c, NEW_COUNT));
     dos16_les_di_write_al(m, c, c->ss, frame_address(c, NEW_NODE_OFF), STACK_COUNT);
     c->di = les(m, c, c->ss, frame_address(c, NEW_NODE_OFF));
-    wr8(m, c->es, (uint16_t)(c->di + FIELD_34), 0);
+    wr8(m, c->es, (uint16_t)(c->di + PR_ITEM_READIED), 0);
 
     /* Refresh the copy's link from the source before replacing that link. */
     dos16_les_di_read_ax_dx(m, c, c->ss, frame_address(c, ARG_SOURCE), NEXT_OFF, NEXT_SEG);

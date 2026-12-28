@@ -14,10 +14,10 @@ enum {
     RECORD_SEG = -3,
     RECORD_OFF = -5,
 
-    FIELD_13 = 0x13, /* UNKNOWN: FIELD_13 - unsigned byte selecting a five-byte row in DS_3D4E */
-    FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - signed byte selecting an eight-byte row in DS_3D3B */
-    FIELD_9C = 0x9C, /* UNKNOWN: FIELD_9C - signed byte selecting an eight-byte row in DS_3CF3 */
-    FIELD_76 = 0x76, /* UNKNOWN: FIELD_76 - base of the one-based output bytes */
+    PR_CHARACTER_DEXTERITY = 0x13, /* Resolved: PR_CHARACTER_DEXTERITY - Character Dexterity byte selects the five-byte adjustment table row. */
+    PR_CHARACTER_RACE = 0x2E, /* Resolved: PR_CHARACTER_RACE - Character race-selection code as signed row index. */
+    PR_CHARACTER_LEVEL_DISPLAY_SLOT_6 = 0x9C, /* Resolved: PR_CHARACTER_LEVEL_DISPLAY_SLOT_6 - Character level-display slot 6 indexes the base row for U9B's derived array. */
+    PR_CHARACTER_DERIVED_BYTES_BASE = 0x76, /* Resolved: PR_CHARACTER_DERIVED_BYTES_BASE - Character derived table outputs at C+76h+i for one-based i=1..8. */
     DS_3CF3 = 0x3CF3, /* UNKNOWN: DS_3CF3 - unsigned base byte for each output index */
     DS_3D4E = 0x3D4E  /* UNKNOWN: DS_3D4E - signed adjustment byte for indices below six */
 };
@@ -37,20 +37,20 @@ static void index_eight_byte_row(machine *m, cpu *c, uint16_t row_field)
 
 static void read_unsigned_base(machine *m, cpu *c)
 {
-    index_eight_byte_row(m, c, FIELD_9C);
+    index_eight_byte_row(m, c, PR_CHARACTER_LEVEL_DISPLAY_SLOT_6);
     dos16_zero_extend_byte_ax(c, rd8(m, c->ds, (uint16_t)(c->di + DS_3CF3)));
 }
 
 static void read_signed_addend(machine *m, cpu *c)
 {
-    index_eight_byte_row(m, c, FIELD_2E);
+    index_eight_byte_row(m, c, PR_CHARACTER_RACE);
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_THIEF_SKILL_RACE_MODIFIERS)));
     cbw(c);
 }
 
 static bool sum_underflows(machine *m, cpu *c)
 {
-    index_eight_byte_row(m, c, FIELD_2E);
+    index_eight_byte_row(m, c, PR_CHARACTER_RACE);
     uint8_t addend = rd8(m, c->ds, (uint16_t)(c->di + PR_THIEF_SKILL_RACE_MODIFIERS));
     cmp8(c, addend, 0);
     if ((int8_t)addend >= 0)
@@ -78,7 +78,7 @@ static void store_low_byte(machine *m, cpu *c)
 {
     set_dl(c, get_al(c));
     locate_output(m, c);
-    wr8(m, c->es, (uint16_t)(c->di + FIELD_76), get_dl(c));
+    wr8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_DERIVED_BYTES_BASE), get_dl(c));
 }
 
 static void adjust_output(machine *m, cpu *c)
@@ -86,7 +86,7 @@ static void adjust_output(machine *m, cpu *c)
     /* Unlike the eight-byte rows, the five-byte row number is unsigned. */
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, OUTPUT_INDEX));
     c->dx = c->ax;
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, RECORD_OFF), FIELD_13);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, RECORD_OFF), PR_CHARACTER_DEXTERITY);
     clear_ah(c);
     c->di = c->ax;
     c->si = c->di;
@@ -99,7 +99,7 @@ static void adjust_output(machine *m, cpu *c)
     c->dx = c->ax;
 
     locate_output(m, c);
-    dos16_zero_extend_byte_ax(c, rd8(m, c->es, (uint16_t)(c->di + FIELD_76)));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_DERIVED_BYTES_BASE)));
     c->ax = add16(c, c->ax, c->dx);
     store_low_byte(m, c);
 }
@@ -108,7 +108,7 @@ static void update_output(machine *m, cpu *c)
 {
     if (sum_underflows(m, c)) {
         locate_output(m, c);
-        wr8(m, c->es, (uint16_t)(c->di + FIELD_76), 0);
+        wr8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_DERIVED_BYTES_BASE), 0);
         return;
     }
 

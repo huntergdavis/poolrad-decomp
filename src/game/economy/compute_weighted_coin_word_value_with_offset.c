@@ -18,8 +18,8 @@ enum {
     SUM_HIGH = -6,
     SUM_LOW = -8,
     INDEX = -9,
-    /* UNKNOWN: FIELD_88 - base of the unsigned word array. GUESS: wealth amounts; because 050D displays words at the same offset and stride in a member record. */
-    FIELD_88 = 0x88,
+    /* Resolved: PR_CHARACTER_COIN_WORDS - First five character coin words used for weighted valuation. */
+    PR_CHARACTER_COIN_WORDS = 0x88,
     /* UNKNOWN: DS_0D24 - table of 32-bit weights; entry 3 is also the divisor. */
     DS_0D24 = 0x0D24,
     DIVISOR_LOW = DS_0D24 + 3 * 4,
@@ -34,7 +34,7 @@ static void load_record_factor(machine *m, cpu *c)
     c->ax = shl16(c, c->ax, 1);
     c->di = les(m, c, c->ss, frame_address(c, ARG_RECORD));
     c->di = add16(c, c->di, c->ax);
-    c->ax = rd16(m, c->es, (uint16_t)(c->di + FIELD_88));
+    c->ax = rd16(m, c->es, (uint16_t)(c->di + PR_CHARACTER_COIN_WORDS));
     c->dx = xor16(c, c->dx, c->dx);
     c->cx = c->ax;
     c->bx = c->dx;

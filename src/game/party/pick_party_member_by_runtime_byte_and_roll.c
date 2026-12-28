@@ -18,13 +18,13 @@ enum {
     NEXT_OFF = 0x104,
     NEXT_SEG = 0x106,
     CHILD_POINTER = 0x108,
-    FIELD_3 = 3, /* UNKNOWN: FIELD_3 - child byte, sign-extended for comparison with the best byte. */
+    PR_RUNTIME_PICK_RANK = 3, /* Resolved: PR_RUNTIME_PICK_RANK - Party member's linked runtime ranking byte for this pick. */
 };
 
 static void load_candidate_byte(machine *m, cpu *c)
 {
     c->di = les(m, c, c->ss, frame_address(c, NODE_OFF));
-    dos16_les_di_read_al(m, c, c->es, (uint16_t)(c->di + CHILD_POINTER), FIELD_3);
+    dos16_les_di_read_al(m, c, c->es, (uint16_t)(c->di + CHILD_POINTER), PR_RUNTIME_PICK_RANK);
 }
 
 /* AX is signed; DX holds the zero-extended best byte. */

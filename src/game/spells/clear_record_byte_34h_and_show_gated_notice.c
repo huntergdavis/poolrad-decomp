@@ -20,8 +20,8 @@ enum {
     SAVED_SEG = -2,
     MESSAGE_BUFFER = -0x1D,
     CS_MESSAGE = 0x311B,
-    FIELD_10 = 0x10, /* UNKNOWN: FIELD_10 - byte at ARG_C + 10h compared with 13h */
-    FIELD_34 = 0x34, /* UNKNOWN: FIELD_34 - byte cleared through the saved pointer */
+    PR_CHARACTER_STRENGTH = 0x10, /* Resolved: PR_CHARACTER_STRENGTH - Character Strength byte used in the slot-135 gate, for typed inventory ingress. */
+    PR_ITEM_READIED = 0x34, /* Resolved: PR_ITEM_READIED - Readied-state byte cleared on the slot-135 notice path, for typed inventory ingress. */
 };
 
 static bool message_allowed(machine *m, cpu *c)
@@ -37,7 +37,7 @@ static bool message_allowed(machine *m, cpu *c)
         return false;
 
     c->di = les(m, c, c->ss, frame_address(c, ARG_C));
-    uint8_t byte_10 = rd8(m, c->es, (uint16_t)(c->di + FIELD_10));
+    uint8_t byte_10 = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_STRENGTH));
     cmp8(c, byte_10, 0x13);
     return byte_10 < 0x13;
 }
@@ -47,7 +47,7 @@ static void ovl_0038_3134(machine *m, cpu *c)
     ENTER_FRAME(m, c, 0x1E);
     if (message_allowed(m, c)) {
         c->di = les(m, c, c->ss, frame_address(c, SAVED_OFF));
-        wr8(m, c->es, (uint16_t)(c->di + FIELD_34), 0);
+        wr8(m, c->es, (uint16_t)(c->di + PR_ITEM_READIED), 0);
 
         if (!dos16_call_copy_cs_literal_then_call(
                 m, c, frame_address(c, MESSAGE_BUFFER), CS_MESSAGE,

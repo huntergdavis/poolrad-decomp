@@ -13,7 +13,7 @@ enum {
     SNAPSHOT = -0x29,
     PARENT_TAIL_OFF = -0xC, PARENT_TAIL_SEG = -0xA,
     STRING_CAPACITY = 40, NODE_SIZE = 46,
-    FIELD_29 = 0x29, /* UNKNOWN: FIELD_29 - attribute byte immediately after the Pascal string */
+    PR_STRING_NODE_HEADING_ATTRIBUTE = 0x29, /* Resolved: PR_STRING_NODE_HEADING_ATTRIBUTE - Pascal-string node heading attribute stored after fixed 41-byte string capacity. */
     NODE_NEXT_OFF = 0x2A, NODE_NEXT_SEG = 0x2C,
 };
 
@@ -76,7 +76,7 @@ static void ovl_006a_0e37(machine *m, cpu *c)
 
     set_al(c, frame_byte(m, c, ARG_ATTRIBUTE));
     load_tail(m, c);
-    wr8(m, c->es, (uint16_t)(c->di + FIELD_29), get_al(c));
+    wr8(m, c->es, (uint16_t)(c->di + PR_STRING_NODE_HEADING_ATTRIBUTE), get_al(c));
     LEAVE_FRAME(m, c, 8);
 }
 

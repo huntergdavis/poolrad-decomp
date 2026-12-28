@@ -16,13 +16,13 @@ DOS16_CALL_FAR(0AF8, 0C10)
 
 enum {
     ARG_RECORD = 0x0C,
-    FIELD_108 = 0x108, /* UNKNOWN: FIELD_108 - far pointer to the object holding the second pointer. */
-    FIELD_0A = 0x0A,   /* UNKNOWN: FIELD_0A - offset word copied to the scratch pointer. */
-    FIELD_0C = 0x0C,   /* UNKNOWN: FIELD_0C - segment word copied to the scratch pointer. */
+    PR_ARGUMENT_FIRST_FAR_LINK = 0x108, /* Resolved: PR_ARGUMENT_FIRST_FAR_LINK - Argument's first far link used to fetch the gated string-record pointer. */
+    PR_COMPARISON_SOURCE_LINK_OFF = 0x0A,   /* Resolved: PR_COMPARISON_SOURCE_LINK_OFF - Linked comparison-source far pointer offset word. */
+    PR_COMPARISON_SOURCE_LINK_SEG = 0x0C,   /* Resolved: PR_COMPARISON_SOURCE_LINK_SEG - Linked comparison-source far pointer segment word. */
     SCRATCH_OFF = 0x6826,
     SCRATCH_SEG = 0x6828,
     FIELD_9F = 0x9F, /* UNKNOWN: FIELD_9F - scratch record byte required to equal 1. */
-    FIELD_6C = 0x6C, /* UNKNOWN: FIELD_6C - scratch record byte required to equal 1. */
+    PR_CHARACTER_COMBAT_SHAPE_FLAGS = 0x6C, /* Resolved: PR_CHARACTER_COMBAT_SHAPE_FLAGS - Scratch-linked combat shape/flags octet required to equal 01h on the sibling gate. */
     LOC_INDEX = -1,
     TABLE_BASE = 0x0372,
     LAST_INDEX = 8,
@@ -38,7 +38,7 @@ static bool scratch_record_eligible(machine *m, cpu *c)
         return false;
 
     c->di = les(m, c, c->ds, SCRATCH_OFF);
-    uint8_t byte_6c = rd8(m, c->es, (uint16_t)(c->di + FIELD_6C));
+    uint8_t byte_6c = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_COMBAT_SHAPE_FLAGS));
     cmp8(c, byte_6c, 1);
     return byte_6c == 1;
 }
@@ -79,7 +79,7 @@ static void ovl_0038_0947(machine *m, cpu *c)
     ENTER_FRAME(m, c, 2);
     /* Follow record+108h and publish the far pointer at the second object's +0Ah. */
     c->di = les(m, c, c->ss, frame_address(c, ARG_RECORD));
-    dos16_les_di_read_ax_dx(m, c, c->es, (uint16_t)(c->di + FIELD_108), FIELD_0A, FIELD_0C);
+    dos16_les_di_read_ax_dx(m, c, c->es, (uint16_t)(c->di + PR_ARGUMENT_FIRST_FAR_LINK), PR_COMPARISON_SOURCE_LINK_OFF, PR_COMPARISON_SOURCE_LINK_SEG);
     wr16(m, c->ds, SCRATCH_OFF, c->ax);
     wr16(m, c->ds, SCRATCH_SEG, c->dx);
 

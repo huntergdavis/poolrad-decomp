@@ -13,7 +13,7 @@ DOS16_CALL_NEAR(101D)
 enum {
     TARGET_OFF = -4,
     TARGET_SEG = -2,
-    FIELD_2E = 0x2E,   /* UNKNOWN: FIELD_2E - target byte used as an unsigned table index */
+    PR_SELECTED_ITEM_TYPE = 0x2E,   /* Resolved: PR_SELECTED_ITEM_TYPE - Selected equipment item type/table index for mask test. */
 };
 
 /* Save the selected DX:AX, then test the two words read back from the frame.
@@ -36,7 +36,7 @@ static bool target_matches_mask(machine *m, cpu *c)
     if (c->ax == 0)
         return false;
 
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, TARGET_OFF), FIELD_2E);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, TARGET_OFF), PR_SELECTED_ITEM_TYPE);
     clear_ah(c);
     c->di = c->ax;
     set_cl(c, 4);

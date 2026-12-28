@@ -16,15 +16,15 @@ enum {
     FIRST_STOP = 4,
     SECOND_STOP = 6,
     STEP_DECISION = 8,
-    FIELD_A = 0xA,   /* UNKNOWN: FIELD_A - signed word; selects the first axis when greater than FIELD_C. */
-    FIELD_C = 0xC,   /* UNKNOWN: FIELD_C - signed word compared with FIELD_A; ties select the second axis. */
+    PR_LINE_X_SPAN = 0xA,   /* Resolved: PR_LINE_X_SPAN - First-axis line span word used for primary-axis choice. */
+    PR_LINE_Y_SPAN = 0xC,   /* Resolved: PR_LINE_Y_SPAN - Line record's Y span selected against X span for primary-axis step. */
     BOTH_AXES_ADJUSTMENT = 0xE,
     ONE_AXIS_ADJUSTMENT = 0x10,
     FIRST_DELTA = 0x12,
     SECOND_DELTA = 0x13,
     FIRST_POSITION = 0x14,
     SECOND_POSITION = 0x16,
-    FIELD_18 = 0x18, /* UNKNOWN: FIELD_18 - byte increased by 2 for one axis or 3 for both. */
+    PR_LINE_WEIGHTED_STEP_COUNT = 0x18, /* Resolved: PR_LINE_WEIGHTED_STEP_COUNT - Line-record weighted step counter. */
     DIRECTION = 0x19,
 
     DIRECTION_TABLE = 0x25C0
@@ -76,7 +76,7 @@ static void update_step_record(machine *m, cpu *c, uint16_t adjustment, uint8_t 
 {
     dos16_les_di_read_ax(m, c, c->ss, frame_address(c, RECORD_OFFSET), adjustment);
     add_ax_to_record(m, c, STEP_DECISION);
-    uint16_t offset = record_field(m, c, FIELD_18);
+    uint16_t offset = record_field(m, c, PR_LINE_WEIGHTED_STEP_COUNT);
     wr8(m, c->es, offset, add8(c, rd8(m, c->es, offset), increment));
 }
 
@@ -135,8 +135,8 @@ static void ovl_03c2_02cc(machine *m, cpu *c)
     frame_store16(m, c, RECORD_OFFSET, c->di);
     frame_store16(m, c, RECORD_SEGMENT, c->es);
 
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, RECORD_OFFSET), FIELD_A);
-    uint16_t field_c_offset = record_field(m, c, FIELD_C);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, RECORD_OFFSET), PR_LINE_X_SPAN);
+    uint16_t field_c_offset = record_field(m, c, PR_LINE_Y_SPAN);
     uint16_t field_c = rd16(m, c->es, field_c_offset);
     cmp16(c, c->ax, field_c);
     if ((int16_t)c->ax > (int16_t)field_c)

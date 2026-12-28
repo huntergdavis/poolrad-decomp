@@ -18,15 +18,15 @@ enum {
 /* Channel word offsets from SI or the selected channel base in DI. */
 enum {
     TICKS = 0, STREAM = 2,
-    /* UNKNOWN: FIELD_04 - shifted lookup word */
-    FIELD_04 = 4,
-    /* UNKNOWN: FIELD_08 - second copy of the shifted lookup word */
-    FIELD_08 = 8,
+    /* Resolved: PR_CHANNEL_BASELINE_WORD - Selected driver-channel baseline word initialized from biased-index lookup. */
+    PR_CHANNEL_BASELINE_WORD = 4,
+    /* Resolved: PR_CHANNEL_CURRENT_OUTPUT_WORD - Selected driver-channel current output word seeded with the same lookup result as baseline. */
+    PR_CHANNEL_CURRENT_OUTPUT_WORD = 8,
     TICK_MULTIPLIER = 0x0E, INDEX_BIAS = 0x12, SECOND_TICKS = 0x14,
-    /* UNKNOWN: FIELD_18 - +1705 stores word 0 at DS:[DI+18h] */
-    FIELD_18 = 0x18,
-    /* UNKNOWN: FIELD_1A - +170A stores word 1 at DS:[DI+1Ah] */
-    FIELD_1A = 0x1A
+    /* Resolved: PR_CHANNEL_ENTRY_TABLE_OFF - Selected driver's channel entry-table offset word reset to zero. */
+    PR_CHANNEL_ENTRY_TABLE_OFF = 0x18,
+    /* Resolved: PR_CHANNEL_ENTRY_ADVANCE_COUNTDOWN - Selected driver channel's entry-table advance countdown initialized to one. */
+    PR_CHANNEL_ENTRY_ADVANCE_COUNTDOWN = 0x1A
 };
 
 enum {
@@ -136,8 +136,8 @@ static void load_shifted_value(machine *m, cpu *c)
     c->bx = add16(c, c->bx, rd16(m, c->ds, VALUE_TABLE));
     c->ax = rd16(m, c->ds, c->bx);
     c->ax = shr16(c, c->ax, get_cl(c));
-    wr16(m, c->ds, (uint16_t)(c->di + FIELD_04), c->ax);
-    wr16(m, c->ds, (uint16_t)(c->di + FIELD_08), c->ax);
+    wr16(m, c->ds, (uint16_t)(c->di + PR_CHANNEL_BASELINE_WORD), c->ax);
+    wr16(m, c->ds, (uint16_t)(c->di + PR_CHANNEL_CURRENT_OUTPUT_WORD), c->ax);
 }
 
 static void update_base_channel(machine *m, cpu *c)
@@ -146,8 +146,8 @@ static void update_base_channel(machine *m, cpu *c)
     wr16(m, c->ds, c->di, c->cx);
     wr16(m, c->ds, (uint16_t)(c->di + SECOND_TICKS), c->cx);
     c->ax = add16(c, c->ax, rd16(m, c->ds, (uint16_t)(c->di + INDEX_BIAS)));
-    wr16(m, c->ds, (uint16_t)(c->di + FIELD_18), 0);
-    wr16(m, c->ds, (uint16_t)(c->di + FIELD_1A), 1);
+    wr16(m, c->ds, (uint16_t)(c->di + PR_CHANNEL_ENTRY_TABLE_OFF), 0);
+    wr16(m, c->ds, (uint16_t)(c->di + PR_CHANNEL_ENTRY_ADVANCE_COUNTDOWN), 1);
     load_shifted_value(m, c);
 }
 

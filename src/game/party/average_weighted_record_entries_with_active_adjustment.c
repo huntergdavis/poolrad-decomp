@@ -10,7 +10,7 @@ DOS16_CALL_NEAR(3F31)
 enum {
     RECORD_ARG = 6, SAVED_RECORD = -9,
     INDEX = -5, ADJUSTMENT = -4, TOTAL = -3, COUNT = -2, RESULT = -1,
-    FIELD_96 = 0x96, /* UNKNOWN: FIELD_96 - indexed signed bytes; only positive entries contribute */
+    PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE = 0x96, /* Resolved: PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE - Indexed argument-character level-slot bytes feeding weighted positive-slot sum. */
 };
 
 /* Both the signed byte index and the far pointer are live frame data. */
@@ -20,7 +20,7 @@ static uint8_t read_record_entry(machine *m, cpu *c, int record, int index)
     cbw(c);
     c->di = les(m, c, c->ss, frame_address(c, record));
     c->di = add16(c, c->di, c->ax);
-    return rd8(m, c->es, (uint16_t)(c->di + FIELD_96));
+    return rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE));
 }
 
 static bool advance_record_index(machine *m, cpu *c, int index)

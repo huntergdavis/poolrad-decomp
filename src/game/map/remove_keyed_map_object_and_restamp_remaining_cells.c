@@ -17,7 +17,7 @@ enum {
     ARG_OBJECT = 8,
     ARG_KEY_LOW = 0xC,
     ARG_KEY_HIGH = 0xE,
-    FIELD_3 = 3, /* UNKNOWN: FIELD_3 - object byte whose upper four bits select the node type */
+    PR_ARGUMENT_MAP_TYPE_NIBBLE = 3, /* Resolved: PR_ARGUMENT_MAP_TYPE_NIBBLE - Argument payload upper nibble selecting a map-object-list node type. */
 
     CURSOR = -4,
     MATCHED_NODE = -8,
@@ -36,7 +36,7 @@ enum {
     NEXT_OFF = 4,
     NEXT_SEG = 6,
     SAVED_CELL_BASE = 7, /* Both cell arrays are indexed from 1 through 4. */
-    FIELD_B = 0xB, /* UNKNOWN: FIELD_B - byte at node + 0Bh + index; zero skips this cell */
+    PR_COMBAT_MAP_FOOTPRINT_CELL_MASK_BASE = 0xB, /* Resolved: PR_COMBAT_MAP_FOOTPRINT_CELL_MASK_BASE - Indexed live-cell mask of a combat map object's four-cell footprint. */
     NODE_X = 0x10,
     NODE_Y = 0x11,
     NODE_TYPE = 0x12,
@@ -109,7 +109,7 @@ static bool key_and_type_match(machine *m, cpu *c)
 
 static bool find_map_object(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_OBJECT), FIELD_3);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_OBJECT), PR_ARGUMENT_MAP_TYPE_NIBBLE);
     clear_ah(c);
     set_cl(c, 4);
     c->ax = shr16(c, c->ax, get_cl(c));
@@ -140,7 +140,7 @@ static bool cell_in_use(machine *m, cpu *c, int slot)
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, CELL_INDEX));
     c->di = les(m, c, c->ss, frame_address(c, slot));
     c->di = add16(c, c->di, c->ax);
-    uint8_t cell_flag = rd8(m, c->es, (uint16_t)(c->di + FIELD_B));
+    uint8_t cell_flag = rd8(m, c->es, (uint16_t)(c->di + PR_COMBAT_MAP_FOOTPRINT_CELL_MASK_BASE));
     cmp8(c, cell_flag, 0);
     return cell_flag != 0;
 }

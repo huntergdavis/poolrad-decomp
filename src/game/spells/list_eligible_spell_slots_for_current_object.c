@@ -13,7 +13,7 @@ enum {
     SLOT = -1,
     EFFECT_CURSOR = -5,
     EFFECT_KEY = 0x10,
-    FIELD_96 = 0x96, /* UNKNOWN: FIELD_96 - signed live-member byte; only positive values allow the category test. */
+    PR_CHARACTER_CLERIC_LEVEL = 0x96, /* Resolved: PR_CHARACTER_CLERIC_LEVEL - Live character cleric-level byte in signed-positive item-category fallback. */
     CATEGORY_INDEX = 0x2E,
     ITEM_GATE = 0x35,
     ITEM_SLOT_BASE = 0x3B,
@@ -26,7 +26,7 @@ enum {
 static bool category_opens_gate(machine *m, cpu *c)
 {
     load_live_member(m, c);
-    uint8_t member_byte = rd8(m, c->es, (uint16_t)(c->di + FIELD_96));
+    uint8_t member_byte = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CLERIC_LEVEL));
     cmp8(c, member_byte, 0);
     if ((int8_t)member_byte <= 0)
         return false;

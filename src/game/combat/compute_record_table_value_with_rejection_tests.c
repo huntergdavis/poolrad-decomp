@@ -7,7 +7,7 @@
 DOS16_CALL_FAR(0AF8, 0A3F)
 
 enum {
-    ARG_6 = 6,       /* UNKNOWN: ARG_6 - far pointer P supplying the row index and adjustments. */
+    PR_ARG_CANDIDATE_ITEM_FAR = 6,       /* Resolved: PR_ARG_CANDIDATE_ITEM_FAR - Far pointer to candidate inventory item on the U31 equipment-selection route. */
     ARG_A = 0xA,     /* UNKNOWN: ARG_A - far pointer Q supplying the link and comparison bytes. */
     RESULT = -1,
     VALUE = -2,
@@ -20,21 +20,21 @@ enum {
     LOCAL_4 = ROW_COPY + 14,  /* UNKNOWN: LOCAL_4 - bit 3 enables the adjustment from row byte 5. */
     DS_5582 = 0x5582,         /* UNKNOWN: DS_5582 - table of 16-byte rows indexed by P[2Eh]. */
 
-    FIELD_2E = 0x2E,    /* UNKNOWN: FIELD_2E - P's row index byte, also tested against 55h. */
-    FIELD_32 = 0x32,    /* UNKNOWN: FIELD_32 - signed byte in P scaled by eight if positive. */
-    FIELD_36 = 0x36,    /* UNKNOWN: FIELD_36 - nonzero byte in P clears the value. */
-    FIELD_3D = 0x3D,    /* UNKNOWN: FIELD_3D - P byte tested as a low nibble and as a full byte. */
-    FIELD_3E = 0x3E,    /* UNKNOWN: FIELD_3E - P byte enabling the nibble comparison at 84h. */
-    FIELD_A0 = 0xA0,    /* UNKNOWN: FIELD_A0 - Q byte compared with the low nibble of P[3Dh]. */
-    FIELD_100 = 0x100,  /* UNKNOWN: FIELD_100 - Q byte added to row byte 1 after zero extension. */
-    FIELD_108 = 0x108,  /* UNKNOWN: FIELD_108 - far link in Q used for row 55h. */
-    FIELD_A = 0xA,      /* UNKNOWN: FIELD_A - second far link, tested for nil before following. */
+    PR_ITEM_TYPE = 0x2E,    /* Resolved: PR_ITEM_TYPE - Item type/table-row index, also tested for 0x55. */
+    PR_ITEM_MODIFIER = 0x32,    /* Resolved: PR_ITEM_MODIFIER - Item modifier, added to intermediate value at eight times the reread byte. */
+    PR_ITEM_CURSE_MARKER = 0x36,    /* Resolved: PR_ITEM_CURSE_MARKER - Item curse marker tested as final zeroing rejection on the table-derived value. */
+    PR_ITEM_EFFECT_BYTE = 0x3D,    /* Resolved: PR_ITEM_EFFECT_BYTE - Item effect byte used in nibble and full-byte score rejection tests. */
+    PR_ITEM_READY_EFFECT_SELECTOR = 0x3E,    /* Resolved: PR_ITEM_READY_EFFECT_SELECTOR - Item ready/unready effect selector byte tested for 84h in score rejection. */
+    PR_CHARACTER_ALIGNMENT = 0xA0,    /* Resolved: PR_CHARACTER_ALIGNMENT - Character alignment code matched against inventory item's low effect nibble. */
+    PR_CHARACTER_HANDS_IN_USE = 0x100,  /* Resolved: PR_CHARACTER_HANDS_IN_USE - Character hands-in-use byte contributing to item-score rejection. */
+    PR_CHARACTER_RUNTIME_LINK = 0x108,  /* Resolved: PR_CHARACTER_RUNTIME_LINK - Owning character runtime far pointer used in the item-type-55h branch. */
+    PR_SECOND_LINK_OFF = 0xA,      /* Resolved: PR_SECOND_LINK_OFF - Offset word of the second far link, tested before following it. */
     FIELD_76 = 0x76,    /* UNKNOWN: FIELD_76 - signed byte reached through both links. */
 };
 
 static bool copy_selected_row(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_6), FIELD_2E);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, PR_ARG_CANDIDATE_ITEM_FAR), PR_ITEM_TYPE);
     clear_ah(c);
     c->di = c->ax;
     set_cl(c, 4);
@@ -69,10 +69,10 @@ static void compute_base_value(machine *m, cpu *c)
     mul16(c, c->dx);
     frame_store8(m, c, VALUE, get_al(c));
 
-    uint8_t p32 = record_byte(m, c, ARG_6, FIELD_32);
+    uint8_t p32 = record_byte(m, c, PR_ARG_CANDIDATE_ITEM_FAR, PR_ITEM_MODIFIER);
     cmp8(c, p32, 0);
     if ((int8_t)p32 > 0) {
-        dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_6), FIELD_32);
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, PR_ARG_CANDIDATE_ITEM_FAR), PR_ITEM_MODIFIER);
         cbw(c);
         set_cl(c, 3);
         c->ax = shl16(c, c->ax, get_cl(c));
@@ -90,22 +90,22 @@ static void compute_base_value(machine *m, cpu *c)
 
 static bool replace_with_eight(machine *m, cpu *c)
 {
-    uint8_t index = record_byte(m, c, ARG_6, FIELD_2E);
+    uint8_t index = record_byte(m, c, PR_ARG_CANDIDATE_ITEM_FAR, PR_ITEM_TYPE);
     cmp8(c, index, 0x55);
     if (index != 0x55)
         return false;
 
     /* Test both words of the second pointer, then reload the chain. */
     c->di = les(m, c, c->ss, frame_address(c, ARG_A));
-    c->di = les(m, c, c->es, (uint16_t)(c->di + FIELD_108));
-    c->ax = rd16(m, c->es, (uint16_t)(c->di + FIELD_A));
-    c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + FIELD_A + 2)));
+    c->di = les(m, c, c->es, (uint16_t)(c->di + PR_CHARACTER_RUNTIME_LINK));
+    c->ax = rd16(m, c->es, (uint16_t)(c->di + PR_SECOND_LINK_OFF));
+    c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + PR_SECOND_LINK_OFF + 2)));
     if (c->ax == 0)
         return false;
 
     c->di = les(m, c, c->ss, frame_address(c, ARG_A));
-    c->di = les(m, c, c->es, (uint16_t)(c->di + FIELD_108));
-    c->di = les(m, c, c->es, (uint16_t)(c->di + FIELD_A));
+    c->di = les(m, c, c->es, (uint16_t)(c->di + PR_CHARACTER_RUNTIME_LINK));
+    c->di = les(m, c, c->es, (uint16_t)(c->di + PR_SECOND_LINK_OFF));
     uint8_t linked_byte = rd8(m, c->es, (uint16_t)(c->di + FIELD_76));
     cmp8(c, linked_byte, 0);
     return (int8_t)linked_byte > 0;
@@ -133,13 +133,13 @@ static void apply_row_adjustments(machine *m, cpu *c)
 
 static bool nibble_mismatch(machine *m, cpu *c)
 {
-    uint8_t p3e = record_byte(m, c, ARG_6, FIELD_3E);
+    uint8_t p3e = record_byte(m, c, PR_ARG_CANDIDATE_ITEM_FAR, PR_ITEM_READY_EFFECT_SELECTOR);
     cmp8(c, p3e, 0x84);
     if (p3e != 0x84)
         return false;
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_6), FIELD_3D);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, PR_ARG_CANDIDATE_ITEM_FAR), PR_ITEM_EFFECT_BYTE);
     set_al(c, and8(c, get_al(c), 0xF));
-    uint8_t qa0 = record_byte(m, c, ARG_A, FIELD_A0);
+    uint8_t qa0 = record_byte(m, c, ARG_A, PR_CHARACTER_ALIGNMENT);
     cmp8(c, get_al(c), qa0);
     return get_al(c) != qa0;
 }
@@ -147,7 +147,7 @@ static bool nibble_mismatch(machine *m, cpu *c)
 static void apply_rejections(machine *m, cpu *c)
 {
     /* Each test still runs after a zero store: P and Q can alias the frame. */
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_A), FIELD_100);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_A), PR_CHARACTER_HANDS_IN_USE);
     clear_ah(c);
     c->dx = c->ax;
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, LOCAL_11));
@@ -158,11 +158,11 @@ static void apply_rejections(machine *m, cpu *c)
     if (nibble_mismatch(m, c))
         frame_store8(m, c, VALUE, 0);
 
-    uint8_t p3d = record_byte(m, c, ARG_6, FIELD_3D);
+    uint8_t p3d = record_byte(m, c, PR_ARG_CANDIDATE_ITEM_FAR, PR_ITEM_EFFECT_BYTE);
     cmp8(c, p3d, 0x53);
     if (p3d == 0x53)
         frame_store8(m, c, VALUE, 0);
-    uint8_t p36 = record_byte(m, c, ARG_6, FIELD_36);
+    uint8_t p36 = record_byte(m, c, PR_ARG_CANDIDATE_ITEM_FAR, PR_ITEM_CURSE_MARKER);
     cmp8(c, p36, 0);
     if (p36 != 0)
         frame_store8(m, c, VALUE, 0);

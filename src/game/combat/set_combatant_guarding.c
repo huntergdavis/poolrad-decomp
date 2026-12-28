@@ -13,10 +13,10 @@ enum {
     LOCAL_SAVED_AL = -1,
     LOCAL_GUARDING_TEXT = -0xA,
     CS_GUARDING = 0x267D,
-    FIELD_108 = 0x108, /* UNKNOWN: FIELD_108 - far pointer to the record updated after 2637 */
-    /* UNKNOWN: FIELD_7 - byte set to 1 in the linked record.
-     * GUESS: guarding flag; because the write immediately precedes use of the Guarding literal. */
-    FIELD_7 = 7,
+    PR_CHARACTER_RUNTIME_LINK = 0x108, /* Resolved: PR_CHARACTER_RUNTIME_LINK - Character runtime far pointer reloaded after turn reset for guard-state write. */
+    /* Resolved: PR_COMBAT_LINK_GUARDING_FLAG - Combat-linked guarding flag set after returning action reset.
+ */
+    PR_COMBAT_LINK_GUARDING_FLAG = 7,
 };
 
 static void res_00ba_2686(machine *m, cpu *c)
@@ -29,8 +29,8 @@ static void res_00ba_2686(machine *m, cpu *c)
     frame_store8(m, c, LOCAL_SAVED_AL, get_al(c));
 
     c->di = les(m, c, c->ss, frame_address(c, ARG_RECORD));
-    c->di = les(m, c, c->es, (uint16_t)(c->di + FIELD_108));
-    wr8(m, c->es, (uint16_t)(c->di + FIELD_7), 1);
+    c->di = les(m, c, c->es, (uint16_t)(c->di + PR_CHARACTER_RUNTIME_LINK));
+    wr8(m, c->es, (uint16_t)(c->di + PR_COMBAT_LINK_GUARDING_FLAG), 1);
 
     /* UNKNOWN: call_near_1693 - takes the far address of the StrLoad copy; AL is discarded */
     if (!dos16_call_copy_cs_literal_then_call(

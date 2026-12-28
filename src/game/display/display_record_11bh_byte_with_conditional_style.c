@@ -15,12 +15,12 @@ enum {
     LOCAL_STYLE = -1,
     LOCAL_TEXT = -0x102,
     PR_CHARACTER_MAXIMUM_HP = 0x32,   /* byte used as the unsigned style threshold */
-    FIELD_11B = 0x11B, /* UNKNOWN: FIELD_11B - displayed byte; sources disagree on its meaning */
+    PR_CHARACTER_CURRENT_HP = 0x11B, /* Resolved: PR_CHARACTER_CURRENT_HP - Current HP shown by the resident character display leaf. */
 };
 
 static void select_print_style(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_NODE), FIELD_11B);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_NODE), PR_CHARACTER_CURRENT_HP);
     c->di = les(m, c, c->ss, frame_address(c, ARG_NODE));
     uint8_t threshold = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_MAXIMUM_HP));
     cmp8(c, get_al(c), threshold);
@@ -47,7 +47,7 @@ static void res_00ba_0973(machine *m, cpu *c)
     push_byte_arg(m, c, frame_byte(m, c, ARG_X));
     push_print_y_and_style(m, c);
     dos16_push_ss_di_offset(m, c, frame_address(c, LOCAL_TEXT));
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_NODE), FIELD_11B);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_NODE), PR_CHARACTER_CURRENT_HP);
     push16(m, c, c->ax);
     if (!call_near_1037(m, c, 0x09BE))
         return;

@@ -11,7 +11,7 @@ enum {
     PR_ITEM_MODIFIER = 0x32,   /* nonzero node byte permits the increase */
     PR_ITEM_UNIT_ENCUMBRANCE = 0x37,   /* node word compared with 150, 151 and 399 */
     PR_CHARACTER_BASE_MOVEMENT_RATE = 0x72,   /* character byte copied for the lowest range */
-    FIELD_11C = 0x11C, /* UNKNOWN: FIELD_11C - character byte set from +72h, 9 or 6 */
+    PR_CHARACTER_MOVEMENT_RATE = 0x11C, /* Resolved: PR_CHARACTER_MOVEMENT_RATE - Working movement-rate byte written for a slot-two item. */
     SLOT_CODE_TABLE = 0x5582,
 };
 
@@ -32,7 +32,7 @@ static void set_base_byte(machine *m, cpu *c)
     cmp16(c, c->ax, 150);
     if (c->ax <= 150) {
         dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_BASE_MOVEMENT_RATE);
-        dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_11C);
+        dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_MOVEMENT_RATE);
         return;
     }
 
@@ -41,12 +41,12 @@ static void set_base_byte(machine *m, cpu *c)
         cmp16(c, c->ax, 399);
         if (c->ax <= 399) {
             c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
-            wr8(m, c->es, (uint16_t)(c->di + FIELD_11C), 9);
+            wr8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_MOVEMENT_RATE), 9);
             return;
         }
     }
     c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
-    wr8(m, c->es, (uint16_t)(c->di + FIELD_11C), 6);
+    wr8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_MOVEMENT_RATE), 6);
 }
 
 static void add_three_if_eligible(machine *m, cpu *c)
@@ -58,15 +58,15 @@ static void add_three_if_eligible(machine *m, cpu *c)
         return;
 
     c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
-    uint8_t current = rd8(m, c->es, (uint16_t)(c->di + FIELD_11C));
+    uint8_t current = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_MOVEMENT_RATE));
     cmp8(c, current, 9);
     if (current > 9)
         return;
 
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_11C);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_MOVEMENT_RATE);
     clear_ah(c);
     c->ax = add16(c, c->ax, 3);
-    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_11C);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_MOVEMENT_RATE);
 }
 
 static void res_00ba_01fb(machine *m, cpu *c)

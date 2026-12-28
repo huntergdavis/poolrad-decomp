@@ -16,7 +16,7 @@ enum {
     SAVED_MEMBER_SEG = -8,
     SAVED_MEMBER_OFF = -0x0A,
 
-    FIELD_78 = 0x78,     /* UNKNOWN: FIELD_78 - unsigned member byte used as the inclusive upper bound for the roll */
+    PR_MEMBER_DERIVED_ENTRY_TWO = 0x78,     /* Resolved: PR_MEMBER_DERIVED_ENTRY_TWO - Derived member-table entry two used as inclusive door-P roll threshold. */
     NEXT_OFF = 0x104,
     NEXT_SEG = 0x106,
     MEMBER_BUSY = 0x10C,
@@ -53,7 +53,7 @@ static bool member_failed(machine *m, cpu *c)
         return false;
 
     c->di = les(m, c, c->ss, frame_address(c, SAVED_MEMBER_OFF));
-    uint8_t threshold = rd8(m, c->es, (uint16_t)(c->di + FIELD_78));
+    uint8_t threshold = rd8(m, c->es, (uint16_t)(c->di + PR_MEMBER_DERIVED_ENTRY_TWO));
     cmp8(c, get_al(c), threshold);
     if (get_al(c) > threshold)
         return true;

@@ -17,28 +17,28 @@ enum {
     SAVED_CC_2E = -0xA,
     CHECK_DIRECTION = -0xB,
 
-    FIELD_CC = 0xCC,    /* UNKNOWN: FIELD_CC - first slot's far pointer, nil or checked via +2E. */
-    FIELD_D4 = 0xD4,    /* UNKNOWN: FIELD_D4 - first slot's far pointer, nil or checked for +2E = 32h. */
-    FIELD_2E = 0x2E,    /* UNKNOWN: FIELD_2E - byte tested through the two pointers against different codes. */
-    FIELD_9C = 0x9C,    /* UNKNOWN: FIELD_9C - signed byte in the first slot required to be positive. */
-    FIELD_108 = 0x108,  /* UNKNOWN: FIELD_108 - far link in the second slot used before and after +263D. */
-    FIELD_F = 0xF,      /* UNKNOWN: FIELD_F - linked byte required to exceed 1 unsigned. */
-    FIELD_9 = 9,        /* UNKNOWN: FIELD_9 - linked byte compared with the returned direction. */
+    PR_CHARACTER_READIED_WEAPON_OFF = 0xCC,    /* Resolved: PR_CHARACTER_READIED_WEAPON_OFF - First combat character's slot-zero readied weapon far-link offset for eligibility gate. */
+    PR_CHARACTER_READIED_SLOT_TWO_OFF = 0xD4,    /* Resolved: PR_CHARACTER_READIED_SLOT_TWO_OFF - Offset of source character readied-equipment slot 2 used by linked-direction eligibility. */
+    PR_ITEM_TYPE = 0x2E,    /* Resolved: PR_ITEM_TYPE - Item type codes of two equipment slots in the direction gate. */
+    PR_CHARACTER_LEVEL_DISPLAY_SLOT_6 = 0x9C,    /* Resolved: PR_CHARACTER_LEVEL_DISPLAY_SLOT_6 - Character level-display slot 6 used as signed-positive gate in direction predicate. */
+    PR_COMBATANT_RUNTIME_LINK = 0x108,  /* Resolved: PR_COMBATANT_RUNTIME_LINK - Other combatant's runtime far pointer for pre/post direction checks. */
+    PR_TARGET_COMBAT_LINK_DIRECTION_UPDATE_COUNT = 0xF,      /* Resolved: PR_TARGET_COMBAT_LINK_DIRECTION_UPDATE_COUNT - Target combat-link direction-update counter used as a more-than-one gate. */
+    PR_COMBAT_LINK_DIRECTION = 9,        /* Resolved: PR_COMBAT_LINK_DIRECTION - Combat-linked direction comparison byte read after direction search. */
 };
 
 static void save_first_slot_links(machine *m, cpu *c)
 {
-    dos16_les_di_read_ax_dx(m, c, c->ss, frame_address(c, ARG_FIRST_SLOT), FIELD_CC, FIELD_CC + 2);
+    dos16_les_di_read_ax_dx(m, c, c->ss, frame_address(c, ARG_FIRST_SLOT), PR_CHARACTER_READIED_WEAPON_OFF, PR_CHARACTER_READIED_WEAPON_OFF + 2);
     frame_store16(m, c, CC_OFFSET, c->ax);
     frame_store16(m, c, CC_SEGMENT, c->dx);
     c->ax = frame_word(m, c, CC_OFFSET);
     c->ax = or16(c, c->ax, frame_word(m, c, CC_SEGMENT));
     if (c->ax != 0) {
-        dos16_les_di_read_al(m, c, c->ss, frame_address(c, CC_OFFSET), FIELD_2E);
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, CC_OFFSET), PR_ITEM_TYPE);
         frame_store8(m, c, SAVED_CC_2E, get_al(c));
     }
 
-    dos16_les_di_read_ax_dx(m, c, c->ss, frame_address(c, ARG_FIRST_SLOT), FIELD_D4, FIELD_D4 + 2);
+    dos16_les_di_read_ax_dx(m, c, c->ss, frame_address(c, ARG_FIRST_SLOT), PR_CHARACTER_READIED_SLOT_TWO_OFF, PR_CHARACTER_READIED_SLOT_TWO_OFF + 2);
     frame_store16(m, c, D4_OFFSET, c->ax);
     frame_store16(m, c, D4_SEGMENT, c->dx);
 }
@@ -71,7 +71,7 @@ static bool cc_link_allowed(machine *m, cpu *c)
 static bool first_slot_allowed(machine *m, cpu *c)
 {
     c->di = les(m, c, c->ss, frame_address(c, ARG_FIRST_SLOT));
-    uint8_t first_9c = rd8(m, c->es, (uint16_t)(c->di + FIELD_9C));
+    uint8_t first_9c = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_LEVEL_DISPLAY_SLOT_6));
     cmp8(c, first_9c, 0);
     if ((int8_t)first_9c <= 0)
         return false;
@@ -80,7 +80,7 @@ static bool first_slot_allowed(machine *m, cpu *c)
     c->ax = or16(c, c->ax, frame_word(m, c, D4_SEGMENT));
     if (c->ax != 0) {
         c->di = les(m, c, c->ss, frame_address(c, D4_OFFSET));
-        uint8_t code = rd8(m, c->es, (uint16_t)(c->di + FIELD_2E));
+        uint8_t code = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_TYPE));
         cmp8(c, code, 0x32);
         if (code != 0x32)
             return false;
@@ -91,7 +91,7 @@ static bool first_slot_allowed(machine *m, cpu *c)
 static uint8_t second_link_byte(machine *m, cpu *c, uint16_t field)
 {
     c->di = les(m, c, c->ss, frame_address(c, ARG_SECOND_SLOT));
-    c->di = les(m, c, c->es, (uint16_t)(c->di + FIELD_108));
+    c->di = les(m, c, c->es, (uint16_t)(c->di + PR_COMBATANT_RUNTIME_LINK));
     return rd8(m, c->es, (uint16_t)(c->di + field));
 }
 
@@ -101,7 +101,7 @@ static bool direction_matches(machine *m, cpu *c)
     cmp8(c, enabled, 0);
     if (!enabled)
         return false;
-    uint8_t linked_f = second_link_byte(m, c, FIELD_F);
+    uint8_t linked_f = second_link_byte(m, c, PR_TARGET_COMBAT_LINK_DIRECTION_UPDATE_COUNT);
     cmp8(c, linked_f, 1);
     if (linked_f <= 1)
         return false;
@@ -111,7 +111,7 @@ static bool direction_matches(machine *m, cpu *c)
     push_frame_far_pointer(m, c, ARG_SECOND_SLOT);
     if (!call_near_263D(m, c, 0x261C))
         return false;
-    uint8_t linked_9 = second_link_byte(m, c, FIELD_9);
+    uint8_t linked_9 = second_link_byte(m, c, PR_COMBAT_LINK_DIRECTION);
     cmp8(c, get_al(c), linked_9);
     return get_al(c) == linked_9;
 }

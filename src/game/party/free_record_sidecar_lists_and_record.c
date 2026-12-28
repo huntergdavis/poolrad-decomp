@@ -12,8 +12,8 @@ enum {
     LIST_CURSOR = -8, LIST_NODE = -4,
     EFFECT_CURSOR = -0x10, EFFECT_NODE = -0xC,
 
-    FIELD_108 = 0x108, /* UNKNOWN: FIELD_108 - far pointer to an optional 0x16-byte block */
-    FIELD_C8 = 0xC8,   /* UNKNOWN: FIELD_C8 - far head of the list of 0x3F-byte nodes */
+    PR_CHARACTER_RUNTIME_LINK = 0x108, /* Resolved: PR_CHARACTER_RUNTIME_LINK - Optional character runtime sidecar pointer freed with size 0x16. */
+    PR_CHARACTER_INVENTORY_HEAD_OFF = 0xC8,   /* Resolved: PR_CHARACTER_INVENTORY_HEAD_OFF - Saved member's inventory head offset initiating 3Fh-node release. */
     CHAR_EFFECT_LIST_HEAD = 0x7F,
     LIST_NEXT = 0x2A,
     EFFECT_NEXT = 5
@@ -21,13 +21,13 @@ enum {
 
 static bool free_optional_block(machine *m, cpu *c)
 {
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, SAVED_RECORD), FIELD_108);
-    c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + FIELD_108 + 2)));
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, SAVED_RECORD), PR_CHARACTER_RUNTIME_LINK);
+    c->ax = or16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + PR_CHARACTER_RUNTIME_LINK + 2)));
     if (c->ax == 0)
         return true;
 
     c->di = les(m, c, c->ss, frame_address(c, SAVED_RECORD));
-    push_far_pointer_at(m, c, c->es, (uint16_t)(c->di + FIELD_108));
+    push_far_pointer_at(m, c, c->es, (uint16_t)(c->di + PR_CHARACTER_RUNTIME_LINK));
     push_word_arg(m, c, 0x16);
     return call_0AF8_0254(m, c, 0x0034); /* FreeMem */
 }
@@ -76,7 +76,7 @@ static void ovl_006c_0000(machine *m, cpu *c)
 
     if (!free_optional_block(m, c))
         return;
-    if (!free_list(m, c, FIELD_C8, LIST_CURSOR, LIST_NODE, LIST_NEXT, 0x3F, 0x007B))
+    if (!free_list(m, c, PR_CHARACTER_INVENTORY_HEAD_OFF, LIST_CURSOR, LIST_NODE, LIST_NEXT, 0x3F, 0x007B))
         return;
     if (!free_list(m, c, CHAR_EFFECT_LIST_HEAD, EFFECT_CURSOR, EFFECT_NODE, EFFECT_NEXT, 9, 0x00C3))
         return;

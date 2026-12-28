@@ -9,7 +9,7 @@ DOS16_CALL_FAR(00B0, 0048)
 enum {
     MASK_ARG = 6, RECORD_ARG = 8,
     INDEX = -4, TOTAL = -3, ROLL = -2, RESULT = -1,
-    FIELD_96 = 0x96, /* UNKNOWN: FIELD_96 - indexed signed bytes; only positive entries contribute */
+    PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE = 0x96, /* Resolved: PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE - Indexed character level-slot bytes admitting masked rolls and level-one floor. */
     SELECTION_BITS = 0x05DE,
     DICE_COUNTS = 0x08B6,
     DIE_RANGES = 0x08BE
@@ -22,7 +22,7 @@ static uint8_t read_record_entry(machine *m, cpu *c, int record, int index)
     cbw(c);
     c->di = les(m, c, c->ss, frame_address(c, record));
     c->di = add16(c, c->di, c->ax);
-    return rd8(m, c->es, (uint16_t)(c->di + FIELD_96));
+    return rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE));
 }
 
 static bool advance_record_index(machine *m, cpu *c, int index)

@@ -16,7 +16,7 @@ enum {
     LOC_CANDIDATE_OFF = -0xC,
     LOC_CANDIDATE_SEG = -0xA,
     LOC_VISITED = -0xE,
-    FIELD_29 = 0x29, /* UNKNOWN: FIELD_29 - nonzero byte makes this node a candidate. */
+    PR_DISPLAY_LIST_HEADING_MARKER = 0x29, /* Resolved: PR_DISPLAY_LIST_HEADING_MARKER - Display-list heading marker used to remember last heading in signed bounded walk. */
     NODE_NEXT_OFF = 0x2A,
     NODE_NEXT_SEG = 0x2C
 };
@@ -56,7 +56,7 @@ static bool below_visit_bound(machine *m, cpu *c)
 static bool node_is_flagged(machine *m, cpu *c, int pointer_slot)
 {
     c->di = les(m, c, c->ss, frame_address(c, pointer_slot));
-    uint8_t flag = rd8(m, c->es, (uint16_t)(c->di + FIELD_29));
+    uint8_t flag = rd8(m, c->es, (uint16_t)(c->di + PR_DISPLAY_LIST_HEADING_MARKER));
     cmp8(c, flag, 0);
     return flag != 0;
 }

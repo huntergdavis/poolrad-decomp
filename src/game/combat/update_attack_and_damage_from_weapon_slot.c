@@ -19,16 +19,16 @@ enum {
     ADJUSTMENT = -6,
 
     PR_CHARACTER_BASE_ATTACK_RATING = 0x2D,   /* character byte copied to +110h */
-    FIELD_2E = 0x2E,   /* UNKNOWN: FIELD_2E - character byte tested for 2 before the extra increment */
+    PR_CHARACTER_RACE = 0x2E,   /* Resolved: PR_CHARACTER_RACE - Character race-selection code checked for 2 before an extra increment. */
     NODE_TABLE_INDEX = 0x2E,
-    FIELD_32 = 0x32,   /* UNKNOWN: FIELD_32 - signed byte contributed by each selected node */
+    PR_ITEM_MODIFIER = 0x32,   /* Resolved: PR_ITEM_MODIFIER - Signed item modifier contributions to attack/damage adjustments. */
     SLOT_ZERO = 0xCC,
     INDEX_49_PTR = 0xF8,
     INDEX_1C_PTR = 0xFC,
-    FIELD_110 = 0x110, /* UNKNOWN: FIELD_110 - byte adjusted from +2Dh, calls and node bytes */
-    FIELD_115 = 0x115, /* UNKNOWN: FIELD_115 - copy of the table byte at 558Bh plus row offset */
+    PR_CHARACTER_ATTACK_RATING = 0x110, /* Resolved: PR_CHARACTER_ATTACK_RATING - Adjusted attack-rating byte seeded and modified on the nonnil weapon-slot path. */
+    PR_CHARACTER_WORKING_DICE_COUNT_INDEX_ONE = 0x115, /* Resolved: PR_CHARACTER_WORKING_DICE_COUNT_INDEX_ONE - Character's index-one working damage dice count from readied weapon type row. */
     PR_CHARACTER_DAMAGE_DIE_SIDES = 0x117, /* copy of the table byte at 558Ch plus row offset */
-    FIELD_119 = 0x119, /* UNKNOWN: FIELD_119 - signed byte adjusted from the table and node bytes */
+    PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER = 0x119, /* Resolved: PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER - Primary damage modifier byte seeded and adjusted on nonnil weapon-slot path. */
 
     DS_558B = 0x558B, /* UNKNOWN: DS_558B - byte column copied to +115h */
     DS_558C = 0x558C, /* UNKNOWN: DS_558C - byte column copied to +117h */
@@ -62,10 +62,10 @@ static void add_al_to_110(machine *m, cpu *c)
 {
     cbw(c);
     c->dx = c->ax;
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_110);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ATTACK_RATING);
     clear_ah(c);
     c->ax = add16(c, c->ax, c->dx);
-    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_110);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ATTACK_RATING);
 }
 
 /* Here both bytes are sign-extended before the addition. */
@@ -73,10 +73,10 @@ static void add_al_to_119(machine *m, cpu *c)
 {
     cbw(c);
     c->dx = c->ax;
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_119);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER);
     cbw(c);
     c->ax = add16(c, c->ax, c->dx);
-    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_119);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER);
 }
 
 static bool apply_pair_adjustments(machine *m, cpu *c, uint16_t ret_1282, uint16_t ret_1325)
@@ -98,7 +98,7 @@ static bool apply_pair_adjustments(machine *m, cpu *c, uint16_t ret_1282, uint16
 static bool initialize_adjusted_bytes(machine *m, cpu *c)
 {
     dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_BASE_ATTACK_RATING);
-    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_110);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ATTACK_RATING);
     if (table_flag(m, c, 2)) {
         push_frame_far_pointer(m, c, CHARACTER);
         /* UNKNOWN: call_near_1168 - takes the far character pointer; AL adjusts +110h */
@@ -107,7 +107,7 @@ static bool initialize_adjusted_bytes(machine *m, cpu *c)
         add_al_to_110(m, c);
     }
 
-    copy_table_byte(m, c, DS_558D, FIELD_119);
+    copy_table_byte(m, c, DS_558D, PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER);
     if (table_flag(m, c, 4))
         return apply_pair_adjustments(m, c, 0x00A9, 0x00CA);
     return true;
@@ -123,7 +123,7 @@ static bool slot_present(machine *m, cpu *c, uint16_t slot)
 static void add_node_adjustment(machine *m, cpu *c, uint16_t slot)
 {
     c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
-    dos16_les_di_read_al(m, c, c->es, (uint16_t)(c->di + slot), FIELD_32);
+    dos16_les_di_read_al(m, c, c->es, (uint16_t)(c->di + slot), PR_ITEM_MODIFIER);
     cbw(c);
     c->dx = c->ax;
     set_al(c, frame_byte(m, c, ADJUSTMENT));
@@ -134,7 +134,7 @@ static void add_node_adjustment(machine *m, cpu *c, uint16_t slot)
 
 static void sum_node_adjustments(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), FIELD_32);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), PR_ITEM_MODIFIER);
     frame_store8(m, c, ADJUSTMENT, get_al(c));
 
     /* The high-bit test compares the memory byte directly, without loading AL. */
@@ -157,7 +157,7 @@ static uint8_t compare_node_index(machine *m, cpu *c, uint8_t bound)
 static bool needs_extra_increment(machine *m, cpu *c)
 {
     c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
-    uint8_t selector = rd8(m, c->es, (uint16_t)(c->di + FIELD_2E));
+    uint8_t selector = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_RACE));
     cmp8(c, selector, 2);
     if (selector != 2)
         return false;
@@ -194,7 +194,7 @@ static bool update_from_slot_zero(machine *m, cpu *c)
     set_al(c, frame_byte(m, c, ADJUSTMENT));
     add_al_to_110(m, c);
 
-    copy_table_byte(m, c, DS_558B, FIELD_115);
+    copy_table_byte(m, c, DS_558B, PR_CHARACTER_WORKING_DICE_COUNT_INDEX_ONE);
     copy_table_byte(m, c, DS_558C, PR_CHARACTER_DAMAGE_DIE_SIDES);
     return true;
 }
