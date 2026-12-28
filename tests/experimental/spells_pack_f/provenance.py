@@ -24,8 +24,8 @@ PAIR = {
          '2ee5a155c38e81d8a96e1857f5c31990985c6bd6430f882fd351e34084584fa0'),
         ('537a4563656c53fb5bdc5e0da38e73efbdf4f9d3',
          '4fe4fbf4aa0323d320cbb8db8fde9a6e3575819db0004e124a2f3c4b705fac45'),
-        ('0de7404931e73a491582d12d6189b3a1984c0a1e',
-         '072a8055a0eda05e157ed78dcfeedd6cda6f6ef5743fe5770c12b96f9fc231a3')),
+        ('7828ce3afdd0f9d8ed2746e2e69c57b9e2ac5135',
+         '317da537690c0ee7ce43fc045b71034e485c0f347ff0483413fd63cc70bbf38f')),
 }
 INHERITED_SET = '110e73e4f15fa65736f7572c2e4df69bd555d2c837b64bb5ab3ffd7691b139b5'
 ORIGINAL_INHERITED = '34a3ae42ba89fe85c5767019d4c111e76608dd786e7e54ca54ba38dc7ee4ad0c'
@@ -82,8 +82,10 @@ def paired_pin():
     require(all(digest(git('show',BASE+':'+p))==spec[0][1] for p,spec in PAIR.items()),
             'old F pair pin drift')
     expected={path:('100644',spec[phase][0]) for path,spec in PAIR.items()}
-    require(tree_entries(pin,PAIR)==tree_entries('HEAD',PAIR)==index_entries(PAIR)==expected,
-            'F dependency pair tracked mode or object drift')
+    working={path:(working_mode(path),git('hash-object','--no-filters','--',path).decode().strip())
+             for path in PAIR}
+    require(tree_entries(pin,PAIR)==tree_entries('HEAD',PAIR)==index_entries(PAIR)==working==expected,
+            'F dependency pair working, tracked or snapshot mode/object drift')
     return dict(pin=pin,tree=tree,base=BASE,pair={p:spec[phase][1] for p,spec in PAIR.items()})
 
 
