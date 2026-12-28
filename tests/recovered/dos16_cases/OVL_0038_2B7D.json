@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2B7D",
- "source": "src/recovered/overlay_u38_handler_2b7d_dos16.c",
- "symbol": "pr_ovl_0038_2b7d",
+ "source": "src/game/spells/clear_pending_damage_for_member_byte_gate.c",
+ "symbol": "pr_clear_pending_damage_for_member_byte_gate",
  "unit": 56,
  "start": 11133,
  "end": 11208,

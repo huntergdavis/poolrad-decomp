@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1355",
- "source": "src/recovered/overlay_u38_handler_1355_dos16.c",
- "symbol": "pr_ovl_0038_1355",
+ "source": "src/game/spells/effect_slot_54_noop.c",
+ "symbol": "pr_effect_slot_54_noop",
  "unit": 56,
  "start": 4949,
  "end": 4956,

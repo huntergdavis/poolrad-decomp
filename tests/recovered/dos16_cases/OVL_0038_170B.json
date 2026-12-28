@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_170B",
- "source": "src/recovered/overlay_u38_handler_170b_dos16.c",
- "symbol": "pr_ovl_0038_170b",
+ "source": "src/game/spells/poison_worker_wrapper_mode_feh.c",
+ "symbol": "pr_poison_worker_wrapper_mode_feh",
  "unit": 56,
  "start": 5899,
  "end": 5919,

@@ -999,7 +999,7 @@ static int range_adapter(call_t *m, int second)
     }
     if (second) {
         ws.b6816 = st.b6816; ws.b682a = gate;
-        if (pr_u38_entry81(&ws, rec, residue, &paths, &bracket) != PR_U38_OK) return 1;
+        if (pr_categories_2_4_constitution_saving_roll_modifier(&ws, rec, residue, &paths, &bracket) != PR_U38_OK) return 1;
         st.b6816 = ws.b6816;
     } else if (pr_u38_entry75(&st, rec, residue, &paths, &bracket) != PR_U38_OK) return 1;
     if (paths & PR_U38_PATH_EFFECT) {
@@ -1020,7 +1020,7 @@ static int h_2e37(call_t *m)
     chain_t x = {m, 0, 1, {0}}; cpu_t *c = m->cpu; pr_u38_walk_status status;
     frame_enter(m); c->sp = (uint16_t)(c->bp - 6u);
     st.b681e = ds8(m->ram, c, 0x681Eu); chain_record(m, rec);
-    status = pr_u38_entry110(&st, rec, chain_resolve, &x, m->lim->loopbacks, &nodes, &matched);
+    status = pr_linked_inventory_target_veto_scan(&st, rec, chain_resolve, &x, m->lim->loopbacks, &nodes, &matched);
     if (status == PR_U38_WALK_ARGUMENT) return (int)status;
     ds_set8(m->ram, c, 0x681Eu, st.b681e);
     if (c->ax == 0u) logic16_flags(c, c->ax); else sub8_flags(c, st.b681e, 0u);

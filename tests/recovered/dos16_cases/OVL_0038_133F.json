@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_133F",
- "source": "src/recovered/overlay_u38_handler_133f_dos16.c",
- "symbol": "pr_ovl_0038_133f",
+ "source": "src/game/spells/shared_character_target_reset.c",
+ "symbol": "pr_shared_character_target_reset",
  "unit": 56,
  "start": 4927,
  "end": 4949,

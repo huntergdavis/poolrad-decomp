@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_0400",
- "source": "src/recovered/overlay_u38_handler_0400_dos16.c",
- "symbol": "pr_ovl_0038_0400",
+ "source": "src/game/spells/charm_person_side_state_callback.c",
+ "symbol": "pr_charm_person_side_state_callback",
  "unit": 56,
  "start": 1024,
  "end": 1210,

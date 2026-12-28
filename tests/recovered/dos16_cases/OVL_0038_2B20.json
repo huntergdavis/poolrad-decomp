@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2B20",
- "source": "src/recovered/overlay_u38_handler_2b20_dos16.c",
- "symbol": "pr_ovl_0038_2b20",
+ "source": "src/game/spells/set_pending_damage_to_roll_plus_one_on_link_match.c",
+ "symbol": "pr_set_pending_damage_to_roll_plus_one_on_link_match",
  "unit": 56,
  "start": 11040,
  "end": 11107,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_39D2",
- "source": "src/recovered/overlay_u5e_handler_39d2_dos16.c",
- "symbol": "pr_ovl_005e_39d2",
+ "source": "src/game/spells/set_rake_parameters_and_dispatch_linked_target.c",
+ "symbol": "pr_set_rake_parameters_and_dispatch_linked_target",
  "unit": 94,
  "start": 14802,
  "end": 14982,

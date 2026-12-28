@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1AAA",
- "source": "src/recovered/overlay_u38_handler_1aaa_dos16.c",
- "symbol": "pr_ovl_0038_1aaa",
+ "source": "src/game/spells/dispatch_effect_variants_to_matching_party_records.c",
+ "symbol": "pr_dispatch_effect_variants_to_matching_party_records",
  "unit": 56,
  "start": 6826,
  "end": 7057,

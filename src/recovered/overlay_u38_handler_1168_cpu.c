@@ -1,4 +1,4 @@
-/* SUPERSEDED for OVL_0038_1168 by overlay_u38_handler_1168_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U38 [1168,11F9), 145 bytes. Evidence: docs/re/U38_HANDLER_1168_CPU.md. */
+/* SUPERSEDED for OVL_0038_1168 by src/game/spells/disease_linked_damage_refresh_stage.c; kept for its own tests and audits. */ /* GAME.OVR U38 [1168,11F9), 145 bytes. Evidence: docs/re/U38_HANDLER_1168_CPU.md. */
 #include "poolrad/recovered/overlay_u38_handler_1168_cpu.h"
 
 #include "poolrad/recovered/overlay_u9e_list_append_0e52_cpu.h"

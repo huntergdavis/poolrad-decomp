@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1472",
- "source": "src/recovered/overlay_u38_handler_1472_dos16.c",
- "symbol": "pr_ovl_0038_1472",
+ "source": "src/game/spells/append_fixed_effect_62h_payload.c",
+ "symbol": "pr_append_fixed_effect_62h_payload",
  "unit": 56,
  "start": 5234,
  "end": 5264,

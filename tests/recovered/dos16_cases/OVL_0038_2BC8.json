@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2BC8",
- "source": "src/recovered/overlay_u38_handler_2bc8_dos16.c",
- "symbol": "pr_ovl_0038_2bc8",
+ "source": "src/game/spells/gate_avoidance_threshold_50_by_link_byte.c",
+ "symbol": "pr_gate_avoidance_threshold_50_by_link_byte",
  "unit": 56,
  "start": 11208,
  "end": 11281,

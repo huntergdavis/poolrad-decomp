@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1086",
- "source": "src/recovered/overlay_u38_handler_1086_dos16.c",
- "symbol": "pr_ovl_0038_1086",
+ "source": "src/game/spells/gate_threshold_100_avoidance_by_selected_target.c",
+ "symbol": "pr_gate_threshold_100_avoidance_by_selected_target",
  "unit": 56,
  "start": 4230,
  "end": 4289,

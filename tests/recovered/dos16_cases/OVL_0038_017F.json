@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_017F",
- "source": "src/recovered/overlay_u38_handler_017f_dos16.c",
- "symbol": "pr_ovl_0038_017f",
+ "source": "src/game/spells/show_training_notice_and_request_effect_07h.c",
+ "symbol": "pr_show_training_notice_and_request_effect_07h",
  "unit": 56,
  "start": 383,
  "end": 451,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_07E0",
- "source": "src/recovered/overlay_u38_handler_07e0_dos16.c",
- "symbol": "pr_ovl_0038_07e0",
+ "source": "src/game/spells/spiritual_hammer_item_list_callback.c",
+ "symbol": "pr_spiritual_hammer_item_list_callback",
  "unit": 56,
  "start": 2016,
  "end": 2328,

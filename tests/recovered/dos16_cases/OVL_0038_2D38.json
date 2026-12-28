@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2D38",
- "source": "src/recovered/overlay_u38_handler_2d38_dos16.c",
- "symbol": "pr_ovl_0038_2d38",
+ "source": "src/game/spells/roll_pending_damage_on_link_match_then_apply_count_gate.c",
+ "symbol": "pr_roll_pending_damage_on_link_match_then_apply_count_gate",
  "unit": 56,
  "start": 11576,
  "end": 11656,

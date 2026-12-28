@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_070F",
- "source": "src/recovered/overlay_u38_handler_070f_dos16.c",
- "symbol": "pr_ovl_0038_070f",
+ "source": "src/game/spells/silence_target_state_callback.c",
+ "symbol": "pr_silence_target_state_callback",
  "unit": 56,
  "start": 1807,
  "end": 1892,

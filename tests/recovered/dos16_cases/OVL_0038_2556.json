@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2556",
- "source": "src/recovered/overlay_u38_handler_2556_dos16.c",
- "symbol": "pr_ovl_0038_2556",
+ "source": "src/game/spells/magic_missile_or_damage_flag_pending_clear.c",
+ "symbol": "pr_magic_missile_or_damage_flag_pending_clear",
  "unit": 56,
  "start": 9558,
  "end": 9634,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2610",
- "source": "src/recovered/overlay_u38_handler_2610_dos16.c",
- "symbol": "pr_ovl_0038_2610",
+ "source": "src/game/spells/clear_node_byte_and_dispatch_fall_notice_on_marked_record.c",
+ "symbol": "pr_clear_node_byte_and_dispatch_fall_notice_on_marked_record",
  "unit": 56,
  "start": 9744,
  "end": 9803,

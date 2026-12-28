@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_12FB",
- "source": "src/recovered/overlay_u38_handler_12fb_dos16.c",
- "symbol": "pr_ovl_0038_12fb",
+ "source": "src/game/spells/gated_effect_node_healing_and_notice.c",
+ "symbol": "pr_gated_effect_node_healing_and_notice",
  "unit": 56,
  "start": 4859,
  "end": 4927,

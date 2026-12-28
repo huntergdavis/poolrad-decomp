@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2AE6",
- "source": "src/recovered/overlay_u38_handler_2ae6_dos16.c",
- "symbol": "pr_ovl_0038_2ae6",
+ "source": "src/game/spells/halve_pending_damage_for_positive_target_byte_32h.c",
+ "symbol": "pr_halve_pending_damage_for_positive_target_byte_32h",
  "unit": 56,
  "start": 10982,
  "end": 11040,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_3134",
- "source": "src/recovered/overlay_u38_handler_3134_dos16.c",
- "symbol": "pr_ovl_0038_3134",
+ "source": "src/game/spells/clear_record_byte_34h_and_show_gated_notice.c",
+ "symbol": "pr_clear_record_byte_34h_and_show_gated_notice",
  "unit": 56,
  "start": 12596,
  "end": 12666,

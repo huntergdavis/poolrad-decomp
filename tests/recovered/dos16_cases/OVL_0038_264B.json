@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_264B",
- "source": "src/recovered/overlay_u38_handler_264b_dos16.c",
- "symbol": "pr_ovl_0038_264b",
+ "source": "src/game/spells/clear_pending_damage_unless_target_bytes_block.c",
+ "symbol": "pr_clear_pending_damage_unless_target_bytes_block",
  "unit": 56,
  "start": 9803,
  "end": 9866,

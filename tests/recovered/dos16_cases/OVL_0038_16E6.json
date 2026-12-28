@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_16E6",
- "source": "src/recovered/overlay_u38_handler_16e6_dos16.c",
- "symbol": "pr_ovl_0038_16e6",
+ "source": "src/game/spells/dice_fed_paralysis_wrapper_1d9_plus_ten.c",
+ "symbol": "pr_dice_fed_paralysis_wrapper_1d9_plus_ten",
  "unit": 56,
  "start": 5862,
  "end": 5899,

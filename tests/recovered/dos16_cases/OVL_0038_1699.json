@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1699",
- "source": "src/recovered/overlay_u38_handler_1699_dos16.c",
- "symbol": "pr_ovl_0038_1699",
+ "source": "src/game/spells/roll_2d8_and_dispatch_paralysis_helper.c",
+ "symbol": "pr_roll_2d8_and_dispatch_paralysis_helper",
  "unit": 56,
  "start": 5785,
  "end": 5819,

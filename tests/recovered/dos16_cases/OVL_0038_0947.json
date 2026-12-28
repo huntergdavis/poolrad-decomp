@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_0947",
- "source": "src/recovered/overlay_u38_handler_0947_dos16.c",
- "symbol": "pr_ovl_0038_0947",
+ "source": "src/game/spells/increment_check_byte_for_matches_in_eight_linked_string_rows.c",
+ "symbol": "pr_increment_check_byte_for_matches_in_eight_linked_string_rows",
  "unit": 56,
  "start": 2375,
  "end": 2482,

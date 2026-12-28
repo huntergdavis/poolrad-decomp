@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_30A5",
- "source": "src/recovered/overlay_u38_handler_30a5_dos16.c",
- "symbol": "pr_ovl_0038_30a5",
+ "source": "src/game/spells/clear_item_byte_and_dispatch_actor_update_on_nibble_mismatch.c",
+ "symbol": "pr_clear_item_byte_and_dispatch_actor_update_on_nibble_mismatch",
  "unit": 56,
  "start": 12453,
  "end": 12571,

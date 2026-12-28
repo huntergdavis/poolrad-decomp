@@ -527,8 +527,8 @@
   "fixups": [],
   "id": "OVL_0038_12B2",
   "sha256": "fdc58872484dc92452c0eb042ec51727f3543e989c6fed48c30876899ddc061b",
-  "source": "src/recovered/overlay_u38_handler_12b2_dos16.c",
+  "source": "src/game/spells/dispatch_effect_update_on_bit_match_or_decrement_counters.c",
   "start": 4786,
-  "symbol": "pr_ovl_0038_12b2",
+  "symbol": "pr_dispatch_effect_update_on_bit_match_or_decrement_counters",
   "unit": 56
 }

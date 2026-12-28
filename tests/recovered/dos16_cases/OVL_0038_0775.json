@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_0775",
- "source": "src/recovered/overlay_u38_handler_0775_dos16.c",
- "symbol": "pr_ovl_0038_0775",
+ "source": "src/game/spells/slow_poison_gated_cleanup.c",
+ "symbol": "pr_slow_poison_gated_cleanup",
  "unit": 56,
  "start": 1909,
  "end": 2002,

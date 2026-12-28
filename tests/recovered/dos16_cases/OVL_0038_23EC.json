@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_23EC",
- "source": "src/recovered/overlay_u38_handler_23ec_dos16.c",
- "symbol": "pr_ovl_0038_23ec",
+ "source": "src/game/spells/conditional_paired_effect_list_attach_with_payload_roll.c",
+ "symbol": "pr_conditional_paired_effect_list_attach_with_payload_roll",
  "unit": 56,
  "start": 9196,
  "end": 9360,
