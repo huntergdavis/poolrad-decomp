@@ -18,7 +18,7 @@ enum {
     ARG_AMOUNT = 6,
     LOC_REMAINING = -2,
     LOC_MESSAGE = -0x2A,
-    PR_CHARACTER_PLATINUM_QUANTITY = 0x90, /* Resolved: PR_CHARACTER_PLATINUM_QUANTITY - Active character's platinum quantity word, credited by fixed-resource branch. */
+    PR_CHARACTER_COINS_PLATINUM = 0x90, /* Resolved: PR_CHARACTER_COINS_PLATINUM - Active character's platinum quantity word, credited by fixed-resource branch. */
 };
 
 /* +0054 supplies the limit test and remaining word. OVL_007F_0A88
@@ -32,7 +32,7 @@ static bool credit_live_member(machine *m, cpu *c, int amount_slot, uint16_t ret
 {
     c->ax = frame_word(m, c, amount_slot);
     load_live_member(m, c);
-    uint16_t offset = (uint16_t)(c->di + PR_CHARACTER_PLATINUM_QUANTITY);
+    uint16_t offset = (uint16_t)(c->di + PR_CHARACTER_COINS_PLATINUM);
     wr16(m, c->es, offset, add16(c, rd16(m, c->es, offset), c->ax));
 
     /* Reread both arguments after the first store, which may alias them. */

@@ -13479,7 +13479,7 @@ credit_active_record_and_pool_excess,routine,OVL_007F_0203,,proven,src/game/econ
 {
     c->ax = frame_word(m, c, amount_slot);
     load_live_member(m, c);
-    uint16_t offset = (uint16_t)(c->di + PR_CHARACTER_PLATINUM_QUANTITY);
+    uint16_t offset = (uint16_t)(c->di + PR_CHARACTER_COINS_PLATINUM);
     wr16(m, c->es, offset, add16(c, rd16(m, c->es, offset), c->ax));
 
     /* Reread both arguments after the first store, which may alias them. */

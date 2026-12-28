@@ -28,7 +28,7 @@ enum {
 
     POINTER_OFFSET = 0,
     POINTER_SEGMENT = 2,
-    PR_CHARACTER_MAXIMUM_HP = 0x32,    /* Resolved: PR_CHARACTER_MAXIMUM_HP - Character/combatant +0x11B upper-limit byte. */
+    PR_CHARACTER_MAXIMUM_HP = 0x32,    /* Resolved: PR_CHARACTER_MAXIMUM_HP - Character/combatant +0x32 upper-bound byte for +0x11B on intact character-slot links. */
     PR_FALLBACK_CHARACTER_CONDITION = 0x10C,  /* Resolved: PR_FALLBACK_CHARACTER_CONDITION - Fallback marker character condition byte tested against exclusion set. */
     PR_COMBATANT_SIDE = 0x10E,  /* Resolved: PR_COMBATANT_SIDE - Occupied-cell character side byte matched against the subject character's side. */
     PR_COMBATANT_CURRENT_HP = 0x11B,  /* Resolved: PR_COMBATANT_CURRENT_HP - Occupant current-HP byte used for neighbor candidate selection on intact character slot links. */
