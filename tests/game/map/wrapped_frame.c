@@ -92,7 +92,7 @@ static bool clock_call(void *ctx, uint16_t first, uint16_t second)
 
 static void run(machine *m, cpu *c)
 {
-    CommitFrame state = {.frame = {m, c}};
+    CommitFrame state = {.frame = pair_frame(m, c)};
     Frame *f = &state.frame;
     const MapCommitOps ops = {f, resident, axis, direction, wall, fill, cell, window_bit, clock_call};
     push(f, c->bp);

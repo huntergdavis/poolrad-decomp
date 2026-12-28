@@ -98,10 +98,62 @@ and both caps, including all CPU words and RAM, outside the 159-case count.
 The retained DOS16 callback path deliberately wraps the byte offset.
 Two separate C-to-C controls force the first roll to fail and abort on
 the second call, checking that contract without claiming original RNG
-execution. The CPU bridge still differs from retained C on separate
-empty-party stack probes: SP=0001 changes the saved-BP high-byte address;
-SP=FFFE changes the return CS. Those stack limits are not fixed here.
-No production code or caller is redirected.
+execution. No production code or caller is redirected.
+
+### 04DF stack operands (#2466)
+
+The [test frame](../../tests/game/map/pair_frame.h) distinguishes a
+16-bit starting offset from the bytes of a physical operand. In the
+composed CPU build, bytes within a word, LES or RETF advance physically
+with 20-bit wrap. The DOS16 callback contract wraps each byte offset.
+Twenty helper controls check both modes at FFFC–FFFF and 0000, including
+simultaneous 1 MiB crossings. These are synthetic C checks, not originals.
+
+* Save BP, set BP to SP, then allocate ten bytes. Store the member at
+  BP−5 with two MOVs. The nil check also uses two words. At 0504 a
+  **single LES** reads that member. Save its offset then segment at
+  BP−10, push 1 then 100 with AH intact and check the 0513 call site.
+  After the roll, reload BP−10 at 0518 for skill and conditionally at
+  0521 for busy. Reload the **cursor** at 0530 before the two distinct
+  link MOVs, then store the new cursor before testing the loopback cap.
+* Entry SP 0004/0009 puts a local at FFFD. Its second MOV starts at FFFF.
+  The old bridge misplaced the high byte but could read the intended
+  pointer back. At 0005/0006 and 000A/000B, the local starts at FFFE/FFFF.
+  Separate MOVs start the segment at 0000/0001, but a physical LES reads
+  it beyond FFFF. With SS=7000, 5000:1234 wins and 5200:1234 is busy.
+  The old bridge returned AL=1 and marks 04/7F instead of AL=0 and
+  00/FF. Matching the offset high-byte sentinels isolates LES from a
+  crossing offset store. Equal-busy records with different links isolate
+  the cursor reload; a skill-zero alternative skips the busy test.
+* On return, restore SP from BP. POP BP and RETF have separate starting
+  offsets. With an empty party, SP=0001 formerly misplaced the high byte
+  of saved BP at 20000 instead of 30000; SP=FFFE returned CS=A5A5
+  instead of 7001. The callback controls retain the DOS16 behavior.
+
+Outside the 159-case count, seven empty and 42 member probes compare
+status, all CPU words and 1 MiB at the bounded original stop, and compare
+the last-callee status between the two C builds. These include adjacent
+controls, a deliberately invalid call site (CODE), zero-loopback LIMIT
+and normal returns. Seventeen separate C-only callback comparisons
+check empty returns or a scripted roll followed by a refused first mark.
+They do not execute the original RNG. No comparison of every transient
+write, alias, possible SP, or live reachability is implied.
+
+### Related bridge audit
+
+The same LES helper handles the [loader and bash](MAP_LOADER_BASH.md).
+FreeMem arguments are still separate MOVs. The [step pair](MAP_STEP_PAIR.md)
+shares the stack and return helpers, not a stack-pointer LES. Its window
+pointers, the Up window and the packed query pointer use fixed DS offsets.
+The fixed-layout K comparison passes a host node and requires SP=8000;
+its local stores are not a general stack LES model. No other current
+map test adapter loads a far pointer from a variable stack slot.
+
+The static incoming P site is 0068:0ED7 (PUSH CS, near CALL; resume
+0EDA, store AL). The related sites are 0ECA/1009 to 0294, 102E to 073B,
+1066 to 0818, and 001C:0CE1 / 006F:1BDE via 03D5:0043 to 03BD:10C7.
+These sites do not rule out indirect entry or prove any other returned
+register, flag or stack word dead.
 
 ## Focused reproduction
 

@@ -82,16 +82,8 @@ static pr_u3bd_wallset_status move_page(void *ctx, uint16_t src, uint16_t dst, u
     cpu *c = f->c;
     write_word(f, c->ss, c->bp - 8, src);
     c->ax = position(f);
-    uint16_t offset = local(f, 6);
-#ifdef PAIR_PHYSICAL
-    /* 1168: LES reads one contiguous far pointer, unlike release's MOVs. */
-    size_t p = dos16_at(c->ss, (uint16_t)(c->bp - 6));
-    const size_t mask = PR_DOS16_RAM_SIZE - 1;
-    c->es = f->m->ram[(p + 2) & mask] | f->m->ram[(p + 3) & mask] << 8;
-#else
-    c->es = local(f, 4);
-#endif
-    pointer(f, c->es, add16(c, offset, c->ax));
+    stack_les(f, c->bp - 6);
+    pointer(f, c->es, add16(c, c->di, c->ax));
     c->di = les(f->m, c, c->ds, 0x6a5c);
     if (dst) c->di = add16(c, c->di, dst);
     push(f, c->es);
@@ -124,7 +116,7 @@ static uint8_t store_id(void *ctx)
 
 static void run(machine *m, cpu *c)
 {
-    Frame f = {m, c};
+    Frame f = pair_frame(m, c);
     const MapLoaderOps ops = {&f, request, notice, position, move_page, release, store_id};
     push(&f, c->bp);
     c->bp = c->sp;

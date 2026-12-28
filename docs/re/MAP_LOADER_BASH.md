@@ -135,9 +135,16 @@ retained DOS16 segments are 8800h, 9988h, AA99h and 4200h respectively.
 At FFFD only the high byte crosses; at FFFE and FFFF even the segment
 word's start must not wrap back to the bottom of SS.
 
-In total, eight of 20 directed loader traces and six of 14 bash traces
-split intentionally. No differences are filtered. Other routines' known
-edge cases are unchanged.
+The [shared test frame](../../tests/game/map/pair_frame.h) also loads the
+bash cursor and selection with one LES each. Ten extra **scripted** bash
+probes at entry SP 0003–000C stop at the field request or first roll.
+The locals at BP−5 and BP−10 cross at 0004–0006 and 0009–000B respectively.
+The word stores and LES reads have distinct boundaries. These checks do
+not extend the composed CPU's 0040–FFFC stack range.
+
+In total, eight of 20 directed loader traces and 12 of 24 bash traces
+split intentionally. No differences are filtered. See also the separate
+[04DF stack tests](MAP_BOUNDED_FOUR.md).
 
 The evidence does not establish equivalence for every memory access,
 alias, device, port, callback mutation, stack layout, or live route.
