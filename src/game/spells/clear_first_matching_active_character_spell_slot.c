@@ -8,9 +8,9 @@ enum {
     ARG_MATCH = 6,
     LOCAL_INDEX = -1,
     SLOT_COUNT = 21,
-    /* UNKNOWN: FIELD_17 - first of 21 byte slots.
-     * GUESS: spell slots; because the evidence file names this a spell-slot clear and spell code calls it. */
-    FIELD_17 = 0x17,
+    /* Resolved: PR_CHARACTER_SPELL_SLOTS_BASE - Active character's 21 spell-slot byte base for first exact-match clear.
+ */
+    PR_CHARACTER_SPELL_SLOTS_BASE = 0x17,
 };
 
 static uint16_t load_slot_address(machine *m, cpu *c)
@@ -18,7 +18,7 @@ static uint16_t load_slot_address(machine *m, cpu *c)
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, LOCAL_INDEX));
     load_live_member(m, c);
     c->di = add16(c, c->di, c->ax);
-    return (uint16_t)(c->di + FIELD_17);
+    return (uint16_t)(c->di + PR_CHARACTER_SPELL_SLOTS_BASE);
 }
 
 static void res_00ba_148b(machine *m, cpu *c)

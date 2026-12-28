@@ -14,8 +14,8 @@
 enum {
     SLOT_INDEX = -1,
     COUNT_COPY = -2,
-    FIELD_2 = 2,       /* UNKNOWN: FIELD_2 - first header byte subtracted from slot data. */
-    FIELD_3 = 3,       /* UNKNOWN: FIELD_3 - second header byte subtracted from slot data. */
+    PR_COMBAT_MAP_VIEW_X = 2,       /* Resolved: PR_COMBAT_MAP_VIEW_X - Combat map view's X origin byte subtracted for slot-relative X. */
+    PR_COMBAT_MAP_VIEW_Y = 3,       /* Resolved: PR_COMBAT_MAP_VIEW_Y - Combat map view-origin Y byte (scoped COMBAT_MAP_VIEW_Y). */
     SLOT_COUNT = 0x5F2A,
     FIRST_SLOT_OFFSETS = 0x604A,
     SECOND_SLOT_OFFSETS = 0x6092,
@@ -55,8 +55,8 @@ static void compute_slot_offsets(machine *m, cpu *c)
 
     frame_store8(m, c, SLOT_INDEX, get_al(c));
     for (;;) {
-        store_slot_offset(m, c, FIELD_2, PR_COMBAT_SLOT_X, FIRST_SLOT_OFFSETS);
-        store_slot_offset(m, c, FIELD_3, PR_COMBAT_SLOT_Y, SECOND_SLOT_OFFSETS);
+        store_slot_offset(m, c, PR_COMBAT_MAP_VIEW_X, PR_COMBAT_SLOT_X, FIRST_SLOT_OFFSETS);
+        store_slot_offset(m, c, PR_COMBAT_MAP_VIEW_Y, PR_COMBAT_SLOT_Y, SECOND_SLOT_OFFSETS);
 
         /* Either offset store can overlap the frame's index or count. */
         set_al(c, frame_byte(m, c, SLOT_INDEX));

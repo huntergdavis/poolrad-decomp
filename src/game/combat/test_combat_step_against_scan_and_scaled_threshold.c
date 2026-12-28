@@ -20,8 +20,8 @@ enum {
     TABLE_INDEX = -9,
     THRESHOLD = -0xA,
 
-    FIELD_108 = 0x108,  /* UNKNOWN: FIELD_108 - object link to the record supplying bytes +15 and +6. */
-    FIELD_15 = 0x15,    /* UNKNOWN: FIELD_15 - byte selecting a five-byte row at DS:02AE. */
+    PR_COMBATANT_RUNTIME_LINK = 0x108,  /* Resolved: PR_COMBATANT_RUNTIME_LINK - Combatant runtime far pointer supplying the step-gate inputs. */
+    PR_MOVEMENT_DIRECTION_ROW = 0x15,    /* Resolved: PR_MOVEMENT_DIRECTION_ROW - Combat-step direction-offset table row selector in the linked movement object. */
     FIELD_6 = 6,        /* UNKNOWN: FIELD_6 - unsigned byte tested against the base and scaled thresholds. */
     DS_02AE = 0x02AE,   /* UNKNOWN: DS_02AE - table of byte addends with row stride 5. */
     DS_2744 = 0x2744,   /* UNKNOWN: DS_2744 - base threshold byte at four times the returned index. */
@@ -30,7 +30,7 @@ enum {
 static uint8_t linked_byte(machine *m, cpu *c, uint16_t field)
 {
     c->di = les(m, c, c->ss, frame_address(c, ARG_OBJECT));
-    c->di = les(m, c, c->es, (uint16_t)(c->di + FIELD_108));
+    c->di = les(m, c, c->es, (uint16_t)(c->di + PR_COMBATANT_RUNTIME_LINK));
     return rd8(m, c->es, (uint16_t)(c->di + field));
 }
 
@@ -38,7 +38,7 @@ static void compute_remainder(machine *m, cpu *c)
 {
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, ARG_C));
     c->dx = c->ax;
-    dos16_zero_extend_byte_ax(c, linked_byte(m, c, FIELD_15));
+    dos16_zero_extend_byte_ax(c, linked_byte(m, c, PR_MOVEMENT_DIRECTION_ROW));
     c->di = c->ax;
     c->si = c->di;
     c->di = shl16(c, c->di, 1);

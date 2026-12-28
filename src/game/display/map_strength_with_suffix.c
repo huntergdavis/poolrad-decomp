@@ -8,9 +8,9 @@
 enum {
     ARG_RECORD = 6,
     LOCAL_RESULT = -1,
-    /* UNKNOWN: FIELD_10 - first byte tested, with a separate case for 18.
-     * GUESS: Strength; because 2F57 documents Strength at this offset on a character. */
-    FIELD_10 = 0x10,
+    /* Resolved: PR_CHARACTER_STRENGTH - Character Strength byte mapped with an 18-only suffix.
+ */
+    PR_CHARACTER_STRENGTH = 0x10,
     /* Byte consulted only for +10 equal to 18. The six cases partition
      * 0 through 100; a legal range is not established. */
     PR_CHARACTER_STRENGTH_SUFFIX = 0x16,
@@ -49,9 +49,9 @@ static void split_value_18(machine *m, cpu *c)
 
 static void map_record_byte(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), FIELD_10);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), PR_CHARACTER_STRENGTH);
     if (al_in_unsigned_range(c, 0, 17)) {
-        dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), FIELD_10);
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), PR_CHARACTER_STRENGTH);
         frame_store8(m, c, LOCAL_RESULT, get_al(c));
         return;
     }
@@ -60,7 +60,7 @@ static void map_record_byte(machine *m, cpu *c)
     if (get_al(c) == 18) {
         split_value_18(m, c);
     } else if (al_in_unsigned_range(c, 19, 25)) {
-        dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), FIELD_10);
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), PR_CHARACTER_STRENGTH);
         clear_ah(c);
         c->ax = add16(c, c->ax, 5);
         frame_store8(m, c, LOCAL_RESULT, get_al(c));

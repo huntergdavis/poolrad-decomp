@@ -28,7 +28,7 @@ enum {
     NEXT_SEG = 0x106,
     PARTY_HEAD_OFF = 0x5D96,
     PARTY_HEAD_SEG = 0x5D98,
-    FIELD_102 = 0x102, /* UNKNOWN: FIELD_102 - word increased by +003A, subtracted from +0000's result. */
+    PR_CHARACTER_ENCUMBRANCE = 0x102, /* Resolved: PR_CHARACTER_ENCUMBRANCE - Current party member encumbrance word subtracted from the second-pass limit. */
     RESOURCE_WORDS = 0x88,
     RESOURCE_TOTALS = 0x67F4,
     LAST_RESOURCE = 6,
@@ -349,7 +349,7 @@ static bool give_from_remainder(machine *m, cpu *c)
     if (!call_near_0000(m, c, 0x08CA))
         return false;
     c->di = les(m, c, c->ss, frame_address(c, MEMBER_OFF));
-    c->ax = sub16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + FIELD_102)));
+    c->ax = sub16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + PR_CHARACTER_ENCUMBRANCE)));
     frame_store16(m, c, AMOUNT, c->ax);
     uint16_t amount = frame_word(m, c, AMOUNT);
     cmp16(c, amount, 0);

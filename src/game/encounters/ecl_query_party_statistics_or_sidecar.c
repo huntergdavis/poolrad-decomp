@@ -17,8 +17,8 @@ enum {
     PARTY_HEAD_SEG = 0x5D98,
     NEXT_MEMBER_OFF = 0x104,
     NEXT_MEMBER_SEG = 0x106,
-    FIELD_79 = 0x79,   /* UNKNOWN: FIELD_79 - unsigned member byte for selector 6BA7h */
-    FIELD_11C = 0x11C, /* UNKNOWN: FIELD_11C - unsigned member byte for selector 6C1Bh */
+    PR_MEMBER_DERIVED_ENTRY_THREE = 0x79,   /* Resolved: PR_MEMBER_DERIVED_ENTRY_THREE - Derived member-table entry three aggregated for ECL selector 6BA7h. */
+    PR_CHARACTER_MOVEMENT_RATE = 0x11C, /* Resolved: PR_CHARACTER_MOVEMENT_RATE - Working character movement byte aggregated by ECL selector 6C1Bh. */
     SLOT_1_TAG = 0x7006,
     SLOT_1_LOW = 0x7086,
     SLOT_1_HIGH = 0x7046,
@@ -233,13 +233,13 @@ static bool run_query(machine *m, cpu *c)
         /* divisor 0 (empty party): original raises the divide error, C continues; not modelled, see dos16.h.
          * 6BA7: DIV CX at 15A1; byte-count wrap to zero is also excluded.
          * On CX=0 the C writes MEAN and attempts 13D7 (15A8); see #2449. */
-        return collect_statistics(m, c, FIELD_79, 0x15AB);
+        return collect_statistics(m, c, PR_MEMBER_DERIVED_ENTRY_THREE, 0x15AB);
     cmp16(c, c->ax, 0x6C1B);
     if (c->ax == 0x6C1B)
         /* divisor 0 (empty party): original raises the divide error, C continues; not modelled, see dos16.h.
          * 6C1B: DIV CX at 161B; byte-count wrap to zero is also excluded.
          * On CX=0 the C writes MEAN and attempts 13D7 (1622); see #2449. */
-        return collect_statistics(m, c, FIELD_11C, 0x1625);
+        return collect_statistics(m, c, PR_CHARACTER_MOVEMENT_RATE, 0x1625);
     return true;
 }
 

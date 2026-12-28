@@ -28,10 +28,10 @@ enum {
 
     POINTER_OFFSET = 0,
     POINTER_SEGMENT = 2,
-    FIELD_32 = 0x32,    /* UNKNOWN: FIELD_32 - upper bound byte, also halved for the subject. */
-    FIELD_10C = 0x10C,  /* UNKNOWN: FIELD_10C - byte tested against the exclusion set. */
-    FIELD_10E = 0x10E,  /* UNKNOWN: FIELD_10E - must match the subject's byte for an occupant. */
-    FIELD_11B = 0x11B,  /* UNKNOWN: FIELD_11B - byte ranked lowest first, with a subject exception. */
+    PR_CHARACTER_MAXIMUM_HP = 0x32,    /* Resolved: PR_CHARACTER_MAXIMUM_HP - Character/combatant +0x11B upper-limit byte. */
+    PR_FALLBACK_CHARACTER_CONDITION = 0x10C,  /* Resolved: PR_FALLBACK_CHARACTER_CONDITION - Fallback marker character condition byte tested against exclusion set. */
+    PR_COMBATANT_SIDE = 0x10E,  /* Resolved: PR_COMBATANT_SIDE - Occupied-cell character side byte matched against the subject character's side. */
+    PR_COMBATANT_CURRENT_HP = 0x11B,  /* Resolved: PR_COMBATANT_CURRENT_HP - Occupant current-HP byte used for neighbor candidate selection on intact character slot links. */
 
     DELTA_X = 0x2736,
     DELTA_Y = 0x273F,
@@ -102,11 +102,11 @@ static bool subject_below_half(machine *m, cpu *c)
     if (c->ax != offset)
         return false;
 
-    read_output_field(m, c, FIELD_32);
+    read_output_field(m, c, PR_CHARACTER_MAXIMUM_HP);
     clear_ah(c);
     c->ax = shr16(c, c->ax, 1);
     c->dx = c->ax;
-    read_output_field(m, c, FIELD_11B);
+    read_output_field(m, c, PR_COMBATANT_CURRENT_HP);
     clear_ah(c);
     cmp16(c, c->ax, c->dx);
     return (int16_t)c->ax < (int16_t)c->dx;
@@ -123,22 +123,22 @@ static bool prefer_occupant(machine *m, cpu *c)
     c->dx = rd16(m, c->ds, (uint16_t)(c->di + SLOT_POINTERS + 2));
     write_output_pointer(m, c);
 
-    read_output_field(m, c, FIELD_10E);
+    read_output_field(m, c, PR_COMBATANT_SIDE);
     c->di = les(m, c, c->ss, frame_address(c, ARG_SUBJECT));
-    uint8_t subject_10e = rd8(m, c->es, (uint16_t)(c->di + FIELD_10E));
+    uint8_t subject_10e = rd8(m, c->es, (uint16_t)(c->di + PR_COMBATANT_SIDE));
     cmp8(c, get_al(c), subject_10e);
     if (get_al(c) != subject_10e)
         return false;
 
-    read_output_field(m, c, FIELD_11B);
+    read_output_field(m, c, PR_COMBATANT_CURRENT_HP);
     c->di = les(m, c, c->ss, frame_address(c, ARG_OUTPUT));
     c->di = les(m, c, c->es, c->di);
-    uint8_t bound = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+    uint8_t bound = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_MAXIMUM_HP));
     cmp8(c, get_al(c), bound);
     if (get_al(c) >= bound)
         return false;
 
-    read_output_field(m, c, FIELD_11B);
+    read_output_field(m, c, PR_COMBATANT_CURRENT_HP);
     uint8_t best = frame_byte(m, c, BEST_11B);
     cmp8(c, get_al(c), best);
     return get_al(c) < best || subject_below_half(m, c);
@@ -150,7 +150,7 @@ static void save_occupant(machine *m, cpu *c)
                             POINTER_OFFSET, POINTER_SEGMENT);
     frame_store16(m, c, BEST_OFFSET, c->ax);
     frame_store16(m, c, BEST_SEGMENT, c->dx);
-    read_output_field(m, c, FIELD_11B);
+    read_output_field(m, c, PR_COMBATANT_CURRENT_HP);
     frame_store8(m, c, BEST_11B, get_al(c));
 }
 
@@ -172,7 +172,7 @@ static bool fallback_matches(machine *m, cpu *c)
 
     index_record(m, c, RECORD_INDEX);
     c->di = les(m, c, c->ds, (uint16_t)(c->di + RECORD_POINTER));
-    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + FIELD_10C)));
+    push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + PR_FALLBACK_CHARACTER_CONDITION)));
     push_cs_pointer(m, c, EXCLUSION_SET);
     if (!call_0AF8_0DC0(m, c, 0x1D78))
         return false;

@@ -18,7 +18,7 @@ enum {
     PARTY_HEAD_SEGMENT = 0x5D98,
     NEXT_MEMBER_OFFSET = 0x104,
     NEXT_MEMBER_SEGMENT = 0x106,
-    FIELD_11C = 0x11C, /* UNKNOWN: FIELD_11C - member byte doubled for key 27h or halved for 2Ah. */
+    PR_CHARACTER_MOVEMENT_RATE = 0x11C, /* Resolved: PR_CHARACTER_MOVEMENT_RATE - Working movement-rate byte used to seed and update ECL party bounds. */
     DOUBLE_VALUE_KEY = 0x27,
     HALVE_VALUE_KEY = 0x2A
 };
@@ -57,7 +57,7 @@ static bool find_member_effect(machine *m, cpu *c, uint8_t key, uint16_t return_
 
 static bool adjust_member_value(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, MEMBER_OFFSET), FIELD_11C);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, MEMBER_OFFSET), PR_CHARACTER_MOVEMENT_RATE);
     frame_store8(m, c, MEMBER_VALUE, get_al(c));
 
     /* Doubling takes precedence. Only the low byte of the shifted word survives. */
@@ -108,9 +108,9 @@ static void ovl_0025_1fb1(machine *m, cpu *c)
     start_at_party_head(m, c);
 
     /* Read the head separately for each bound, even for a nil head (0000:011C). */
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, MEMBER_OFFSET), FIELD_11C);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, MEMBER_OFFSET), PR_CHARACTER_MOVEMENT_RATE);
     dos16_les_di_write_al(m, c, c->ss, frame_address(c, MAXIMUM_PTR), 0);
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, MEMBER_OFFSET), FIELD_11C);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, MEMBER_OFFSET), PR_CHARACTER_MOVEMENT_RATE);
     dos16_les_di_write_al(m, c, c->ss, frame_address(c, MINIMUM_PTR), 0);
 
     while (have_member(m, c)) {

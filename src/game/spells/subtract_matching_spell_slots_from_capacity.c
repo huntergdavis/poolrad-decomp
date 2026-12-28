@@ -9,8 +9,8 @@ enum {
     ARG_ROW = 6, ARG_COLUMN = 8,
     RESULT_LOW = -1, MATCH_COUNT = -2, INDEX = -3,
 
-    FIELD_17 = 0x17, /* UNKNOWN: FIELD_17 - start of the record's tagged byte list */
-    FIELD_B1 = 0xB1, /* UNKNOWN: FIELD_B1 - capacity byte at this base plus 3*row + column */
+    PR_CHARACTER_SPELL_SLOTS_BASE = 0x17, /* Resolved: PR_CHARACTER_SPELL_SLOTS_BASE - Active character's 21 spell-slot byte base for occupancy count against capacity. */
+    PR_CHARACTER_SPELL_CAPACITY_BASE = 0xB1, /* Resolved: PR_CHARACTER_SPELL_CAPACITY_BASE - Indexed live-character spell-slot capacity byte before selected occupancy subtraction. */
     DS_31FA = 0x31FA, /* UNKNOWN: DS_31FA - descriptor byte compared with the row selector */
     DS_31FB = 0x31FB, /* UNKNOWN: DS_31FB - descriptor byte compared with the column selector */
 };
@@ -21,7 +21,7 @@ static uint16_t live_entry_offset(machine *m, cpu *c, int index_slot)
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, index_slot));
     load_live_member(m, c);
     c->di = add16(c, c->di, c->ax);
-    return (uint16_t)(c->di + FIELD_17);
+    return (uint16_t)(c->di + PR_CHARACTER_SPELL_SLOTS_BASE);
 }
 
 /* AL's low seven bits select a 16-byte descriptor. */
@@ -89,7 +89,7 @@ static void load_capacity(machine *m, cpu *c)
     load_live_member(m, c);
     c->di = add16(c, c->di, c->ax);
     c->di = add16(c, c->di, c->dx);
-    dos16_zero_extend_byte_ax(c, rd8(m, c->es, (uint16_t)(c->di + FIELD_B1)));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_SPELL_CAPACITY_BASE)));
 }
 
 static void ovl_006a_025c(machine *m, cpu *c)

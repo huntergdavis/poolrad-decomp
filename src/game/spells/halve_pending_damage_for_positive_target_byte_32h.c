@@ -14,7 +14,7 @@ DOS16_CALL_NEAR(101D)
 enum {
     LOC_TARGET_OFF = -4,
     LOC_TARGET_SEG = -2,
-    FIELD_32 = 0x32 /* UNKNOWN: FIELD_32 - signed target byte compared with zero. */
+    PR_ITEM_MODIFIER = 0x32 /* Resolved: PR_ITEM_MODIFIER - Selected equipment item modifier as signed-positive halving gate. */
 };
 
 /* Save DX:AX, then test the two live frame words for a nil target. */
@@ -43,7 +43,7 @@ static bool target_allows_halving(machine *m, cpu *c)
     if (c->ax == 0)
         return false;
     c->di = les(m, c, c->ss, frame_address(c, LOC_TARGET_OFF));
-    uint8_t byte_32 = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+    uint8_t byte_32 = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_MODIFIER));
     cmp8(c, byte_32, 0);
     return (int8_t)byte_32 > 0;
 }

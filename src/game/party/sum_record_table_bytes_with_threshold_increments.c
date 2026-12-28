@@ -7,9 +7,9 @@
 enum {
     RECORD_ARG = 6, SAVED_RECORD = -8,
     INDEX = -3, TOTAL = -2, RESULT = -1,
-    FIELD_96 = 0x96, /* UNKNOWN: FIELD_96 - indexed signed bytes; only positive entries contribute */
-    FIELD_14 = 0x14, /* UNKNOWN: FIELD_14 - unsigned selector for the table and both thresholds */
-    FIELD_2F = 0x2F, /* UNKNOWN: FIELD_2F - byte required to equal 2 for each increment */
+    PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE = 0x96, /* Resolved: PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE - Indexed character level-slot bytes: positive slot enables one table contribution. */
+    PR_CHARACTER_CONSTITUTION = 0x14, /* Resolved: PR_CHARACTER_CONSTITUTION - Character Constitution byte indexes table and gates two bonus increments. */
+    PR_CHARACTER_CLASS_CODE = 0x2F, /* Resolved: PR_CHARACTER_CLASS_CODE - Character class-selection code checked for the two threshold increments. */
     DS_408E = 0x408E /* UNKNOWN: DS_408E - byte table indexed by FIELD_14 */
 };
 
@@ -20,7 +20,7 @@ static uint8_t read_record_entry(machine *m, cpu *c, int record, int index)
     cbw(c);
     c->di = les(m, c, c->ss, frame_address(c, record));
     c->di = add16(c, c->di, c->ax);
-    return rd8(m, c->es, (uint16_t)(c->di + FIELD_96));
+    return rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE));
 }
 
 static bool advance_record_index(machine *m, cpu *c, int index)
@@ -35,7 +35,7 @@ static bool advance_record_index(machine *m, cpu *c, int index)
 
 static void add_table_byte(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, SAVED_RECORD), FIELD_14);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, SAVED_RECORD), PR_CHARACTER_CONSTITUTION);
     clear_ah(c);
     c->di = c->ax;
     set_al(c, rd8(m, c->ds, (uint16_t)(c->di + DS_408E)));
@@ -45,13 +45,13 @@ static void add_table_byte(machine *m, cpu *c)
 static void increment_above_threshold(machine *m, cpu *c, uint8_t threshold)
 {
     c->di = les(m, c, c->ss, frame_address(c, SAVED_RECORD));
-    uint8_t selector = rd8(m, c->es, (uint16_t)(c->di + FIELD_14));
+    uint8_t selector = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CONSTITUTION));
     cmp8(c, selector, threshold);
     if (selector <= threshold)
         return;
 
     c->di = les(m, c, c->ss, frame_address(c, SAVED_RECORD));
-    uint8_t field_2f = rd8(m, c->es, (uint16_t)(c->di + FIELD_2F));
+    uint8_t field_2f = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CLASS_CODE));
     cmp8(c, field_2f, 2);
     if (field_2f == 2)
         frame_store8(m, c, TOTAL, inc8(c, frame_byte(m, c, TOTAL)));

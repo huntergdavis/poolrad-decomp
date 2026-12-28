@@ -12,7 +12,7 @@ DOS16_CALL_FAR(0AF8, 0C10)
 #define compare_pascal_strings call_0AF8_0C10
 
 enum {
-    FIELD_9F = 0x9F, /* UNKNOWN: FIELD_9F - live member byte required to equal 1. */
+    PR_CHARACTER_CREATURE_TYPE = 0x9F, /* Resolved: PR_CHARACTER_CREATURE_TYPE - Active character creature-type code required for two-literal predicate. */
     FIRST_LITERAL = 0x1268,
     SECOND_LITERAL = 0x1270
 };
@@ -28,7 +28,7 @@ static bool compare_member_to_literal(machine *m, cpu *c, uint16_t literal, uint
 static bool member_matches(machine *m, cpu *c)
 {
     load_live_member(m, c);
-    uint8_t byte_9f = rd8(m, c->es, (uint16_t)(c->di + FIELD_9F));
+    uint8_t byte_9f = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CREATURE_TYPE));
     cmp8(c, byte_9f, 1);
     if (byte_9f != 1)
         return false;

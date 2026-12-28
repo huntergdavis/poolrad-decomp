@@ -13,7 +13,7 @@ enum {
     ARG_AMOUNT = 0xA,
     ARG_RECORD = 0xC,
     LOC_OVER_LIMIT = -1,
-    FIELD_102 = 0x102, /* UNKNOWN: FIELD_102 - word tested against the class limit. */
+    PR_CHARACTER_ENCUMBRANCE = 0x102, /* Resolved: PR_CHARACTER_ENCUMBRANCE - Character encumbrance word for proposed-load check and remaining-word computation. */
 };
 
 /* +0000 returns the record's class limit in AX (OVL_007F_0A88). */
@@ -29,7 +29,7 @@ static void ovl_007f_0054(machine *m, cpu *c)
     if (!get_class_limit(m, c, 0x0064))
         return;
     c->dx = c->ax;
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_RECORD), FIELD_102);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_RECORD), PR_CHARACTER_ENCUMBRANCE);
     c->ax = add16(c, c->ax, frame_word(m, c, ARG_AMOUNT));
     cmp16(c, c->ax, c->dx);
 
@@ -39,7 +39,7 @@ static void ovl_007f_0054(machine *m, cpu *c)
         if (!get_class_limit(m, c, 0x0083))
             return;
         c->di = les(m, c, c->ss, frame_address(c, ARG_RECORD));
-        c->ax = sub16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + FIELD_102)));
+        c->ax = sub16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + PR_CHARACTER_ENCUMBRANCE)));
         dos16_les_di_write_ax(m, c, c->ss, frame_address(c, ARG_REMAINING_OUT), 0);
     } else {
         frame_store8(m, c, LOC_OVER_LIMIT, 0);

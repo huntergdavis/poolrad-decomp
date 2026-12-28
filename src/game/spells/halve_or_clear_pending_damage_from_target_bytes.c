@@ -15,8 +15,8 @@ DOS16_CALL_NEAR(101D)
 enum {
     LOC_TARGET_OFF = -4,
     LOC_TARGET_SEG = -2,
-    FIELD_32 = 0x32, /* UNKNOWN: FIELD_32 - nonzero target byte prevents changing the amount. */
-    FIELD_31 = 0x31  /* UNKNOWN: FIELD_31 - target byte compared with B1h when +32h is zero. */
+    PR_ITEM_MODIFIER = 0x32, /* Resolved: PR_ITEM_MODIFIER - Selected equipment item modifier as zero gate for halve/clear branches. */
+    PR_SELECTED_ITEM_NAME_COMPONENT_THREE = 0x31  /* Resolved: PR_SELECTED_ITEM_NAME_COMPONENT_THREE - Selected equipment item's name-component byte tested for B1h in the halve-or-clear path. */
 };
 
 /* Save DX:AX, then test the two live frame words for a nil target. */
@@ -43,7 +43,7 @@ static void halve_amount(machine *m, cpu *c)
 static bool target_byte_32_is_zero(machine *m, cpu *c)
 {
     c->di = les(m, c, c->ss, frame_address(c, LOC_TARGET_OFF));
-    uint8_t byte_32 = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+    uint8_t byte_32 = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_MODIFIER));
     cmp8(c, byte_32, 0);
     return byte_32 == 0;
 }
@@ -53,7 +53,7 @@ static bool target_allows_halving(machine *m, cpu *c)
     if (!target_byte_32_is_zero(m, c))
         return false;
     c->di = les(m, c, c->ss, frame_address(c, LOC_TARGET_OFF));
-    uint8_t byte_31 = rd8(m, c->es, (uint16_t)(c->di + FIELD_31));
+    uint8_t byte_31 = rd8(m, c->es, (uint16_t)(c->di + PR_SELECTED_ITEM_NAME_COMPONENT_THREE));
     cmp8(c, byte_31, 0xB1);
     return byte_31 == 0xB1;
 }

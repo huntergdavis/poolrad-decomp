@@ -13,14 +13,14 @@ enum {
     PARTY_HEAD_OFFSET = 0x5D96, PARTY_HEAD_SEGMENT = 0x5D98,
     NEXT_OFFSET = 0x104, NEXT_SEGMENT = 0x106,
 
-    FIELD_10 = 0x10,   /* UNKNOWN: FIELD_10 - byte tested against 15 for code 2 */
-    FIELD_11 = 0x11,   /* UNKNOWN: FIELD_11 - byte tested against 15 for code 5 */
-    FIELD_12 = 0x12,   /* UNKNOWN: FIELD_12 - byte tested against 15 for code 0 */
-    FIELD_13 = 0x13,   /* UNKNOWN: FIELD_13 - byte tested against 15 for code 6 */
-    FIELD_2F = 0x2F,   /* UNKNOWN: FIELD_2F - byte selecting the award adjustment */
-    FIELD_AC = 0xAC,   /* UNKNOWN: FIELD_AC - LongInt increased by the award, low word first */
-    FIELD_10C = 0x10C, /* UNKNOWN: FIELD_10C - byte value 1 excludes this member */
-    FIELD_10D = 0x10D  /* UNKNOWN: FIELD_10D - byte value 0 excludes this member */
+    PR_CHARACTER_STRENGTH = 0x10,   /* Resolved: PR_CHARACTER_STRENGTH - Party-member Strength byte for selector-2 award bonus. */
+    PR_CHARACTER_INTELLIGENCE = 0x11,   /* Resolved: PR_CHARACTER_INTELLIGENCE - Party character Intelligence byte used in selector-5 award bonus test. */
+    PR_CHARACTER_WISDOM = 0x12,   /* Resolved: PR_CHARACTER_WISDOM - Party character Wisdom byte used in selector-zero award bonus test. */
+    PR_CHARACTER_DEXTERITY = 0x13,   /* Resolved: PR_CHARACTER_DEXTERITY - Party-member Dexterity byte tested for selector-6 award bonus. */
+    PR_CHARACTER_CLASS_CODE = 0x2F,   /* Resolved: PR_CHARACTER_CLASS_CODE - Party character class-selection code choosing the award adjustment. */
+    PR_CHARACTER_EXPERIENCE_LOW_WORD = 0xAC,   /* Resolved: PR_CHARACTER_EXPERIENCE_LOW_WORD - Low word of character experience total credited by party award. */
+    PR_CHARACTER_CONDITION = 0x10C, /* Resolved: PR_CHARACTER_CONDITION - Character condition byte used in the party award gate. */
+    PR_IS_CHARACTER_ACTIVE_IN_COMBAT = 0x10D  /* Resolved: PR_IS_CHARACTER_ACTIVE_IN_COMBAT - Combat-participation flag admits a member to the award gate. */
 };
 
 static uint8_t member_byte(machine *m, cpu *c, uint16_t field)
@@ -31,12 +31,12 @@ static uint8_t member_byte(machine *m, cpu *c, uint16_t field)
 
 static bool eligible_for_award(machine *m, cpu *c)
 {
-    uint8_t value = member_byte(m, c, FIELD_10D);
+    uint8_t value = member_byte(m, c, PR_IS_CHARACTER_ACTIVE_IN_COMBAT);
     cmp8(c, value, 0);
     if (value == 0)
         return false;
 
-    value = member_byte(m, c, FIELD_10C);
+    value = member_byte(m, c, PR_CHARACTER_CONDITION);
     cmp8(c, value, 1);
     return value != 1;
 }
@@ -102,16 +102,16 @@ static bool calculate_member_award(machine *m, cpu *c)
 {
     load_base_award(m, c);
     save_member_award(m, c);
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, MEMBER_OFFSET), FIELD_2F);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, MEMBER_OFFSET), PR_CHARACTER_CLASS_CODE);
 
     if (award_code_is(c, 0))
-        return apply_tenth_bonus(m, c, FIELD_12, 0x03C0);
+        return apply_tenth_bonus(m, c, PR_CHARACTER_WISDOM, 0x03C0);
     if (award_code_is(c, 2))
-        return apply_tenth_bonus(m, c, FIELD_10, 0x03ED);
+        return apply_tenth_bonus(m, c, PR_CHARACTER_STRENGTH, 0x03ED);
     if (award_code_is(c, 5))
-        return apply_tenth_bonus(m, c, FIELD_11, 0x041A);
+        return apply_tenth_bonus(m, c, PR_CHARACTER_INTELLIGENCE, 0x041A);
     if (award_code_is(c, 6))
-        return apply_tenth_bonus(m, c, FIELD_13, 0x0446);
+        return apply_tenth_bonus(m, c, PR_CHARACTER_DEXTERITY, 0x0446);
 
     if (receives_half(c)) {
         if (!divide_base_award(m, c, 2, 0x0474))
@@ -131,7 +131,7 @@ static void add_member_award(machine *m, cpu *c)
     c->ax = frame_word(m, c, AWARD_LOW);
     c->dx = frame_word(m, c, AWARD_HIGH);
     c->di = les(m, c, c->ss, frame_address(c, MEMBER_OFFSET));
-    uint16_t low = (uint16_t)(c->di + FIELD_AC);
+    uint16_t low = (uint16_t)(c->di + PR_CHARACTER_EXPERIENCE_LOW_WORD);
     uint16_t high = (uint16_t)(low + 2);
     wr16(m, c->es, low, add16(c, rd16(m, c->es, low), c->ax));
     wr16(m, c->es, high, adc16(c, rd16(m, c->es, high), c->dx));

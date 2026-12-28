@@ -19,18 +19,18 @@ enum {
     DESTINATION = -8,
     MEMBER_SEG = -0xA,
     MEMBER_OFF = -0xC,
-    /* UNKNOWN: FIELD_96 - unsigned byte contributing four times its value */
-    FIELD_96 = 0x96,
-    /* UNKNOWN: FIELD_9B - unsigned byte contributing eight times its value */
-    FIELD_9B = 0x9B,
+    /* Resolved: PR_CHARACTER_CLERIC_LEVEL - Party character slot-zero (cleric) level as unsigned term in ECL score. */
+    PR_CHARACTER_CLERIC_LEVEL = 0x96,
+    /* Resolved: PR_CHARACTER_MAGIC_USER_LEVEL - Character's Magic-User level byte weighted eightfold in ECL 1Dh party aggregate. */
+    PR_CHARACTER_MAGIC_USER_LEVEL = 0x9B,
     NEXT_MEMBER_OFF = 0x104,
     NEXT_MEMBER_SEG = 0x106,
-    /* UNKNOWN: FIELD_110 - unsigned byte; only the excess over 39 contributes */
-    FIELD_110 = 0x110,
-    /* UNKNOWN: FIELD_111 - unsigned byte; only the excess over 60 contributes */
-    FIELD_111 = 0x111,
-    /* UNKNOWN: FIELD_11B - unsigned byte added unscaled; character field names conflict */
-    FIELD_11B = 0x11B,
+    /* Resolved: PR_CHARACTER_ATTACK_RATING - Adjusted attack-rating byte used as a thresholded PARTYSTRENGTH input. */
+    PR_CHARACTER_ATTACK_RATING = 0x110,
+    /* Resolved: PR_CHARACTER_ARMOR_RATING - Adjusted armor-rating byte used as thresholded PARTY STRENGTH input. */
+    PR_CHARACTER_ARMOR_RATING = 0x111,
+    /* Resolved: PR_CHARACTER_CURRENT_HP - Live character current-HP byte as unscaled first input to PARTYSTRENGTH. */
+    PR_CHARACTER_CURRENT_HP = 0x11B,
     PARTY_HEAD_OFF = 0x5D96,
     PARTY_HEAD_SEG = 0x5D98,
     SLOT_1_LOW = 0x7046,
@@ -115,11 +115,11 @@ static void load_five_times_byte(machine *m, cpu *c, int slot)
 static void add_member_strength(machine *m, cpu *c)
 {
     /* Each byte load uses a fresh copy of the far pointer from the frame. */
-    read_strength_input(m, c, FIELD_11B, INPUT_11B);
-    read_strength_input(m, c, FIELD_111, INPUT_111);
-    read_strength_input(m, c, FIELD_110, INPUT_110);
-    read_strength_input(m, c, FIELD_9B, INPUT_9B);
-    read_strength_input(m, c, FIELD_96, INPUT_96);
+    read_strength_input(m, c, PR_CHARACTER_CURRENT_HP, INPUT_11B);
+    read_strength_input(m, c, PR_CHARACTER_ARMOR_RATING, INPUT_111);
+    read_strength_input(m, c, PR_CHARACTER_ATTACK_RATING, INPUT_110);
+    read_strength_input(m, c, PR_CHARACTER_MAGIC_USER_LEVEL, INPUT_9B);
+    read_strength_input(m, c, PR_CHARACTER_CLERIC_LEVEL, INPUT_96);
     keep_excess(m, c, INPUT_111, 60);
     keep_excess(m, c, INPUT_110, 39);
 

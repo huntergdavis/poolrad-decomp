@@ -18,19 +18,19 @@ enum {
     BYTE_INDEX = -1,
     STORE_BASE = 0x6B00,
 
-    FIELD_17 = 0x17,   /* UNKNOWN: FIELD_17 - displacement for indexed byte stores, indices 1..51h. */
-    FIELD_84 = 0x84,   /* UNKNOWN: FIELD_84 - low byte of the adjusted word at relative address B8h. */
-    FIELD_88 = 0x88,   /* UNKNOWN: FIELD_88 - word written for relative address BBh. */
-    FIELD_8A = 0x8A,   /* UNKNOWN: FIELD_8A - word written for relative address BDh. */
-    FIELD_8C = 0x8C,   /* UNKNOWN: FIELD_8C - word written for relative address BFh. */
-    FIELD_8E = 0x8E,   /* UNKNOWN: FIELD_8E - word written for relative address C1h. */
-    FIELD_90 = 0x90,   /* UNKNOWN: FIELD_90 - word written for relative address C3h. */
+    PR_CHARACTER_RAW_STORE_BASE = 0x17,   /* Resolved: PR_CHARACTER_RAW_STORE_BASE - Raw active-character indexed-byte ECL store base. */
+    PR_CHARACTER_NPC_MORALE = 0x84,   /* Resolved: PR_CHARACTER_NPC_MORALE - Packed character NPC-morale byte written through adjusted ECL key B8h. */
+    PR_CHARACTER_COINS_COPPER = 0x88,   /* Resolved: PR_CHARACTER_COINS_COPPER - Copper inventory word written by rebased ECL store key BBh. */
+    PR_CHARACTER_COINS_SILVER = 0x8A,   /* Resolved: PR_CHARACTER_COINS_SILVER - Active character's silver quantity word assigned by ECL key BDh. */
+    PR_CHARACTER_COINS_ELECTRUM = 0x8C,   /* Resolved: PR_CHARACTER_COINS_ELECTRUM - Active character's electrum quantity word assigned by ECL key BFh. */
+    PR_CHARACTER_COINS_GOLD = 0x8E,   /* Resolved: PR_CHARACTER_COINS_GOLD - Active character's gold quantity word assigned by ECL key C1h. */
+    PR_CHARACTER_COINS_PLATINUM = 0x90,   /* Resolved: PR_CHARACTER_COINS_PLATINUM - Active character's platinum quantity word, assigned by ECL key C3h. */
     FIELD_B8 = 0xB8,   /* UNKNOWN: FIELD_B8 - word written for relative address F7h. */
     FIELD_BA = 0xBA,   /* UNKNOWN: FIELD_BA - low byte written for relative address F9h. */
-    FIELD_10C = 0x10C, /* UNKNOWN: FIELD_10C - byte set to 7 on the 87h comparison at 6C00h. */
-    FIELD_10D = 0x10D, /* UNKNOWN: FIELD_10D - byte cleared for unsigned values >= 80h at 6C00h. */
-    FIELD_10E = 0x10E, /* UNKNOWN: FIELD_10E - byte set to 1 for 81h, 0 for 0 or 80h at 6C0Ch. */
-    FIELD_10F = 0x10F  /* UNKNOWN: FIELD_10F - byte set to 1 for 80h or 81h, 0 for 0 at 6C0Ch. */
+    PR_CHARACTER_CONDITION = 0x10C, /* Resolved: PR_CHARACTER_CONDITION - Character condition byte set to 7 by the live 87h test in ECL 6C00h store. */
+    PR_IS_CHARACTER_ACTIVE_IN_COMBAT = 0x10D, /* Resolved: PR_IS_CHARACTER_ACTIVE_IN_COMBAT - Combat-participation flag cleared by ECL store at 6C00h. */
+    PR_CHARACTER_COMBAT_SIDE = 0x10E, /* Resolved: PR_CHARACTER_COMBAT_SIDE - Live character combat-side byte decoded from ECL 6C0Ch store. */
+    PR_IS_CHARACTER_TURN_AUTOMATIC = 0x10F  /* Resolved: PR_IS_CHARACTER_TURN_AUTOMATIC - Automatic-turn flag written by ECL key 10Ch with side byte. */
 };
 
 static bool address_is(cpu *c, uint16_t address)
@@ -58,7 +58,7 @@ static void store_indexed_byte(machine *m, cpu *c)
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, BYTE_INDEX));
     load_live_member(m, c);
     c->di = add16(c, c->di, c->ax);
-    wr8(m, c->es, (uint16_t)(c->di + FIELD_17), get_dl(c));
+    wr8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_RAW_STORE_BASE), get_dl(c));
 }
 
 static void store_adjusted_byte(machine *m, cpu *c)
@@ -70,7 +70,7 @@ static void store_adjusted_byte(machine *m, cpu *c)
         frame_store16(m, c, STORE_VALUE, sub16(c, frame_word(m, c, STORE_VALUE), 0x32));
 
     set_al(c, frame_byte(m, c, STORE_VALUE));
-    dos16_les_di_write_al(m, c, c->ds, PR_LIVE_MEMBER_PTR, FIELD_84);
+    dos16_les_di_write_al(m, c, c->ds, PR_LIVE_MEMBER_PTR, PR_CHARACTER_NPC_MORALE);
 }
 
 static void store_member_word(machine *m, cpu *c, uint16_t field)
@@ -99,11 +99,11 @@ static void store_at_6c00(machine *m, cpu *c)
     uint16_t value = frame_word(m, c, STORE_VALUE);
     cmp16(c, value, 0x80);
     if (value >= 0x80) {
-        set_member_byte(m, c, FIELD_10D, 0);
+        set_member_byte(m, c, PR_IS_CHARACTER_ACTIVE_IN_COMBAT, 0);
         value = frame_word(m, c, STORE_VALUE);
         cmp16(c, value, 0x87);
         if (value == 0x87)
-            set_member_byte(m, c, FIELD_10C, 7);
+            set_member_byte(m, c, PR_CHARACTER_CONDITION, 7);
     }
     set_flag_if_zero(m, c, PR_HAS_CHARACTER_REFRESH_ZERO_STORE);
 }
@@ -114,20 +114,20 @@ static void store_at_6c0c(machine *m, cpu *c)
     c->ax = frame_word(m, c, STORE_VALUE);
     cmp16(c, c->ax, 0);
     if (c->ax == 0) {
-        set_member_byte(m, c, FIELD_10E, 0);
-        set_member_byte(m, c, FIELD_10F, 0);
+        set_member_byte(m, c, PR_CHARACTER_COMBAT_SIDE, 0);
+        set_member_byte(m, c, PR_IS_CHARACTER_TURN_AUTOMATIC, 0);
         return;
     }
     cmp16(c, c->ax, 0x80);
     if (c->ax == 0x80) {
-        set_member_byte(m, c, FIELD_10E, 0);
-        set_member_byte(m, c, FIELD_10F, 1);
+        set_member_byte(m, c, PR_CHARACTER_COMBAT_SIDE, 0);
+        set_member_byte(m, c, PR_IS_CHARACTER_TURN_AUTOMATIC, 1);
         return;
     }
     cmp16(c, c->ax, 0x81);
     if (c->ax == 0x81) {
-        set_member_byte(m, c, FIELD_10E, 1);
-        set_member_byte(m, c, FIELD_10F, 1);
+        set_member_byte(m, c, PR_CHARACTER_COMBAT_SIDE, 1);
+        set_member_byte(m, c, PR_IS_CHARACTER_TURN_AUTOMATIC, 1);
     }
 }
 
@@ -162,15 +162,15 @@ static bool apply_store_hook(machine *m, cpu *c)
     } else if (address_is(c, 0xB8)) {
         store_adjusted_byte(m, c);
     } else if (address_is(c, 0xBB)) {
-        store_member_word(m, c, FIELD_88);
+        store_member_word(m, c, PR_CHARACTER_COINS_COPPER);
     } else if (address_is(c, 0xBD)) {
-        store_member_word(m, c, FIELD_8A);
+        store_member_word(m, c, PR_CHARACTER_COINS_SILVER);
     } else if (address_is(c, 0xBF)) {
-        store_member_word(m, c, FIELD_8C);
+        store_member_word(m, c, PR_CHARACTER_COINS_ELECTRUM);
     } else if (address_is(c, 0xC1)) {
-        store_member_word(m, c, FIELD_8E);
+        store_member_word(m, c, PR_CHARACTER_COINS_GOLD);
     } else if (address_is(c, 0xC3)) {
-        store_member_word(m, c, FIELD_90);
+        store_member_word(m, c, PR_CHARACTER_COINS_PLATINUM);
     } else if (address_is(c, 0xF7)) {
         store_member_word(m, c, FIELD_B8);
     } else if (address_is(c, 0xF9)) {

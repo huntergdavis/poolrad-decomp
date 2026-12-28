@@ -39,21 +39,21 @@ enum {
     /* List node fields. */
     NEXT_NODE = 0x2A,
     NODE_TABLE_INDEX = 0x2E,
-    FIELD_2F = 0x2F, /* UNKNOWN: FIELD_2F - byte BA triggers the final total reduction */
-    FIELD_34 = 0x34, /* UNKNOWN: FIELD_34 - nonzero byte selects the node on both walks */
-    FIELD_37 = 0x37, /* UNKNOWN: FIELD_37 - node word added to the total after optional scaling */
-    FIELD_39 = 0x39, /* UNKNOWN: FIELD_39 - unsigned multiplier byte, ignored when zero */
+    PR_ITEM_NAME_COMPONENT_ONE = 0x2F, /* Resolved: PR_ITEM_NAME_COMPONENT_ONE - Readied item display-name component code 0BAh latches load reduction. */
+    PR_ITEM_READIED = 0x34, /* Resolved: PR_ITEM_READIED - Readied-state byte gates both equipment rebuild walks. */
+    PR_ITEM_UNIT_ENCUMBRANCE = 0x37, /* Resolved: PR_ITEM_UNIT_ENCUMBRANCE - Item unit-encumbrance word feeding rebuilt character load and readied subtotal. */
+    PR_ITEM_STACK_COUNT = 0x39, /* Resolved: PR_ITEM_STACK_COUNT - Item stack-count byte scales unit encumbrance during rebuild. */
 
     /* Character fields. */
     PR_CHARACTER_BASE_ATTACK_RATING = 0x2D, /* initial byte for +110h */
-    FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - signed byte tested before copying +98h */
-    FIELD_6B = 0x6B, /* UNKNOWN: FIELD_6B - byte set to +98h or 1 */
+    PR_CHARACTER_RACE = 0x2E, /* Resolved: PR_CHARACTER_RACE - Character race-selection code in signed-positive +0x6B assignment gate. */
+    PR_CHARACTER_SWEEP_TARGET_LIMIT = 0x6B, /* Resolved: PR_CHARACTER_SWEEP_TARGET_LIMIT - Character sweep-target limit byte derived at end of equipment rebuild. */
     PR_CHARACTER_BASE_MOVEMENT_RATE = 0x72, /* initial byte for +11Ch */
-    FIELD_88 = 0x88, /* UNKNOWN: FIELD_88 - indexed words added to +102h */
-    FIELD_98 = 0x98, /* UNKNOWN: FIELD_98 - signed byte copied to +6Bh if both tests pass */
-    FIELD_A2 = 0xA2, /* UNKNOWN: FIELD_A2 - one-based byte source for +114h plus index */
-    FIELD_A4 = 0xA4, /* UNKNOWN: FIELD_A4 - one-based byte source for +116h plus index */
-    FIELD_A6 = 0xA6, /* UNKNOWN: FIELD_A6 - one-based byte source for +118h plus index */
+    PR_CHARACTER_RESOURCE_WORDS = 0x88, /* Resolved: PR_CHARACTER_RESOURCE_WORDS - Seven indexed character resource words added to rebuilt total load. */
+    PR_CHARACTER_FIGHTER_LEVEL = 0x98, /* Resolved: PR_CHARACTER_FIGHTER_LEVEL - Character's Fighter level byte used to derive the sweep target limit. */
+    PR_CHARACTER_BASE_DICE_COUNT_BASE = 0xA2, /* Resolved: PR_CHARACTER_BASE_DICE_COUNT_BASE - Indexed base damage dice count bytes copied into the character's working group. */
+    PR_CHARACTER_BASE_DIE_SIDES_BASE = 0xA4, /* Resolved: PR_CHARACTER_BASE_DIE_SIDES_BASE - Indexed base damage die sides bytes copied into the character's working group. */
+    PR_CHARACTER_BASE_DAMAGE_ADDEND_BASE = 0xA6, /* Resolved: PR_CHARACTER_BASE_DAMAGE_ADDEND_BASE - Indexed base damage addend bytes copied into the character's working group. */
     PR_CHARACTER_BASE_ARMOR_RATING = 0xA9, /* initial byte for +111h */
     NODE_COUNT = 0xC7,
     LIST_HEAD = 0xC8,
@@ -62,16 +62,16 @@ enum {
     SLOT_9_SECOND = 0xF4,
     INDEX_49_PTR = 0xF8,
     INDEX_1C_PTR = 0xFC,
-    FIELD_100 = 0x100, /* UNKNOWN: FIELD_100 - byte sum of selected nodes' table bytes */
+    PR_CHARACTER_HANDS_IN_USE = 0x100, /* Resolved: PR_CHARACTER_HANDS_IN_USE - Character hands-in-use accumulator reset and rebuilt from readied nodes. */
     PR_CHARACTER_SAVING_THROW_MODIFIER = 0x101, /* byte cleared here and updated by 0282 */
-    FIELD_102 = 0x102, /* UNKNOWN: FIELD_102 - word total of scaled node values and indexed words */
-    FIELD_110 = 0x110, /* UNKNOWN: FIELD_110 - adjusted byte initialized from +2Dh */
-    FIELD_111 = 0x111, /* UNKNOWN: FIELD_111 - byte used as a lower bound, then replaced by the term sum */
+    PR_CHARACTER_ENCUMBRANCE = 0x102, /* Resolved: PR_CHARACTER_ENCUMBRANCE - Character encumbrance accumulator rebuilt from item and resource words. */
+    PR_CHARACTER_ATTACK_RATING = 0x110, /* Resolved: PR_CHARACTER_ATTACK_RATING - Adjusted attack-rating byte initialized during rebuild and updated on unarmed branch. */
+    PR_CHARACTER_ARMOR_RATING = 0x111, /* Resolved: PR_CHARACTER_ARMOR_RATING - Character armor rating seeded from base then replaced by five-term sum. */
     PR_CHARACTER_ALTERNATE_ARMOR_RATING = 0x112, /* low byte of the last three terms' sum minus two */
-    FIELD_114 = 0x114, /* UNKNOWN: FIELD_114 - one-based byte destination for +A2h plus index */
-    FIELD_116 = 0x116, /* UNKNOWN: FIELD_116 - one-based byte destination for +A4h plus index */
-    FIELD_118 = 0x118, /* UNKNOWN: FIELD_118 - one-based byte destination for +A6h plus index */
-    FIELD_119 = 0x119, /* UNKNOWN: FIELD_119 - signed byte adjusted using 1325 */
+    PR_CHARACTER_WORKING_DICE_COUNT_BASE = 0x114, /* Resolved: PR_CHARACTER_WORKING_DICE_COUNT_BASE - Indexed working damage dice-count defaults copied from character base bytes. */
+    PR_CHARACTER_WORKING_DIE_SIDES_BASE = 0x116, /* Resolved: PR_CHARACTER_WORKING_DIE_SIDES_BASE - Indexed working damage die-sides defaults copied from character base bytes. */
+    PR_CHARACTER_WORKING_DAMAGE_ADDEND_BASE = 0x118, /* Resolved: PR_CHARACTER_WORKING_DAMAGE_ADDEND_BASE - Indexed working signed damage-addend defaults copied from character base bytes. */
+    PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER = 0x119, /* Resolved: PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER - Primary damage modifier byte adjusted with 1325 on initial unarmed path. */
     PR_CHARACTER_MOVEMENT_RATE = 0x11C, /* byte initialized from +72h and updated by 01FB */
 
     SLOT_CODE_TABLE = 0x5582,
@@ -138,10 +138,10 @@ static void count_and_total_node(machine *m, cpu *c)
     wr8(m, c->es, count_at, inc8(c, rd8(m, c->es, count_at)));
 
     /* A zero multiplier leaves the node word unchanged. Keep only the low product word. */
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, NODE), FIELD_37);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, NODE), PR_ITEM_UNIT_ENCUMBRANCE);
     frame_store16(m, c, NODE_VALUE, c->ax);
-    if (!node_byte_equals(m, c, FIELD_39, 0)) {
-        dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), FIELD_39);
+    if (!node_byte_equals(m, c, PR_ITEM_STACK_COUNT, 0)) {
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), PR_ITEM_STACK_COUNT);
         clear_ah(c);
         mul16(c, frame_word(m, c, NODE_VALUE));
         frame_store16(m, c, NODE_VALUE, c->ax);
@@ -149,7 +149,7 @@ static void count_and_total_node(machine *m, cpu *c)
 
     c->ax = frame_word(m, c, NODE_VALUE);
     c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
-    uint16_t total_at = (uint16_t)(c->di + FIELD_102);
+    uint16_t total_at = (uint16_t)(c->di + PR_CHARACTER_ENCUMBRANCE);
     wr16(m, c->es, total_at, add16(c, rd16(m, c->es, total_at), c->ax));
 }
 
@@ -218,16 +218,16 @@ static void index_selected_node(machine *m, cpu *c)
         store_node_pointer(m, c, INDEX_49_PTR);
     if (node_byte_equals(m, c, NODE_TABLE_INDEX, 0x1C))
         store_node_pointer(m, c, INDEX_1C_PTR);
-    if (node_byte_equals(m, c, FIELD_2F, 0xBA))
+    if (node_byte_equals(m, c, PR_ITEM_NAME_COMPONENT_ONE, 0xBA))
         frame_store8(m, c, SAW_BA, 1);
 
     index_node_table(m, c, NODE);
     dos16_zero_extend_byte_ax(c, rd8(m, c->ds, (uint16_t)(c->di + PR_ITEM_HANDS_REQUIRED)));
     c->dx = c->ax;
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_100);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_HANDS_IN_USE);
     clear_ah(c);
     c->ax = add16(c, c->ax, c->dx);
-    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_100);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_HANDS_IN_USE);
 }
 
 static void store_character_byte(machine *m, cpu *c, uint16_t field, uint8_t value)
@@ -242,16 +242,16 @@ static void build_node_index(machine *m, cpu *c)
     frame_store8(m, c, SAW_BA, 0);
     store_character_byte(m, c, NODE_COUNT, 0);
     load_node(m, c, CHARACTER, LIST_HEAD);
-    store_character_byte(m, c, FIELD_100, 0);
+    store_character_byte(m, c, PR_CHARACTER_HANDS_IN_USE, 0);
     c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
     c->ax = xor16(c, c->ax, c->ax);
-    wr16(m, c->es, (uint16_t)(c->di + FIELD_102), c->ax);
+    wr16(m, c->es, (uint16_t)(c->di + PR_CHARACTER_ENCUMBRANCE), c->ax);
     c->ax = xor16(c, c->ax, c->ax);
     wr16(m, c->ds, PR_READIED_ITEM_WEIGHT, c->ax);
 
     while (node_present(m, c)) {
         count_and_total_node(m, c);
-        if (!node_byte_equals(m, c, FIELD_34, 0))
+        if (!node_byte_equals(m, c, PR_ITEM_READIED, 0))
             index_selected_node(m, c);
         load_node(m, c, NODE, NEXT_NODE);
     }
@@ -266,10 +266,10 @@ static void add_character_words(machine *m, cpu *c)
         c->ax = shl16(c, c->ax, 1);
         c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
         c->di = add16(c, c->di, c->ax);
-        c->ax = rd16(m, c->es, (uint16_t)(c->di + FIELD_88));
+        c->ax = rd16(m, c->es, (uint16_t)(c->di + PR_CHARACTER_RESOURCE_WORDS));
         c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
-        c->ax = add16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + FIELD_102)));
-        dos16_les_di_write_ax(m, c, c->ss, frame_address(c, CHARACTER), FIELD_102);
+        c->ax = add16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + PR_CHARACTER_ENCUMBRANCE)));
+        dos16_les_di_write_ax(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ENCUMBRANCE);
     } while (advance_index(m, c, WORD_INDEX, 6));
 }
 
@@ -306,9 +306,9 @@ static void initialize_terms_and_fields(machine *m, cpu *c)
 {
     frame_store8(m, c, COPY_INDEX, 1);
     do {
-        copy_indexed_byte(m, c, FIELD_A2, FIELD_114);
-        copy_indexed_byte(m, c, FIELD_A4, FIELD_116);
-        copy_indexed_byte(m, c, FIELD_A6, FIELD_118);
+        copy_indexed_byte(m, c, PR_CHARACTER_BASE_DICE_COUNT_BASE, PR_CHARACTER_WORKING_DICE_COUNT_BASE);
+        copy_indexed_byte(m, c, PR_CHARACTER_BASE_DIE_SIDES_BASE, PR_CHARACTER_WORKING_DIE_SIDES_BASE);
+        copy_indexed_byte(m, c, PR_CHARACTER_BASE_DAMAGE_ADDEND_BASE, PR_CHARACTER_WORKING_DAMAGE_ADDEND_BASE);
     } while (advance_index(m, c, COPY_INDEX, 2));
 
     frame_store8(m, c, TERM_INDEX, 0);
@@ -317,9 +317,9 @@ static void initialize_terms_and_fields(machine *m, cpu *c)
     } while (advance_index(m, c, TERM_INDEX, 4));
     frame_store8(m, c, SUPPRESS_SLOT_9, 0);
     store_character_byte(m, c, PR_CHARACTER_SAVING_THROW_MODIFIER, 0);
-    copy_character_byte(m, c, PR_CHARACTER_BASE_ARMOR_RATING, FIELD_111);
+    copy_character_byte(m, c, PR_CHARACTER_BASE_ARMOR_RATING, PR_CHARACTER_ARMOR_RATING);
     copy_character_byte(m, c, PR_CHARACTER_BASE_MOVEMENT_RATE, PR_CHARACTER_MOVEMENT_RATE);
-    copy_character_byte(m, c, PR_CHARACTER_BASE_ATTACK_RATING, FIELD_110);
+    copy_character_byte(m, c, PR_CHARACTER_BASE_ATTACK_RATING, PR_CHARACTER_ATTACK_RATING);
 }
 
 /* Add signed AL to the zero-extended character byte. */
@@ -327,10 +327,10 @@ static void add_al_to_110(machine *m, cpu *c)
 {
     cbw(c);
     c->dx = c->ax;
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_110);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ATTACK_RATING);
     clear_ah(c);
     c->ax = add16(c, c->ax, c->dx);
-    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_110);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ATTACK_RATING);
 }
 
 /* Here both bytes are sign-extended before the addition. */
@@ -338,10 +338,10 @@ static void add_al_to_119(machine *m, cpu *c)
 {
     cbw(c);
     c->dx = c->ax;
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_119);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER);
     cbw(c);
     c->ax = add16(c, c->ax, c->dx);
-    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_119);
+    dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER);
 }
 
 static bool apply_pair_adjustments(machine *m, cpu *c, uint16_t ret_1282, uint16_t ret_1325)
@@ -386,7 +386,7 @@ static bool apply_selected_nodes(machine *m, cpu *c)
 {
     load_node(m, c, CHARACTER, LIST_HEAD);
     while (node_present(m, c)) {
-        if (!node_byte_equals(m, c, FIELD_34, 0)) {
+        if (!node_byte_equals(m, c, PR_ITEM_READIED, 0)) {
             /* 01FB updates +11Ch; 0282 receives the term array and the suppression flag. */
             push_character_and_node(m, c);
             if (!call_near_01FB(m, c, 0x0F0C))
@@ -416,10 +416,10 @@ static void reduce_total_if_ba_seen(machine *m, cpu *c)
 
     /* Subtract 5000 without unsigned underflow, then enforce the selected subtotal. */
     c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
-    uint16_t total = rd16(m, c->es, (uint16_t)(c->di + FIELD_102));
+    uint16_t total = rd16(m, c->es, (uint16_t)(c->di + PR_CHARACTER_ENCUMBRANCE));
     cmp16(c, total, 5000);
     c->di = les(m, c, c->ss, frame_address(c, CHARACTER));
-    uint16_t total_at = (uint16_t)(c->di + FIELD_102);
+    uint16_t total_at = (uint16_t)(c->di + PR_CHARACTER_ENCUMBRANCE);
     if (total < 5000) {
         c->ax = xor16(c, c->ax, c->ax);
         wr16(m, c->es, total_at, c->ax);
@@ -427,39 +427,39 @@ static void reduce_total_if_ba_seen(machine *m, cpu *c)
         wr16(m, c->es, total_at, sub16(c, rd16(m, c->es, total_at), 5000));
     }
 
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, CHARACTER), FIELD_102);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ENCUMBRANCE);
     uint16_t subtotal = rd16(m, c->ds, PR_READIED_ITEM_WEIGHT);
     cmp16(c, c->ax, subtotal);
     if (c->ax < subtotal) {
         c->ax = rd16(m, c->ds, PR_READIED_ITEM_WEIGHT);
-        dos16_les_di_write_ax(m, c, c->ss, frame_address(c, CHARACTER), FIELD_102);
+        dos16_les_di_write_ax(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ENCUMBRANCE);
     }
 }
 
 static void sum_terms(machine *m, cpu *c)
 {
     /* Compare the sign-extended best term with the zero-extended character byte. */
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_111);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ARMOR_RATING);
     clear_ah(c);
     c->dx = c->ax;
     set_al(c, frame_byte(m, c, BEST_TERM));
     cbw(c);
     cmp16(c, c->ax, c->dx);
     if ((int16_t)c->ax < (int16_t)c->dx) {
-        dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_111);
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ARMOR_RATING);
         frame_store8(m, c, BEST_TERM, get_al(c));
     }
 
-    store_character_byte(m, c, FIELD_111, 0);
+    store_character_byte(m, c, PR_CHARACTER_ARMOR_RATING, 0);
     frame_store8(m, c, TERM_INDEX, 0);
     do {
         set_al(c, rd8(m, c->ss, term_address(m, c)));
         cbw(c);
         c->dx = c->ax;
-        dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_111);
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ARMOR_RATING);
         clear_ah(c);
         c->ax = add16(c, c->ax, c->dx);
-        dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), FIELD_111);
+        dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ARMOR_RATING);
     } while (advance_index(m, c, TERM_INDEX, 4));
 }
 
@@ -507,10 +507,10 @@ static void res_00ba_0bb8(machine *m, cpu *c)
     sum_terms(m, c);
     sum_last_three_minus_two(m, c);
 
-    if (character_byte_positive(m, c, FIELD_98) && character_byte_positive(m, c, FIELD_2E))
-        copy_character_byte(m, c, FIELD_98, FIELD_6B);
+    if (character_byte_positive(m, c, PR_CHARACTER_FIGHTER_LEVEL) && character_byte_positive(m, c, PR_CHARACTER_RACE))
+        copy_character_byte(m, c, PR_CHARACTER_FIGHTER_LEVEL, PR_CHARACTER_SWEEP_TARGET_LIMIT);
     else
-        store_character_byte(m, c, FIELD_6B, 1);
+        store_character_byte(m, c, PR_CHARACTER_SWEEP_TARGET_LIMIT, 1);
     LEAVE_FRAME(m, c, 4);
 }
 

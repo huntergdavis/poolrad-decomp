@@ -14,26 +14,26 @@ enum {
     RESULT = -1,
     OVER_CAPACITY = -2,
     CONTRIBUTION = -4,
-    FIELD_37 = 0x37,   /* UNKNOWN: FIELD_37 - unsigned word used alone or multiplied by +39. */
-    FIELD_39 = 0x39,   /* UNKNOWN: FIELD_39 - nonzero byte selects scaling. GUESS: stack count; because Split and Join use +39 as a count and zero here leaves one unit. */
-    FIELD_C7 = 0xC7,   /* UNKNOWN: FIELD_C7 - unsigned byte tested against 15. */
-    FIELD_102 = 0x102, /* UNKNOWN: FIELD_102 - word added to the contribution. */
+    PR_ITEM_UNIT_ENCUMBRANCE = 0x37,   /* Resolved: PR_ITEM_UNIT_ENCUMBRANCE - Source item unit-encumbrance word used as capacity contribution. */
+    PR_ITEM_STACK_COUNT = 0x39,   /* Resolved: PR_ITEM_STACK_COUNT - Source item stack-count byte conditionally scales per-unit encumbrance for capacity test. */
+    PR_CHARACTER_INVENTORY_NODE_COUNT = 0xC7,   /* Resolved: PR_CHARACTER_INVENTORY_NODE_COUNT - Inventory-node count byte after target character rebuild, used for capacity. */
+    PR_CHARACTER_ENCUMBRANCE = 0x102, /* Resolved: PR_CHARACTER_ENCUMBRANCE - Destination character encumbrance word read for item-capacity check. */
     BASE_CAPACITY = 1500,
 };
 
 static void compute_contribution(machine *m, cpu *c)
 {
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_6), FIELD_37);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_6), PR_ITEM_UNIT_ENCUMBRANCE);
     frame_store16(m, c, CONTRIBUTION, c->ax);
 
     c->di = les(m, c, c->ss, frame_address(c, ARG_6));
-    uint8_t multiplier = rd8(m, c->es, (uint16_t)(c->di + FIELD_39));
+    uint8_t multiplier = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_STACK_COUNT));
     cmp8(c, multiplier, 0);
     if (multiplier == 0)
         return;
 
     /* Reread the byte, zero-extend it and keep the low word of the product. */
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_6), FIELD_39);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_6), PR_ITEM_STACK_COUNT);
     clear_ah(c);
     mul16(c, frame_word(m, c, CONTRIBUTION));
     frame_store16(m, c, CONTRIBUTION, c->ax);
@@ -51,7 +51,7 @@ static bool within_adjusted_limit(machine *m, cpu *c)
     c->bx = c->dx;
 
     /* The limit is sign-extended, but the wrapped sum is zero-extended. */
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_A), FIELD_102);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_A), PR_CHARACTER_ENCUMBRANCE);
     c->ax = add16(c, c->ax, frame_word(m, c, CONTRIBUTION));
     c->dx = xor16(c, c->dx, c->dx);
     cmp16(c, c->dx, c->bx);
@@ -74,7 +74,7 @@ static void ovl_0077_275b(machine *m, cpu *c)
 
     frame_store8(m, c, OVER_CAPACITY, 0);
     c->di = les(m, c, c->ss, frame_address(c, ARG_A));
-    uint8_t value = rd8(m, c->es, (uint16_t)(c->di + FIELD_C7));
+    uint8_t value = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_INVENTORY_NODE_COUNT));
     cmp8(c, value, 15);
     if (value > 15)
         frame_store8(m, c, OVER_CAPACITY, 1);
