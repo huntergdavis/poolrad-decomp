@@ -12,7 +12,7 @@ if not __debug__:
 
 
 def trace(row, image, model, case, transfer=None):
-    # Directed cases only. The two near marks use PUSH CS and far returns.
+    # Directed cases only. Near calls here use PUSH CS and far returns.
     ram, regs, _ = dos.entry(row, image, case)
     data = (C.c_uint8 * dos.RAM_SIZE).from_buffer(ram)
     state = dos.Cpu(**regs)
@@ -37,7 +37,7 @@ def trace(row, image, model, case, transfer=None):
     return status, events, bytes(state), bytes(data)
 
 
-def check(name, key, directed):
+def check(name, key, directed, witness=None):
     out = Path(sys.argv[1])
     row = dos.load("OVL_" + key)
     ref = dos.build([row], out)[row["id"]]
@@ -84,7 +84,11 @@ def check(name, key, directed):
                 dos.compare(row, image, stubs, model, n, case, reached)
         del result
         gc.collect()
-    expected = {"03BD_10C7": (57, 16, 124), "0068_0294": (143, 15, 247)}
+    expected = {"03BD_10C7": (57, 16, 124), "0068_0294": (143, 15, 247),
+                "0068_0989": (138, 36, 374), "0068_0D6D": (136, 46, 350)}
+    if key in ("0068_0989", "0068_0D6D"):
+        assert returned == set(dos.instruction_starts(row, image))
+        assert sum(bool(c["stop"]) for c in row["cases"]) == (69 if key == "0068_0989" else 46)
     assert sites == refusals
     assert (len(row["cases"]), len(refusals), len(returned)) == expected[key]
     print(key, "stored", len(row["cases"]), "aborts", sum(bool(c["stop"]) for c in row["cases"]),
@@ -99,7 +103,11 @@ def check(name, key, directed):
             expected = trace(row, image, ref, case)
             assert expected[0] == (dos.CALL_ABORT if case["stop"] else dos.OK), label
             assert trace(row, image, callback, case) == expected, label
-            assert (trace(row, image, bus, case) != expected) == split, label
+            physical = trace(row, image, bus, case)
+            assert (physical != expected) == split, label
+            if witness:
+                witness(label, case, physical)
+            del physical
             splits += split
             if n == 1:
                 for k in range(1, len(expected[1]) + 1):
