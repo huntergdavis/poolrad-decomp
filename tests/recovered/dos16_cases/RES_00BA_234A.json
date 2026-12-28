@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_234A",
- "source": "src/recovered/resident_00ba_234a_dos16.c",
- "symbol": "pr_res_00ba_234a",
+ "source": "src/game/display/report_full_or_partial_healing_from_record_comparison.c",
+ "symbol": "pr_report_full_or_partial_healing_from_record_comparison",
  "segment": 186,
  "start": 9034,
  "end": 9143,

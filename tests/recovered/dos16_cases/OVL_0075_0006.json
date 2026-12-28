@@ -1,7 +1,7 @@
 {
  "id": "OVL_0075_0006",
- "source": "src/recovered/overlay_u75_handler_0006_dos16.c",
- "symbol": "pr_ovl_0075_0006",
+ "source": "src/game/display/play_timed_picture_frame_sweep.c",
+ "symbol": "pr_play_timed_picture_frame_sweep",
  "unit": 117,
  "start": 6,
  "end": 276,

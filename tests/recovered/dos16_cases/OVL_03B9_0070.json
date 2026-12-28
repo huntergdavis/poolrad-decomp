@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B9_0070",
- "source": "src/recovered/overlay_u3b9_handler_0070_dos16.c",
- "symbol": "pr_ovl_03b9_0070",
+ "source": "src/game/display/forward_bitmap_draw_with_x_plus_five.c",
+ "symbol": "pr_forward_bitmap_draw_with_x_plus_five",
  "unit": 953,
  "start": 112,
  "end": 147,

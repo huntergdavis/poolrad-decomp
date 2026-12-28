@@ -1738,7 +1738,7 @@
   "id": "RES_0464_02A5",
   "segment": 1124,
   "sha256": "1802227461346a3e8a0b9595513d31f820eb4c134903699706f557f5a4f92610",
-  "source": "src/recovered/resident_0464_02a5_dos16.c",
+  "source": "src/game/display/postprocess_bitmap_block_by_display_mode.c",
   "start": 677,
-  "symbol": "pr_res_0464_02a5"
+  "symbol": "pr_postprocess_bitmap_block_by_display_mode"
 }

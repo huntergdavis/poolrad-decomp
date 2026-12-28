@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_2C48",
- "source": "src/recovered/resident_00ba_2c48_dos16.c",
- "symbol": "pr_res_00ba_2c48",
+ "source": "src/game/party/select_party_member_with_wrapping_pointer_navigation.c",
+ "symbol": "pr_select_party_member_with_wrapping_pointer_navigation",
  "segment": 186,
  "start": 11336,
  "end": 11779,

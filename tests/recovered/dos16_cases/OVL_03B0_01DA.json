@@ -273,8 +273,8 @@
   ],
   "id": "OVL_03B0_01DA",
   "sha256": "8676c97ae6dcaa88c9f7d68d75c75f81e4936572b517bd84a7e19876c58d96ce",
-  "source": "src/recovered/overlay_u3b0_handler_01da_dos16.c",
+  "source": "src/game/display/draw_prompt_row_with_selection_colors_and_tail_spaces.c",
   "start": 474,
-  "symbol": "pr_ovl_03b0_01da",
+  "symbol": "pr_draw_prompt_row_with_selection_colors_and_tail_spaces",
   "unit": 944
 }

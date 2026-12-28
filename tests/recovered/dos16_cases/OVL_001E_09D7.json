@@ -1,7 +1,7 @@
 {
  "id": "OVL_001E_09D7",
- "source": "src/recovered/overlay_u1e_handler_09d7_dos16.c",
- "symbol": "pr_ovl_001e_09d7",
+ "source": "src/game/economy/run_temple_service_picker.c",
+ "symbol": "pr_run_temple_service_picker",
  "unit": 30,
  "start": 2519,
  "end": 3135,

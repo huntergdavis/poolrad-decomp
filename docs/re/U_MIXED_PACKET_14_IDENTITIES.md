@@ -10,9 +10,9 @@ Initial assembly base: `da72887925b41b18517858f7bf8bf2cea5afad84`. The checker p
 | --- | --- | --- | --- | --- | --- |
 | `OVL_007D_0000` | GAME.OVR (unit 007Dh): [0000h,02F2h) | 023DCCh | 754 / 248 | `89f3ee9874752acb304c19bc51e0359391d2b19259524c3d51001b51bf4119b1` | [overlay_u7d_handler_0000_dos16.c](../../src/game/spells/count_down_party_effect_durations_in_chunks.c) / `packet-7b` |
 | `OVL_0036_002D` | GAME.OVR (unit 0036h): [002Dh,0615h) | 00E600h | 1512 / 585 | `40b03b3e58d58f9679f7123763f28f02e792bec8bf000ce1cb8cf855e264e533` | [overlay_u36_handler_002d_dos16.c](../../src/recovered/overlay_u36_handler_002d_dos16.c) / `rrfreeze/t7d` |
-| `OVL_006C_209F` | GAME.OVR (unit 006Ch): [209Fh,28EEh) | 01BA1Eh | 2127 / 801 | `6dd18749a88c3d38eff7129e32f294f04b0aa40f691a6899cea68d1df04866d3` | [overlay_u6c_handler_209f_dos16.c](../../src/recovered/overlay_u6c_handler_209f_dos16.c) / `rrfreeze/t8` |
-| `RES_00BA_1A29` | START.EXE (00BAh): [1A29h,1FEBh) | 0027C9h | 1474 / 547 | `e693972d9170a8a9915b97dd335141aa43aa7a7ef9ab3d9171196890c9be91e2` | [resident_00ba_1a29_dos16.c](../../src/recovered/resident_00ba_1a29_dos16.c) / `packet-8` |
-| `OVL_006C_29AE` | GAME.OVR (unit 006Ch): [29AEh,304Fh) | 01C32Dh | 1697 / 624 | `d3ca03cc2ae15c6c5c043e4bdf08c7122b48ac0f6c4186b15ff66e62bf441d59` | [overlay_u6c_handler_29ae_dos16.c](../../src/recovered/overlay_u6c_handler_29ae_dos16.c) / `rrfreeze/t7d` |
+| `OVL_006C_209F` | GAME.OVR (unit 006Ch): [209Fh,28EEh) | 01BA1Eh | 2127 / 801 | `6dd18749a88c3d38eff7129e32f294f04b0aa40f691a6899cea68d1df04866d3` | [overlay_u6c_handler_209f_dos16.c](../../src/game/party/run_active_character_stat_editor.c) / `rrfreeze/t8` |
+| `RES_00BA_1A29` | START.EXE (00BAh): [1A29h,1FEBh) | 0027C9h | 1474 / 547 | `e693972d9170a8a9915b97dd335141aa43aa7a7ef9ab3d9171196890c9be91e2` | [resident_00ba_1a29_dos16.c](../../src/game/display/trace_and_animate_sprite_flight_path.c) / `packet-8` |
+| `OVL_006C_29AE` | GAME.OVR (unit 006Ch): [29AEh,304Fh) | 01C32Dh | 1697 / 624 | `d3ca03cc2ae15c6c5c043e4bdf08c7122b48ac0f6c4186b15ff66e62bf441d59` | [overlay_u6c_handler_29ae_dos16.c](../../src/game/party/train_eligible_active_character_classes.c) / `rrfreeze/t7d` |
 
 ## Who wrote and read the C
 

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0023_0361",
- "source": "src/recovered/overlay_u23_handler_0361_dos16.c",
- "symbol": "pr_ovl_0023_0361",
+ "source": "src/game/economy/run_shop_item_purchase_loop.c",
+ "symbol": "pr_run_shop_item_purchase_loop",
  "unit": 35,
  "start": 865,
  "end": 1140,

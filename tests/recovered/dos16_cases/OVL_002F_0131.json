@@ -529,8 +529,8 @@
   ],
   "id": "OVL_002F_0131",
   "sha256": "00c3b715a709a62689da381a7e80a04ae6b5e3acf6c8edd48a2d7b1fa0c9a489",
-  "source": "src/recovered/overlay_u2f_handler_0131_dos16.c",
+  "source": "src/game/party/pick_party_member_by_runtime_byte_and_roll.c",
   "start": 305,
-  "symbol": "pr_ovl_002f_0131",
+  "symbol": "pr_pick_party_member_by_runtime_byte_and_roll",
   "unit": 47
 }

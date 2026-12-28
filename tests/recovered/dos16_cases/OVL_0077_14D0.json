@@ -1,7 +1,7 @@
 {
  "id": "OVL_0077_14D0",
- "source": "src/recovered/overlay_u77_handler_14d0_dos16.c",
- "symbol": "pr_ovl_0077_14d0",
+ "source": "src/game/party/toggle_item_readied_state.c",
+ "symbol": "pr_toggle_item_readied_state",
  "unit": 119,
  "start": 5328,
  "end": 5912,

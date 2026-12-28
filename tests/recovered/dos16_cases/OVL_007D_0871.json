@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_0871",
- "source": "src/recovered/overlay_u7d_handler_0871_dos16.c",
- "symbol": "pr_ovl_007d_0871",
+ "source": "src/game/party/run_party_heal_pass_at_counter_threshold.c",
+ "symbol": "pr_run_party_heal_pass_at_counter_threshold",
  "unit": 125,
  "start": 2161,
  "end": 2327,

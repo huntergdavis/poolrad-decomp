@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_272A",
- "source": "src/recovered/resident_00ba_272a_dos16.c",
- "symbol": "pr_res_00ba_272a",
+ "source": "src/game/display/draw_three_fixed_ui_boxes_and_optional_fourth.c",
+ "symbol": "pr_draw_three_fixed_ui_boxes_and_optional_fourth",
  "segment": 186,
  "start": 10026,
  "end": 10196,

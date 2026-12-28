@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B4_0000",
- "source": "src/recovered/overlay_u3b4_handler_0000_dos16.c",
- "symbol": "pr_ovl_03b4_0000",
+ "source": "src/game/display/draw_banded_map_position_overlay.c",
+ "symbol": "pr_draw_banded_map_position_overlay",
  "unit": 948,
  "start": 0,
  "end": 199,

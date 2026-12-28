@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_248E",
- "source": "src/recovered/resident_0464_248e_dos16.c",
- "symbol": "pr_res_0464_248e",
+ "source": "src/game/display/construct_bitmap_object.c",
+ "symbol": "pr_construct_bitmap_object",
  "segment": 1124,
  "start": 9358,
  "end": 9621,

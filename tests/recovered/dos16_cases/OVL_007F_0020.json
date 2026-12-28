@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_0020",
- "source": "src/recovered/overlay_u7f_handler_0020_dos16.c",
- "symbol": "pr_ovl_007f_0020",
+ "source": "src/game/party/subtract_from_character_encumbrance.c",
+ "symbol": "pr_subtract_from_character_encumbrance",
  "unit": 127,
  "start": 32,
  "end": 58,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_10F6",
- "source": "src/recovered/overlay_u2f_handler_10f6_dos16.c",
- "symbol": "pr_ovl_002f_10f6",
+ "source": "src/game/display/show_combat_speed_menu_and_adjust_delay_byte.c",
+ "symbol": "pr_show_combat_speed_menu_and_adjust_delay_byte",
  "unit": 47,
  "start": 4342,
  "end": 4651,

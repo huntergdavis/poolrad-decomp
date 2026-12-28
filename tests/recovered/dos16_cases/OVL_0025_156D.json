@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_156D",
- "source": "src/recovered/overlay_u25_handler_156d_dos16.c",
- "symbol": "pr_ovl_0025_156d",
+ "source": "src/game/display/strip_menu_tildes_and_collect_uppercase_hotkeys.c",
+ "symbol": "pr_strip_menu_tildes_and_collect_uppercase_hotkeys",
  "unit": 37,
  "start": 5485,
  "end": 5732,

@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_1892",
- "source": "src/recovered/resident_00ba_1892_dos16.c",
- "symbol": "pr_res_00ba_1892",
+ "source": "src/game/display/copy_or_mirror_bitmap_into_current_sprite_slot.c",
+ "symbol": "pr_copy_or_mirror_bitmap_into_current_sprite_slot",
  "segment": 186,
  "start": 6290,
  "end": 6622,

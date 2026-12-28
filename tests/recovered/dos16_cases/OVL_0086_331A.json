@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_331A",
- "source": "src/recovered/overlay_u86_handler_331a_dos16.c",
- "symbol": "pr_ovl_0086_331a",
+ "source": "src/game/display/display_spell_name_by_game_mode.c",
+ "symbol": "pr_display_spell_name_by_game_mode",
  "unit": 134,
  "start": 13082,
  "end": 13331,

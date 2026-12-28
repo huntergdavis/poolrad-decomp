@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_2033",
- "source": "src/recovered/overlay_u6c_handler_2033_dos16.c",
- "symbol": "pr_ovl_006c_2033",
+ "source": "src/game/display/dispatch_stat_editor_row_display.c",
+ "symbol": "pr_dispatch_stat_editor_row_display",
  "unit": 108,
  "start": 8243,
  "end": 8302,

@@ -2008,8 +2008,8 @@
   ],
   "id": "OVL_007F_1010",
   "sha256": "2509b684aaa48da83c6d04bcc270cf3e4b731cd521f08b70ef9fc9f45a2bacd9",
-  "source": "src/recovered/overlay_u7f_handler_1010_dos16.c",
+  "source": "src/game/party/initialize_item_record_from_type_roll_and_optional_table.c",
   "start": 4112,
-  "symbol": "pr_ovl_007f_1010",
+  "symbol": "pr_initialize_item_record_from_type_roll_and_optional_table",
   "unit": 127
 }

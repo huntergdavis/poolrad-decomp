@@ -1119,7 +1119,7 @@
   "id": "RES_00BA_01FB",
   "segment": 186,
   "sha256": "231ccedb42ed924477cf8c0db9d2415eb541fc21e58a52af19052ba2dad9a21f",
-  "source": "src/recovered/resident_00ba_01fb_dos16.c",
+  "source": "src/game/party/set_movement_rate_from_slot_two_item.c",
   "start": 507,
-  "symbol": "pr_res_00ba_01fb"
+  "symbol": "pr_set_movement_rate_from_slot_two_item"
 }

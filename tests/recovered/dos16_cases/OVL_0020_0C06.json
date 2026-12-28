@@ -1,7 +1,7 @@
 {
  "id": "OVL_0020_0C06",
- "source": "src/recovered/overlay_u20_handler_0c06_dos16.c",
- "symbol": "pr_ovl_0020_0c06",
+ "source": "src/game/party/take_selected_loot_item.c",
+ "symbol": "pr_take_selected_loot_item",
  "unit": 32,
  "start": 3078,
  "end": 3360,

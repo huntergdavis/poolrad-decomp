@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_047A",
- "source": "src/recovered/overlay_u7d_handler_047a_dos16.c",
- "symbol": "pr_ovl_007d_047a",
+ "source": "src/game/party/subtract_rest_time_column_with_borrow.c",
+ "symbol": "pr_subtract_rest_time_column_with_borrow",
  "unit": 125,
  "start": 1146,
  "end": 1379,

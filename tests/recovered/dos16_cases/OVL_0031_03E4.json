@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_03E4",
- "source": "src/recovered/overlay_u31_handler_03e4_dos16.c",
- "symbol": "pr_ovl_0031_03e4",
+ "source": "src/game/party/select_and_dispatch_eligible_inventory_item.c",
+ "symbol": "pr_select_and_dispatch_eligible_inventory_item",
  "unit": 49,
  "start": 996,
  "end": 1349,

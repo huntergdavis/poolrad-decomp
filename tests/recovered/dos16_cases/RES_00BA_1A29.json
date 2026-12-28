@@ -1,7 +1,7 @@
 {
   "id": "RES_00BA_1A29",
-  "source": "src/recovered/resident_00ba_1a29_dos16.c",
-  "symbol": "pr_res_00ba_1a29",
+  "source": "src/game/display/trace_and_animate_sprite_flight_path.c",
+  "symbol": "pr_trace_and_animate_sprite_flight_path",
   "segment": 186,
   "start": 6697,
   "end": 8171,

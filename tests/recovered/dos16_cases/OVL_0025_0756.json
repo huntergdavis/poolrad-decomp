@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_0756",
- "source": "src/recovered/overlay_u25_handler_0756_dos16.c",
- "symbol": "pr_ovl_0025_0756",
+ "source": "src/game/party/find_party_member_index_or_length.c",
+ "symbol": "pr_find_party_member_index_or_length",
  "unit": 37,
  "start": 1878,
  "end": 1980,

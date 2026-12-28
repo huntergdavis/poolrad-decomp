@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_0193",
- "source": "src/recovered/resident_0802_0193_dos16.c",
- "symbol": "pr_res_0802_0193",
+ "source": "src/game/display/show_status_prompt_wait_and_clear.c",
+ "symbol": "pr_show_status_prompt_wait_and_clear",
  "segment": 2050,
  "start": 403,
  "end": 493,

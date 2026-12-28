@@ -1,7 +1,7 @@
 {
  "id": "OVL_0020_0D38",
- "source": "src/recovered/overlay_u20_handler_0d38_dos16.c",
- "symbol": "pr_ovl_0020_0d38",
+ "source": "src/game/economy/run_treasure_take_menu.c",
+ "symbol": "pr_run_treasure_take_menu",
  "unit": 32,
  "start": 3384,
  "end": 3630,

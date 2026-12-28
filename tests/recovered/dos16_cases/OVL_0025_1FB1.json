@@ -1491,8 +1491,8 @@
   ],
   "id": "OVL_0025_1FB1",
   "sha256": "8d6da69d20a93bea32da791cf65623426c7cd35910e9c9118158c564110882b3",
-  "source": "src/recovered/overlay_u25_handler_1fb1_dos16.c",
+  "source": "src/game/party/bound_party_member_bytes_with_effect_adjustments.c",
   "start": 8113,
-  "symbol": "pr_ovl_0025_1fb1",
+  "symbol": "pr_bound_party_member_bytes_with_effect_adjustments",
   "unit": 37
 }

@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B9_0050",
- "source": "src/recovered/overlay_u3b9_handler_0050_dos16.c",
- "symbol": "pr_ovl_03b9_0050",
+ "source": "src/game/display/forward_bitmap_draw_at_byte_coordinates.c",
+ "symbol": "pr_forward_bitmap_draw_at_byte_coordinates",
  "unit": 953,
  "start": 80,
  "end": 112,

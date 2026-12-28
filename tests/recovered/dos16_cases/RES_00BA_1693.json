@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_1693",
- "source": "src/recovered/resident_00ba_1693_dos16.c",
- "symbol": "pr_res_00ba_1693",
+ "source": "src/game/display/show_timed_status_line_message.c",
+ "symbol": "pr_show_timed_status_line_message",
  "segment": 186,
  "start": 5779,
  "end": 5868,

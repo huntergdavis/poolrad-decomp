@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_290B",
- "source": "src/recovered/resident_00ba_290b_dos16.c",
- "symbol": "pr_res_00ba_290b",
+ "source": "src/game/display/display_status_line.c",
+ "symbol": "pr_display_status_line",
  "segment": 186,
  "start": 10507,
  "end": 11102,

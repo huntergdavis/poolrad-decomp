@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B9_05D9",
- "source": "src/recovered/overlay_u3b9_handler_05d9_dos16.c",
- "symbol": "pr_ovl_03b9_05d9",
+ "source": "src/game/display/refresh_two_portrait_bitmap_cache_slots.c",
+ "symbol": "pr_refresh_two_portrait_bitmap_cache_slots",
  "unit": 953,
  "start": 1497,
  "end": 1687,

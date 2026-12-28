@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_044C",
- "source": "src/recovered/overlay_u7f_handler_044c_dos16.c",
- "symbol": "pr_ovl_007f_044c",
+ "source": "src/game/economy/transfer_indexed_resource_if_load_allows.c",
+ "symbol": "pr_transfer_indexed_resource_if_load_allows",
  "unit": 127,
  "start": 1100,
  "end": 1288,

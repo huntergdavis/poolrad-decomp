@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_382D",
- "source": "src/recovered/overlay_u6c_handler_382d_dos16.c",
- "symbol": "pr_ovl_006c_382d",
+ "source": "src/game/party/run_active_character_icon_editor.c",
+ "symbol": "pr_run_active_character_icon_editor",
  "unit": 108,
  "start": 14381,
  "end": 16177,

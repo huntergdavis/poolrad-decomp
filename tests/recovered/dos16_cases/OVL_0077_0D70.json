@@ -1,7 +1,7 @@
 {
  "id": "OVL_0077_0D70",
- "source": "src/recovered/overlay_u77_handler_0d70_dos16.c",
- "symbol": "pr_ovl_0077_0d70",
+ "source": "src/game/party/gate_item_removal_with_spell_loss_prompt.c",
+ "symbol": "pr_gate_item_removal_with_spell_loss_prompt",
  "unit": 119,
  "start": 3440,
  "end": 3683,

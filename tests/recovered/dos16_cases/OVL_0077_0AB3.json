@@ -1,7 +1,7 @@
 {
  "id": "OVL_0077_0AB3",
- "source": "src/recovered/overlay_u77_handler_0ab3_dos16.c",
- "symbol": "pr_ovl_0077_0ab3",
+ "source": "src/game/party/dispatch_character_view_menu.c",
+ "symbol": "pr_dispatch_character_view_menu",
  "unit": 119,
  "start": 2739,
  "end": 3360,

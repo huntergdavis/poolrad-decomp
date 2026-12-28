@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_0767",
- "source": "src/recovered/resident_00ba_0767_dos16.c",
- "symbol": "pr_res_00ba_0767",
+ "source": "src/game/display/draw_party_status_list.c",
+ "symbol": "pr_draw_party_status_list",
  "segment": 186,
  "start": 1895,
  "end": 2285,

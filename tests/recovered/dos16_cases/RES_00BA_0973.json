@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_0973",
- "source": "src/recovered/resident_00ba_0973_dos16.c",
- "symbol": "pr_res_00ba_0973",
+ "source": "src/game/display/display_record_11bh_byte_with_conditional_style.c",
+ "symbol": "pr_display_record_11bh_byte_with_conditional_style",
  "segment": 186,
  "start": 2419,
  "end": 2505,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0020_0B14",
- "source": "src/recovered/overlay_u20_handler_0b14_dos16.c",
- "symbol": "pr_ovl_0020_0b14",
+ "source": "src/game/display/show_loot_picker_and_write_selection.c",
+ "symbol": "pr_show_loot_picker_and_write_selection",
  "unit": 32,
  "start": 2836,
  "end": 3078,

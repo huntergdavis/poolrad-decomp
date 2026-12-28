@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_2DFA",
- "source": "src/recovered/overlay_u5e_handler_2dfa_dos16.c",
- "symbol": "pr_ovl_005e_2dfa",
+ "source": "src/game/display/run_manual_aim_cursor_loop.c",
+ "symbol": "pr_run_manual_aim_cursor_loop",
  "unit": 94,
  "start": 11770,
  "end": 13030,

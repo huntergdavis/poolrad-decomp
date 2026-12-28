@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B6_0000",
- "source": "src/recovered/overlay_u3b6_handler_0000_dos16.c",
- "symbol": "pr_ovl_03b6_0000",
+ "source": "src/game/display/draw_five_by_five_tile_window.c",
+ "symbol": "pr_draw_five_by_five_tile_window",
  "unit": 950,
  "start": 0,
  "end": 518,

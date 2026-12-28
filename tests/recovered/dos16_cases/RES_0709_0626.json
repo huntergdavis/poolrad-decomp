@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_0626",
- "source": "src/recovered/resident_0709_0626_dos16.c",
- "symbol": "pr_res_0709_0626",
+ "source": "src/game/display/print_pascal_string_at.c",
+ "symbol": "pr_print_pascal_string_at",
  "segment": 1801,
  "start": 1574,
  "end": 1703,

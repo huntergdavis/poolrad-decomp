@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_1788",
- "source": "src/recovered/overlay_u25_handler_1788_dos16.c",
- "symbol": "pr_ovl_0025_1788",
+ "source": "src/game/display/copy_and_prepare_menu_strings_before_dispatch.c",
+ "symbol": "pr_copy_and_prepare_menu_strings_before_dispatch",
  "unit": 37,
  "start": 6024,
  "end": 6165,

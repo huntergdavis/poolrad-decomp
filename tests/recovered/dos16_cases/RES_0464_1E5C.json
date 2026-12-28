@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_1E5C",
- "source": "src/recovered/resident_0464_1e5c_dos16.c",
- "symbol": "pr_res_0464_1e5c",
+ "source": "src/game/display/remap_bitmap_colors_by_display_mode.c",
+ "symbol": "pr_remap_bitmap_colors_by_display_mode",
  "segment": 1124,
  "start": 7772,
  "end": 9358,

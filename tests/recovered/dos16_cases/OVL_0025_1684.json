@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_1684",
- "source": "src/recovered/overlay_u25_handler_1684_dos16.c",
- "symbol": "pr_ovl_0025_1684",
+ "source": "src/game/display/prompt_for_menu_hotkey_index.c",
+ "symbol": "pr_prompt_for_menu_hotkey_index",
  "unit": 37,
  "start": 5764,
  "end": 6024,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_001E_0510",
- "source": "src/recovered/overlay_u1e_handler_0510_dos16.c",
- "symbol": "pr_ovl_001e_0510",
+ "source": "src/game/economy/temple_raise_dead_option.c",
+ "symbol": "pr_temple_raise_dead_option",
  "unit": 30,
  "start": 1296,
  "end": 1838,

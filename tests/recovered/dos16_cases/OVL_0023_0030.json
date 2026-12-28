@@ -1,7 +1,7 @@
 {
  "id": "OVL_0023_0030",
- "source": "src/recovered/overlay_u23_handler_0030_dos16.c",
- "symbol": "pr_ovl_0023_0030",
+ "source": "src/game/economy/format_shop_list_labels_and_return_selection.c",
+ "symbol": "pr_format_shop_list_labels_and_return_selection",
  "unit": 35,
  "start": 48,
  "end": 558,

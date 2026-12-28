@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_05F0",
- "source": "src/recovered/overlay_u7d_handler_05f0_dos16.c",
- "symbol": "pr_ovl_007d_05f0",
+ "source": "src/game/display/draw_rest_time_with_selected_field_highlight.c",
+ "symbol": "pr_draw_rest_time_with_selected_field_highlight",
  "unit": 125,
  "start": 1520,
  "end": 1752,

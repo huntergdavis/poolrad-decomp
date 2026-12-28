@@ -1,7 +1,7 @@
 {
  "id": "OVL_001E_00BF",
- "source": "src/recovered/overlay_u1e_handler_00bf_dos16.c",
- "symbol": "pr_ovl_001e_00bf",
+ "source": "src/game/economy/cure_payment.c",
+ "symbol": "pr_cure_payment",
  "unit": 30,
  "start": 191,
  "end": 556,

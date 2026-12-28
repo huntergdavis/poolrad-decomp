@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_0127",
- "source": "src/recovered/overlay_u3c6_handler_0127_dos16.c",
- "symbol": "pr_ovl_03c6_0127",
+ "source": "src/game/display/redraw_placed_shape_and_underlying_cells.c",
+ "symbol": "pr_redraw_placed_shape_and_underlying_cells",
  "unit": 966,
  "start": 295,
  "end": 725,

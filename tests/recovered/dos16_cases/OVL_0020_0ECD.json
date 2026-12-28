@@ -1,7 +1,7 @@
 {
  "id": "OVL_0020_0ECD",
- "source": "src/recovered/overlay_u20_handler_0ecd_dos16.c",
- "symbol": "pr_ovl_0020_0ecd",
+ "source": "src/game/economy/run_treasure_menu.c",
+ "symbol": "pr_run_treasure_menu",
  "unit": 32,
  "start": 3789,
  "end": 4524,

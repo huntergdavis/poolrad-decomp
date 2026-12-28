@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_09E3",
- "source": "src/recovered/resident_0709_09e3_dos16.c",
- "symbol": "pr_res_0709_09e3",
+ "source": "src/game/display/edit_bottom_row_text_and_return_upcased_string.c",
+ "symbol": "pr_edit_bottom_row_text_and_return_upcased_string",
  "segment": 1801,
  "start": 2531,
  "end": 2918,

@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_0356",
- "source": "src/recovered/resident_0802_0356_dos16.c",
- "symbol": "pr_res_0802_0356",
+ "source": "src/game/display/remove_matching_text_slices_with_forward_scan.c",
+ "symbol": "pr_remove_matching_text_slices_with_forward_scan",
  "segment": 2050,
  "start": 854,
  "end": 1061,

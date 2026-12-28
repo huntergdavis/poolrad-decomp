@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_07D4",
- "source": "src/recovered/overlay_u3c6_handler_07d4_dos16.c",
- "symbol": "pr_ovl_03c6_07d4",
+ "source": "src/game/display/test_and_recenter_combat_viewport_before_redraw.c",
+ "symbol": "pr_test_and_recenter_combat_viewport_before_redraw",
  "unit": 966,
  "start": 2004,
  "end": 2454,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_0B93",
- "source": "src/recovered/overlay_u7f_handler_0b93_dos16.c",
- "symbol": "pr_ovl_007f_0b93",
+ "source": "src/game/economy/parse_pooled_resource_prefix_and_store_label.c",
+ "symbol": "pr_parse_pooled_resource_prefix_and_store_label",
  "unit": 127,
  "start": 2963,
  "end": 3258,

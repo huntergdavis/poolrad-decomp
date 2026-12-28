@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_306D",
- "source": "src/recovered/overlay_u6c_handler_306d_dos16.c",
- "symbol": "pr_ovl_006c_306d",
+ "source": "src/game/party/add_saved_character_to_party.c",
+ "symbol": "pr_add_saved_character_to_party",
  "unit": 108,
  "start": 12397,
  "end": 12945,

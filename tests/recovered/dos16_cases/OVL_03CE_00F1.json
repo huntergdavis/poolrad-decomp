@@ -1,7 +1,7 @@
 {
  "id": "OVL_03CE_00F1",
- "source": "src/recovered/overlay_u3ce_handler_00f1_dos16.c",
- "symbol": "pr_ovl_03ce_00f1",
+ "source": "src/game/display/dispatch_offscreen_tile_from_high_bit_selected_set.c",
+ "symbol": "pr_dispatch_offscreen_tile_from_high_bit_selected_set",
  "unit": 974,
  "start": 241,
  "end": 334,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_2879",
- "source": "src/recovered/overlay_u5e_handler_2879_dos16.c",
- "symbol": "pr_ovl_005e_2879",
+ "source": "src/game/party/publish_scaled_party_byte_ratio.c",
+ "symbol": "pr_publish_scaled_party_byte_ratio",
  "unit": 94,
  "start": 10361,
  "end": 10504,

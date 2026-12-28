@@ -24,7 +24,7 @@ open-coverage rows are not included. Separate PR review is still required.
 
 | Row | Group | Cases | Instructions | Directions | Calls refused | Port events refused |
 |---|---|---:|---:|---:|---:|---:|
-| [`OVL_0025_0756`](../../src/recovered/overlay_u25_handler_0756_dos16.c) | V2-22 | 2 | 35 | 8 | 0 | 0 |
+| [`OVL_0025_0756`](../../src/game/party/find_party_member_index_or_length.c) | V2-22 | 2 | 35 | 8 | 0 | 0 |
 | [`OVL_0031_0255`](../../src/recovered/overlay_u31_handler_0255_dos16.c) | V2-28 | 8 | 58 | 6 | 2 | 0 |
 | [`OVL_0031_0675`](../../src/game/combat/test_combat_step_against_scan_and_scaled_threshold.c) | V2-28 | 29 | 137 | 20 | 5 | 0 |
 | [`OVL_0031_0F4F`](../../src/recovered/overlay_u31_handler_0f4f_dos16.c) | V2-28 | 14 | 31 | 6 | 5 | 0 |
@@ -37,17 +37,17 @@ open-coverage rows are not included. Separate PR review is still required.
 | [`OVL_006A_0159`](../../src/game/spells/zero_tagged_record_entries_and_tier.c) | V2-27 | 9 | 24 | 4 | 0 | 0 |
 | [`OVL_006A_025C`](../../src/game/spells/subtract_matching_spell_slots_from_capacity.c) | V2-27 | 12 | 64 | 8 | 0 | 0 |
 | [`OVL_006A_0E37`](../../src/recovered/overlay_u6a_handler_0e37_dos16.c) | V2-27 | 7 | 48 | 0 | 3 | 0 |
-| [`OVL_006C_2033`](../../src/recovered/overlay_u6c_handler_2033_dos16.c) | V2-23 | 13 | 23 | 2 | 2 | 0 |
+| [`OVL_006C_2033`](../../src/game/display/dispatch_stat_editor_row_display.c) | V2-23 | 13 | 23 | 2 | 2 | 0 |
 | [`OVL_006C_3F31`](../../src/recovered/overlay_u6c_handler_3f31_dos16.c) | V2-23 | 16 | 44 | 12 | 0 | 0 |
 | [`OVL_006C_3FB3`](../../src/recovered/overlay_u6c_handler_3fb3_dos16.c) | V2-23 | 5 | 88 | 12 | 1 | 0 |
 | [`OVL_006C_4235`](../../src/recovered/overlay_u6c_handler_4235_dos16.c) | V2-23 | 12 | 73 | 10 | 1 | 0 |
-| [`OVL_0077_0901`](../../src/recovered/overlay_u77_handler_0901_dos16.c) | V2-24 | 52 | 129 | 14 | 13 | 0 |
-| [`OVL_0077_17ED`](../../src/recovered/overlay_u77_handler_17ed_dos16.c) | V2-24 | 10 | 63 | 2 | 4 | 0 |
-| [`OVL_0077_28BE`](../../src/recovered/overlay_u77_handler_28be_dos16.c) | V2-24 | 7 | 44 | 2 | 2 | 0 |
-| [`OVL_007F_044C`](../../src/recovered/overlay_u7f_handler_044c_dos16.c) | V2-13 | 7 | 71 | 2 | 5 | 0 |
-| [`OVL_007F_0508`](../../src/recovered/overlay_u7f_handler_0508_dos16.c) | V2-11 | 6 | 79 | 8 | 2 | 0 |
-| [`OVL_007F_05E0`](../../src/recovered/overlay_u7f_handler_05e0_dos16.c) | V2-11 | 1 | 30 | 6 | 0 | 0 |
-| [`OVL_03BD_0211`](../../src/recovered/overlay_u3bd_handler_0211_dos16.c) | V2-23 | 7 | 108 | 18 | 1 | 0 |
+| [`OVL_0077_0901`](../../src/game/display/draw_indexed_member_stat_row.c) | V2-24 | 52 | 129 | 14 | 13 | 0 |
+| [`OVL_0077_17ED`](../../src/game/party/split_inventory_stack_into_linked_copy.c) | V2-24 | 10 | 63 | 2 | 4 | 0 |
+| [`OVL_0077_28BE`](../../src/game/economy/compute_weighted_coin_word_value_with_offset.c) | V2-24 | 7 | 44 | 2 | 2 | 0 |
+| [`OVL_007F_044C`](../../src/game/economy/transfer_indexed_resource_if_load_allows.c) | V2-13 | 7 | 71 | 2 | 5 | 0 |
+| [`OVL_007F_0508`](../../src/game/party/pool_and_clear_eligible_party_resources.c) | V2-11 | 6 | 79 | 8 | 2 | 0 |
+| [`OVL_007F_05E0`](../../src/game/party/count_party_members_with_zero_or_b3_status.c) | V2-11 | 1 | 30 | 6 | 0 | 0 |
+| [`OVL_03BD_0211`](../../src/game/display/place_nonzero_view_piece_tiles_inside_11_by_11_bounds.c) | V2-23 | 7 | 108 | 18 | 1 | 0 |
 | [`OVL_03BD_031F`](../../src/game/map/is_in_map_grid.c) | V2-23 | 22 | 18 | 8 | 0 | 0 |
 | [`OVL_03C2_0000`](../../src/recovered/overlay_u3c2_handler_0000_dos16.c) | V2-25 | 12 | 17 | 4 | 0 | 0 |
 | [`OVL_03C2_01A0`](../../src/recovered/overlay_u3c2_handler_01a0_dos16.c) | V2-26 | 6 | 99 | 2 | 2 | 0 |
@@ -55,7 +55,7 @@ open-coverage rows are not included. Separate PR review is still required.
 | [`OVL_03C2_0422`](../../src/recovered/overlay_u3c2_handler_0422_dos16.c) | V2-26 | 12 | 141 | 12 | 4 | 0 |
 | [`OVL_03C2_057B`](../../src/game/combat/test_grid_target_against_directional_region.c) | V2-26 | 78 | 410 | 108 | 0 | 0 |
 | [`OVL_03C2_0909`](../../src/game/combat/build_and_sort_combat_slot_candidates.c) | V2-25 | 18 | 297 | 34 | 6 | 0 |
-| [`OVL_040C_003B`](../../src/recovered/overlay_u40c_handler_003b_dos16.c) | V2-19 | 23 | 106 | 4 | 17 | 0 |
+| [`OVL_040C_003B`](../../src/game/display/load_8x8_symbol_set_into_slot.c) | V2-19 | 23 | 106 | 4 | 17 | 0 |
 
 ## Boundaries
 

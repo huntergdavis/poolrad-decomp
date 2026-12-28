@@ -1151,8 +1151,8 @@
   ],
   "id": "OVL_007F_0294",
   "sha256": "66d7b9df95a5aad97b6d084354e56f72b70122a796018be24e48ab21605aafe8",
-  "source": "src/recovered/overlay_u7f_handler_0294_dos16.c",
+  "source": "src/game/display/edit_numeric_input_line.c",
   "start": 660,
-  "symbol": "pr_ovl_007f_0294",
+  "symbol": "pr_edit_numeric_input_line",
   "unit": 127
 }

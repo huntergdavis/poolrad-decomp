@@ -1371,7 +1371,7 @@
   "id": "RES_0709_0768",
   "segment": 1801,
   "sha256": "baedd54c715b714b38db85632ef9dfa9314e01e1749adf29544af9c765576668",
-  "source": "src/recovered/resident_0709_0768_dos16.c",
+  "source": "src/game/display/print_wrapped_text_in_window.c",
   "start": 1896,
-  "symbol": "pr_res_0709_0768"
+  "symbol": "pr_print_wrapped_text_in_window"
 }

@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_06A7",
- "source": "src/recovered/resident_0709_06a7_dos16.c",
- "symbol": "pr_res_0709_06a7",
+ "source": "src/game/display/draw_current_text_span_with_optional_glyph_delay.c",
+ "symbol": "pr_draw_current_text_span_with_optional_glyph_delay",
  "segment": 1801,
  "start": 1703,
  "end": 1812,

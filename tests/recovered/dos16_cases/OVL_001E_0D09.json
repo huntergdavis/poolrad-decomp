@@ -1,7 +1,7 @@
 {
  "id": "OVL_001E_0D09",
- "source": "src/recovered/overlay_u1e_handler_0d09_dos16.c",
- "symbol": "pr_ovl_001e_0d09",
+ "source": "src/game/economy/run_temple_menu.c",
+ "symbol": "pr_run_temple_menu",
  "unit": 30,
  "start": 3337,
  "end": 3890,

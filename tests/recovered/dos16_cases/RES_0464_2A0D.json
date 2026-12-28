@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_2A0D",
- "source": "src/recovered/resident_0464_2a0d_dos16.c",
- "symbol": "pr_res_0464_2a0d",
+ "source": "src/game/display/stage_and_dispatch_palette_register_update.c",
+ "symbol": "pr_stage_and_dispatch_palette_register_update",
  "segment": 1124,
  "start": 10765,
  "end": 10826,

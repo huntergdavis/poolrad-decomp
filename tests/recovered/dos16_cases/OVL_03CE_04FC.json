@@ -1,7 +1,7 @@
 {
  "id": "OVL_03CE_04FC",
- "source": "src/recovered/overlay_u3ce_handler_04fc_dos16.c",
- "symbol": "pr_ovl_03ce_04fc",
+ "source": "src/game/display/draw_table_bitmap_via_temporary_copy_or_mirror.c",
+ "symbol": "pr_draw_table_bitmap_via_temporary_copy_or_mirror",
  "unit": 974,
  "start": 1276,
  "end": 1600,

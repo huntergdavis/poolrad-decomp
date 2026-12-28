@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_0442",
- "source": "src/recovered/resident_00ba_0442_dos16.c",
- "symbol": "pr_res_00ba_0442",
+ "source": "src/game/display/format_item_display_line.c",
+ "symbol": "pr_format_item_display_line",
  "segment": 186,
  "start": 1090,
  "end": 1883,

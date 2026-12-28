@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B9_048F",
- "source": "src/recovered/overlay_u3b9_handler_048f_dos16.c",
- "symbol": "pr_ovl_03b9_048f",
+ "source": "src/game/display/release_bitmap_set_and_reset_state.c",
+ "symbol": "pr_release_bitmap_set_and_reset_state",
  "unit": 953,
  "start": 1167,
  "end": 1272,

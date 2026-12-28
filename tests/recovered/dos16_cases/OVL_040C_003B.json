@@ -1,7 +1,7 @@
 {
  "id": "OVL_040C_003B",
- "source": "src/recovered/overlay_u40c_handler_003b_dos16.c",
- "symbol": "pr_ovl_040c_003b",
+ "source": "src/game/display/load_8x8_symbol_set_into_slot.c",
+ "symbol": "pr_load_8x8_symbol_set_into_slot",
  "unit": 1036,
  "start": 59,
  "end": 314,

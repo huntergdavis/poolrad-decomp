@@ -778,7 +778,7 @@
   "id": "RES_0464_0D71",
   "segment": 1124,
   "sha256": "42a9076df3357a1431eb7f4da2f1f1174614aeb747b56ef8df21f723fc9e2478",
-  "source": "src/recovered/resident_0464_0d71_dos16.c",
+  "source": "src/game/display/composite_sprite_rows_with_optional_clipping.c",
   "start": 3441,
-  "symbol": "pr_res_0464_0d71"
+  "symbol": "pr_composite_sprite_rows_with_optional_clipping"
 }

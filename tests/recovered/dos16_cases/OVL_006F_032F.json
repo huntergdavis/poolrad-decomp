@@ -1,7 +1,7 @@
 {
  "id": "OVL_006F_032F",
- "source": "src/recovered/overlay_u6f_handler_032f_dos16.c",
- "symbol": "pr_ovl_006f_032f",
+ "source": "src/game/display/merge_picture_bytes_with_primary_or_and_auxiliary_and.c",
+ "symbol": "pr_merge_picture_bytes_with_primary_or_and_auxiliary_and",
  "unit": 111,
  "start": 815,
  "end": 1142,

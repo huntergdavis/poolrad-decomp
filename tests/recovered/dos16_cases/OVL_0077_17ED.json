@@ -1,7 +1,7 @@
 {
  "id": "OVL_0077_17ED",
- "source": "src/recovered/overlay_u77_handler_17ed_dos16.c",
- "symbol": "pr_ovl_0077_17ed",
+ "source": "src/game/party/split_inventory_stack_into_linked_copy.c",
+ "symbol": "pr_split_inventory_stack_into_linked_copy",
  "unit": 119,
  "start": 6125,
  "end": 6301,

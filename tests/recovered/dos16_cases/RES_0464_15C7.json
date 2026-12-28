@@ -800,7 +800,7 @@
   "id": "RES_0464_15C7",
   "segment": 1124,
   "sha256": "fe2f8cb886b0d49c54e3de46eb0db3aa01fda4a9b42c5cb3d9b39038ad5294f7",
-  "source": "src/recovered/resident_0464_15c7_dos16.c",
+  "source": "src/game/display/mirror_bitmap_rows_and_supported_mask_planes.c",
   "start": 5575,
-  "symbol": "pr_res_0464_15c7"
+  "symbol": "pr_mirror_bitmap_rows_and_supported_mask_planes"
 }

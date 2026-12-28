@@ -1,7 +1,7 @@
 {
  "id": "OVL_006F_0482",
- "source": "src/recovered/overlay_u6f_handler_0482_dos16.c",
- "symbol": "pr_ovl_006f_0482",
+ "source": "src/game/display/build_active_character_picture.c",
+ "symbol": "pr_build_active_character_picture",
  "unit": 111,
  "start": 1154,
  "end": 1652,

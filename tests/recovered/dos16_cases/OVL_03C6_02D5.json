@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_02D5",
- "source": "src/recovered/overlay_u3c6_handler_02d5_dos16.c",
- "symbol": "pr_ovl_03c6_02d5",
+ "source": "src/game/display/redraw_cell_and_conditionally_draw_occupant.c",
+ "symbol": "pr_redraw_cell_and_conditionally_draw_occupant",
  "unit": 966,
  "start": 725,
  "end": 928,

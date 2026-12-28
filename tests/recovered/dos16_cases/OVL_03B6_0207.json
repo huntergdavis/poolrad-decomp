@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B6_0207",
- "source": "src/recovered/overlay_u3b6_handler_0207_dos16.c",
- "symbol": "pr_ovl_03b6_0207",
+ "source": "src/game/display/draw_fixed_three_box_map_layout.c",
+ "symbol": "pr_draw_fixed_three_box_map_layout",
  "unit": 950,
  "start": 519,
  "end": 643,

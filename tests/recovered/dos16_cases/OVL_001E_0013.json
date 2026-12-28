@@ -1,7 +1,7 @@
 {
  "id": "OVL_001E_0013",
- "source": "src/recovered/overlay_u1e_handler_0013_dos16.c",
- "symbol": "pr_ovl_001e_0013",
+ "source": "src/game/economy/cure_confirm.c",
+ "symbol": "pr_cure_confirm",
  "unit": 30,
  "start": 19,
  "end": 118,

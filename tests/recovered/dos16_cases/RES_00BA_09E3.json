@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_09E3",
- "source": "src/recovered/resident_00ba_09e3_dos16.c",
- "symbol": "pr_res_00ba_09e3",
+ "source": "src/game/display/draw_combatant_status_box.c",
+ "symbol": "pr_draw_combatant_status_box",
  "segment": 186,
  "start": 2531,
  "end": 2931,

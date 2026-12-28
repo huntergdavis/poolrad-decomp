@@ -598,8 +598,8 @@
   ],
   "id": "OVL_040C_015D",
   "sha256": "2a8a7826dcf35576b32a0aa02862f4d7bb43c985918f9b2cb170acf0cbe9df00",
-  "source": "src/recovered/overlay_u40c_handler_015d_dos16.c",
+  "source": "src/game/display/place_symbol_tile_by_band.c",
   "start": 349,
-  "symbol": "pr_ovl_040c_015d",
+  "symbol": "pr_place_symbol_tile_by_band",
   "unit": 1036
 }

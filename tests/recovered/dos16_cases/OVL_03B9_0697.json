@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B9_0697",
- "source": "src/recovered/overlay_u3b9_handler_0697_dos16.c",
- "symbol": "pr_ovl_03b9_0697",
+ "source": "src/game/display/draw_one_or_two_bitmaps_from_display_pair.c",
+ "symbol": "pr_draw_one_or_two_bitmaps_from_display_pair",
  "unit": 953,
  "start": 1687,
  "end": 1769,

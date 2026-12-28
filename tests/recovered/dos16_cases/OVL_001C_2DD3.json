@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_2DD3",
- "source": "src/recovered/overlay_u1c_handler_2dd3_dos16.c",
- "symbol": "pr_ovl_001c_2dd3",
+ "source": "src/game/party/run_camp_script_entry_and_conditional_followup.c",
+ "symbol": "pr_run_camp_script_entry_and_conditional_followup",
  "unit": 28,
  "start": 11731,
  "end": 11792,

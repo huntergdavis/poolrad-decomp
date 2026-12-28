@@ -907,8 +907,8 @@
   ],
   "id": "OVL_0020_0355",
   "sha256": "72267bd65af83ce8e1d52a7483e19724b2d7937f192db2fc87f912b9d7732f48",
-  "source": "src/recovered/overlay_u20_handler_0355_dos16.c",
+  "source": "src/game/party/add_adjusted_award_to_eligible_party_records.c",
   "start": 853,
-  "symbol": "pr_ovl_0020_0355",
+  "symbol": "pr_add_adjusted_award_to_eligible_party_records",
   "unit": 32
 }

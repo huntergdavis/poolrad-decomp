@@ -79,8 +79,8 @@
   "fixups": [],
   "id": "OVL_007D_02F2",
   "sha256": "8f39276ad357b6e05367ffc080afedc0df5a5cca2f3cbf54b3d96db18bea3dd9",
-  "source": "src/recovered/overlay_u7d_handler_02f2_dos16.c",
+  "source": "src/game/party/propagate_threshold_carries_and_increment_party_counters.c",
   "start": 754,
-  "symbol": "pr_ovl_007d_02f2",
+  "symbol": "pr_propagate_threshold_carries_and_increment_party_counters",
   "unit": 125
 }

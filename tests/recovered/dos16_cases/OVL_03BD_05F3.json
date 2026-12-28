@@ -1,7 +1,7 @@
 {
  "id": "OVL_03BD_05F3",
- "source": "src/recovered/overlay_u3bd_handler_05f3_dos16.c",
- "symbol": "pr_ovl_03bd_05f3",
+ "source": "src/game/display/forward_map_draw_display_flush.c",
+ "symbol": "pr_forward_map_draw_display_flush",
  "unit": 957,
  "start": 1523,
  "end": 1533,

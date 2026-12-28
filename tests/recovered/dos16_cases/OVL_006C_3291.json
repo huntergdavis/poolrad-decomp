@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_3291",
- "source": "src/recovered/overlay_u6c_handler_3291_dos16.c",
- "symbol": "pr_ovl_006c_3291",
+ "source": "src/game/party/unlink_and_release_active_party_record.c",
+ "symbol": "pr_unlink_and_release_active_party_record",
  "unit": 108,
  "start": 12945,
  "end": 13271,

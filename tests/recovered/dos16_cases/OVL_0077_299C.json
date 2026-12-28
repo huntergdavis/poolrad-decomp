@@ -1,7 +1,7 @@
 {
  "id": "OVL_0077_299C",
- "source": "src/recovered/overlay_u77_handler_299c_dos16.c",
- "symbol": "pr_ovl_0077_299c",
+ "source": "src/game/display/show_spell_list_and_return_selection.c",
+ "symbol": "pr_show_spell_list_and_return_selection",
  "unit": 119,
  "start": 10652,
  "end": 11021,

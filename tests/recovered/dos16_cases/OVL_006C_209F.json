@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_209F",
- "source": "src/recovered/overlay_u6c_handler_209f_dos16.c",
- "symbol": "pr_ovl_006c_209f",
+ "source": "src/game/party/run_active_character_stat_editor.c",
+ "symbol": "pr_run_active_character_stat_editor",
  "unit": 108,
  "start": 8351,
  "end": 10478,

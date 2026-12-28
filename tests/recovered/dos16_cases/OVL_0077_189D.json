@@ -1822,8 +1822,8 @@
   ],
   "id": "OVL_0077_189D",
   "sha256": "0a9c119606497ff144da91e7b4340f80842319c6ccc6ea719951cabb9a4d16d2",
-  "source": "src/recovered/overlay_u77_handler_189d_dos16.c",
+  "source": "src/game/party/join_matching_inventory_stacks_up_to_255.c",
   "start": 6301,
-  "symbol": "pr_ovl_0077_189d",
+  "symbol": "pr_join_matching_inventory_stacks_up_to_255",
   "unit": 119
 }

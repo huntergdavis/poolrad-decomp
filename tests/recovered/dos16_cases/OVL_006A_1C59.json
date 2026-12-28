@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_1C59",
- "source": "src/recovered/overlay_u6a_handler_1c59_dos16.c",
- "symbol": "pr_ovl_006a_1c59",
+ "source": "src/game/party/run_camp_alter_menu_and_preferences.c",
+ "symbol": "pr_run_camp_alter_menu_and_preferences",
  "unit": 106,
  "start": 7257,
  "end": 7715,

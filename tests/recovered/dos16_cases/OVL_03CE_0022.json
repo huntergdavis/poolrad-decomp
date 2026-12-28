@@ -1,7 +1,7 @@
 {
  "id": "OVL_03CE_0022",
- "source": "src/recovered/overlay_u3ce_handler_0022_dos16.c",
- "symbol": "pr_ovl_03ce_0022",
+ "source": "src/game/display/load_picture_block_into_24x24_tile_set.c",
+ "symbol": "pr_load_picture_block_into_24x24_tile_set",
  "unit": 974,
  "start": 34,
  "end": 241,

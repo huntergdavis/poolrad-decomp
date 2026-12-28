@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_2595",
- "source": "src/recovered/resident_0464_2595_dos16.c",
- "symbol": "pr_res_0464_2595",
+ "source": "src/game/display/release_bitmap_object_and_clear_slot.c",
+ "symbol": "pr_release_bitmap_object_and_clear_slot",
  "segment": 1124,
  "start": 9621,
  "end": 9778,
