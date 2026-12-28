@@ -62,7 +62,7 @@
  "38_2B7D": {"id": "OVL_0038_2B7D", "frame": 4, "pops": 10, "result": 0,
   "fields": {
    "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"},
-   "SELECTED": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "TARGET", "ah_r": "high"},
+   "SELECTED": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "TARGET", "ah_r": "fold"},
    "TARGET_BLOCK": {"at": "object", "off": 50, "owners": ["TARGET"]},
    "MEMBER_FIRST": {"at": "object", "off": 46, "owners": ["MEMBER"]},
    "MEMBER_SECOND": {"at": "object", "off": 115, "owners": ["MEMBER"]},
@@ -136,7 +136,7 @@
   "fields": {
    "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"},
    "MEMBER_LINK": {"at": "object", "off": 204, "w": 4, "owners": ["MEMBER"], "kind": "LINK"},
-   "SAVED_LINK": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "LINK", "ah_r": "high"},
+   "SAVED_LINK": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "LINK", "ah_r": "fold"},
    "LINK_CODE": {"at": "object", "off": 46, "owners": ["LINK"]},
    "DAMAGE": {"at": "ds", "off": 26648, "mode": "rw"},
    "DAMAGE_FLAGS": {"at": "ds", "off": 26649},
@@ -154,7 +154,7 @@
   "fields": {
    "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"},
    "MEMBER_LINK": {"at": "object", "off": 204, "w": 4, "owners": ["MEMBER"], "kind": "LINK"},
-   "SAVED_LINK": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "LINK", "ah_r": "high"},
+   "SAVED_LINK": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "LINK", "ah_r": "fold"},
    "LINK_CODE": {"at": "object", "off": 46, "owners": ["LINK"]},
    "DAMAGE": {"at": "ds", "off": 26648, "mode": "rw"}
   },
@@ -164,7 +164,7 @@
  "38_2A87": {"id": "OVL_0038_2A87", "frame": 4, "pops": 10, "result": 0,
   "fields": {
    "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"},
-   "SELECTED": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "TARGET", "ah_r": "high"},
+   "SELECTED": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "TARGET", "ah_r": "fold"},
    "TARGET_CODE": {"at": "object", "off": 46, "owners": ["TARGET"]},
    "HALVE_FLAG": {"at": "ds", "off": 21897, "count": 256, "stride": 16},
    "DAMAGE": {"at": "ds", "off": 26648, "mode": "rw"}
@@ -262,7 +262,7 @@
    "FIRST_ITEM": {"at": "object", "off": 200, "w": 4, "owners": ["RECORD"], "kind": "ITEM"},
    "NEXT_ITEM": {"at": "object", "off": 42, "w": 4, "owners": ["ITEM"], "kind": "ITEM"},
    "LOCAL_ITEM": {"at": "local", "off": -8, "w": 4, "mode": "rw", "kind": "ITEM"},
-   "SCRIBE_CURSOR_TEST": {"at": "local", "off": -8, "w": 4, "kind": "ITEM", "ah_r": "high"},
+   "SCRIBE_CURSOR_TEST": {"at": "local", "off": -8, "w": 4, "kind": "ITEM", "ah_r": "fold"},
    "TAG_INDEX": {"at": "local", "off": -2, "mode": "rw"},
    "MATCH_FOUND": {"at": "local", "off": -4, "mode": "rw"},
    "ITEM_SPELL_SLOT": {"at": "object", "off": 59, "owners": ["ITEM"], "count": 256, "ah_r": "zero"},

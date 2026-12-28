@@ -317,6 +317,19 @@ def build(pin, typed, mode, directory):
     return C.CDLL(str(library)), digest(library.read_bytes())
 
 
+def verdict(want, reports):
+    """Recompute the totals from the row reports; every number must be exact."""
+    totals = {k: sum(r['totals'][k] for r in reports) for k in reports[0]['totals']}
+    modes = {m: {k: sum(r['typed'][m][k] for r in reports) for k in reports[0]['typed'][m]} for m in MODES}
+    controls = {k: sum(r['controls'][k] for r in reports) for k in ('run', 'survived')}
+    exact = dict(returns=want['returns'], stops=want['stops'], original=want['cases'], retained=want['cases'], refusals=0)
+    passed = (len(reports) == want['rows'] and not any(r['issues'] for r in reports) and
+              all(m == exact for m in modes.values()) and totals['retained_original'] == want['cases'] and
+              (totals['returns'], totals['stops']) == (want['returns'], want['stops']) and
+              controls['run'] > 0 and controls['survived'] == 0)
+    return passed, totals, modes, controls
+
+
 def main():
     require(__debug__, 'the DOS runner needs ordinary (non-optimized) Python')
     sys.dont_write_bytecode = True
@@ -364,14 +377,7 @@ def main():
     require(bind_bridge() == (head, own) and source.read_bytes() == raw, 'bridge changed during the replay')
     require(not foreign_modules(pin), 'dependency loaded from a working checkout')
     want = data['expected']
-    totals = {k: sum(r['totals'][k] for r in reports) for k in reports[0]['totals']}
-    modes = {m: {k: sum(r['typed'][m][k] for r in reports) for k in reports[0]['typed'][m]} for m in MODES}
-    controls = {k: sum(r['controls'][k] for r in reports) for k in ('run', 'survived')}
-    exact = dict(returns=want['returns'], stops=want['stops'], original=want['cases'], retained=want['cases'], refusals=0)
-    passed = (len(reports) == want['rows'] and not any(r['issues'] for r in reports) and
-              all(m == exact for m in modes.values()) and totals['retained_original'] == want['cases'] and
-              (totals['returns'], totals['stops']) == (want['returns'], want['stops']) and
-              controls['run'] > 0 and controls['survived'] == 0)
+    passed, totals, modes, controls = verdict(want, reports)
     import capstone
     import unicorn
     cc = Path(shutil.which('cc')).resolve()
