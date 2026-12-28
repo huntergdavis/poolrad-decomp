@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C2_01A0",
- "source": "src/recovered/overlay_u3c2_handler_01a0_dos16.c",
- "symbol": "pr_ovl_03c2_01a0",
+ "source": "src/game/shared/initialize_line_record_from_endpoints.c",
+ "symbol": "pr_initialize_line_record_from_endpoints",
  "unit": 962,
  "start": 416,
  "end": 716,

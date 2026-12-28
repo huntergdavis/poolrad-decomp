@@ -83,7 +83,7 @@ static int select_target(void *context, uint8_t *ram, size_t size,
     assert(character.offset == 0x2300u && character.segment == 0x4000u);
     ++f->calls;
     if (f->abort) return 0;
-    assert(pr_rec_res_00ba_2e8b(&io, character, output, &ax) ==
+    assert(pr_select_character_target_by_link_table_flags(&io, character, output, &ax) ==
            PR_REC_TARGET_SELECT_OK);
     cpu->ax = ax;
     cpu->bx = 0xBEEFu;

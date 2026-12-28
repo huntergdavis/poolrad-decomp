@@ -11,7 +11,7 @@ CS,RES,DS,SS,HEAP=0x5000,0xBA,0x1800,0x2800,0x3000
 ENTRIES={'resident':0x2E8B,'select':0x101D,'gate':0x2AE6}
 RETURNS={'resident':(RES,0x2F54),'select':(CS,0x1083),'gate':(CS,0x2B1D)}
 FLAGS=(2,0xD7,0x8D7,0x402,0x893,3)
-SOURCES=('resident_character_target_select.c','overlay_u38_target_select_101d.c','overlay_u38_target_gate_2ae6.c')
+SOURCES=('src/game/party/select_character_target_by_link_table_flags.c','src/recovered/overlay_u38_target_select_101d.c','src/recovered/overlay_u38_target_gate_2ae6.c')
 NAMES={0:'return',2:'CODE',3:'CALLEE',4:'TRANSFER'}
 def check(ok,msg):
     if not ok:raise ValueError(msg)
@@ -35,7 +35,7 @@ CHECKER_ROWS = ('OVL_0038_2AE6',)
 
 
 def library(directory):
-    path=directory/'selector.so';subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Wpedantic','-Werror','-O2','-shared','-fPIC','-I',str(ROOT/'include'),*[str(ROOT/'src/recovered'/s) for s in SOURCES],'-o',str(path)],check=True)
+    path=directory/'selector.so';subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Wpedantic','-Werror','-O2','-shared','-fPIC','-I',str(ROOT/'include'),*[str(ROOT/s) for s in SOURCES],'-o',str(path)],check=True)
     lib=ctypes.CDLL(str(path));functions={}
     for mode,name in [('resident','pr_res_target_select_2e8b_cpu'),('select','pr_u38_target_select_101d_cpu'),('gate','pr_u38_target_gate_2ae6_cpu')]:
         f=getattr(lib,name);f.argtypes=[ctypes.POINTER(ctypes.c_uint8),ctypes.c_size_t,ctypes.POINTER(Cpu)]+([ctypes.c_int] if mode=='gate' else [])+([] if mode=='resident' else [ctypes.POINTER(Diagnostic)]);f.restype=ctypes.c_int;functions[mode]=f

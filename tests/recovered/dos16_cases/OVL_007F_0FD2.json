@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_0FD2",
- "source": "src/recovered/overlay_u7f_handler_0fd2_dos16.c",
- "symbol": "pr_ovl_007f_0fd2",
+ "source": "src/game/economy/roll_d20_and_return_three_band_selector.c",
+ "symbol": "pr_roll_d20_and_return_three_band_selector",
  "unit": 127,
  "start": 4050,
  "end": 4112,

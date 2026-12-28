@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_03D5",
- "source": "src/recovered/overlay_u7d_handler_03d5_dos16.c",
- "symbol": "pr_ovl_007d_03d5",
+ "source": "src/game/party/advance_calendar_time_column_in_steps.c",
+ "symbol": "pr_advance_calendar_time_column_in_steps",
  "unit": 125,
  "start": 981,
  "end": 1146,

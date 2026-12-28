@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_09C0",
- "source": "src/recovered/overlay_u38_handler_09c0_dos16.c",
- "symbol": "pr_ovl_0038_09c0",
+ "source": "src/game/spells/mirror_image_counter_callback.c",
+ "symbol": "pr_mirror_image_counter_callback",
  "unit": 56,
  "start": 2496,
  "end": 2621,

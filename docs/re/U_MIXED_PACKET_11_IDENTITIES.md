@@ -8,7 +8,7 @@ Initial assembly base: `14677c5ea8f1b78ec03b99686cfb45c153fddea5`. The checker p
 
 | Routine | Media span | File offset | Bytes / instructions | SHA-256 | Readable C / source packet |
 | --- | --- | --- | --- | --- | --- |
-| `OVL_03BD_05FD` | GAME.OVR (unit 03BDh): [05FDh,0DB4h) | 02EEF4h | 1975 / 827 | `f618ac7c5ada7bda627b378fc0d6072ac9a882ab0e3f81ae29cea289cb5055a0` | [overlay_u3bd_handler_05fd_dos16.c](../../src/recovered/overlay_u3bd_handler_05fd_dos16.c) / `packet-8` |
+| `OVL_03BD_05FD` | GAME.OVR (unit 03BDh): [05FDh,0DB4h) | 02EEF4h | 1975 / 827 | `f618ac7c5ada7bda627b378fc0d6072ac9a882ab0e3f81ae29cea289cb5055a0` | [overlay_u3bd_handler_05fd_dos16.c](../../src/game/display/draw_directional_wall_view_or_map_fallback.c) / `packet-8` |
 | `RES_0464_1E5C` | START.EXE (0464h): [1E5Ch,248Eh) | 00669Ch | 1586 / 604 | `17b349f6aa779e7599a9b049563bd0dfa2da7de04d3fdb081475595405b4327a` | [resident_0464_1e5c_dos16.c](../../src/game/display/remap_bitmap_colors_by_display_mode.c) / `packet-8` |
 | `OVL_007F_19B2` | GAME.OVR (unit 007Fh): [19B2h,2256h) | 02663Bh | 2212 / 809 | `dcdf82437c481c5723fe286a0f54556233ed1d8d6820a1c90731e332965beb20` | [overlay_u7f_handler_19b2_dos16.c](../../src/game/economy/appraise_gems_and_jewelry.c) / `packet-8` |
 | `OVL_005E_2DFA` | GAME.OVR (unit 005Eh): [2DFAh,32E6h) | 0155F5h | 1260 / 484 | `290566beeea796111ca8784bf5c8be3fc6b69168945ecf7766163624657774d4` | [overlay_u5e_handler_2dfa_dos16.c](../../src/game/display/run_manual_aim_cursor_loop.c) / `packet-7c` |

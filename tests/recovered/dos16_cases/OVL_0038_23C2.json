@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_23C2",
- "source": "src/recovered/overlay_u38_handler_23c2_dos16.c",
- "symbol": "pr_ovl_0038_23c2",
+ "source": "src/game/spells/level_drain_worker_wrapper_argument_2.c",
+ "symbol": "pr_level_drain_worker_wrapper_argument_2",
  "unit": 56,
  "start": 9154,
  "end": 9184,

@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_0212",
- "source": "src/recovered/resident_0802_0212_dos16.c",
- "symbol": "pr_res_0802_0212",
+ "source": "src/game/platform/retry_overlay_file_check_after_keypress.c",
+ "symbol": "pr_retry_overlay_file_check_after_keypress",
  "segment": 2050,
  "start": 530,
  "end": 605,

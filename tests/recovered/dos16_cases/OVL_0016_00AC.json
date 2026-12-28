@@ -7,8 +7,8 @@
  "calls": [],
  "fixups": [[179, 9029]],
  "unit_header": {"exe_sha256": "d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd", "offset": 352},
- "source": "src/recovered/overlay_u16_handler_00ac_dos16.c",
- "symbol": "pr_ovl_0016_00ac",
+ "source": "src/game/platform/install_heap_error_hook.c",
+ "symbol": "pr_install_heap_error_hook",
  "cases": [
   {"seed": 101, "layout": 0, "pokes": [], "al": {}, "stop": null},
   {"seed": 102, "layout": 1, "pokes": [], "al": {}, "stop": null},

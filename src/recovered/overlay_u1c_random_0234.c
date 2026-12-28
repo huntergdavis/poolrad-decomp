@@ -109,7 +109,7 @@ static int seeded_11c0(void *ctx, pr_u1c_random_env *env, uint16_t range)
     }
     /* The entry-8 roll with count=1 returns low8(random AX + 1). Here the
      * handler's zero-extended range is at most 255, so AX is 0..254. */
-    if (pr_u9e_entry8_roll(1u, range, rt->seed, &roll, NULL)
+    if (pr_roll_dice(1u, range, rt->seed, &roll, NULL)
         != PR_U9E_ENTRY8_OK)
         return 2;
     rt->random_ax = (uint8_t)(roll - 1u);

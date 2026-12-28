@@ -85,7 +85,7 @@ int adapt_res00ba_1509(uint8_t *ram, uint16_t ds, uint16_t t_off, uint16_t t_seg
     ADAPTER(ram, ds, log, n);
     pr_rec_remove_io io = {&A, i_read_word, i_write_word, copy_literal, present_message, release_block, max_nodes};
     pr_rec_far_ptr t = {t_off, t_seg}, c = {c_off, c_seg};
-    DONE(pr_rec_res_00ba_1509(&io, t, c));
+    DONE(pr_unlink_and_release_character_sidecar_node(&io, t, c));
 }
 
 int adapt_res00ba_15f7(uint8_t *ram, uint16_t ds, uint16_t s_off, uint16_t s_seg, uint16_t c_off, uint16_t c_seg,
@@ -95,7 +95,7 @@ int adapt_res00ba_15f7(uint8_t *ram, uint16_t ds, uint16_t s_off, uint16_t s_seg
     pr_rec_append_io io = {&A, allocate_block, copy_block, i_read_word, i_write_word, max_nodes};
     pr_rec_far_ptr s = {s_off, s_seg}, c = {c_off, c_seg};
     A.alloc_off = alloc_off; A.alloc_seg = alloc_seg;
-    DONE(pr_rec_res_00ba_15f7(&io, s, c));
+    DONE(pr_append_copied_character_sidecar_node(&io, s, c));
 }
 
 int adapt_res00ba_23b7(uint8_t *ram, uint16_t ds, uint16_t c_off, uint16_t c_seg, uint8_t *is_zero)
@@ -103,14 +103,14 @@ int adapt_res00ba_23b7(uint8_t *ram, uint16_t ds, uint16_t c_off, uint16_t c_seg
     ADAPTER(ram, ds, NULL, NULL);
     pr_rec_character_field_zero_io io = {&A, i_read_byte};
     pr_rec_far_ptr c = {c_off, c_seg};
-    DONE(pr_rec_res_00ba_23b7(&io, c, is_zero));
+    DONE(pr_test_character_byte_10e_is_zero(&io, c, is_zero));
 }
 
 int adapt_res00ba_23db(uint8_t *ram, uint16_t ds, size_t max_nodes)
 {
     ADAPTER(ram, ds, NULL, NULL);
     pr_rec_party_count_io io = {&A, i_read_gword, i_read_gbyte, i_write_gbyte, i_read_word, i_read_byte, max_nodes};
-    DONE(pr_rec_res_00ba_23db(&io));
+    DONE(pr_count_flagged_party_records(&io));
 }
 
 int adapt_res00ba_2637(uint8_t *ram, uint16_t ds, uint16_t c_off, uint16_t c_seg, uint16_t *ax)
@@ -118,7 +118,7 @@ int adapt_res00ba_2637(uint8_t *ram, uint16_t ds, uint16_t c_off, uint16_t c_seg
     ADAPTER(ram, ds, NULL, NULL);
     pr_rec_target_reset_io io = {&A, b_read_word, b_write_byte};
     pr_rec_reset_far_ptr c = {c_off, c_seg};
-    DONE(pr_rec_res_00ba_2637(&io, c, ax));
+    DONE(pr_clear_four_character_runtime_target_bytes(&io, c, ax));
 }
 
 int adapt_res00ba_2e03(uint8_t *ram, uint16_t ds, uint16_t c_off, uint16_t c_seg, uint8_t *result)
@@ -126,7 +126,7 @@ int adapt_res00ba_2e03(uint8_t *ram, uint16_t ds, uint16_t c_off, uint16_t c_seg
     ADAPTER(ram, ds, NULL, NULL);
     pr_rec_character_link_check_io io = {&A, i_read_word, i_read_byte, i_read_gbyte};
     pr_rec_far_ptr c = {c_off, c_seg};
-    DONE(pr_rec_res_00ba_2e03(&io, c, result));
+    DONE(pr_test_character_link_table_byte_gt_one(&io, c, result));
 }
 
 int adapt_res00ba_2e46(uint8_t *ram, uint16_t ds, uint16_t c_off, uint16_t c_seg, uint8_t *result)
@@ -134,7 +134,7 @@ int adapt_res00ba_2e46(uint8_t *ram, uint16_t ds, uint16_t c_off, uint16_t c_seg
     ADAPTER(ram, ds, NULL, NULL);
     pr_rec_character_link_check_io io = {&A, i_read_word, i_read_byte, i_read_gbyte};
     pr_rec_far_ptr c = {c_off, c_seg};
-    DONE(pr_rec_res_00ba_2e46(&io, c, result));
+    DONE(pr_test_character_link_table_mask_14(&io, c, result));
 }
 
 int adapt_res00ba_2e8b(uint8_t *ram, uint16_t ds, uint16_t c_off, uint16_t c_seg, uint16_t o_off, uint16_t o_seg, uint16_t *ax)
@@ -142,5 +142,5 @@ int adapt_res00ba_2e8b(uint8_t *ram, uint16_t ds, uint16_t c_off, uint16_t c_seg
     ADAPTER(ram, ds, NULL, NULL);
     pr_rec_target_select_io io = {&A, b_read_word, b_read_byte, b_read_gbyte, b_write_word};
     pr_rec_select_far_ptr c = {c_off, c_seg}, o = {o_off, o_seg};
-    DONE(pr_rec_res_00ba_2e8b(&io, c, o, ax));
+    DONE(pr_select_character_target_by_link_table_flags(&io, c, o, ax));
 }

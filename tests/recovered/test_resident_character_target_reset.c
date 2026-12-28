@@ -105,7 +105,7 @@ static void test_order_and_return(void)
     uint16_t ax = 0xa5fe;
     prepare(&f);
     io = io_for(&f);
-    assert(pr_rec_res_00ba_2637(&io, f.character, &ax) == PR_REC_TARGET_RESET_OK);
+    assert(pr_clear_four_character_runtime_target_bytes(&io, f.character, &ax) == PR_REC_TARGET_RESET_OK);
     assert(ax == 0xa501 && f.successful_writes == 4);
     assert_order(&f, 12);
     assert(f.bytes[0][0x203] == 0 && f.bytes[0][0x200] == 0);
@@ -128,7 +128,7 @@ static void test_retarget_and_wrap(void)
         f.targets[i].segment = (uint16_t)(0x2222 + i);
     }
     io = io_for(&f);
-    assert(pr_rec_res_00ba_2637(&io, f.character, &ax) == PR_REC_TARGET_RESET_OK);
+    assert(pr_clear_four_character_runtime_target_bytes(&io, f.character, &ax) == PR_REC_TARGET_RESET_OK);
     assert(ax == 0x7f01 && f.successful_writes == 4);
     assert_order(&f, 12);
     for (i = 0; i < 4; ++i) {
@@ -148,7 +148,7 @@ static void test_partial_null_and_failures(void)
     f.targets[0].offset = 0;
     io = io_for(&f);
     ax = 0x9900;
-    assert(pr_rec_res_00ba_2637(&io, f.character, &ax) == PR_REC_TARGET_RESET_OK);
+    assert(pr_clear_four_character_runtime_target_bytes(&io, f.character, &ax) == PR_REC_TARGET_RESET_OK);
     assert(ax == 0x9901 && f.bytes[0][3] == 0);
 
     for (failed_event = 1; failed_event <= 12; ++failed_event) {
@@ -156,7 +156,7 @@ static void test_partial_null_and_failures(void)
         f.fail_at = failed_event;
         io = io_for(&f);
         ax = 0x12fe;
-        assert(pr_rec_res_00ba_2637(&io, f.character, &ax) ==
+        assert(pr_clear_four_character_runtime_target_bytes(&io, f.character, &ax) ==
                PR_REC_TARGET_RESET_MEMORY);
         assert(ax == 0x12fe);
         assert(f.event_count == failed_event);
@@ -165,9 +165,9 @@ static void test_partial_null_and_failures(void)
     prepare(&f);
     io = io_for(&f);
     ax = 0;
-    assert(pr_rec_res_00ba_2637(NULL, f.character, &ax) ==
+    assert(pr_clear_four_character_runtime_target_bytes(NULL, f.character, &ax) ==
            PR_REC_TARGET_RESET_ARGUMENT);
-    assert(pr_rec_res_00ba_2637(&io, f.character, NULL) ==
+    assert(pr_clear_four_character_runtime_target_bytes(&io, f.character, NULL) ==
            PR_REC_TARGET_RESET_ARGUMENT);
 }
 

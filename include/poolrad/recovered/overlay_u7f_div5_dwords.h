@@ -67,7 +67,7 @@ typedef struct {
  * On PR_U7F_DWORDS_OK bytes 0x00..0x13 hold, as little-endian dwords:
  * 0, 0, 0, value % 5, value / 5; every other byte is untouched. `report`
  * may be NULL. */
-pr_u7f_dwords_status pr_u7f_entry11(uint8_t *block, size_t block_size, uint16_t value,
+pr_u7f_dwords_status pr_clear_five_pool_dwords_and_store_divide_by_five_split(uint8_t *block, size_t block_size, uint16_t value,
                                     pr_u7f_dwords_report *report);
 
 #endif

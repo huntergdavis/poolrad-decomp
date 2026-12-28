@@ -51,6 +51,6 @@ typedef struct {
     unsigned steps_taken;           /* bit i set: step i (0..4) incremented its counter */
 } pr_u9b_incr_report;
 
-pr_u9b_incr_status pr_u9b_record_incr(const pr_u9b_record *record, pr_u9b_incr_report *report);
+pr_u9b_incr_status pr_increment_nonzero_record_counters_above_thresholds(const pr_u9b_record *record, pr_u9b_incr_report *report);
 
 #endif

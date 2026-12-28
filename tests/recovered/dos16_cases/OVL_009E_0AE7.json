@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_0AE7",
- "source": "src/recovered/overlay_u9e_handler_0ae7_dos16.c",
- "symbol": "pr_ovl_009e_0ae7",
+ "source": "src/game/spells/apply_cough_or_nausea_effect_after_save.c",
+ "symbol": "pr_apply_cough_or_nausea_effect_after_save",
  "unit": 158,
  "start": 2791,
  "end": 3151,

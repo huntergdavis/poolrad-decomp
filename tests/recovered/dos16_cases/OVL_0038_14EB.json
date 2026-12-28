@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_14EB",
- "source": "src/recovered/overlay_u38_handler_14eb_dos16.c",
- "symbol": "pr_ovl_0038_14eb",
+ "source": "src/game/spells/request_gated_healing_and_healed_notice.c",
+ "symbol": "pr_request_gated_healing_and_healed_notice",
  "unit": 56,
  "start": 5355,
  "end": 5423,

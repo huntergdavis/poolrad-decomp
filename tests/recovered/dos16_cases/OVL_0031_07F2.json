@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_07F2",
- "source": "src/recovered/overlay_u31_handler_07f2_dos16.c",
- "symbol": "pr_ovl_0031_07f2",
+ "source": "src/game/combat/process_combatant_movement_step.c",
+ "symbol": "pr_process_combatant_movement_step",
  "unit": 49,
  "start": 2034,
  "end": 2876,

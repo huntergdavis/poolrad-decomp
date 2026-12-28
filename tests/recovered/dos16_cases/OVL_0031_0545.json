@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_0545",
- "source": "src/recovered/overlay_u31_handler_0545_dos16.c",
- "symbol": "pr_ovl_0031_0545",
+ "source": "src/game/combat/select_available_spell_and_request_combat_cast.c",
+ "symbol": "pr_select_available_spell_and_request_combat_cast",
  "unit": 49,
  "start": 1349,
  "end": 1653,

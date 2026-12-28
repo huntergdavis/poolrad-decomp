@@ -22,7 +22,7 @@ typedef struct {
 /* al_out is required. A zero effective count returns AL=0 without reading a
  * seed. A positive count requires rand_seed before its first random call.
  * report may be NULL. On an error, al_out and rand_seed are unchanged. */
-pr_u9e_entry8_status pr_u9e_entry8_roll(uint16_t count_word,
+pr_u9e_entry8_status pr_roll_dice(uint16_t count_word,
                                         uint16_t range_word,
                                         uint32_t *rand_seed,
                                         uint8_t *al_out,

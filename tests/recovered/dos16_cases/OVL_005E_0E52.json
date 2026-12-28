@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_0E52",
- "source": "src/recovered/overlay_u5e_handler_0e52_dos16.c",
- "symbol": "pr_ovl_005e_0e52",
+ "source": "src/game/combat/halve_byte_after_flagged_wrapping_increment.c",
+ "symbol": "pr_halve_byte_after_flagged_wrapping_increment",
  "unit": 94,
  "start": 3666,
  "end": 3707,

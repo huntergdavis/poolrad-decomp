@@ -1083,7 +1083,7 @@
   "id": "RES_0464_1B52",
   "segment": 1124,
   "sha256": "7b5347e6e6af0127e2d089c495dcf0e67e8882338e2a792e44a318d82b2c228c",
-  "source": "src/recovered/res_0464_1b52_dos16.c",
+  "source": "src/game/display/flush_dirty_display_spans_and_reset_row_tables.c",
   "start": 6994,
-  "symbol": "pr_res_0464_1b52"
+  "symbol": "pr_flush_dirty_display_spans_and_reset_row_tables"
 }

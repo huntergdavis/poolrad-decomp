@@ -230,8 +230,8 @@
   ],
   "id": "OVL_0031_02EB",
   "sha256": "c6410b03d993facb4cc30e6546eac412fdc2626170a39d262380ac69b856df0a",
-  "source": "src/recovered/overlay_u31_handler_02eb_dos16.c",
+  "source": "src/game/combat/test_target_row_candidate_eligibility.c",
   "start": 747,
-  "symbol": "pr_ovl_0031_02eb",
+  "symbol": "pr_test_target_row_candidate_eligibility",
   "unit": 49
 }

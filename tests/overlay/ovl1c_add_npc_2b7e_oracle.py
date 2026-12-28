@@ -12,7 +12,7 @@ The active far pointer is the word pair DS:0x5D92 (offset) and DS:0x5D94 (segmen
   lcall 0xBA:0x0767    resident, segment then offset, RETF 4
 Each stub logs its arguments, applies the case's retarget (after logging), returns the case's slot word for slot values,
 and pops its arguments with RETF. The same cases run through the C model (the vector driver
-tests/overlay/ovl1c_add_npc_2b7e_harness.c linked with src/recovered/overlay_u1c_add_npc_2b7e.c and src/recovered/ecl_helpers.c
+tests/overlay/ovl1c_add_npc_2b7e_harness.c linked with src/recovered/overlay_u1c_add_npc_2b7e.c and src/game/shared/ecl_helpers.c
 is not needed by the driver, which binds only the model). Compared per case: the call log (with the segment:offset of each
 resident call), the status, and every byte of each record that differs from its input.
 

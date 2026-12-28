@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_101D",
- "source": "src/recovered/overlay_u38_handler_101d_dos16.c",
- "symbol": "pr_ovl_0038_101d",
+ "source": "src/game/spells/select_linked_target_with_original_link_fallback.c",
+ "symbol": "pr_select_linked_target_with_original_link_fallback",
  "unit": 56,
  "start": 4125,
  "end": 4230,

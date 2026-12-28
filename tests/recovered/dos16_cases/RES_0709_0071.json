@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_0071",
- "source": "src/recovered/resident_0709_0071_dos16.c",
- "symbol": "pr_res_0709_0071",
+ "source": "src/game/platform/select_bios_active_page_and_store_video_base.c",
+ "symbol": "pr_select_bios_active_page_and_store_video_base",
  "segment": 1801,
  "start": 113,
  "end": 160,

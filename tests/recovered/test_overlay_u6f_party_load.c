@@ -77,7 +77,7 @@ int main(void)
         pr_u9b_record view;
         memcpy(want, orig[k], sizeof want);                                   /* the 0x9b +0x01AF step on a copy of the source */
         view.segment = want; view.segment_size = sizeof want; view.offset = 0;
-        CHECK(pr_u9b_record_incr(&view, NULL) == PR_U9B_INCR_OK);
+        CHECK(pr_increment_nonzero_record_counters_above_thresholds(&view, NULL) == PR_U9B_INCR_OK);
         CHECK(party.node[k].segment == party.record[k] && party.node[k].segment_size == PR_U6F_PARTY_RECORD_SIZE && party.node[k].offset == 0);
         CHECK(party.node[k].next == (k < 5 ? &party.node[k + 1] : NULL));
         CHECK(party.slot[k] == k && r[PR_U6F_PARTY_SLOT_BYTE] == k);

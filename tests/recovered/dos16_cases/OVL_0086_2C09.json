@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2C09",
- "source": "src/recovered/overlay_u86_handler_2c09_dos16.c",
- "symbol": "pr_ovl_0086_2c09",
+ "source": "src/game/spells/slow_spell_wrapper.c",
+ "symbol": "pr_slow_spell_wrapper",
  "unit": 134,
  "start": 11273,
  "end": 11319,

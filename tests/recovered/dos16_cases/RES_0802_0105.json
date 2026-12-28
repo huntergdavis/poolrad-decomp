@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_0105",
- "source": "src/recovered/resident_0802_0105_dos16.c",
- "symbol": "pr_res_0802_0105",
+ "source": "src/game/platform/write_pascal_message_across_bios_columns.c",
+ "symbol": "pr_write_pascal_message_across_bios_columns",
  "segment": 2050,
  "start": 261,
  "end": 373,

@@ -31,10 +31,10 @@ typedef struct {
 } pr_u3c6_state;
 
 /* Entry 15. Returns AL. */
-uint8_t pr_u3c6_entry15(const pr_u3c6_state *state, const void *far_ptr);
+uint8_t pr_find_slot_index_by_far_pointer(const pr_u3c6_state *state, const void *far_ptr);
 /* Entries 12, 13, 14: DS byte at 0x5F27 / 0x5F28 / 0x5F2A + 4 * entry15(far_ptr). */
-uint8_t pr_u3c6_entry12(const pr_u3c6_state *state, const void *far_ptr);
-uint8_t pr_u3c6_entry13(const pr_u3c6_state *state, const void *far_ptr);
-uint8_t pr_u3c6_entry14(const pr_u3c6_state *state, const void *far_ptr);
+uint8_t pr_read_slot_byte_at_5f27(const pr_u3c6_state *state, const void *far_ptr);
+uint8_t pr_read_slot_byte_at_5f28(const pr_u3c6_state *state, const void *far_ptr);
+uint8_t pr_read_slot_byte_at_5f2a(const pr_u3c6_state *state, const void *far_ptr);
 
 #endif

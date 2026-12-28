@@ -744,8 +744,8 @@
   "fixups": [],
   "id": "OVL_005E_2574",
   "sha256": "81c15df9fdd2f0693d2a4f1dd7e55ba75f049a8a785bba01b6c092ed98e3b101",
-  "source": "src/recovered/overlay_u5e_handler_2574_dos16.c",
+  "source": "src/game/combat/test_gated_linked_direction_match.c",
   "start": 9588,
-  "symbol": "pr_ovl_005e_2574",
+  "symbol": "pr_test_gated_linked_direction_match",
   "unit": 94
 }

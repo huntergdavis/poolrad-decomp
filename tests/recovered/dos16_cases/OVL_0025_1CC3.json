@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_1CC3",
- "source": "src/recovered/overlay_u25_handler_1cc3_dos16.c",
- "symbol": "pr_ovl_0025_1cc3",
+ "source": "src/game/economy/scale_record_resource_words_by_real_factor.c",
+ "symbol": "pr_scale_record_resource_words_by_real_factor",
  "unit": 37,
  "start": 7363,
  "end": 7664,

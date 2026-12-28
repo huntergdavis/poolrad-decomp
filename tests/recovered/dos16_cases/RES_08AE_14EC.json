@@ -8,8 +8,8 @@
  "fixups": [],
  "ret": "ret",
  "events": ["out"],
- "source": "src/recovered/resident_08ae_14ec_dos16.c",
- "symbol": "pr_res_08ae_14ec",
+ "source": "src/game/platform/update_driver_channels_and_write_port_c0.c",
+ "symbol": "pr_update_driver_channels_and_write_port_c0",
  "cases": [
   {"seed": 301, "layout": 0, "pokes": [[0, 197119, "0000"]], "al": {}, "stop": null},
   {"seed": 302, "layout": 0, "pokes": [[0, 197119, "0100"], [0, 197575, "0000"], [0, 197623, "0000"], [0, 197671, "0000"], [0, 197719, "0000"], [0, 197133, "00"]], "al": {}, "stop": null},

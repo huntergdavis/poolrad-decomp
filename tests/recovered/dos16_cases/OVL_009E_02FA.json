@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_02FA",
- "source": "src/recovered/overlay_u9e_handler_02fa_dos16.c",
- "symbol": "pr_ovl_009e_02fa",
+ "source": "src/game/spells/dispatch_0160_key_sequence_by_selector.c",
+ "symbol": "pr_dispatch_0160_key_sequence_by_selector",
  "unit": 158,
  "start": 762,
  "end": 2747,

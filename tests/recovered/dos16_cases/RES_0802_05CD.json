@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_05CD",
- "source": "src/recovered/resident_0802_05cd_dos16.c",
- "symbol": "pr_res_0802_05cd",
+ "source": "src/game/platform/open_ecl_archive_pair_and_seek_past_header_index.c",
+ "symbol": "pr_open_ecl_archive_pair_and_seek_past_header_index",
  "segment": 2050,
  "start": 1485,
  "end": 1767,

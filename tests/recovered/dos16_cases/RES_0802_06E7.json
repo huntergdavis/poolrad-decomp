@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_06E7",
- "source": "src/recovered/resident_0802_06e7_dos16.c",
- "symbol": "pr_res_0802_06e7",
+ "source": "src/game/platform/close_archive_data_then_directory_with_io_checks.c",
+ "symbol": "pr_close_archive_data_then_directory_with_io_checks",
  "segment": 2050,
  "start": 1767,
  "end": 1804,

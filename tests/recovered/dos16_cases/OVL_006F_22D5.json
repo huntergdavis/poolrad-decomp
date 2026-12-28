@@ -1,7 +1,7 @@
 {
  "id": "OVL_006F_22D5",
- "source": "src/recovered/overlay_u6f_handler_22d5_dos16.c",
- "symbol": "pr_ovl_006f_22d5",
+ "source": "src/game/encounters/prompt_area_transition.c",
+ "symbol": "pr_prompt_area_transition",
  "unit": 111,
  "start": 8917,
  "end": 9184,

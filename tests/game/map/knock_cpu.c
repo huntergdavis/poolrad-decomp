@@ -24,7 +24,7 @@ static uint16_t scan(machine *m, cpu *c, pr_u68_far node, uint16_t back)
 {
     uint16_t index;
     uint8_t *segment = m->ram + dos16_at(node.segment, 0);
-    if (pr_u68_record_scan(segment, 65536, node.offset, 0x1f, &index) != PR_U68_RECORD_SCAN_OK)
+    if (pr_find_byte_index_in_twenty_one_record_slots(segment, 65536, node.offset, 0x1f, &index) != PR_U68_RECORD_SCAN_OK)
         return 0xffff;
     push_byte_arg(m, c, 0x1f);
     push16(m, c, node.segment);

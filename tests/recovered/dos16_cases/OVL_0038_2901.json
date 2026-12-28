@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2901",
- "source": "src/recovered/overlay_u38_handler_2901_dos16.c",
- "symbol": "pr_ovl_0038_2901",
+ "source": "src/game/spells/call_link_gated_damage_avoidance_with_threshold_60.c",
+ "symbol": "pr_call_link_gated_damage_avoidance_with_threshold_60",
  "unit": 56,
  "start": 10497,
  "end": 10517,

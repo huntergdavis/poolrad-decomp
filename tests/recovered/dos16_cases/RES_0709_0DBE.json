@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_0DBE",
- "source": "src/recovered/resident_0709_0dbe_dos16.c",
- "symbol": "pr_res_0709_0dbe",
+ "source": "src/game/platform/delay_by_225_times_calibration_byte.c",
+ "symbol": "pr_delay_by_225_times_calibration_byte",
  "segment": 1801,
  "start": 3518,
  "end": 3539,

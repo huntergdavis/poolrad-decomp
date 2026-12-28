@@ -390,7 +390,7 @@ def build_model(directory):
                     "-Werror", "-shared", "-fPIC", "-I", str(ROOT / "include"),
                     str(ROOT / "src/recovered/overlay_u38_handler_1086.c"),
                     str(ROOT / "src/recovered/overlay_u38_target_select_101d.c"),
-                    str(ROOT / "src/recovered/resident_character_target_select.c"),
+                    str(ROOT / "src/game/party/select_character_target_by_link_table_flags.c"),
                     "-o", str(library)], cwd=ROOT, check=True)
     model = ctypes.CDLL(str(library)).pr_u38_handler_1086
     model.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_1B11",
- "source": "src/recovered/overlay_u86_handler_1b11_dos16.c",
- "symbol": "pr_ovl_0086_1b11",
+ "source": "src/game/spells/append_cloud_node_and_process_four_grid_entries.c",
+ "symbol": "pr_append_cloud_node_and_process_four_grid_entries",
  "unit": 134,
  "start": 6929,
  "end": 7989,

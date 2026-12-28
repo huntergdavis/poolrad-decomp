@@ -7,8 +7,8 @@
  "calls": [],
  "fixups": [[4991, 9029], [5012, 9029]],
  "events": ["int", "out"],
- "source": "src/recovered/resident_08ae_137c_dos16.c",
- "symbol": "pr_res_08ae_137c",
+ "source": "src/game/platform/install_driver_timer_vector.c",
+ "symbol": "pr_install_driver_timer_vector",
  "cases": [
   {"seed": 1, "layout": 0, "pokes": [], "al": {}, "stop": null},
   {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": 1},

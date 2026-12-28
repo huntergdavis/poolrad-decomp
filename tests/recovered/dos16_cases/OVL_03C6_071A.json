@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_071A",
- "source": "src/recovered/overlay_u3c6_handler_071a_dos16.c",
- "symbol": "pr_ovl_03c6_071a",
+ "source": "src/game/combat/test_slot_step_grid_range.c",
+ "symbol": "pr_test_slot_step_grid_range",
  "unit": 966,
  "start": 1818,
  "end": 2004,

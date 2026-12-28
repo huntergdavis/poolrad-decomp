@@ -9,8 +9,8 @@ Initial assembly base: `df0c5f0655a9414060ea6bb2ab0b26c57b6cabea`. The checker p
 | Routine | Media span | File offset | Bytes / instructions | SHA-256 | Readable C / source packet |
 | --- | --- | --- | --- | --- | --- |
 | `OVL_006C_382D` | GAME.OVR (unit 006Ch): [382Dh,3F31h) | 01D1ACh | 1796 / 713 | `87f89a1d0b62e058a67e5a264747a4495b51801f8d3e16eecaf95e81c4f8973d` | [overlay_u6c_handler_382d_dos16.c](../../src/game/party/run_active_character_icon_editor.c) / `packet-8` |
-| `RES_0464_1484` | START.EXE (0464h): [1484h,1509h) | 005CC4h | 133 / 54 | `4f836924c0aff281cbe052049608847347095686294ada955e435357e552fc88` | [resident_0464_1484_dos16.c](../../src/recovered/resident_0464_1484_dos16.c) / `packet-7d` |
-| `RES_00BA_1073` | START.EXE (00BAh): [1073h,10ADh) | 001E13h | 58 / 27 | `189b8c5536f60fd2c20e4c087348c50648140cce18d772087470e3ec1f11bd4c` | [resident_00ba_1073_dos16.c](../../src/recovered/resident_00ba_1073_dos16.c) / `packet-7d` |
+| `RES_0464_1484` | START.EXE (0464h): [1484h,1509h) | 005CC4h | 133 / 54 | `4f836924c0aff281cbe052049608847347095686294ada955e435357e552fc88` | [resident_0464_1484_dos16.c](../../src/game/display/reverse_bits_in_unsigned_byte.c) / `packet-7d` |
+| `RES_00BA_1073` | START.EXE (00BAh): [1073h,10ADh) | 001E13h | 58 / 27 | `189b8c5536f60fd2c20e4c087348c50648140cce18d772087470e3ec1f11bd4c` | [resident_00ba_1073_dos16.c](../../src/game/display/format_unsigned_word_as_decimal_string.c) / `packet-7d` |
 | `RES_00BA_16EC` | START.EXE (00BAh): [16ECh,17E3h) | 00248Ch | 247 / 116 | `c8507a56b6044087a23b724d368ac78558bae1ce5fb42f6eace1d29985feb929` | [resident_00ba_16ec_dos16.c](../../src/game/display/show_character_message_window.c) / `packet-7d` |
 
 ## Who wrote and read the C

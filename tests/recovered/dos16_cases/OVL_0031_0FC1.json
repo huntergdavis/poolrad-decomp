@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_0FC1",
- "source": "src/recovered/overlay_u31_handler_0fc1_dos16.c",
- "symbol": "pr_ovl_0031_0fc1",
+ "source": "src/game/combat/handle_combat_turn_toggle_clear_and_intervention_keys.c",
+ "symbol": "pr_handle_combat_turn_toggle_clear_and_intervention_keys",
  "unit": 49,
  "start": 4033,
  "end": 4282,

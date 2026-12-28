@@ -1,7 +1,7 @@
 {
  "id": "RES_0899_0122",
- "source": "src/recovered/resident_0899_0122_dos16.c",
- "symbol": "pr_res_0899_0122",
+ "source": "src/game/platform/consume_one_pending_key_if_available.c",
+ "symbol": "pr_consume_one_pending_key_if_available",
  "segment": 2201,
  "start": 290,
  "end": 316,

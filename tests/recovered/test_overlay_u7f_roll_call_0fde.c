@@ -49,7 +49,7 @@ static int roll(void *opaque, uint8_t *ram, size_t size, pr_u7f_0fde_cpu *cpu)
     }
     seed = (uint32_t)word(ram, cpu->ds, 0x4428u) |
            ((uint32_t)word(ram, cpu->ds, 0x442Au) << 16);
-    assert(pr_u9e_entry8_roll(1u, 20u, &seed, &al, NULL) == PR_U9E_ENTRY8_OK);
+    assert(pr_roll_dice(1u, 20u, &seed, &al, NULL) == PR_U9E_ENTRY8_OK);
     put(ram, cpu->ds, 0x4428u, (uint16_t)seed);
     put(ram, cpu->ds, 0x442Au, (uint16_t)(seed >> 16));
     cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | al);

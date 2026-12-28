@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_12FB",
- "source": "src/recovered/overlay_u25_handler_12fb_dos16.c",
- "symbol": "pr_ovl_0025_12fb",
+ "source": "src/game/encounters/rec_ecl_string_by_address.c",
+ "symbol": "pr_rec_ecl_string_by_address_dos16",
  "unit": 37,
  "start": 4859,
  "end": 5453,

@@ -1526,8 +1526,8 @@
   ],
   "id": "OVL_0038_0CC3",
   "sha256": "21a1e6b4a6ce76ceb6fd1283552e752a5cf32c732cd104d50539e1f4e0f8ee89",
-  "source": "src/recovered/overlay_u38_handler_0cc3_dos16.c",
+  "source": "src/game/map/remove_keyed_map_object_and_restamp_remaining_cells.c",
   "start": 3267,
-  "symbol": "pr_ovl_0038_0cc3",
+  "symbol": "pr_remove_keyed_map_object_and_restamp_remaining_cells",
   "unit": 56
 }

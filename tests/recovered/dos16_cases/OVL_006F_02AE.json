@@ -1,7 +1,7 @@
 {
  "id": "OVL_006F_02AE",
- "source": "src/recovered/overlay_u6f_handler_02ae_dos16.c",
- "symbol": "pr_ovl_006f_02ae",
+ "source": "src/game/save/check_save_directory_and_prompt_until_accepted_status.c",
+ "symbol": "pr_check_save_directory_and_prompt_until_accepted_status",
  "unit": 111,
  "start": 686,
  "end": 815,

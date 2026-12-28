@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_4235",
- "source": "src/recovered/overlay_u6c_handler_4235_dos16.c",
- "symbol": "pr_ovl_006c_4235",
+ "source": "src/game/party/sum_record_selected_dice_rolls_with_minimum.c",
+ "symbol": "pr_sum_record_selected_dice_rolls_with_minimum",
  "unit": 108,
  "start": 16949,
  "end": 17133,

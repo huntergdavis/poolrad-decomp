@@ -6,8 +6,8 @@
  "sha256": "94e1c421c6061c2277d0c0d58dee18c4d9079c222bfab4a4e57d2736cb1f57a7",
  "calls": [{"seg": 2808, "off": 575, "far": 1, "load": 9029, "args": 2}],
  "fixups": [[48, 9029]],
- "source": "src/recovered/resident_0802_0020_dos16.c",
- "symbol": "pr_res_0802_0020",
+ "source": "src/game/platform/allocate_runtime_block_with_size_rounded_to_8_bytes.c",
+ "symbol": "pr_allocate_runtime_block_with_size_rounded_to_8_bytes",
  "cases": [
   {"seed": 1, "layout": 0, "pokes": [], "al": {}, "stop": null},
   {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": 1},

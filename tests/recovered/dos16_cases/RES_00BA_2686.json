@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_2686",
- "source": "src/recovered/resident_00ba_2686_dos16.c",
- "symbol": "pr_res_00ba_2686",
+ "source": "src/game/combat/set_combatant_guarding.c",
+ "symbol": "pr_set_combatant_guarding",
  "segment": 186,
  "start": 9862,
  "end": 9922,

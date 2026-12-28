@@ -48,7 +48,7 @@ static int test_pinned(void)
         fill(tpl, sizeof tpl, 3u); memcpy(rec, tpl, sizeof rec);
         /* the five word slots start non-zero so the loop's clearing is observable */
         memset(rec + 0x88, 0xA5, 10); memset(tpl + 0x88, 0xA5, 10);
-        CHECK(pr_u7f_entry10(rec, sizeof rec, (uint16_t)cases[k][0], &rep) == PR_U7F_DIV5_OK);
+        CHECK(pr_clear_five_record_words_and_store_divide_by_five_split(rec, sizeof rec, (uint16_t)cases[k][0], &rep) == PR_U7F_DIV5_OK);
         CHECK(rep.quotient == cases[k][1] && rep.remainder == cases[k][2]);
         CHECK(rep.cleared_words == 5 && rep.first_offset == 0x88 && rep.last_offset == 0x91);
         CHECK(ten_bytes_ok(rec, cases[k][1], cases[k][2]));
@@ -57,7 +57,7 @@ static int test_pinned(void)
     /* 65535: the quotient 13107 = 0x3333 lands little-endian at 0x90/0x91 and the remainder 0
      * replaces the loop's zero at 0x8E/0x8F (a signed reading would give 0xFFFF there) */
     fill(rec, sizeof rec, 9u);
-    CHECK(pr_u7f_entry10(rec, sizeof rec, 65535u, NULL) == PR_U7F_DIV5_OK);   /* report optional */
+    CHECK(pr_clear_five_record_words_and_store_divide_by_five_split(rec, sizeof rec, 65535u, NULL) == PR_U7F_DIV5_OK);   /* report optional */
     CHECK(rec[0x8E] == 0 && rec[0x8F] == 0 && rec[0x90] == 0x33 && rec[0x91] == 0x33);
     return 0;
 }
@@ -72,7 +72,7 @@ static int test_exhaustive(void)
         if (v != 0) { if (++rm == 5u) { rm = 0; ++q; } }
         memcpy(rec, tpl, sizeof rec);
         rec[0x88] = (uint8_t)v; rec[0x8D] = (uint8_t)(v >> 8); rec[0x8F] = 0xFF; rec[0x91] = 0xFF;
-        CHECK(pr_u7f_entry10(rec, sizeof rec, (uint16_t)v, &rep) == PR_U7F_DIV5_OK);
+        CHECK(pr_clear_five_record_words_and_store_divide_by_five_split(rec, sizeof rec, (uint16_t)v, &rep) == PR_U7F_DIV5_OK);
         CHECK(rep.quotient == q && rep.remainder == rm);
         CHECK((unsigned)rep.quotient * 5u + rep.remainder == v && rep.remainder < 5u && rep.quotient <= 13107u);
         CHECK(ten_bytes_ok(rec, q, rm));
@@ -89,27 +89,27 @@ static int test_bounds(void)
     fill(tpl, sizeof tpl, 1u);
     /* null record: ARGUMENT, report cleared */
     memset(&rep, 0xEE, sizeof rep);
-    CHECK(pr_u7f_entry10(NULL, PR_U7F_DIV5_RECORD_SIZE, 7, &rep) == PR_U7F_DIV5_ARGUMENT);
+    CHECK(pr_clear_five_record_words_and_store_divide_by_five_split(NULL, PR_U7F_DIV5_RECORD_SIZE, 7, &rep) == PR_U7F_DIV5_ARGUMENT);
     CHECK(rep.cleared_words == 0 && rep.quotient == 0 && rep.remainder == 0);
-    CHECK(pr_u7f_entry10(NULL, 0, 7, NULL) == PR_U7F_DIV5_ARGUMENT);
+    CHECK(pr_clear_five_record_words_and_store_divide_by_five_split(NULL, 0, 7, NULL) == PR_U7F_DIV5_ARGUMENT);
     /* too short by one byte (0x91 bytes: the last store would need 0x91): ARGUMENT and no write;
      * exactly 0x92 bytes: accepted, all ten bytes written, 0x00..0x87 untouched */
     for (n = 0; n <= 0x91u; n += (n < 0x80u ? 0x10u : 1u)) {
         memcpy(rec, tpl, sizeof rec);
-        CHECK(pr_u7f_entry10(rec, n, 12345, &rep) == PR_U7F_DIV5_ARGUMENT);
+        CHECK(pr_clear_five_record_words_and_store_divide_by_five_split(rec, n, 12345, &rep) == PR_U7F_DIV5_ARGUMENT);
         CHECK(memcmp(rec, tpl, sizeof rec) == 0);
     }
     memcpy(rec, tpl, sizeof rec);
-    CHECK(pr_u7f_entry10(rec, 0x92u, 12345, &rep) == PR_U7F_DIV5_OK);
+    CHECK(pr_clear_five_record_words_and_store_divide_by_five_split(rec, 0x92u, 12345, &rep) == PR_U7F_DIV5_OK);
     CHECK(ten_bytes_ok(rec, 2469, 0) && memcmp(rec, tpl, 0x88u) == 0 && memcmp(rec + 0x92u, tpl + 0x92u, sizeof rec - 0x92u) == 0);
     /* larger than the engine frame is also accepted; only the ten bytes change */
     memcpy(rec, tpl, sizeof rec);
-    CHECK(pr_u7f_entry10(rec, sizeof rec, 0xFFFFu, &rep) == PR_U7F_DIV5_OK);
+    CHECK(pr_clear_five_record_words_and_store_divide_by_five_split(rec, sizeof rec, 0xFFFFu, &rep) == PR_U7F_DIV5_OK);
     CHECK(ten_bytes_ok(rec, 13107, 0) && rest_untouched(rec, tpl, sizeof rec));
     /* repeat on the same record: idempotent for the same value, and the previous quotient and
      * remainder are replaced, not accumulated */
-    CHECK(pr_u7f_entry10(rec, sizeof rec, 0xFFFFu, &rep) == PR_U7F_DIV5_OK && ten_bytes_ok(rec, 13107, 0));
-    CHECK(pr_u7f_entry10(rec, sizeof rec, 4, &rep) == PR_U7F_DIV5_OK && ten_bytes_ok(rec, 0, 4));
+    CHECK(pr_clear_five_record_words_and_store_divide_by_five_split(rec, sizeof rec, 0xFFFFu, &rep) == PR_U7F_DIV5_OK && ten_bytes_ok(rec, 13107, 0));
+    CHECK(pr_clear_five_record_words_and_store_divide_by_five_split(rec, sizeof rec, 4, &rep) == PR_U7F_DIV5_OK && ten_bytes_ok(rec, 0, 4));
     return 0;
 }
 

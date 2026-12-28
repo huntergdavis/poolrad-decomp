@@ -29,7 +29,7 @@ typedef enum {
 /* START.EXE RES_00BA_2E8B. The four-byte output slot is cleared before
  * inspecting the character link. Each output-word write is observable.
  * On success AX contains the original routine's result, including AH. */
-pr_rec_target_select_status pr_rec_res_00ba_2e8b(
+pr_rec_target_select_status pr_select_character_target_by_link_table_flags(
     const pr_rec_target_select_io *io, pr_rec_select_far_ptr character,
     pr_rec_select_far_ptr output_slot, uint16_t *ax);
 

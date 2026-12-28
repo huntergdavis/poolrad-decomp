@@ -66,7 +66,7 @@ pr_u6f_party_status pr_u6f_party_build(const uint8_t *const records[PR_U6F_PARTY
         {                                                              /* +0x1574: +0x01AF is a provisional substitute for reached u9B +0 */
             pr_u9b_record view;
             view.segment = rec; view.segment_size = PR_U6F_PARTY_RECORD_SIZE; view.offset = 0;
-            (void)pr_u9b_record_incr(&view, NULL);                     /* +0x12 and +0xB2..+0xB4 lie inside the 285 bytes */
+            (void)pr_increment_nonzero_record_counters_above_thresholds(&view, NULL);                     /* +0x12 and +0xB2..+0xB4 lie inside the 285 bytes */
         }
         n++;
     }

@@ -19,7 +19,7 @@
 /* GAME.OVR 0x07BA6 (unit 0x25 + 0x06D3). Six-bit text code to ASCII:
  * codes 0x00..0x1F map to code + 0x40, all other values pass through.
  * The engine computes the sum in a 16-bit register and returns the low byte. */
-uint8_t pr_rec_ecl_char_remap(uint8_t code);
+uint8_t pr_remap_ecl_text_code_below_32(uint8_t code);
 
 /* Extracted behavior core of GAME.OVR 0x09379 (unit 0x25 + 0x1EA6), the
  * operand-count dispatcher. The original fetches the opcode byte at
@@ -64,7 +64,7 @@ uint16_t pr_rec_ecl_operand_word(uint8_t low, uint8_t high);
  *   4: any other value.
  * The meaning of ranges 0 to 2 (engine data windows the scripts may address)
  * is not asserted here; see docs/re/FUNCTION_LEDGER.md. */
-uint8_t pr_rec_ecl_address_class(uint16_t address);
+uint8_t pr_classify_ecl_address_window(uint16_t address);
 
 /* ---- Operand loader state transition (issue #16) --------------------------
  * Recovered core of GAME.OVR 0x074D3 (unit 0x25 + 0x0000, public entry 2,
@@ -344,7 +344,7 @@ pr_rec_ecl_handler_status pr_rec_ecl_op_gosub(pr_rec_ecl_loader_state *state);
 /* Unit 0x1c + 0x2AEB (GAME.OVR 0x03831), opcode 0x33 PRINT RETURN. Full
  * translation: PC += 1; then in both branches [0x5E24] = 1 and [0x5E25] += 1;
  * when [0x84DF] was non-zero it is cleared. No calls. */
-pr_rec_ecl_handler_status pr_rec_ecl_op_print_return(pr_rec_ecl_loader_state *state);
+pr_rec_ecl_handler_status pr_ecl_print_return(pr_rec_ecl_loader_state *state);
 
 
 /* Resets slots, string buffers and flags; keeps script and pc. */
@@ -388,7 +388,7 @@ typedef enum {
 
 /* `record` must point at a full character record (PR_REC_CHAR_RECORD_SIZE
  * bytes). `applied`, if given, receives 1 when the modifiers were changed. */
-pr_rec_effect_status pr_rec_u38_entry8(pr_rec_modifier_state *mods,
+pr_rec_effect_status pr_protection_from_evil_saving_check_modifier(pr_rec_modifier_state *mods,
                                        const uint8_t *record, unsigned *applied);
 
 /* GAME.OVR 0x0F007, unit 0x38 + 0x03AC, public entry 9 (run-time stub 0x41:0x4D).
@@ -400,7 +400,7 @@ pr_rec_effect_status pr_rec_u38_entry8(pr_rec_modifier_state *mods,
  * 46 of the far-pointer dispatch table at DS:0x6828 by unit 0x38 + 0x31A2.
  * Provisional reading, not asserted: {0,3,6} is the good column of the nine
  * AD&D alignments. Same contract as pr_rec_u38_entry8. */
-pr_rec_effect_status pr_rec_u38_entry9(pr_rec_modifier_state *mods,
+pr_rec_effect_status pr_protection_from_good_saving_check_modifier(pr_rec_modifier_state *mods,
                                        const uint8_t *record, unsigned *applied);
 
 /* GAME.OVR 0x0F03C, unit 0x38 + 0x03E1, public entry 10 (run-time stub 0x41:0x52),
@@ -410,21 +410,21 @@ pr_rec_effect_status pr_rec_u38_entry9(pr_rec_modifier_state *mods,
  * its value shifted right by one (zero-extended `shr ax,1`, low byte stored)
  * and 3 is added to [0x6816] (byte arithmetic); otherwise nothing changes.
  * Meanings of the three bytes are not asserted. */
-pr_rec_effect_status pr_rec_u38_entry10(pr_rec_modifier_state *mods, unsigned *applied);
+pr_rec_effect_status pr_resist_cold_damage_save_modifier(pr_rec_modifier_state *mods, unsigned *applied);
 
 /* GAME.OVR 0x0F870, unit 0x38 + 0x0C15, public entry 31 (run-time stub 0x41:0xBB),
  * dispatch item 36 of the table at DS:0x6828. Full translation: 17 bytes, 6
  * instructions, straight line, no calls, `retf 0xA` (five discarded word
  * arguments): `sub byte [0x6822],4` then `sub byte [0x6816],4`, both wrapping
  * modulo 256. Meanings of the two bytes are not asserted. */
-pr_rec_effect_status pr_rec_u38_entry31(pr_rec_modifier_state *mods);
+pr_rec_effect_status pr_bestow_curse_roll_penalty(pr_rec_modifier_state *mods);
 
 /* GAME.OVR 0x0F861, unit 0x38 + 0x0C06, public entry 30 (run-time stub 0x41:0xB6),
  * dispatch item 35 of the table at DS:0x6828. Full translation: 15 bytes, 6
  * instructions, straight line, no calls, `retf 0xA` (five discarded word
  * arguments): `inc byte [0x6816]` then `inc byte [0x6822]`, both wrapping
  * modulo 256. Meanings of the two bytes are not asserted. */
-pr_rec_effect_status pr_rec_u38_entry30(pr_rec_modifier_state *mods);
+pr_rec_effect_status pr_raise_saving_roll_and_modified_check_by_one(pr_rec_modifier_state *mods);
 
 /* ---- Issue #56: two routines on the first-gameplay path --------------------
  * See docs/re/GAMEPLAY_PATH.md and FUNCTION_LEDGER.md section 1.14. */
@@ -444,7 +444,7 @@ typedef struct {
     uint8_t b6a63;
 } pr_rec_view_state;
 
-pr_rec_effect_status pr_rec_u3bd_entry1(pr_rec_view_state *view, uint8_t first,
+pr_rec_effect_status pr_store_four_view_parameter_bytes(pr_rec_view_state *view, uint8_t first,
                                         uint8_t second, uint8_t third, uint8_t fourth);
 
 /* GAME.OVR 0x07689, unit 0x25 + 0x01B6 (bytes +0x01B6..+0x0321), public entry 3

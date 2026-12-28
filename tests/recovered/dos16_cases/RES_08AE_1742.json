@@ -6,8 +6,8 @@
  "sha256": "6128c5126be22f692937ccbb5e5eb2b07c85081a04f086e9bb84579486258484",
  "calls": [],
  "fixups": [[5963, 9029]],
- "source": "src/recovered/resident_08ae_1742_dos16.c",
- "symbol": "pr_res_08ae_1742",
+ "source": "src/game/platform/load_driver_stream_records_from_table_055f.c",
+ "symbol": "pr_load_driver_stream_records_from_table_055f",
  "cases": [
   {"seed": 1, "layout": 0, "pokes": [[0, 950276, "0000"], [0, 145839, "0000341200007856"]], "al": {}, "stop": null},
   {"seed": 2, "layout": 0, "pokes": [[0, 950276, "0200"], [0, 145855, "ffff00000100ffff"]], "al": {}, "stop": null},

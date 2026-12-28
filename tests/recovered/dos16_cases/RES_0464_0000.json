@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_0000",
- "source": "src/recovered/resident_0464_0000_dos16.c",
- "symbol": "pr_res_0464_0000",
+ "source": "src/game/display/build_eight_nibble_match_mask.c",
+ "symbol": "pr_build_eight_nibble_match_mask",
  "segment": 1124,
  "start": 0,
  "end": 123,

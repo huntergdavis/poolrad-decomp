@@ -6,8 +6,8 @@
  "sha256": "4b13f9458c5b74c2a0dde8cd81bfd304d197c7712bf282efcf6cf4e38b88b79a",
  "calls": [],
  "fixups": [[6176, 9029]],
- "source": "src/recovered/resident_08ae_181a_dos16.c",
- "symbol": "pr_res_08ae_181a",
+ "source": "src/game/platform/update_driver_gate_byte.c",
+ "symbol": "pr_update_driver_gate_byte",
  "cases": [
   {"seed": 1, "layout": 0, "pokes": [[0, 950276, "4200"]], "al": {}, "stop": null},
   {"seed": 1, "layout": 0, "pokes": [[0, 950276, "0000"]], "al": {}, "stop": null},

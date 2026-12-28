@@ -1,7 +1,7 @@
 {
  "id": "OVL_006F_1D58",
- "source": "src/recovered/overlay_u6f_handler_1d58_dos16.c",
- "symbol": "pr_ovl_006f_1d58",
+ "source": "src/game/save/save_game_to_selected_slot.c",
+ "symbol": "pr_save_game_to_selected_slot",
  "unit": 111,
  "start": 7512,
  "end": 8887,

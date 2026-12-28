@@ -179,7 +179,7 @@ def build_model(directory):
                     str(ROOT / "src/recovered/overlay_u9e_entry8_fullstate_loop_0e05.c"),
                     str(ROOT / "src/recovered/overlay_u9e_entry8_system_call_0e0e.c"),
                     str(ROOT / "src/recovered/overlay_u9e_entry8_fullstate_tail_0e1f.c"),
-                    str(ROOT / "src/recovered/overlay_u9e_entry8_roll.c"),
+                    str(ROOT / "src/game/shared/roll_dice.c"),
                     str(ROOT / "src/recovered/overlay_u9e_entry8_fullstate_postcall_0e13.c"),
                     str(ROOT / "src/recovered/overlay_u9e_entry8_fullstate_prefix_0de3.c"),
                     "-o", str(library)], check=True)

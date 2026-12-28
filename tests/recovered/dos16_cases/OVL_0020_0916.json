@@ -1,7 +1,7 @@
 {
  "id": "OVL_0020_0916",
- "source": "src/recovered/overlay_u20_handler_0916_dos16.c",
- "symbol": "pr_ovl_0020_0916",
+ "source": "src/game/display/display_battle_outcome.c",
+ "symbol": "pr_display_battle_outcome",
  "unit": 32,
  "start": 2326,
  "end": 2818,

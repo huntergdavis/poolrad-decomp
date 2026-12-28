@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_0203",
- "source": "src/recovered/overlay_u31_handler_0203_dos16.c",
- "symbol": "pr_ovl_0031_0203",
+ "source": "src/game/combat/gate_record_update_on_candidate_presence.c",
+ "symbol": "pr_gate_record_update_on_candidate_presence",
  "unit": 49,
  "start": 515,
  "end": 597,

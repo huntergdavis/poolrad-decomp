@@ -1,7 +1,7 @@
 {
  "id": "OVL_0020_1527",
- "source": "src/recovered/overlay_u20_handler_1527_dos16.c",
- "symbol": "pr_ovl_0020_1527",
+ "source": "src/game/economy/run_treasure_or_show_end_text.c",
+ "symbol": "pr_run_treasure_or_show_end_text",
  "unit": 32,
  "start": 5415,
  "end": 5745,

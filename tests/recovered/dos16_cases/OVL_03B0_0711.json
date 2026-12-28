@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_0711",
- "source": "src/recovered/overlay_u3b0_handler_0711_dos16.c",
- "symbol": "pr_ovl_03b0_0711",
+ "source": "src/game/display/get_last_flagged_list_node_before_bound.c",
+ "symbol": "pr_get_last_flagged_list_node_before_bound",
  "unit": 944,
  "start": 1809,
  "end": 1956,

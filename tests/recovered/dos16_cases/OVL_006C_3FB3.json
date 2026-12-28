@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_3FB3",
- "source": "src/recovered/overlay_u6c_handler_3fb3_dos16.c",
- "symbol": "pr_ovl_006c_3fb3",
+ "source": "src/game/party/average_positive_record_entries_with_input_adjustment.c",
+ "symbol": "pr_average_positive_record_entries_with_input_adjustment",
  "unit": 108,
  "start": 16307,
  "end": 16524,

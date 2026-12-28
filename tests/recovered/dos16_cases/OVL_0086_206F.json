@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_206F",
- "source": "src/recovered/overlay_u86_handler_206f_dos16.c",
- "symbol": "pr_ovl_0086_206f",
+ "source": "src/game/spells/animate_dead_spell_application.c",
+ "symbol": "pr_animate_dead_spell_application",
  "unit": 134,
  "start": 8303,
  "end": 8719,

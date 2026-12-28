@@ -1,7 +1,7 @@
 {
  "id": "OVL_009B_0329",
- "source": "src/recovered/overlay_u9b_handler_0329_dos16.c",
- "symbol": "pr_ovl_009b_0329",
+ "source": "src/game/party/write_indexed_record_bytes_from_base_and_adjustment_tables.c",
+ "symbol": "pr_write_indexed_record_bytes_from_base_and_adjustment_tables",
  "unit": 155,
  "start": 809,
  "end": 1118,

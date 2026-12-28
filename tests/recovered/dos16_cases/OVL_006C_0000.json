@@ -469,8 +469,8 @@
   ],
   "id": "OVL_006C_0000",
   "sha256": "89b9da1045a0ae35910cc989734674536cd458aa8f7d74389f5460635f9e6983",
-  "source": "src/recovered/overlay_u6c_handler_0000_dos16.c",
+  "source": "src/game/party/free_record_sidecar_lists_and_record.c",
   "start": 0,
-  "symbol": "pr_ovl_006c_0000",
+  "symbol": "pr_free_record_sidecar_lists_and_record",
   "unit": 108
 }

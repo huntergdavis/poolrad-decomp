@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C2_0000",
- "source": "src/recovered/overlay_u3c2_handler_0000_dos16.c",
- "symbol": "pr_ovl_03c2_0000",
+ "source": "src/game/shared/get_signed_word_sign.c",
+ "symbol": "pr_get_signed_word_sign",
  "unit": 962,
  "start": 0,
  "end": 46,

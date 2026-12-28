@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_116A",
- "source": "src/recovered/overlay_u5e_handler_116a_dos16.c",
- "symbol": "pr_ovl_005e_116a",
+ "source": "src/game/combat/try_turn_undead.c",
+ "symbol": "pr_try_turn_undead",
  "unit": 94,
  "start": 4458,
  "end": 4945,

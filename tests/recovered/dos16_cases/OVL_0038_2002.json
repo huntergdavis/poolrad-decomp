@@ -120,8 +120,8 @@
   "fixups": [],
   "id": "OVL_0038_2002",
   "sha256": "cdf3d522f6de4b8f37ccc47e3267e244f26cab4866883306b9dcfe1525dd2af4",
-  "source": "src/recovered/overlay_u38_handler_2002_dos16.c",
+  "source": "src/game/spells/select_parent_cell_index_by_tier_and_score_checks.c",
   "start": 8194,
-  "symbol": "pr_ovl_0038_2002",
+  "symbol": "pr_select_parent_cell_index_by_tier_and_score_checks",
   "unit": 56
 }

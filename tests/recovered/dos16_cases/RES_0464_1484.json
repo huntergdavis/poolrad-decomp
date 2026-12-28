@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_1484",
- "source": "src/recovered/resident_0464_1484_dos16.c",
- "symbol": "pr_res_0464_1484",
+ "source": "src/game/display/reverse_bits_in_unsigned_byte.c",
+ "symbol": "pr_reverse_bits_in_unsigned_byte",
  "segment": 1124,
  "start": 5252,
  "end": 5385,

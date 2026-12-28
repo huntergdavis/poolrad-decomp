@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_08D7",
- "source": "src/recovered/overlay_u3b0_handler_08d7_dos16.c",
- "symbol": "pr_ovl_03b0_08d7",
+ "source": "src/game/display/find_leading_space_scan_bound_in_short_string.c",
+ "symbol": "pr_find_leading_space_scan_bound_in_short_string",
  "unit": 944,
  "start": 2263,
  "end": 2339,

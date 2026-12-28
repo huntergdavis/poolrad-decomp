@@ -36,6 +36,6 @@ typedef struct {
 /* Head = DS:0x5D96/0x5D98; next = character +0x104/+0x106. A nonzero
  * character byte +0x10D selects an increment at DS:0x6814 plus the signed
  * byte at +0x10E. The meaning of those fields remains unassigned. */
-pr_rec_party_count_status pr_rec_res_00ba_23db(const pr_rec_party_count_io *io);
+pr_rec_party_count_status pr_count_flagged_party_records(const pr_rec_party_count_io *io);
 
 #endif

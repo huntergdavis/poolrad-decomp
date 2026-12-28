@@ -39,7 +39,7 @@ int main(void)
                 for (j = 0; j < len; j++) rec[j][idx] = (uint8_t)(j == len - 1 ? v : (v + 0x55u * (j + 1)) & 0xFFu);
                 for (j = 0; j < len; j++) if (sb(rec[j][idx]) > 0) { expect = 1; hit = (int)j; break; }
                 res = 0xEE;
-                CHECK(pr_u68_0236(len ? &node[0] : NULL, (uint8_t)k, &res, &rep) == PR_U68_0236_OK);
+                CHECK(pr_test_for_positive_signed_indexed_party_byte(len ? &node[0] : NULL, (uint8_t)k, &res, &rep) == PR_U68_0236_OK);
                 CHECK(res == expect && rep.index == idx);
                 CHECK(rep.visited == (hit >= 0 ? (unsigned)hit + 1u : len));
                 CHECK(rep.hit == (hit >= 0 ? &node[hit] : NULL));
@@ -55,17 +55,17 @@ int main(void)
             memset(rec[0], 0x01, REC);                           /* positive everywhere except the tested index */
             rec[0][0x9B] = vals[i];
             node[0].segment = rec[0]; node[0].segment_size = REC; node[0].offset = 0; node[0].next = NULL;
-            CHECK(pr_u68_0236(&node[0], 5, &res, NULL) == PR_U68_0236_OK && res == want[i]);   /* entry 1's argument 5 -> +0x9B */
+            CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 5, &res, NULL) == PR_U68_0236_OK && res == want[i]);   /* entry 1's argument 5 -> +0x9B */
             rec[0][0x9C] = vals[i];
-            CHECK(pr_u68_0236(&node[0], 6, &res, NULL) == PR_U68_0236_OK && res == want[i]);   /* argument 6 -> +0x9C */
+            CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 6, &res, NULL) == PR_U68_0236_OK && res == want[i]);   /* argument 6 -> +0x9C */
         }
     }
     /* argument 0x80 (-128) reads +0x16, argument 0x7F reads +0x115 */
     memset(rec[0], 0, REC); rec[0][0x16] = 1;
-    CHECK(pr_u68_0236(&node[0], 0x80, &res, &rep) == PR_U68_0236_OK && res == 1 && rep.index == 0x16);
-    CHECK(pr_u68_0236(&node[0], 0x7F, &res, &rep) == PR_U68_0236_OK && res == 0 && rep.index == 0x115);
+    CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 0x80, &res, &rep) == PR_U68_0236_OK && res == 1 && rep.index == 0x16);
+    CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 0x7F, &res, &rep) == PR_U68_0236_OK && res == 0 && rep.index == 0x115);
     rec[0][0x115] = 0x40;
-    CHECK(pr_u68_0236(&node[0], 0x7F, &res, NULL) == PR_U68_0236_OK && res == 1);
+    CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 0x7F, &res, NULL) == PR_U68_0236_OK && res == 1);
 
     /* a later node is not read once an earlier one hits (a record too short for the index after the hit is fine) */
     {
@@ -74,12 +74,12 @@ int main(void)
         node[0].next = &node[1];
         node[1].segment = shortrec; node[1].segment_size = sizeof shortrec; node[1].offset = 0; node[1].next = NULL;
         res = 0xEE;
-        CHECK(pr_u68_0236(&node[0], 5, &res, &rep) == PR_U68_0236_OK && res == 1 && rep.visited == 1);
+        CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 5, &res, &rep) == PR_U68_0236_OK && res == 1 && rep.visited == 1);
         rec[0][0x9B] = 0;                                       /* no hit: the short record is reached */
         res = 0xEE;
-        CHECK(pr_u68_0236(&node[0], 5, &res, &rep) == PR_U68_0236_ARGUMENT && res == 0xEE);
+        CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 5, &res, &rep) == PR_U68_0236_ARGUMENT && res == 0xEE);
         node[1].segment = NULL;
-        CHECK(pr_u68_0236(&node[0], 5, &res, NULL) == PR_U68_0236_ARGUMENT);
+        CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 5, &res, NULL) == PR_U68_0236_ARGUMENT);
         node[0].next = NULL;
     }
 
@@ -94,34 +94,34 @@ int main(void)
         seg64[0x0105] = 0x20;
         seg64[0x006F] = 0x30;                                                          /* di itself (no 0x96 added): not what is read */
         res = 0xEE;
-        CHECK(pr_u68_0236(&w, 0x7F, &res, &rep) == PR_U68_0236_OK && res == 1 && rep.hit == &w && rep.hit_address == 0x0105);
+        CHECK(pr_test_for_positive_signed_indexed_party_byte(&w, 0x7F, &res, &rep) == PR_U68_0236_OK && res == 1 && rep.hit == &w && rep.hit_address == 0x0105);
         seg64[0x0105] = 0;
-        CHECK(pr_u68_0236(&w, 0x7F, &res, &rep) == PR_U68_0236_OK && res == 0);       /* the unwrapped address is not what is read */
+        CHECK(pr_test_for_positive_signed_indexed_party_byte(&w, 0x7F, &res, &rep) == PR_U68_0236_OK && res == 0);       /* the unwrapped address is not what is read */
         /* offset 0xFFE0, k = 0: di = 0xFFE0 (no wrap), di + 0x96 = 0x10076 wraps to 0x0076 */
         w.offset = 0xFFE0u;
         memset(seg64, 0, sizeof seg64);
         seg64[0x0076] = 1;
-        CHECK(pr_u68_0236(&w, 0, &res, &rep) == PR_U68_0236_OK && res == 1 && rep.hit_address == 0x0076);
+        CHECK(pr_test_for_positive_signed_indexed_party_byte(&w, 0, &res, &rep) == PR_U68_0236_OK && res == 1 && rep.hit_address == 0x0076);
         /* a negative k that wraps below zero: offset 0x0010, k = 0x80 (-128): di = 0xFF90, read at 0xFF90 + 0x96 = 0x0026 (wrapped) */
         w.offset = 0x0010u;
         memset(seg64, 0, sizeof seg64);
         seg64[0x0026] = 0x7F;
-        CHECK(pr_u68_0236(&w, 0x80, &res, &rep) == PR_U68_0236_OK && res == 1 && rep.hit_address == 0x0026);
+        CHECK(pr_test_for_positive_signed_indexed_party_byte(&w, 0x80, &res, &rep) == PR_U68_0236_OK && res == 1 && rep.hit_address == 0x0026);
         seg64[0x0026] = 0x80;                                                          /* 0x80 is negative: not positive */
-        CHECK(pr_u68_0236(&w, 0x80, &res, &rep) == PR_U68_0236_OK && res == 0);
+        CHECK(pr_test_for_positive_signed_indexed_party_byte(&w, 0x80, &res, &rep) == PR_U68_0236_OK && res == 0);
         /* a view smaller than the wrapped address is a host guard, result untouched */
         w.segment_size = 0x20; res = 0xEE;
-        CHECK(pr_u68_0236(&w, 0x80, &res, NULL) == PR_U68_0236_ARGUMENT && res == 0xEE);
+        CHECK(pr_test_for_positive_signed_indexed_party_byte(&w, 0x80, &res, NULL) == PR_U68_0236_ARGUMENT && res == 0xEE);
     }
 
     /* cyclic list without a hit hits the cap; with a hit it terminates; null result */
     memset(rec[0], 0, REC);
     node[0].segment = rec[0]; node[0].segment_size = REC; node[0].offset = 0; node[0].next = &node[0];
     res = 0xEE;
-    CHECK(pr_u68_0236(&node[0], 5, &res, NULL) == PR_U68_0236_ARGUMENT && res == 0xEE);
+    CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 5, &res, NULL) == PR_U68_0236_ARGUMENT && res == 0xEE);
     rec[0][0x9B] = 1;
-    CHECK(pr_u68_0236(&node[0], 5, &res, NULL) == PR_U68_0236_OK && res == 1);
-    CHECK(pr_u68_0236(&node[0], 5, NULL, NULL) == PR_U68_0236_ARGUMENT);
+    CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 5, &res, NULL) == PR_U68_0236_OK && res == 1);
+    CHECK(pr_test_for_positive_signed_indexed_party_byte(&node[0], 5, NULL, NULL) == PR_U68_0236_ARGUMENT);
 
     puts("overlay_u68_party_byte_0236: ok");
     return 0;

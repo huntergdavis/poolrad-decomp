@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_0D9A",
- "source": "src/recovered/overlay_u3b0_handler_0d9a_dos16.c",
- "symbol": "pr_ovl_03b0_0d9a",
+ "source": "src/game/display/pick_linked_list_entry.c",
+ "symbol": "pr_pick_linked_list_entry",
  "unit": 944,
  "start": 3482,
  "end": 4266,

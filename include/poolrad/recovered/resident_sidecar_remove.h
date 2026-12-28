@@ -56,7 +56,7 @@ typedef struct {
  * head is at +0xC8; each 0x3F-byte node's next pointer is at +0x2A.
  * Far-pointer equality compares both words, and null requires both zero.
  * Field address additions use 16-bit offset wraparound as on DOS. */
-pr_rec_remove_status pr_rec_res_00ba_1509(const pr_rec_remove_io *io,
+pr_rec_remove_status pr_unlink_and_release_character_sidecar_node(const pr_rec_remove_io *io,
                                            pr_rec_far_ptr target,
                                            pr_rec_far_ptr character);
 

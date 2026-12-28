@@ -8,8 +8,8 @@
  "fixups": [],
  "ret": "ret",
  "events": ["in", "out"],
- "source": "src/recovered/resident_08ae_1477_dos16.c",
- "symbol": "pr_res_08ae_1477",
+ "source": "src/game/platform/update_speaker_channels_and_gate_bits.c",
+ "symbol": "pr_update_speaker_channels_and_gate_bits",
  "cases": [
   {"seed": 201, "layout": 0, "pokes": [[0, 197119, "0000"]], "al": {"1": 85}, "stop": null},
   {"seed": 202, "layout": 0, "pokes": [[0, 197119, "0100"], [0, 197165, "0000"], [0, 197213, "0000"], [0, 197261, "0000"], [0, 197309, "0000"], [0, 197133, "00"]], "al": {}, "stop": null},

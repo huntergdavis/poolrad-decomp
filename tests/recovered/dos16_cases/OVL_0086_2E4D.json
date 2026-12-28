@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2E4D",
- "source": "src/recovered/overlay_u86_handler_2e4d_dos16.c",
- "symbol": "pr_ovl_0086_2e4d",
+ "source": "src/game/spells/spell_healing.c",
+ "symbol": "pr_spell_healing",
  "unit": 134,
  "start": 11853,
  "end": 11993,

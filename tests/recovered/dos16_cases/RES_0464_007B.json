@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_007B",
- "source": "src/recovered/resident_0464_007b_dos16.c",
- "symbol": "pr_res_0464_007b",
+ "source": "src/game/display/read_high_first_nibble_from_eight_byte_copy.c",
+ "symbol": "pr_read_high_first_nibble_from_eight_byte_copy",
  "segment": 1124,
  "start": 123,
  "end": 207,

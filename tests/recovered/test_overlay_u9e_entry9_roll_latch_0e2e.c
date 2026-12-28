@@ -56,7 +56,7 @@ static int roll(void *context, uint8_t *ram, size_t size,
     if (f->abort) return 0;
     seed = (uint32_t)get16(ram, cpu->ds, 0x4428u) |
            ((uint32_t)get16(ram, cpu->ds, 0x442Au) << 16);
-    assert(pr_u9e_entry8_roll(count, range, &seed, &al, NULL) ==
+    assert(pr_roll_dice(count, range, &seed, &al, NULL) ==
            PR_U9E_ENTRY8_OK);
     put16(ram, cpu->ds, 0x4428u, (uint16_t)seed);
     put16(ram, cpu->ds, 0x442Au, (uint16_t)(seed >> 16));

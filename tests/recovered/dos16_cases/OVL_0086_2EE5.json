@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2EE5",
- "source": "src/recovered/overlay_u86_handler_2ee5_dos16.c",
- "symbol": "pr_ovl_0086_2ee5",
+ "source": "src/game/spells/fixed_strength_pair_request_and_effect_append_request.c",
+ "symbol": "pr_fixed_strength_pair_request_and_effect_append_request",
  "unit": 134,
  "start": 12005,
  "end": 12109,

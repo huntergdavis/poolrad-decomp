@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_02EB",
- "source": "src/recovered/resident_0802_02eb_dos16.c",
- "symbol": "pr_res_0802_02eb",
+ "source": "src/game/platform/probe_file_by_open_and_close.c",
+ "symbol": "pr_probe_file_by_open_and_close",
  "segment": 2050,
  "start": 747,
  "end": 854,

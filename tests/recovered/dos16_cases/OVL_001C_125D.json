@@ -86,8 +86,8 @@
   ],
   "id": "OVL_001C_125D",
   "sha256": "8112f2f70d8905153070bfe84d60f102d3a7e1e2aaa89e26c81fd79b10f4479d",
-  "source": "src/recovered/overlay_u1c_handler_125d_dos16.c",
+  "source": "src/game/encounters/ecl_clear_monster_list_and_reset_state.c",
   "start": 4701,
-  "symbol": "pr_ovl_001c_125d",
+  "symbol": "pr_ecl_clear_monster_list_and_reset_state",
   "unit": 28
 }

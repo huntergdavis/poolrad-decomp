@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_0CAB",
- "source": "src/recovered/resident_0709_0cab_dos16.c",
- "symbol": "pr_res_0709_0cab",
+ "source": "src/game/platform/clear_video_screen_storage_by_mode.c",
+ "symbol": "pr_clear_video_screen_storage_by_mode",
  "segment": 1801,
  "start": 3243,
  "end": 3432,

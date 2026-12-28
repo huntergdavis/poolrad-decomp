@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_00CF",
- "source": "src/recovered/resident_0464_00cf_dos16.c",
- "symbol": "pr_res_0464_00cf",
+ "source": "src/game/platform/set_video_mode.c",
+ "symbol": "pr_set_video_mode",
  "segment": 1124,
  "start": 207,
  "end": 255,

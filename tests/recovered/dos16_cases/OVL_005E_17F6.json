@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_17F6",
- "source": "src/recovered/overlay_u5e_handler_17f6_dos16.c",
- "symbol": "pr_ovl_005e_17f6",
+ "source": "src/game/combat/accumulate_folded_linked_direction_delta.c",
+ "symbol": "pr_accumulate_folded_linked_direction_delta",
  "unit": 94,
  "start": 6134,
  "end": 6276,

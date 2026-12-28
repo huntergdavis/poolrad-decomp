@@ -1,7 +1,7 @@
 {
  "id": "OVL_0036_002D",
- "source": "src/recovered/overlay_u36_handler_002d_dos16.c",
- "symbol": "pr_ovl_0036_002d",
+ "source": "src/game/platform/initialize_startup_windows_and_assets.c",
+ "symbol": "pr_initialize_startup_windows_and_assets",
  "unit": 54,
  "start": 45,
  "end": 1557,

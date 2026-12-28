@@ -45,8 +45,8 @@
   "fixups": [],
   "id": "OVL_03B0_0000",
   "sha256": "a7d25485edf131a638e320475f22544c82fe81967478369e17556db2509b2a3c",
-  "source": "src/recovered/overlay_u3b0_handler_0000_dos16.c",
+  "source": "src/game/shared/get_list_node_by_zero_based_index.c",
   "start": 0,
-  "symbol": "pr_ovl_03b0_0000",
+  "symbol": "pr_get_list_node_by_zero_based_index",
   "unit": 944
 }

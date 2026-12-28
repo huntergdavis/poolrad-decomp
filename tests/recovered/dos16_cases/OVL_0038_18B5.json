@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_18B5",
- "source": "src/recovered/overlay_u38_handler_18b5_dos16.c",
- "symbol": "pr_ovl_0038_18b5",
+ "source": "src/game/spells/linked_pair_attach_and_dispatch_stage.c",
+ "symbol": "pr_linked_pair_attach_and_dispatch_stage",
  "unit": 56,
  "start": 6325,
  "end": 6440,

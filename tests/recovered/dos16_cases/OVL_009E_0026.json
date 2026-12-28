@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_0026",
- "source": "src/recovered/overlay_u9e_handler_0026_dos16.c",
- "symbol": "pr_ovl_009e_0026",
+ "source": "src/game/spells/effect_list_remove.c",
+ "symbol": "pr_effect_list_remove",
  "unit": 158,
  "start": 38,
  "end": 320,

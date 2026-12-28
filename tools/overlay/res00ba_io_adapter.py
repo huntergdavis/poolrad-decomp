@@ -18,9 +18,9 @@ import ctypes, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCES = ('resident_sidecar_remove', 'resident_sidecar_append', 'resident_character_field_zero', 'resident_party_count',
-           'resident_character_target_reset', 'resident_character_link_check', 'resident_character_link_flags',
-           'resident_character_target_select')
+SOURCES = ('src/game/party/unlink_and_release_character_sidecar_node', 'src/game/party/append_copied_character_sidecar_node', 'src/game/party/test_character_byte_10e_is_zero', 'src/game/party/count_flagged_party_records',
+           'src/game/party/clear_four_character_runtime_target_bytes', 'src/game/party/test_character_link_table_byte_gt_one', 'src/game/party/test_character_link_table_mask_14',
+           'src/game/party/select_character_target_by_link_table_flags')
 SIZE = 1 << 20
 LOG_MAX = 64
 u8, u16, sz = ctypes.c_uint8, ctypes.c_uint16, ctypes.c_size_t
@@ -31,7 +31,7 @@ def build(directory):
     """Compile the adapter with the eight model sources; returns the loaded library with argument types set."""
     so = Path(directory) / 'res00ba_io_adapter.so'
     subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', '-fPIC', '-shared', '-I', str(ROOT / 'include'),
-                    str(ROOT / 'tools/overlay/res00ba_io_adapter.c')] + [str(ROOT / 'src/recovered' / (s + '.c')) for s in SOURCES]
+                    str(ROOT / 'tools/overlay/res00ba_io_adapter.c')] + [str(ROOT / (s + '.c')) for s in SOURCES]
                    + ['-o', str(so)], check=True)
     lib = ctypes.CDLL(str(so))
     lib.adapt_res00ba_1509.argtypes = [P8, u16, u16, u16, u16, u16, sz, P16, PU]

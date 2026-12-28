@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_1596",
- "source": "src/recovered/resident_0464_1596_dos16.c",
- "symbol": "pr_res_0464_1596",
+ "source": "src/game/display/swap_high_and_low_nibbles_of_byte.c",
+ "symbol": "pr_swap_high_and_low_nibbles_of_byte",
  "segment": 1124,
  "start": 5526,
  "end": 5575,

@@ -374,7 +374,7 @@
   "id": "RES_0802_050F",
   "segment": 2050,
   "sha256": "98eb2079e2b8e02ee5cccbbfae1080308ee04142ea1d806328edfcf78e28c9b6",
-  "source": "src/recovered/resident_0802_050f_dos16.c",
+  "source": "src/game/platform/expand_literal_and_repeat_runs_in_packed_block.c",
   "start": 1295,
-  "symbol": "pr_res_0802_050f"
+  "symbol": "pr_expand_literal_and_repeat_runs_in_packed_block"
 }

@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_0E37",
- "source": "src/recovered/overlay_u6a_handler_0e37_dos16.c",
- "symbol": "pr_ovl_006a_0e37",
+ "source": "src/game/display/append_attributed_pascal_string_node.c",
+ "symbol": "pr_append_attributed_pascal_string_node",
  "unit": 106,
  "start": 3639,
  "end": 3774,

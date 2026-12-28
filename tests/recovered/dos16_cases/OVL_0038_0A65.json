@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_0A65",
- "source": "src/recovered/overlay_u38_handler_0a65_dos16.c",
- "symbol": "pr_ovl_0038_0a65",
+ "source": "src/game/spells/stinking_cloud_target_state_callback.c",
+ "symbol": "pr_stinking_cloud_target_state_callback",
  "unit": 56,
  "start": 2661,
  "end": 2833,

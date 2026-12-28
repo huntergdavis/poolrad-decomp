@@ -7,7 +7,7 @@ cc_test() {
 cc_test -Dmain=knock_suite -Dpr_u68_record_clear=check_knock -c tests/recovered/test_overlay_u68_record_clear.c -o "$out/knock.o"
 build() {
     cc_test src/game/map/knock_slot.c src/game/map/consume_knock_slot_for_door_k_action.c \
-        src/recovered/overlay_u68_list_search.c src/recovered/overlay_u68_record_scan.c "$@"
+        src/game/map/find_first_linked_record_with_matching_byte.c src/game/map/find_byte_index_in_twenty_one_record_slots.c "$@"
 }
 build tests/game/map/knock.c "$out/knock.o" -o "$out/knock"
 "$out/knock"

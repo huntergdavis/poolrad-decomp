@@ -1277,8 +1277,8 @@
   ],
   "id": "OVL_0031_128D",
   "sha256": "6b08714fe62e86051b329de8992053d1da8d01acda98843279b10218a000f68a",
-  "source": "src/recovered/overlay_u31_handler_128d_dos16.c",
+  "source": "src/game/combat/compute_record_table_value_with_rejection_tests.c",
   "start": 4749,
-  "symbol": "pr_ovl_0031_128d",
+  "symbol": "pr_compute_record_table_value_with_rejection_tests",
   "unit": 49
 }

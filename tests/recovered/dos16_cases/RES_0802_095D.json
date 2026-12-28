@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_095D",
- "source": "src/recovered/resident_0802_095d_dos16.c",
- "symbol": "pr_res_0802_095d",
+ "source": "src/game/platform/restore_saved_resource_file_selector.c",
+ "symbol": "pr_restore_saved_resource_file_selector",
  "segment": 2050,
  "start": 2397,
  "end": 2408,

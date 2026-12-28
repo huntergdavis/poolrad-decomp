@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_03A3",
- "source": "src/recovered/overlay_u7d_handler_03a3_dos16.c",
- "symbol": "pr_ovl_007d_03a3",
+ "source": "src/game/party/normalize_6dc2_words_and_cap_folded_word_four.c",
+ "symbol": "pr_normalize_6dc2_words_and_cap_folded_word_four",
  "unit": 125,
  "start": 931,
  "end": 981,

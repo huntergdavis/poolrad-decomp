@@ -8,8 +8,8 @@
  "fixups": [],
  "ret": "ret",
  "jtabs": [[5674, 545, 6, [5710, 5804, 5811, 5701, 5678, 5759]]],
- "source": "src/recovered/resident_08ae_160b_dos16.c",
- "symbol": "pr_res_08ae_160b",
+ "source": "src/game/platform/decode_channel_stream_entries_and_save_cursor.c",
+ "symbol": "pr_decode_channel_stream_entries_and_save_cursor",
  "cases": [
   {"seed": 501, "layout": 0, "pokes": [[0, 197153, "4e16ac16b31645162e167f16"], [0, 199965, "0000"]], "al": {}, "stop": null},
   {"seed": 502, "layout": 0, "pokes": [[0, 197153, "4e16ac16b31645162e167f16"], [0, 249364, "0010"], [0, 200704, "fafc0011ff083412ff000000"], [0, 249362, "0000"], [0, 200960, "fd3000fb"], [0, 197123, "0004"], [0, 197081, "02"]], "al": {}, "stop": null},

@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_1351",
- "source": "src/recovered/overlay_u5e_handler_1351_dos16.c",
- "symbol": "pr_ovl_005e_1351",
+ "source": "src/game/combat/select_candidate_with_lowest_admitted_positive_byte.c",
+ "symbol": "pr_select_candidate_with_lowest_admitted_positive_byte",
  "unit": 94,
  "start": 4945,
  "end": 5126,

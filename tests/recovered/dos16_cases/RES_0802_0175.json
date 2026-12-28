@@ -6,8 +6,8 @@
  "sha256": "8f590b56a4323310803fe56a823e839504857c6d583789cbf0f69ec34e0b0228",
  "calls": [{"seg": 0, "off": 64, "far": 0, "load": 0, "args": 10}],
  "fixups": [],
- "source": "src/recovered/resident_0802_0175_dos16.c",
- "symbol": "pr_res_0802_0175",
+ "source": "src/game/display/fill_text_prompt_block.c",
+ "symbol": "pr_fill_text_prompt_block",
  "cases": [
   {"seed": 1, "layout": 0, "pokes": [], "al": {}, "stop": null},
   {"seed": 2, "layout": 0, "pokes": [], "al": {}, "stop": 1}

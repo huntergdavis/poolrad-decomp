@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_1085",
- "source": "src/recovered/overlay_u5e_handler_1085_dos16.c",
- "symbol": "pr_ovl_005e_1085",
+ "source": "src/game/combat/probe_with_temporary_linked_pointer_and_restore_on_return.c",
+ "symbol": "pr_probe_with_temporary_linked_pointer_and_restore_on_return",
  "unit": 94,
  "start": 4229,
  "end": 4400,

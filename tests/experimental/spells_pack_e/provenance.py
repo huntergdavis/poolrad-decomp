@@ -133,7 +133,17 @@ def bindings(rows):
                 'inherited MOVE pin tracked mode drift')
         require(digest(git('show', f'{BASE}:{key}')) == original, 'inherited original pin drift')
         observed.append(local[key])
-    require(tuple(observed) in tuple(zip(*successor.values())), 'changed or mixed inherited MOVE pins')
+    move220 = ('dabe8d5b890f116800f7732a2911e2edd3f0ee021266a6df4d1914c7c9c5025a',
+               'cd1c9cf0502b487ac7975da756b8e7cb23f6f6acf60494e00b8ba59d978950ab')
+    require(tuple(observed) in (*zip(*successor.values()), move220),
+            'changed or mixed inherited MOVE pins')
+    if tuple(observed)==move220:
+        for key in successor:
+            oid = git('hash-object','--no-filters','--',key).strip()
+            suffix = b'\t' + key.encode() + b'\0'
+            require(git('ls-tree','-z','HEAD','--',key)==b'100644 blob '+oid+suffix and
+                    git('ls-files','--stage','-z','--',key)==b'100644 '+oid+b' 0'+suffix,
+                    'canonical inherited MOVE tracked blob or mode drift')
     other = [key for key in inherited if key not in successor]
     require(not git('diff','--no-ext-diff',BASE,'--',*other), 'changed inherited input')
     media = {name:filehash(Path(os.environ['POOLRAD_DOS_DIR'])/name) for name in MEDIA}

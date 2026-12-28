@@ -1,7 +1,7 @@
 {
  "id": "RES_042B_00A4",
- "source": "src/recovered/resident_042b_00a4_dos16.c",
- "symbol": "pr_res_042b_00a4",
+ "source": "src/game/platform/initialize_startup_configuration_and_display_state.c",
+ "symbol": "pr_initialize_startup_configuration_and_display_state",
  "segment": 1067,
  "start": 164,
  "end": 912,
