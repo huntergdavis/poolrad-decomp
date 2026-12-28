@@ -680,7 +680,7 @@
   "id": "RES_00BA_0BB8",
   "segment": 186,
   "sha256": "09ba382d51f6ee4dbf498705b08ab910bef47345fca5488aa069753324e3a7e0",
-  "source": "src/recovered/resident_00ba_0bb8_dos16.c",
+  "source": "src/game/party/rebuild_equipment_slots_and_derived_character_fields.c",
   "start": 3000,
-  "symbol": "pr_res_00ba_0bb8"
+  "symbol": "pr_rebuild_equipment_slots_and_derived_character_fields"
 }

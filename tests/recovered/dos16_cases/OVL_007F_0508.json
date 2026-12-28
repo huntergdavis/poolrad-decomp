@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_0508",
- "source": "src/recovered/overlay_u7f_handler_0508_dos16.c",
- "symbol": "pr_ovl_007f_0508",
+ "source": "src/game/party/pool_and_clear_eligible_party_resources.c",
+ "symbol": "pr_pool_and_clear_eligible_party_resources",
  "unit": 127,
  "start": 1288,
  "end": 1504,

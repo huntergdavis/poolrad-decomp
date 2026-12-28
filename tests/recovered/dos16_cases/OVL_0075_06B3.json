@@ -1,7 +1,7 @@
 {
  "id": "OVL_0075_06B3",
- "source": "src/recovered/overlay_u75_handler_06b3_dos16.c",
- "symbol": "pr_ovl_0075_06b3",
+ "source": "src/game/display/render_position_table_bitmap_animation.c",
+ "symbol": "pr_render_position_table_bitmap_animation",
  "unit": 117,
  "start": 1715,
  "end": 2294,

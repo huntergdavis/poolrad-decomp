@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_0721",
- "source": "src/recovered/overlay_u7d_handler_0721_dos16.c",
- "symbol": "pr_ovl_007d_0721",
+ "source": "src/game/party/dispatch_rest_menu.c",
+ "symbol": "pr_dispatch_rest_menu",
  "unit": 125,
  "start": 1825,
  "end": 2135,

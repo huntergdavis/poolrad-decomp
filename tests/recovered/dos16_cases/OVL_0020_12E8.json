@@ -1,7 +1,7 @@
 {
  "id": "OVL_0020_12E8",
- "source": "src/recovered/overlay_u20_handler_12e8_dos16.c",
- "symbol": "pr_ovl_0020_12e8",
+ "source": "src/game/party/subtract_party_shares_from_pool.c",
+ "symbol": "pr_subtract_party_shares_from_pool",
  "unit": 32,
  "start": 4840,
  "end": 5326,

@@ -321,8 +321,8 @@
   ],
   "id": "OVL_0077_275B",
   "sha256": "91d407737828c3a1912ca24a72d2260b43f0d99d93028174bd9325a3419435b7",
-  "source": "src/recovered/overlay_u77_handler_275b_dos16.c",
+  "source": "src/game/party/test_item_contribution_against_record_capacity.c",
   "start": 10075,
-  "symbol": "pr_ovl_0077_275b",
+  "symbol": "pr_test_item_contribution_against_record_capacity",
   "unit": 119
 }

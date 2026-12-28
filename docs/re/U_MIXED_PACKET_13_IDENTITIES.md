@@ -8,7 +8,7 @@ Assembly base `eacafab7289d8ba7b289737260e3f3d6de2e1eee`, finished on main `74d9
 
 | Routine | Media span | File offset | Bytes / instructions | SHA-256 | Readable C |
 | --- | --- | --- | --- | --- | --- |
-| `OVL_006C_056C` | GAME.OVR (unit 006Ch): [056Ch,1ED2h) | 019EEBh | 6502 / 2498 | `fc589eb7e79e56ad3f70e015e71b1f68ba4d86e8535031783aaefd0fcdd491b5` | [overlay_u6c_handler_056c_dos16.c](../../src/recovered/overlay_u6c_handler_056c_dos16.c) |
+| `OVL_006C_056C` | GAME.OVR (unit 006Ch): [056Ch,1ED2h) | 019EEBh | 6502 / 2498 | `fc589eb7e79e56ad3f70e015e71b1f68ba4d86e8535031783aaefd0fcdd491b5` | [overlay_u6c_handler_056c_dos16.c](../../src/game/party/create_character.c) |
 
 ## Who wrote and read the C
 

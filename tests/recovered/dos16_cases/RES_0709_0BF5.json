@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_0BF5",
- "source": "src/recovered/resident_0709_0bf5_dos16.c",
- "symbol": "pr_res_0709_0bf5",
+ "source": "src/game/display/prompt_on_status_line_for_key.c",
+ "symbol": "pr_prompt_on_status_line_for_key",
  "segment": 1801,
  "start": 3061,
  "end": 3135,

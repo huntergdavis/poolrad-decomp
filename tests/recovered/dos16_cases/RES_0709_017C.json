@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_017C",
- "source": "src/recovered/resident_0709_017c_dos16.c",
- "symbol": "pr_res_0709_017c",
+ "source": "src/game/display/load_ega_font_block.c",
+ "symbol": "pr_load_ega_font_block",
  "segment": 1801,
  "start": 380,
  "end": 479,

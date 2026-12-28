@@ -310,8 +310,8 @@
   ],
   "id": "OVL_0023_0239",
   "sha256": "cfce7e60752c92e3d2975c742d7ef052e20090a2a56824bae13b3fa6083f27c9",
-  "source": "src/recovered/overlay_u23_handler_0239_dos16.c",
+  "source": "src/game/party/append_item_copy_to_active_inventory.c",
   "start": 569,
-  "symbol": "pr_ovl_0023_0239",
+  "symbol": "pr_append_item_copy_to_active_inventory",
   "unit": 35
 }

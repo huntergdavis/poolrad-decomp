@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_19B2",
- "source": "src/recovered/overlay_u7f_handler_19b2_dos16.c",
- "symbol": "pr_ovl_007f_19b2",
+ "source": "src/game/economy/appraise_gems_and_jewelry.c",
+ "symbol": "pr_appraise_gems_and_jewelry",
  "unit": 127,
  "start": 6578,
  "end": 8790,

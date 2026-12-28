@@ -1,7 +1,7 @@
 {
  "id": "OVL_03BD_0211",
- "source": "src/recovered/overlay_u3bd_handler_0211_dos16.c",
- "symbol": "pr_ovl_03bd_0211",
+ "source": "src/game/display/place_nonzero_view_piece_tiles_inside_11_by_11_bounds.c",
+ "symbol": "pr_place_nonzero_view_piece_tiles_inside_11_by_11_bounds",
  "unit": 957,
  "start": 529,
  "end": 799,

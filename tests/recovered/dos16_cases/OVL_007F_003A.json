@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_003A",
- "source": "src/recovered/overlay_u7f_handler_003a_dos16.c",
- "symbol": "pr_ovl_007f_003a",
+ "source": "src/game/party/add_to_character_encumbrance.c",
+ "symbol": "pr_add_to_character_encumbrance",
  "unit": 127,
  "start": 58,
  "end": 84,

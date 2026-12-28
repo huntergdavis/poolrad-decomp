@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_07A4",
- "source": "src/recovered/overlay_u3b0_handler_07a4_dos16.c",
- "symbol": "pr_ovl_03b0_07a4",
+ "source": "src/game/display/redraw_list_viewport_with_row_padding.c",
+ "symbol": "pr_redraw_list_viewport_with_row_padding",
  "unit": 944,
  "start": 1956,
  "end": 2263,

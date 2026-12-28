@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_2B5E",
- "source": "src/recovered/resident_00ba_2b5e_dos16.c",
- "symbol": "pr_res_00ba_2b5e",
+ "source": "src/game/party/set_mode_three_and_redraw_map_and_party.c",
+ "symbol": "pr_set_mode_three_and_redraw_map_and_party",
  "segment": 186,
  "start": 11102,
  "end": 11143,

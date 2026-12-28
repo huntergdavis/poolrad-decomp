@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_03BD",
- "source": "src/recovered/overlay_u3b0_handler_03bd_dos16.c",
- "symbol": "pr_ovl_03b0_03bd",
+ "source": "src/game/display/run_key_menu_with_wrapping_highlight.c",
+ "symbol": "pr_run_key_menu_with_wrapping_highlight",
  "unit": 944,
  "start": 957,
  "end": 1787,

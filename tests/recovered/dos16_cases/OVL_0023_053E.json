@@ -1,7 +1,7 @@
 {
  "id": "OVL_0023_053E",
- "source": "src/recovered/overlay_u23_handler_053e_dos16.c",
- "symbol": "pr_ovl_0023_053e",
+ "source": "src/game/economy/run_shop_menu.c",
+ "symbol": "pr_run_shop_menu",
  "unit": 35,
  "start": 1342,
  "end": 1944,

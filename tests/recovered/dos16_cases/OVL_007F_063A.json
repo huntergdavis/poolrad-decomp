@@ -499,8 +499,8 @@
   ],
   "id": "OVL_007F_063A",
   "sha256": "f23626a4d567fce56738f4d2c250c263f5b8b90a716121a070bfab52db85c736",
-  "source": "src/recovered/overlay_u7f_handler_063a_dos16.c",
+  "source": "src/game/party/distribute_pool_to_party.c",
   "start": 1594,
-  "symbol": "pr_ovl_007f_063a",
+  "symbol": "pr_distribute_pool_to_party",
   "unit": 127
 }

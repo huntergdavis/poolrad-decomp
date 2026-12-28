@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_0A88",
- "source": "src/recovered/overlay_u7f_handler_0a88_dos16.c",
- "symbol": "pr_ovl_007f_0a88",
+ "source": "src/game/economy/transfer_pooled_resource_to_record.c",
+ "symbol": "pr_transfer_pooled_resource_to_record",
  "unit": 127,
  "start": 2696,
  "end": 2906,

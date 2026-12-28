@@ -1,7 +1,7 @@
 {
  "id": "RES_0464_0111",
- "source": "src/recovered/resident_0464_0111_dos16.c",
- "symbol": "pr_res_0464_0111",
+ "source": "src/game/display/load_bitmap_object_from_archive_block.c",
+ "symbol": "pr_load_bitmap_object_from_archive_block",
  "segment": 1124,
  "start": 273,
  "end": 677,

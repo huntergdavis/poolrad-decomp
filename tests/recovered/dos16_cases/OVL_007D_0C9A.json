@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_0C9A",
- "source": "src/recovered/overlay_u7d_handler_0c9a_dos16.c",
- "symbol": "pr_ovl_007d_0c9a",
+ "source": "src/game/party/run_party_rest_ticks_and_report_interruption.c",
+ "symbol": "pr_run_party_rest_ticks_and_report_interruption",
  "unit": 125,
  "start": 3226,
  "end": 3680,

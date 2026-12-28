@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_0B03",
- "source": "src/recovered/overlay_u3b0_handler_0b03_dos16.c",
- "symbol": "pr_ovl_03b0_0b03",
+ "source": "src/game/display/scan_list_cursor_to_unflagged_node_or_page_limit.c",
+ "symbol": "pr_scan_list_cursor_to_unflagged_node_or_page_limit",
  "unit": 944,
  "start": 2819,
  "end": 3123,

@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_2B88",
- "source": "src/recovered/resident_00ba_2b88_dos16.c",
- "symbol": "pr_res_00ba_2b88",
+ "source": "src/game/display/draw_view_frames_clear_footer_and_dispatch_map_view.c",
+ "symbol": "pr_draw_view_frames_clear_footer_and_dispatch_map_view",
  "segment": 186,
  "start": 11144,
  "end": 11289,

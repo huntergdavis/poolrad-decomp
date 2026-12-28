@@ -1,7 +1,7 @@
 {
  "id": "OVL_03BD_0174",
- "source": "src/recovered/overlay_u3bd_handler_0174_dos16.c",
- "symbol": "pr_ovl_03bd_0174",
+ "source": "src/game/display/dispatch_four_view_render_bands.c",
+ "symbol": "pr_dispatch_four_view_render_bands",
  "unit": 957,
  "start": 372,
  "end": 529,

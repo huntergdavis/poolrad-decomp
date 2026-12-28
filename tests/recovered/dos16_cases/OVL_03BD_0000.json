@@ -1,7 +1,7 @@
 {
  "id": "OVL_03BD_0000",
- "source": "src/recovered/overlay_u3bd_handler_0000_dos16.c",
- "symbol": "pr_ovl_03bd_0000",
+ "source": "src/game/display/draw_eleven_by_eleven_map_section_and_marker.c",
+ "symbol": "pr_draw_eleven_by_eleven_map_section_and_marker",
  "unit": 957,
  "start": 0,
  "end": 341,

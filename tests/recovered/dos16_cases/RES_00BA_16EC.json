@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_16EC",
- "source": "src/recovered/resident_00ba_16ec_dos16.c",
- "symbol": "pr_res_00ba_16ec",
+ "source": "src/game/display/show_character_message_window.c",
+ "symbol": "pr_show_character_message_window",
  "segment": 186,
  "start": 5868,
  "end": 6115,

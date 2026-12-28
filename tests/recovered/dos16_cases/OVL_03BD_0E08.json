@@ -945,8 +945,8 @@
   ],
   "id": "OVL_03BD_0E08",
   "sha256": "88f8bcf2ed9b5333edc375d9acf1aa1e3f8d4203b1f5f4da1cf48297af60f88b",
-  "source": "src/recovered/overlay_u3bd_handler_0e08_dos16.c",
+  "source": "src/game/display/load_wall_set_into_slots.c",
   "start": 3592,
-  "symbol": "pr_ovl_03bd_0e08",
+  "symbol": "pr_load_wall_set_into_slots",
   "unit": 957
 }

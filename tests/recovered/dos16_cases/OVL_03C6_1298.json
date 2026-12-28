@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_1298",
- "source": "src/recovered/overlay_u3c6_handler_1298_dos16.c",
- "symbol": "pr_ovl_03c6_1298",
+ "source": "src/game/display/redraw_combat_slot_shape.c",
+ "symbol": "pr_redraw_combat_slot_shape",
  "unit": 966,
  "start": 4760,
  "end": 4859,

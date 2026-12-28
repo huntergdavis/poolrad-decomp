@@ -1,7 +1,7 @@
 {
  "id": "OVL_0075_02A4",
- "source": "src/recovered/overlay_u75_handler_02a4_dos16.c",
- "symbol": "pr_ovl_0075_02a4",
+ "source": "src/game/display/run_final_scene_text_and_bitmap_sequence.c",
+ "symbol": "pr_run_final_scene_text_and_bitmap_sequence",
  "unit": 117,
  "start": 676,
  "end": 1715,

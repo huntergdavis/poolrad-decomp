@@ -1,7 +1,7 @@
 {
  "id": "OVL_0077_27DF",
- "source": "src/recovered/overlay_u77_handler_27df_dos16.c",
- "symbol": "pr_ovl_0077_27df",
+ "source": "src/game/party/select_active_party_member.c",
+ "symbol": "pr_select_active_party_member",
  "unit": 119,
  "start": 10207,
  "end": 10430,

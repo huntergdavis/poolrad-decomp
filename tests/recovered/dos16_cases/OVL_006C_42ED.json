@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_42ED",
- "source": "src/recovered/overlay_u6c_handler_42ed_dos16.c",
- "symbol": "pr_ovl_006c_42ed",
+ "source": "src/game/economy/debit_record_coin_words_and_make_change.c",
+ "symbol": "pr_debit_record_coin_words_and_make_change",
  "unit": 108,
  "start": 17133,
  "end": 17492,

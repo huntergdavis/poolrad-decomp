@@ -1,7 +1,7 @@
 {
   "id": "OVL_0020_0000",
-  "source": "src/recovered/overlay_u20_handler_0000_dos16.c",
-  "symbol": "pr_ovl_0020_0000",
+  "source": "src/game/economy/collect_treasure_and_compute_post_combat_value.c",
+  "symbol": "pr_collect_treasure_and_compute_post_combat_value",
   "unit": 32,
   "start": 0,
   "end": 853,

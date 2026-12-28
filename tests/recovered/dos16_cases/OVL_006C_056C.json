@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_056C",
- "source": "src/recovered/overlay_u6c_handler_056c_dos16.c",
- "symbol": "pr_ovl_006c_056c",
+ "source": "src/game/party/create_character.c",
+ "symbol": "pr_create_character",
  "unit": 108,
  "start": 1388,
  "end": 7890,

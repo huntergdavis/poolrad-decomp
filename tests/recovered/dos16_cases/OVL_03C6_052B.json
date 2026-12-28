@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_052B",
- "source": "src/recovered/overlay_u3c6_handler_052b_dos16.c",
- "symbol": "pr_ovl_03c6_052b",
+ "source": "src/game/display/redraw_combat_slot_cells_or_single_square.c",
+ "symbol": "pr_redraw_combat_slot_cells_or_single_square",
  "unit": 966,
  "start": 1323,
  "end": 1769,

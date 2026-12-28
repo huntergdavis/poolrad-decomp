@@ -1,7 +1,7 @@
 {
  "id": "OVL_03CE_01C8",
- "source": "src/recovered/overlay_u3ce_handler_01c8_dos16.c",
- "symbol": "pr_ovl_03ce_01c8",
+ "source": "src/game/display/load_picture_pair_into_slot.c",
+ "symbol": "pr_load_picture_pair_into_slot",
  "unit": 974,
  "start": 456,
  "end": 1276,

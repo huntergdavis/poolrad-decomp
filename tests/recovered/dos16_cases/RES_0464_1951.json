@@ -505,7 +505,7 @@
   "id": "RES_0464_1951",
   "segment": 1124,
   "sha256": "d64bb18e4503a5679481894c5ddaad44b3c0f703b00d1810afbbba8e9f358de3",
-  "source": "src/recovered/res_0464_1951_dos16.c",
+  "source": "src/game/display/blit_bitmap_to_video_storage_by_layout.c",
   "start": 6481,
-  "symbol": "pr_res_0464_1951"
+  "symbol": "pr_blit_bitmap_to_video_storage_by_layout"
 }

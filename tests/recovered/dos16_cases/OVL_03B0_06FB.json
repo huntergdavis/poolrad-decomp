@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_06FB",
- "source": "src/recovered/overlay_u3b0_handler_06fb_dos16.c",
- "symbol": "pr_ovl_03b0_06fb",
+ "source": "src/game/display/clear_status_row_with_spaces.c",
+ "symbol": "pr_clear_status_row_with_spaces",
  "unit": 944,
  "start": 1787,
  "end": 1809,

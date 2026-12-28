@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_27D9",
- "source": "src/recovered/resident_00ba_27d9_dos16.c",
- "symbol": "pr_res_00ba_27d9",
+ "source": "src/game/display/redraw_screen_for_game_mode.c",
+ "symbol": "pr_redraw_screen_for_game_mode",
  "segment": 186,
  "start": 10201,
  "end": 10482,

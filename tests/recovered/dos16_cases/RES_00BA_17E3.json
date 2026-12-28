@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_17E3",
- "source": "src/recovered/resident_00ba_17e3_dos16.c",
- "symbol": "pr_res_00ba_17e3",
+ "source": "src/game/display/clear_mode_selected_text_rectangle.c",
+ "symbol": "pr_clear_mode_selected_text_rectangle",
  "segment": 186,
  "start": 6115,
  "end": 6163,

@@ -10,7 +10,7 @@
     "src/recovered/ds_names.h": "c4b5cea5028ef3f5fc66634dd0558b16da8c4d0db9c023599fc00e3dd505e25c",
     "include/poolrad/readable/dos_helpers.h": "12ca353d3ed62f5d2cf6120423925862c85c33f671ad175636916070cf2f85b8",
     "include/poolrad/recovered/names.h": "29f516b995f70e0ed2d0adac4a2789ef6f068462486ab15ad5b8b9f325fbb255",
-    "include/poolrad/recovered/dos16_handlers.h": "10120a3fb20d3ea5b0ec6e326f2ff33580bc7df8a689bc98cf1466dbfd32c556",
+    "include/poolrad/recovered/dos16_handlers.h": "7b5d41879d4888a9929d377870bc44ded88d7d12fe517b343cce544af093afa5",
     "tools/overlay/resident_inventory.py": "8e4937da5d6c38c48493fdaca87904be152edb94db00d53cf27ff189119b6ca0"
   },
   "rows": {

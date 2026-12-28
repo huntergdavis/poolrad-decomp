@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_13AB",
- "source": "src/recovered/resident_00ba_13ab_dos16.c",
- "symbol": "pr_res_00ba_13ab",
+ "source": "src/game/party/compute_strength_encumbrance_adjustment.c",
+ "symbol": "pr_compute_strength_encumbrance_adjustment",
  "segment": 186,
  "start": 5035,
  "end": 5259,

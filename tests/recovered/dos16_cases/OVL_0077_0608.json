@@ -1,7 +1,7 @@
 {
  "id": "OVL_0077_0608",
- "source": "src/recovered/overlay_u77_handler_0608_dos16.c",
- "symbol": "pr_ovl_0077_0608",
+ "source": "src/game/display/display_active_character_combat_values.c",
+ "symbol": "pr_display_active_character_combat_values",
  "unit": 119,
  "start": 1544,
  "end": 2296,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_0996",
- "source": "src/recovered/overlay_u3c6_handler_0996_dos16.c",
- "symbol": "pr_ovl_03c6_0996",
+ "source": "src/game/display/scan_combat_slots_after_viewport_update.c",
+ "symbol": "pr_scan_combat_slots_after_viewport_update",
  "unit": 966,
  "start": 2454,
  "end": 2808,

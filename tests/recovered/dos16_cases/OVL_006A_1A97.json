@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_1A97",
- "source": "src/recovered/overlay_u6a_handler_1a97_dos16.c",
- "symbol": "pr_ovl_006a_1a97",
+ "source": "src/game/party/prompt_camp_game_speed.c",
+ "symbol": "pr_prompt_camp_game_speed",
  "unit": 106,
  "start": 6807,
  "end": 7152,

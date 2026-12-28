@@ -997,7 +997,7 @@
   "id": "RES_0709_01DF",
   "segment": 1801,
   "sha256": "a9d1c72241b6810c3e0995b03cca98edc56cb76734e948333e360d82ef7e1840",
-  "source": "src/recovered/resident_0709_01df_dos16.c",
+  "source": "src/game/display/render_repeated_glyph_by_video_mode.c",
   "start": 479,
-  "symbol": "pr_res_0709_01df"
+  "symbol": "pr_render_repeated_glyph_by_video_mode"
 }

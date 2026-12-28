@@ -1,7 +1,7 @@
 {
  "id": "RES_0802_0425",
- "source": "src/recovered/resident_0802_0425_dos16.c",
- "symbol": "pr_res_0802_0425",
+ "source": "src/game/display/strip_table_characters_and_uppercase_eight_byte_prefix.c",
+ "symbol": "pr_strip_table_characters_and_uppercase_eight_byte_prefix",
  "segment": 2050,
  "start": 1061,
  "end": 1295,

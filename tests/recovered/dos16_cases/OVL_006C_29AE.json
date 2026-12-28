@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_29AE",
- "source": "src/recovered/overlay_u6c_handler_29ae_dos16.c",
- "symbol": "pr_ovl_006c_29ae",
+ "source": "src/game/party/train_eligible_active_character_classes.c",
+ "symbol": "pr_train_eligible_active_character_classes",
  "unit": 108,
  "start": 10670,
  "end": 12367,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_35BE",
- "source": "src/recovered/overlay_u6c_handler_35be_dos16.c",
- "symbol": "pr_ovl_006c_35be",
+ "source": "src/game/display/copy_bitmap_planes_between_slots_and_optionally_compose.c",
+ "symbol": "pr_copy_bitmap_planes_between_slots_and_optionally_compose",
  "unit": 108,
  "start": 13758,
  "end": 14280,

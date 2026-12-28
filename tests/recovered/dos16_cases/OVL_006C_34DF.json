@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_34DF",
- "source": "src/recovered/overlay_u6c_handler_34df_dos16.c",
- "symbol": "pr_ovl_006c_34df",
+ "source": "src/game/display/draw_display_patch_and_tile_pairs_then_flush.c",
+ "symbol": "pr_draw_display_patch_and_tile_pairs_then_flush",
  "unit": 108,
  "start": 13535,
  "end": 13758,

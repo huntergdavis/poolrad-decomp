@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B4_00FB",
- "source": "src/recovered/overlay_u3b4_handler_00fb_dos16.c",
- "symbol": "pr_ovl_03b4_00fb",
+ "source": "src/game/display/map_byte_for_view_parameter_6a62.c",
+ "symbol": "pr_map_byte_for_view_parameter_6a62",
  "unit": 948,
  "start": 251,
  "end": 303,

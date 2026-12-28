@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_0CEB",
- "source": "src/recovered/overlay_u7f_handler_0ceb_dos16.c",
- "symbol": "pr_ovl_007f_0ceb",
+ "source": "src/game/economy/take_selected_pooled_resource.c",
+ "symbol": "pr_take_selected_pooled_resource",
  "unit": 127,
  "start": 3307,
  "end": 3966,

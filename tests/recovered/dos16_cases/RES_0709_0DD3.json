@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_0DD3",
- "source": "src/recovered/resident_0709_0dd3_dos16.c",
- "symbol": "pr_res_0709_0dd3",
+ "source": "src/game/display/clear_display_rectangle_0709.c",
+ "symbol": "pr_clear_display_rectangle_0709",
  "segment": 1801,
  "start": 3539,
  "end": 3970,

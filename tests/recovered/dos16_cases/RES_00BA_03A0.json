@@ -573,7 +573,7 @@
   "id": "RES_00BA_03A0",
   "segment": 186,
   "sha256": "56c28fb6c276cd2242687ca09e1cb39adf8b0f22d19e9a3dddd1feecb9ac1f98",
-  "source": "src/recovered/resident_00ba_03a0_dos16.c",
+  "source": "src/game/party/cap_movement_rate_by_adjusted_encumbrance.c",
   "start": 928,
-  "symbol": "pr_res_00ba_03a0"
+  "symbol": "pr_cap_movement_rate_by_adjusted_encumbrance"
 }

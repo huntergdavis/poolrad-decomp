@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_0C33",
- "source": "src/recovered/overlay_u3b0_handler_0c33_dos16.c",
- "symbol": "pr_ovl_03b0_0c33",
+ "source": "src/game/display/move_list_page_preserving_cursor_offset_and_redraw.c",
+ "symbol": "pr_move_list_page_preserving_cursor_offset_and_redraw",
  "unit": 944,
  "start": 3123,
  "end": 3269,

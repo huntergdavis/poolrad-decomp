@@ -1,7 +1,7 @@
 {
  "id": "RES_03F1_0000",
- "source": "src/recovered/resident_03f1_0000_dos16.c",
- "symbol": "pr_res_03f1_0000",
+ "source": "src/game/display/draw_tile_border_with_selected_corner_and_edges.c",
+ "symbol": "pr_draw_tile_border_with_selected_corner_and_edges",
  "segment": 1009,
  "start": 0,
  "end": 311,

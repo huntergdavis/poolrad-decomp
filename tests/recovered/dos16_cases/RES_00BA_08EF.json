@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_08EF",
- "source": "src/recovered/resident_00ba_08ef_dos16.c",
- "symbol": "pr_res_00ba_08ef",
+ "source": "src/game/display/display_absolute_record_byte_delta_from_60.c",
+ "symbol": "pr_display_absolute_record_byte_delta_from_60",
  "segment": 186,
  "start": 2287,
  "end": 2419,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_0068",
- "source": "src/recovered/overlay_u3c6_handler_0068_dos16.c",
- "symbol": "pr_ovl_03c6_0068",
+ "source": "src/game/display/refresh_combat_slot_offsets_from_live_map_origin.c",
+ "symbol": "pr_refresh_combat_slot_offsets_from_live_map_origin",
  "unit": 966,
  "start": 104,
  "end": 227,

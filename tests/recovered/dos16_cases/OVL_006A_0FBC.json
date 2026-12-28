@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_0FBC",
- "source": "src/recovered/overlay_u6a_handler_0fbc_dos16.c",
- "symbol": "pr_ovl_006a_0fbc",
+ "source": "src/game/display/build_and_show_party_effects_list.c",
+ "symbol": "pr_build_and_show_party_effects_list",
  "unit": 106,
  "start": 4028,
  "end": 5073,

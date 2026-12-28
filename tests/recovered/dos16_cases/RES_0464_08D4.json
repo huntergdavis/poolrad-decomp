@@ -482,7 +482,7 @@
   "id": "RES_0464_08D4",
   "segment": 1124,
   "sha256": "9a486dce6109d9a6c2241339b9ae1f088829d4bd5b1a8128a21b1a32de1ec9fe",
-  "source": "src/recovered/resident_0464_08d4_dos16.c",
+  "source": "src/game/display/compose_indexed_bitmap_tile_and_mark_dirty_rows.c",
   "start": 2260,
-  "symbol": "pr_res_0464_08d4"
+  "symbol": "pr_compose_indexed_bitmap_tile_and_mark_dirty_rows"
 }

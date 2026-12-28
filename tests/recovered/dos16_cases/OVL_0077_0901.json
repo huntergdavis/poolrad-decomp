@@ -1,7 +1,7 @@
 {
  "id": "OVL_0077_0901",
- "source": "src/recovered/overlay_u77_handler_0901_dos16.c",
- "symbol": "pr_ovl_0077_0901",
+ "source": "src/game/display/draw_indexed_member_stat_row.c",
+ "symbol": "pr_draw_indexed_member_stat_row",
  "unit": 119,
  "start": 2305,
  "end": 2636,

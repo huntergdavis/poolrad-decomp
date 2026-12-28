@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_33E7",
- "source": "src/recovered/overlay_u6c_handler_33e7_dos16.c",
- "symbol": "pr_ovl_006c_33e7",
+ "source": "src/game/party/cycle_and_keep_active_character_icon_head_and_body.c",
+ "symbol": "pr_cycle_and_keep_active_character_icon_head_and_body",
  "unit": 108,
  "start": 13287,
  "end": 13535,

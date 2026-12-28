@@ -1,7 +1,7 @@
 {
  "id": "OVL_006C_1F37",
- "source": "src/recovered/overlay_u6c_handler_1f37_dos16.c",
- "symbol": "pr_ovl_006c_1f37",
+ "source": "src/game/party/drop_party_character.c",
+ "symbol": "pr_drop_party_character",
  "unit": 108,
  "start": 7991,
  "end": 8243,

@@ -256,7 +256,7 @@
   "id": "RES_0709_00B7",
   "segment": 1801,
   "sha256": "f26747c1e8836399f118763dfee5a2bdeace551495f75b5533772b888fa65ff5",
-  "source": "src/recovered/resident_0709_00b7_dos16.c",
+  "source": "src/game/display/fill_ega_rectangle_on_requested_page_and_restore.c",
   "start": 183,
-  "symbol": "pr_res_0709_00b7"
+  "symbol": "pr_fill_ega_rectangle_on_requested_page_and_restore"
 }

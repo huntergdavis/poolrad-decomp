@@ -1,7 +1,7 @@
 {
  "id": "OVL_0017_0206",
- "source": "src/recovered/overlay_u17_handler_0206_dos16.c",
- "symbol": "pr_ovl_0017_0206",
+ "source": "src/game/display/draw_title_credits.c",
+ "symbol": "pr_draw_title_credits",
  "unit": 23,
  "start": 518,
  "end": 1569,

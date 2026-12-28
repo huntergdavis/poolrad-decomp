@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_10AD",
- "source": "src/recovered/resident_00ba_10ad_dos16.c",
- "symbol": "pr_res_00ba_10ad",
+ "source": "src/game/display/format_longint_as_decimal_string.c",
+ "symbol": "pr_format_longint_as_decimal_string",
  "segment": 186,
  "start": 4269,
  "end": 4326,

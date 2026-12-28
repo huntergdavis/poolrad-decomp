@@ -229,8 +229,8 @@
   ],
   "id": "OVL_03B9_0708",
   "sha256": "e86596a8c7b47ea2dd6ff9a00a8419242be12e2f1ae306605745938e10eb7a93",
-  "source": "src/recovered/overlay_u3b9_handler_0708_dos16.c",
+  "source": "src/game/display/check_sprite_slot_and_draw_record_bitmap.c",
   "start": 1800,
-  "symbol": "pr_ovl_03b9_0708",
+  "symbol": "pr_check_sprite_slot_and_draw_record_bitmap",
   "unit": 953
 }

@@ -168,8 +168,8 @@
   ],
   "id": "OVL_0077_050D",
   "sha256": "0db79ab56afb9e28224d1e5550fecb67d8be60cfbdcd625e6f74cdf8142c5081",
-  "source": "src/recovered/overlay_u77_handler_050d_dos16.c",
+  "source": "src/game/display/display_nonzero_active_character_wealth.c",
   "start": 1293,
-  "symbol": "pr_ovl_0077_050d",
+  "symbol": "pr_display_nonzero_active_character_wealth",
   "unit": 119
 }

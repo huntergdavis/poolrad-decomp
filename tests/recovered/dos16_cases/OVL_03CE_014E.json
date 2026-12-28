@@ -1,7 +1,7 @@
 {
  "id": "OVL_03CE_014E",
- "source": "src/recovered/overlay_u3ce_handler_014e_dos16.c",
- "symbol": "pr_ovl_03ce_014e",
+ "source": "src/game/display/release_non_nil_bitmaps_in_table_pair.c",
+ "symbol": "pr_release_non_nil_bitmaps_in_table_pair",
  "unit": 974,
  "start": 334,
  "end": 432,

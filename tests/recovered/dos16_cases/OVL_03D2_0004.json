@@ -1,7 +1,7 @@
 {
  "id": "OVL_03D2_0004",
- "source": "src/recovered/overlay_u3d2_handler_0004_dos16.c",
- "symbol": "pr_ovl_03d2_0004",
+ "source": "src/game/display/show_three_formatted_bytes_and_prompt_if_49f7_set.c",
+ "symbol": "pr_show_three_formatted_bytes_and_prompt_if_49f7_set",
  "unit": 978,
  "start": 4,
  "end": 247,

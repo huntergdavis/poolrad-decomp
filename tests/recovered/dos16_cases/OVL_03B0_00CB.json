@@ -149,8 +149,8 @@
   ],
   "id": "OVL_03B0_00CB",
   "sha256": "2103d70c0e552cd675212dd86eef4abea2af24d7d4573bb6dc7618a2af403c5a",
-  "source": "src/recovered/overlay_u3b0_handler_00cb_dos16.c",
+  "source": "src/game/display/split_menu_text_into_marker_index_pairs.c",
   "start": 203,
-  "symbol": "pr_ovl_03b0_00cb",
+  "symbol": "pr_split_menu_text_into_marker_index_pairs",
   "unit": 944
 }

@@ -1,7 +1,7 @@
 {
  "id": "OVL_001E_0401",
- "source": "src/recovered/overlay_u1e_handler_0401_dos16.c",
- "symbol": "pr_ovl_001e_0401",
+ "source": "src/game/economy/offer_tiered_wound_treatment_and_dispatch_rolled_amount.c",
+ "symbol": "pr_offer_tiered_wound_treatment_and_dispatch_rolled_amount",
  "unit": 30,
  "start": 1025,
  "end": 1272,

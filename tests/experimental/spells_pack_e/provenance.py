@@ -111,7 +111,31 @@ def bindings(rows):
             system.append([path.name,filehash(path)])
     for file in ('bridge.py','replay.py','fields.py'):
         require('tests/experimental/spells_pack_b/'+file in inherited, 'missing inherited bridge')
-    require(not git('diff','--no-ext-diff',BASE,'--',*inherited), 'changed inherited input')
+    # Reviewed MOVE 215 successor: accept the original pair or the exact
+    # successor pair, never one member of each. Every other inherited input
+    # retains the original exact-base diff check.
+    successor = {
+        'include/poolrad/recovered/dos16_handlers.h': (
+            '10120a3fb20d3ea5b0ec6e326f2ff33580bc7df8a689bc98cf1466dbfd32c556',
+            '7b5d41879d4888a9929d377870bc44ded88d7d12fe517b343cce544af093afa5'),
+        'tests/experimental/spells_pilot1/locks.json': (
+            '38dcf0014b1448419ac53429030c88e1f240dbe26ea010c085fc4c3d6ea1f1f0',
+            '6cc03acd6f2b63d995f35e3986bddf6d626b3540d393f9a3849d0c559bce3402'),
+    }
+    require(successor.keys() <= set(inherited), 'missing inherited MOVE pin')
+    observed = []
+    for key, (original, moved) in successor.items():
+        path = ROOT/key
+        require(path.is_file() and not path.is_symlink() and not path.stat().st_mode & 0o111,
+                'inherited MOVE pin mode drift')
+        require(git('ls-tree', BASE, '--', key).startswith(b'100644 blob ') and
+                git('ls-files', '--stage', '--', key).startswith(b'100644 '),
+                'inherited MOVE pin tracked mode drift')
+        require(digest(git('show', f'{BASE}:{key}')) == original, 'inherited original pin drift')
+        observed.append(local[key])
+    require(tuple(observed) in tuple(zip(*successor.values())), 'changed or mixed inherited MOVE pins')
+    other = [key for key in inherited if key not in successor]
+    require(not git('diff','--no-ext-diff',BASE,'--',*other), 'changed inherited input')
     media = {name:filehash(Path(os.environ['POOLRAD_DOS_DIR'])/name) for name in MEDIA}
     require(media==MEDIA, 'unrecognized original input')
     return dict(files=local, system_headers=sorted(system), commands=jobs, media=media,

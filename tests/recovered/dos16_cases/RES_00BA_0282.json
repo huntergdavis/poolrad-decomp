@@ -660,7 +660,7 @@
   "id": "RES_00BA_0282",
   "segment": 186,
   "sha256": "92bfa47643e8418793ce20a0ad79475c84ef340046e61327682efb132f01cf3a",
-  "source": "src/recovered/resident_00ba_0282_dos16.c",
+  "source": "src/game/party/apply_item_armor_and_save_modifiers.c",
   "start": 642,
-  "symbol": "pr_res_00ba_0282"
+  "symbol": "pr_apply_item_armor_and_save_modifiers"
 }

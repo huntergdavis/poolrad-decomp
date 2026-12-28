@@ -742,7 +742,7 @@
   "id": "RES_00BA_11EA",
   "segment": 186,
   "sha256": "8331051d67bce5f352938484858963a8e7e6758d43e47bd131f72b9c2980e020",
-  "source": "src/recovered/resident_00ba_11ea_dos16.c",
+  "source": "src/game/display/map_strength_with_suffix.c",
   "start": 4586,
-  "symbol": "pr_res_00ba_11ea"
+  "symbol": "pr_map_strength_with_suffix"
 }

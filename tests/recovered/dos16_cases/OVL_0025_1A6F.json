@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_1A6F",
- "source": "src/recovered/overlay_u25_handler_1a6f_dos16.c",
- "symbol": "pr_ovl_0025_1a6f",
+ "source": "src/game/party/prepare_party_flags_and_optionally_append_monster_clone.c",
+ "symbol": "pr_prepare_party_flags_and_optionally_append_monster_clone",
  "unit": 37,
  "start": 6767,
  "end": 7363,

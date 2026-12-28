@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_05A4",
- "source": "src/recovered/overlay_u6a_handler_05a4_dos16.c",
- "symbol": "pr_ovl_006a_05a4",
+ "source": "src/game/display/display_memorization_capacity_by_spell_level.c",
+ "symbol": "pr_display_memorization_capacity_by_spell_level",
  "unit": 106,
  "start": 1444,
  "end": 1914,

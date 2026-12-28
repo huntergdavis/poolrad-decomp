@@ -1,7 +1,7 @@
 {
  "id": "OVL_0077_1734",
- "source": "src/recovered/overlay_u77_handler_1734_dos16.c",
- "symbol": "pr_ovl_0077_1734",
+ "source": "src/game/economy/trade_character_item.c",
+ "symbol": "pr_trade_character_item",
  "unit": 119,
  "start": 5940,
  "end": 6108,

@@ -398,7 +398,7 @@
   "id": "RES_0709_05EB",
   "segment": 1801,
   "sha256": "a41af7187ac3e0bf5a09311bad9fae220c498f0f9aad9492438661381d4b1171",
-  "source": "src/recovered/resident_0709_05eb_dos16.c",
+  "source": "src/game/display/draw_one_space_glyph_if_coordinates_in_range.c",
   "start": 1515,
-  "symbol": "pr_res_0709_05eb"
+  "symbol": "pr_draw_one_space_glyph_if_coordinates_in_range"
 }

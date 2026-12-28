@@ -11,7 +11,7 @@ The checker pins `GAME.OVR` and `START.EXE` before checking the body hashes. Ori
 | `OVL_005E_0191` | GAME.OVR unit 005Eh: [0191h,0232h) | 01298Ch | 161 / 61 | `63a9dfb5b8718cf56f2f3d8ffe7be4fc6c08f05a73e772fcfa6b197d82aa3fc2` | [overlay_u5e_handler_0191_dos16.c](../../src/game/combat/roll_scale_and_dispatch_pending_attack_damage.c) / `packet-7b` |
 | `OVL_03B0_0D9A` | GAME.OVR unit 03B0h: [0D9Ah,10AAh) | 02D669h | 784 / 313 | `f7da30b1ef0378e05b7543019da9e3b51ef699f8bc88178364750ee6f1de2963` | [overlay_u3b0_handler_0d9a_dos16.c](../../src/recovered/overlay_u3b0_handler_0d9a_dos16.c) / `packet-7d` |
 | `OVL_005E_20C3` | GAME.OVR unit 005Eh: [20C3h,23F5h) | 0148BEh | 818 / 307 | `f45f78a706de73d110977e4bcba64a17fcbb3c682ef3bdd06e88925644e3eb1a` | [overlay_u5e_handler_20c3_dos16.c](../../src/game/spells/collect_spell_target_pointers_by_row_mode.c) / `packet-7b` |
-| `OVL_0077_1CEE` | GAME.OVR unit 0077h: [1CEEh,1EC8h) | 022D28h | 474 / 179 | `f9f2a6d58f1a039cf2b41f0a13b3fbaba95d65ab5488aa2a2d5f8941e19addc8` | [overlay_u77_handler_1cee_dos16.c](../../src/recovered/overlay_u77_handler_1cee_dos16.c) / `packet-7b` |
+| `OVL_0077_1CEE` | GAME.OVR unit 0077h: [1CEEh,1EC8h) | 022D28h | 474 / 179 | `f9f2a6d58f1a039cf2b41f0a13b3fbaba95d65ab5488aa2a2d5f8941e19addc8` | [overlay_u77_handler_1cee_dos16.c](../../src/game/economy/sell_character_item.c) / `packet-7b` |
 
 ## Who wrote and read the C
 

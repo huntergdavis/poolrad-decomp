@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_00E3",
- "source": "src/recovered/overlay_u3c6_handler_00e3_dos16.c",
- "symbol": "pr_ovl_03c6_00e3",
+ "source": "src/game/display/apply_mode_one_crossed_palette_pairs.c",
+ "symbol": "pr_apply_mode_one_crossed_palette_pairs",
  "unit": 966,
  "start": 227,
  "end": 261,

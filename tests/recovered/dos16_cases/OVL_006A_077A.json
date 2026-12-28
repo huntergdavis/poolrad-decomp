@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_077A",
- "source": "src/recovered/overlay_u6a_handler_077a_dos16.c",
- "symbol": "pr_ovl_006a_077a",
+ "source": "src/game/party/seed_rest_time_from_maximum_party_value.c",
+ "symbol": "pr_seed_rest_time_from_maximum_party_value",
  "unit": 106,
  "start": 1914,
  "end": 2084,

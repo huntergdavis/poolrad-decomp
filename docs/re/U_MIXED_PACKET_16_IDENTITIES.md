@@ -8,8 +8,8 @@ Initial assembly used #2415 head `d7a9d393c85fa9b85e0b0a926bddc3419f8d7c24`. Loc
 
 | Routine | Media span | Origin | Bytes / instruction starts | Body SHA-256 | Readable C |
 | --- | --- | --- | --- | --- | --- |
-| `OVL_0020_0000` | unit 0020h [0000h,0355h) | GAME.OVR file 00557Eh | 853 / 289 | `36a2a8c4387fa79da4fbee901f4097a4a221ed9a180a487512145a9515977090` | [overlay_u20_handler_0000_dos16.c](../../src/recovered/overlay_u20_handler_0000_dos16.c) |
-| `RES_0464_2632` | segment 0464h [2632h,2A0Dh) | START expanded image 06C72h (not a packed-file offset) | 987 / 392 | `ee35f98f513d5144e92e55e2afafbe176bba9ab65acc905ea151c19c5a9d713a` | [resident_0464_2632_dos16.c](../../src/recovered/resident_0464_2632_dos16.c) |
+| `OVL_0020_0000` | unit 0020h [0000h,0355h) | GAME.OVR file 00557Eh | 853 / 289 | `36a2a8c4387fa79da4fbee901f4097a4a221ed9a180a487512145a9515977090` | [overlay_u20_handler_0000_dos16.c](../../src/game/economy/collect_treasure_and_compute_post_combat_value.c) |
+| `RES_0464_2632` | segment 0464h [2632h,2A0Dh) | START expanded image 06C72h (not a packed-file offset) | 987 / 392 | `ee35f98f513d5144e92e55e2afafbe176bba9ab65acc905ea151c19c5a9d713a` | [resident_0464_2632_dos16.c](../../src/game/display/draw_clipped_pattern_block_into_picture.c) |
 
 ## Who wrote and read the C
 

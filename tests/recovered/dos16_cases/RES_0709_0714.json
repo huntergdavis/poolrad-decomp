@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_0714",
- "source": "src/recovered/resident_0709_0714_dos16.c",
- "symbol": "pr_res_0709_0714",
+ "source": "src/game/party/skip_printer_spaces_before_final_character.c",
+ "symbol": "pr_skip_printer_spaces_before_final_character",
  "segment": 1801,
  "start": 1812,
  "end": 1870,

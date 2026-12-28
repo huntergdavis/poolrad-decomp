@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_0D68",
- "source": "src/recovered/resident_0709_0d68_dos16.c",
- "symbol": "pr_res_0709_0d68",
+ "source": "src/game/display/display_timed_message.c",
+ "symbol": "pr_display_timed_message",
  "segment": 1801,
  "start": 3432,
  "end": 3518,

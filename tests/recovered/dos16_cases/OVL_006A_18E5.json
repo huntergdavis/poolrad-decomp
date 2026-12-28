@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_18E5",
- "source": "src/recovered/overlay_u6a_handler_18e5_dos16.c",
- "symbol": "pr_ovl_006a_18e5",
+ "source": "src/game/party/confirm_party_member_drop_or_last_member_exit.c",
+ "symbol": "pr_confirm_party_member_drop_or_last_member_exit",
  "unit": 106,
  "start": 6373,
  "end": 6704,

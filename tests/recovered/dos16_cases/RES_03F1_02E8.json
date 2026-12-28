@@ -1,7 +1,7 @@
 {
  "id": "RES_03F1_02E8",
- "source": "src/recovered/resident_03f1_02e8_dos16.c",
- "symbol": "pr_res_03f1_02e8",
+ "source": "src/game/display/draw_frame_with_optional_centered_caption.c",
+ "symbol": "pr_draw_frame_with_optional_centered_caption",
  "segment": 1009,
  "start": 744,
  "end": 871,

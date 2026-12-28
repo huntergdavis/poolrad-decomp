@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_26B0",
- "source": "src/recovered/overlay_u5e_handler_26b0_dos16.c",
- "symbol": "pr_ovl_005e_26b0",
+ "source": "src/game/display/draw_projectile_flight.c",
+ "symbol": "pr_draw_projectile_flight",
  "unit": 94,
  "start": 9904,
  "end": 10361,

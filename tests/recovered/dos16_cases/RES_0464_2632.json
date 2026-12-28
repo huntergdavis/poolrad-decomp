@@ -1,7 +1,7 @@
 {
   "id": "RES_0464_2632",
-  "source": "src/recovered/resident_0464_2632_dos16.c",
-  "symbol": "pr_res_0464_2632",
+  "source": "src/game/display/draw_clipped_pattern_block_into_picture.c",
+  "symbol": "pr_draw_clipped_pattern_block_into_picture",
   "segment": 1124,
   "start": 9778,
   "end": 10765,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_00A8",
- "source": "src/recovered/overlay_u7f_handler_00a8_dos16.c",
- "symbol": "pr_ovl_007f_00a8",
+ "source": "src/game/economy/divide_adjusted_weighted_resource_sum.c",
+ "symbol": "pr_divide_adjusted_weighted_resource_sum",
  "unit": 127,
  "start": 168,
  "end": 304,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_2908",
- "source": "src/recovered/overlay_u5e_handler_2908_dos16.c",
- "symbol": "pr_ovl_005e_2908",
+ "source": "src/game/party/find_max_halved_value_of_eligible_party_members.c",
+ "symbol": "pr_find_max_halved_value_of_eligible_party_members",
  "unit": 94,
  "start": 10504,
  "end": 10634,

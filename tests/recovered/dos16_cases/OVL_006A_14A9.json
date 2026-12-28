@@ -186,8 +186,8 @@
   "fixups": [],
   "id": "OVL_006A_14A9",
   "sha256": "76faaa709b22d0d563ae00745d122c9bd9d192a4f31bec85c60e69b1514486c7",
-  "source": "src/recovered/overlay_u6a_handler_14a9_dos16.c",
+  "source": "src/game/party/move_active_party_member_toward_head_with_wrap.c",
   "start": 5289,
-  "symbol": "pr_ovl_006a_14a9",
+  "symbol": "pr_move_active_party_member_toward_head_with_wrap",
   "unit": 106
 }

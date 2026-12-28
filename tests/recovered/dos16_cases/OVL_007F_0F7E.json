@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_0F7E",
- "source": "src/recovered/overlay_u7f_handler_0f7e_dos16.c",
- "symbol": "pr_ovl_007f_0f7e",
+ "source": "src/game/party/write_pool_and_item_list_presence_flags.c",
+ "symbol": "pr_write_pool_and_item_list_presence_flags",
  "unit": 127,
  "start": 3966,
  "end": 4050,

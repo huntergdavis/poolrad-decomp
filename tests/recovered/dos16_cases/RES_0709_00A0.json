@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_00A0",
- "source": "src/recovered/resident_0709_00a0_dos16.c",
- "symbol": "pr_res_0709_00a0",
+ "source": "src/game/display/set_ega_draw_page_segment_from_byte.c",
+ "symbol": "pr_set_ega_draw_page_segment_from_byte",
  "segment": 1801,
  "start": 160,
  "end": 183,

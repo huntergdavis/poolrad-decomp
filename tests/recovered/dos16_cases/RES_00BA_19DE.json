@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_19DE",
- "source": "src/recovered/resident_00ba_19de_dos16.c",
- "symbol": "pr_res_00ba_19de",
+ "source": "src/game/display/populate_four_current_sprite_bitmap_slots.c",
+ "symbol": "pr_populate_four_current_sprite_bitmap_slots",
  "segment": 186,
  "start": 6622,
  "end": 6697,

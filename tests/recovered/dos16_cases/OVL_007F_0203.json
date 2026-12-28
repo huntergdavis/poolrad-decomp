@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_0203",
- "source": "src/recovered/overlay_u7f_handler_0203_dos16.c",
- "symbol": "pr_ovl_007f_0203",
+ "source": "src/game/economy/credit_active_record_and_pool_excess.c",
+ "symbol": "pr_credit_active_record_and_pool_excess",
  "unit": 127,
  "start": 515,
  "end": 660,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_03B0_0A08",
- "source": "src/recovered/overlay_u3b0_handler_0a08_dos16.c",
- "symbol": "pr_ovl_03b0_0a08",
+ "source": "src/game/display/draw_trimmed_selected_list_row_with_flagged_color.c",
+ "symbol": "pr_draw_trimmed_selected_list_row_with_flagged_color",
  "unit": 944,
  "start": 2568,
  "end": 2819,

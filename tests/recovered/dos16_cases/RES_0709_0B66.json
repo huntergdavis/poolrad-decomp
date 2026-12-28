@@ -1,7 +1,7 @@
 {
  "id": "RES_0709_0B66",
- "source": "src/recovered/resident_0709_0b66_dos16.c",
- "symbol": "pr_res_0709_0b66",
+ "source": "src/game/display/read_numeric_text_until_parse_and_range_accept.c",
+ "symbol": "pr_read_numeric_text_until_parse_and_range_accept",
  "segment": 1801,
  "start": 2918,
  "end": 3061,

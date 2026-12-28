@@ -1,7 +1,7 @@
 {
  "id": "OVL_007F_05E0",
- "source": "src/recovered/overlay_u7f_handler_05e0_dos16.c",
- "symbol": "pr_ovl_007f_05e0",
+ "source": "src/game/party/count_party_members_with_zero_or_b3_status.c",
+ "symbol": "pr_count_party_members_with_zero_or_b3_status",
  "unit": 127,
  "start": 1504,
  "end": 1594,
