@@ -1,4 +1,4 @@
-#include "map.h"
+#include "operations.h"
 
 /* Check whether the square is inside the map before wrapping. */
 static bool is_inside_map(int x, int y)

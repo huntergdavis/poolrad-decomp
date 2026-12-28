@@ -1,4 +1,4 @@
-#include "map.h"
+#include "operations.h"
 
 /* True when (x, y) is a square on the map grid. */
 bool is_in_map_grid(int x, int y)

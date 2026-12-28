@@ -16,6 +16,13 @@ east, south or west (0, 2, 4 or 6). For those readers and `map_special`, an
 off-grid position on map 0 or 10 returns zero. On other maps, each negative
 coordinate goes to 15 and each coordinate above 15 goes to 0, not modulo 16.
 
+`operations.h` includes the canonical `poolrad/model/map.h`. The door reader
+returns the shared `enum door_state`: `DOOR_OPEN` (1), `DOOR_LOCKED` (2, can
+be picked) or `DOOR_HELD_FAST` (3: a pick does nothing here; Knock or great
+strength opens it). Packed zero remains unnamed. The off-grid zero is a
+lookup result, not a read of the stored field. These names describe the
+model; the comparisons below verify numeric results, not pick or Knock rules.
+
 The comparison used the following portable C references in `src/game/map/`
 at `5b05ffda424f2c674e2870f50a61fca9bade0d5c`:
 
@@ -23,13 +30,19 @@ at `5b05ffda424f2c674e2870f50a61fca9bade0d5c`:
 | --- | --- | --- |
 | `OVL_03BD_031F` | `is_in_map_grid` | `pr_u3bd_entry4`'s pre-wrap `in_range` in `lookup_geo_quarter2_cell_byte.c`, not execution of the registered handler. Both coordinates must be 0 through 15. |
 | `OVL_03BD_047B` | `map_wall` | `pr_u3bd_entry2` in `map_wall_nibble.c`: north/east and south/west use the high/low nibbles of their respective wall planes. |
-| `OVL_03BD_0350` | `map_door_state` | `pr_u3bd_entry3` in `map_effective_door_state.c`: after the map gate, no wall means open (1); otherwise read the selected two bits. Packed 0, 2 and 3 have unknown meanings. The off-grid zero is not a stored state. |
+| `OVL_03BD_0350` | `map_door_state` | `pr_u3bd_entry3` in `map_effective_door_state.c`: after the map gate, no wall means open (1); otherwise read the selected two bits. |
 | `OVL_03BD_057A` | `map_special` | `pr_u3bd_entry4` in `lookup_geo_quarter2_cell_byte.c`: return the entire special byte. Its meaning is unknown. |
 | `OVL_0068_0109` | `open_door` | `pr_u68_map_update` in `set_door_state_to_one.c`: set only the selected field to 1, regardless of wall or ID. No wrapping, reciprocal update or neighbor write. Invalid byte selectors and off-grid coordinates do nothing. |
 
 ## Evidence and limits
 
-The integration run used synthetic bytes, GCC C11 at `-O2` and `-O2 -DNDEBUG`,
+The original tests used the supplied local map header and an `int` door
+result. The comments-only revision `c55e6d73b` produced identical preprocessed
+C and object files and passed the linked boundary checks in both modes.
+Those results do not establish compilation, ABI compatibility or behavioral
+parity for the subsequent shared-header and enum integration.
+
+The initial run used synthetic bytes, GCC C11 at `-O2` and `-O2 -DNDEBUG`,
 and explicit comparisons in both modes. The references read bytes directly;
 only the candidates used the copy into named map fields. The counts below
 are **per build** for the initial implementation `a9c375d40`.
@@ -72,6 +85,8 @@ wrapped party step and door bashing are outside this evidence.
 The supplied `gpt-6.3-astra` pair implements wall and door. The
 `opencode-go/iceman-contributor-free` drafts implement grid and special
 (first drafts) and open (second draft after a compile error). The original
-submissions and supplied `map.h` were preserved. The integration author
-(GPT-6.3 Astra) added the helper-purpose and unknown-meaning comments in
-`special.c` and `walls_and_doors.c` separately, without changing C tokens.
+submissions remain unchanged. The integration author (GPT-6.3 Astra) added
+helper and unknown-meaning comments in `c55e6d73b`. A separate integration
+change replaces the local header copy with the shared model, updates the
+return type and terminology, and shares the two-bit mask between the reader
+and setter. It does not change the lookup or update algorithms.

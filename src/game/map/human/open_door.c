@@ -1,9 +1,4 @@
-#include "map.h"
-
-enum {
-    DOOR_STATE_MASK = 0x03,
-    DOOR_OPEN = 1
-};
+#include "operations.h"
 
 /* Opens the door on one side of a map square. */
 void open_door(struct map *map, int x, int y, enum direction side)
