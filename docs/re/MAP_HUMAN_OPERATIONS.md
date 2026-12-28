@@ -1,4 +1,20 @@
-# Six isolated map operations and shared movement helpers
+# Map and shared area staging
+
+The six candidate translation units are listed in the map and shared rows of
+[the file plan](../model/files.csv). They are not enabled in production.
+For a compile-only check use the include roots `include`, `src/game`, and
+`src/game/map/human`. The map area uses the existing grid, wall, special,
+open-door and direction helpers. The updated Bash operation is in `doors.c`;
+do not also link the historical copy. The inactive typed predicate moved
+byte-for-byte to `src/game/map/typed_geometry.c` with its existing tests.
+The original readable C and the typed API remain separate.
+
+The common text header declares roles, not asset bytes. The loader, other
+areas and the service providers must be supplied before runtime activation.
+A source-level check or a test fixture is not evidence of that integration.
+The following record describes the earlier six-operation snapshot only.
+
+## Six isolated map operations and shared movement helpers
 
 `src/game/map/human/` is a candidate interface, not a runtime replacement.
 No build list, production export, caller or credit record changes. The six

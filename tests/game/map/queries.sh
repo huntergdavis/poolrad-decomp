@@ -6,7 +6,7 @@ sh tests/game/map/cell.sh "$out"
 sh tests/game/map/packed.sh "$out"
 if [ "${2:-}" = --original ]; then
     cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude -Isrc/game/map \
-        -Isrc/recovered -fPIC -shared src/game/map/geometry.c src/game/map/queries.c \
+        -Isrc/recovered -fPIC -shared src/game/map/typed_geometry.c src/game/map/queries.c \
         src/game/map/door_effects.c tests/game/map/leaf_abi.c tests/game/map/query_abi.c \
         -o "$out/queries.so"
     cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude -fPIC -shared \

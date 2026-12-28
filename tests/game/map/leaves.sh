@@ -11,7 +11,7 @@ cc_test() {
     cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude -Isrc/game/map \
         -Isrc/recovered -fPIC -shared "$@"
 }
-cc_test src/game/map/geometry.c src/game/map/door_effects.c tests/game/map/leaf_abi.c \
+cc_test src/game/map/typed_geometry.c src/game/map/door_effects.c tests/game/map/leaf_abi.c \
     -o "$out/leaves.so"
 cc_test src/recovered/overlay_u3bd_in_grid_031f.c \
     src/game/map/is_in_map_grid.c -o "$out/reference.so"

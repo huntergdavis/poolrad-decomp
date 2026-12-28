@@ -194,7 +194,7 @@ OVL_009E_110D,spells,src/experimental/spells_pack_d/records.c,decode_byte,10,ina
 OVL_009E_115C,spells,src/experimental/spells_pack_b/records.c,bp_9e_115c,10,inactive
 OVL_009E_1656,spells,src/experimental/spells_pack_b/records.c,bp_9e_1656,51,inactive
 OVL_009E_175D,spells,src/experimental/spells_pack_d/treatment.c,heal,53,inactive
-OVL_03BD_031F,map,src/game/map/geometry.c,map_is_in_map_grid,30,inactive
+OVL_03BD_031F,map,src/game/map/typed_geometry.c,map_is_in_map_grid,30,inactive
 OVL_03BD_0350,map,src/game/map/queries.c,map_effective_door_state,3268,inactive
 OVL_03BD_047B,map,src/game/map/queries.c,map_wall_nibble,3268,inactive
 OVL_03BD_057A,map,src/game/map/queries.c,map_lookup_geo_quarter2_cell_byte,874,inactive
