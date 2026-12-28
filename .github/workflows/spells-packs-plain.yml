@@ -1,0 +1,38 @@
+name: Plain experimental spell pack contracts
+on:
+  push:
+    paths:
+      - 'src/experimental/spells_pack_*/**'
+      - 'tests/experimental/spells_pack_*/**'
+      - '.github/workflows/spells-packs-plain.yml'
+  pull_request:
+    paths:
+      - 'src/experimental/spells_pack_*/**'
+      - 'tests/experimental/spells_pack_*/**'
+      - '.github/workflows/spells-packs-plain.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plain-spells:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [O2, O2-NDEBUG]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run opt-in portable pack checks
+        env:
+          BUILD_MODE: ${{ matrix.mode }}
+        shell: bash
+        run: |
+          test -f tests/experimental/spells_pack_c/plain.sh
+          for script in tests/experimental/spells_pack_*/plain.sh; do
+            bash "$script" "$BUILD_MODE"
+          done
