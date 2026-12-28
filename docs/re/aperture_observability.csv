@@ -265,8 +265,10 @@ debit_record_resource_and_conditionally_pool_amount.c,flat,no,no
 divide_adjusted_weighted_resource_sum.c,flat,no,no
 drop_character_coins.c,flat,no,no
 format_shop_list_labels_and_return_selection.c,flat,no,no
+money.c,flat,no,no
 offer_tiered_wound_treatment_and_dispatch_rolled_amount.c,flat,no,no
 parse_pooled_resource_prefix_and_store_label.c,flat,no,no
+pool.c,flat,no,no
 roll_d20_and_return_three_band_selector.c,flat,no,no
 run_shop_item_purchase_loop.c,flat,no,no
 run_shop_menu.c,flat,no,no
@@ -277,12 +279,15 @@ run_treasure_or_show_end_text.c,flat,no,no
 run_treasure_take_menu.c,flat,no,no
 scale_record_resource_words_by_real_factor.c,flat,no,no
 sell_character_item.c,flat,no,no
+shop.c,flat,no,no
 take_selected_pooled_resource.c,flat,no,no
+temple.c,flat,no,no
 temple_raise_dead_option.c,flat,no,no
 trade_character_coins.c,flat,no,no
 trade_character_item.c,flat,no,no
 transfer_indexed_resource_if_load_allows.c,flat,no,no
 transfer_pooled_resource_to_record.c,flat,no,no
+treasure.c,flat,no,no
 advance_ecl_pc_and_request_delay.c,flat,no,no
 allocate_monster_record_and_export_chain_pointers.c,flat,no,no
 apply_ecl_class1_special_store_hook.c,flat,no,no

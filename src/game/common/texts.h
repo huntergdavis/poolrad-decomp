@@ -703,16 +703,50 @@ enum text_id {
     TEXT_PARTY_ORDER_PLACE_OPTIONS, /* run_party_order_menu */
     TEXT_CAMP_MENU_PROMPT, /* run_camp_menu */
     TEXT_PICK_PARTY_SELECT_OPTION, /* pick_party_member_with_navigation */
-    TEXT_MENU_PROMPT_TITLE, /* Unbound: combat/menu.c */
+    TEXT_MENU_PROMPT_TITLE, /* prompt_combat_menu_key */
     TEXT_MENU_EXTENDED_IGNORED, /* Unbound: combat/menu.c */
     TEXT_MENU_ACCEPTED_KEYS, /* Unbound: combat/menu.c */
     TEXT_SUBMENU_EXIT_KEYS, /* Unbound: combat/menu.c */
-    TEXT_SUBMENU_PROMPT, /* Unbound: combat/menu.c */
-    TEXT_SPIRITUAL_HAMMER_EMPTY, /* Unbound: spells/items.c */
+    TEXT_SUBMENU_PROMPT, /* run_secondary_combat_menu */
+    TEXT_SPIRITUAL_HAMMER_EMPTY, /* spell_spiritual_hammer */
     TEXT_CAMP_MAGIC_EXIT_KEYS, /* Unbound: spells/spellbook.c */
     TEXT_COMBAT_SPEED_LOOP_KEYS, /* Unbound: display/battle.c */
-    TEXT_WINDOW_FULL_PROMPT, /* Unbound: display/text.c */
-    TEXT_NAME_SUFFIX, /* Unbound: display/party.c */
+    TEXT_WINDOW_FULL_PROMPT, /* print_wrapped_text_in_window */
+    TEXT_NAME_SUFFIX, /* print_character_name */
+    TEXT_ICON_ORIGINAL_LABEL, /* run_icon_editor */
+    TEXT_ICON_NEW_LABEL, /* run_icon_editor */
+    TEXT_ICON_READY_ACTION_LABEL, /* run_icon_editor */
+    TEXT_TEMPLE_SERVICE_EXIT, /* run_temple_service_picker */
+    TEXT_ECL_TILE_BACKGROUND, /* ecl_load_files_or_pieces */
+    TEXT_ECL_ENTRY_BOX_CAPTION, /* run_ecl_entry_cycle_until_repeat_flag_clears */
+    TEXT_DRIVER_WATCHDOG_BANNER, /* expire_sound_watchdog */
+    TEXT_ECL_EMPTY_INPUT_DEFAULT, /* read_ecl_string_input_and_store_destination */
+    TEXT_COMBAT_BANDAGE_NOTICE, /* try_flee_or_report_blocked_batch */
+    TEXT_COMBAT_CONTINUE_PROMPT, /* try_flee_or_report_blocked_batch */
+    TEXT_ATTACK_FLANK_PREFIX, /* report_attack_outcome */
+    TEXT_DRAIN_HP_PROMPT, /* apply_level_drain */
+    TEXT_CREATE_PICKER_BLANK, /* create_character */
+    TEXT_CAMP_MAGIC_PROMPT, /* run_camp_magic_command_menu */
+    TEXT_ICON_CYCLE_PROMPT, /* cycle_character_icon */
+    TEXT_ICON_EDITOR_PROMPT, /* run_icon_editor */
+    TEXT_REST_MENU_PROMPT, /* dispatch_rest_menu */
+    TEXT_CAMP_PREF_PROMPT, /* run_camp_alter_menu */
+    TEXT_LOOT_PRESS_PROMPT, /* subtract_npc_shares_from_pool */
+    TEXT_EFFECTS_LIST_SPACER, /* build_and_show_party_effects_list */
+    TEXT_CHARM_PERSON_UNAFFECTED, /* cast_charm_person */
+    TEXT_COMBATANT_NAME_SPACE, /* draw_combatant_status_box */
+    TEXT_COMBAT_MOVE_MENU_PREFIX, /* run_combat_move_menu */
+    TEXT_COMBAT_MOVE_MENU_SUFFIX, /* run_combat_move_menu */
+    TEXT_COMBAT_MOVE_MENU_HEADER, /* run_combat_move_menu */
+    TEXT_COMBAT_AUTOMATED_REMAINING_MOVES_PREFIX, /* process_combatant_movement_step */
+    TEXT_COMBAT_AUTOMATED_REMAINING_MOVES_SUFFIX, /* process_combatant_movement_step */
+    TEXT_ECL_MONSTER_PICTURE_ARCHIVE, /* ecl_load_monsters_and_append_party_records */
+    /* The live catalog assigned these names to slots occupied in this enum. */
+    TEXT_CAMP_MAGIC_OPTIONS, /* run_camp_magic_command_menu */
+    TEXT_REMOVE_ITEM_NULL, /* remove_item_from_character */
+    TEXT_REMOVE_ITEM_MISSING, /* remove_item_from_character */
+    TEXT_ITEM_MENU_TITLE, /* run_item_commands_menu */
+    TEXT_ITEM_HEADER, /* run_item_commands_menu */
     TEXT_ID_COUNT
 };
 
