@@ -32,7 +32,7 @@ typedef enum { PZ_1_0010 } PzRoutine;
 PzStatus pz_run(PzHost *host, PzRoutine routine, PzScalar *result);
 #endif
 '''
-TABLE = dict(pack='z', commit='0' * 40, tree='0' * 40, lock='l', inherited=[], successors={},
+TABLE = dict(pack='z', commit='0' * 40, tree='0' * 40, lock='l', inherited=[], successors={}, wrong=[dict(file='f', old='a', new='b', rows=['1_0010'])],
              abi=dict(header='h', sources='s', type='Pz', constant='PZ_', entry='pz_run'),
              expected=dict(rows=1, cases=2, returns=1, stops=1), rows={'1_0010': dict(
                  id='OVL_0001_0010', frame=4, pops=4, result=1,
@@ -312,6 +312,9 @@ for expected, change in (
         ('exactly one call', lambda d: V(d).pop('call')),
         ('reply syntax', lambda d: V(d).update(out='high')),
         ('row key', lambda d: d['rows']['1_0010'].update(id='OVL_0002_0010')),
+        ('without a target', lambda d: d['wrong'][0].update(rows=['2_0010'])),
+        ('without a target', lambda d: d['wrong'][0].update(new='a')),
+        ('every row needs', lambda d: d['wrong'].clear()),
         ('row count', lambda d: d['expected'].update(rows=2))):
     refuse(expected, lambda: loaded(change))
 refuse('duplicate key', lambda: rows.load('{"pack": 1, "pack": 2}'))

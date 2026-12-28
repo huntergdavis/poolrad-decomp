@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import time
+from types import SimpleNamespace
 
 import rows as table
 import snapshot
@@ -351,15 +352,16 @@ def verdict(want, reports):
     return passed, totals, modes, controls
 
 
-def main():
+def prepare(description, extra=()):
+    """Shared by every private run: bind, extract the pin into a new directory, load its runner."""
     require(__debug__, 'the DOS runner needs ordinary (non-optimized) Python')
     sys.dont_write_bytecode = True
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('pack', help='row table name under packs/')
     parser.add_argument('output', type=Path, help='new directory under this checkout\'s ignored resources/')
-    parser.add_argument('--bind-only', action='store_true', help='bind and materialize; compile and execute nothing')
+    for name, about in extra:
+        parser.add_argument(name, action='store_true', help=about)
     args = parser.parse_args()
-    started = time.monotonic()
     directory = args.output.resolve()
     require(directory.is_relative_to((ROOT / 'resources').resolve()) and directory != (ROOT / 'resources').resolve(),
             'output must be under ignored resources/')
@@ -373,15 +375,30 @@ def main():
     pin = directory / 'pin'
     snapshot.materialize(ROOT, parts, pin)
     runner = load_runner(pin)
+
+    def recheck():
+        snapshot.verify(pin, parts)
+        require(bind_bridge() == (head, own) and source.read_bytes() == raw, 'bridge changed during the run')
+        require(not foreign_modules(pin), 'dependency loaded from a working checkout')
     identity = dict(pack=data['pack'], commit=data['commit'], tree=data['tree'], bridge_head=head, checkout_state=state,
                     bridge=own, inputs=inputs, pin_parts=PIN_PARTS, lock_sha256=digest((pin / data['lock']).read_bytes()))
-    if args.bind_only:
-        snapshot.verify(pin, parts)
-        print(json.dumps(dict(bound=True, rows=len(rows), files=len(parts), inputs=len(inputs), checkout_state=state,
-                              bridge_head=head, seconds=round(time.monotonic() - started, 3))))
+    return SimpleNamespace(args=args, directory=directory, pin=pin, runner=runner, data=data, rows=rows, abi=abi, lock=lock,
+                           fixtures=fixtures, typed=typed, parts=parts, identity=identity, recheck=recheck)
+
+
+def main():
+    started = time.monotonic()
+    run = prepare(__doc__, [('--bind-only', 'bind and extract; compile and execute nothing')])
+    directory, pin, runner, data, rows, abi, lock, fixtures = (
+        run.directory, run.pin, run.runner, run.data, run.rows, run.abi, run.lock, run.fixtures)
+    if run.args.bind_only:
+        run.recheck()
+        print(json.dumps(dict(bound=True, rows=len(rows), files=len(run.parts), inputs=len(run.identity['inputs']),
+                              checkout_state=run.identity['checkout_state'], bridge_head=run.identity['bridge_head'],
+                              seconds=round(time.monotonic() - started, 3))))
         return 0
     order = [fixtures[k] for k in rows]
-    libraries = {m: build(pin, typed, m, directory) for m in MODES}
+    libraries = {m: build(pin, run.typed, m, directory) for m in MODES}
     builds = {m: abi.bind(library) for m, (library, _) in libraries.items()}
     models = runner.build(order, directory)
     unrun = runner.load_batch_unrun(runner.CHECKER_ROWS)
@@ -395,12 +412,10 @@ def main():
             log.write(line + '\n')
             log.flush()
             print(line, flush=True)
-    snapshot.verify(pin, parts)
-    require(bind_bridge() == (head, own) and source.read_bytes() == raw, 'bridge changed during the replay')
-    require(not foreign_modules(pin), 'dependency loaded from a working checkout')
+    run.recheck()
     want = data['expected']
     passed, totals, modes, controls = verdict(want, reports)
-    result = dict(identity, passed=passed, expected=want, totals=totals, typed=modes, mutation_controls=controls,
+    result = dict(run.identity, passed=passed, expected=want, totals=totals, typed=modes, mutation_controls=controls,
                   passing_rows=sum(not r['issues'] for r in reports), seconds=round(time.monotonic() - started, 3),
                   witness_sha256=digest((directory / 'original-witness.jsonl').read_bytes()),
                   rows_sha256=digest((directory / 'rows.jsonl').read_bytes()),
