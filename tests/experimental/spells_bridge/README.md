@@ -10,6 +10,7 @@ Nothing here changes a historical comparator, input, credit or approval.
 | `rows.py` | Strict row-table loader: frames, field grants, service sites |
 | `wire.py` | Typed ABI, DOS projection, field-by-field comparison and its mutation controls |
 | `replay.py` | Original, then retained, then both typed builds; receipt and verdict |
+| `wrong.py` | Deliberately wrong C and table versions on the same cases |
 
 ## What is bound
 
@@ -34,6 +35,16 @@ call and the reply (`out`). Numbers in sites are hexadecimal, except popped byte
 - `cs:`, `ds:`, `bp-`: far pointers; `*bp+`, `*ds:`: a far pointer held there
 - `call`: `segment:offset/popped>return`; `indirect`: `[slot]@site/popped>return`
 
+## Adding a pack
+
+1. Merge the typed C with the bridge's header layout (`spells.h` of Pack C) and a case lock.
+2. Add `packs/NAME.json`: `commit` and `tree` of that merge, `abi`, `lock`, `inherited`, `expected`.
+3. Declare each row: `id`, `frame`, `pops`, `result`, `fields`, `services`.
+4. Declare at least one wrong C edit per row in `wrong`; leave `unseen` empty.
+5. Run `replay.py NAME ... --bind-only`, then `replay.py`, then `wrong.py`.
+6. An altered entry that no case can see fails `wrong.py`. Settle each one by other
+   evidence before listing it in `unseen`; Pack C uses its pinned comparator (`test_pack_c.py`).
+
 ## Checks without game media or a compiler
 
     python3 -B tests/experimental/spells_bridge/test_snapshot.py
@@ -52,6 +63,8 @@ Runs on macOS/arm64 with Apple clang or on Linux. Needs Python 3.9 or later
 
     python3 -B tests/experimental/spells_bridge/replay.py spells_c resources/NEW
 
-It passes only with exact totals in each build, no refusals, full coverage, and
+    python3 -B tests/experimental/spells_bridge/wrong.py spells_c resources/OTHER
+
+The replay passes only with exact totals in each build, no refusals, full coverage, and
 every altered field rejected. It does not compare incidental registers or FLAGS
 of typed code, and scripted replies do not prove the real callees.

@@ -16,6 +16,7 @@ import replay
 import rows as table
 import snapshot
 import wire
+import wrong
 
 ROOT = replay.ROOT
 (ROOT / 'resources').mkdir(exist_ok=True)
@@ -184,5 +185,23 @@ with tempfile.TemporaryDirectory(dir=ROOT / 'resources') as box:
                     drive(row, service, label, site, trial)
         for name, g in row.fields.items():
             grants(row, name, g)
+    # Each entry the real cases cannot see: altered, it must disagree with the pinned comparator here.
+    known = dict(counts)
+    for entry in data['unseen']:
+        key, name = entry.split(' ', 1)
+        row, bad = rows[key], dict(wrong.wrong_rows(rows[key]))[name]
+        try:
+            for field in row.fields:
+                if row.fields[field] != bad.fields[field]:
+                    grants(bad, field, bad.fields[field])
+            for (service, label), variants in bad.sites.items():
+                if row.sites[service, label] != variants:
+                    for site in variants:
+                        for trial in range(4):
+                            drive(bad, service, label, site, trial)
+        except SystemExit:
+            continue
+        check(False, 'unseen entry is not settled here either: ' + entry)
+    counts = dict(known, unseen_settled=len(data['unseen']))
     check(not replay.foreign_modules(pin), 'nothing came from a working checkout')
 print('Pack C table equals the pinned comparator declarations: ' + json.dumps(counts))

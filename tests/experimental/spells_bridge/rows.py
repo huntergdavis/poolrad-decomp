@@ -164,7 +164,7 @@ def load(raw):
         need(len(pairs) == len({k for k, _ in pairs}), 'duplicate key in row table')
         return dict(pairs)
     data = json.loads(raw, object_pairs_hook=unique)
-    exact(data, ('pack', 'commit', 'tree', 'abi', 'lock', 'inherited', 'successors', 'expected', 'wrong', 'rows'))
+    exact(data, ('pack', 'commit', 'tree', 'abi', 'lock', 'inherited', 'successors', 'expected', 'unseen', 'wrong', 'rows'))
     exact(data['abi'], ('header', 'sources', 'type', 'constant', 'entry'))
     exact(data['expected'], ('rows', 'cases', 'returns', 'stops'))
     rows = {}
@@ -184,6 +184,7 @@ def load(raw):
         rows[key] = Row(key, r['id'], number(r['frame'], 0, 4096), number(r['pops'], 0, 64), number(r['result'], 0, 2),
                         {name: grant(g) for name, g in r['fields'].items()}, sites)
     need(len(rows) == data['expected']['rows'] and len({r.id for r in rows.values()}) == len(rows), 'row count')
+    need(data['unseen'] == sorted(set(data['unseen'])), 'unseen entries are listed once, in order')
     for w in data['wrong']:
         exact(w, ('file', 'old', 'new', 'rows'))
         need(w['old'] != w['new'] and w['rows'] and set(w['rows']) <= set(rows), 'wrong version without a target row')
