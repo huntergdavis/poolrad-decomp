@@ -89,20 +89,6 @@ static bool invoke(Bash *b, uint16_t seg, uint16_t off, uint16_t back)
     return f->m->status == PR_DOS16_OK;
 }
 
-static void load_pointer(Frame *f, unsigned distance)
-{
-    cpu *c = f->c;
-    uint16_t at = c->bp - distance;
-    c->di = read_word(f, c->ss, at);
-#ifdef PAIR_PHYSICAL
-    /* LES reads one four-byte operand, unlike the two member-link MOVs. */
-    size_t p = dos16_at(c->ss, at);
-    c->es = f->m->ram[(p + 2) & 0xfffff] | f->m->ram[(p + 3) & 0xfffff] << 8;
-#else
-    c->es = read_word(f, c->ss, at + 2);
-#endif
-}
-
 static bool found(void *ctx)
 {
     Bash *b = ctx;
@@ -127,7 +113,7 @@ static pr_u68_roll_gate_status select_member(void *ctx)
     Bash *b = ctx;
     Frame *f = &b->f;
     cpu *c = f->c;
-    load_pointer(f, 5);
+    stack_les(f, c->bp - 5);
     write_word(f, c->ss, c->bp - 10, c->di);
     write_word(f, c->ss, c->bp - 8, c->es);
     return PR_U68_ROLL_OK;
@@ -155,7 +141,7 @@ static uint8_t member_byte(void *ctx, uint16_t offset)
     Bash *b = ctx;
     Frame *f = &b->f;
     cpu *c = f->c;
-    load_pointer(f, 10);
+    stack_les(f, c->bp - 10);
     uint8_t value = rd8(f->m, c->es, (uint16_t)(c->di + offset));
     set_al(c, value);
     /* Only the last comparison survives at a roll or loop limit. */
@@ -213,7 +199,7 @@ static pr_u68_roll_gate_status advance(void *ctx)
     Bash *b = ctx;
     Frame *f = &b->f;
     cpu *c = f->c;
-    load_pointer(f, 5);
+    stack_les(f, c->bp - 5);
     c->ax = read_word(f, c->es, (uint16_t)(c->di + 0x104));
     c->dx = read_word(f, c->es, (uint16_t)(c->di + 0x106));
     save_cursor(f);
@@ -279,7 +265,7 @@ static void run(Bash *b)
 
 static void callbacks(machine *m, cpu *c)
 {
-    Bash b = {.f = {m, c}};
+    Bash b = {.f = pair_frame(m, c)};
     run(&b);
 }
 
@@ -297,7 +283,7 @@ pr_u68_roll_gate_cpu_status typed_bash_cpu(uint8_t *ram, size_t size, pr_u68_rol
     machine m = {.ram = ram};
     cpu c;
     memcpy(&c, state, sizeof c);
-    Bash b = {.f = {&m, &c}, .remaining = cap, .dice_limit = dice, .report = report};
+    Bash b = {.f = pair_frame(&m, &c), .remaining = cap, .dice_limit = dice, .report = report};
     run(&b);
     memcpy(state, &c, sizeof c);
     return b.stop;

@@ -93,7 +93,7 @@ static bool clock_call(void *ctx, uint8_t n, uint8_t index, bool special)
 
 static void run(machine *m, cpu *c)
 {
-    Frame f = {m, c};
+    Frame f = pair_frame(m, c);
     push(&f, c->bp);
     c->bp = c->sp;
     c->sp = sub16(c, c->sp, 0x28);

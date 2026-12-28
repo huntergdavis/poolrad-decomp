@@ -4,6 +4,8 @@ out=${1:?scratch directory}
 cc_test() {
     cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Iinclude -Isrc/game/map -Isrc/recovered "$@"
 }
+cc_test tests/game/map/stack_operands.c -o "$out/stack-operands"
+"$out/stack-operands"
 cc_test -fPIC -shared -DDOS16_SHIFT_AF=0 src/game/map/pick_door.c tests/game/map/pick_cpu.c \
     src/recovered/overlay_u68_map_update_0109_cpu.c \
     src/recovered/overlay_u9e_entry8_fullstate_compose_0de3.c \

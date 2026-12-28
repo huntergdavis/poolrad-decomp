@@ -52,6 +52,14 @@ def cases():
         put(case, phantom + 0x104, 0, 4)
         case["al"]["2"] = 3
         yield f"link word {off:04x}", case, True
+    # Stop at the field request (cursor LES) or first roll (selection
+    # LES). These are scripted calls, not the composed CPU stack profile.
+    for sp in range(3, 13):
+        case = bash(sp=sp, stop=1 if sp < 8 else 2)
+        if sp in (5, 6, 10, 11):
+            put(case, 0xf0000 + int(sp in (6, 11)), 0x5200, 2)
+        put(case, 0x52110, 0x13)  # alternate selection also requests a roll
+        yield f"stack pointer SP={sp:04x}", case, sp not in (3, 7, 8, 12)
     yield "even stack wrap", bash(sp=0), False
     yield "saved BP crosses", bash(sp=1), True
     for sp in range(0xfffc, 0x10000):
