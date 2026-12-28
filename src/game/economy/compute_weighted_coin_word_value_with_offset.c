@@ -20,9 +20,9 @@ enum {
     INDEX = -9,
     /* Resolved: PR_CHARACTER_COIN_WORDS - First five character coin words used for weighted valuation. */
     PR_CHARACTER_COIN_WORDS = 0x88,
-    /* UNKNOWN: DS_0D24 - table of 32-bit weights; entry 3 is also the divisor. */
-    DS_0D24 = 0x0D24,
-    DIVISOR_LOW = DS_0D24 + 3 * 4,
+    /* Resolved: PR_COIN_WEIGHTS - table of 32-bit weights; entry 3 is also the divisor. */
+    PR_COIN_WEIGHTS = 0x0D24,
+    DIVISOR_LOW = PR_COIN_WEIGHTS + 3 * 4,
     DIVISOR_HIGH = DIVISOR_LOW + 2,
 };
 
@@ -47,8 +47,8 @@ static void load_weight(machine *m, cpu *c)
     c->di = c->ax;
     c->di = shl16(c, c->di, 1);
     c->di = shl16(c, c->di, 1);
-    c->ax = rd16(m, c->ds, (uint16_t)(c->di + DS_0D24));
-    c->dx = rd16(m, c->ds, (uint16_t)(c->di + DS_0D24 + 2));
+    c->ax = rd16(m, c->ds, (uint16_t)(c->di + PR_COIN_WEIGHTS));
+    c->dx = rd16(m, c->ds, (uint16_t)(c->di + PR_COIN_WEIGHTS + 2));
 }
 
 static bool sum_weighted_words(machine *m, cpu *c)

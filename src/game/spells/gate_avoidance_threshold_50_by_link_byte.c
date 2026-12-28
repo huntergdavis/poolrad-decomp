@@ -7,8 +7,8 @@
 DOS16_CALL_NEAR(0FAC)
 
 enum {
-    ARG_C = 0xC, /* UNKNOWN: ARG_C - caller word forwarded after ARG_E to +0FAC */
-    ARG_E = 0xE, /* UNKNOWN: ARG_E - first caller word pushed for +0FAC */
+    PR_ARG_PTR_OFF = 0xC, /* Resolved: PR_ARG_PTR_OFF - caller word forwarded after ARG_E to +0FAC */
+    PR_ARG_PTR_SEG = 0xE, /* Resolved: PR_ARG_PTR_SEG - first caller word pushed for +0FAC */
     MEMBER_LINK_OFF = 0xCC,
     MEMBER_LINK_SEG = 0xCE,
     SAVED_LINK_OFF = -4,
@@ -42,10 +42,10 @@ static bool linked_target_matches(machine *m, cpu *c)
 
 static bool call_0fac_with_threshold(machine *m, cpu *c, uint8_t threshold, uint16_t return_ip)
 {
-    push_frame_word(m, c, ARG_E);
-    push_frame_word(m, c, ARG_C);
+    push_frame_word(m, c, PR_ARG_PTR_SEG);
+    push_frame_word(m, c, PR_ARG_PTR_OFF);
     push_byte_arg(m, c, threshold); /* Push AX with AH still live. */
-    /* UNKNOWN: call_near_0FAC - takes the two caller words and AX; no result tested here */
+    /* Resolved: roll_for_avoidance_and_clear_pending_damage - takes the two caller words and AX; no result tested here */
     return call_near_0FAC(m, c, return_ip);
 }
 

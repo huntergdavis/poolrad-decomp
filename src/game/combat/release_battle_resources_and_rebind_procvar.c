@@ -68,7 +68,7 @@ static void ovl_002f_0000(machine *m, cpu *c)
     push_far_pointer(m, c, c->ds, c->di);
     if (!call_0464_2595(m, c, 0x0064))
         return;
-    /* UNKNOWN: call_03E0_002F - no stack arguments; no result tested before installing the procedure. */
+    /* Resolved: apply_mode_one_matching_palette_pairs - no stack arguments; no result tested before installing the procedure. */
     if (!call_03E0_002F(m, c, 0x0069))
         return;
 

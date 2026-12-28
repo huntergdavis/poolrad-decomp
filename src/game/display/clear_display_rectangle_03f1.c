@@ -99,8 +99,8 @@ static bool clear_span(machine *m, cpu *c, uint16_t stride, uint16_t segment, ui
     push16(m, c, c->di);
     push16(m, c, frame_word(m, c, SPAN_BYTES));
     push_byte_arg(m, c, 0);
-    /* UNKNOWN: call_0AF8_16A8 - takes segment:DI, a byte count (word) and AL=0; no result tested.
-     * GUESS: FillChar; because RES_03F1_CLEAR_0137_CPU lists it and these arguments fit a byte fill. */
+    /* Resolved: SYSTEM.FillChar - takes segment:DI, a byte count (word) and AL=0; no result tested.
+     * Earlier guess: FillChar; because RES_03F1_CLEAR_0137_CPU lists it and these arguments fit a byte fill. */
     return call_0AF8_16A8(m, c, return_ip);
 }
 

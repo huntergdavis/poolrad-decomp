@@ -9,8 +9,8 @@ DOS16_CALL_FAR(00BA, 0BB8)
 DOS16_CALL_FAR(00BA, 13AB)
 
 enum {
-    ARG_6 = 6,     /* UNKNOWN: ARG_6 - far pointer supplying the contribution. GUESS: inventory node; because +37 and +39 are paired as in Join (189D) on the Items route. */
-    ARG_A = 0xA,   /* UNKNOWN: ARG_A - far pointer passed to both calls and tested for capacity. */
+    PR_ARG_ITEM_PTR = 6,     /* Resolved: PR_ARG_ITEM_PTR - far pointer supplying the contribution. Earlier guess: inventory node; because +37 and +39 are paired as in Join (189D) on the Items route. */
+    PR_ARG_CHARACTER_PTR = 0xA,   /* Resolved: PR_ARG_CHARACTER_PTR - far pointer passed to both calls and tested for capacity. */
     RESULT = -1,
     OVER_CAPACITY = -2,
     CONTRIBUTION = -4,
@@ -23,17 +23,17 @@ enum {
 
 static void compute_contribution(machine *m, cpu *c)
 {
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_6), PR_ITEM_UNIT_ENCUMBRANCE);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, PR_ARG_ITEM_PTR), PR_ITEM_UNIT_ENCUMBRANCE);
     frame_store16(m, c, CONTRIBUTION, c->ax);
 
-    c->di = les(m, c, c->ss, frame_address(c, ARG_6));
+    c->di = les(m, c, c->ss, frame_address(c, PR_ARG_ITEM_PTR));
     uint8_t multiplier = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_STACK_COUNT));
     cmp8(c, multiplier, 0);
     if (multiplier == 0)
         return;
 
     /* Reread the byte, zero-extend it and keep the low word of the product. */
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_6), PR_ITEM_STACK_COUNT);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, PR_ARG_ITEM_PTR), PR_ITEM_STACK_COUNT);
     clear_ah(c);
     mul16(c, frame_word(m, c, CONTRIBUTION));
     frame_store16(m, c, CONTRIBUTION, c->ax);
@@ -42,7 +42,7 @@ static void compute_contribution(machine *m, cpu *c)
 static bool within_adjusted_limit(machine *m, cpu *c)
 {
     /* U77_CAPACITY_CHECK_275B_CPU.md: 13AB supplies the signed AX adjustment. */
-    push_frame_far_pointer(m, c, ARG_A);
+    push_frame_far_pointer(m, c, PR_ARG_CHARACTER_PTR);
     if (!call_00BA_13AB(m, c, 0x27AD))
         return false;
     c->ax = add16(c, c->ax, BASE_CAPACITY);
@@ -51,7 +51,7 @@ static bool within_adjusted_limit(machine *m, cpu *c)
     c->bx = c->dx;
 
     /* The limit is sign-extended, but the wrapped sum is zero-extended. */
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_A), PR_CHARACTER_ENCUMBRANCE);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, PR_ARG_CHARACTER_PTR), PR_CHARACTER_ENCUMBRANCE);
     c->ax = add16(c, c->ax, frame_word(m, c, CONTRIBUTION));
     c->dx = xor16(c, c->dx, c->dx);
     cmp16(c, c->dx, c->bx);
@@ -67,13 +67,13 @@ static bool within_adjusted_limit(machine *m, cpu *c)
 static void ovl_0077_275b(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 4);
-    push_frame_far_pointer(m, c, ARG_A);
-    /* UNKNOWN: call_00BA_0BB8 - takes the second far pointer; no result register is tested. */
+    push_frame_far_pointer(m, c, PR_ARG_CHARACTER_PTR);
+    /* Resolved: rebuild_equipment_slots_and_derived_character_fields - takes the second far pointer; no result register is tested. */
     if (!call_00BA_0BB8(m, c, 0x276C))
         return;
 
     frame_store8(m, c, OVER_CAPACITY, 0);
-    c->di = les(m, c, c->ss, frame_address(c, ARG_A));
+    c->di = les(m, c, c->ss, frame_address(c, PR_ARG_CHARACTER_PTR));
     uint8_t value = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_INVENTORY_NODE_COUNT));
     cmp8(c, value, 15);
     if (value > 15)

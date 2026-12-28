@@ -18,8 +18,8 @@ enum {
     PR_CHARACTER_RACE = 0x2E, /* Resolved: PR_CHARACTER_RACE - Character race-selection code as signed row index. */
     PR_CHARACTER_LEVEL_DISPLAY_SLOT_6 = 0x9C, /* Resolved: PR_CHARACTER_LEVEL_DISPLAY_SLOT_6 - Character level-display slot 6 indexes the base row for U9B's derived array. */
     PR_CHARACTER_DERIVED_BYTES_BASE = 0x76, /* Resolved: PR_CHARACTER_DERIVED_BYTES_BASE - Character derived table outputs at C+76h+i for one-based i=1..8. */
-    DS_3CF3 = 0x3CF3, /* UNKNOWN: DS_3CF3 - unsigned base byte for each output index */
-    DS_3D4E = 0x3D4E  /* UNKNOWN: DS_3D4E - signed adjustment byte for indices below six */
+    PR_INDEXED_RECORD_BASE_TABLE = 0x3CF3, /* Resolved: PR_INDEXED_RECORD_BASE_TABLE - unsigned base byte for each output index */
+    PR_INDEXED_RECORD_ADJUSTMENT_TABLE = 0x3D4E  /* Resolved: PR_INDEXED_RECORD_ADJUSTMENT_TABLE - signed adjustment byte for indices below six */
 };
 
 /* DI = signed row byte * 8 + zero-extended index. Reload the cached pointer each time. */
@@ -38,7 +38,7 @@ static void index_eight_byte_row(machine *m, cpu *c, uint16_t row_field)
 static void read_unsigned_base(machine *m, cpu *c)
 {
     index_eight_byte_row(m, c, PR_CHARACTER_LEVEL_DISPLAY_SLOT_6);
-    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, (uint16_t)(c->di + DS_3CF3)));
+    dos16_zero_extend_byte_ax(c, rd8(m, c->ds, (uint16_t)(c->di + PR_INDEXED_RECORD_BASE_TABLE)));
 }
 
 static void read_signed_addend(machine *m, cpu *c)
@@ -94,7 +94,7 @@ static void adjust_output(machine *m, cpu *c)
     c->di = shl16(c, c->di, 1);
     c->di = add16(c, c->di, c->si);
     c->di = add16(c, c->di, c->dx);
-    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + DS_3D4E)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_INDEXED_RECORD_ADJUSTMENT_TABLE)));
     cbw(c);
     c->dx = c->ax;
 

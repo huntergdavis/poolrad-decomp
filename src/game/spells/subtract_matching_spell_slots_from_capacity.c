@@ -11,8 +11,8 @@ enum {
 
     PR_CHARACTER_SPELL_SLOTS_BASE = 0x17, /* Resolved: PR_CHARACTER_SPELL_SLOTS_BASE - Active character's 21 spell-slot byte base for occupancy count against capacity. */
     PR_CHARACTER_SPELL_CAPACITY_BASE = 0xB1, /* Resolved: PR_CHARACTER_SPELL_CAPACITY_BASE - Indexed live-character spell-slot capacity byte before selected occupancy subtraction. */
-    DS_31FA = 0x31FA, /* UNKNOWN: DS_31FA - descriptor byte compared with the row selector */
-    DS_31FB = 0x31FB, /* UNKNOWN: DS_31FB - descriptor byte compared with the column selector */
+    PR_DESCRIPTOR_ROW = 0x31FA, /* Resolved: PR_DESCRIPTOR_ROW - descriptor byte compared with the row selector */
+    PR_DESCRIPTOR_COLUMN = 0x31FB, /* Resolved: PR_DESCRIPTOR_COLUMN - descriptor byte compared with the column selector */
 };
 
 /* Each access reloads both the index and the live member's far pointer. */
@@ -54,8 +54,8 @@ static bool entry_matches(machine *m, cpu *c)
     cmp8(c, entry, 0);
     if (entry == 0)
         return false;
-    return descriptor_matches(m, c, DS_31FB, ARG_COLUMN) &&
-           descriptor_matches(m, c, DS_31FA, ARG_ROW);
+    return descriptor_matches(m, c, PR_DESCRIPTOR_COLUMN, ARG_COLUMN) &&
+           descriptor_matches(m, c, PR_DESCRIPTOR_ROW, ARG_ROW);
 }
 
 static void count_matches(machine *m, cpu *c)

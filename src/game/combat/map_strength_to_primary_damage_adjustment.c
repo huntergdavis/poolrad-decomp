@@ -56,7 +56,7 @@ static void res_00ba_1325(machine *m, cpu *c)
     ENTER_FRAME(m, c, 2);
     frame_store8(m, c, ADJUSTMENT, 0);
 
-    /* UNKNOWN: call_near_11EA - takes the far character pointer; AL selects a range */
+    /* Resolved: map_strength_with_suffix - takes the far character pointer; AL selects a range */
     push_frame_far_pointer(m, c, CHARACTER);
     if (!call_near_11EA(m, c, 0x1339))
         return;

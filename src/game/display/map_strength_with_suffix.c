@@ -1,7 +1,7 @@
 /* RES_00BA_11EA: map byte +10 of the far record at BP+6 to a byte in AL.
  * Input 18 splits into six values; 19 through 25 shift up by five.
  * Inputs outside the handled ranges return the existing byte at BP-1. */
-/* UNKNOWN: purpose - the caller at 1282 uses this result in another range test. */
+/* Resolved: map_strength_with_suffix - the caller at 1282 uses this result in another range test. */
 #include "dos16.h"
 #include "poolrad/readable/dos_helpers.h"
 

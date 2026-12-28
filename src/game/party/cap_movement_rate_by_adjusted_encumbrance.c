@@ -61,7 +61,7 @@ static void res_00ba_03a0(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 4);
     push_frame_far_pointer(m, c, ARG_RECORD);
-    /* UNKNOWN: call_near_13AB - takes the record pointer; AX is the signed subtrahend */
+    /* Resolved: compute_strength_encumbrance_adjustment - takes the record pointer; AX is the signed subtrahend */
     if (!call_near_13AB(m, c, 0x03B0))
         return;
 

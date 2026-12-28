@@ -347,7 +347,7 @@ static void add_al_to_119(machine *m, cpu *c)
 static bool apply_pair_adjustments(machine *m, cpu *c, uint16_t ret_1282, uint16_t ret_1325)
 {
     push_frame_far_pointer(m, c, CHARACTER);
-    /* UNKNOWN: call_near_1282 - takes the far character pointer; AL adjusts +110h */
+    /* Resolved: map_strength_to_attack_adjustment - takes the far character pointer; AL adjusts +110h */
     if (!call_near_1282(m, c, ret_1282))
         return false;
     add_al_to_110(m, c);
@@ -363,7 +363,7 @@ static bool apply_pair_adjustments(machine *m, cpu *c, uint16_t ret_1282, uint16
 static bool apply_slot_zero_or_defaults(machine *m, cpu *c)
 {
     push_frame_far_pointer(m, c, CHARACTER);
-    /* UNKNOWN: call_near_10E6 - takes the far character pointer; AL supplies the first term */
+    /* Resolved: map_dexterity_to_first_armor_term - takes the far character pointer; AL supplies the first term */
     if (!call_near_10E6(m, c, 0x0E7A))
         return false;
     frame_store8(m, c, TERMS, get_al(c));
@@ -501,7 +501,7 @@ static void res_00ba_0bb8(machine *m, cpu *c)
     reduce_total_if_ba_seen(m, c);
 
     push_frame_far_pointer(m, c, CHARACTER);
-    /* UNKNOWN: call_near_03A0 - takes the far character pointer; no register result consumed */
+    /* Resolved: cap_movement_rate_by_adjusted_encumbrance - takes the far character pointer; no register result consumed */
     if (!call_near_03A0(m, c, 0x0F8E))
         return;
     sum_terms(m, c);

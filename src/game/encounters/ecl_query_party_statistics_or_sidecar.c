@@ -36,7 +36,7 @@ enum {
     EFFECT_KEY = -5,
     MEMBER = -9,
     EFFECT_RESULT = -0xA,
-    LOCAL_E = -0xE, /* UNKNOWN: LOCAL_E - address passed to effect_list_find, not read here */
+    PR_EFFECT_CURSOR = -0xE, /* Resolved: PR_EFFECT_CURSOR - address passed to effect_list_find, not read here */
     MEAN = -0xF,
     MAXIMUM = -0x10,
     MINIMUM = -0x11,
@@ -132,7 +132,7 @@ static bool find_member_effect(machine *m, cpu *c)
 {
     push_frame_far_pointer(m, c, (uint16_t)MEMBER);
     push_byte_arg(m, c, frame_byte(m, c, EFFECT_KEY));
-    dos16_push_ss_di_offset(m, c, frame_address(c, LOCAL_E));
+    dos16_push_ss_di_offset(m, c, frame_address(c, PR_EFFECT_CURSOR));
     if (!call_00BA_2199(m, c, 0x14FE))
         return false;
     frame_store8(m, c, EFFECT_RESULT, get_al(c));

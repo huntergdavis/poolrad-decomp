@@ -1,6 +1,6 @@
 /* RES_00BA_13AB: pass the far record pointer at BP+6 to 11EA and map its
  * unsigned AL to a word in AX. Unmatched inputs give zero.
- * UNKNOWN: purpose - the scale has fixed and linearly increasing ranges. */
+ * Resolved: compute_strength_encumbrance_adjustment - the scale has fixed and linearly increasing ranges. */
 #include "dos16.h"
 #include "poolrad/readable/dos_helpers.h"
 
@@ -69,7 +69,7 @@ static void res_00ba_13ab(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 4);
 
-    /* UNKNOWN: call_near_11EA - takes the far record pointer; AL selects a range */
+    /* Resolved: map_strength_with_suffix - takes the far record pointer; AL selects a range */
     push_frame_far_pointer(m, c, RECORD_PTR);
     if (!call_near_11EA(m, c, 0x13BB))
         return;

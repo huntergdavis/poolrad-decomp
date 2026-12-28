@@ -241,7 +241,7 @@ static bool merge_table_nibble(machine *m, cpu *c, bool second_byte)
     push_far_pointer(m, c, c->es, c->di);
     uint16_t return_ip = second_byte ? (low ? 0x04FA : 0x0553)
                                      : (low ? 0x03FA : 0x0450);
-    /* UNKNOWN: call_near_007B - takes the nibble word and record+9 far address; AL selects a table row */
+    /* Resolved: read_high_first_nibble_from_eight_byte_copy - takes the nibble word and record+9 far address; AL selects a table row */
     if (!call_near_007B(m, c, return_ip))
         return false;
 
@@ -334,7 +334,7 @@ static bool make_block_mask(machine *m, cpu *c, uint8_t mode)
     push_byte_arg(m, c, frame_byte(m, c, MATCH_BYTE));
     push16(m, c, frame_word(m, c, INPUT_BLOCK + 2));
     push16(m, c, frame_word(m, c, INPUT_BLOCK));
-    /* UNKNOWN: call_near_0000 - receives these three words; AL supplies the block mask */
+    /* Resolved: build_eight_nibble_match_mask - receives these three words; AL supplies the block mask */
     if (!call_near_0000(m, c, mode == TABLE_MODE ? 0x035B : 0x067E))
         return false;
 

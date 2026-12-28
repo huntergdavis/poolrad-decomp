@@ -5,7 +5,7 @@
 #include "poolrad/readable/dos_helpers.h"
 
 enum {
-    ARG_8 = 8, /* UNKNOWN: ARG_8 - signed byte tested first, against 0 and 11 */
+    PR_POSITION_X = 8, /* Resolved: PR_POSITION_X - signed byte tested first, against 0 and 11 */
     PR_ARG_PLACEMENT_Y = 6, /* Resolved: PR_ARG_PLACEMENT_Y - Second signed placement coordinate (Y) in the both-axes-outside predicate. */
     BOTH_OUTSIDE = -1
 };
@@ -26,7 +26,7 @@ static bool outside_range(machine *m, cpu *c, int slot, uint8_t upper_bound)
 static void ovl_0033_1403(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 2);
-    bool both_outside = outside_range(m, c, ARG_8, 11) &&
+    bool both_outside = outside_range(m, c, PR_POSITION_X, 11) &&
                         outside_range(m, c, PR_ARG_PLACEMENT_Y, 6);
     frame_store8(m, c, BOTH_OUTSIDE, both_outside ? 1 : 0);
     set_al(c, frame_byte(m, c, BOTH_OUTSIDE));

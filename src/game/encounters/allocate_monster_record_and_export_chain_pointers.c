@@ -51,8 +51,8 @@ static void ovl_0025_0411(machine *m, cpu *c)
     push_byte_arg(m, c, frame_byte(m, c, ARG_BLOCK_ID));
     c->di = les(m, c, c->ss, frame_address(c, ARG_RECORD_OUT));
     push_far_pointer_at(m, c, c->es, c->di);
-    /* UNKNOWN: call_007C_003E - OVL_006F_0EC4 takes the block ID in AL of a word
-     * and the record pointer. GUESS: fills the record from the block; because
+    /* Resolved: load_monster_record_and_linked_data - OVL_006F_0EC4 takes the block ID in AL of a word
+     * and the record pointer. Earlier guess: fills the record from the block; because
      * this is the only call between allocation and reading the two chains. */
     if (!call_007C_003E(m, c, 0x0449))
         return;

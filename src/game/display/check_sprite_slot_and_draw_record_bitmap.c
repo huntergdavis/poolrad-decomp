@@ -24,7 +24,7 @@ enum {
     SLOT_SEG_BASE = LOC_RECORD,
     PR_SPRITE_X_PLACEMENT = 4, /* Resolved: PR_SPRITE_X_PLACEMENT - Sprite object's X placement word passed as adjusted first compositor coordinate. */
     PR_SPRITE_Y_PLACEMENT = 6, /* Resolved: PR_SPRITE_Y_PLACEMENT - Sprite object's second placement coordinate word adjusted for compositor. */
-    DS_4A20 = 0x4A20, /* UNKNOWN: DS_4A20 - far object pointer passed after the sprite pointer. */
+    PR_DST_RECORD_PTR = 0x4A20, /* Resolved: PR_DST_RECORD_PTR - far object pointer passed after the sprite pointer. */
     DS_OUTPUT = 0x8608,
     CS_RANGE_MESSAGE = 0x6E9
 };
@@ -101,7 +101,7 @@ static bool draw_slot_if_present(machine *m, cpu *c)
     /* The compositor takes the pointer reread from the slot, not the local. */
     load_slot_displacement(m, c);
     push_far_pointer_at_ss(m, c, frame_address(c, SLOT_OFF_BASE + c->di));
-    push_far_pointer_at(m, c, c->ds, DS_4A20);
+    push_far_pointer_at(m, c, c->ds, PR_DST_RECORD_PTR);
     if (!call_0464_0D71(m, c, 0x07B1))
         return false;
     return call_0464_1B52(m, c, 0x07BA); /* Flush dirty rows. */

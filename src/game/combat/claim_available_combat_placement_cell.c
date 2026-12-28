@@ -11,8 +11,8 @@ DOS16_CALL_FAR(03E0, 0070)
 
 enum {
     PR_ARG_PLACEMENT_SEARCH_PASS = 6,   /* Resolved: PR_ARG_PLACEMENT_SEARCH_PASS - Placement search pass byte selecting one availability-grid plane. */
-    ARG_8 = 8,   /* UNKNOWN: ARG_8 - signed byte scaled by 5 in both origin coordinates */
-    ARG_A = 0xA, /* UNKNOWN: ARG_A - signed byte scaled by 6 in the x origin only */
+    PR_ORIGIN_Y = 8,   /* Resolved: PR_ORIGIN_Y - signed byte scaled by 5 in both origin coordinates */
+    PR_ORIGIN_X = 0xA, /* Resolved: PR_ORIGIN_X - signed byte scaled by 6 in the x origin only */
     CELL_Y = 0xC,
     CELL_X = 0xE,
     SLOT = 0x10,
@@ -94,7 +94,7 @@ static void load_four_byte_record_offset(machine *m, cpu *c, int index_slot)
 static void load_shared_origin_term(machine *m, cpu *c)
 {
     /* AX = 5 * sign-extended ARG_8. */
-    set_al(c, frame_byte(m, c, ARG_8));
+    set_al(c, frame_byte(m, c, PR_ORIGIN_Y));
     cbw(c);
     c->si = c->ax;
     c->ax = shl16(c, c->ax, 1);
@@ -107,7 +107,7 @@ static void record_slot_origin(machine *m, cpu *c)
     /* Store the low byte of x + 6 * ARG_A + 5 * ARG_8 + 22. */
     load_shared_origin_term(m, c);
     c->cx = c->ax;
-    set_al(c, frame_byte(m, c, ARG_A));
+    set_al(c, frame_byte(m, c, PR_ORIGIN_X));
     cbw(c);
     c->ax = shl16(c, c->ax, 1);
     c->si = c->ax;

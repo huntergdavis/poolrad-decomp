@@ -16,7 +16,7 @@ DOS16_CALL_FAR(0AF8, 13B1)
 DOS16_CALL_FAR(0AF8, 0B57)
 
 enum {
-    ARG_6 = 6, /* UNKNOWN: ARG_6 - third byte passed to the prompt printer. GUESS: attribute; because the digit printer passes 0Fh in this position. */
+    PR_PROMPT_COLOR = 6, /* Resolved: PR_PROMPT_COLOR - third byte passed to the prompt printer. Earlier guess: attribute; because the digit printer passes 0Fh in this position. */
     ARG_PROMPT = 8,
     ARG_MAXIMUM = 0xC,
     LOC_RESULT = -2,
@@ -74,7 +74,7 @@ static bool show_prompt(machine *m, cpu *c)
     if (!clear_prompt(m, c, 0x02BF))
         return false;
     PUSH_BYTE_ARGS(m, c, 0, STATUS_ROW);
-    push_byte_arg(m, c, frame_byte(m, c, ARG_6));
+    push_byte_arg(m, c, frame_byte(m, c, PR_PROMPT_COLOR));
     dos16_push_ss_di_offset(m, c, frame_address(c, LOC_PROMPT));
     if (!call_print_text(m, c, 0x02D3))
         return false;

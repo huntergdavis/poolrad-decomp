@@ -73,8 +73,8 @@ static bool load_table_operands(machine *m, cpu *c)
 static bool store_table_result(machine *m, cpu *c)
 {
     push_frame_word(m, c, (uint16_t)INDEXED_ADDRESS);
-    /* UNKNOWN: call_002B_0057 - takes the indexed address and returns AX.
-     * GUESS: reads an ECL word; because GETTABLE passes its result to the word store.
+    /* Resolved: load_ecl_word_by_address_class - takes the indexed address and returns AX.
+     * Earlier guess: reads an ECL word; because GETTABLE passes its result to the word store.
      */
     if (!call_002B_0057(m, c, 0x0EAA))
         return false;

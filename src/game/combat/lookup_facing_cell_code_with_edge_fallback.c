@@ -53,7 +53,7 @@ static void push_cell_and_facing(machine *m, cpu *c)
 static bool lookup_in_grid(machine *m, cpu *c)
 {
     push_cell_and_facing(m, c);
-    /* UNKNOWN: call_03D5_002F - entry 3 takes x, y, facing; zero in AL selects 1 */
+    /* Resolved: pr_u3bd_entry3 - entry 3 takes x, y, facing; zero in AL selects 1 */
     if (!call_map_effective_door_state(m, c, 0x015A))
         return false;
     if (test_al(m, c) == 0) {
@@ -62,7 +62,7 @@ static bool lookup_in_grid(machine *m, cpu *c)
     }
 
     push_cell_and_facing(m, c);
-    /* UNKNOWN: call_03D5_002A - entry 2 takes x, y, facing; nonzero AL selects 3 */
+    /* Resolved: pr_u3bd_entry2 - entry 2 takes x, y, facing; nonzero AL selects 3 */
     if (!call_map_wall_nibble(m, c, 0x0175))
         return false;
     frame_store8(m, c, RESULT, test_al(m, c) == 0 ? 0 : 3);

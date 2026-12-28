@@ -169,7 +169,7 @@ static bool mirror_word(machine *m, cpu *c, enum row_part part)
         return false;
 
     push_frame_word(m, c, (uint16_t)WORD_BUFFER);
-    /* UNKNOWN: call_near_1509 - takes the buffered word; AX replaces it for data and mask */
+    /* Resolved: reverse_word_two_bit_groups_using_mask_table - takes the buffered word; AX replaces it for data and mask */
     if (!call_near_1509(m, c, part == ROW_DATA ? 0x168F : 0x16E4))
         return false;
     frame_store16(m, c, WORD_BUFFER, c->ax);
@@ -196,7 +196,7 @@ static bool mirror_byte(machine *m, cpu *c, enum row_part part)
     mirrored_offset(m, c);
     uint16_t source = byte_address(m, c, SAVED_SOURCE, part);
     push_byte_arg(m, c, rd8(m, c->es, source));
-    /* UNKNOWN: call_near_1596 - takes AX with data or mask in AL and offset high byte in AH; stores returned AL */
+    /* Resolved: swap_high_and_low_nibbles_of_byte - takes AX with data or mask in AL and offset high byte in AH; stores returned AL */
     if (!call_near_1596(m, c, part == ROW_DATA ? 0x18E9 : 0x191E))
         return false;
     set_dl(c, get_al(c));
@@ -217,7 +217,7 @@ static bool mirror_group(machine *m, cpu *c)
         c->ax = add16(c, c->ax, c->dx);
         locate_data(m, c, SAVED_SOURCE);
         push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + DATA_BYTES)));
-        /* UNKNOWN: call_near_1484 - takes AX with source byte in AL and offset high byte in AH; returns AL for storage */
+        /* Resolved: reverse_bits_in_unsigned_byte - takes AX with source byte in AL and offset high byte in AH; returns AL for storage */
         if (!call_near_1484(m, c, 0x17AE))
             return false;
 
