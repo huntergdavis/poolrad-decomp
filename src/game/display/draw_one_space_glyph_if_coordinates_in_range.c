@@ -9,8 +9,8 @@ DOS16_CALL_NEAR(01DF)
 enum {
     COLUMN = 0xC,
     ROW = 0xA,
-    ARG_8 = 8, /* UNKNOWN: ARG_8 - byte passed third to the glyph routine */
-    ARG_6 = 6, /* UNKNOWN: ARG_6 - byte passed fourth to the glyph routine */
+    PR_COLOR = 8, /* Resolved: PR_COLOR - byte passed third to the glyph routine */
+    PR_REPEATS = 6, /* Resolved: PR_REPEATS - byte passed fourth to the glyph routine */
 };
 
 static bool position_on_screen(machine *m, cpu *c)
@@ -32,8 +32,8 @@ static bool draw_space(machine *m, cpu *c)
 {
     push_byte_arg(m, c, frame_byte(m, c, COLUMN));
     push_byte_arg(m, c, frame_byte(m, c, ROW));
-    push_byte_arg(m, c, frame_byte(m, c, ARG_8));
-    push_byte_arg(m, c, frame_byte(m, c, ARG_6));
+    push_byte_arg(m, c, frame_byte(m, c, PR_COLOR));
+    push_byte_arg(m, c, frame_byte(m, c, PR_REPEATS));
     PUSH_BYTE_ARGS(m, c, 0x20, 1);
     return call_near_01DF(m, c, 0x0622); /* Glyph (RES_0709_06A7). */
 }

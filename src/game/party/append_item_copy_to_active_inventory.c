@@ -106,7 +106,7 @@ static bool append_item(machine *m, cpu *c)
     }
 
     push_live_member(m, c);
-    /* UNKNOWN: call_00BA_0BB8 - takes the live member far pointer after append; no result tested. */
+    /* Resolved: rebuild_equipment_slots_and_derived_character_fields - takes the live member far pointer after append; no result tested. */
     return call_00BA_0BB8(m, c, 0x0349);
 }
 

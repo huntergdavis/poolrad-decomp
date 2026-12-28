@@ -11,7 +11,7 @@ DOS16_CALL_NEAR(01DF)
 enum {
     COLUMN = 0xE,
     ROW = 0xC,
-    ARG_A = 0xA, /* UNKNOWN: ARG_A - byte passed third to the glyph routine */
+    PR_COLOR = 0xA, /* Resolved: PR_COLOR - byte passed third to the glyph routine */
     MESSAGE_PTR = 6,
     MESSAGE = -0x100,
     LENGTH = -0x101,
@@ -44,7 +44,7 @@ static bool draw_current_glyph(machine *m, cpu *c)
 {
     push_byte_arg(m, c, frame_byte(m, c, COLUMN));
     push_byte_arg(m, c, frame_byte(m, c, ROW));
-    push_byte_arg(m, c, frame_byte(m, c, ARG_A));
+    push_byte_arg(m, c, frame_byte(m, c, PR_COLOR));
     push_byte_arg(m, c, 1);
 
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, CHAR_INDEX));

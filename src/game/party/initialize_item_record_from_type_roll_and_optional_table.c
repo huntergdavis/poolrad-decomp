@@ -280,8 +280,8 @@ static uint16_t multiplier_for_type(cpu *c)
 
 static bool initialize_from_roll(machine *m, cpu *c)
 {
-    /* UNKNOWN: call_near_0FD2 - no stack arguments; AL supplies +32.
-     * GUESS: rolls the item class; because U7F_CALLER_1010 documents a dice call
+    /* Resolved: roll_d20_and_return_three_band_selector - no stack arguments; AL supplies +32.
+     * Earlier guess: rolls the item class; because U7F_CALLER_1010 documents a dice call
      * within +0FD2 and callees.txt cites U7F_ROLL_CLASS_0FD2_CPU.md. */
     if (!call_near_0FD2(m, c, 0x10AF))
         return false;

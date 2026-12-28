@@ -29,9 +29,9 @@ enum {
     PR_CHARACTER_SPELL_CAPACITY_BASE = 0xB1, /* Resolved: PR_CHARACTER_SPELL_CAPACITY_BASE - Slot-zero spell-capacity row writes and descriptor-indexed capacity gate. */
     PR_CHARACTER_MAGIC_USER_SPELL_CAPACITY_BASE = 0xB4, /* Resolved: PR_CHARACTER_MAGIC_USER_SPELL_CAPACITY_BASE - Indexed Magic-User spell-capacity row filled from signed level table lookup. */
 
-    DS_40BC = 0x40BC, /* UNKNOWN: DS_40BC - slot-zero byte table at class * 3 + column */
+    PR_CLASS_SLOT_ZERO_CAPACITY_TABLE = 0x40BC, /* Resolved: PR_CLASS_SLOT_ZERO_CAPACITY_TABLE - slot-zero byte table at class * 3 + column */
     DS_41D4 = 0x41D4, /* UNKNOWN: DS_41D4 - slot-five byte table at class * 3 + column */
-    DS_31FA = 0x31FA, /* UNKNOWN: DS_31FA - scan table with 16-byte stride */
+    PR_SPELL_DESCRIPTOR_TABLE = 0x31FA, /* Resolved: PR_SPELL_DESCRIPTOR_TABLE - scan table with 16-byte stride */
     PR_SPELL_DESCRIPTOR_ROW = 0,     /* Resolved: PR_SPELL_DESCRIPTOR_ROW - Spell descriptor row-selector byte, tested for row zero in the slot-zero mark scan. */
     PR_SPELL_DESCRIPTOR_COLUMN = 1      /* Resolved: PR_SPELL_DESCRIPTOR_COLUMN - Spell descriptor column-selector byte, sign-extended for the row-zero capacity gate. */
 };
@@ -115,7 +115,7 @@ static bool scan_entry_matches(machine *m, cpu *c)
     c->di = c->ax;
     set_cl(c, 4);
     c->di = shl16(c, c->di, get_cl(c));
-    c->di = add16(c, c->di, DS_31FA);
+    c->di = add16(c, c->di, PR_SPELL_DESCRIPTOR_TABLE);
     frame_store16(m, c, ENTRY_OFF, c->di);
     frame_store16(m, c, ENTRY_SEG, c->ds);
 
@@ -180,9 +180,9 @@ static bool update_special_slot(machine *m, cpu *c)
     cmp8(c, class_byte, 1);
     if ((int8_t)class_byte <= 1)
         return true;
-    copy_class_columns(m, c, DS_40BC, PR_CHARACTER_SPELL_CAPACITY_BASE);
+    copy_class_columns(m, c, PR_CLASS_SLOT_ZERO_CAPACITY_TABLE, PR_CHARACTER_SPELL_CAPACITY_BASE);
     push_frame_far_pointer(m, c, ARG_RECORD);
-    /* UNKNOWN: call_near_01AF - takes the far record before the scan; no result tested */
+    /* Resolved: increment_nonzero_record_counters_above_thresholds - takes the far record before the scan; no result tested */
     if (!call_near_01AF(m, c, 0x00EF))
         return false;
     mark_matching_entries(m, c);

@@ -92,7 +92,7 @@ POOLED_COINS_PLATINUM_LOW,ds_global,DS:6804,0x6804,proven,src/game/economy/sell_
 IS_CHARACTER_VIEW_REDRAW_PENDING,ds_global,DS:6821,0x6821,proven,src/game/party/run_active_character_item_commands_menu.c,"wr8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING, 0)",src/game/spells/install_spell_procedure_pointers_and_initialize_shared_state.c,"wr8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING, 1);",,,"Local or global request triggers redraw at 1194. Clears both, writing zero here; OVL_0086_3413:3435 writes one.",yes/no (byte),OVL_0077_0EF8:1242,
 CHARACTER_COINS_GOLD,field,FIELD:DS:5D92:+8E,0x8E,proven,src/game/encounters/apply_ecl_class1_special_store_hook.c,"store_member_word(m, c, PR_CHARACTER_COINS_GOLD)",docs/re/U7F_COIN_TYPE_0B93.md,otherwise D := `+0B60`,,,OVL_007F_0B93:0C1B selects index 3. OVL_007F_0A88:0B42 addresses +88h + 2*i.,word (money array: seven 2-byte elements; index 3),OVL_0025_0A74:0B28,
 CHARACTER_READIED_WEAPON_OFF,field,FIELD:DS:5D92:+CC,0xCC,proven,src/game/spells/set_pending_damage_to_roll_plus_one_on_link_match.c,"MEMBER_LINK_OFF = 0xCC, MEMBER_LINK_SEG = 0xCE",docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md,Carries out an attack with the weapon of the attacker,,,"OVL_005E_1884:195D follows slot zero to item +2E. Offset, paired with +CE; not other equipment slots.","far pointer half (offset word, weapon slot zero)",OVL_0038_2B20:2B2A,
-COIN_VALUE_LOW,ds_global,DS:0D24:indexed,0x0D24,proven,src/game/economy/compute_weighted_coin_word_value_with_offset.c,DS_0D24 = 0x0D24,src/game/economy/divide_adjusted_weighted_resource_sum.c,WEIGHTS = 0x0D24,,,"AX holds low, DX high from DS:0D26:indexed. OVL_007F_00A8:00EC/00F0 uses the same order.","array (4-byte elements; 32-bit half, low word; five coin indices observed, full length not shown)",OVL_0077_28BE:28F5,
+COIN_VALUE_LOW,ds_global,DS:0D24:indexed,0x0D24,proven,src/game/economy/compute_weighted_coin_word_value_with_offset.c,PR_COIN_WEIGHTS = 0x0D24,src/game/economy/divide_adjusted_weighted_resource_sum.c,WEIGHTS = 0x0D24,,,"AX holds low, DX high from DS:0D26:indexed. OVL_007F_00A8:00EC/00F0 uses the same order.","array (4-byte elements; 32-bit half, low word; five coin indices observed, full length not shown)",OVL_0077_28BE:28F5,
 ITEM_HANDS_REQUIRED,ds_global,DS:5583:indexed,0x5583,proven,src/game/party/toggle_item_readied_state.c,"set_al(c, rd8(m, c->ds, (uint16_t)(tbl + PR_ITEM_HANDS_REQUIRED)))",src/game/combat/select_and_ready_combat_equipment.c,"set_al(c, rd8(m, c->ds, (uint16_t)(tbl + PR_ITEM_HANDS_REQUIRED)));",,,Rejects a sum with +100 above two. OVL_0031_13CA:13F3 subtracts the same column on removal.,array (16-byte elements; byte count; length not shown),OVL_0077_14D0:155E,
 HAS_CHARACTER_REFRESH_ZERO_STORE,ds_global,DS:84D2,0x84D2,proven,src/game/encounters/apply_ecl_class1_special_store_hook.c,"set_flag_if_zero(m, c, PR_HAS_CHARACTER_REFRESH_ZERO_STORE)",docs/re/U1C_LOAD_CHARACTER_02E0.md,"flag path only if hi_flag, [0x84D2] and [0x84D3] are nonzero",,,Records a zero store to script key 6C00. OVL_001C_02E0:0368 tests it; not a pending status clear.,yes/no (byte),OVL_0025_0A74:0B99,
 HAS_MONSTER_LOAD_SINCE_RESET,ds_global,DS:84E7,0x84E7,proven,src/game/encounters/ecl_load_monsters_and_append_party_records.c,"wr8(m, c->ds, PR_HAS_MONSTER_LOAD_SINCE_RESET, 1)",src/game/encounters/ecl_clear_monster_list_and_reset_state.c,"wr8(m, c->ds, PR_HAS_MONSTER_LOAD_SINCE_RESET, 0);",,,Marks a processed load. OVL_001C_125D:126C resets; OVL_001C_179B:17A5 tests without consuming.,yes/no (byte),OVL_001C_0450:0801,
@@ -128,10 +128,10 @@ CHARACTER_MOVEMENT_RATE,field,FIELD:RES_00BA_03A0:ARG:BP+6:+11C,0x11C,proven,src
 CHARACTER_HANDS_IN_USE,field,FIELD:RES_00BA_0BB8:ARG:BP+6:+100,0x100,proven,src/game/party/rebuild_equipment_slots_and_derived_character_fields.c,"dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_HANDS_IN_USE);",src/game/party/toggle_item_readied_state.c,"set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x100)))",,,Sum of 5583 requirements for readied items. OVL_0077_14D0:155E checks proposed total against two.,byte,RES_00BA_0BB8:0D6B,
 CHARACTER_ATTACK_RATING,field,FIELD:RES_00BA_0BB8:ARG:BP+6:+110,0x110,proven,src/game/party/rebuild_equipment_slots_and_derived_character_fields.c,"copy_character_byte(m, c, PR_CHARACTER_BASE_ATTACK_RATING, PR_CHARACTER_ATTACK_RATING);",docs/re/U_MIXED_BROLY_2_IDENTITIES.md,adds C+110h,,,Copies +2D and adjusts on the unarmed path. OVL_009E_0CB7:0D41 adds this byte to the attack roll.,byte,RES_00BA_0BB8:0E6B,FIELD:RES_00BA_0000:ARG:BP+6:+110
 CHARACTER_STRENGTH,field,FIELD:RES_00BA_11EA:ARG:BP+6:+10,0x10,proven,src/recovered/resident_00ba_character_helpers_cpu.c,case 0x11F3u:,docs/formats/DOS_CHARACTER_EDITOR_LAYOUT.csv,"0x010,1,str_display_input",,,Uses +16 only when strength is 18. OVL_0077_0901:0962 reads the score for display.,byte,RES_00BA_11EA:11F3,
-PORTRAIT_HEAD_BLOCKS,ds_global,DS:286F:indexed,0x286F,proven,src/game/display/prepare_indexed_member_bitmaps_and_dispatch_draw.c,"if (!format_table_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, DS_286F, LOC_FIRST_STRING, 0x0571))",src/game/display/refresh_two_portrait_bitmap_cache_slots.c,"if (!load_slot(m, c, 0x05CFu, arg_hi_off, 0x6B01u, 0x6B00u, 0x061Fu, 0x0629u, 0x063Du))",,,Head selection +BB supplies first block. OVL_03B9_05D9:05FA loads it into DS:6B01; OVL_006C_33E7:3455 edits the choice.,"array (byte, 14 editor choices 1..14, physical length not shown)",OVL_03B9_04F9:0556,
-PORTRAIT_BODY_BLOCKS,ds_global,DS:287D:indexed,0x287D,proven,src/game/display/prepare_indexed_member_bitmaps_and_dispatch_draw.c,"if (!format_table_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, DS_287D, LOC_SECOND_STRING, 0x0598))",src/game/display/refresh_two_portrait_bitmap_cache_slots.c,"if (!load_slot(m, c, 0x05D4u, arg_lo_off, 0x6B06u, 0x6B05u, 0x0668u, 0x0672u, 0x0686u))",,,Body selection +BC supplies second block. OVL_03B9_05D9:0643 loads it into DS:6B06; OVL_006C_33E7:3479 edits the choice.,"array (byte, 12 editor choices 1..12, physical length not shown)",OVL_03B9_04F9:057D,
+PORTRAIT_HEAD_BLOCKS,ds_global,DS:286F:indexed,0x286F,proven,src/game/display/prepare_indexed_member_bitmaps_and_dispatch_draw.c,"if (!format_table_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, PR_PICTURE_CACHE_ID_MAP, LOC_FIRST_STRING, 0x0571))",src/game/display/refresh_two_portrait_bitmap_cache_slots.c,"if (!load_slot(m, c, 0x05CFu, arg_hi_off, 0x6B01u, 0x6B00u, 0x061Fu, 0x0629u, 0x063Du))",,,Head selection +BB supplies first block. OVL_03B9_05D9:05FA loads it into DS:6B01; OVL_006C_33E7:3455 edits the choice.,"array (byte, 14 editor choices 1..14, physical length not shown)",OVL_03B9_04F9:0556,
+PORTRAIT_BODY_BLOCKS,ds_global,DS:287D:indexed,0x287D,proven,src/game/display/prepare_indexed_member_bitmaps_and_dispatch_draw.c,"if (!format_table_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, PR_CLASS_PICTURE_CACHE_ID_MAP, LOC_SECOND_STRING, 0x0598))",src/game/display/refresh_two_portrait_bitmap_cache_slots.c,"if (!load_slot(m, c, 0x05D4u, arg_lo_off, 0x6B06u, 0x6B05u, 0x0668u, 0x0672u, 0x0686u))",,,Body selection +BC supplies second block. OVL_03B9_05D9:0643 loads it into DS:6B06; OVL_006C_33E7:3479 edits the choice.,"array (byte, 12 editor choices 1..12, physical length not shown)",OVL_03B9_04F9:057D,
 SPELL_RANGE_PER_LEVEL_TILES,ds_global,DS:31FD:indexed,0x31FD,proven,src/game/spells/compute_scaled_target_row_byte.c,"dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, PR_SPELL_RANGE_PER_LEVEL_TILES))",docs/re/RES_00BA_TARGET_FILTER_2433_CPU.md,a byte-valued range word,,,"Multiply by effective level or six, then add base 31FC. RES_00BA_2433:2451 passes grid range.","array (byte, 16-byte stride, length not shown)",OVL_0086_0729:074E,
-THIEF_SKILL_BASES,ds_global,DS:3CF3:indexed,0x3CF3,proven,src/game/party/write_indexed_record_bytes_from_base_and_adjustment_tables.c,"dos16_zero_extend_byte_ax(c, rd8(m, c->ds, (uint16_t)(c->di + DS_3CF3)))",docs/re/U9B_RECORD_FIELDS_0329.md,+0x3CF3 + 8*record[+0x9C] + index,,,"Positive thief level gates the call at OVL_009B_0000:0197. Level, not class ID, selects the unsigned base.","array (byte, 8 columns per level, length not shown)",OVL_009B_0329:0377,
+THIEF_SKILL_BASES,ds_global,DS:3CF3:indexed,0x3CF3,proven,src/game/party/write_indexed_record_bytes_from_base_and_adjustment_tables.c,"dos16_zero_extend_byte_ax(c, rd8(m, c->ds, (uint16_t)(c->di + PR_INDEXED_RECORD_BASE_TABLE)))",docs/re/U9B_RECORD_FIELDS_0329.md,+0x3CF3 + 8*record[+0x9C] + index,,,"Positive thief level gates the call at OVL_009B_0000:0197. Level, not class ID, selects the unsigned base.","array (byte, 8 columns per level, length not shown)",OVL_009B_0329:0377,
 SAVING_THROW_TARGETS,ds_global,DS:426E:indexed,0x426E,proven,src/game/party/seed_and_lower_five_record_bytes_from_class_tables.c,"set_dl(c, rd8(m, c->ds, (uint16_t)(c->di + DS_426E)))",docs/re/U_MIXED_BROLY_2_IDENTITIES.md,compares the total with C+6Dh + index,,,Minimum over positive class levels populates +6D through +71. OVL_009E_0D63:0DC6 compares a roll with the selected target.,"array (byte, 8 class slots at stride 45, 5 columns per level, length not shown)",OVL_009B_0255:02BD,
 ITEM_STACK_COUNT,field,FIELD:OVL_0077_275B:ARG:BP+6:+39,0x39,proven,src/recovered/overlay_0077_275b_cpu.c,"count_byte = ram[physical(c->es, (uint16_t)(c->di + 0x39))]",docs/re/U77_SPLIT_17ED_IDENTITY.md,the count byte it halves,,,Zero skips multiplication but retains one +37 weight. OVL_0077_17ED:17F6 splits the stack.,byte,OVL_0077_275B:278C,
 CHARACTER_ENCUMBRANCE,field,FIELD:OVL_007F_0020:ARG:BP+8:+102,0x102,proven,src/game/party/subtract_from_character_encumbrance.c,PR_CHARACTER_ENCUMBRANCE = 0x102,docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md,the word C+102h; and C+11Ch,,,OVL_007F_0508:0544 supplies a character for load subtraction. OVL_0077_0608:0822 displays the word.,word,OVL_007F_0020:0026,FIELD:RES_00BA_0BB8:ARG:BP+6:+102
@@ -144,22 +144,22 @@ CHARACTER_PRIMARY_DAMAGE_MODIFIER,field,FIELD:RES_00BA_0BB8:ARG:BP+6:+119,0x119,
 CHARACTER_SWEEP_TARGET_LIMIT,field,FIELD:RES_00BA_0BB8:ARG:BP+6:+6B,0x6B,proven,src/game/party/rebuild_equipment_slots_and_derived_character_fields.c,"copy_character_byte(m, c, PR_CHARACTER_FIGHTER_LEVEL, PR_CHARACTER_SWEEP_TARGET_LIMIT);",src/game/combat/initialize_character_combat_runtime_fields.c,"set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x6B)))",,,"Positive fighter level under the +2E gate, otherwise one. OVL_005E_0000:0076 copies to runtime +5; OVL_005E_0E82:0F5B caps attacks.",byte,RES_00BA_0BB8:1023,
 CHARACTER_FIGHTER_LEVEL,field,FIELD:RES_00BA_0BB8:ARG:BP+6:+98,0x98,proven,src/game/party/rebuild_equipment_slots_and_derived_character_fields.c,"copy_character_byte(m, c, PR_CHARACTER_FIGHTER_LEVEL, PR_CHARACTER_SWEEP_TARGET_LIMIT);",src/game/party/create_character.c,"write_cur_rec_u8(m, c, 0x98, 1)",,,Signed fighter level supplies the sweep limit. OVL_006C_056C:0BC3 initializes +96 by class; OVL_0077_004A:01D6 uses slot two at DS:0D6E.,signed byte,RES_00BA_0BB8:101B,
 WALL_PIECE_RELOCATION_THRESHOLD,ds_global,DS:272C,0x272C,proven,src/game/display/load_wall_set_into_slots.c,"uint16_t threshold = rd16(m, c->ds, DS_272C);",docs/re/SLOT_A_U3BD_FIRST_WALL_TILE.md,`DS:0x272C` is 45,,,Below this word skip relocation; equality receives the slot delta. Live remap matched all three blocks.,word,OVL_03BD_0E08:0FD0,
-COMBAT_FOOTPRINT_X_OFFSET_TILES,ds_global,DS:2844:indexed,0x2844,proven,src/game/combat/read_shape_cell_offset_pair.c,"copy_pair_byte(m, c, DS_2844, ARG_FIRST_OUT)",src/game/combat/rebuild_combat_occupancy_and_relative_coordinates.c,"set_al(c, rd8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_X)))",,,"First output, BP+A. OVL_03C6_03A0:0416 adds to slot X as the unscaled column.","array (signed byte, 4 pairs per 8-byte row, length not shown)",OVL_03C6_0000:0028,
-COMBAT_FOOTPRINT_Y_OFFSET_TILES,ds_global,DS:2845:indexed,0x2845,proven,src/game/combat/read_shape_cell_offset_pair.c,"copy_pair_byte(m, c, DS_2845, ARG_SECOND_OUT)",src/game/combat/rebuild_combat_occupancy_and_relative_coordinates.c,"set_al(c, rd8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_Y)))",,,"Second output, BP+6. OVL_03C6_03A0:0430 adds to slot Y and scales the row by 50.","array (signed byte, 4 pairs per 8-byte row, length not shown)",OVL_03C6_0000:0048,
-THIEF_SKILL_DEXTERITY_MODIFIERS,ds_global,DS:3D4E:indexed,0x3D4E,proven,src/game/party/write_indexed_record_bytes_from_base_and_adjustment_tables.c,"set_al(c, rd8(m, c->ds, (uint16_t)(c->di + DS_3D4E)))",docs/formats/DOS_CHARACTER_EDITOR_LAYOUT.csv,"0x013,1,dex_display_input",,,For the first five skill indices add the signed term selected by +13. OVL_009B_0000:0197 gates by thief level.,"array (signed byte, 5 columns per dexterity score, length not shown)",OVL_009B_0329:0426,
+COMBAT_FOOTPRINT_X_OFFSET_TILES,ds_global,DS:2844:indexed,0x2844,proven,src/game/combat/read_shape_cell_offset_pair.c,"copy_pair_byte(m, c, PR_SHAPE_X_OFFSETS, ARG_FIRST_OUT)",src/game/combat/rebuild_combat_occupancy_and_relative_coordinates.c,"set_al(c, rd8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_X)))",,,"First output, BP+A. OVL_03C6_03A0:0416 adds to slot X as the unscaled column.","array (signed byte, 4 pairs per 8-byte row, length not shown)",OVL_03C6_0000:0028,
+COMBAT_FOOTPRINT_Y_OFFSET_TILES,ds_global,DS:2845:indexed,0x2845,proven,src/game/combat/read_shape_cell_offset_pair.c,"copy_pair_byte(m, c, PR_SHAPE_Y_OFFSETS, ARG_SECOND_OUT)",src/game/combat/rebuild_combat_occupancy_and_relative_coordinates.c,"set_al(c, rd8(m, c->ds, (uint16_t)(di + (unsigned)PR_COMBAT_SLOT_Y)))",,,"Second output, BP+6. OVL_03C6_03A0:0430 adds to slot Y and scales the row by 50.","array (signed byte, 4 pairs per 8-byte row, length not shown)",OVL_03C6_0000:0048,
+THIEF_SKILL_DEXTERITY_MODIFIERS,ds_global,DS:3D4E:indexed,0x3D4E,proven,src/game/party/write_indexed_record_bytes_from_base_and_adjustment_tables.c,"set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_INDEXED_RECORD_ADJUSTMENT_TABLE)))",docs/formats/DOS_CHARACTER_EDITOR_LAYOUT.csv,"0x013,1,dex_display_input",,,For the first five skill indices add the signed term selected by +13. OVL_009B_0000:0197 gates by thief level.,"array (signed byte, 5 columns per dexterity score, length not shown)",OVL_009B_0329:0426,
 CONSTITUTION_HP_MODIFIERS,ds_global,DS:408E:indexed,0x408E,proven,src/game/party/sum_record_table_bytes_with_threshold_increments.c,"set_al(c, rd8(m, c->ds, (uint16_t)(c->di + DS_408E)))",docs/formats/DOS_CHARACTER_EDITOR_LAYOUT.csv,"0x014,1,con_display_input",,,Index by +14 per positive class level slot. OVL_006C_29AE:2FE8 uses the signed result for HP.,"array (signed byte, length not shown)",OVL_006C_3F31:3F69,
-CLERIC_BASE_SPELL_SLOTS,ds_global,DS:40BC:indexed,0x40BC,proven,src/game/party/update_character_fields_from_class_tables.c,"copy_class_columns(m, c, DS_40BC, PR_CHARACTER_SPELL_CAPACITY_BASE)",src/game/display/display_memorization_capacity_by_spell_level.c,"push_cs_pointer(m, c, 0x057E)",,,Level slot zero fills +B2..+B4 before wisdom increments. OVL_006A_05A4:06C8 selects family zero for capacity display.,"array (byte, 3 tiers per level, length not shown)",OVL_009B_0000:00CD,
+CLERIC_BASE_SPELL_SLOTS,ds_global,DS:40BC:indexed,0x40BC,proven,src/game/party/update_character_fields_from_class_tables.c,"copy_class_columns(m, c, PR_CLASS_SLOT_ZERO_CAPACITY_TABLE, PR_CHARACTER_SPELL_CAPACITY_BASE)",src/game/display/display_memorization_capacity_by_spell_level.c,"push_cs_pointer(m, c, 0x057E)",,,Level slot zero fills +B2..+B4 before wisdom increments. OVL_006A_05A4:06C8 selects family zero for capacity display.,"array (byte, 3 tiers per level, length not shown)",OVL_009B_0000:00CD,
 MAGIC_USER_BASE_SPELL_SLOTS,ds_global,DS:41D4:indexed,0x41D4,proven,src/game/party/update_character_fields_from_class_tables.c,"copy_class_columns(m, c, DS_41D4, PR_CHARACTER_MAGIC_USER_SPELL_CAPACITY_BASE)",src/game/display/display_memorization_capacity_by_spell_level.c,"push_cs_pointer(m, c, 0x0591)",,,Level slot five fills +B5..+B7. OVL_006A_05A4:06E1 selects family one; RES_00BA_26C2:26E9 uses +9B.,"array (byte, 3 tiers per level, length not shown)",OVL_009B_0000:0169,
 ITEM_TYPE_ARMOR_EFFECT,ds_global,DS:5588:indexed,0x5588,proven,src/game/party/apply_item_armor_and_save_modifiers.c,"set_al(c, rd8(m, c->ds, (uint16_t)(c->di + DS_5588)));",src/game/display/display_absolute_record_byte_delta_from_60.c,REC_VALUE = 0x111,,,Item +2E selects an enable bit and base. RES_00BA_0BB8:0FB0 clears +111; the five-term armor loop adds at 0FD5 and stores at 0FDA. RES_00BA_08EF:08FF formats that rating.,"array (byte, bit 7 enable mask, low 7 bits base, 16-byte stride, length not shown)",RES_00BA_0282:0297,
 ITEM_TYPE_DAMAGE_DICE_COUNT,ds_global,DS:558B:indexed,0x558B,proven,src/game/combat/update_attack_and_damage_from_weapon_slot.c,"copy_table_byte(m, c, DS_558B, PR_CHARACTER_WORKING_DICE_COUNT_INDEX_ONE)",src/game/combat/roll_scale_and_dispatch_pending_attack_damage.c,"push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(off + 0x114)))",,,Weapon type supplies +115. OVL_005E_0191:019E passes index one's count before sides; OVL_009E_0DE3:0DED uses the count.,"array (byte, 16-byte stride, length not shown)",RES_00BA_0000:01D2,
-ITEM_TYPE_DAMAGE_DIE_SIDES,ds_global,DS:558C:indexed,0x558C,proven,src/game/combat/update_attack_and_damage_from_weapon_slot.c,"copy_table_byte(m, c, DS_558C, PR_CHARACTER_DAMAGE_DIE_SIDES)",src/game/combat/roll_scale_and_dispatch_pending_attack_damage.c,"push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(off + 0x116)))",,,Weapon type supplies +117. OVL_005E_0191:01AE passes index one's sides; OVL_009E_0DE3:0E08 uses the random bound.,"array (byte, 16-byte stride, length not shown)",RES_00BA_0000:01E9,
+ITEM_TYPE_DAMAGE_DIE_SIDES,ds_global,DS:558C:indexed,0x558C,proven,src/game/combat/update_attack_and_damage_from_weapon_slot.c,"copy_table_byte(m, c, PR_WEAPON_DAMAGE_DIE_SIDES, PR_CHARACTER_DAMAGE_DIE_SIDES)",src/game/combat/roll_scale_and_dispatch_pending_attack_damage.c,"push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(off + 0x116)))",,,Weapon type supplies +117. OVL_005E_0191:01AE passes index one's sides; OVL_009E_0DE3:0E08 uses the random bound.,"array (byte, 16-byte stride, length not shown)",RES_00BA_0000:01E9,
 bash_door,routine,OVL_0068_0294,,proven,src/game/map/bash_door.c,"set_al(c, rd8(m, c->ss, frame_below(c, LOC_RESULT)))",src/game/map/dispatch_map_move_and_obstacle.c,"call_near_bash_door(m, c, 0x0ECD)",,0294,OVL_0068_0D6D:0ECA/1009 dispatches the option at CS:0D4C. Only the AL result at 04D2-04D8 indicates success; not the shared movement flag or a count of writes.,,,
 IS_BASH_MENU_OPTION_ENABLED,ds_global,DS:6DDE,0x6DDE,proven,src/game/map/dispatch_map_move_and_obstacle.c,"uint8_t flag = rd8(m, c->ds, PR_IS_BASH_MENU_OPTION_ENABLED)",src/game/map/bash_door.c,"wr8(m, c->ds, PR_IS_BASH_MENU_OPTION_ENABLED, 0)",,,Nonzero includes the option. OVL_0068_0294:0328/03A5 can clear it for one member before another succeeds. OVL_0068_073B:07A9 initializes three separate options.,yes/no (byte),OVL_0068_0D6D:0DB9,
 set_door_state_to_one,routine,OVL_0068_0109,,proven,src/game/map/set_door_state_to_one.c,map_segment[at] = (uint8_t)((map_segment[at] & keep) | set),docs/re/U68_MAP_UPDATE_0109.md,Return without loading the far pointer or writing memory.,,0109,"Procedure on signed byte X/Y and byte selector. Only coordinates 0..15 and selectors 0/2/4/6 update the chosen two bits. OVL_0068_0294:0491/04CF requests two updates, not necessarily two writes.",,,
 is_in_map_grid,routine,OVL_03BD_031F,,proven,src/game/map/is_in_map_grid.c,"coordinate_in_grid(m, c, GRID_X) && coordinate_in_grid(m, c, GRID_Y)",docs/re/U3BD_IN_GRID_031F.md,All five aligned near calls,,031F,Yes/no byte in AL for two signed byte coordinates in 0..15. No wrapping here. OVL_03BD_0350:035F and OVL_03BD_047B:048A call this predicate.,,,
 map_wall_nibble,routine,OVL_03BD_047B,,proven,src/game/map/map_wall_nibble.c,r->residue_returned = 1,docs/re/U3BD_NIBBLE_ENTRY2.md,`*result = frame_residue`,03D5:002A,,"Byte from signed byte X/Y and a byte selector. After the grid gate, 0/2 select plane one and 4/6 plane two; unmatched selectors can return frame residue. OVL_0068_073B:07A1 caches the result.",,,
 map_effective_door_state,routine,OVL_03BD_0350,,proven,src/game/map/map_effective_door_state.c,value = PR_U3BD_FIELD_DEFAULT,docs/re/U3BD_FIELD_ENTRY3.md,nibble 0 → keep 1,03D5:002F,,"Byte 0..3 from signed byte X/Y and a byte selector. Out of grid on map 0 or 10 returns zero. After the gate, zero wall or unmatched selector keeps one. OVL_0068_0294:02D4 tests this effective state.",,,
-CHARACTER_DAMAGE_DIE_SIDES,field,FIELD:RES_00BA_0000:ARG:BP+6:+117,0x117,proven,src/game/combat/update_attack_and_damage_from_weapon_slot.c,"copy_table_byte(m, c, DS_558C, PR_CHARACTER_DAMAGE_DIE_SIDES);",src/game/display/display_active_character_combat_values.c,"push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x0117)));",,,"Fixed primary sides from DS:558C, not +115 count, +119 modifier or biased +116+i. OVL_0077_0608:06F5–071E; pinned overlay_u77_handler_0608_dos16.c:126–136 and U_MIXED_HELIUM_7B2_IDENTITIES.md:115",byte,RES_00BA_0000:01F0,
+CHARACTER_DAMAGE_DIE_SIDES,field,FIELD:RES_00BA_0000:ARG:BP+6:+117,0x117,proven,src/game/combat/update_attack_and_damage_from_weapon_slot.c,"copy_table_byte(m, c, PR_WEAPON_DAMAGE_DIE_SIDES, PR_CHARACTER_DAMAGE_DIE_SIDES);",src/game/display/display_active_character_combat_values.c,"push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x0117)));",,,"Fixed primary sides from DS:558C, not +115 count, +119 modifier or biased +116+i. OVL_0077_0608:06F5–071E; pinned overlay_u77_handler_0608_dos16.c:126–136 and U_MIXED_HELIUM_7B2_IDENTITIES.md:115",byte,RES_00BA_0000:01F0,
 CHARACTER_BASE_ATTACK_RATING,field,FIELD:RES_00BA_0000:ARG:BP+6:+2D,0x2D,proven,src/game/combat/update_attack_and_damage_from_weapon_slot.c,"dos16_les_di_read_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_BASE_ATTACK_RATING);",src/game/party/update_character_fields_from_class_tables.c,"dos16_les_di_write_al(m, c, c->ss, frame_address(c, ARG_RECORD), PR_CHARACTER_BASE_ATTACK_RATING);",,,BP+6 character +2D seeds +110. Neither the item nor displayed 60 minus rating. OVL_009B_0000:0009/005F–0062; OVL_0077_0608 pinned C:114–116; U_MIXED_HELIUM_7B2_IDENTITIES.md:115,byte,RES_00BA_0000:0031,FIELD:OVL_009B_0000:ARG:BP+6:+2D
 ITEM_MODIFIER,field,FIELD:RES_00BA_01FB:ARG:BP+6:+32,0x32,proven,src/game/party/set_movement_rate_from_slot_two_item.c,"uint8_t enabled = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_MODIFIER));",src/game/party/apply_item_armor_and_save_modifiers.c,"dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), PR_ITEM_MODIFIER); cbw(c);",,,"Item BP+6, not C+32. Either sign of nonzero permits the movement increase at rate <=9. RES_00BA_0BB8:0EDA–0F09 transmits item pointer; RES_00BA_0282:02CB–02DF; RES_00BA_0000:00E0–00E7/015F–0173",signed byte,RES_00BA_01FB:0257,FIELD:RES_00BA_0282:ARG:BP+E:+32
 ITEM_UNIT_ENCUMBRANCE,field,FIELD:RES_00BA_01FB:ARG:BP+6:+37,0x37,proven,src/game/party/set_movement_rate_from_slot_two_item.c,"dos16_les_di_read_ax(m, c, c->ss, frame_address(c, NODE), PR_ITEM_UNIT_ENCUMBRANCE);",src/game/party/rebuild_equipment_slots_and_derived_character_fields.c,"dos16_les_di_read_ax(m, c, c->ss, frame_address(c, NODE), PR_ITEM_UNIT_ENCUMBRANCE);",,,"Item BP+6. Per-unit unsigned brackets, not scaled stack or character total. RES_00BA_0BB8:0C31–0C5A,0EFC–0F09; U_MIXED_HELIUM_7B2_IDENTITIES.md:115",unsigned word,RES_00BA_01FB:0217,
@@ -2560,7 +2560,7 @@ test_target_row_candidate_eligibility,routine,OVL_0031_02EB,,proven,src/game/com
 {
     push_frame_far_pointer(m, c, ARG_RECORD);
     push_byte_arg(m, c, frame_byte(m, c, ARG_ROW));
-    /* UNKNOWN: call_0096_002F - takes the row in AL of the pushed word; AX feeds the target filter. */
+    /* Resolved: compute_scaled_target_row_byte - takes the row in AL of the pushed word; AX feeds the target filter. */
     if (!call_0096_002F(m, c, 0x0354))
         return false;
     push16(m, c, c->ax);
@@ -2585,7 +2585,7 @@ test_target_row_candidate_eligibility,routine,OVL_0031_02EB,,proven,src/game/com
 static bool check_target_row(machine *m, cpu *c)
 {
     frame_store8(m, c, ACCEPTED, 0);
-    set_al(c, row_byte(m, c, DS_3207));
+    set_al(c, row_byte(m, c, PR_TARGET_LEVEL_LIMIT));
     uint8_t level = frame_byte(m, c, ARG_LEVEL);
     cmp8(c, get_al(c), level);
     if (get_al(c) < level)
@@ -3041,8 +3041,8 @@ static void ovl_03c6_0000(machine *m, cpu *c)
     cmp8(c, row, 0);
     if (row != 0) {
         /* The first output may change an index used for the second lookup. */
-        copy_pair_byte(m, c, DS_2844, ARG_FIRST_OUT);
-        copy_pair_byte(m, c, DS_2845, ARG_SECOND_OUT);
+        copy_pair_byte(m, c, PR_SHAPE_X_OFFSETS, ARG_FIRST_OUT);
+        copy_pair_byte(m, c, PR_SHAPE_Y_OFFSETS, ARG_SECOND_OUT);
 
         c->di = les(m, c, c->ss, frame_address(c, ARG_FIRST_OUT));
         uint8_t first = rd8(m, c->es, c->di);
@@ -3146,8 +3146,8 @@ test_signed_byte_pair_in_0_to_6,routine,OVL_03C6_06E9,,proven,src/game/combat/te
 static void ovl_03c6_06e9(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 2);
-    bool in_range = signed_byte_in_range(m, c, ARG_8, 6) &&
-                    signed_byte_in_range(m, c, ARG_6, 6);
+    bool in_range = signed_byte_in_range(m, c, PR_GRID_X, 6) &&
+                    signed_byte_in_range(m, c, PR_GRID_Y, 6);
     frame_store8(m, c, RESULT_BYTE, in_range ? 1 : 0);
     set_al(c, frame_byte(m, c, RESULT_BYTE));
     LEAVE_FRAME(m, c, 4);
@@ -3759,8 +3759,8 @@ static void ovl_001c_16c9(machine *m, cpu *c)
     if (!read_four_bytes(m, c))
         return;
 
-    set_threshold(m, c, LOCAL_5, LOCAL_8, FIRST_THRESHOLD);
-    set_threshold(m, c, LOCAL_7, LOCAL_6, SECOND_THRESHOLD);
+    set_threshold(m, c, PR_FIRST_THRESHOLD_BASE, PR_FIRST_THRESHOLD_SUBTRAHEND, FIRST_THRESHOLD);
+    set_threshold(m, c, PR_SECOND_THRESHOLD_BASE, PR_SECOND_THRESHOLD_SUBTRAHEND, SECOND_THRESHOLD);
     if (!roll_d6(m, c, FIRST_ROLL, 0x1730))
         return;
     if (!roll_d6(m, c, SECOND_ROLL, 0x173E))
@@ -4439,10 +4439,10 @@ gate_threshold_100_avoidance_by_selected_target,routine,OVL_0038_1086,,proven,sr
 
 static bool call_0fac_with_threshold(machine *m, cpu *c, uint8_t threshold, uint16_t return_ip)
 {
-    push_frame_word(m, c, ARG_E);
-    push_frame_word(m, c, ARG_C);
+    push_frame_word(m, c, PR_ARG_PTR_SEG);
+    push_frame_word(m, c, PR_ARG_PTR_OFF);
     push_byte_arg(m, c, threshold); /* Push AX with AH still live. */
-    /* UNKNOWN: call_near_0FAC - takes the two caller words and AX; no result tested here */
+    /* Resolved: roll_for_avoidance_and_clear_pending_damage - takes the two caller words and AX; no result tested here */
     return call_near_0FAC(m, c, return_ip);
 }
 
@@ -4751,10 +4751,10 @@ gate_avoidance_threshold_50_by_link_byte,routine,OVL_0038_2BC8,,proven,src/game/
 
 static bool call_0fac_with_threshold(machine *m, cpu *c, uint8_t threshold, uint16_t return_ip)
 {
-    push_frame_word(m, c, ARG_E);
-    push_frame_word(m, c, ARG_C);
+    push_frame_word(m, c, PR_ARG_PTR_SEG);
+    push_frame_word(m, c, PR_ARG_PTR_OFF);
     push_byte_arg(m, c, threshold); /* Push AX with AH still live. */
-    /* UNKNOWN: call_near_0FAC - takes the two caller words and AX; no result tested here */
+    /* Resolved: roll_for_avoidance_and_clear_pending_damage - takes the two caller words and AX; no result tested here */
     return call_near_0FAC(m, c, return_ip);
 }
 
@@ -5406,7 +5406,7 @@ static void ovl_002f_0000(machine *m, cpu *c)
     push_far_pointer(m, c, c->ds, c->di);
     if (!call_0464_2595(m, c, 0x0064))
         return;
-    /* UNKNOWN: call_03E0_002F - no stack arguments; no result tested before installing the procedure. */
+    /* Resolved: apply_mode_one_matching_palette_pairs - no stack arguments; no result tested before installing the procedure. */
     if (!call_03E0_002F(m, c, 0x0069))
         return;
 
@@ -8015,7 +8015,7 @@ static void push_cell_and_facing(machine *m, cpu *c)
 static bool lookup_in_grid(machine *m, cpu *c)
 {
     push_cell_and_facing(m, c);
-    /* UNKNOWN: call_03D5_002F - entry 3 takes x, y, facing; zero in AL selects 1 */
+    /* Resolved: pr_u3bd_entry3 - entry 3 takes x, y, facing; zero in AL selects 1 */
     if (!call_map_effective_door_state(m, c, 0x015A))
         return false;
     if (test_al(m, c) == 0) {
@@ -8024,7 +8024,7 @@ static bool lookup_in_grid(machine *m, cpu *c)
     }
 
     push_cell_and_facing(m, c);
-    /* UNKNOWN: call_03D5_002A - entry 2 takes x, y, facing; nonzero AL selects 3 */
+    /* Resolved: pr_u3bd_entry2 - entry 2 takes x, y, facing; nonzero AL selects 3 */
     if (!call_map_wall_nibble(m, c, 0x0175))
         return false;
     frame_store8(m, c, RESULT, test_al(m, c) == 0 ? 0 : 3);
@@ -8100,7 +8100,7 @@ claim_available_combat_placement_cell,routine,OVL_0033_1434,,proven,src/game/com
     /* Store the low byte of x + 6 * ARG_A + 5 * ARG_8 + 22. */
     load_shared_origin_term(m, c);
     c->cx = c->ax;
-    set_al(c, frame_byte(m, c, ARG_A));
+    set_al(c, frame_byte(m, c, PR_ORIGIN_X));
     cbw(c);
     c->ax = shl16(c, c->ax, 1);
     c->si = c->ax;
@@ -8208,7 +8208,7 @@ test_both_signed_axes_outside_11_by_6,routine,OVL_0033_1403,,proven,src/game/com
 static void ovl_0033_1403(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 2);
-    bool both_outside = outside_range(m, c, ARG_8, 11) &&
+    bool both_outside = outside_range(m, c, PR_POSITION_X, 11) &&
                         outside_range(m, c, PR_ARG_PLACEMENT_Y, 6);
     frame_store8(m, c, BOTH_OUTSIDE, both_outside ? 1 : 0);
     set_al(c, frame_byte(m, c, BOTH_OUTSIDE));
@@ -11225,7 +11225,7 @@ static bool display_selection(machine *m, cpu *c)
     push_live_member(m, c);
     PUSH_BYTE_ARGS(m, c, 4, 18);
     push_byte_arg(m, c, frame_byte(m, c, DISPLAY_FLAG));
-    /* UNKNOWN: call_00BA_0973 - takes the live member, x=4, y=18 and flag; result unused */
+    /* Resolved: display_record_11bh_byte_with_conditional_style - takes the live member, x=4, y=18 and flag; result unused */
     return call_00BA_0973(m, c, 0x206A);",docs/re/OVL_006C_2033_CPU.md,"**Game ownership:** the Modify Character caller at +209F calls this helper at
 +211E/+212A/+2176/+24A9/+27BD/+28CB, pushing its display parameter, BP, CS,
 then near-calling +2033. No new slot or second physical body. For selector
@@ -11637,9 +11637,9 @@ update_character_fields_from_class_tables,routine,OVL_009B_0000,,proven,src/game
     cmp8(c, class_byte, 1);
     if ((int8_t)class_byte <= 1)
         return true;
-    copy_class_columns(m, c, DS_40BC, PR_CHARACTER_SPELL_CAPACITY_BASE);
+    copy_class_columns(m, c, PR_CLASS_SLOT_ZERO_CAPACITY_TABLE, PR_CHARACTER_SPELL_CAPACITY_BASE);
     push_frame_far_pointer(m, c, ARG_RECORD);
-    /* UNKNOWN: call_near_01AF - takes the far record before the scan; no result tested */
+    /* Resolved: increment_nonzero_record_counters_above_thresholds - takes the far record before the scan; no result tested */
     if (!call_near_01AF(m, c, 0x00EF))
         return false;
     mark_matching_entries(m, c);
@@ -11746,7 +11746,7 @@ write_indexed_record_bytes_from_base_and_adjustment_tables,routine,OVL_009B_0329
     c->di = shl16(c, c->di, 1);
     c->di = add16(c, c->di, c->si);
     c->di = add16(c, c->di, c->dx);
-    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + DS_3D4E)));
+    set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_INDEXED_RECORD_ADJUSTMENT_TABLE)));
     cbw(c);
     c->dx = c->ax;
 
@@ -12235,8 +12235,8 @@ static bool entry_matches(machine *m, cpu *c)
     cmp8(c, entry, 0);
     if (entry == 0)
         return false;
-    return descriptor_matches(m, c, DS_31FB, ARG_COLUMN) &&
-           descriptor_matches(m, c, DS_31FA, ARG_ROW);
+    return descriptor_matches(m, c, PR_DESCRIPTOR_COLUMN, ARG_COLUMN) &&
+           descriptor_matches(m, c, PR_DESCRIPTOR_ROW, ARG_ROW);
 }
 
 static void count_matches(machine *m, cpu *c)
@@ -12757,7 +12757,7 @@ rebuild_equipment_slots_and_derived_character_fields,routine,RES_00BA_0BB8,,prov
     reduce_total_if_ba_seen(m, c);
 
     push_frame_far_pointer(m, c, CHARACTER);
-    /* UNKNOWN: call_near_03A0 - takes the far character pointer; no register result consumed */
+    /* Resolved: cap_movement_rate_by_adjusted_encumbrance - takes the far character pointer; no register result consumed */
     if (!call_near_03A0(m, c, 0x0F8E))
         return;
     sum_terms(m, c);
@@ -12797,11 +12797,11 @@ update_attack_and_damage_from_weapon_slot,routine,RES_00BA_0000,,proven,src/game
     add_al_to_110(m, c);
 
     copy_table_byte(m, c, DS_558B, PR_CHARACTER_WORKING_DICE_COUNT_INDEX_ONE);
-    copy_table_byte(m, c, DS_558C, PR_CHARACTER_DAMAGE_DIE_SIDES);
+    copy_table_byte(m, c, PR_WEAPON_DAMAGE_DIE_SIDES, PR_CHARACTER_DAMAGE_DIE_SIDES);
     return true;",src/game/party/rebuild_equipment_slots_and_derived_character_fields.c,"static bool apply_slot_zero_or_defaults(machine *m, cpu *c)
 {
     push_frame_far_pointer(m, c, CHARACTER);
-    /* UNKNOWN: call_near_10E6 - takes the far character pointer; AL supplies the first term */
+    /* Resolved: map_dexterity_to_first_armor_term - takes the far character pointer; AL supplies the first term */
     if (!call_near_10E6(m, c, 0x0E7A))
         return false;
     frame_store8(m, c, TERMS, get_al(c));
@@ -12856,7 +12856,7 @@ static void res_00ba_1282(machine *m, cpu *c)
     set_al(c, frame_byte(m, c, LOCAL_RESULT));",src/game/combat/update_attack_and_damage_from_weapon_slot.c,"static bool apply_pair_adjustments(machine *m, cpu *c, uint16_t ret_1282, uint16_t ret_1325)
 {
     push_frame_far_pointer(m, c, CHARACTER);
-    /* UNKNOWN: call_near_1282 - takes the far character pointer; AL adjusts +110h */
+    /* Resolved: map_strength_to_attack_adjustment - takes the far character pointer; AL adjusts +110h */
     if (!call_near_1282(m, c, ret_1282))
         return false;
     add_al_to_110(m, c);
@@ -12893,7 +12893,7 @@ static void res_00ba_1325(machine *m, cpu *c)
     ENTER_FRAME(m, c, 2);
     frame_store8(m, c, ADJUSTMENT, 0);
 
-    /* UNKNOWN: call_near_11EA - takes the far character pointer; AL selects a range */
+    /* Resolved: map_strength_with_suffix - takes the far character pointer; AL selects a range */
     push_frame_far_pointer(m, c, CHARACTER);
     if (!call_near_11EA(m, c, 0x1339))
         return;
@@ -12919,7 +12919,7 @@ static void add_al_to_119(machine *m, cpu *c)
 static bool apply_pair_adjustments(machine *m, cpu *c, uint16_t ret_1282, uint16_t ret_1325)
 {
     push_frame_far_pointer(m, c, CHARACTER);
-    /* UNKNOWN: call_near_1282 - takes the far character pointer; AL adjusts +110h */
+    /* Resolved: map_strength_to_attack_adjustment - takes the far character pointer; AL adjusts +110h */
     if (!call_near_1282(m, c, ret_1282))
         return false;
     add_al_to_110(m, c);
@@ -13014,7 +13014,7 @@ static void res_00ba_13ab(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 4);
 
-    /* UNKNOWN: call_near_11EA - takes the far record pointer; AL selects a range */
+    /* Resolved: map_strength_with_suffix - takes the far record pointer; AL selects a range */
     push_frame_far_pointer(m, c, RECORD_PTR);
     if (!call_near_11EA(m, c, 0x13BB))
         return;
@@ -13073,7 +13073,7 @@ static void res_00ba_03a0(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 4);
     push_frame_far_pointer(m, c, ARG_RECORD);
-    /* UNKNOWN: call_near_13AB - takes the record pointer; AX is the signed subtrahend */
+    /* Resolved: compute_strength_encumbrance_adjustment - takes the record pointer; AX is the signed subtrahend */
     if (!call_near_13AB(m, c, 0x03B0))
         return;
 
@@ -13093,7 +13093,7 @@ static void res_00ba_03a0(machine *m, cpu *c)
     reduce_total_if_ba_seen(m, c);
 
     push_frame_far_pointer(m, c, CHARACTER);
-    /* UNKNOWN: call_near_03A0 - takes the far character pointer; no register result consumed */
+    /* Resolved: cap_movement_rate_by_adjusted_encumbrance - takes the far character pointer; no register result consumed */
     if (!call_near_03A0(m, c, 0x0F8E))
         return;
     sum_terms(m, c);",00BA:03A0,,"Subtracts the strength adjustment from the load, clamps a negative signed low word to zero, and reduces the current movement byte only when the load-band candidate is lower. Ingress: src/recovered/resident_00ba_0bb8_dos16.c:499-507. Scope: Band caps are 9, 6 or 3 on the higher ranges; the low range reuses the current byte. A-LIMITED leaves 03D7h, 03EEh and 03FEh taken open; do not generalize this to an unbounded arithmetic comparison.",,,
@@ -13136,7 +13136,7 @@ append_item_copy_to_active_inventory,routine,OVL_0023_0239,,proven,src/game/part
     }
 
     push_live_member(m, c);
-    /* UNKNOWN: call_00BA_0BB8 - takes the live member far pointer after append; no result tested. */
+    /* Resolved: rebuild_equipment_slots_and_derived_character_fields - takes the live member far pointer after append; no result tested. */
     return call_00BA_0BB8(m, c, 0x0349);",docs/re/OVL_0023_0239_CPU.md,"**Frame.** The routine is entered by a far call. `[SP+4]` is the RESULT far pointer, and `[SP+8]` is the ITEM far
 pointer, which points to a 63-byte (3Fh) record. DS:[5D92] is the far pointer to the active character record. The
 character's `+C8h/+CAh` holds the head of its list of 63-byte records, each linked at `+2Ah/+2Ch`.
@@ -13303,7 +13303,7 @@ static void res_00ba_10e6(machine *m, cpu *c)
     LEAVE_FRAME(m, c, 4);",src/game/party/rebuild_equipment_slots_and_derived_character_fields.c,"static bool apply_slot_zero_or_defaults(machine *m, cpu *c)
 {
     push_frame_far_pointer(m, c, CHARACTER);
-    /* UNKNOWN: call_near_10E6 - takes the far character pointer; AL supplies the first term */
+    /* Resolved: map_dexterity_to_first_armor_term - takes the far character pointer; AL supplies the first term */
     if (!call_near_10E6(m, c, 0x0E7A))
         return false;
     frame_store8(m, c, TERMS, get_al(c));
@@ -13345,7 +13345,7 @@ static void res_00ba_1168(machine *m, cpu *c)
     dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ATTACK_RATING);
     if (table_flag(m, c, 2)) {
         push_frame_far_pointer(m, c, CHARACTER);
-        /* UNKNOWN: call_near_1168 - takes the far character pointer; AL adjusts +110h */
+        /* Resolved: map_dexterity_to_combat_adjustment - takes the far character pointer; AL adjusts +110h */
         if (!call_near_1168(m, c, 0x005C))
             return false;
         add_al_to_110(m, c);
@@ -13553,8 +13553,8 @@ transfer_indexed_resource_if_load_allows,routine,OVL_007F_044C,,proven,src/game/
 
     /* The second call also receives Q, despite the store to P. */
     push_source_and_extra(m, c);
-    /* UNKNOWN: call_near_003A - takes (*QQ, EXTRA); no result consumed.
-     * GUESS: adds a record word; because callees.txt cites U7F_RECORD_WORD_ADD_003A.md. */
+    /* Resolved: add_to_character_encumbrance - takes (*QQ, EXTRA); no result consumed.
+     * Earlier guess: adds a record word; because callees.txt cites U7F_RECORD_WORD_ADD_003A.md. */
     return call_near_003A(m, c, 0x04EC);
 }
 
@@ -16265,7 +16265,7 @@ static bool draw_slot_if_present(machine *m, cpu *c)
     /* The compositor takes the pointer reread from the slot, not the local. */
     load_slot_displacement(m, c);
     push_far_pointer_at_ss(m, c, frame_address(c, SLOT_OFF_BASE + c->di));
-    push_far_pointer_at(m, c, c->ds, DS_4A20);
+    push_far_pointer_at(m, c, c->ds, PR_DST_RECORD_PTR);
     if (!call_0464_0D71(m, c, 0x07B1))
         return false;
     return call_0464_1B52(m, c, 0x07BA); /* Flush dirty rows. */
@@ -19133,17 +19133,17 @@ static bool body(machine *m, cpu *c)
     return call_0464_1B52(m, c, 0x35BA); /* 35B5 LCALL 0464:1B52 */",docs/re/U_MIXED_7B4_IDENTITIES.md,"| `OVL_006C_34DF` | clear, (a) | DS:4A1E (EGA flag, RESIDENT_VIDEO_INIT_4426.md) at +34E2 decides which drawing path runs, the whole body |",,,"Scales the supplied position for a rectangular draw, chooses its mode by video flag, optionally requests two 19h table bitmap draws, requests the 0Ch pair, then calls the flusher. Ingress: src/recovered/overlay_u6c_handler_382d_dos16.c:83-89; src/recovered/overlay_u6c_handler_382d_dos16.c:167-189. Scope: The second draw in either pair uses column plus three. No pixel outcome or meaning for the constant bitmap values is inferred.",,,
 test_item_contribution_against_record_capacity,routine,OVL_0077_275B,,proven,src/game/party/test_item_contribution_against_record_capacity.c,"static void compute_contribution(machine *m, cpu *c)
 {
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_6), PR_ITEM_UNIT_ENCUMBRANCE);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, PR_ARG_ITEM_PTR), PR_ITEM_UNIT_ENCUMBRANCE);
     frame_store16(m, c, CONTRIBUTION, c->ax);
 
-    c->di = les(m, c, c->ss, frame_address(c, ARG_6));
+    c->di = les(m, c, c->ss, frame_address(c, PR_ARG_ITEM_PTR));
     uint8_t multiplier = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_STACK_COUNT));
     cmp8(c, multiplier, 0);
     if (multiplier == 0)
         return;
 
     /* Reread the byte, zero-extend it and keep the low word of the product. */
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_6), PR_ITEM_STACK_COUNT);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, PR_ARG_ITEM_PTR), PR_ITEM_STACK_COUNT);
     clear_ah(c);
     mul16(c, frame_word(m, c, CONTRIBUTION));
     frame_store16(m, c, CONTRIBUTION, c->ax);
@@ -19152,7 +19152,7 @@ test_item_contribution_against_record_capacity,routine,OVL_0077_275B,,proven,src
 static bool within_adjusted_limit(machine *m, cpu *c)
 {
     /* U77_CAPACITY_CHECK_275B_CPU.md: 13AB supplies the signed AX adjustment. */
-    push_frame_far_pointer(m, c, ARG_A);
+    push_frame_far_pointer(m, c, PR_ARG_CHARACTER_PTR);
     if (!call_00BA_13AB(m, c, 0x27AD))
         return false;
     c->ax = add16(c, c->ax, BASE_CAPACITY);
@@ -19161,7 +19161,7 @@ static bool within_adjusted_limit(machine *m, cpu *c)
     c->bx = c->dx;
 
     /* The limit is sign-extended, but the wrapped sum is zero-extended. */
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, ARG_A), PR_CHARACTER_ENCUMBRANCE);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, PR_ARG_CHARACTER_PTR), PR_CHARACTER_ENCUMBRANCE);
     c->ax = add16(c, c->ax, frame_word(m, c, CONTRIBUTION));
     c->dx = xor16(c, c->dx, c->dx);
     cmp16(c, c->dx, c->bx);
@@ -19177,13 +19177,13 @@ static bool within_adjusted_limit(machine *m, cpu *c)
 static void ovl_0077_275b(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 4);
-    push_frame_far_pointer(m, c, ARG_A);
-    /* UNKNOWN: call_00BA_0BB8 - takes the second far pointer; no result register is tested. */
+    push_frame_far_pointer(m, c, PR_ARG_CHARACTER_PTR);
+    /* Resolved: rebuild_equipment_slots_and_derived_character_fields - takes the second far pointer; no result register is tested. */
     if (!call_00BA_0BB8(m, c, 0x276C))
         return;
 
     frame_store8(m, c, OVER_CAPACITY, 0);
-    c->di = les(m, c, c->ss, frame_address(c, ARG_A));
+    c->di = les(m, c, c->ss, frame_address(c, PR_ARG_CHARACTER_PTR));
     uint8_t value = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_INVENTORY_NODE_COUNT));
     cmp8(c, value, 15);
     if (value > 15)
@@ -20028,8 +20028,8 @@ allocate_monster_record_and_export_chain_pointers,routine,OVL_0025_0411,,proven,
     push_byte_arg(m, c, frame_byte(m, c, ARG_BLOCK_ID));
     c->di = les(m, c, c->ss, frame_address(c, ARG_RECORD_OUT));
     push_far_pointer_at(m, c, c->es, c->di);
-    /* UNKNOWN: call_007C_003E - OVL_006F_0EC4 takes the block ID in AL of a word
-     * and the record pointer. GUESS: fills the record from the block; because
+    /* Resolved: load_monster_record_and_linked_data - OVL_006F_0EC4 takes the block ID in AL of a word
+     * and the record pointer. Earlier guess: fills the record from the block; because
      * this is the only call between allocation and reading the two chains. */
     if (!call_007C_003E(m, c, 0x0449))
         return;
@@ -21088,7 +21088,7 @@ static void ovl_0031_0675(machine *m, cpu *c)
     push_byte_arg(m, c, frame_byte(m, c, REMAINDER));
     dos16_push_ss_di_offset(m, c, frame_address(c, LOCAL_8));
     dos16_push_ss_di_offset(m, c, frame_address(c, TABLE_INDEX));
-    /* UNKNOWN: call_03E0_0070 - takes object, remainder and two byte addresses; tests use both outputs. */
+    /* Resolved: scan_slot_shape_for_cell_class_and_other_occupant - takes object, remainder and two byte addresses; tests use both outputs. */
     if (!call_03E0_0070(m, c, 0x06DF) || !check_threshold(m, c))
         return;
     set_al(c, frame_byte(m, c, STEP_ALLOWED));
@@ -23698,7 +23698,7 @@ dispatch_protection_notice_with_zero_options,routine,OVL_0086_1123,,proven,src/g
     push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
 
     /* StrLoad leaves the far pointer to the local copy on the stack. */
-    /* UNKNOWN: call_near_08C3 - consumes the five words and the pointer;
+    /* Resolved: apply_spell_to_target_list - consumes the five words and the pointer;
        the option meanings and the worker's effects are not established. */
     if (!DOS16_CALL_LITERAL_WITH_BYTE_ARGS(
             m, c, frame_address(c, LOCAL_TEXT), CS_TEXT,
@@ -23734,7 +23734,7 @@ dispatch_cold_resistance_notice_with_zero_options,routine,OVL_0086_1162,,proven,
     push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
 
     /* StrLoad leaves the far pointer to the local copy on the stack. */
-    /* UNKNOWN: call_near_08C3 - consumes the five words and the pointer;
+    /* Resolved: apply_spell_to_target_list - consumes the five words and the pointer;
        the option meanings and the worker's effects are not established. */
     if (!DOS16_CALL_LITERAL_WITH_BYTE_ARGS(
             m, c, frame_address(c, LOCAL_TEXT), CS_TEXT,
@@ -24233,7 +24233,7 @@ dispatch_invisibility_notice_for_shared_spell_slots,routine,OVL_0086_1A16,,prove
     push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
 
     /* StrLoad leaves the far pointer to the local copy on the stack. */
-    /* UNKNOWN: call_near_08C3 - consumes the five words and the pointer;
+    /* Resolved: apply_spell_to_target_list - consumes the five words and the pointer;
        the option meanings and the worker's effects are not established. */
     if (!DOS16_CALL_LITERAL_WITH_BYTE_ARGS(
             m, c, frame_address(c, LOCAL_TEXT), CS_TEXT,
@@ -24291,7 +24291,7 @@ dispatch_enfeeblement_notice_with_zero_options,routine,OVL_0086_1ACC,,proven,src
     push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
 
     /* StrLoad leaves the far pointer to the local copy on the stack. */
-    /* UNKNOWN: call_near_08C3 - consumes the five words and the pointer;
+    /* Resolved: apply_spell_to_target_list - consumes the five words and the pointer;
        the option meanings and the worker's effects are not established. */
     if (!DOS16_CALL_LITERAL_WITH_BYTE_ARGS(
             m, c, frame_address(c, LOCAL_TEXT), CS_TEXT,
@@ -24383,7 +24383,7 @@ dispatch_bestow_curse_notice_with_zero_options,routine,OVL_0086_2604,,proven,src
     push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
 
     /* StrLoad leaves the far pointer to the local copy on the stack. */
-    /* UNKNOWN: call_near_08C3 - consumes the five words and the pointer;
+    /* Resolved: apply_spell_to_target_list - consumes the five words and the pointer;
        the option meanings and the worker's effects are not established. */
     if (!DOS16_CALL_LITERAL_WITH_BYTE_ARGS(
             m, c, frame_address(c, LOCAL_TEXT), CS_TEXT,
@@ -24413,7 +24413,7 @@ dispatch_paralysis_notice_with_zero_options,routine,OVL_0086_2F99,,proven,src/ga
     push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
 
     /* StrLoad leaves the far pointer to the local copy on the stack. */
-    /* UNKNOWN: call_near_08C3 - consumes the five words and the pointer;
+    /* Resolved: apply_spell_to_target_list - consumes the five words and the pointer;
        the option meanings and the worker's effects are not established. */
     if (!DOS16_CALL_LITERAL_WITH_BYTE_ARGS(
             m, c, frame_address(c, LOCAL_TEXT), CS_TEXT,
@@ -24442,7 +24442,7 @@ dispatch_invisibility_notice_with_zero_options,routine,OVL_0086_302A,,proven,src
     push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
 
     /* StrLoad leaves the far pointer to the local copy on the stack. */
-    /* UNKNOWN: call_near_08C3 - consumes the five words and the pointer;
+    /* Resolved: apply_spell_to_target_list - consumes the five words and the pointer;
        the option meanings and the worker's effects are not established. */
     if (!DOS16_CALL_LITERAL_WITH_BYTE_ARGS(
             m, c, frame_address(c, LOCAL_TEXT), CS_TEXT,
@@ -26438,8 +26438,8 @@ static bool draw_space(machine *m, cpu *c)
 {
     push_byte_arg(m, c, frame_byte(m, c, COLUMN));
     push_byte_arg(m, c, frame_byte(m, c, ROW));
-    push_byte_arg(m, c, frame_byte(m, c, ARG_8));
-    push_byte_arg(m, c, frame_byte(m, c, ARG_6));
+    push_byte_arg(m, c, frame_byte(m, c, PR_COLOR));
+    push_byte_arg(m, c, frame_byte(m, c, PR_REPEATS));
     PUSH_BYTE_ARGS(m, c, 0x20, 1);
     return call_near_01DF(m, c, 0x0622); /* Glyph (RES_0709_06A7). */
 }
@@ -26825,7 +26825,7 @@ not an all-reads dynamic proof. Drawing uses the bus. Code, bindings and set
 are immutable outside the aperture; writes avoid them, reached frames do not
 wrap, and other data aliases remain live. CPU, bus, EGA, limits, diagnostics",,,"For a nonempty prompt, visits glyph positions, choosing selected color from range/override or membership checks and using the other color otherwise. Then, where the column bound admits it, uses space glyphs to clear the row tail. Ingress: src/recovered/overlay_u3b0_handler_03bd_dos16.c:65-77. Scope: Empty prompt bypasses both parts. A-LIMITED leaves 01FC:fallthrough and start 01FE unrun, not unreachable.",,,
 draw_current_text_span_with_optional_glyph_delay,routine,RES_0709_06A7,,proven,src/game/display/draw_current_text_span_with_optional_glyph_delay.c,"/* Slots relative to the printer's BP, not ours. */
-    ARG_C = 0xC, /* UNKNOWN: ARG_C - byte passed third to the glyph routine */
+    PR_COLOR = 0xC, /* Resolved: PR_COLOR - byte passed third to the glyph routine */
     MESSAGE = -0x100,
     CHAR_INDEX = -0x103,
     WORD_END = -0x104,
@@ -26869,7 +26869,7 @@ static bool draw_current_glyph(machine *m, cpu *c)
 {
     push_byte_arg(m, c, rd8(m, c->ds, CURSOR_COLUMN));
     push_byte_arg(m, c, rd8(m, c->ds, CURSOR_ROW));
-    push_byte_arg(m, c, printer_byte(m, c, ARG_C));
+    push_byte_arg(m, c, printer_byte(m, c, PR_COLOR));
     push_byte_arg(m, c, 1);
     push_byte_arg(m, c, current_character(m, c));
     push_byte_arg(m, c, 1);
@@ -27515,11 +27515,11 @@ clear_video_screen_storage_by_mode,routine,RES_0709_0CAB,,proven,src/game/platfo
 }
 
 static bool fill_screen_rectangle(machine *m, cpu *c,
-    uint8_t fifth_arg, /* UNKNOWN: fifth_arg - fifth byte for 00B7, 0 on the first fill and 1 on the second.
-                        * GUESS: page number; because 00B7 calls the page selector 00A0. */
+    uint8_t PR_REQUESTED_PAGE, /* Resolved: PR_REQUESTED_PAGE - fifth byte for 00B7, 0 on the first fill and 1 on the second.
+                        * Earlier guess: page number; because 00B7 calls the page selector 00A0. */
     uint16_t ret_ip)
 {
-    PUSH_BYTE_ARGS(m, c, 0, 0, 0x27, 0x18, fifth_arg, 0);
+    PUSH_BYTE_ARGS(m, c, 0, 0, 0x27, 0x18, PR_REQUESTED_PAGE, 0);
     return call_near_00B7(m, c, ret_ip);
 }
 
@@ -27719,19 +27719,19 @@ static bool load_member_portrait(machine *m, cpu *c)
     load_live_member(m, c);
     frame_store16(m, c, LOC_MEMBER_OFF, c->di);
     frame_store16(m, c, LOC_MEMBER_SEG, c->es);
-    if (!format_table_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, DS_286F, LOC_FIRST_STRING, 0x0571))
+    if (!format_table_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, PR_PICTURE_CACHE_ID_MAP, LOC_FIRST_STRING, 0x0571))
         return false;
-    if (!format_table_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, DS_287D, LOC_SECOND_STRING, 0x0598))
+    if (!format_table_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, PR_CLASS_PICTURE_CACHE_ID_MAP, LOC_SECOND_STRING, 0x0598))
         return false;
 
     /* The portrait cache receives the two table bytes, not the strings. */
-    push_byte_arg(m, c, lookup_member_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, DS_286F));
-    push_byte_arg(m, c, lookup_member_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, DS_287D));
+    push_byte_arg(m, c, lookup_member_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, PR_PICTURE_CACHE_ID_MAP));
+    push_byte_arg(m, c, lookup_member_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, PR_CLASS_PICTURE_CACHE_ID_MAP));
     if (!call_near_05D9(m, c, 0x05BE))
         return false;
 
     PUSH_BYTE_ARGS(m, c, 0x1C, 1, 1);
-    /* UNKNOWN: call_near_0697 - receives three AX words with AL set to 1Ch, 1, 1; no result tested. */
+    /* Resolved: draw_one_or_two_bitmaps_from_display_pair - receives three AX words with AL set to 1Ch, 1, 1; no result tested. */
     return call_near_0697(m, c, 0x05CB);
 }
 

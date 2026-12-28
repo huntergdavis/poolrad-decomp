@@ -12,8 +12,8 @@ enum {
     ARG_PAIR_INDEX = 0xE,
     ARG_ROW_INDEX = 0x10,
     RESULT_BYTE = -1,
-    DS_2844 = 0x2844, /* UNKNOWN: DS_2844 - first table byte at displacement 8*row + 2*pair. */
-    DS_2845 = 0x2845  /* UNKNOWN: DS_2845 - second table byte at the same displacement. */
+    PR_SHAPE_X_OFFSETS = 0x2844, /* Resolved: PR_SHAPE_X_OFFSETS - first table byte at displacement 8*row + 2*pair. */
+    PR_SHAPE_Y_OFFSETS = 0x2845  /* Resolved: PR_SHAPE_Y_OFFSETS - second table byte at the same displacement. */
 };
 
 static void copy_pair_byte(machine *m, cpu *c, uint16_t base, int output)
@@ -38,8 +38,8 @@ static void ovl_03c6_0000(machine *m, cpu *c)
     cmp8(c, row, 0);
     if (row != 0) {
         /* The first output may change an index used for the second lookup. */
-        copy_pair_byte(m, c, DS_2844, ARG_FIRST_OUT);
-        copy_pair_byte(m, c, DS_2845, ARG_SECOND_OUT);
+        copy_pair_byte(m, c, PR_SHAPE_X_OFFSETS, ARG_FIRST_OUT);
+        copy_pair_byte(m, c, PR_SHAPE_Y_OFFSETS, ARG_SECOND_OUT);
 
         c->di = les(m, c, c->ss, frame_address(c, ARG_FIRST_OUT));
         uint8_t first = rd8(m, c->es, c->di);

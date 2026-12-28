@@ -23,7 +23,7 @@ static void res_00ba_2686(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 0xA);
     push_frame_far_pointer(m, c, ARG_RECORD);
-    /* UNKNOWN: call_near_2637 - receives the record pointer; its AL is the final result */
+    /* Resolved: clear_four_character_runtime_target_bytes - receives the record pointer; its AL is the final result */
     if (!call_near_2637(m, c, 0x2696))
         return;
     frame_store8(m, c, LOCAL_SAVED_AL, get_al(c));
@@ -32,7 +32,7 @@ static void res_00ba_2686(machine *m, cpu *c)
     c->di = les(m, c, c->es, (uint16_t)(c->di + PR_CHARACTER_RUNTIME_LINK));
     wr8(m, c->es, (uint16_t)(c->di + PR_COMBAT_LINK_GUARDING_FLAG), 1);
 
-    /* UNKNOWN: call_near_1693 - takes the far address of the StrLoad copy; AL is discarded */
+    /* Resolved: show_timed_status_line_message - takes the far address of the StrLoad copy; AL is discarded */
     if (!dos16_call_copy_cs_literal_then_call(
             m, c, frame_address(c, LOCAL_GUARDING_TEXT), CS_GUARDING,
             0x26B5, call_0AF8_0B0B, 0x26B9, call_near_1693))

@@ -48,9 +48,9 @@ enum {
     DATA_START = 0x17,
 
     ROW_LAYOUT_SELECTOR = 0x4A1E,
-    /* UNKNOWN: DS_4A24 - far pointer used for the second span address when flag 4 is set.
-     * GUESS: background buffer; because the first address is the destination before drawing. */
-    DS_4A24 = 0x4A24,
+    /* Resolved: PR_AUX_BUFFER_PTR - far pointer used for the second span address when flag 4 is set.
+     * Earlier guess: background buffer; because the first address is the destination before drawing. */
+    PR_AUX_BUFFER_PTR = 0x4A24,
     DIRTY_ROWS = 0x4A28,
     DIRTY_LEFT_X = 0x4AD0,
     DIRTY_FIRST_OFFSET = 0x4C20,
@@ -291,9 +291,9 @@ static bool clip_top(machine *m, cpu *c)
     c->bx = c->dx;
     load_position_magnitude(m, c, Y_POSITION);
     cwd(c);
-    /* UNKNOWN: call_0AF8_0A5B - no stack arguments. DX:AX starts with the sign-extended
+    /* Resolved: SYSTEM.LongIntMultiply - no stack arguments. DX:AX starts with the sign-extended
      * magnitude word, BX:CX with width. Repeat with BX:CX = 8, then use AX as source offset.
-     * GUESS: multiplication; because skipping a band of eight rows takes eight widths. */
+     * Earlier guess: multiplication; because skipping a band of eight rows takes eight widths. */
     if (!call_0AF8_0A5B(m, c, 0x0ECC))
         return false;
     c->cx = 8;
@@ -464,8 +464,8 @@ static void extend_dirty_right(machine *m, cpu *c)
 static void locate_span(machine *m, cpu *c, int buffer, int offset)
 {
     c->ax = frame_word(m, c, offset);
-    if (buffer == DS_4A24)
-        c->di = les(m, c, c->ds, DS_4A24);
+    if (buffer == PR_AUX_BUFFER_PTR)
+        c->di = les(m, c, c->ds, PR_AUX_BUFFER_PTR);
     else
         c->di = les(m, c, c->ss, frame_address(c, buffer));
     c->di = add16(c, c->di, c->ax);
@@ -484,8 +484,8 @@ static bool call_span_pair(machine *m, cpu *c, int first, int first_offset,
     push_span_address(m, c, first, first_offset);
     push_span_address(m, c, second, second_offset);
     push_frame_word(m, c, (uint16_t)SPAN_BYTES);
-    /* UNKNOWN: call_0AF8_1685 - two far addresses and a word byte count; no result tested
-     * by the original. GUESS: byte copy; because the unmasked path passes source then
+    /* Resolved: SYSTEM.Move - two far addresses and a word byte count; no result tested
+     * by the original. Earlier guess: byte copy; because the unmasked path passes source then
      * destination and advances both by that count instead of blending individual bytes. */
     return call_0AF8_1685(m, c, return_ip);
 }
@@ -556,7 +556,7 @@ static bool draw_span(machine *m, cpu *c, bool shared_mask)
     uint8_t auxiliary = frame_byte(m, c, USE_AUX);
     cmp8(c, auxiliary, 0);
     if (auxiliary != 0) {
-        if (!call_span_pair(m, c, DEST_PTR, DEST_OFFSET, DS_4A24, AUX_OFFSET,
+        if (!call_span_pair(m, c, DEST_PTR, DEST_OFFSET, PR_AUX_BUFFER_PTR, AUX_OFFSET,
                             shared_mask ? 0x1391 : 0x1197))
             return false;
     }

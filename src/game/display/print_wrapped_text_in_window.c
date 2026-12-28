@@ -1,5 +1,5 @@
 /* RES_0709_0768 prints a far Pascal string in a window and updates its cursor.
- * Arguments: left, top, right, bottom, ARG_C, clear-first (low bytes of
+ * Arguments: left, top, right, bottom, PR_COLOR, clear-first (low bytes of
  * words), then the far string pointer. No scalar result. For nonempty text
  * repeat until the byte index exceeds the saved length. Inverted horizontal
  * bounds can keep a one-byte final word wrapping forever. */
@@ -21,7 +21,7 @@ enum {
     TOP_ROW = 0x12,
     RIGHT_COLUMN = 0x10,
     BOTTOM_ROW = 0xE,
-    ARG_C = 0xC, /* UNKNOWN: ARG_C - byte passed third to the glyph routine by 06A7 */
+    PR_COLOR = 0xC, /* Resolved: PR_COLOR - byte passed third to the glyph routine by 06A7 */
     CLEAR_FIRST = 0xA,
     MESSAGE_PTR = 6,
 
@@ -35,8 +35,8 @@ enum {
 
     CURSOR_COLUMN = 0x5E24,
     CURSOR_ROW = 0x5E25,
-    DS_0D16 = 0x0D16, /* UNKNOWN: DS_0D16 - source address for SYSTEM set expansion */
-    CS_074E = 0x074E, /* UNKNOWN: CS_074E - Pascal literal used when the window fills */
+    PR_WRAP_SCAN_SET_SOURCE = 0x0D16, /* Resolved: PR_WRAP_SCAN_SET_SOURCE - source address for SYSTEM set expansion */
+    PR_WINDOW_FULL_PROMPT = 0x074E, /* Resolved: PR_WINDOW_FULL_PROMPT - Pascal literal used when the window fills */
 };
 
 /* StrStore (RES_0709_0626): far source, local Pascal string, maximum length. */
@@ -170,14 +170,14 @@ static bool probe_character(machine *m, cpu *c, uint16_t expand_ip, uint16_t tes
 {
     push_byte_arg(m, c, frame_byte(m, c, MESSAGE + c->di));
     dos16_push_ss_di_offset(m, c, frame_address(c, SET_SLOT));
-    c->di = DS_0D16;
+    c->di = PR_WRAP_SCAN_SET_SOURCE;
     push_far_pointer(m, c, c->ds, c->di);
     push_word_arg(m, c, 0x0404);
     if (!call_0AF8_0D12(m, c, expand_ip))
         return false;
 
-    /* UNKNOWN: call_0AF8_0DC0 - consumes the character word and far pointer.
-     * GUESS: set membership test; because the character is paired with the expanded set. */
+    /* Resolved: SYSTEM.SetMembership - consumes the character word and far pointer.
+     * Earlier guess: set membership test; because the character is paired with the expanded set. */
     if (!call_0AF8_0DC0(m, c, test_ip))
         return false;
     /* FLAGS: 0DC0 supplies ZF directly, with no compared values visible here. */
@@ -277,13 +277,13 @@ static bool start_new_window(machine *m, cpu *c)
 {
     home_cursor(m, c);
     /* StrLoad copies the CS literal before the call to 0BF5. */
-    /* UNKNOWN: call_near_0BF5 - passed the word pushed with AL=0Dh
+    /* Resolved: prompt_on_status_line_for_key - passed the word pushed with AL=0Dh
      * and the far address SS:(BP-11Fh). No scalar result tested. */
     if (!DOS16_CALL_LITERAL_WITH_BYTE_ARGS(m, c, frame_address(c, LITERAL_SLOT),
-                                           CS_074E, 0x0995, call_0AF8_0B0B,
+                                           PR_WINDOW_FULL_PROMPT, 0x0995, call_0AF8_0B0B,
                                            0x0999, call_near_0BF5, 0x0D))
         return false;
-    /* UNKNOWN: call_0899_0104 - no stack arguments; no result tested before clearing */
+    /* Resolved: return_without_key_poll - no stack arguments; no result tested before clearing */
     if (!call_0899_0104(m, c, 0x099E))
         return false;
     if (!clear_window(m, c, 0x09B2))

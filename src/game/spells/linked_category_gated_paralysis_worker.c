@@ -26,7 +26,7 @@ static void ovl_0038_16bb(machine *m, cpu *c)
         push_frame_far_pointer(m, c, CHARACTER_PTR);
         push_word_arg(m, c, 0x3F);
         push_byte_arg(m, c, 0);
-        /* UNKNOWN: call_near_15EB - receives the character far pointer, word 003Fh and zero in AL. */
+        /* Resolved: announce_paralysis_and_request_effect_34h - receives the character far pointer, word 003Fh and zero in AL. */
         if (!call_near_15EB(m, c, 0x16E2))
             return;
     }

@@ -90,7 +90,7 @@ static void ovl_001c_0def(machine *m, cpu *c)
     c->ax = xor16(c, c->ax, c->ax);
     push16(m, c, c->ax);
     push_zero_extended_byte(m, c, frame_byte(m, c, RESULT_BYTE));
-    /* UNKNOWN: call_002B_0070 - takes zero then the widened result; no return value used */
+    /* Resolved: pr_rec_ecl_compare_words - takes zero then the widened result; no return value used */
     if (!call_002B_0070(m, c, 0x0E4C))
         return;
     if (!store_local_byte(m, c, DESTINATION, RESULT_BYTE, 0x0E5A))

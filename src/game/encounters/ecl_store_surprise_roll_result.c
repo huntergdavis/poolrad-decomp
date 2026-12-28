@@ -17,10 +17,10 @@ enum {
     SECOND_ROLL = -2,
     SLOT_INDEX = -3,
     RESULT_BYTE = -4,
-    LOCAL_5 = -5, /* UNKNOWN: LOCAL_5 - slot 4 byte, base of the first threshold */
-    LOCAL_6 = -6, /* UNKNOWN: LOCAL_6 - slot 3 byte, subtracted in the second threshold */
-    LOCAL_7 = -7, /* UNKNOWN: LOCAL_7 - slot 2 byte, base of the second threshold */
-    LOCAL_8 = -8, /* UNKNOWN: LOCAL_8 - slot 1 byte, subtracted in the first threshold */
+    PR_FIRST_THRESHOLD_BASE = -5, /* Resolved: PR_FIRST_THRESHOLD_BASE - slot 4 byte, base of the first threshold */
+    PR_SECOND_THRESHOLD_SUBTRAHEND = -6, /* Resolved: PR_SECOND_THRESHOLD_SUBTRAHEND - slot 3 byte, subtracted in the second threshold */
+    PR_SECOND_THRESHOLD_BASE = -7, /* Resolved: PR_SECOND_THRESHOLD_BASE - slot 2 byte, base of the second threshold */
+    PR_FIRST_THRESHOLD_SUBTRAHEND = -8, /* Resolved: PR_FIRST_THRESHOLD_SUBTRAHEND - slot 1 byte, subtracted in the first threshold */
     FIRST_THRESHOLD = -9,
     SECOND_THRESHOLD = -0xA,
 };
@@ -46,7 +46,7 @@ static bool read_four_bytes(machine *m, cpu *c)
         set_dl(c, get_al(c));
         dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, SLOT_INDEX));
         c->di = c->ax;
-        frame_store8(m, c, LOCAL_8 + c->di - 1, get_dl(c));
+        frame_store8(m, c, PR_FIRST_THRESHOLD_SUBTRAHEND + c->di - 1, get_dl(c));
 
         uint8_t slot = frame_byte(m, c, SLOT_INDEX);
         cmp8(c, slot, 4);
@@ -109,8 +109,8 @@ static void ovl_001c_16c9(machine *m, cpu *c)
     if (!read_four_bytes(m, c))
         return;
 
-    set_threshold(m, c, LOCAL_5, LOCAL_8, FIRST_THRESHOLD);
-    set_threshold(m, c, LOCAL_7, LOCAL_6, SECOND_THRESHOLD);
+    set_threshold(m, c, PR_FIRST_THRESHOLD_BASE, PR_FIRST_THRESHOLD_SUBTRAHEND, FIRST_THRESHOLD);
+    set_threshold(m, c, PR_SECOND_THRESHOLD_BASE, PR_SECOND_THRESHOLD_SUBTRAHEND, SECOND_THRESHOLD);
     if (!roll_d6(m, c, FIRST_ROLL, 0x1730))
         return;
     if (!roll_d6(m, c, SECOND_ROLL, 0x173E))

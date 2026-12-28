@@ -34,7 +34,7 @@ static bool display_selection(machine *m, cpu *c)
     push_live_member(m, c);
     PUSH_BYTE_ARGS(m, c, 4, 18);
     push_byte_arg(m, c, frame_byte(m, c, DISPLAY_FLAG));
-    /* UNKNOWN: call_00BA_0973 - takes the live member, x=4, y=18 and flag; result unused */
+    /* Resolved: display_record_11bh_byte_with_conditional_style - takes the live member, x=4, y=18 and flag; result unused */
     return call_00BA_0973(m, c, 0x206A);
 }
 

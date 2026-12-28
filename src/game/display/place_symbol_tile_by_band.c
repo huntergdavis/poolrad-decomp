@@ -15,12 +15,12 @@ DOS16_CALL_FAR(0AF8, 1685)
 DOS16_CALL_FAR(0464, 1951)
 
 enum {
-    ARG_6 = 6,      /* UNKNOWN: ARG_6 - flag passed only on the direct path, in the low byte of a pushed AX word */
+    PR_MASK_FLAGS = 6,      /* Resolved: PR_MASK_FLAGS - flag passed only on the direct path, in the low byte of a pushed AX word */
     USE_DIRECT = 8,
     TILE_NUMBER = 0x0A,
     ITEM = TILE_NUMBER,  /* The band subtraction updates the argument in place. */
-    ARG_C = 0x0C,   /* UNKNOWN: ARG_C - byte sign-extended and pushed after ARG_E for both placements */
-    ARG_E = 0x0E,   /* UNKNOWN: ARG_E - byte sign-extended for the first word pushed for placement */
+    PR_START_ROW_GROUP = 0x0C,   /* Resolved: PR_START_ROW_GROUP - byte sign-extended and pushed after ARG_E for both placements */
+    PR_LEFT_INSET = 0x0E,   /* Resolved: PR_LEFT_INSET - byte sign-extended for the first word pushed for placement */
     BAND = -1,
     KEY = -2,
     TILE_SET_SEG = -4,
@@ -30,7 +30,7 @@ enum {
     BITMAP_DATA = 0x17,
     INVALID_TILE_MESSAGE = 0x013A,
     BAND_BASES = 0x2722,
-    DS_4A20 = 0x4A20,  /* UNKNOWN: DS_4A20 - far object pointer pushed after the tile set on the direct path */
+    PR_DST_RECORD_PTR = 0x4A20,  /* Resolved: PR_DST_RECORD_PTR - far object pointer pushed after the tile set on the direct path */
     TILE_SETS = 0x5E3A,
     BLIT_OBJECT = 0x5E4E,
     OUTPUT = 0x8608
@@ -126,10 +126,10 @@ static bool select_band(machine *m, cpu *c)
 
 static void push_placement_words(machine *m, cpu *c)
 {
-    set_al(c, frame_byte(m, c, ARG_E));
+    set_al(c, frame_byte(m, c, PR_LEFT_INSET));
     cbw(c);
     push16(m, c, c->ax);
-    set_al(c, frame_byte(m, c, ARG_C));
+    set_al(c, frame_byte(m, c, PR_START_ROW_GROUP));
     cbw(c);
     push16(m, c, c->ax);
 }
@@ -139,11 +139,11 @@ static bool place_directly(machine *m, cpu *c)
     push_placement_words(m, c);
     /* The low item byte and the flag both keep AH from sign-extending ARG_C. */
     push_byte_arg(m, c, frame_byte(m, c, ITEM));
-    push_byte_arg(m, c, frame_byte(m, c, ARG_6));
+    push_byte_arg(m, c, frame_byte(m, c, PR_MASK_FLAGS));
     index_tile_set(m, c, BAND);
     push_far_pointer_at(m, c, c->ds, (uint16_t)(c->di + TILE_SETS));
-    push_far_pointer_at(m, c, c->ds, DS_4A20);
-    /* UNKNOWN: call_0464_08D4 - takes both objects, flag, item and placement words; no result tested */
+    push_far_pointer_at(m, c, c->ds, PR_DST_RECORD_PTR);
+    /* Resolved: compose_indexed_bitmap_tile_and_mark_dirty_rows - takes both objects, flag, item and placement words; no result tested */
     return call_0464_08D4(m, c, 0x024E);
 }
 

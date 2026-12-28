@@ -24,7 +24,7 @@ static void ovl_0086_1123(machine *m, cpu *c)
     push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
 
     /* StrLoad leaves the far pointer to the local copy on the stack. */
-    /* UNKNOWN: call_near_08C3 - consumes the five words and the pointer;
+    /* Resolved: apply_spell_to_target_list - consumes the five words and the pointer;
        the option meanings and the worker's effects are not established. */
     if (!DOS16_CALL_LITERAL_WITH_BYTE_ARGS(
             m, c, frame_address(c, LOCAL_TEXT), CS_TEXT,

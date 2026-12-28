@@ -1,6 +1,6 @@
 /* RES_00BA_1282: pass the far record at BP+6 to 11EA, then test byte +AA.
  * Return a byte in AL, initially zero and remapped only for nonzero +AA. */
-/* UNKNOWN: purpose - eight ranges of the byte from 11EA select nonzero results. */
+/* Resolved: map_strength_to_attack_adjustment - eight ranges of the byte from 11EA select nonzero results. */
 #include "dos16.h"
 #include "poolrad/readable/dos_helpers.h"
 

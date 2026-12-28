@@ -131,7 +131,7 @@ static bool insert_node(machine *m, cpu *c)
     dos16_les_di_push_pointer(m, c, c->ss, frame_address(c, LOC_NODE_OFF));
     push_word_arg(m, c, NODE_BYTES);
     push_byte_arg(m, c, 0);
-    /* UNKNOWN: call_0AF8_16A8 - receives the node address, size and zero; no result tested. */
+    /* Resolved: SYSTEM.FillChar - receives the node address, size and zero; no result tested. */
     if (!call_0AF8_16A8(m, c, 0x0897))
         return false;
 
@@ -176,7 +176,7 @@ static void ovl_0038_07e0(machine *m, cpu *c)
     cmp8(c, selector, 0);
     if (selector != 0 && node_present(m, c)) {
         push_record_and_node(m, c);
-        /* UNKNOWN: call_00BA_1509 - receives the record and matching node; no result tested. */
+        /* Resolved: unlink_and_release_character_sidecar_node - receives the record and matching node; no result tested. */
         if (!call_00BA_1509(m, c, 0x0857))
             return;
     }
@@ -189,7 +189,7 @@ static void ovl_0038_07e0(machine *m, cpu *c)
     }
 
     push_frame_far_pointer(m, c, ARG_RECORD);
-    /* UNKNOWN: call_00BA_0BB8 - receives the record on every normal path; no result tested. */
+    /* Resolved: rebuild_equipment_slots_and_derived_character_fields - receives the record on every normal path; no result tested. */
     if (!call_00BA_0BB8(m, c, 0x0912))
         return;
     LEAVE_FRAME(m, c, 0x0A);

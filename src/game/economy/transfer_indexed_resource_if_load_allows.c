@@ -68,8 +68,8 @@ static bool transfer_indexed_word(machine *m, cpu *c)
 
     /* The second call also receives Q, despite the store to P. */
     push_source_and_extra(m, c);
-    /* UNKNOWN: call_near_003A - takes (*QQ, EXTRA); no result consumed.
-     * GUESS: adds a record word; because callees.txt cites U7F_RECORD_WORD_ADD_003A.md. */
+    /* Resolved: add_to_character_encumbrance - takes (*QQ, EXTRA); no result consumed.
+     * Earlier guess: adds a record word; because callees.txt cites U7F_RECORD_WORD_ADD_003A.md. */
     return call_near_003A(m, c, 0x04EC);
 }
 

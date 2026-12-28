@@ -1,5 +1,5 @@
 /* RES_00BA_10E6: map byte +13 of the far record at BP+6 to a result in AL. */
-/* UNKNOWN: purpose - six unsigned ranges select a byte; all other inputs give zero. */
+/* Resolved: map_dexterity_to_first_armor_term - six unsigned ranges select a byte; all other inputs give zero. */
 #include "dos16.h"
 #include "poolrad/readable/dos_helpers.h"
 

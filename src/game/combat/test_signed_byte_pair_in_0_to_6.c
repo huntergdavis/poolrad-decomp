@@ -4,8 +4,8 @@
 #include "poolrad/readable/dos_helpers.h"
 
 enum {
-    ARG_8 = 8, /* UNKNOWN: ARG_8 - signed byte tested first against 0 and 6. */
-    ARG_6 = 6, /* UNKNOWN: ARG_6 - signed byte tested only if BP+8 is in range. */
+    PR_GRID_X = 8, /* Resolved: PR_GRID_X - signed byte tested first against 0 and 6. */
+    PR_GRID_Y = 6, /* Resolved: PR_GRID_Y - signed byte tested only if BP+8 is in range. */
     RESULT_BYTE = -1
 };
 
@@ -24,8 +24,8 @@ static bool signed_byte_in_range(machine *m, cpu *c, int argument, uint8_t maxim
 static void ovl_03c6_06e9(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 2);
-    bool in_range = signed_byte_in_range(m, c, ARG_8, 6) &&
-                    signed_byte_in_range(m, c, ARG_6, 6);
+    bool in_range = signed_byte_in_range(m, c, PR_GRID_X, 6) &&
+                    signed_byte_in_range(m, c, PR_GRID_Y, 6);
     frame_store8(m, c, RESULT_BYTE, in_range ? 1 : 0);
     set_al(c, frame_byte(m, c, RESULT_BYTE));
     LEAVE_FRAME(m, c, 4);

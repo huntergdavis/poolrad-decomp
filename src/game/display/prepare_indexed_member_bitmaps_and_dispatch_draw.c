@@ -19,8 +19,8 @@ enum {
     LOC_MEMBER_SEG = -0xA,
     PR_CHARACTER_PORTRAIT_SELECTOR_ONE = 0xBB, /* Resolved: PR_CHARACTER_PORTRAIT_SELECTOR_ONE - Character's first portrait selector feeding the paired-picture cache. */
     PR_CHARACTER_CLASS_PORTRAIT_SELECTOR = 0xBC, /* Resolved: PR_CHARACTER_CLASS_PORTRAIT_SELECTOR - Character's second, class-picture portrait selector feeding the paired-picture cache. */
-    DS_286F = 0x286F, /* UNKNOWN: DS_286F - byte table supplying the first cache argument. */
-    DS_287D = 0x287D, /* UNKNOWN: DS_287D - byte table supplying the second cache argument. */
+    PR_PICTURE_CACHE_ID_MAP = 0x286F, /* Resolved: PR_PICTURE_CACHE_ID_MAP - byte table supplying the first cache argument. */
+    PR_CLASS_PICTURE_CACHE_ID_MAP = 0x287D, /* Resolved: PR_CLASS_PICTURE_CACHE_ID_MAP - byte table supplying the second cache argument. */
     CS_SELECTOR_STRING = 0x4F8
 };
 
@@ -73,19 +73,19 @@ static bool load_member_portrait(machine *m, cpu *c)
     load_live_member(m, c);
     frame_store16(m, c, LOC_MEMBER_OFF, c->di);
     frame_store16(m, c, LOC_MEMBER_SEG, c->es);
-    if (!format_table_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, DS_286F, LOC_FIRST_STRING, 0x0571))
+    if (!format_table_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, PR_PICTURE_CACHE_ID_MAP, LOC_FIRST_STRING, 0x0571))
         return false;
-    if (!format_table_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, DS_287D, LOC_SECOND_STRING, 0x0598))
+    if (!format_table_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, PR_CLASS_PICTURE_CACHE_ID_MAP, LOC_SECOND_STRING, 0x0598))
         return false;
 
     /* The portrait cache receives the two table bytes, not the strings. */
-    push_byte_arg(m, c, lookup_member_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, DS_286F));
-    push_byte_arg(m, c, lookup_member_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, DS_287D));
+    push_byte_arg(m, c, lookup_member_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, PR_PICTURE_CACHE_ID_MAP));
+    push_byte_arg(m, c, lookup_member_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, PR_CLASS_PICTURE_CACHE_ID_MAP));
     if (!call_near_05D9(m, c, 0x05BE))
         return false;
 
     PUSH_BYTE_ARGS(m, c, 0x1C, 1, 1);
-    /* UNKNOWN: call_near_0697 - receives three AX words with AL set to 1Ch, 1, 1; no result tested. */
+    /* Resolved: draw_one_or_two_bitmaps_from_display_pair - receives three AX words with AL set to 1Ch, 1, 1; no result tested. */
     return call_near_0697(m, c, 0x05CB);
 }
 

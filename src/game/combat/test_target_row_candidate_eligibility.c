@@ -20,7 +20,7 @@ enum {
     LIST_INDEX = -7,
     LIST_LIMIT = -8,
 
-    DS_3207 = 0x3207,  /* UNKNOWN: DS_3207 - unsigned row byte required to be at least the level. */
+    PR_TARGET_LEVEL_LIMIT = 0x3207,  /* Resolved: PR_TARGET_LEVEL_LIMIT - unsigned row byte required to be at least the level. */
     DS_3208 = 0x3208,  /* UNKNOWN: DS_3208 - zero accepts a row other than 3 without filtering. */
     ROW_RADIUS = 0x3209,
     FILTERED_SLOTS = 0x6DE4,
@@ -97,7 +97,7 @@ static bool filter_slots(machine *m, cpu *c)
 {
     push_frame_far_pointer(m, c, ARG_RECORD);
     push_byte_arg(m, c, frame_byte(m, c, ARG_ROW));
-    /* UNKNOWN: call_0096_002F - takes the row in AL of the pushed word; AX feeds the target filter. */
+    /* Resolved: compute_scaled_target_row_byte - takes the row in AL of the pushed word; AX feeds the target filter. */
     if (!call_0096_002F(m, c, 0x0354))
         return false;
     push16(m, c, c->ax);
@@ -122,7 +122,7 @@ static bool filter_slots(machine *m, cpu *c)
 static bool check_target_row(machine *m, cpu *c)
 {
     frame_store8(m, c, ACCEPTED, 0);
-    set_al(c, row_byte(m, c, DS_3207));
+    set_al(c, row_byte(m, c, PR_TARGET_LEVEL_LIMIT));
     uint8_t level = frame_byte(m, c, ARG_LEVEL);
     cmp8(c, get_al(c), level);
     if (get_al(c) < level)

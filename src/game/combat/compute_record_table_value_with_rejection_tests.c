@@ -18,7 +18,7 @@ enum {
     LOCAL_8 = ROW_COPY + 10,  /* UNKNOWN: LOCAL_8 - second unsigned factor of the initial product. */
     LOCAL_7 = ROW_COPY + 11,  /* UNKNOWN: LOCAL_7 - signed byte doubled if positive. */
     LOCAL_4 = ROW_COPY + 14,  /* UNKNOWN: LOCAL_4 - bit 3 enables the adjustment from row byte 5. */
-    DS_5582 = 0x5582,         /* UNKNOWN: DS_5582 - table of 16-byte rows indexed by P[2Eh]. */
+    PR_RECORD_VALUE_ROW_TABLE = 0x5582,         /* Resolved: PR_RECORD_VALUE_ROW_TABLE - table of 16-byte rows indexed by P[2Eh]. */
 
     PR_ITEM_TYPE = 0x2E,    /* Resolved: PR_ITEM_TYPE - Item type/table-row index, also tested for 0x55. */
     PR_ITEM_MODIFIER = 0x32,    /* Resolved: PR_ITEM_MODIFIER - Item modifier, added to intermediate value at eight times the reread byte. */
@@ -39,7 +39,7 @@ static bool copy_selected_row(machine *m, cpu *c)
     c->di = c->ax;
     set_cl(c, 4);
     c->di = shl16(c, c->di, get_cl(c));
-    c->di = add16(c, c->di, DS_5582);
+    c->di = add16(c, c->di, PR_RECORD_VALUE_ROW_TABLE);
     push_far_pointer(m, c, c->ds, c->di);
     dos16_push_ss_di_offset(m, c, frame_address(c, ROW_COPY));
     push_word_arg(m, c, 16);

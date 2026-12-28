@@ -13,7 +13,7 @@ enum {
     PRINTER_BP = 6,
 
     /* Slots relative to the printer's BP, not ours. */
-    ARG_C = 0xC, /* UNKNOWN: ARG_C - byte passed third to the glyph routine */
+    PR_COLOR = 0xC, /* Resolved: PR_COLOR - byte passed third to the glyph routine */
     MESSAGE = -0x100,
     CHAR_INDEX = -0x103,
     WORD_END = -0x104,
@@ -57,7 +57,7 @@ static bool draw_current_glyph(machine *m, cpu *c)
 {
     push_byte_arg(m, c, rd8(m, c->ds, CURSOR_COLUMN));
     push_byte_arg(m, c, rd8(m, c->ds, CURSOR_ROW));
-    push_byte_arg(m, c, printer_byte(m, c, ARG_C));
+    push_byte_arg(m, c, printer_byte(m, c, PR_COLOR));
     push_byte_arg(m, c, 1);
     push_byte_arg(m, c, current_character(m, c));
     push_byte_arg(m, c, 1);

@@ -25,11 +25,11 @@ static bool clear_region(machine *m, cpu *c, uint16_t segment, uint16_t ret_ip)
 }
 
 static bool fill_screen_rectangle(machine *m, cpu *c,
-    uint8_t fifth_arg, /* UNKNOWN: fifth_arg - fifth byte for 00B7, 0 on the first fill and 1 on the second.
-                        * GUESS: page number; because 00B7 calls the page selector 00A0. */
+    uint8_t PR_REQUESTED_PAGE, /* Resolved: PR_REQUESTED_PAGE - fifth byte for 00B7, 0 on the first fill and 1 on the second.
+                        * Earlier guess: page number; because 00B7 calls the page selector 00A0. */
     uint16_t ret_ip)
 {
-    PUSH_BYTE_ARGS(m, c, 0, 0, 0x27, 0x18, fifth_arg, 0);
+    PUSH_BYTE_ARGS(m, c, 0, 0, 0x27, 0x18, PR_REQUESTED_PAGE, 0);
     return call_near_00B7(m, c, ret_ip);
 }
 

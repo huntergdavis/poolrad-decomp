@@ -110,8 +110,8 @@ static bool prepare_name(machine *m, cpu *c)
                                               NAME_PREFIX, 0x0099, str_load))
         return false;
     dos16_push_ss_di_offset(m, c, frame_address(c, NUMBER_TEXT));
-    /* UNKNOWN: call_0AF8_0B98 - takes a far string address; no scalar result tested.
-     * GUESS: appends to the loaded string; because successive calls supply the
+    /* Resolved: SYSTEM.StrCat - takes a far string address; no scalar result tested.
+     * Earlier guess: appends to the loaded string; because successive calls supply the
      * parts of the error line before a single Write. */
     return call_0AF8_0B98(m, c, 0x00A3);
 }
@@ -168,7 +168,7 @@ static bool load_symbol_set(machine *m, cpu *c)
     if (tile_set_is_nil(m, c, SLOT) && !report_load_error(m, c))
         return false;
 
-    /* UNKNOWN: call_0899_0104 - no stack arguments or result test; follows a successful load */
+    /* Resolved: return_without_key_poll - no stack arguments or result test; follows a successful load */
     return call_0899_0104(m, c, 0x0134);
 }
 

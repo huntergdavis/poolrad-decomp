@@ -1,5 +1,5 @@
 /* OVL_0038_29D9: five unused argument words, discarded on return.
- * UNKNOWN: purpose - if bit 1 of DS:6819 is set, call +0000 with AL zero.
+ * Resolved: flag_bit_1_unconditional_pending_clear - if bit 1 of DS:6819 is set, call +0000 with AL zero.
  * The caller tests no return value. */
 #include "dos16.h"
 #include "ds_names.h"
@@ -22,7 +22,7 @@ static void ovl_0038_29d9(machine *m, cpu *c)
     set_al(c, and8(c, get_al(c), CALL_MASK));
     if (test_al(m, c) != 0) {
         push_byte_arg(m, c, 0);
-        /* UNKNOWN: call_near_0000 - takes the AX word with AH preserved; no result tested. */
+        /* Resolved: clear_pending_damage_and_effect_for_zero_or_matching_key - takes the AX word with AH preserved; no result tested. */
         if (!call_near_0000(m, c, 0x29EC))
             return;
     }

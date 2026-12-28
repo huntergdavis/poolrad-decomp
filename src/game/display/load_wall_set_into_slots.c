@@ -27,10 +27,10 @@ enum {
     RECORD_COUNT = -0x10, FILE_SUFFIX = -0x12, NOTICE_KEY = -0x13,
     RECORD_LIMIT = -0x15, FILE_NAME = -0x113, EXTENSION = -0x118,
 
-    DS_2722 = 0x2722, /* UNKNOWN: DS_2722 - slot-indexed words; subtract slot one's word for the piece delta */
+    PR_BAND_BASES = 0x2722, /* Resolved: PR_BAND_BASES - slot-indexed words; subtract slot one's word for the piece delta */
     DS_272C = 0x272C, /* UNKNOWN: DS_272C - unsigned word threshold for adjusting a piece byte */
     WALL_PIECES = 0x6A58, SLOT_BLOCK_IDS = 0x6AAE, SLOT_NUMBERS = 0x6AB0,
-    DS_8608 = 0x8608, /* UNKNOWN: DS_8608 - address pushed for Writeln before the notice is written */
+    PR_OUTPUT = 0x8608, /* Resolved: PR_OUTPUT - address pushed for Writeln before the notice is written */
 
     WALLDEF_LITERAL = 0x0DB4, DAX_LITERAL = 0x0DBC,
     LOAD_NOTICE = 0x0DC1, VALID_SLOTS = 0x0DE8,
@@ -104,7 +104,7 @@ static bool report_load_failure(machine *m, cpu *c)
     /* Restore video mode, Write the notice, then Writeln and ReadKey. */
     if (!call_0464_00FF(m, c, 0x0E98))
         return false;
-    c->di = DS_8608;
+    c->di = PR_OUTPUT;
     push_far_pointer(m, c, c->ds, c->di);
     push_cs_pointer(m, c, LOAD_NOTICE);
     c->ax = xor16(c, c->ax, c->ax);
@@ -126,8 +126,8 @@ static void set_piece_delta(machine *m, cpu *c)
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, FIRST_SLOT));
     c->di = c->ax;
     c->di = shl16(c, c->di, 1);
-    c->ax = rd16(m, c->ds, (uint16_t)(c->di + DS_2722));
-    c->ax = sub16(c, c->ax, rd16(m, c->ds, DS_2722 + 2));
+    c->ax = rd16(m, c->ds, (uint16_t)(c->di + PR_BAND_BASES));
+    c->ax = sub16(c, c->ax, rd16(m, c->ds, PR_BAND_BASES + 2));
     frame_store16(m, c, PIECE_DELTA, c->ax);
 }
 
@@ -277,7 +277,7 @@ static bool pass_record_to_40c(machine *m, cpu *c)
     }
     current_slot_ax(m, c);
     push16(m, c, c->ax);
-    /* UNKNOWN: call_0428_0025 - U40C:003B takes the ID word then slot word; result unused */
+    /* Resolved: load_8x8_symbol_set_into_slot - U40C:003B takes the ID word then slot word; result unused */
     return call_0428_0025(m, c, return_ip);
 }
 

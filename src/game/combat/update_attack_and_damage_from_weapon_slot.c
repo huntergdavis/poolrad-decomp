@@ -31,7 +31,7 @@ enum {
     PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER = 0x119, /* Resolved: PR_CHARACTER_PRIMARY_DAMAGE_MODIFIER - Primary damage modifier byte seeded and adjusted on nonnil weapon-slot path. */
 
     DS_558B = 0x558B, /* UNKNOWN: DS_558B - byte column copied to +115h */
-    DS_558C = 0x558C, /* UNKNOWN: DS_558C - byte column copied to +117h */
+    PR_WEAPON_DAMAGE_DIE_SIDES = 0x558C, /* Resolved: PR_WEAPON_DAMAGE_DIE_SIDES - byte column copied to +117h */
     DS_558D = 0x558D, /* UNKNOWN: DS_558D - starting byte for +119h */
 };
 
@@ -82,7 +82,7 @@ static void add_al_to_119(machine *m, cpu *c)
 static bool apply_pair_adjustments(machine *m, cpu *c, uint16_t ret_1282, uint16_t ret_1325)
 {
     push_frame_far_pointer(m, c, CHARACTER);
-    /* UNKNOWN: call_near_1282 - takes the far character pointer; AL adjusts +110h */
+    /* Resolved: map_strength_to_attack_adjustment - takes the far character pointer; AL adjusts +110h */
     if (!call_near_1282(m, c, ret_1282))
         return false;
     add_al_to_110(m, c);
@@ -101,7 +101,7 @@ static bool initialize_adjusted_bytes(machine *m, cpu *c)
     dos16_les_di_write_al(m, c, c->ss, frame_address(c, CHARACTER), PR_CHARACTER_ATTACK_RATING);
     if (table_flag(m, c, 2)) {
         push_frame_far_pointer(m, c, CHARACTER);
-        /* UNKNOWN: call_near_1168 - takes the far character pointer; AL adjusts +110h */
+        /* Resolved: map_dexterity_to_combat_adjustment - takes the far character pointer; AL adjusts +110h */
         if (!call_near_1168(m, c, 0x005C))
             return false;
         add_al_to_110(m, c);
@@ -195,7 +195,7 @@ static bool update_from_slot_zero(machine *m, cpu *c)
     add_al_to_110(m, c);
 
     copy_table_byte(m, c, DS_558B, PR_CHARACTER_WORKING_DICE_COUNT_INDEX_ONE);
-    copy_table_byte(m, c, DS_558C, PR_CHARACTER_DAMAGE_DIE_SIDES);
+    copy_table_byte(m, c, PR_WEAPON_DAMAGE_DIE_SIDES, PR_CHARACTER_DAMAGE_DIE_SIDES);
     return true;
 }
 

@@ -9,8 +9,8 @@ DOS16_CALL_FAR(00BA, 2199)
 
 enum {
     ARG_ZERO_INDEX_OUT = 6,
-    ARG_A = 0xA,  /* UNKNOWN: ARG_A - byte added to the table value before division by 8. */
-    ARG_C = 0xC,  /* UNKNOWN: ARG_C - byte offset added to five times the linked byte at +15. */
+    PR_BASE_DIRECTION = 0xA,  /* Resolved: PR_BASE_DIRECTION - byte added to the table value before division by 8. */
+    PR_TRY_INDEX = 0xC,  /* Resolved: PR_TRY_INDEX - byte offset added to five times the linked byte at +15. */
     ARG_OBJECT = 0xE,
     STEP_ALLOWED = -1,
     EFFECT_CURSOR = -5,
@@ -24,7 +24,7 @@ enum {
     PR_MOVEMENT_DIRECTION_ROW = 0x15,    /* Resolved: PR_MOVEMENT_DIRECTION_ROW - Combat-step direction-offset table row selector in the linked movement object. */
     FIELD_6 = 6,        /* UNKNOWN: FIELD_6 - unsigned byte tested against the base and scaled thresholds. */
     DS_02AE = 0x02AE,   /* UNKNOWN: DS_02AE - table of byte addends with row stride 5. */
-    DS_2744 = 0x2744,   /* UNKNOWN: DS_2744 - base threshold byte at four times the returned index. */
+    PR_CLASS_WEIGHTS = 0x2744,   /* Resolved: PR_CLASS_WEIGHTS - base threshold byte at four times the returned index. */
 };
 
 static uint8_t linked_byte(machine *m, cpu *c, uint16_t field)
@@ -36,7 +36,7 @@ static uint8_t linked_byte(machine *m, cpu *c, uint16_t field)
 
 static void compute_remainder(machine *m, cpu *c)
 {
-    dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, ARG_C));
+    dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, PR_TRY_INDEX));
     c->dx = c->ax;
     dos16_zero_extend_byte_ax(c, linked_byte(m, c, PR_MOVEMENT_DIRECTION_ROW));
     c->di = c->ax;
@@ -51,7 +51,7 @@ static void compute_remainder(machine *m, cpu *c)
     /* Both bytes are zero-extended; the signed division of their sum by 8 fits. */
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, TABLE_ADDEND));
     c->dx = c->ax;
-    dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, ARG_A));
+    dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, PR_BASE_DIRECTION));
     c->ax = add16(c, c->ax, c->dx);
     cwd(c);
     c->cx = 8;
@@ -68,7 +68,7 @@ static uint8_t base_threshold(machine *m, cpu *c)
     c->di = c->ax;
     c->di = shl16(c, c->di, 1);
     c->di = shl16(c, c->di, 1);
-    return rd8(m, c->ds, (uint16_t)(c->di + DS_2744));
+    return rd8(m, c->ds, (uint16_t)(c->di + PR_CLASS_WEIGHTS));
 }
 
 static void scale_threshold(machine *m, cpu *c)
@@ -172,7 +172,7 @@ static void ovl_0031_0675(machine *m, cpu *c)
     push_byte_arg(m, c, frame_byte(m, c, REMAINDER));
     dos16_push_ss_di_offset(m, c, frame_address(c, LOCAL_8));
     dos16_push_ss_di_offset(m, c, frame_address(c, TABLE_INDEX));
-    /* UNKNOWN: call_03E0_0070 - takes object, remainder and two byte addresses; tests use both outputs. */
+    /* Resolved: scan_slot_shape_for_cell_class_and_other_occupant - takes object, remainder and two byte addresses; tests use both outputs. */
     if (!call_03E0_0070(m, c, 0x06DF) || !check_threshold(m, c))
         return;
     set_al(c, frame_byte(m, c, STEP_ALLOWED));
