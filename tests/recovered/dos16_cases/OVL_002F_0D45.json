@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_0D45",
- "source": "src/recovered/overlay_u2f_handler_0d45_dos16.c",
- "symbol": "pr_ovl_002f_0d45",
+ "source": "src/game/combat/gate_attack_and_store_runtime_target_pointer.c",
+ "symbol": "pr_gate_attack_and_store_runtime_target_pointer",
  "unit": 47,
  "start": 3397,
  "end": 3582,

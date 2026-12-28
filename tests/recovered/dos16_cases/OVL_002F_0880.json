@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_0880",
- "source": "src/recovered/overlay_u2f_handler_0880_dos16.c",
- "symbol": "pr_ovl_002f_0880",
+ "source": "src/game/combat/process_party_and_check_battle_continuation.c",
+ "symbol": "pr_process_party_and_check_battle_continuation",
  "unit": 47,
  "start": 2176,
  "end": 2484,

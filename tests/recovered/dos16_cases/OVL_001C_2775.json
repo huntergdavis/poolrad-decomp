@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_2775",
- "source": "src/recovered/overlay_u1c_handler_2775_dos16.c",
- "symbol": "pr_ovl_001c_2775",
+ "source": "src/game/encounters/ecl_damage.c",
+ "symbol": "pr_ecl_damage",
  "unit": 28,
  "start": 10101,
  "end": 10914,

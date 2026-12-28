@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_0D63",
- "source": "src/recovered/overlay_u9e_handler_0d63_dos16.c",
- "symbol": "pr_ovl_009e_0d63",
+ "source": "src/game/combat/roll_and_test_indexed_save_threshold.c",
+ "symbol": "pr_roll_and_test_indexed_save_threshold",
  "unit": 158,
  "start": 3427,
  "end": 3555,

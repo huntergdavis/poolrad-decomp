@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_0C6A",
- "source": "src/recovered/overlay_u5e_handler_0c6a_dos16.c",
- "symbol": "pr_ovl_005e_0c6a",
+ "source": "src/game/combat/choose_combat_notice_then_clear_linked_bytes.c",
+ "symbol": "pr_choose_combat_notice_then_clear_linked_bytes",
  "unit": 94,
  "start": 3178,
  "end": 3363,

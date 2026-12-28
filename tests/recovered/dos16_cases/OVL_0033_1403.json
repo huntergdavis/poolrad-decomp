@@ -1,7 +1,7 @@
 {
  "id": "OVL_0033_1403",
- "source": "src/recovered/overlay_u33_handler_1403_dos16.c",
- "symbol": "pr_ovl_0033_1403",
+ "source": "src/game/combat/test_both_signed_axes_outside_11_by_6.c",
+ "symbol": "pr_test_both_signed_axes_outside_11_by_6",
  "unit": 51,
  "start": 5123,
  "end": 5172,

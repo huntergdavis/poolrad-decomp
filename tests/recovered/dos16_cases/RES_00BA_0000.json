@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_0000",
- "source": "src/recovered/resident_00ba_0000_dos16.c",
- "symbol": "pr_res_00ba_0000",
+ "source": "src/game/combat/update_attack_and_damage_from_weapon_slot.c",
+ "symbol": "pr_update_attack_and_damage_from_weapon_slot",
  "segment": 186,
  "start": 0,
  "end": 507,

@@ -478,25 +478,25 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/slow_poison_gated_cleanup.c
                                     src/recovered/overlay_u38_handler_0b1b_dos16.c
                                     src/game/spells/haste_associated_node_counter_modifier.c
-                                    src/recovered/overlay_u33_handler_1244_dos16.c
+                                    src/game/combat/allocate_battle_grid_and_dispatch_builder.c
                                     src/recovered/overlay_u38_handler_09c0_dos16.c
                                     src/game/spells/disease_linked_strength_loss_stage.c
-                                    src/recovered/overlay_u9e_handler_0c4f_dos16.c
-                                    src/recovered/overlay_u9e_handler_0d63_dos16.c
+                                    src/game/combat/test_modified_roll_plus_argument_against_record_byte.c
+                                    src/game/combat/roll_and_test_indexed_save_threshold.c
                                     src/recovered/overlay_u3c6_handler_00e3_dos16.c
                                     src/game/spells/step_party_spell_countdowns_at_tick_threshold.c
                                     src/recovered/overlay_u5e_handler_3b93_dos16.c
                                     src/recovered/overlay_u86_handler_331a_dos16.c
                                     src/recovered/overlay_u31_handler_0fc1_dos16.c
                                     src/recovered/overlay_u6c_handler_1f37_dos16.c
-                                    src/recovered/overlay_u1c_handler_12c6_dos16.c
-                                    src/recovered/overlay_u1c_handler_1435_dos16.c
-                                    src/recovered/overlay_u1c_handler_1629_dos16.c
+                                    src/game/encounters/ecl_store_party_strength_score.c
+                                    src/game/encounters/ecl_query_party_statistics_or_sidecar.c
+                                    src/game/encounters/ecl_store_party_byte_2f_match_results.c
                                     src/recovered/overlay_u25_handler_1fb1_dos16.c
                                     src/recovered/overlay_u2f_handler_0131_dos16.c
-                                    src/recovered/overlay_u33_handler_0000_dos16.c
-                                    src/recovered/overlay_u33_handler_0d13_dos16.c
-                                    src/recovered/overlay_u33_handler_0e9e_dos16.c
+                                    src/game/combat/roll_to_rewrite_grid_cells_with_byte_16h.c
+                                    src/game/combat/roll_to_rewrite_eligible_vertical_grid_pairs.c
+                                    src/game/combat/rewrite_eligible_grid_cells_by_dice_bands.c
                                     src/recovered/overlay_u38_handler_0cc3_dos16.c
                                     src/game/spells/dispatch_effect_update_on_bit_match_or_decrement_counters.c
                                     src/game/spells/weigh_tagged_record_entries_and_store_tier.c
@@ -508,7 +508,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_0709_01df_dos16.c
                                     src/recovered/resident_0709_0768_dos16.c
                                     src/recovered/resident_0899_0104_dos16.c
-                                    src/recovered/overlay_u5e_handler_1bf8_dos16.c
+                                    src/game/combat/select_neighbor_occupant_or_fallback_record.c
                                     src/recovered/overlay_u5e_handler_2574_dos16.c
                                     src/recovered/overlay_u6c_handler_0000_dos16.c
                                     src/recovered/overlay_u6c_handler_408c_dos16.c
@@ -516,7 +516,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u40c_handler_015d_dos16.c
                                     src/recovered/resident_00ba_01fb_dos16.c
                                     src/recovered/resident_00ba_03a0_dos16.c
-                                    src/recovered/resident_00ba_1168_dos16.c
+                                    src/game/combat/map_dexterity_to_combat_adjustment.c
                                     src/recovered/resident_00ba_11ea_dos16.c
                                     src/recovered/resident_0709_05eb_dos16.c
                                     src/recovered/overlay_u77_handler_189d_dos16.c
@@ -526,14 +526,14 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/res_0464_1951_dos16.c
                                     src/recovered/res_0464_1b52_dos16.c
                                     src/recovered/resident_0802_050f_dos16.c
-                                    src/recovered/overlay_u1c_handler_01a3_dos16.c
+                                    src/game/encounters/ecl_arithmetic_ops.c
                                     src/recovered/overlay_u1c_handler_125d_dos16.c
-                                    src/recovered/overlay_u1c_handler_2c03_dos16.c
+                                    src/game/encounters/ecl_store_party_record_byte_search_result.c
                                     src/recovered/overlay_u23_handler_0239_dos16.c
                                     src/recovered/overlay_u25_handler_1153_dos16.c
-                                    src/recovered/overlay_u33_handler_012b_dos16.c
-                                    src/recovered/overlay_u33_handler_02ba_dos16.c
-                                    src/recovered/overlay_u33_handler_0bde_dos16.c
+                                    src/game/combat/lookup_facing_cell_code_with_edge_fallback.c
+                                    src/game/combat/stamp_grid_block_with_selector_details.c
+                                    src/game/combat/roll_to_stamp_diagonal_grid_pairs.c
                                     src/game/spells/clear_high_bits_on_selected_record_nodes.c
                                     src/recovered/overlay_u7d_handler_02f2_dos16.c
                                     src/game/spells/list_eligible_spell_slots_for_current_object.c
@@ -543,16 +543,16 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_00ba_0282_dos16.c
                                     src/recovered/resident_0802_0040_dos16.c
                                     src/recovered/overlay_u31_handler_128d_dos16.c
-                                    src/recovered/overlay_u5e_handler_32e6_dos16.c
+                                    src/game/combat/build_and_copy_aim_candidates_to_parent_frame.c
                                     src/recovered/overlay_u77_handler_050d_dos16.c
                                     src/recovered/overlay_u20_handler_0355_dos16.c
-                                    src/recovered/overlay_u25_handler_07bc_dos16.c
+                                    src/game/encounters/resolve_ecl_class1_load_hook.c
                                     src/recovered/overlay_u25_handler_1df0_dos16.c
                                     src/recovered/overlay_u31_handler_02eb_dos16.c
-                                    src/recovered/overlay_u33_handler_040f_dos16.c
-                                    src/recovered/overlay_u33_handler_0615_dos16.c
-                                    src/recovered/overlay_u33_handler_08a4_dos16.c
-                                    src/recovered/overlay_u33_handler_1577_dos16.c
+                                    src/game/combat/stamp_grid_pattern_at_column_offsets_1_2.c
+                                    src/game/combat/stamp_grid_pattern_at_column_offsets_5_6.c
+                                    src/game/combat/classify_grid_class_byte_into_generation_flags.c
+                                    src/game/combat/search_rings_for_combat_slot_placement.c
                                     src/game/spells/decode_and_conditionally_exchange_record_byte_pair.c
                                     src/recovered/overlay_u38_handler_2002_dos16.c
                                     src/game/spells/sort_active_record_entries_by_low_seven_bits.c
@@ -567,12 +567,12 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_0464_15c7_dos16.c
                                     src/recovered/overlay_u25_handler_0756_dos16.c
                                     src/recovered/overlay_u31_handler_0255_dos16.c
-                                    src/recovered/overlay_u31_handler_0675_dos16.c
+                                    src/game/combat/test_combat_step_against_scan_and_scaled_threshold.c
                                     src/recovered/overlay_u31_handler_0f4f_dos16.c
-                                    src/recovered/overlay_u33_handler_01ad_dos16.c
-                                    src/recovered/overlay_u33_handler_0377_dos16.c
-                                    src/recovered/overlay_u33_handler_1403_dos16.c
-                                    src/recovered/overlay_u33_handler_1434_dos16.c
+                                    src/game/combat/or_facing_cell_code_with_neighbour.c
+                                    src/game/combat/stamp_grid_square_at_column_offsets_3_4.c
+                                    src/game/combat/test_both_signed_axes_outside_11_by_6.c
+                                    src/game/combat/claim_available_combat_placement_cell.c
                                     src/recovered/overlay_u5e_handler_263d_dos16.c
                                     src/game/map/try_door_p_action.c
                                     src/game/spells/zero_tagged_record_entries_and_tier.c
@@ -594,28 +594,28 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u3c2_handler_01a0_dos16.c
                                     src/recovered/overlay_u3c2_handler_02cc_dos16.c
                                     src/recovered/overlay_u3c2_handler_0422_dos16.c
-                                    src/recovered/overlay_u3c2_handler_057b_dos16.c
-                                    src/recovered/overlay_u3c2_handler_0909_dos16.c
+                                    src/game/combat/test_grid_target_against_directional_region.c
+                                    src/game/combat/build_and_sort_combat_slot_candidates.c
                                     src/recovered/overlay_u40c_handler_003b_dos16.c
-                                    src/recovered/overlay_u1c_handler_0126_dos16.c
-                                    src/recovered/overlay_u1c_handler_0234_dos16.c
-                                    src/recovered/overlay_u1c_handler_0a09_dos16.c
-                                    src/recovered/overlay_u1c_handler_0a9f_dos16.c
-                                    src/recovered/overlay_u1c_handler_0b52_dos16.c
-                                    src/recovered/overlay_u1c_handler_0ebc_dos16.c
-                                    src/recovered/overlay_u1c_handler_271f_dos16.c
-                                    src/recovered/overlay_u1c_handler_2b14_dos16.c
-                                    src/recovered/overlay_u1c_handler_2e7d_dos16.c
-                                    src/recovered/overlay_u25_handler_0136_dos16.c
-                                    src/recovered/overlay_u25_handler_0411_dos16.c
-                                    src/recovered/overlay_u25_handler_0a74_dos16.c
-                                    src/recovered/overlay_u25_handler_0e0c_dos16.c
+                                    src/game/encounters/ecl_compare.c
+                                    src/game/encounters/ecl_random.c
+                                    src/game/encounters/ecl_print_operand_with_optional_window_clear.c
+                                    src/game/encounters/ecl_return.c
+                                    src/game/encounters/ecl_conditional_skip.c
+                                    src/game/encounters/ecl_store_value_at_base_plus_offset.c
+                                    src/game/encounters/advance_ecl_pc_and_request_delay.c
+                                    src/game/encounters/clear_ecl_text_box_and_mark_cleared.c
+                                    src/game/encounters/draw_ecl_addressed_glyph_run.c
+                                    src/game/encounters/read_tagged_ecl_operand_value.c
+                                    src/game/encounters/allocate_monster_record_and_export_chain_pointers.c
+                                    src/game/encounters/apply_ecl_class1_special_store_hook.c
+                                    src/game/encounters/load_ecl_word_by_address_class.c
                                     src/recovered/overlay_u25_handler_12fb_dos16.c
                                     src/recovered/overlay_u25_handler_1951_dos16.c
                                     src/recovered/overlay_u25_handler_1cc3_dos16.c
-                                    src/recovered/overlay_u2f_handler_0000_dos16.c
+                                    src/game/combat/release_battle_resources_and_rebind_procvar.c
                                     src/recovered/overlay_u2f_handler_122b_dos16.c
-                                    src/recovered/overlay_u33_handler_0b97_dos16.c
+                                    src/game/combat/store_horizontal_grid_pair_and_increment_counter.c
                                     src/game/spells/effect_slot_16_noop.c
                                     src/game/spells/gate_threshold_100_avoidance_by_selected_target.c
                                     src/game/spells/effect_slot_54_noop.c
@@ -670,16 +670,16 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u3b9_handler_04f9_dos16.c
                                     src/recovered/overlay_u3c6_handler_0000_dos16.c
                                     src/recovered/overlay_u3c6_handler_0068_dos16.c
-                                    src/recovered/overlay_u3c6_handler_04be_dos16.c
+                                    src/game/combat/read_bounded_combat_map_and_slot_cell_bytes.c
                                     src/recovered/overlay_u3c6_handler_06e9_dos16.c
                                     src/recovered/overlay_u3ce_handler_00f1_dos16.c
-                                    src/recovered/resident_00ba_0000_dos16.c
+                                    src/game/combat/update_attack_and_damage_from_weapon_slot.c
                                     src/recovered/resident_00ba_0973_dos16.c
                                     src/game/spells/test_helplessness_effect_keys.c
                                     src/recovered/resident_00ba_1037_dos16.c
-                                    src/recovered/resident_00ba_10e6_dos16.c
-                                    src/recovered/resident_00ba_1282_dos16.c
-                                    src/recovered/resident_00ba_1325_dos16.c
+                                    src/game/combat/map_dexterity_to_first_armor_term.c
+                                    src/game/combat/map_strength_to_attack_adjustment.c
+                                    src/game/combat/map_strength_to_primary_damage_adjustment.c
                                     src/recovered/resident_00ba_13ab_dos16.c
                                     src/game/spells/clear_first_matching_active_character_spell_slot.c
                                     src/recovered/resident_00ba_17e3_dos16.c
@@ -713,16 +713,16 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/dispatch_paralysis_notice_with_zero_options.c
                                     src/game/spells/dispatch_invisibility_notice_with_zero_options.c
                                     src/game/spells/dispatch_reading_notice_with_ffh_and_one_options.c
-                                    src/recovered/overlay_u1c_handler_00f4_dos16.c
-                                    src/recovered/overlay_u1c_handler_0111_dos16.c
-                                    src/recovered/overlay_u1c_handler_0292_dos16.c
-                                    src/recovered/overlay_u1c_handler_0aed_dos16.c
-                                    src/recovered/overlay_u1c_handler_0def_dos16.c
+                                    src/game/encounters/ecl_goto.c
+                                    src/game/encounters/ecl_gosub.c
+                                    src/game/encounters/ecl_save_value.c
+                                    src/game/encounters/ecl_compare_and.c
+                                    src/game/encounters/ecl_bitwise_and_or.c
                                     src/recovered/overlay_u1c_handler_0e5e_dos16.c
-                                    src/recovered/overlay_u1c_handler_13d7_dos16.c
-                                    src/recovered/overlay_u1c_handler_16c9_dos16.c
-                                    src/recovered/overlay_u1c_handler_18f8_dos16.c
-                                    src/recovered/overlay_u1c_handler_266a_dos16.c
+                                    src/game/encounters/store_party_query_results_in_ecl_variables.c
+                                    src/game/encounters/ecl_store_surprise_roll_result.c
+                                    src/game/encounters/ecl_indexed_goto_or_gosub.c
+                                    src/game/encounters/find_ecl_item_in_party_and_set_compare_flags.c
                                     src/game/spells/charm_person_side_state_callback.c
                                     src/recovered/overlay_u38_handler_05eb_dos16.c
                                     src/game/spells/spiritual_hammer_item_list_callback.c
@@ -748,20 +748,20 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/halve_or_clear_pending_damage_from_target_bytes.c
                                     src/game/spells/clear_item_byte_and_dispatch_actor_update_on_nibble_mismatch.c
                                     src/game/spells/clear_record_byte_34h_and_show_gated_notice.c
-                                    src/recovered/overlay_u25_handler_1ea6_dos16.c
-                                    src/recovered/overlay_u33_handler_0221_dos16.c
+                                    src/game/encounters/skip_ecl_statement_by_opcode_operand_count.c
+                                    src/game/combat/store_encoded_glyph_in_bounded_grid_cell.c
                                     src/game/spells/increment_check_byte_for_matches_in_four_linked_string_rows.c
                                     src/recovered/overlay_u7f_handler_0a01_dos16.c
-                                    src/recovered/overlay_u20_handler_11ac_dos16.c
-                                    src/recovered/overlay_u25_handler_0000_dos16.c
-                                    src/recovered/overlay_u25_handler_01b6_dos16.c
-                                    src/recovered/overlay_u25_handler_0341_dos16.c
+                                    src/game/combat/count_combat_records_and_dispatch_removal_or_sidecar_release.c
+                                    src/game/encounters/load_tagged_ecl_operands.c
+                                    src/game/encounters/initialize_ecl_script_state.c
+                                    src/game/encounters/load_ecl_block_payload_into_script_buffer.c
                                     src/recovered/overlay_u25_handler_0482_dos16.c
-                                    src/recovered/overlay_u25_handler_0c77_dos16.c
-                                    src/recovered/overlay_u25_handler_0f53_dos16.c
-                                    src/recovered/overlay_u33_handler_0810_dos16.c
-                                    src/recovered/overlay_u33_handler_11b4_dos16.c
-                                    src/recovered/overlay_u33_handler_12e1_dos16.c
+                                    src/game/encounters/store_classified_ecl_value.c
+                                    src/game/encounters/store_ecl_string_by_address_class.c
+                                    src/game/combat/stamp_party_neighbourhood_grid.c
+                                    src/game/combat/fill_battle_grid_and_run_dice_passes.c
+                                    src/game/combat/allocate_and_initialize_combat_attachment_for_party_records.c
                                     src/game/spells/clear_pending_damage_and_effect_for_zero_or_matching_key.c
                                     src/game/spells/append_effect_payload_if_681fh_clear.c
                                     src/recovered/overlay_u38_handler_101d_dos16.c
@@ -772,7 +772,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/clear_tagged_entry_state_for_party.c
                                     src/recovered/overlay_u6c_handler_3291_dos16.c
                                     src/recovered/overlay_u6f_handler_032f_dos16.c
-                                    src/recovered/overlay_u6f_handler_0ec4_dos16.c
+                                    src/game/encounters/load_monster_record_and_linked_data.c
                                     src/recovered/overlay_u6f_handler_1446_dos16.c
                                     src/recovered/overlay_u77_handler_27df_dos16.c
                                     src/recovered/overlay_u7d_handler_047a_dos16.c
@@ -792,14 +792,14 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u3b6_handler_0000_dos16.c
                                     src/recovered/overlay_u3b9_handler_048f_dos16.c
                                     src/recovered/overlay_u3b9_handler_05d9_dos16.c
-                                    src/recovered/overlay_u3c6_handler_03a0_dos16.c
+                                    src/game/combat/rebuild_combat_occupancy_and_relative_coordinates.c
                                     src/recovered/overlay_u3c6_handler_071a_dos16.c
-                                    src/recovered/overlay_u3c6_handler_0cb9_dos16.c
-                                    src/recovered/overlay_u3c6_handler_10a7_dos16.c
+                                    src/game/combat/scan_slot_shape_for_cell_class_and_other_occupant.c
+                                    src/game/combat/try_combat_slot_placement_and_rebuild_occupancy.c
                                     src/recovered/overlay_u3ce_handler_014e_dos16.c
                                     src/recovered/overlay_u3ce_handler_04fc_dos16.c
                                     src/recovered/resident_00ba_1693_dos16.c
-                                    src/recovered/resident_00ba_2228_dos16.c
+                                    src/game/combat/apply_record_damage.c
                                     src/recovered/resident_00ba_2433_dos16.c
                                     src/recovered/resident_00ba_26c2_dos16.c
                                     src/recovered/resident_0464_0111_dos16.c
@@ -815,11 +815,11 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_0802_095d_dos16.c
                                     src/recovered/resident_0899_0000_dos16.c
                                     src/recovered/resident_0899_0059_dos16.c
-                                    src/recovered/overlay_u5e_handler_0191_dos16.c
+                                    src/game/combat/roll_scale_and_dispatch_pending_attack_damage.c
                                     src/recovered/overlay_u3b0_handler_0d9a_dos16.c
                                     src/game/spells/collect_spell_target_pointers_by_row_mode.c
                                     src/recovered/overlay_u77_handler_1cee_dos16.c
-                                    src/recovered/overlay_u1c_handler_1ef8_dos16.c
+                                    src/game/encounters/ecl_run_encounter_choice_loop.c
                                     src/recovered/overlay_u6c_handler_056c_dos16.c
                                     src/recovered/overlay_u20_handler_0000_dos16.c
                                     src/recovered/resident_0464_2632_dos16.c
@@ -840,7 +840,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u9e_handler_02fa_dos16.c
                                     src/recovered/overlay_u86_handler_3092_dos16.c
                                     src/recovered/overlay_u19_handler_00fd_dos16.c
-                                    src/recovered/overlay_u25_handler_054e_dos16.c
+                                    src/game/encounters/load_ecl_picture_with_state_gates.c
                                     src/recovered/overlay_u25_handler_1a6f_dos16.c
                                     src/recovered/overlay_u6f_handler_01b8_dos16.c
                                     src/recovered/overlay_u6f_handler_02ae_dos16.c
@@ -848,22 +848,22 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u6a_handler_0fbc_dos16.c
                                     src/recovered/overlay_u6f_handler_1602_dos16.c
                                     src/recovered/overlay_u17_handler_0627_dos16.c
-                                    src/recovered/overlay_u1c_handler_0450_dos16.c
-                                    src/recovered/overlay_u1c_handler_2775_dos16.c
+                                    src/game/encounters/ecl_load_monsters_and_append_party_records.c
+                                    src/game/encounters/ecl_damage.c
                                     src/recovered/overlay_u1c_handler_32f8_dos16.c
-                                    src/recovered/overlay_u20_handler_04c9_dos16.c
+                                    src/game/combat/process_post_combat_party_state_and_conditional_awards.c
                                     src/recovered/overlay_u2f_handler_031a_dos16.c
-                                    src/recovered/overlay_u5e_handler_0712_dos16.c
-                                    src/recovered/overlay_u5e_handler_08b2_dos16.c
-                                    src/recovered/overlay_u5e_handler_1406_dos16.c
-                                    src/recovered/overlay_u5e_handler_1e16_dos16.c
+                                    src/game/combat/step_combatant_and_redraw_position.c
+                                    src/game/combat/probe_combat_step_candidates.c
+                                    src/game/combat/resolve_attack_hits_and_report_outcome.c
+                                    src/game/combat/resolve_aim_target_and_publish_coordinates.c
                                     src/game/map/bash_door.c
                                     src/game/map/dispatch_map_move_and_obstacle.c
                                     src/recovered/overlay_u6c_handler_42ed_dos16.c
                                     src/recovered/overlay_u7f_handler_0ceb_dos16.c
                                     src/recovered/overlay_u3b0_handler_03bd_dos16.c
-                                    src/recovered/overlay_u3c6_handler_0e11_dos16.c
-                                    src/recovered/overlay_u31_handler_13ca_dos16.c
+                                    src/game/combat/clear_combat_slot_shape_and_rebuild_map.c
+                                    src/game/combat/select_and_ready_combat_equipment.c
                                     src/recovered/overlay_u6f_handler_069e_dos16.c
                                     src/recovered/overlay_u77_handler_004a_dos16.c
                                     src/recovered/overlay_u77_handler_0ef8_dos16.c
@@ -888,26 +888,26 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_08ae_181a_dos16.c
                                     src/recovered/overlay_u16_handler_0042_dos16.c
                                     src/recovered/overlay_u16_handler_00ac_dos16.c
-                                    src/recovered/overlay_u2f_handler_007a_dos16.c
-                                    src/recovered/overlay_u33_handler_19f5_dos16.c
+                                    src/game/combat/run_battle_turn_loop_and_cleanup.c
+                                    src/game/combat/populate_combatant_slots_for_battle_placement.c
                                     src/game/spells/dispatch_selected_spell.c
-                                    src/recovered/overlay_u86_handler_30d9_dos16.c
+                                    src/game/combat/prepare_and_dispatch_breath_area_attack.c
                                     src/game/spells/effect_dispatch.c
                                     src/recovered/resident_0000_00f6_dos16.c
                                     src/recovered/resident_0709_0000_dos16.c
-                                    src/recovered/overlay_u1c_handler_19b0_dos16.c
+                                    src/game/encounters/ecl_populate_treasure_totals_and_items.c
                                     src/recovered/overlay_u1e_handler_0510_dos16.c
                                     src/recovered/overlay_u31_handler_0b3c_dos16.c
                                     src/recovered/overlay_u77_handler_0ab3_dos16.c
                                     src/game/spells/dispatch_level_drain_result.c
-                                    src/recovered/overlay_u2f_handler_09df_dos16.c
+                                    src/game/combat/dispatch_combat_move_attack_direction.c
                                     src/recovered/overlay_u20_handler_0ecd_dos16.c
                                     src/game/spells/apply_restoration_quotient_and_update_record_slot.c
                                     src/recovered/overlay_u5e_handler_2908_dos16.c
                                     src/recovered/overlay_u1e_handler_09d7_dos16.c
                                     src/recovered/overlay_u23_handler_0030_dos16.c
                                     src/recovered/overlay_u31_handler_07f2_dos16.c
-                                    src/recovered/overlay_u5e_handler_0e82_dos16.c
+                                    src/game/combat/attack_listed_sweep_targets.c
                                     src/recovered/overlay_u5e_handler_116a_dos16.c
                                     src/recovered/overlay_u6a_handler_05a4_dos16.c
                                     src/game/spells/select_and_mark_scroll_spells_for_scribing.c
@@ -917,26 +917,26 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u77_handler_24a7_dos16.c
                                     src/game/spells/run_spell_choice_selector_and_return_choice_byte.c
                                     src/game/spells/trace_and_apply_line_area_effect.c
-                                    src/recovered/overlay_u5e_handler_37e4_dos16.c
+                                    src/game/combat/retain_or_select_combat_target_record.c
                                     src/game/map/dispatch_exploration_map_keys.c
                                     src/recovered/overlay_u77_handler_14d0_dos16.c
                                     src/recovered/resident_00ba_0442_dos16.c
                                     src/recovered/overlay_u3c6_handler_07d4_dos16.c
-                                    src/recovered/overlay_u1c_handler_10d1_dos16.c
+                                    src/game/encounters/ecl_run_horizontal_menu_and_store_choice.c
                                     src/recovered/overlay_u25_handler_156d_dos16.c
                                     src/game/spells/select_and_dispatch_memorized_spell.c
                                     src/recovered/overlay_u6c_handler_33e7_dos16.c
                                     src/recovered/overlay_u7d_handler_03d5_dos16.c
                                     src/game/spells/roll_to_remove_eligible_effect_nodes.c
                                     src/recovered/overlay_u23_handler_053e_dos16.c
-                                    src/recovered/overlay_u5e_handler_3558_dos16.c
+                                    src/game/combat/choose_combat_aim_target_or_square.c
                                     src/recovered/overlay_u6c_handler_306d_dos16.c
                                     src/recovered/overlay_u86_handler_2764_dos16.c
                                     src/recovered/resident_042b_00a4_dos16.c
-                                    src/recovered/overlay_u1c_handler_1db1_dos16.c
-                                    src/recovered/overlay_u31_handler_000f_dos16.c
-                                    src/recovered/overlay_u31_handler_10d7_dos16.c
-                                    src/recovered/overlay_u5e_handler_1884_dos16.c
+                                    src/game/encounters/ecl_apply_coin_and_item_loss.c
+                                    src/game/combat/run_combatant_turn_action_sequence.c
+                                    src/game/combat/check_combat_morale.c
+                                    src/game/combat/resolve_combat_weapon_attack.c
                                     src/recovered/overlay_u5e_handler_1b1e_dos16.c
                                     src/game/spells/select_and_queue_spells_for_memorization.c
                                     src/recovered/overlay_u6a_handler_18e5_dos16.c
@@ -944,22 +944,22 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/scribe_item_spell_or_scan_pending_scribing.c
                                     src/recovered/overlay_u86_handler_08c3_dos16.c
                                     src/game/spells/apply_hold_effect_to_eligible_targets.c
-                                    src/recovered/overlay_u9e_handler_1344_dos16.c
+                                    src/game/combat/apply_and_report_effect_scaled_damage.c
                                     src/recovered/overlay_u3bd_handler_0000_dos16.c
                                     src/recovered/resident_00ba_09e3_dos16.c
                                     src/recovered/resident_00ba_255b_dos16.c
                                     src/recovered/resident_00ba_1feb_dos16.c
-                                    src/recovered/overlay_u5e_handler_0d23_dos16.c
+                                    src/game/combat/update_combat_attack_count.c
                                     src/recovered/resident_00ba_0767_dos16.c
                                     src/recovered/overlay_u2f_handler_10f6_dos16.c
                                     src/recovered/overlay_u1e_handler_00bf_dos16.c
-                                    src/recovered/overlay_u2f_handler_01f6_dos16.c
+                                    src/game/combat/prepare_active_combatant_and_dispatch_turn.c
                                     src/recovered/resident_03f1_0000_dos16.c
                                     src/recovered/overlay_u3b0_handler_1140_dos16.c
                                     src/recovered/overlay_u75_handler_06b3_dos16.c
                                     src/recovered/overlay_u17_handler_0206_dos16.c
                                     src/recovered/overlay_u2f_handler_0e45_dos16.c
-                                    src/recovered/overlay_u5e_handler_2aa0_dos16.c
+                                    src/game/combat/prompt_for_combat_aim_option.c
                                     src/recovered/overlay_u3b9_handler_0050_dos16.c
                                     src/recovered/overlay_u3b9_handler_0070_dos16.c
                                     src/recovered/overlay_u3b9_handler_0697_dos16.c
@@ -967,11 +967,11 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u6a_handler_1780_dos16.c
                                     src/game/spells/lookup_and_dispatch_member_effect_key.c
                                     src/recovered/overlay_u6a_handler_1c59_dos16.c
-                                    src/recovered/overlay_u5e_handler_0627_dos16.c
+                                    src/game/combat/dispatch_attacks_from_filtered_slots.c
                                     src/recovered/overlay_u1e_handler_0d09_dos16.c
                                     src/recovered/overlay_u20_handler_0916_dos16.c
                                     src/recovered/overlay_u20_handler_0d38_dos16.c
-                                    src/recovered/overlay_u5e_handler_3389_dos16.c
+                                    src/game/combat/cycle_combat_slot_list_and_optionally_trace_selection.c
                                     src/recovered/overlay_u6f_handler_0aec_dos16.c
                                     src/recovered/overlay_u6a_handler_1a97_dos16.c
                                     src/game/spells/dispatch_slot_linked_effect_cleanup_or_update.c
@@ -979,7 +979,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u75_handler_02a4_dos16.c
                                     src/game/spells/filter_sleep_targets_by_rolled_budget.c
                                     src/recovered/overlay_u77_handler_0608_dos16.c
-                                    src/recovered/overlay_u5e_handler_02f9_dos16.c
+                                    src/game/combat/report_attack_result_and_run_cleanup.c
                                     src/game/spells/clear_last_matching_item_spell_slot_and_decrement_byte.c
                                     src/game/spells/remove_all_effect_nodes_with_key_19h.c
                                     src/recovered/resident_0464_00ff_dos16.c
@@ -992,11 +992,11 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/conditional_spiritual_hammer_key_removal.c
                                     src/recovered/overlay_u3c6_handler_0105_dos16.c
                                     src/recovered/resident_0464_00cf_dos16.c
-                                    src/recovered/overlay_u25_handler_0511_dos16.c
+                                    src/game/encounters/load_and_draw_ecl_picture_by_selectors.c
                                     src/recovered/overlay_u38_handler_0bcf_dos16.c
                                     src/game/spells/remove_effects_for_sixteen_table_keys.c
                                     src/game/spells/request_removal_for_two_record_effect_keys.c
-                                    src/recovered/overlay_u1c_handler_3171_dos16.c
+                                    src/game/encounters/run_ecl_interpreter_loop.c
                                     src/recovered/overlay_u3b9_handler_0000_dos16.c
                                     src/recovered/overlay_u3b6_handler_0207_dos16.c
                                     src/recovered/overlay_u25_handler_1788_dos16.c
@@ -1015,29 +1015,29 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/snake_charm_spell_wrapper.c
                                     src/game/spells/temple_cure_disease.c
                                     src/recovered/overlay_u3d2_handler_0004_dos16.c
-                                    src/recovered/overlay_u1c_handler_2ccf_dos16.c
+                                    src/game/encounters/dispatch_ecl_address_selected_actions.c
                                     src/recovered/overlay_u75_handler_0006_dos16.c
                                     src/recovered/overlay_u23_handler_0361_dos16.c
                                     src/recovered/overlay_u20_handler_0c06_dos16.c
                                     src/recovered/overlay_u9e_handler_0026_dos16.c
                                     src/recovered/overlay_u31_handler_0545_dos16.c
                                     src/recovered/overlay_u31_handler_03e4_dos16.c
-                                    src/recovered/overlay_u1c_handler_0c74_dos16.c
+                                    src/game/encounters/ecl_load_files_or_pieces.c
                                     src/recovered/overlay_u3c6_handler_0127_dos16.c
                                     src/recovered/overlay_u77_handler_1f52_dos16.c
-                                    src/recovered/overlay_u2f_handler_0666_dos16.c
+                                    src/game/combat/prompt_combat_menu_key.c
                                     src/recovered/overlay_u6c_handler_35be_dos16.c
                                     src/recovered/resident_00ba_290b_dos16.c
                                     src/recovered/overlay_u3ce_handler_01c8_dos16.c
-                                    src/recovered/overlay_u1c_handler_31b4_dos16.c
+                                    src/game/encounters/run_ecl_entry_cycle_until_repeat_flag_clears.c
                                     src/recovered/overlay_u20_handler_0b14_dos16.c
                                     src/recovered/overlay_u20_handler_12e8_dos16.c
                                     src/recovered/overlay_u20_handler_1527_dos16.c
-                                    src/recovered/overlay_u2f_handler_0880_dos16.c
+                                    src/game/combat/process_party_and_check_battle_continuation.c
                                     src/recovered/overlay_u38_handler_0233_dos16.c
                                     src/game/spells/apply_petrifying_gaze_with_reflection_check.c
                                     src/recovered/overlay_u5e_handler_26b0_dos16.c
-                                    src/recovered/overlay_u5e_handler_2c3d_dos16.c
+                                    src/game/combat/prepare_aim_target_and_optionally_attack.c
                                     src/game/spells/check_spell_action_and_report_refusal.c
                                     src/recovered/overlay_u6f_handler_0482_dos16.c
                                     src/recovered/overlay_u6f_handler_1262_dos16.c
@@ -1046,7 +1046,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u7d_handler_0c9a_dos16.c
                                     src/recovered/overlay_u86_handler_1f41_dos16.c
                                     src/recovered/overlay_u9e_handler_0ae7_dos16.c
-                                    src/recovered/overlay_u9e_handler_0f06_dos16.c
+                                    src/game/combat/announce_and_remove_character_from_combat.c
                                     src/recovered/overlay_u3b4_handler_0000_dos16.c
                                     src/recovered/overlay_u3c6_handler_0996_dos16.c
                                     src/recovered/resident_00ba_2b5e_dos16.c
@@ -1064,14 +1064,14 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_0802_0212_dos16.c
                                     src/recovered/resident_0802_0425_dos16.c
                                     src/recovered/resident_0899_0122_dos16.c
-                                    src/recovered/overlay_u1c_handler_0951_dos16.c
-                                    src/recovered/overlay_u1c_handler_0994_dos16.c
-                                    src/recovered/overlay_u1c_handler_25cb_dos16.c
-                                    src/recovered/overlay_u1c_handler_2ac1_dos16.c
-                                    src/recovered/overlay_u1c_handler_2b33_dos16.c
+                                    src/game/encounters/ecl_prompt_for_number_and_store.c
+                                    src/game/encounters/read_ecl_string_input_and_store_destination.c
+                                    src/game/encounters/ecl_store_parlay_option_value.c
+                                    src/game/encounters/read_ecl_slot_and_dispatch_clock_advance.c
+                                    src/game/encounters/run_ecl_who_party_selection.c
                                     src/recovered/overlay_u1c_handler_2dd3_dos16.c
-                                    src/recovered/overlay_u2f_handler_0d45_dos16.c
-                                    src/recovered/overlay_u2f_handler_0fff_dos16.c
+                                    src/game/combat/gate_attack_and_store_runtime_target_pointer.c
+                                    src/game/combat/combat_bandage_action.c
                                     src/game/spells/show_training_notice_and_request_effect_07h.c
                                     src/recovered/overlay_u38_handler_0a65_dos16.c
                                     src/game/spells/gated_effect_node_healing_and_notice.c
@@ -1082,7 +1082,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/request_effect_66h_if_get_up_returns_zero.c
                                     src/recovered/overlay_u38_handler_28bf_dos16.c
                                     src/game/spells/shared_payload_key_effect_remove_apply_adapter.c
-                                    src/recovered/overlay_u5e_handler_0c6a_dos16.c
+                                    src/game/combat/choose_combat_notice_then_clear_linked_bytes.c
                                     src/recovered/overlay_u5e_handler_1085_dos16.c
                                     src/game/spells/set_rake_parameters_and_dispatch_linked_target.c
                                     src/game/spells/run_camp_magic_command_menu.c
@@ -1097,11 +1097,11 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u9e_handler_1081_dos16.c
                                     src/recovered/overlay_u3b0_handler_10d1_dos16.c
                                     src/game/spells/gaze_driven_charm_effect_application.c
-                                    src/recovered/overlay_u1c_handler_03b4_dos16.c
-                                    src/recovered/overlay_u1c_handler_0856_dos16.c
-                                    src/recovered/overlay_u1c_handler_0f08_dos16.c
-                                    src/recovered/overlay_u1c_handler_2b7e_dos16.c
-                                    src/recovered/overlay_u1c_handler_2e10_dos16.c
+                                    src/game/encounters/ecl_clamp_and_dispatch_monster_setup.c
+                                    src/game/encounters/ecl_handle_picture_request_or_clear.c
+                                    src/game/encounters/ecl_run_vertical_menu_and_store_result.c
+                                    src/game/encounters/ecl_set_active_record_bytes_84_and_10e.c
+                                    src/game/encounters/ecl_dispatch_program_selection.c
                                     src/recovered/overlay_u1e_handler_0013_dos16.c
                                     src/game/spells/temple_cure_blindness.c
                                     src/game/spells/temple_stone_to_flesh.c
@@ -1129,14 +1129,14 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/roll_2d4_plus_two_healing_wrapper.c
                                     src/recovered/overlay_u3b4_handler_016d_dos16.c
                                     src/recovered/overlay_u3c6_handler_1298_dos16.c
-                                    src/recovered/overlay_u1c_handler_0001_dos16.c
-                                    src/recovered/overlay_u1c_handler_02e0_dos16.c
-                                    src/recovered/overlay_u1c_handler_0817_dos16.c
-                                    src/recovered/overlay_u1c_handler_2aa2_dos16.c
+                                    src/game/encounters/ecl_exit.c
+                                    src/game/encounters/ecl_select_active_party_record_by_index.c
+                                    src/game/encounters/decrement_ecl_approach_counter_and_update_display.c
+                                    src/game/encounters/handle_ecl_sprite_off_request.c
                                     src/recovered/overlay_u1e_handler_0401_dos16.c
                                     src/game/spells/temple_neutralize_poison.c
                                     src/game/spells/temple_remove_curse.c
-                                    src/recovered/overlay_u25_handler_20cc_dos16.c
+                                    src/game/encounters/show_ecl_damage_notice_and_forward_amount.c
                                     src/recovered/overlay_u31_handler_0203_dos16.c
                                     src/game/spells/silence_target_state_callback.c
                                     src/recovered/overlay_u38_handler_0fac_dos16.c
@@ -1150,8 +1150,8 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u38_handler_23c2_dos16.c
                                     src/game/spells/clear_node_byte_and_dispatch_fall_notice_on_marked_record.c
                                     src/game/spells/run_gated_acid_spit_effect.c
-                                    src/recovered/overlay_u5e_handler_0000_dos16.c
-                                    src/recovered/overlay_u5e_handler_2998_dos16.c
+                                    src/game/combat/initialize_character_combat_runtime_fields.c
+                                    src/game/combat/confirm_ally_attack_and_mark_party_state_on_yes.c
                                     src/recovered/overlay_u6c_handler_34df_dos16.c
                                     src/game/spells/cast_bless_spell.c
                                     src/game/spells/dispatch_curse_notice_with_active_record_predicate.c
@@ -1173,17 +1173,17 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/map/load_3d_map_geometry.c
                                     src/game/spells/apply_healing.c
                                     src/game/spells/run_fireball_associated_spell_path.c
-                                    src/recovered/overlay_u33_handler_1e31_dos16.c
-                                    src/recovered/overlay_u1c_handler_179b_dos16.c
+                                    src/game/combat/initialize_battle_grid_and_party_state.c
+                                    src/game/encounters/ecl_enter_combat.c
                                     src/recovered/overlay_u5e_handler_2414_dos16.c
                                     src/recovered/overlay_u38_handler_0058_dos16.c
                                     src/game/map/commit_wrapped_party_step.c
-                                    src/recovered/overlay_u9e_handler_1869_dos16.c
+                                    src/game/combat/update_getting_up_record_if_placement_admits.c
                                     src/recovered/overlay_u3ce_handler_0022_dos16.c
                                     src/recovered/overlay_u1c_handler_0bd1_dos16.c
                                     src/game/spells/tick_party_scribe_and_memorize_delays.c
-                                    src/recovered/overlay_u9e_handler_0cb7_dos16.c
-                                    src/recovered/overlay_u3c6_handler_0af8_dos16.c
+                                    src/game/combat/roll_modified_check_against_threshold.c
+                                    src/game/combat/update_combat_runtime_byte_09.c
                                     src/recovered/overlay_u38_handler_1ba8.c
                                     src/recovered/overlay_u38_handler_23c2.c
                                     src/recovered/overlay_u38_handler_23ec.c

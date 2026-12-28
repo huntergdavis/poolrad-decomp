@@ -1,7 +1,7 @@
 {
  "id": "OVL_0033_11B4",
- "source": "src/recovered/overlay_u33_handler_11b4_dos16.c",
- "symbol": "pr_ovl_0033_11b4",
+ "source": "src/game/combat/fill_battle_grid_and_run_dice_passes.c",
+ "symbol": "pr_fill_battle_grid_and_run_dice_passes",
  "unit": 51,
  "start": 4532,
  "end": 4652,

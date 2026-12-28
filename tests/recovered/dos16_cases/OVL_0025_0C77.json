@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_0C77",
- "source": "src/recovered/overlay_u25_handler_0c77_dos16.c",
- "symbol": "pr_ovl_0025_0c77",
+ "source": "src/game/encounters/store_classified_ecl_value.c",
+ "symbol": "pr_store_classified_ecl_value",
  "unit": 37,
  "start": 3191,
  "end": 3596,

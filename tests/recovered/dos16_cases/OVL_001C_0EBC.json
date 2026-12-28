@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_0EBC",
- "source": "src/recovered/overlay_u1c_handler_0ebc_dos16.c",
- "symbol": "pr_ovl_001c_0ebc",
+ "source": "src/game/encounters/ecl_store_value_at_base_plus_offset.c",
+ "symbol": "pr_ecl_store_value_at_base_plus_offset",
  "unit": 28,
  "start": 3772,
  "end": 3848,

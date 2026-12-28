@@ -51,16 +51,16 @@ The checker validates the per-body SHA-256 in each
 
 | Row | Group | Bytes | Cases | Instructions | Directions | Call sites refused | Ordered accesses |
 |---|---|---:|---:|---:|---:|---:|---|
-| [`OVL_001C_00F4`](../../src/recovered/overlay_u1c_handler_00f4_dos16.c) | V2-01 | 29 | 6 | 13/13 | 0/0 | 2/2 | match |
-| [`OVL_001C_0111`](../../src/recovered/overlay_u1c_handler_0111_dos16.c) | V2-01 | 21 | 6 | 10/10 | 0/0 | 2/2 | match |
-| [`OVL_001C_0292`](../../src/recovered/overlay_u1c_handler_0292_dos16.c) | V2-01 | 78 | 14 | 30/30 | 2/2 | 5/5 | match |
-| [`OVL_001C_0AED`](../../src/recovered/overlay_u1c_handler_0aed_dos16.c) | V2-01 | 101 | 64 | 40/40 | 6/6 | 3/3 | match |
-| [`OVL_001C_0DEF`](../../src/recovered/overlay_u1c_handler_0def_dos16.c) | V2-01 | 111 | 17 | 43/43 | 2/2 | 6/6 | match |
+| [`OVL_001C_00F4`](../../src/game/encounters/ecl_goto.c) | V2-01 | 29 | 6 | 13/13 | 0/0 | 2/2 | match |
+| [`OVL_001C_0111`](../../src/game/encounters/ecl_gosub.c) | V2-01 | 21 | 6 | 10/10 | 0/0 | 2/2 | match |
+| [`OVL_001C_0292`](../../src/game/encounters/ecl_save_value.c) | V2-01 | 78 | 14 | 30/30 | 2/2 | 5/5 | match |
+| [`OVL_001C_0AED`](../../src/game/encounters/ecl_compare_and.c) | V2-01 | 101 | 64 | 40/40 | 6/6 | 3/3 | match |
+| [`OVL_001C_0DEF`](../../src/game/encounters/ecl_bitwise_and_or.c) | V2-01 | 111 | 17 | 43/43 | 2/2 | 6/6 | match |
 | [`OVL_001C_0E5E`](../../src/recovered/overlay_u1c_handler_0e5e_dos16.c) | V2-01 | 94 | 10 | 35/35 | 0/0 | 6/6 | match |
-| [`OVL_001C_13D7`](../../src/recovered/overlay_u1c_handler_13d7_dos16.c) | V2-01 | 94 | 8 | 32/32 | 0/0 | 4/4 | match |
-| [`OVL_001C_16C9`](../../src/recovered/overlay_u1c_handler_16c9_dos16.c) | V2-01 | 198 | 9 | 84/84 | 8/8 | 5/5 | match |
-| [`OVL_001C_18F8`](../../src/recovered/overlay_u1c_handler_18f8_dos16.c) | V2-01 | 149 | 17 | 57/57 | 8/8 | 6/6 | match |
-| [`OVL_001C_266A`](../../src/recovered/overlay_u1c_handler_266a_dos16.c) | V2-01 | 181 | 11 | 61/61 | 10/10 | 3/3 | match |
+| [`OVL_001C_13D7`](../../src/game/encounters/store_party_query_results_in_ecl_variables.c) | V2-01 | 94 | 8 | 32/32 | 0/0 | 4/4 | match |
+| [`OVL_001C_16C9`](../../src/game/encounters/ecl_store_surprise_roll_result.c) | V2-01 | 198 | 9 | 84/84 | 8/8 | 5/5 | match |
+| [`OVL_001C_18F8`](../../src/game/encounters/ecl_indexed_goto_or_gosub.c) | V2-01 | 149 | 17 | 57/57 | 8/8 | 6/6 | match |
+| [`OVL_001C_266A`](../../src/game/encounters/find_ecl_item_in_party_and_set_compare_flags.c) | V2-01 | 181 | 11 | 61/61 | 10/10 | 3/3 | match |
 | [`OVL_0038_0400`](../../src/game/spells/charm_person_side_state_callback.c) | V2-03 | 186 | 38 | 59/59 | 8/8 | 1/1 | match |
 | [`OVL_0038_05EB`](../../src/recovered/overlay_u38_handler_05eb_dos16.c) | V2-03 | 92 | 21 | 35/35 | 6/6 | 3/3 | match |
 | [`OVL_0038_07E0`](../../src/game/spells/spiritual_hammer_item_list_callback.c) | V2-06 | 312 | 24 | 103/103 | 18/18 | 8/8 | match |

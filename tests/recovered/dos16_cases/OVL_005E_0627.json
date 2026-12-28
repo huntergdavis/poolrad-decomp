@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_0627",
- "source": "src/recovered/overlay_u5e_handler_0627_dos16.c",
- "symbol": "pr_ovl_005e_0627",
+ "source": "src/game/combat/dispatch_attacks_from_filtered_slots.c",
+ "symbol": "pr_dispatch_attacks_from_filtered_slots",
  "unit": 94,
  "start": 1575,
  "end": 1810,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_0D23",
- "source": "src/recovered/overlay_u5e_handler_0d23_dos16.c",
- "symbol": "pr_ovl_005e_0d23",
+ "source": "src/game/combat/update_combat_attack_count.c",
+ "symbol": "pr_update_combat_attack_count",
  "unit": 94,
  "start": 3363,
  "end": 3666,

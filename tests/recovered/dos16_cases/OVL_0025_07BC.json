@@ -1119,8 +1119,8 @@
   "fixups": [],
   "id": "OVL_0025_07BC",
   "sha256": "6ec8c66f021fed88e9a816e2cf45a8b927889f036600c9b0d6c0d61ca96a5451",
-  "source": "src/recovered/overlay_u25_handler_07bc_dos16.c",
+  "source": "src/game/encounters/resolve_ecl_class1_load_hook.c",
   "start": 1980,
-  "symbol": "pr_ovl_0025_07bc",
+  "symbol": "pr_resolve_ecl_class1_load_hook",
   "unit": 37
 }

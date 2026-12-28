@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_0511",
- "source": "src/recovered/overlay_u25_handler_0511_dos16.c",
- "symbol": "pr_ovl_0025_0511",
+ "source": "src/game/encounters/load_and_draw_ecl_picture_by_selectors.c",
+ "symbol": "pr_load_and_draw_ecl_picture_by_selectors",
  "unit": 37,
  "start": 1297,
  "end": 1348,

@@ -534,8 +534,8 @@
   "id": "OVL_0033_0D13",
   "long_run": "Fixed 50 by 24 grid: at least 17 instructions per cell (20400 before loop and call overhead).",
   "sha256": "6164aa24c865a4d56b05103552c143b8f37b8937cfa95d3f4fa7c227cd004925",
-  "source": "src/recovered/overlay_u33_handler_0d13_dos16.c",
+  "source": "src/game/combat/roll_to_rewrite_eligible_vertical_grid_pairs.c",
   "start": 3347,
-  "symbol": "pr_ovl_0033_0d13",
+  "symbol": "pr_roll_to_rewrite_eligible_vertical_grid_pairs",
   "unit": 51
 }

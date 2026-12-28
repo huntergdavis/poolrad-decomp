@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_0AED",
- "source": "src/recovered/overlay_u1c_handler_0aed_dos16.c",
- "symbol": "pr_ovl_001c_0aed",
+ "source": "src/game/encounters/ecl_compare_and.c",
+ "symbol": "pr_ecl_compare_and",
  "unit": 28,
  "start": 2797,
  "end": 2898,

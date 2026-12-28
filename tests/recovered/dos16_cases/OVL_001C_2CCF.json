@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_2CCF",
- "source": "src/recovered/overlay_u1c_handler_2ccf_dos16.c",
- "symbol": "pr_ovl_001c_2ccf",
+ "source": "src/game/encounters/dispatch_ecl_address_selected_actions.c",
+ "symbol": "pr_dispatch_ecl_address_selected_actions",
  "unit": 28,
  "start": 11471,
  "end": 11731,

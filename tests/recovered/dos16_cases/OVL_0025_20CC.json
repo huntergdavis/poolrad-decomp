@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_20CC",
- "source": "src/recovered/overlay_u25_handler_20cc_dos16.c",
- "symbol": "pr_ovl_0025_20cc",
+ "source": "src/game/encounters/show_ecl_damage_notice_and_forward_amount.c",
+ "symbol": "pr_show_ecl_damage_notice_and_forward_amount",
  "unit": 37,
  "start": 8396,
  "end": 8725,

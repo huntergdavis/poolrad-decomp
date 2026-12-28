@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_10D7",
- "source": "src/recovered/overlay_u31_handler_10d7_dos16.c",
- "symbol": "pr_ovl_0031_10d7",
+ "source": "src/game/combat/check_combat_morale.c",
+ "symbol": "pr_check_combat_morale",
  "unit": 49,
  "start": 4311,
  "end": 4749,

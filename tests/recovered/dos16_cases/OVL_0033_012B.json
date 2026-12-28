@@ -658,8 +658,8 @@
   ],
   "id": "OVL_0033_012B",
   "sha256": "8a4956ef566e0c033171d771c19d0dc48aaf4b7d8e04e99be34c6fe3e3f276ae",
-  "source": "src/recovered/overlay_u33_handler_012b_dos16.c",
+  "source": "src/game/combat/lookup_facing_cell_code_with_edge_fallback.c",
   "start": 299,
-  "symbol": "pr_ovl_0033_012b",
+  "symbol": "pr_lookup_facing_cell_code_with_edge_fallback",
   "unit": 51
 }

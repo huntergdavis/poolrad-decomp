@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_0E11",
- "source": "src/recovered/overlay_u3c6_handler_0e11_dos16.c",
- "symbol": "pr_ovl_03c6_0e11",
+ "source": "src/game/combat/clear_combat_slot_shape_and_rebuild_map.c",
+ "symbol": "pr_clear_combat_slot_shape_and_rebuild_map",
  "unit": 966,
  "start": 3601,
  "end": 4263,

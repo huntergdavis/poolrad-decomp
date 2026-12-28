@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_0712",
- "source": "src/recovered/overlay_u5e_handler_0712_dos16.c",
- "symbol": "pr_ovl_005e_0712",
+ "source": "src/game/combat/step_combatant_and_redraw_position.c",
+ "symbol": "pr_step_combatant_and_redraw_position",
  "unit": 94,
  "start": 1810,
  "end": 2226,

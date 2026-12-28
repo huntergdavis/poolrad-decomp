@@ -1,7 +1,7 @@
 {
  "id": "OVL_0033_1434",
- "source": "src/recovered/overlay_u33_handler_1434_dos16.c",
- "symbol": "pr_ovl_0033_1434",
+ "source": "src/game/combat/claim_available_combat_placement_cell.c",
+ "symbol": "pr_claim_available_combat_placement_cell",
  "unit": 51,
  "start": 5172,
  "end": 5495,

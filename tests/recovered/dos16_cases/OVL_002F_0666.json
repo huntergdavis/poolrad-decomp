@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_0666",
- "source": "src/recovered/overlay_u2f_handler_0666_dos16.c",
- "symbol": "pr_ovl_002f_0666",
+ "source": "src/game/combat/prompt_combat_menu_key.c",
+ "symbol": "pr_prompt_combat_menu_key",
  "unit": 47,
  "start": 1638,
  "end": 2136,

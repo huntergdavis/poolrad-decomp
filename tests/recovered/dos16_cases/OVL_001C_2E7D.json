@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_2E7D",
- "source": "src/recovered/overlay_u1c_handler_2e7d_dos16.c",
- "symbol": "pr_ovl_001c_2e7d",
+ "source": "src/game/encounters/draw_ecl_addressed_glyph_run.c",
+ "symbol": "pr_draw_ecl_addressed_glyph_run",
  "unit": 28,
  "start": 11901,
  "end": 12077,

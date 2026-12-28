@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_271F",
- "source": "src/recovered/overlay_u1c_handler_271f_dos16.c",
- "symbol": "pr_ovl_001c_271f",
+ "source": "src/game/encounters/advance_ecl_pc_and_request_delay.c",
+ "symbol": "pr_advance_ecl_pc_and_request_delay",
  "unit": 28,
  "start": 10015,
  "end": 10029,

@@ -195,8 +195,8 @@
   ],
   "id": "OVL_005E_32E6",
   "sha256": "456ced130d112bf573dafb528d31b76604c455891fa25622da2d4cfba1568772",
-  "source": "src/recovered/overlay_u5e_handler_32e6_dos16.c",
+  "source": "src/game/combat/build_and_copy_aim_candidates_to_parent_frame.c",
   "start": 13030,
-  "symbol": "pr_ovl_005e_32e6",
+  "symbol": "pr_build_and_copy_aim_candidates_to_parent_frame",
   "unit": 94
 }

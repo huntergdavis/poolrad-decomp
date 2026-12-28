@@ -6,7 +6,7 @@ Two Claude models then compared the whole of each replacement with every origina
 
 | Routine | Registered source | Original range (unchanged) | Prior credit evidence |
 | --- | --- | --- | --- |
-| `OVL_001C_02E0` | [overlay_u1c_handler_02e0_dos16.c](../../src/recovered/overlay_u1c_handler_02e0_dos16.c) | Unit `001Ch` `[02E0h,03B4h)`, 212 bytes, 70 instruction starts | [Helium packet 2](U_MIXED_HELIUM_2_IDENTITIES.md) |
+| `OVL_001C_02E0` | [overlay_u1c_handler_02e0_dos16.c](../../src/game/encounters/ecl_select_active_party_record_by_index.c) | Unit `001Ch` `[02E0h,03B4h)`, 212 bytes, 70 instruction starts | [Helium packet 2](U_MIXED_HELIUM_2_IDENTITIES.md) |
 | `OVL_009E_175D` | [overlay_u9e_handler_175d_dos16.c](../../src/game/spells/apply_healing.c) | Unit `009Eh` `[175Dh,1848h)`, 235 bytes, 82 instruction starts | [Helium packet 1](U_MIXED_HELIUM_1_IDENTITIES.md) |
 
 ## What changed

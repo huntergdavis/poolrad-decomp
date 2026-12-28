@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_0951",
- "source": "src/recovered/overlay_u1c_handler_0951_dos16.c",
- "symbol": "pr_ovl_001c_0951",
+ "source": "src/game/encounters/ecl_prompt_for_number_and_store.c",
+ "symbol": "pr_ecl_prompt_for_number_and_store",
  "unit": 28,
  "start": 2385,
  "end": 2450,

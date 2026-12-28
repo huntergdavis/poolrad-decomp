@@ -180,8 +180,8 @@
   "fixups": [],
   "id": "OVL_0033_02BA",
   "sha256": "a1e4f0b3959095e040c27441d56b7213f4186eaff3233baeaae20759015a7c47",
-  "source": "src/recovered/overlay_u33_handler_02ba_dos16.c",
+  "source": "src/game/combat/stamp_grid_block_with_selector_details.c",
   "start": 698,
-  "symbol": "pr_ovl_0033_02ba",
+  "symbol": "pr_stamp_grid_block_with_selector_details",
   "unit": 51
 }

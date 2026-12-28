@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_2E10",
- "source": "src/recovered/overlay_u1c_handler_2e10_dos16.c",
- "symbol": "pr_ovl_001c_2e10",
+ "source": "src/game/encounters/ecl_dispatch_program_selection.c",
+ "symbol": "pr_ecl_dispatch_program_selection",
  "unit": 28,
  "start": 11792,
  "end": 11901,

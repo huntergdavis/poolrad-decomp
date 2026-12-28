@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_0292",
- "source": "src/recovered/overlay_u1c_handler_0292_dos16.c",
- "symbol": "pr_ovl_001c_0292",
+ "source": "src/game/encounters/ecl_save_value.c",
+ "symbol": "pr_ecl_save_value",
  "unit": 28,
  "start": 658,
  "end": 736,

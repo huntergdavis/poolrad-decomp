@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_10E6",
- "source": "src/recovered/resident_00ba_10e6_dos16.c",
- "symbol": "pr_res_00ba_10e6",
+ "source": "src/game/combat/map_dexterity_to_first_armor_term.c",
+ "symbol": "pr_map_dexterity_to_first_armor_term",
  "segment": 186,
  "start": 4326,
  "end": 4456,

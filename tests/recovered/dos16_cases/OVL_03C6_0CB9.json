@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_0CB9",
- "source": "src/recovered/overlay_u3c6_handler_0cb9_dos16.c",
- "symbol": "pr_ovl_03c6_0cb9",
+ "source": "src/game/combat/scan_slot_shape_for_cell_class_and_other_occupant.c",
+ "symbol": "pr_scan_slot_shape_for_cell_class_and_other_occupant",
  "unit": 966,
  "start": 3257,
  "end": 3601,

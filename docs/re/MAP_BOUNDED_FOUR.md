@@ -16,7 +16,7 @@ about dead registers or flags follows from a caller consuming AL.
 
 | Target | Identified incoming edge | Visible use |
 |---|---|---|
-| 0025:19DB | [001C:2CCF](../../src/recovered/overlay_u1c_handler_2ccf_dos16.c) at 2DA8 via 002B:007F | AX=401F dispatch, return at 2DAD, party/cache effects |
+| 0025:19DB | [001C:2CCF](../../src/game/encounters/dispatch_ecl_address_selected_actions.c) at 2DA8 via 002B:007F | AX=401F dispatch, return at 2DAD, party/cache effects |
 | 0068:068D | [0068:0989](../../src/game/map/dispatch_exploration_map_keys.c) at 0AB2 | Up preflight, then sets the caller's done byte |
 | 0068:0648 | [0068:0D6D](../../src/game/map/dispatch_map_move_and_obstacle.c) at 0EE4 and 1021 | K paths store AL in the result local |
 | 0068:04DF | same 0D6D caller at 0ED7 | P path stores AL in that local |

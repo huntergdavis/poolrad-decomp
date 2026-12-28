@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_37E4",
- "source": "src/recovered/overlay_u5e_handler_37e4_dos16.c",
- "symbol": "pr_ovl_005e_37e4",
+ "source": "src/game/combat/retain_or_select_combat_target_record.c",
+ "symbol": "pr_retain_or_select_combat_target_record",
  "unit": 94,
  "start": 14308,
  "end": 14793,

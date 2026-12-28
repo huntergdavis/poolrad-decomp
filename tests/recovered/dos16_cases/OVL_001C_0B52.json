@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_0B52",
- "source": "src/recovered/overlay_u1c_handler_0b52_dos16.c",
- "symbol": "pr_ovl_001c_0b52",
+ "source": "src/game/encounters/ecl_conditional_skip.c",
+ "symbol": "pr_ecl_conditional_skip",
  "unit": 28,
  "start": 2898,
  "end": 3016,

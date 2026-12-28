@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_31B4",
- "source": "src/recovered/overlay_u1c_handler_31b4_dos16.c",
- "symbol": "pr_ovl_001c_31b4",
+ "source": "src/game/encounters/run_ecl_entry_cycle_until_repeat_flag_clears.c",
+ "symbol": "pr_run_ecl_entry_cycle_until_repeat_flag_clears",
  "unit": 28,
  "start": 12724,
  "end": 13048,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_25CB",
- "source": "src/recovered/overlay_u1c_handler_25cb_dos16.c",
- "symbol": "pr_ovl_001c_25cb",
+ "source": "src/game/encounters/ecl_store_parlay_option_value.c",
+ "symbol": "pr_ecl_store_parlay_option_value",
  "unit": 28,
  "start": 9675,
  "end": 9834,

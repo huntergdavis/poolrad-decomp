@@ -429,8 +429,8 @@
   ],
   "id": "OVL_001C_2C03",
   "sha256": "fcb6c2c304bd02708141d6cc162e03b0e8d911e240d9291b07f61f02f0067c5a",
-  "source": "src/recovered/overlay_u1c_handler_2c03_dos16.c",
+  "source": "src/game/encounters/ecl_store_party_record_byte_search_result.c",
   "start": 11267,
-  "symbol": "pr_ovl_001c_2c03",
+  "symbol": "pr_ecl_store_party_record_byte_search_result",
   "unit": 28
 }

@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_0AF8",
- "source": "src/recovered/overlay_u3c6_handler_0af8_dos16.c",
- "symbol": "pr_ovl_03c6_0af8",
+ "source": "src/game/combat/update_combat_runtime_byte_09.c",
+ "symbol": "pr_update_combat_runtime_byte_09",
  "unit": 966,
  "start": 2808,
  "end": 3047,

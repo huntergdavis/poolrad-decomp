@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_0411",
- "source": "src/recovered/overlay_u25_handler_0411_dos16.c",
- "symbol": "pr_ovl_0025_0411",
+ "source": "src/game/encounters/allocate_monster_record_and_export_chain_pointers.c",
+ "symbol": "pr_allocate_monster_record_and_export_chain_pointers",
  "unit": 37,
  "start": 1041,
  "end": 1154,
