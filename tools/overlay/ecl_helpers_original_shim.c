@@ -1,4 +1,4 @@
-/* Plain-argument shim over the ECL helper models in src/recovered/ecl_helpers.c, for the original-byte audit
+/* Plain-argument shim over the ECL helper models in src/game/shared/ecl_helpers.c, for the original-byte audit
  * tools/overlay/ecl_helpers_original_audit.py (the loader state is too large to mirror in ctypes). Each function builds a
  * zeroed state, sets the fields the body reads, calls the model and copies out the fields the body writes. */
 #include "poolrad/recovered/ecl_helpers.h"

@@ -41,7 +41,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(ROOT, "src", "recovered", "overlay_u1c_add_npc_2b7e.c")
 INC = os.path.join(ROOT, "include")
 HARNESS = os.path.join(ROOT, "tests", "overlay", "ovl1c_add_npc_2b7e_harness.c")
-ECL_SRC = os.path.join(ROOT, "src", "recovered", "ecl_helpers.c")
+ECL_SRC = os.path.join(ROOT, "src/game/shared/ecl_helpers.c")
 
 FILE_OFF = 0x038C4
 SPAN_LEN = 133

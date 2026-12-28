@@ -14,7 +14,7 @@ bytes. Nothing is masked.
   unit 25h +06FB  address class       pr_classify_ecl_address_window       AL
   unit 25h +1815  string compare      pr_rec_ecl_compare_strings     [6F78..6F7D]
   unit 25h +18EB  word compare        pr_rec_ecl_compare_words       [6F78..6F7D]
-  unit 38h +0377, +03AC, +03E1, +0C06, +0C15  pr_protection_from_evil_saving_check_modifier/9/10/30/31  [6816], [6822], [6818], [6819] (8 and 9 read record +A0h)
+  unit 38h +0377, +03AC, +03E1, +0C06, +0C15  the five retained saving-roll modifiers  [6816], [6822], [6818], [6819] (8 and 9 read record +A0h)
 
 python3 tools/overlay/ecl_helpers_original_audit.py [--compile-only] [--output report.json]
 Media stays under ignored resources/; only counts and hashes are reported."""
