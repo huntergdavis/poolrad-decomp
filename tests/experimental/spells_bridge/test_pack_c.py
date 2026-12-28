@@ -5,6 +5,7 @@ Synthetic state only: no compiler, no game media, no fixture replay. This
 finds transcription errors in the table; it is not DOS evidence.
 """
 import ctypes as C
+from dataclasses import replace
 import json
 from pathlib import Path
 import random
@@ -36,10 +37,11 @@ def attempt(fn):
 
 
 with tempfile.TemporaryDirectory(dir=ROOT / 'resources') as box:
-    data, rows, abi, lock, fixtures, tree, *_ = replay.bind_pack((replay.HERE / 'packs/spells_c.json').read_bytes())
+    bound = replay.bind_pack((replay.HERE / 'packs/spells_c.json').read_bytes())
+    data, rows, abi, fixtures = bound.data, bound.rows, bound.abi, bound.fixtures
     pin = Path(box) / 'pin'
-    snapshot.materialize(ROOT, {p: v for p, v in tree.items() if p.startswith(('tests/', 'src/experimental/', 'tools/overlay/'))}, pin)
-    runner = replay.load_runner(pin)
+    snapshot.materialize(ROOT, {**bound.inputs, **bound.present}, pin)
+    runner = replay.load_runner(pin, bound.modules)
     runner.live_target = lambda *_: None
     sys.path.insert(0, str(pin / 'tests/experimental/spells_pack_c'))
     import c_bridge
@@ -81,7 +83,10 @@ with tempfile.TemporaryDirectory(dir=ROOT / 'resources') as box:
         if site.call and site.call[0]:
             load = next(c['load'] for c in fixtures[row.key]['calls'] if (c['seg'], c['off']) == site.call[:2])
             poke(both, new.cs, site.call[3] - 2, 2, load)
-        values = {n: S for n, S in ((n, rng.randrange(m + 1)) for n, m in site.scalars.items())}
+        values = {n: rng.randrange(m + 1) for n, m in site.scalars.items()}
+        if trial == 1:                                    # each declared maximum is accepted by both, one more by neither
+            values = dict(site.scalars)
+            counts['limits_equal'] += len(values)
         if site.when:
             values[site.when[0]] = site.when[1]
         if site.carried:
@@ -174,6 +179,104 @@ with tempfile.TemporaryDirectory(dir=ROOT / 'resources') as box:
                             check(attempt(lambda: new.lease(value.ref, (g.kind,)))[0] == 'refused', 'rebound reference')
                             counts['refusals'] += 1
                     counts['fields'] += 1
+
+    def declared(row, name):
+        """The grant as the pinned comparator states it; its two unleased-nil writes are found by probing."""
+        g = projection.FIELDS[row.key][name]
+        absent = g.space == 'empty_head'
+        return dict(space='absent' if absent else g.space, offset=g.offset, width=g.width, mode=g.mode, owners=g.owners,
+                    kind=g.kind, count=g.count, stride=g.stride, signed=g.signed_index,
+                    zero_view=name in projection.ZERO_VIEWS.get(row.key, ()), absent_when_nil=-0x13 if absent else None)
+
+    def unauthorized(row, name, g):
+        """References that hold no live lease, offered to both sides. Returns the probes they answer differently."""
+        out = []
+        f = abi.fields.index(name)
+        roles = abi.roles
+
+        def ask(probe, prepare, access):
+            both = old, new = pair(row, None)
+            old.high = new.ah = 0xEE
+            owner, value = prepare(both)
+            theirs = c_bridge.Value.from_buffer_copy(value)
+            a = (old._write if access == 'w' else old._read)(None, f, c_bridge.Ref(owner.token, owner.role), 0, C.pointer(theirs)) == 0
+            b = attempt(lambda: (new.write if access == 'w' else new.read)(name, owner, 0, value))[0] == 'ok'
+            if a != b or a and (old.ram, old.high, bytes(theirs)) != (new.ram, new.ah, bytes(value)):
+                out.append(probe)
+
+        def minted(both, role, raw, source=None):
+            return [x.mint(raw, role, source) for x in both][1]
+
+        def owner_of(both):
+            return minted(both, g.owners[0], 0x40000000) if g.owners else wire.Ref()
+        if g.width == 4 and 'w' in g.mode:
+            role = roles.index(g.kind)
+            other = next(r for r in roles[1:] if r != g.kind)
+
+            def stale(both):
+                ref = minted(both, g.kind, 0)
+                for x in both:
+                    x.generation += 1
+                return (wire.Ref(), wire.Value(ref=ref)) if not g.owners else (owner_of(both), wire.Value(ref=ref))
+
+            def rebound(both):
+                at = both[1].ds, 0x7100
+                poke(both, *at, 4, 0)
+                ref = minted(both, g.kind, 0, at)
+                poke(both, *at, 4, 0x40000000)
+                return owner_of(both), wire.Value(ref=ref)
+            ask('unminted nil write', lambda both: (owner_of(both), wire.Value(ref=wire.Ref(0, role))), 'w')
+            ask('stale nil write', stale, 'w')
+            ask('rebound nil write', rebound, 'w')
+            ask('wrong-role nil write', lambda both: (owner_of(both), wire.Value(ref=minted(both, other, 0))), 'w')
+            ask('unknown token write', lambda both: (owner_of(both), wire.Value(ref=wire.Ref(77, role))), 'w')
+        if g.owners:
+            for access in g.mode:
+                def filled(both, access=access):
+                    if access == 'r':
+                        return wire.Value()
+                    return wire.Value(ref=minted(both, g.kind, 0x50000000)) if g.width == 4 else wire.Value(scalar=wire.Scalar(1, 1))
+                other = next(r for r in roles[1:] if r not in g.owners)
+                ask(f'nil owner {access}', lambda both: (minted(both, g.owners[0], 0), filled(both)), access)
+                ask(f'unknown owner {access}', lambda both: (wire.Ref(77, roles.index(g.owners[0])), filled(both)), access)
+                ask(f'wrong-role owner {access}', lambda both: (minted(both, other, 0x40000000), filled(both)), access)
+        return out
+
+    def difference(row, name, g):
+        """Why this grant is not the pinned one, or None."""
+        want = declared(row, name)
+        wrong_fields = [k for k, v in want.items() if getattr(g, k) != v]
+        if wrong_fields:
+            return wrong_fields[0]
+        probes = unauthorized(replace(row, fields=dict(row.fields, **{name: g})), name, g)
+        return probes[0] if probes else None
+
+    def widened(g):
+        """Each way this grant could permit more than it does."""
+        if g.width == 4 and 'w' in g.mode and not g.nil_write:
+            yield 'nil_write', replace(g, nil_write=True)
+        if g.width == 4 and 'r' in g.mode and not g.zero_view:
+            yield 'zero_view', replace(g, zero_view=True)
+        if g.mode != 'rw':
+            yield 'mode', replace(g, mode='rw')
+        if g.count < 256:
+            yield 'count', replace(g, count=g.count + 1)
+        if g.owners:
+            yield 'owners', replace(g, owners=(*g.owners, next(r for r in abi.roles[1:] if r not in g.owners)))
+        if g.absent_when_nil is not None:
+            yield 'absent test', replace(g, space='ds', absent_when_nil=None)
+
+    counts.update(grants_equal=0, widened_refused=0, limits_equal=0)
+    for row in rows.values():
+        for name, g in row.fields.items():
+            check(difference(row, name, g) is None, f'{row.id} {name}: grant differs from the pin: {difference(row, name, g)}')
+            counts['grants_equal'] += 1
+            for what, wide in widened(g):
+                check(difference(row, name, wide) is not None, f'{row.id} {name}: widened {what} not noticed')
+                counts['widened_refused'] += 1
+    example = rows['86_008A'].fields['CHOICE_POINTER']
+    check(difference(rows['86_008A'], 'CHOICE_POINTER', replace(example, nil_write=True)) == 'unminted nil write',
+          'the reviewed nil-write widening is caught by its own probe')
 
     for row in rows.values():
         frame, pops, width = projection.FRAMES[row.key]

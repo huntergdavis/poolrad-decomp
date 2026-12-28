@@ -164,7 +164,7 @@ def load(raw):
         need(len(pairs) == len({k for k, _ in pairs}), 'duplicate key in row table')
         return dict(pairs)
     data = json.loads(raw, object_pairs_hook=unique)
-    exact(data, ('pack', 'commit', 'tree', 'abi', 'lock', 'inherited', 'successors', 'expected', 'unseen', 'wrong', 'rows'))
+    exact(data, ('pack', 'commit', 'tree', 'abi', 'lock', 'inherited', 'present', 'successors', 'expected', 'unseen', 'wrong', 'rows'))
     exact(data['abi'], ('header', 'sources', 'type', 'constant', 'entry'))
     exact(data['expected'], ('rows', 'cases', 'returns', 'stops'))
     rows = {}

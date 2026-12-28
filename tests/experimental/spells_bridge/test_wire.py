@@ -32,7 +32,7 @@ typedef enum { PZ_1_0010 } PzRoutine;
 PzStatus pz_run(PzHost *host, PzRoutine routine, PzScalar *result);
 #endif
 '''
-TABLE = dict(pack='z', commit='0' * 40, tree='0' * 40, lock='l', inherited=[], successors={}, unseen=[], wrong=[dict(file='f', old='a', new='b', rows=['1_0010'])],
+TABLE = dict(pack='z', commit='0' * 40, tree='0' * 40, lock='l', inherited=[], present=[], successors={}, unseen=[], wrong=[dict(file='f', old='a', new='b', rows=['1_0010'])],
              abi=dict(header='h', sources='s', type='Pz', constant='PZ_', entry='pz_run'),
              expected=dict(rows=1, cases=2, returns=1, stops=1), rows={'1_0010': dict(
                  id='OVL_0001_0010', frame=4, pops=4, result=1,

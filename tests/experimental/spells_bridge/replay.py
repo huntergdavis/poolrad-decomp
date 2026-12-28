@@ -7,6 +7,7 @@ pinned Git objects. The receipt holds counts and failure classes only.
 from __future__ import annotations
 
 import argparse
+import ast
 import ctypes as C
 import gc
 from hashlib import sha256
@@ -18,6 +19,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import sysconfig
 import time
 from types import SimpleNamespace
 
@@ -30,6 +32,8 @@ ROOT = HERE.parents[2]
 MODES = {'O2': (), 'O2-NDEBUG': ('-DNDEBUG',)}
 RUNNER = 'tests/recovered/check_dos16_handlers.py'
 CASES = 'tests/recovered/dos16_cases/'
+MODULE_DIRS = ('tests/recovered/', 'tools/overlay/')      # where the pinned runner looks for its imports
+EXECUTED = None          # set by run.py: the blob ID of every bridge module it compiled
 
 
 def require(ok, message):
@@ -70,6 +74,23 @@ def included(tree, read, sources):
     return seen
 
 
+def imported(tree, read, start):
+    """Every pinned module that importing `start` can reach, at any depth and in any function."""
+    seen, queue = set(), [start]
+    while queue:
+        path = queue.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        for node in ast.walk(ast.parse(read(path))):
+            names = ([a.name for a in node.names] if isinstance(node, ast.Import) else
+                     [node.module] if isinstance(node, ast.ImportFrom) and node.module and not node.level else [])
+            for name in names:
+                file = name.replace('.', '/') + '.py'
+                queue += [d + file for d in MODULE_DIRS if d + file in tree][:1]
+    return seen
+
+
 def bind_pack(raw):
     """Load the table and bind every input to the pinned tree and to the live checkout."""
     data, rows = table.load(raw)
@@ -107,37 +128,56 @@ def bind_pack(raw):
             'expected totals differ from the lock')
     typed = sorted(p for p in tree if p.startswith(header['sources']) and p.endswith('.c'))
     require(typed, 'no typed sources')
+    modules = imported(tree, read, RUNNER)
+    require(modules <= set(data['inherited']), 'runner module is not declared: ' +
+            ', '.join(sorted(modules - set(data['inherited']))))
     paths = set(data['inherited']) | included(tree, read, sources + typed) | {CASES + r.id + '.json' for r in rows.values()}
-    require(RUNNER in paths and data['lock'] in paths and set(paths) <= set(tree), 'inherited paths are incomplete')
+    present = set(data['present'])           # only their existence is read; their text may move on
+    require(data['lock'] in paths and paths | present <= set(tree) and not paths & present, 'inherited paths are incomplete')
     successors = {n: {p: tuple(v) for p, v in s.items()} for n, s in data['successors'].items()}
     for name, state in successors.items():
         actual = snapshot.tree(ROOT, name)
         require(all(actual.get(p) == v for p, v in state.items()), 'declared successor is not what its commit holds')
-    state = snapshot.admit(snapshot.bind_checkout(ROOT, paths), {p: tree[p] for p in paths}, successors)
-    return data, rows, abi, lock, fixtures, tree, typed, state, {p: tree[p] for p in sorted(paths)}
+    checkout = snapshot.bind_checkout(ROOT, paths | present)
+    state = snapshot.admit({p: checkout[p] for p in paths}, {p: tree[p] for p in paths}, successors)
+    inputs = {p: tree[p] for p in sorted(paths)}
+    return SimpleNamespace(data=data, rows=rows, abi=abi, lock=lock, fixtures=fixtures, tree=tree, typed=typed, state=state,
+                           inputs=inputs, present={p: tree[p] for p in sorted(present)}, modules=sorted(modules), checkout=checkout)
 
 
 def foreign_modules(pin):
-    """Python loaded from any checkout other than this bridge and the pin."""
+    """Python that is neither the interpreter's own, nor the pin's, nor measured bridge source."""
+    own = [q for p in {sys.prefix, sys.base_prefix, *sysconfig.get_paths().values()} for q in (Path(p), Path(p).resolve())]
     bad = []
     for name, module in tuple(sys.modules.items()):
         file = getattr(module, '__file__', None)
         if not file or file.startswith('<'):
             continue
         path = Path(file).resolve()
-        if path.is_relative_to(ROOT) and not path.is_relative_to(pin) and path.parent != HERE:
+        if path.is_relative_to(pin):
+            continue
+        inside = path.is_relative_to(ROOT)
+        if inside and not (path.parent == HERE and (EXECUTED is None or path.stem in EXECUTED)):
+            bad.append(name)
+        if not inside and not any(q.is_relative_to(p) for p in own for q in (path, Path(file))):
             bad.append(name)
         if name.startswith(('dos16', 'check_dos16')) and not path.is_relative_to(pin):
             bad.append(name)
     return bad
 
 
-def load_runner(pin):
+def load_runner(pin, modules):
     require(not any(n.startswith(('check_dos16', 'dos16_')) for n in sys.modules), 'a runner is already loaded')
-    sys.path.insert(0, str(pin / 'tests/recovered'))
+    sys.path[:0] = [str(pin / d) for d in MODULE_DIRS]       # the runner adds the second one itself, later
     runner = importlib.import_module('check_dos16_handlers')
     require(Path(runner.__file__).resolve() == pin / RUNNER and Path(runner.ROOT).resolve() == pin, 'runner is not the pinned one')
-    require(not foreign_modules(pin), 'dependency loaded from a working checkout')
+    for path in modules:                     # imports read data too: a missing dependency shows here, before any case
+        try:
+            importlib.import_module(Path(path).stem)
+        except (OSError, SystemExit) as exc:
+            raise RuntimeError(f'pinned dependency missing for {path}: {exc}') from None
+        require(Path(sys.modules[Path(path).stem].__file__).resolve() == pin / path, 'module is not the pinned one: ' + path)
+    require(not foreign_modules(pin), 'dependency loaded from outside the pin: ' + ', '.join(foreign_modules(pin)))
     return runner
 
 
@@ -365,24 +405,28 @@ def prepare(description, extra=()):
     source = HERE / 'packs' / (args.pack + '.json')
     require(source.parent == HERE / 'packs' and source.is_file(), 'unknown pack')
     head, own = bind_bridge()
+    folder = str(HERE.relative_to(ROOT)) + '/'
+    require(EXECUTED and all(own[folder + n + '.py'][1] == oid for n, oid in EXECUTED.items()),
+            'use run.py: the executed bridge source is not measured')
     raw = source.read_bytes()
-    data, rows, abi, lock, fixtures, tree, typed, state, inputs = bind_pack(raw)
-    left_out = snapshot.colliding(tree)
-    parts = {p: v for p, v in tree.items() if p not in left_out}
-    require(not set(inputs) & left_out, 'an inherited input cannot be written on every disk')
+    bound = bind_pack(raw)
+    parts = {**bound.inputs, **bound.present}      # nothing else exists in the pin, so nothing else can be used
     directory.mkdir(mode=0o700)
     pin = directory / 'pin'
     snapshot.materialize(ROOT, parts, pin)
-    runner = load_runner(pin)
+    runner = load_runner(pin, bound.modules)
 
     def recheck():
         snapshot.verify(pin, parts)
         require(bind_bridge() == (head, own) and source.read_bytes() == raw, 'bridge changed during the run')
-        require(not foreign_modules(pin), 'dependency loaded from a working checkout')
-    identity = dict(pack=data['pack'], commit=data['commit'], tree=data['tree'], bridge_head=head, checkout_state=state,
-                    bridge=own, inputs=inputs, pin_left_out=sorted(left_out), lock_sha256=digest((pin / data['lock']).read_bytes()))
-    return SimpleNamespace(args=args, directory=directory, pin=pin, runner=runner, data=data, rows=rows, abi=abi, lock=lock,
-                           fixtures=fixtures, typed=typed, parts=parts, identity=identity, recheck=recheck)
+        require(snapshot.bind_checkout(ROOT, bound.checkout) == bound.checkout, 'inherited checkout changed during the run')
+        require(not foreign_modules(pin), 'dependency loaded from outside the pin: ' + ', '.join(foreign_modules(pin)))
+    data = bound.data
+    identity = dict(pack=data['pack'], commit=data['commit'], tree=data['tree'], bridge_head=head, checkout_state=bound.state,
+                    bridge=own, executed=EXECUTED, inputs=bound.inputs, present=bound.present, runner_modules=bound.modules,
+                    lock_sha256=digest((pin / data['lock']).read_bytes()))
+    return SimpleNamespace(args=args, directory=directory, pin=pin, runner=runner, data=data, rows=bound.rows, abi=bound.abi,
+                           lock=bound.lock, fixtures=bound.fixtures, typed=bound.typed, parts=parts, identity=identity, recheck=recheck)
 
 
 def main():
@@ -424,6 +468,3 @@ def main():
     print(json.dumps({k: v for k, v in result.items() if k not in ('bridge', 'inputs', 'tools')}, sort_keys=True), flush=True)
     return 0 if passed else 1
 
-
-if __name__ == '__main__':
-    raise SystemExit(main())

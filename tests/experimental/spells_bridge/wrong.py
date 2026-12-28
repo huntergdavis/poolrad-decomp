@@ -151,6 +151,3 @@ def main():
                           unexpected=sorted(set(unseen) ^ set(run.data['unseen'])), seconds=result['seconds'])))
     return 0 if passed else 1
 
-
-if __name__ == '__main__':
-    raise SystemExit(main())
