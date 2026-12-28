@@ -135,6 +135,8 @@ The shared model, field tools and movement helpers are file-scoped imports
 from `5d8aa01920df23c5b5c0c51c4452a6ff7452a912`. The Bash implementation
 from `e396b2f1df462b5ac31817944de35f7a56777828` is byte-identical
 (SHA-256 `e6cccda981d8adbd25bd8765dd69302c294133c32565b20937c0d6b6387c5ab8`).
-The integration filename `human_bash_door.c` distinguishes it from the
-production `bash_door.c` in censuses keyed by basename. The imports retain
-the source authors without bringing in unrelated history.
+`src/game/map/human/bash.c` retains the original `bash_door.c` Git blob
+`62f8d3cb0ed024210c29c3bf2b8d05e1793bedcf`. Its integration filename keeps
+it distinct from production `src/game/map/bash_door.c` in censuses keyed by
+basename. The imports retain the source authors without bringing in unrelated
+history.
