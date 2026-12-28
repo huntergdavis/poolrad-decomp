@@ -1,7 +1,7 @@
-# Five isolated map operations
+# Six isolated map operations and shared movement helpers
 
 `src/game/map/human/` is a candidate interface, not a runtime replacement.
-No build list, production export, caller or credit record changes. The four
+No build list, production export, caller or credit record changes. The six
 C files are flat in the aperture census; their comparisons cannot observe
 device accesses. The integration limits in [MAP_CUTOVER.md](MAP_CUTOVER.md),
 [MAP_TYPED_QUERIES.md](MAP_TYPED_QUERIES.md) and
@@ -23,7 +23,7 @@ strength opens it). Packed zero remains unnamed. The off-grid zero is a
 lookup result, not a read of the stored field. These names describe the
 model; the comparisons below verify numeric results, not pick or Knock rules.
 
-The comparison used the following portable C references in `src/game/map/`
+The five map operations use the following portable C references in `src/game/map/`
 at `5b05ffda424f2c674e2870f50a61fca9bade0d5c`:
 
 | Identity | Candidate | Reference and result checked |
@@ -34,13 +34,53 @@ at `5b05ffda424f2c674e2870f50a61fca9bade0d5c`:
 | `OVL_03BD_057A` | `map_special` | `pr_u3bd_entry4` in `lookup_geo_quarter2_cell_byte.c`: return the entire special byte. Its meaning is unknown. |
 | `OVL_0068_0109` | `open_door` | `pr_u68_map_update` in `set_door_state_to_one.c`: set only the selected field to 1, regardless of wall or ID. No wrapping, reciprocal update or neighbor write. Invalid byte selectors and off-grid coordinates do nothing. |
 
-## Evidence and limits
+## Linked Bash and map checks
+
+`OVL_0068_0294` is staged as `bool bash_door(struct game_state *game)`.
+It tries the linked party members in order. A member with no chance against
+a held-fast door clears the raw Bash menu byte, even if a later member wins.
+A successful attempt requests the current side first, then uses the live
+party position and facing to request the opposite side if a step exists.
+Success does not imply that either request wrote a byte. A single die must
+return 1 through its side count. See [the shared model](../model/README.md)
+and [the earlier Bash work](MAP_LOADER_BASH.md).
+
+Facing bytes 0 through 7 step clockwise from north. Facing 8 is a
+stationary step, not a valid door side; its opposite is south. Higher byte
+values leave both step outputs untouched and skip the second request. This
+is the model's policy, not proof of original behavior for those inputs.
+Coordinates wrap at signed-byte limits, not at grid edges. The setter still
+checks each square and side independently.
+
+Local synthetic checks used GCC C11 at `-O2` and `-O2 -DNDEBUG`. Per mode:
+
+- One executable linked all six operations against the canonical model and
+  actual `square_beyond` and `opposite_direction`. Only `roll_dice` was a
+  deterministic test service. The fixture checked 1,281 Bash calls, including
+  an empty list, a clear before later success, held-fast and locked doors,
+  both die sizes, an edge, all input menu bytes and all facing bytes (not a
+  Cartesian product). Checks covered return value, roll count, raw menu,
+  position, facing, ID and all four map planes. Non-cardinal cases exercise
+  integration behavior only, not a wider wall-reader parity claim.
+- `tools/model/test_directions.c` checked all 16,777,216 facing and coordinate
+  byte triples. The five operations passed 65,536 correlated word inputs
+  converted at the boundary, 4,096 forced segment-end and start cases, and
+  5,184 wider-integer extension checks. The setter sweep described below
+  also passed against the shared header, including the rolling bases.
+
+The field checker accounts for 17,108 bytes across 229 fields in 31 record
+kinds. It checks the field map, not the host layout as a serialized image.
+These focused tests do not compare Bash with a legacy adapter, verify a
+production random service, replay game media or establish runtime parity.
+
+## Earlier five-operation evidence and limits
 
 The original tests used the supplied local map header and an `int` door
 result. The comments-only revision `c55e6d73b` produced identical preprocessed
 C and object files and passed the linked boundary checks in both modes.
-Those results do not establish compilation, ABI compatibility or behavioral
-parity for the subsequent shared-header and enum integration.
+That earlier comparison does not prove ABI compatibility with the shared
+enum. The full patterned query sweep and mutations below were not repeated
+for the combined build.
 
 The initial run used synthetic bytes, GCC C11 at `-O2` and `-O2 -DNDEBUG`,
 and explicit comparisons in both modes. The references read bytes directly;
@@ -77,8 +117,8 @@ No equivalence is claimed for missing or short backing storage, arbitrary
 machine callers, raw word arguments, wider integers, stack or device effects,
 caller-visible machine state or invalid reader selectors. In particular, the
 old wall lookup can return an unwritten byte for an unmatched selector.
-The setter drops host storage diagnostics for a complete object. Field clear,
-wrapped party step and door bashing are outside this evidence.
+The setter drops host storage diagnostics for a complete object. Field clear
+and wrapped party step remain outside this work.
 
 ## Authorship
 
@@ -90,3 +130,11 @@ helper and unknown-meaning comments in `c55e6d73b`. A separate integration
 change replaces the local header copy with the shared model, updates the
 return type and terminology, and shares the two-bit mask between the reader
 and setter. It does not change the lookup or update algorithms.
+
+The shared model, field tools and movement helpers are file-scoped imports
+from `5d8aa01920df23c5b5c0c51c4452a6ff7452a912`. The Bash implementation
+from `e396b2f1df462b5ac31817944de35f7a56777828` is byte-identical
+(SHA-256 `e6cccda981d8adbd25bd8765dd69302c294133c32565b20937c0d6b6387c5ab8`).
+The integration filename `human_bash_door.c` distinguishes it from the
+production `bash_door.c` in censuses keyed by basename. The imports retain
+the source authors without bringing in unrelated history.
