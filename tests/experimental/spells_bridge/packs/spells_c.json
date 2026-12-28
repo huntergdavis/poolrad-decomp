@@ -1,0 +1,616 @@
+{
+"pack": "spells_c",
+"commit": "807b61924f57548bd51a6f584990b00e871ae165",
+"tree": "1fa8b79a400bcdc2ac346296fdc184b3f8db329e",
+"abi": {"header": "src/experimental/spells_pack_c/spells.h", "sources": "src/experimental/spells_pack_c/", "type": "Pc", "constant": "PC_", "entry": "pc_run"},
+"lock": "tests/experimental/spells_pack_c/sample_lock.json",
+"inherited": [
+  ".github/workflows/spells-packs-plain.yml",
+  "docs/re/move_proofs/spells-batch1-production.json",
+  "docs/re/move_proofs/spells-batch2-production.json",
+  "docs/re/reviewed_resident_identities.csv",
+  "include/poolrad/recovered/dos16_handlers.h",
+  "src/experimental/spells_pack_b/spells.h",
+  "src/experimental/spells_pack_c/acid.c",
+  "src/experimental/spells_pack_c/callbacks.c",
+  "src/experimental/spells_pack_c/casting.c",
+  "src/experimental/spells_pack_c/countdown.c",
+  "src/experimental/spells_pack_c/dispatch.c",
+  "src/experimental/spells_pack_c/internal.h",
+  "src/experimental/spells_pack_c/menu.c",
+  "src/experimental/spells_pack_c/records.c",
+  "src/experimental/spells_pack_c/selected.c",
+  "src/experimental/spells_pack_c/selection.c",
+  "src/experimental/spells_pack_c/spells.h",
+  "tests/experimental/spells_pack_b/README.md",
+  "tests/experimental/spells_pack_b/bridge.py",
+  "tests/experimental/spells_pack_b/controls.py",
+  "tests/experimental/spells_pack_b/fields.py",
+  "tests/experimental/spells_pack_b/gate.py",
+  "tests/experimental/spells_pack_b/replay.py",
+  "tests/experimental/spells_pack_b/sample_lock.json",
+  "tests/experimental/spells_pack_b/services.py",
+  "tests/experimental/spells_pack_b/services_b2.py",
+  "tests/experimental/spells_pack_c/README.md",
+  "tests/experimental/spells_pack_c/c_bridge.py",
+  "tests/experimental/spells_pack_c/c_more.py",
+  "tests/experimental/spells_pack_c/c_selected.py",
+  "tests/experimental/spells_pack_c/c_services.py",
+  "tests/experimental/spells_pack_c/controls/bridge_controls.py",
+  "tests/experimental/spells_pack_c/plain.sh",
+  "tests/experimental/spells_pack_c/projection.py",
+  "tests/experimental/spells_pack_c/sample.py",
+  "tests/experimental/spells_pack_c/sample_lock.json",
+  "tests/experimental/spells_pack_c/test_contract.c",
+  "tests/experimental/spells_pack_c/verify.py",
+  "tests/experimental/spells_pilot1/locks.json",
+  "tests/experimental/spells_pilot2/sample_lock.json",
+  "tests/recovered/check_dos16_handlers.py",
+  "tests/recovered/dos16_1ef8_unreachable.py",
+  "tests/recovered/dos16_batch_5_unrun.json",
+  "tests/recovered/dos16_resident_unreachable.py",
+  "tests/recovered/dos16_targets.py",
+  "tests/recovered/dos16_unreachable.json",
+  "tests/recovered/dos16_unreachable.py",
+  "tools/overlay/overlay_inventory.py",
+  "tools/overlay/resident_inventory.py",
+  "tools/overlay/resident_loader_map.py"
+],
+"present": [
+  "docs/re/START_EXE_PACKET_6_IDENTITIES.md",
+  "docs/re/U_MIXED_7B4_IDENTITIES.md",
+  "docs/re/U_MIXED_7B5_IDENTITIES.md",
+  "docs/re/U_MIXED_BROLY_7A_IDENTITIES.md",
+  "docs/re/U_MIXED_HELIUM_7B1_IDENTITIES.md",
+  "docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md",
+  "docs/re/U_MIXED_PACKET_11_IDENTITIES.md",
+  "docs/re/U_MIXED_PACKET_12_IDENTITIES.md",
+  "docs/re/U_MIXED_PACKET_14_IDENTITIES.md",
+  "docs/re/U_MIXED_PACKET_16_IDENTITIES.md"
+],
+"successors": {
+  "7c438070726edaa8b1dc4315e091de32087fb425": {"include/poolrad/recovered/dos16_handlers.h": ["100644", "39303a263501371a6c6d754d59f5efdd5879a520"], "tests/experimental/spells_pilot1/locks.json": ["100644", "442d30ed01e282e0452c436218ed2982cef73a21"]},
+  "2f05538ba8214607d47e91573516afa1693b54e9": {"include/poolrad/recovered/dos16_handlers.h": ["100644", "b4dad6f09c649719e86e0ead8521ef1402fcd689"], "tests/experimental/spells_pilot1/locks.json": ["100644", "c961ea603375371cc78363a2b3c74e621f025d86"]}
+},
+"expected": {"rows": 30, "cases": 1040, "returns": 892, "stops": 148},
+"unseen": [
+  "38_2A87 SELECTED ah_read none",
+  "38_2A87 SELECTED ah_read other",
+  "38_2B7D SELECTED ah_read none",
+  "38_2B7D SELECTED ah_read other",
+  "38_2C1C ACTOR_LINK zero view",
+  "38_30A5 ACTOR_UPDATE/NO_LABEL[0] pushes 2,3 swapped",
+  "38_30A5 SAVED_ITEM ah_write none",
+  "38_30A5 SAVED_ITEM ah_write other",
+  "5E_3A86 ACTIVE_SLOT_MEMBER zero view",
+  "5E_3A86 CALL_ACTOR zero view",
+  "6A_04A1 FIRST_TARGET ah_write other",
+  "7D_09E7 SCRIBE_CURSOR_TEST ah_read none",
+  "7D_09E7 SCRIBE_CURSOR_TEST ah_read other",
+  "86_008A CHOICE_POINTER ah_write none",
+  "86_008A CHOICE_POINTER ah_write other",
+  "86_008A CHOICE_TABLE ah_read none",
+  "86_008A PICKED ah_write other",
+  "86_008A POSITION_VALUE ah_write none",
+  "86_008A POSITION_VALUE ah_write other",
+  "86_0C20 DISPATCH_PRESENT/PRIMARY[0] pushes 2,3 swapped",
+  "86_0C20 DISPATCH_PRESENT/SECONDARY[0] pushes 2,3 swapped",
+  "86_19C3 NOTICE_LOAD/HAMMER[0] pushes 3,4 swapped",
+  "86_225D NOTICE_LOAD/BLINDNESS[0] pushes 1,2 swapped",
+  "86_225D NOTICE_LOAD/BLINDNESS[0] pushes 2,3 swapped",
+  "86_225D NOTICE_LOAD/BLINDNESS[0] pushes 3,4 swapped",
+  "86_234C NOTICE_LOAD/DISEASE[0] pushes 3,4 swapped",
+  "86_328A ITEM_SPELL_SLOT ah_read none"
+],
+"wrong": [
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "if (v && v < 128)\n        return set(h, PC_DAMAGE, 0);", "new": "if (v)\n        return set(h, PC_DAMAGE, 0);", "rows": ["38_2B7D"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "(uint8_t)(amount / 2)", "new": "(uint8_t)(amount >> 2)", "rows": ["38_2A87"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "amount + !add_count", "new": "amount", "rows": ["38_2B20"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "flags & 9", "new": "flags & 1", "rows": ["38_2D38"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "(category || set(", "new": "(!category || set(", "rows": ["38_29F0"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "flags & 4", "new": "flags & 8", "rows": ["38_2556"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "poison(h, 2)", "new": "poison(h, 3)", "rows": ["38_1685"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "poison(h, 0xfe)", "new": "poison(h, 0xff)", "rows": ["38_170B"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "n > 95", "new": "n >= 95", "rows": ["38_1730"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "n <= 3", "new": "n < 3", "rows": ["38_10DE"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "(uint8_t)(codes >> 4)", "new": "(uint8_t)(codes & 15)", "rows": ["38_30A5"]},
+  {"file": "src/experimental/spells_pack_c/callbacks.c", "old": "case PC_38_0647: case PC_38_135C: return true;", "new": "case PC_38_0647: case PC_38_135C: return set(h, PC_DAMAGE, 0);", "rows": ["38_0647", "38_135C"]},
+  {"file": "src/experimental/spells_pack_c/acid.c", "old": "value > 25", "new": "value >= 25", "rows": ["38_2C1C"]},
+  {"file": "src/experimental/spells_pack_c/acid.c", "old": "value >= 4", "new": "value > 4", "rows": ["38_2C1C"]},
+  {"file": "src/experimental/spells_pack_c/casting.c", "old": "notice != PC_BLINDNESS", "new": "notice == PC_BLINDNESS", "rows": ["86_225D", "86_234C", "86_19C3"]},
+  {"file": "src/experimental/spells_pack_c/casting.c", "old": "scalar(0x17)", "new": "scalar(0x18)", "rows": ["86_19C3"]},
+  {"file": "src/experimental/spells_pack_c/casting.c", "old": "return !n ||", "new": "return n ||", "rows": ["86_106B"]},
+  {"file": "src/experimental/spells_pack_c/casting.c", "old": "return !removed ||", "new": "return removed ||", "rows": ["86_2217"]},
+  {"file": "src/experimental/spells_pack_c/casting.c", "old": "i == 4", "new": "i == 3", "rows": ["BA_0B73"]},
+  {"file": "src/experimental/spells_pack_c/casting.c", "old": "*result = scalar(found);", "new": "*result = scalar((uint8_t)!found);", "rows": ["BA_0B73"]},
+  {"file": "src/experimental/spells_pack_c/records.c", "old": "return ready || slot_update(h, PC_SECONDARY)", "new": "return !ready || slot_update(h, PC_SECONDARY)", "rows": ["5E_3A86"]},
+  {"file": "src/experimental/spells_pack_c/records.c", "old": "tag > 127", "new": "tag > 128", "rows": ["6A_0159"]},
+  {"file": "src/experimental/spells_pack_c/records.c", "old": "count >= 0xd2", "new": "count > 0xd2", "rows": ["86_328A"]},
+  {"file": "src/experimental/spells_pack_c/records.c", "old": "strength == 17 : strength < limit", "new": "strength == 17 : strength <= limit", "rows": ["BA_2F57"]},
+  {"file": "src/experimental/spells_pack_c/menu.c", "old": "set(h, PC_LOCAL_KEY, 0x20)", "new": "set(h, PC_LOCAL_KEY, 0x21)", "rows": ["6A_13F1"]},
+  {"file": "src/experimental/spells_pack_c/menu.c", "old": "if (alternate)", "new": "if (!alternate)", "rows": ["6A_04A1"]},
+  {"file": "src/experimental/spells_pack_c/menu.c", "old": "spell <= 128", "new": "spell < 128", "rows": ["7D_09E7"]},
+  {"file": "src/experimental/spells_pack_c/selection.c", "old": "mode == 2 ? 15 : 22", "new": "mode == 3 ? 15 : 22", "rows": ["86_008A"]},
+  {"file": "src/experimental/spells_pack_c/countdown.c", "old": "(uint16_t)((uint32_t)factor * amount)", "new": "(uint16_t)(factor + amount)", "rows": ["7D_0000"]},
+  {"file": "src/experimental/spells_pack_c/selected.c", "old": ".key = scalar(0x12)", "new": ".key = scalar(0x13)", "rows": ["86_0C20"]}
+],
+"rows": {
+ "38_2B7D": {"id": "OVL_0038_2B7D", "frame": 4, "pops": 10, "result": 0,
+  "fields": {
+   "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"},
+   "SELECTED": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "TARGET", "ah_r": "fold"},
+   "TARGET_BLOCK": {"at": "object", "off": 50, "owners": ["TARGET"]},
+   "MEMBER_FIRST": {"at": "object", "off": 46, "owners": ["MEMBER"]},
+   "MEMBER_SECOND": {"at": "object", "off": 115, "owners": ["MEMBER"]},
+   "DAMAGE": {"at": "ds", "off": 26648, "mode": "rw"}
+  },
+  "services": {
+   "SELECT_TARGET": {"NO_LABEL": {"in": "object:MEMBER", "push": "object", "call": "0:101D/4>2B8F", "out": "ref:TARGET"}}
+  }},
+ "38_10DE": {"id": "OVL_0038_10DE", "frame": 16, "pops": 10, "result": 0,
+  "fields": {
+   "CALL_RECORD": {"at": "argument", "off": 12, "w": 4, "kind": "RECORD"},
+   "CALL_ITEM": {"at": "argument", "off": 8, "w": 4, "kind": "ITEM"},
+   "ITEM_KEY": {"at": "object", "off": 3, "owners": ["ITEM"]},
+   "COUNT": {"at": "object", "off": 16, "mode": "rw", "owners": ["RECORD"]}
+  },
+  "services": {
+   "APPEND": {"NO_LABEL": {"in": "object:RECORD key:FF amount:FFFF first:FF second:FF", "push": "object key amount:w first second", "call": "B0:52/12>1162"}},
+   "DISEASE_GATE": {"NO_LABEL": {"in": "object:RECORD key:FF amount:FFFF first:FF", "push": "object key first amount:w", "call": "0:1F/10>10FD", "out": "low"}},
+   "DISEASE_LOOKUP": {"NO_LABEL": {"in": "object:RECORD key:FF", "push": "object key bp-4", "call": "BA:2199/10>1147", "out": "low"}},
+   "DISEASE_NOTICE_LOAD": {"NO_LABEL": {"in": "object:RECORD", "push": "object bp-10 cs:10D2", "call": "AF8:B0B/4>1120"}},
+   "DISEASE_NOTICE_SHOW": {"NO_LABEL": {"in": "first:FF second:FF", "push": "first second", "call": "BA:16EC/12>112B"}}
+  }},
+ "38_1685": {"id": "OVL_0038_1685", "frame": 0, "pops": 10, "result": 0,
+  "fields": {
+   "CALL_RECORD": {"at": "argument", "off": 12, "w": 4, "kind": "RECORD"}
+  },
+  "services": {
+   "POISON": {"NO_LABEL": {"in": "object:RECORD first:FF", "push": "object first", "call": "0:1545/6>1695"}}
+  }},
+ "38_29F0": {"id": "OVL_0038_29F0", "frame": 0, "pops": 10, "result": 0,
+  "fields": {
+   "SAVE_CATEGORY": {"at": "ds", "off": 26666},
+   "SAVE_ROLL": {"at": "ds", "off": 26646, "mode": "w"}
+  },
+  "services": {
+   "CLEAR_KEY": {
+    "PRIMARY": {"in": "key:FF", "push": "key", "call": "0:0/2>29FA"},
+    "SECONDARY": {"in": "key:FF", "push": "key", "call": "0:0/2>2A01"}}
+  }},
+ "38_170B": {"id": "OVL_0038_170B", "frame": 0, "pops": 10, "result": 0,
+  "fields": {
+   "CALL_RECORD": {"at": "argument", "off": 12, "w": 4, "kind": "RECORD"}
+  },
+  "services": {
+   "POISON": {"NO_LABEL": {"in": "object:RECORD first:FF", "push": "object first", "call": "0:1545/6>171B"}}
+  }},
+ "38_0647": {"id": "OVL_0038_0647", "frame": 0, "pops": 10, "result": 0,
+  "fields": {
+  },
+  "services": {
+  }},
+ "38_30A5": {"id": "OVL_0038_30A5", "frame": 6, "pops": 10, "result": 0,
+  "fields": {
+   "MODE": {"at": "argument", "off": 6},
+   "CALL_ITEM": {"at": "argument", "off": 8, "w": 4, "kind": "ITEM"},
+   "CALL_ACTOR": {"at": "argument", "off": 12, "w": 4, "kind": "ACTOR"},
+   "SAVED_ITEM": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "ITEM", "ah_w": "high"},
+   "ITEM_MARK": {"at": "object", "off": 52, "mode": "w", "owners": ["ITEM"]},
+   "ITEM_CODES": {"at": "object", "off": 61, "owners": ["ITEM"]},
+   "ACTOR_CODE": {"at": "object", "off": 160, "owners": ["ACTOR"]},
+   "SAVED_NIBBLE": {"at": "local", "off": -5, "mode": "rw", "ah_w": "zero"},
+   "DAMAGE_FLAGS": {"at": "ds", "off": 26649, "mode": "w"},
+   "GAME_MODE": {"at": "ds", "off": 18931},
+   "REDRAW": {"at": "ds", "off": 26657, "mode": "w"}
+  },
+  "services": {
+   "ITEM_REFRESH": {"NO_LABEL": {"call": "BA:2B88/0>30FB"}},
+   "ACTOR_UPDATE": {"NO_LABEL": {"in": "object:ACTOR first:FF second:FF third:FF", "push": "object first second third", "call": "B0:7F/10>3110"}}
+  }},
+ "38_2D38": {"id": "OVL_0038_2D38", "frame": 4, "pops": 10, "result": 0,
+  "fields": {
+   "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"},
+   "MEMBER_LINK": {"at": "object", "off": 204, "w": 4, "owners": ["MEMBER"], "kind": "LINK"},
+   "SAVED_LINK": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "LINK", "ah_r": "fold"},
+   "LINK_CODE": {"at": "object", "off": 46, "owners": ["LINK"]},
+   "DAMAGE": {"at": "ds", "off": 26648, "mode": "rw"},
+   "DAMAGE_FLAGS": {"at": "ds", "off": 26649},
+   "DICE_COUNT": {"at": "ds", "off": 26652}
+  },
+  "services": {
+   "ROLL_LATCHED": {"NO_LABEL": {"in": "first:FF second:FF", "push": "first second", "call": "B0:4D/4>2D6F", "out": "low"}}
+  }},
+ "38_135C": {"id": "OVL_0038_135C", "frame": 0, "pops": 10, "result": 0,
+  "fields": {
+  },
+  "services": {
+  }},
+ "38_2B20": {"id": "OVL_0038_2B20", "frame": 4, "pops": 10, "result": 0,
+  "fields": {
+   "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"},
+   "MEMBER_LINK": {"at": "object", "off": 204, "w": 4, "owners": ["MEMBER"], "kind": "LINK"},
+   "SAVED_LINK": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "LINK", "ah_r": "fold"},
+   "LINK_CODE": {"at": "object", "off": 46, "owners": ["LINK"]},
+   "DAMAGE": {"at": "ds", "off": 26648, "mode": "rw"}
+  },
+  "services": {
+   "ROLL_LATCHED": {"NO_LABEL": {"in": "first:FF second:FF", "push": "first second", "call": "B0:4D/4>2B57", "out": "low"}}
+  }},
+ "38_2A87": {"id": "OVL_0038_2A87", "frame": 4, "pops": 10, "result": 0,
+  "fields": {
+   "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"},
+   "SELECTED": {"at": "local", "off": -4, "w": 4, "mode": "rw", "kind": "TARGET", "ah_r": "fold"},
+   "TARGET_CODE": {"at": "object", "off": 46, "owners": ["TARGET"]},
+   "HALVE_FLAG": {"at": "ds", "off": 21897, "count": 256, "stride": 16},
+   "DAMAGE": {"at": "ds", "off": 26648, "mode": "rw"}
+  },
+  "services": {
+   "SELECT_TARGET": {"NO_LABEL": {"in": "object:MEMBER", "push": "object", "call": "0:101D/4>2A99", "out": "ref:TARGET"}}
+  }},
+ "38_1730": {"id": "OVL_0038_1730", "frame": 0, "pops": 10, "result": 0,
+  "fields": {
+   "CALL_RECORD": {"at": "argument", "off": 12, "w": 4, "kind": "RECORD"}
+  },
+  "services": {
+   "ROLL_DIRECT": {"NO_LABEL": {"in": "first:FF second:FF", "push": "first second", "call": "B0:48/4>173E", "out": "low"}},
+   "APPEND": {"NO_LABEL": {"in": "object:RECORD key:FF amount:FFFF first:FF second:FF", "push": "object key amount:w first second", "call": "B0:52/12>175A"}}
+  }},
+ "38_2C1C": {"id": "OVL_0038_2C1C", "frame": 12, "pops": 10, "result": 0,
+  "fields": {
+   "CALL_ACTOR": {"at": "argument", "off": 12, "w": 4, "kind": "ACTOR", "zero_view": true},
+   "CALL_ITEM": {"at": "argument", "off": 8, "w": 4, "kind": "ITEM"},
+   "ACTOR_LINK": {"at": "object", "off": 264, "w": 4, "owners": ["ACTOR"], "kind": "LINK", "zero_view": true},
+   "LINK_TARGET": {"at": "object", "off": 10, "w": 4, "owners": ["LINK"], "kind": "TARGET"},
+   "SAVED_TARGET": {"at": "ds", "off": 26662, "w": 4, "mode": "rw", "kind": "TARGET", "ah_w": "high"},
+   "PROBE_RESULT": {"at": "local", "off": -1, "mode": "w"}
+  },
+  "services": {
+   "ROLL_DIRECT": {"NO_LABEL": {"in": "first:FF second:FF", "push": "first second", "call": "B0:48/4>2C44", "out": "low"}},
+   "POSITION_X": {
+    "PRIMARY": {"in": "object:ACTOR", "push": "object", "call": "3E0:5C/4>2CA6", "out": "word"},
+    "SECONDARY": {"in": "object:TARGET", "push": "ax object", "call": "3E0:5C/4>2CC0", "out": "word"}},
+   "POSITION_Y": {
+    "PRIMARY": {"in": "object:ACTOR", "push": "ax object", "call": "3E0:61/4>2CB2", "out": "word"},
+    "SECONDARY": {"in": "object:TARGET", "push": "ax object", "call": "3E0:61/4>2CCE", "out": "word"}},
+   "ANIMATION": {"NO_LABEL": {"in": "key:FF", "push": "key", "call": "BA:19DE/2>2C9B"}},
+   "POSITION_DRAW": {"NO_LABEL": {"in": "key:FF amount:FF first:FFFF second:FFFF third:FFFF fourth:FFFF", "carried": "first second third fourth", "push": "fourth:w key amount", "call": "BA:1A29/12>2CDA"}},
+   "ACID_RANGE": {"NO_LABEL": {"in": "object:ACTOR other:TARGET", "push": "object other", "call": "BA:255B/8>2C5E", "out": "low"}},
+   "ACID_PROBE": {"NO_LABEL": {"in": "object:ACTOR", "push": "object", "call": "BA:2637/4>2C70", "out": "low"}},
+   "ACID_TEXT": {"NO_LABEL": {"in": "object:ACTOR", "push": "object bp-C cs:2C11", "call": "AF8:B0B/4>2C88"}},
+   "ACID_SHOW": {"NO_LABEL": {"in": "first:FF second:FF", "push": "first second", "call": "BA:16EC/12>2C93"}},
+   "DAMAGE_ROLL": {"NO_LABEL": {"in": "object:TARGET first:FF second:FF", "push": "object first second", "call": "B0:4D/4>2CED", "out": "word"}},
+   "DAMAGE_PREPARE": {"NO_LABEL": {"in": "object:TARGET amount:FFFF first:FF second:FF third:FF", "push": "amount:w first object second third", "call": "B0:43/8>2D04", "out": "word"}},
+   "DAMAGE_APPLY": {"NO_LABEL": {"in": "amount:FFFF", "push": "amount:w", "call": "B0:7F/10>2D0A"}},
+   "ACID_FINISH": {
+    "PRIMARY": {"in": "object:ACTOR other:ITEM key:FF", "push": "object key other", "call": "B0:2A/10>2D1E"},
+    "SECONDARY": {"in": "object:ACTOR key:FF", "push": "object key raw=0 w=0", "call": "B0:2A/10>2D32"}}
+  }},
+ "5E_3A86": {"id": "OVL_005E_3A86", "frame": 2, "pops": 10, "result": 0,
+  "fields": {
+   "MODE": {"at": "argument", "off": 6},
+   "CALL_ITEM": {"at": "argument", "off": 8, "w": 4, "kind": "SLOT", "zero_view": true},
+   "CALL_ACTOR": {"at": "argument", "off": 12, "w": 4, "kind": "ACTOR", "zero_view": true},
+   "ITEM_KEY": {"at": "object", "off": 3, "owners": ["SLOT"]},
+   "SLOT_BY_KEY": {"at": "ds", "off": 26041, "w": 4, "kind": "SLOT_MEMBER", "count": 256, "stride": 4},
+   "ACTIVE_SLOT_MEMBER": {"at": "ds", "off": 26662, "w": 4, "mode": "rw", "kind": "SLOT_MEMBER", "ah_w": "high", "zero_view": true},
+   "READY": {"at": "object", "off": 269, "owners": ["ACTOR", "SLOT_MEMBER"]},
+   "SLOT_MARK": {"at": "object", "off": 4, "mode": "w", "owners": ["SLOT"]},
+   "STAGE_A": {"at": "object", "off": 275, "mode": "w", "owners": ["ACTOR"]},
+   "STAGE_B": {"at": "object", "off": 276, "mode": "w", "owners": ["ACTOR"]},
+   "STAGE_C": {"at": "object", "off": 277, "mode": "w", "owners": ["ACTOR"]},
+   "STAGE_D": {"at": "object", "off": 279, "mode": "w", "owners": ["ACTOR"]},
+   "PROBE_RESULT": {"at": "local", "off": -1, "mode": "w"}
+  },
+  "services": {
+   "SLOT_CLEANUP": {"NO_LABEL": {"in": "object:SLOT_MEMBER key:FF", "push": "object key raw=0 w=0", "call": "B0:2A/10>3ADD"}},
+   "SLOT_UPDATE": {
+    "PRIMARY": {"in": "object:ACTOR other:SLOT key:FF", "push": "object key other", "call": "B0:2A/10>3AFF"},
+    "SECONDARY": {"in": "object:ACTOR other:SLOT key:FF", "push": "object key other", "call": "B0:2A/10>3B73"}},
+   "SLOT_PREPARE": {"NO_LABEL": {"in": "object:ACTOR other:SLOT_MEMBER first:FF", "push": "object other first raw=0 w=0 bp-1", "call": "0:1884/18>3B45"}},
+   "SLOT_PROBE": {"NO_LABEL": {"in": "object:ACTOR", "push": "object", "call": "BA:2637/4>3B50", "out": "low"}}
+  }},
+ "38_2556": {"id": "OVL_0038_2556", "frame": 14, "pops": 10, "result": 0,
+  "fields": {
+   "SPELL_ID": {"at": "ds", "off": 26651},
+   "DAMAGE_FLAGS": {"at": "ds", "off": 26649}
+  },
+  "services": {
+   "CLEAR_KEY": {
+    "PRIMARY": {"in": "key:FF", "push": "key", "call": "0:0/2>256A"},
+    "SECONDARY": {"in": "key:FF", "push": "key", "call": "0:0/2>259C"}},
+   "MISSILE_TEXT": {"NO_LABEL": {"push": "*bp+C bp-E cs:2548", "call": "AF8:B0B/4>257F"}},
+   "MISSILE_SHOW": {"NO_LABEL": {"in": "first:FF second:FF", "push": "first second", "call": "BA:16EC/12>258A"}}
+  }},
+ "86_225D": {"id": "OVL_0086_225D", "frame": 10, "pops": 0, "result": 0,
+  "fields": {
+   "SPELL_ID": {"at": "ds", "off": 26651}
+  },
+  "services": {
+   "NOTICE_LOAD": {"BLINDNESS": {"in": "key:FF first:FF second:FF third:FF fourth:FF", "push": "key first second third fourth bp-9 cs:2254", "call": "AF8:B0B/4>2282"}},
+   "NOTICE_DISPATCH": {"BLINDNESS": {"call": "0:8C3/14>2286"}}
+  }},
+ "7D_09E7": {"id": "OVL_007D_09E7", "frame": 20, "pops": 8, "result": 1,
+  "fields": {
+   "CALL_ACTOR": {"at": "argument", "off": 6, "w": 4, "kind": "FLAG", "zero_view": true},
+   "CALL_RECORD": {"at": "argument", "off": 10, "w": 4, "kind": "RECORD", "zero_view": true},
+   "FLAG_VALUE": {"at": "object", "off": 0, "mode": "rw", "owners": ["FLAG"]},
+   "FIRST_ITEM": {"at": "object", "off": 200, "w": 4, "owners": ["RECORD"], "kind": "ITEM"},
+   "NEXT_ITEM": {"at": "object", "off": 42, "w": 4, "owners": ["ITEM"], "kind": "ITEM"},
+   "LOCAL_ITEM": {"at": "local", "off": -8, "w": 4, "mode": "rw", "kind": "ITEM"},
+   "SCRIBE_CURSOR_TEST": {"at": "local", "off": -8, "w": 4, "kind": "ITEM", "ah_r": "fold"},
+   "TAG_INDEX": {"at": "local", "off": -2, "mode": "rw"},
+   "MATCH_FOUND": {"at": "local", "off": -4, "mode": "rw"},
+   "ITEM_SPELL_SLOT": {"at": "object", "off": 59, "owners": ["ITEM"], "count": 256, "ah_r": "zero"},
+   "ITEM_TABLE": {"at": "ds", "off": 12795, "count": 128, "stride": 16},
+   "SCRIBE_CODE": {"at": "local", "off": -3, "mode": "rw"},
+   "SCRIBE_MARK": {"at": "object", "off": 50, "mode": "w", "owners": ["RECORD"], "count": 128},
+   "SCRIBE_RESULT": {"at": "local", "off": -1, "mode": "rw"}
+  },
+  "services": {
+   "SCRIBE_TEST": {"NO_LABEL": {"in": "object:ITEM", "push": "object", "call": "96:3E/4>A27", "out": "low"}},
+   "SCRIBE_APPLY": {"NO_LABEL": {"in": "object:RECORD other:ITEM key:FF", "push": "object other key", "call": "96:43/10>AB5"}},
+   "SCRIBE_RESET": {"NO_LABEL": {"in": "first:FF", "push": "first", "call": "0:5F0/2>ABC"}},
+   "SCRIBE_TEXT": {"NO_LABEL": {"in": "object:RECORD", "push": "object bp-14 cs:9DB", "call": "AF8:B0B/4>AD1"}},
+   "SCRIBE_SHOW": {"NO_LABEL": {"in": "key:FF", "push": "key", "call": "96:48/10>ADA"}}
+  }},
+ "BA_0B73": {"id": "RES_00BA_0B73", "frame": 6, "pops": 4, "result": 1,
+  "fields": {
+   "CALL_RECORD": {"at": "argument", "off": 6, "w": 4, "kind": "RECORD"},
+   "ANY_MATCH": {"at": "local", "off": -1, "mode": "rw"},
+   "LOOKUP_INDEX": {"at": "local", "off": -2, "mode": "rw"},
+   "LOOKUP_KEY": {"at": "ds", "off": 10347, "count": 256, "ah_r": "zero"}
+  },
+  "services": {
+   "LOOKUP_TEST": {"NO_LABEL": {"in": "object:RECORD key:FF", "push": "object key bp-6", "call": "0:2199/10>BA1", "out": "low"}}
+  }},
+ "86_106B": {"id": "OVL_0086_106B", "frame": 0, "pops": 0, "result": 0,
+  "fields": {
+   "TARGET_COUNT": {"at": "ds", "off": 27796},
+   "FIRST_TARGET": {"at": "ds", "off": 27797, "w": 4, "kind": "TARGET"}
+  },
+  "services": {
+   "HEAL_ROLL": {"NO_LABEL": {"in": "object:TARGET first:FF second:FF", "push": "object first second", "call": "B0:48/4>108A", "out": "word"}},
+   "HEAL_APPLY": {"NO_LABEL": {"in": "amount:FFFF first:FF", "push": "amount:w first", "call": "B0:89/8>1093", "out": "low"}},
+   "HEAL_REFRESH": {"NO_LABEL": {"in": "object:TARGET", "push": "object", "call": "BA:234A/4>10A4"}}
+  }},
+ "86_234C": {"id": "OVL_0086_234C", "frame": 12, "pops": 0, "result": 0,
+  "fields": {
+   "SPELL_ID": {"at": "ds", "off": 26651}
+  },
+  "services": {
+   "NOTICE_LOAD": {"DISEASE": {"in": "key:FF first:FF second:FF third:FF fourth:FF", "push": "key first second third fourth bp-C cs:2340", "call": "AF8:B0B/4>2371"}},
+   "NOTICE_DISPATCH": {"DISEASE": {"call": "0:8C3/14>2375"}}
+  }},
+ "86_008A": {"id": "OVL_0086_008A", "frame": 98, "pops": 6, "result": 1,
+  "fields": {
+   "MODE": {"at": "argument", "off": 10},
+   "CALL_RECORD": {"at": "argument", "off": 6, "w": 4, "kind": "POSITION", "zero_view": true},
+   "POSITION_VALUE": {"at": "object", "off": 0, "w": 2, "mode": "rw", "owners": ["POSITION"], "ah_w": "zero"},
+   "PRIMARY_TEXT": {"at": "local", "off": -91, "mode": "w"},
+   "SECONDARY_TEXT": {"at": "local", "off": -50, "mode": "w"},
+   "BOX_HEIGHT": {"at": "local", "off": -94, "mode": "rw"},
+   "BOX_SELECT": {"at": "local", "off": -96, "mode": "rw"},
+   "BOX_ACTIVE": {"at": "local", "off": -97, "mode": "w"},
+   "LOCAL_KEY": {"at": "local", "off": -95, "mode": "rw"},
+   "PICKED": {"at": "local", "off": -5, "w": 4, "mode": "rw", "kind": "ITEM", "ah_w": "zero", "nil_write": true},
+   "ENTRY_LIST": {"at": "ds", "off": 18278, "w": 4, "kind": "ITEM"},
+   "ENTRY_CURSOR": {"at": "local", "off": -9, "w": 4, "mode": "rw", "kind": "ITEM", "ah_r": "high"},
+   "ENTRY_HIDE": {"at": "object", "off": 41, "owners": ["ITEM"]},
+   "NEXT_ITEM": {"at": "object", "off": 42, "w": 4, "owners": ["ITEM"], "kind": "ITEM"},
+   "CHOICE_COUNT": {"at": "local", "off": -93, "mode": "rw"},
+   "CHOICE_BYTE": {"at": "local", "off": -1, "mode": "rw"},
+   "CHOICE_TABLE": {"at": "ds", "off": 18282, "count": 256, "ah_r": "zero"},
+   "POINTER_TABLE": {"at": "ds", "off": 18303, "w": 4, "kind": "ITEM", "count": 256, "stride": 4},
+   "CHOICE_POINTER": {"at": "ds", "off": 27520, "w": 4, "mode": "w", "kind": "ITEM", "ah_w": "high"}
+  },
+  "services": {
+   "SAME_REFERENCE": {"NO_LABEL": {"in": "object:ITEM other:ITEM", "out": "same"}},
+   "CHOICE_COPY": {
+    "PRIMARY": [{"when": "key=1", "in": "key:4", "push": "cs:0 bp-5B w=28", "call": "AF8:B25/10>AA"}, {"when": "key=2", "in": "key:4", "push": "cs:5 bp-5B w=28", "call": "AF8:B25/10>C3"}, {"when": "key=3", "in": "key:4", "push": "cs:E bp-5B w=28", "call": "AF8:B25/10>DC"}, {"when": "key=4", "in": "key:4", "push": "cs:15 bp-5B w=28", "call": "AF8:B25/10>F5"}],
+    "SECONDARY": {"push": "cs:3B bp-32 w=28", "call": "AF8:B25/10>11E"}},
+   "CHOICE_MEMBER": {
+    "PRIMARY": {"in": "key:FF", "push": "key cs:1B", "call": "AF8:DC0/6>109", "out": "zf"},
+    "SECONDARY": {"in": "key:FF", "push": "key cs:4A", "call": "AF8:DC0/6>1ED", "out": "zf"},
+    "TERTIARY": {"in": "key:FF", "push": "key cs:6A", "call": "AF8:DC0/6>23E", "out": "zf"}},
+   "CHOICE_BOX_TEXT": {"NO_LABEL": {"in": "first:FF", "push": "=1 =3 =26 first =0 =0 bp-62 cs:1C", "call": "AF8:B0B/4>173"}},
+   "CHOICE_BOX": {"NO_LABEL": {"call": "3F1:2E8/16>178"}},
+   "CHOICE_PICK": {"NO_LABEL": {"in": "object:POSITION first:FF second:FF", "push": "bp-32 bp-5B =D =A =F =1 =5 =26 first *ds:4766 second bp-61 object! bp-5", "call": "3C5:34/40>1DC", "out": "low"}},
+   "CHOICE_RELEASE": {"NO_LABEL": {"push": "ds:4766", "call": "3C5:43/4>27E"}}
+  }},
+ "7D_0000": {"id": "OVL_007D_0000", "frame": 28, "pops": 4, "result": 0,
+  "fields": {
+   "GAME_MODE": {"at": "ds", "off": 18931},
+   "ANY_MATCH": {"at": "local", "off": -11, "mode": "rw"},
+   "TAG_INDEX": {"at": "local", "off": -2, "mode": "rw"},
+   "PARTY_FLAG": {"at": "ds", "off": 18205, "mode": "rw", "count": 256},
+   "CONFIG_PTR": {"at": "ds", "off": 18902, "w": 4, "kind": "CONFIG", "zero_view": true},
+   "CONFIG_LIMIT": {"at": "object", "off": 1660, "w": 2, "owners": ["CONFIG"]},
+   "BASE_AMOUNT": {"at": "argument", "off": 8},
+   "STEP_COUNT": {"at": "argument", "off": 6},
+   "SCALE": {"at": "ds", "off": 13882, "w": 2, "count": 128, "stride": 2},
+   "EFFECT_INDEX": {"at": "local", "off": -1, "mode": "rw"},
+   "AMOUNT": {"at": "local", "off": -5, "w": 2, "mode": "rw"},
+   "CHUNK": {"at": "local", "off": -3, "mode": "rw"},
+   "PARTY_LIST": {"at": "ds", "off": 23958, "w": 4, "kind": "MEMBER"},
+   "PARTY_CURSOR": {"at": "local", "off": -9, "w": 4, "mode": "rw", "kind": "MEMBER"},
+   "PARTY_NEXT": {"at": "object", "off": 260, "w": 4, "owners": ["MEMBER"], "kind": "MEMBER"},
+   "EFFECT_HEAD": {"at": "object", "off": 127, "w": 4, "owners": ["MEMBER"], "kind": "NODE"},
+   "EFFECT_NEXT": {"at": "object", "off": 5, "w": 4, "owners": ["NODE"], "kind": "NODE"},
+   "EFFECT_CURSOR": {"at": "local", "off": -27, "w": 4, "mode": "rw", "kind": "NODE"},
+   "EFFECT_TAIL": {"at": "local", "off": -15, "w": 4, "mode": "rw", "kind": "NODE"},
+   "EFFECT_PREVIOUS": {"at": "local", "off": -19, "w": 4, "mode": "rw", "kind": "NODE"},
+   "EFFECT_SAVED_NEXT": {"at": "local", "off": -23, "w": 4, "mode": "rw", "kind": "NODE", "ah_w": "high"},
+   "EMPTY_HEAD_NEXT": {"at": "absent", "off": 5, "absent_when_nil": -19, "w": 4, "kind": "NODE"},
+   "AT_TAIL": {"at": "local", "off": -10, "mode": "rw"},
+   "EFFECT_KEY": {"at": "object", "off": 0, "owners": ["NODE"]},
+   "DURATION": {"at": "object", "off": 1, "w": 2, "mode": "rw", "owners": ["NODE"]}
+  },
+  "services": {
+   "SAME_REFERENCE": {"NO_LABEL": {"in": "object:NODE other:NODE", "out": "same"}},
+   "DURATION_FILL": {"NO_LABEL": {"in": "amount:FFFF first:FF", "push": "ds:471E amount:w first", "call": "AF8:16A8/8>1E"}},
+   "EXPIRE_EFFECT": {"NO_LABEL": {"in": "object:MEMBER other:NODE key:FF", "push": "object key other", "call": "B0:2A/10>203"}}
+  }},
+ "BA_2F57": {"id": "RES_00BA_2F57", "frame": 6, "pops": 6, "result": 1,
+  "fields": {
+   "CALL_RECORD": {"at": "argument", "off": 8, "w": 4, "kind": "MEMBER"},
+   "MODE": {"at": "argument", "off": 6},
+   "SAVED_MEMBER": {"at": "local", "off": -6, "w": 4, "mode": "rw", "kind": "MEMBER"},
+   "ANY_MATCH": {"at": "local", "off": -1, "mode": "rw"},
+   "STAGED_LEVEL": {"at": "local", "off": -2, "mode": "rw"},
+   "MEMBER_LEVEL": {"at": "object", "off": 150, "owners": ["MEMBER"], "count": 256, "signed": true},
+   "MEMBER_CLASS": {"at": "object", "off": 46, "owners": ["MEMBER"]},
+   "MEMBER_STRENGTH": {"at": "object", "off": 16, "owners": ["MEMBER"]}
+  },
+  "services": {
+  }},
+ "86_328A": {"id": "OVL_0086_328A", "frame": 4, "pops": 10, "result": 0,
+  "fields": {
+   "MODE": {"at": "argument", "off": 6},
+   "CALL_ITEM": {"at": "argument", "off": 8, "w": 4, "kind": "ITEM", "zero_view": true},
+   "CALL_ACTOR": {"at": "argument", "off": 12, "w": 4, "kind": "ACTOR"},
+   "MATCH_CODE": {"at": "local", "off": -1, "mode": "rw"},
+   "TAG_INDEX": {"at": "local", "off": -2, "mode": "rw"},
+   "MATCH_FOUND": {"at": "local", "off": -3, "mode": "rw"},
+   "ITEM_SPELL_SLOT": {"at": "object", "off": 59, "mode": "rw", "owners": ["ITEM"], "count": 256, "ah_r": "zero"},
+   "ITEM_SPELL_COUNT": {"at": "object", "off": 48, "mode": "rw", "owners": ["ITEM"]}
+  },
+  "services": {
+   "NOTIFY_ITEM_SLOT": {"NO_LABEL": {"in": "object:ITEM other:ACTOR", "push": "other object", "call": "BA:1509/8>32FF"}}
+  }},
+ "6A_04A1": {"id": "OVL_006A_04A1", "frame": 30, "pops": 0, "result": 0,
+  "fields": {
+   "SELECTION_FOUND": {"at": "local", "off": -4, "mode": "rw"},
+   "SELECTION": {"at": "local", "off": -2, "w": 2, "mode": "w"},
+   "FIRST_TARGET": {"at": "ds", "off": 28085, "w": 4, "mode": "w", "kind": "TARGET", "ah_w": "zero", "nil_write": true},
+   "LOCAL_KEY": {"at": "local", "off": -6, "mode": "rw"},
+   "OTHER_KEY": {"at": "local", "off": -3},
+   "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"}
+  },
+  "services": {
+   "MEM_AVAILABLE": {"NO_LABEL": {"in": "first:FF", "push": "first", "call": "0:36C/2>4BF", "out": "low"}},
+   "MEM_CHOOSE": {"NO_LABEL": {"in": "first:FF second:FF", "push": "first second bp-2 bp-3", "call": "85:5C/12>4DB", "out": "low"}},
+   "MEM_OPEN": {"NO_LABEL": {"push": "=1 =11 =26 =16 =0", "call": "3F1:0/10>4FC"}},
+   "MEM_CLEAR": {"NO_LABEL": {"push": "=1 =11 =26 =16", "call": "3F1:137/8>50D"}},
+   "MEM_SELECT": {"NO_LABEL": {"in": "key:FF", "push": "key =0 =1 bp-5", "call": "96:39/10>521"}},
+   "MEM_NOTICE": {"NO_LABEL": {"in": "object:MEMBER", "push": "object bp-1E cs:489", "call": "AF8:B0B/4>54B"}},
+   "MEM_SHOW": {"NO_LABEL": {"in": "first:FF second:FF", "push": "first second", "call": "BA:16EC/12>556"}},
+   "MEM_DISPATCH": {"NO_LABEL": {"call": "BA:27D9/0>56A"}}
+  }},
+ "86_19C3": {"id": "OVL_0086_19C3", "frame": 2, "pops": 0, "result": 0,
+  "fields": {
+   "SPELL_ID": {"at": "ds", "off": 26651},
+   "FIRST_TARGET": {"at": "ds", "off": 27797, "w": 4, "kind": "TARGET"}
+  },
+  "services": {
+   "NOTICE_LOAD": {"HAMMER": {"in": "key:FF first:FF second:FF third:FF fourth:FF", "push": "key first second third fourth bp-1 cs:19C2", "call": "AF8:B0B/4>19E8"}},
+   "NOTICE_DISPATCH": {"HAMMER": {"call": "0:8C3/14>19EC"}},
+   "HAMMER_EFFECT": {"NO_LABEL": {"in": "object:TARGET key:FF first:FF", "push": "key object raw=0 w=0 first", "call": "B0:25/12>1A05"}}
+  }},
+ "6A_0159": {"id": "OVL_006A_0159", "frame": 2, "pops": 4, "result": 0,
+  "fields": {
+   "CALL_RECORD": {"at": "argument", "off": 6, "w": 4, "kind": "RECORD"},
+   "TAG_INDEX": {"at": "local", "off": -1, "mode": "rw"},
+   "TAG_ENTRY": {"at": "object", "off": 23, "mode": "rw", "owners": ["RECORD"], "count": 256},
+   "TIER": {"at": "object", "off": 44, "mode": "w", "owners": ["RECORD"]}
+  },
+  "services": {
+  }},
+ "86_2217": {"id": "OVL_0086_2217", "frame": 8, "pops": 0, "result": 0,
+  "fields": {
+   "FIRST_TARGET": {"at": "ds", "off": 27797, "w": 4, "kind": "TARGET"}
+  },
+  "services": {
+   "BLIND_REMOVE": {"NO_LABEL": {"in": "object:TARGET key:FF", "push": "object key", "call": "B0:6B/6>222D", "out": "low"}},
+   "BLIND_TEXT": {"NO_LABEL": {"in": "object:TARGET first:FF", "push": "object first bp-8 cs:220F", "call": "AF8:B0B/4>224B"}},
+   "BLIND_REFRESH": {"NO_LABEL": {"call": "BA:1FEB/10>2250"}}
+  }},
+ "6A_13F1": {"id": "OVL_006A_13F1", "frame": 4, "pops": 4, "result": 0,
+  "fields": {
+   "CALL_RECORD": {"at": "argument", "off": 6, "w": 4, "kind": "FLAG", "zero_view": true},
+   "FLAG_VALUE": {"at": "object", "off": 0, "mode": "rw", "owners": ["FLAG"]},
+   "LOCAL_KEY": {"at": "local", "off": -1, "mode": "rw"},
+   "OTHER_KEY": {"at": "local", "off": -2},
+   "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"}
+  },
+  "services": {
+   "MENU_ALLOWED": {"NO_LABEL": {"in": "key:FF", "push": "key cs:13D1", "call": "AF8:DC0/6>1415", "out": "zf"}},
+   "MENU_TEXT": {"NO_LABEL": {"push": "bp-3 cs:13D2", "call": "AF8:B0B/4>1429"}},
+   "MENU_KEY": {"NO_LABEL": {"push": "ds:531 =D =A =F =1 =1 bp-2", "call": "3C5:2A/22>1447", "out": "low"}},
+   "MENU_FORWARD": {"NO_LABEL": {"in": "key:FF", "push": "key", "call": "85:52/2>1459"}},
+   "MENU_REFRESH": {"NO_LABEL": {"in": "object:MEMBER", "push": "object", "call": "BA:767/4>1466"}},
+   "MENU_COMMAND": {"NO_LABEL": [{"when": "key=43", "in": "key:FF", "call": "0:4A1/0>1473"}, {"when": "key=4D", "in": "key:FF", "call": "0:90A/0>147D"}, {"when": "key=53", "in": "key:FF", "call": "0:B5B/0>1487"}, {"when": "key=44", "in": "key:FF", "call": "0:FBC/0>1491"}, {"when": "key=52", "in": "object:FLAG key:FF", "push": "object!", "call": "0:77A/4>14A0"}]}
+  }},
+ "86_0C20": {"id": "OVL_0086_0C20", "frame": 38, "pops": 10, "result": 0,
+  "fields": {
+   "LIVE_MEMBER": {"at": "ds", "off": 23954, "w": 4, "kind": "MEMBER"},
+   "SAVED_MEMBER": {"at": "local", "off": -9, "w": 4, "mode": "rw", "kind": "MEMBER", "ah_w": "high"},
+   "RUN_LOOP": {"at": "local", "off": -1, "mode": "rw"},
+   "GAME_MODE": {"at": "ds", "off": 18931},
+   "CALL_SPELL": {"at": "argument", "off": 14},
+   "CALL_SECOND": {"at": "argument", "off": 12},
+   "SPELL_READY": {"at": "ds", "off": 12801, "count": 256, "stride": 16, "ah_r": "zero"},
+   "PROMPT_ENABLED": {"at": "ds", "off": 28095},
+   "CALL_RECORD": {"at": "argument", "off": 6, "w": 4, "kind": "FLAG"},
+   "FLAG_VALUE": {"at": "object", "off": 0, "mode": "rw", "owners": ["FLAG"]},
+   "MODE": {"at": "argument", "off": 10, "mode": "rw"},
+   "COORD_X": {"at": "local", "off": -3, "mode": "rw"},
+   "COORD_Y": {"at": "local", "off": -4, "mode": "rw"},
+   "EFFECT_INDEX": {"at": "local", "off": -5, "mode": "rw"},
+   "TARGET_X": {"at": "ds", "off": 28089},
+   "TARGET_Y": {"at": "ds", "off": 28090},
+   "SPELL_ID": {"at": "ds", "off": 26651, "mode": "rw"},
+   "EFFECT_BUSY": {"at": "ds", "off": 26656, "mode": "w"},
+   "ACTOR_LINK": {"at": "object", "off": 264, "w": 4, "owners": ["MEMBER"], "kind": "LINK"},
+   "PRESENTATION_FIELD": {"at": "object", "off": 9, "owners": ["LINK"]}
+  },
+  "services": {
+   "POSITION_X": {"NO_LABEL": {"in": "object:MEMBER", "push": "object", "call": "3E0:5C/4>DA1", "out": "low"}},
+   "POSITION_Y": {"NO_LABEL": {"in": "object:MEMBER", "push": "object", "call": "3E0:61/4>DAF", "out": "low"}},
+   "ANIMATION": {"NO_LABEL": {"in": "key:FF", "push": "key", "call": "BA:19DE/2>D96"}},
+   "POSITION_DRAW": {"NO_LABEL": {"in": "key:FF amount:FF first:FF second:FF third:FF fourth:FF", "push": "first second third fourth key amount", "call": "BA:1A29/12>E3A"}},
+   "DISPATCH_TEXT": {
+    "PRIMARY": {"push": "=1 =14 =A bp-23 cs:BAE", "call": "AF8:B0B/4>C95"},
+    "SECONDARY": {"push": "bp-13 cs:BC8", "call": "AF8:B0B/4>CA9"},
+    "TERTIARY": {"push": "=1 =13 =A bp-13 cs:BD2", "call": "AF8:B0B/4>CDE"},
+    "QUATERNARY": {"push": "=1 =14 =A bp-22 cs:BDC", "call": "AF8:B0B/4>CFB"},
+    "FIFTH": {"push": "bp-12 cs:BF5", "call": "AF8:B0B/4>D0F"},
+    "SIXTH": {"push": "bp-17 cs:C04", "call": "AF8:B0B/4>EEF"},
+    "SEVENTH": {"push": "bp-25 cs:C12", "call": "AF8:B0B/4>F10"}},
+   "DISPATCH_PRINT": {
+    "PRIMARY": {"in": "key:FF", "push": "=1 =13 =A ds:28E9+29*key", "call": "709:626/10>C7D"},
+    "SECONDARY": {"call": "709:626/10>C9A"},
+    "TERTIARY": {"call": "709:626/10>CE3"},
+    "QUATERNARY": {"call": "709:626/10>D00"}},
+   "DISPATCH_ASK": {
+    "PRIMARY": {"push": "=D =F =A", "call": "3C5:39/10>CB7", "out": "low"},
+    "SECONDARY": {"push": "=D =F =A", "call": "3C5:39/10>D1D", "out": "low"},
+    "TERTIARY": {"push": "=E =A =F", "call": "3C5:39/10>EFD", "out": "low"}},
+   "DISPATCH_USE": {
+    "PRIMARY": {"in": "key:FF", "push": "key", "call": "BA:148B/2>CC4"},
+    "SECONDARY": {"in": "key:FF", "push": "key", "call": "BA:148B/2>EAC"},
+    "TERTIARY": {"in": "key:FF", "push": "key", "call": "BA:148B/2>F25"}},
+   "DISPATCH_NOTICE": {"NO_LABEL": {"in": "object:MEMBER", "push": "object bp-F cs:BFE", "call": "AF8:B0B/4>D52"}},
+   "DISPATCH_SELECT": {"NO_LABEL": {"in": "key:FF", "push": "key", "call": "0:331A/10>D5A"}},
+   "DISPATCH_TARGET": {"NO_LABEL": {"in": "object:FLAG key:FF first:FF", "push": "key first object!", "indirect": "[6B84]@D70/8>D74"}},
+   "DISPATCH_GRID": {"NO_LABEL": {"in": "key:FF first:FF second:FF third:FF fourth:FF", "push": "first second third fourth key", "call": "3DB:34/10>DCF", "out": "low"}},
+   "DISPATCH_FRAME": {"NO_LABEL": {"in": "object:MEMBER key:FF first:FF second:FF", "push": "object key first second", "call": "3E0:57/10>DED"}},
+   "DISPATCH_PRESENT": {
+    "PRIMARY": {"in": "object:MEMBER key:FF first:FF second:FF", "push": "object key first second", "call": "3E0:57/10>E73"},
+    "SECONDARY": {"in": "object:MEMBER key:FF first:FF second:FF", "push": "object key first second", "call": "3E0:57/10>E91"}},
+   "DISPATCH_SOUND": {
+    "PRIMARY": {"in": "amount:FFFF", "push": "amount:w", "call": "8AE:1A5/2>DF5"},
+    "SECONDARY": {"in": "amount:FFFF", "push": "amount:w", "call": "8AE:1A5/2>E43"}},
+   "DISPATCH_SOUND_SELECT": {
+    "PRIMARY": {"push": "ds[262A]", "call": "8AE:DC/2>E05"},
+    "SECONDARY": {"push": "ds[2624]", "call": "8AE:DC/2>E14"},
+    "TERTIARY": {"push": "ds[2618]", "call": "8AE:DC/2>E1F"}},
+   "DISPATCH_QUERY": {"NO_LABEL": {"in": "object:MEMBER first:FF", "push": "object first", "call": "3E0:4D/6>E51", "out": "low"}},
+   "DISPATCH_PREPARE": {"NO_LABEL": {"in": "object:MEMBER", "push": "object", "call": "B0:5C/4>E9C"}},
+   "DISPATCH_INVOKE": {"NO_LABEL": {"in": "key:FF", "push": "ah=0", "indirect": "[6B84+4*key]@EBD/0>EC1"}},
+   "DISPATCH_CANCEL": {"NO_LABEL": {"call": "BA:1693/4>F15"}},
+   "DISPATCH_FINISH": {"NO_LABEL": {"call": "BA:17E3/0>F31"}},
+   "DISPATCH_CLEAR": {"NO_LABEL": {"push": "=0 =17 =27 =17", "call": "3F1:137/8>F49"}}
+  }}
+}
+}
