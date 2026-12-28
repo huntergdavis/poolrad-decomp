@@ -26,13 +26,17 @@ LOCK_TUPLES = {
 
 def tracked_input(path):
     file = ROOT / path
-    if file.is_symlink() or not file.is_file() or file.stat().st_mode & 0o111:
+    mode = b'100755' if path == 'tools/overlay/overlay_inventory.py' else b'100644'
+    if file.is_symlink() or not file.is_file():
+        raise ValueError(f'pilot input mode drift: {path}')
+    exec_bits = file.stat().st_mode & 0o111
+    if (mode == b'100755' and not exec_bits & 0o100) or (mode == b'100644' and exec_bits):
         raise ValueError(f'pilot input mode drift: {path}')
     commit = sp.check_output(['git','ls-tree','-z','HEAD','--',path],cwd=ROOT)
     entries = sp.check_output(['git','ls-files','--stage','-z','--',path],cwd=ROOT)
     oid = sp.check_output(['git','hash-object','--no-filters','--',path],cwd=ROOT).strip()
     suffix = b'\t' + path.encode() + b'\0'
-    if commit != b'100644 blob ' + oid + suffix or entries != b'100644 ' + oid + b' 0' + suffix:
+    if commit != mode + b' blob ' + oid + suffix or entries != mode + b' ' + oid + b' 0' + suffix:
         raise ValueError(f'pilot tracked input blob or mode drift: {path}')
     return file.read_bytes()
 
