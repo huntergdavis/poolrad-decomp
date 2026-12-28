@@ -123,8 +123,17 @@ static bool query(void *ctx, uint8_t *value)
 {
     Scan *s = ctx;
     pr_u68_roll_gate_state *p = s->party;
+#ifdef POOLRAD_TYPED_MAPS
+    MapData map = {p->field.buffer, 1024, p->field.map_id};
+    MapPoint at = {(int8_t)p->party_x, (int8_t)p->party_y};
+    MapDoor door = map_effective_door_state(map, at, p->facing, p->field.entry2_frame_residue);
+    if (door.state.source == MAP_MISSING) return false;
+    *value = door.state.value;
+    return true;
+#else
     return pr_u3bd_entry3(&p->field, p->party_x, p->party_y, p->facing, value, NULL)
         == PR_U3BD_FIELD_OK;
+#endif
 }
 
 static uint8_t member_byte(void *ctx, uint16_t offset)

@@ -49,6 +49,7 @@ MapAxisStep map_step_axis(int8_t coordinate, bool forward);
 pr_u25_move_status map_step_party_and_refresh_geo_cache(pr_u25_move_state *party);
 
 /* 0068:068D. High and low tests are separate on a live frame. */
+pr_u68_up_status map_apply_up_boundary(pr_u68_up_state *, pr_u68_up_report *);
 bool map_up_clamp(int candidate, bool high, uint8_t *coordinate);
 pr_u68_up_status map_preflight_up_grid_boundary(pr_u68_up_state *state, pr_u68_up_report *report);
 

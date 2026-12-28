@@ -1,5 +1,8 @@
 /* Private policy comparison for 0068:0989. No CPU or address translation. */
 #include "dispatch.h"
+#ifdef POOLRAD_TYPED_MAPS
+#include "route.h"
+#endif
 
 static bool request(const MapKeyOps *ops, MapKeySet set, MapKeyCall call, uint8_t arg)
 {
@@ -57,7 +60,11 @@ static bool extended(const MapKeyOps *ops, MapKeySet set)
     uint8_t key = ops->read(ctx, KEY_SAVED);
     if (set == MAP_GRID) {
         if (matches(ops, key, 'H')) {
+#ifdef POOLRAD_TYPED_MAPS
+            if (!map_route_up(((MapBoundary *)ctx)->route)) return false;
+#else
             if (!request(ops, set, KEY_UP, 0)) return false;
+#endif
             ops->write(ctx, KEY_DONE, 1);
             return true;
         }

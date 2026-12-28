@@ -1,6 +1,9 @@
 /* OVL_0068_0D6D, GAME.OVR unit 68h [0D6Dh,10A7h).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "internal.h"
+#ifdef POOLRAD_TYPED_MAPS
+#include "route.h"
+#endif
 
 DOS16_CALL_FAR(03D5, 002F)
 DOS16_CALL_FAR(0AF8, 0B25)
@@ -63,7 +66,7 @@ static bool init_menu_prefix(machine *m, cpu *c, uint16_t r_b25)
     return call_0AF8_0B25(m, c, r_b25);
 }
 
-static bool prompt_key(machine *m, cpu *c, uint16_t r_b0b, uint16_t r_2a)
+static bool read_menu_key(machine *m, cpu *c, uint16_t r_b0b, uint16_t r_2a)
 {
     push_local_address_below(m, c, LOC_STR_35);
     push_cs_pointer(m, c, 0x0D64);
@@ -77,6 +80,13 @@ static bool prompt_key(machine *m, cpu *c, uint16_t r_b0b, uint16_t r_2a)
     push_byte_arg(m, c, 0);
     push_local_address_below(m, c, LOC_EXTENDED);
     if (!call_03C5_002A(m, c, r_2a))
+        return false;
+    return true;
+}
+
+static bool prompt_key(machine *m, cpu *c, uint16_t r_b0b, uint16_t r_2a)
+{
+    if (!read_menu_key(m, c, r_b0b, r_2a))
         return false;
     wr8(m, c->ss, frame_below(c, LOC_KEY), get_al(c));
     return true;
@@ -259,8 +269,127 @@ static bool handle_mode_1(machine *m, cpu *c)
     return call_00BA_290B(m, c, 0x1041);
 }
 
+#ifdef POOLRAD_TYPED_MAPS
+static uint8_t move_read(void *ctx, MapMoveByte field)
+{
+    MapBoundary *b = ctx;
+    switch (field) {
+    case MOVE_MODE: return b->route->ds[0x49fa];
+    case MOVE_RESULT: return b->result;
+    case MOVE_BASH_ENABLED: return b->route->ds[PR_IS_BASH_MENU_OPTION_ENABLED];
+    case MOVE_PICK_ENABLED: return b->route->ds[PR_IS_LOCK_PICKING_AVAILABLE];
+    case MOVE_KNOCK_ENABLED: return b->route->ds[0x6de0];
+    default: b->route->status = PR_MAP_UNBOUND; return 0;
+    }
+}
+static void move_write(void *ctx, MapMoveByte field, uint8_t value)
+{
+    MapBoundary *b = ctx;
+    switch (field) {
+    case MOVE_RESULT: b->result = value; break;
+    case MOVE_PICK_ENABLED: b->route->ds[PR_IS_LOCK_PICKING_AVAILABLE] = value; break;
+    case MOVE_FIRST_MARKER: b->route->ds[0x6b00] = value; break;
+    case MOVE_SECOND_MARKER: b->route->ds[0x6b05] = value; break;
+    default: b->route->status = PR_MAP_UNBOUND;
+    }
+}
+static uint16_t move_counter(void *ctx)
+{
+    uint8_t *p = ((MapBoundary *)ctx)->route->w1 + 0x592;
+    return p[0] | (uint16_t)p[1] << 8;
+}
+static void reset_counter(void *ctx)
+{
+    uint8_t *p = ((MapBoundary *)ctx)->route->w1 + 0x592;
+    p[0] = p[1] = 0;
+}
+static void begin_menu(void *ctx, MapDoorMenu menu)
+{
+    MapBoundary *b = ctx;
+    if (menu != MENU_FIELD_TWO && menu != MENU_FIELD_THREE)
+        b->route->status = PR_MAP_UNBOUND;
+    b->menu[0] = 0;
+}
+static bool offer(void *ctx, MapMenuPart part)
+{
+    MapBoundary *b = ctx;
+    const pr_map_binding *h = &b->route->binding;
+    const pr_map_services *s = h->services;
+    if (b->route->status != PR_MAP_RETURNED) return false;
+    if (part == OFFER_BASH)
+        return map_completed(b, s->assign(h->context, b->menu, map_literal(b, 0x0d4c), 40));
+    if (part != OFFER_PICK && part != OFFER_KNOCK && part != OFFER_END) return false;
+    const uint8_t *text = map_literal(b, part == OFFER_PICK ? 0x0d51 :
+                                        part == OFFER_KNOCK ? 0x0d57 : 0x0d5e);
+    return map_completed(b, s->load(h->context, b->work, b->menu)) &&
+           map_completed(b, s->append(h->context, b->work, text)) &&
+           map_completed(b, s->assign(h->context, b->menu, b->work, 40));
+}
+static bool only_end(void *ctx, bool *equal)
+{
+    MapBoundary *b = ctx;
+    const pr_map_binding *h = &b->route->binding;
+    return map_completed(b, h->services->compare(h->context, b->menu,
+                         map_literal(b, 0x0d5e), equal));
+}
+static bool move_service(void *ctx, MapMoveCall op, uint8_t *out)
+{
+    MapBoundary *b = ctx;
+    const pr_map_binding *h = &b->route->binding;
+    const pr_map_services *s = h->services;
+    uint8_t *ds = b->route->ds;
+    if (b->route->status != PR_MAP_RETURNED) return false;
+    switch (op) {
+    case MOVE_CHECK_PICK: return map_eligible(b->route, 6, out);
+    case MOVE_CHECK_KNOCK: return map_eligible(b->route, 5, out);
+    case MOVE_FIND_KNOCK: {
+        pr_u68_far node;
+        if (!map_find_knock(b->route, &node)) return false;
+        *out = node.offset || node.segment;
+        return true;
+    }
+    case MOVE_PROMPT: {
+        uint8_t *frame = b->machine->ram + 16u * b->edge->ss + b->edge->bp;
+        if (!map_completed(b, s->load(h->context, b->prompt, map_literal(b, 0x0d64)))) return false;
+        /* A nested input service can update these caller-owned bytes even
+         * on refusal. Lend them directly, as for the exploration prompt. */
+        pr_map_input_locals parent = {frame - LOC_KEY, frame - LOC_RESULT};
+        *parent.decision = b->result;
+        if (!map_completed(b, s->input(h->context, b->prompt, b->menu, 13, 10, 15,
+                                       0, 0, frame - LOC_EXTENDED, parent, out))) return false;
+        *parent.key = *out;
+        b->result = *parent.decision;
+        return true; /* The movement policy selects B/P/K or leaves the menu. */
+    }
+    case MOVE_BLOCKED:
+        return map_completed(b, s->resident(h->context, ds[0x2622] | (uint16_t)ds[0x2623] << 8));
+    case MOVE_GRID_DISPLAY: return map_completed(b, s->display(h->context));
+    case MOVE_FINISH_BUFFER: return map_completed(b, s->finish(h->context, ds + 0x6abe));
+    case MOVE_RELEASE_FIRST:
+    case MOVE_RELEASE_SECOND:
+        return map_completed(b, s->release(h->context,
+                             ds + (op == MOVE_RELEASE_FIRST ? 0x6b01 : 0x6b06)));
+    default: return false;
+    }
+}
+static bool bound_move(machine *m, cpu *c)
+{
+    MapBoundary b = {.machine=m, .edge=c, .route=m->context};
+    MapMoveOps ops = {&b, move_read, move_write, move_counter, reset_counter,
+                      begin_menu, offer, only_end, move_service, NULL};
+    return map_dispatch_movement(&ops);
+}
+#endif
+
 static bool body(machine *m, cpu *c)
 {
+#ifdef POOLRAD_TYPED_MAPS
+    if (m->call == map_area_call) {
+        if (bound_move(m, c)) return true;
+        if (m->status == PR_DOS16_OK) m->status = PR_DOS16_CALL_ABORT;
+        return false;
+    }
+#endif
     wr8(m, c->ss, frame_below(c, LOC_RESULT), 0);
     set_al(c, rd8(m, c->ds, 0x49FA));
     uint8_t mode = get_al(c);
