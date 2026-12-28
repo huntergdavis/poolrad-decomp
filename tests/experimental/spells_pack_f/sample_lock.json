@@ -1,0 +1,287 @@
+{
+  "base": "41551dc18200f11196dce3317b6963033b1edbaf",
+  "tree": "ac38f319f3f2b5718fd9b2738ce6b1992d97f902",
+  "selection_sha256": "a8df1f896e856c2e1d84b28e6207f043a573af9d67aecd88694add4e60ffd252",
+  "rows": [
+    {
+      "id": "OVL_0038_0233",
+      "path": "src/recovered/overlay_u38_handler_0233_dos16.c",
+      "symbol": "pr_ovl_0038_0233",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_0233.json",
+      "sha256": "4d690c2491035855702f1434ed118d7acaee00bb739e0be0768d466eb9b94eb0",
+      "fixture_sha256": "151793b09a550040083cbcabf7b88830f14d11b9726ac8cb9a6fa322ebb5f244",
+      "cases": 50,
+      "stops": 3
+    },
+    {
+      "id": "OVL_0038_05EB",
+      "path": "src/recovered/overlay_u38_handler_05eb_dos16.c",
+      "symbol": "pr_ovl_0038_05eb",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_05EB.json",
+      "sha256": "69f3eecc44016014dc7fa24d8a1856ad86d078271058058884cbbda4cd71bc25",
+      "fixture_sha256": "b18fe0cc7d02923e01382653c26917db811c67ccd9a6ea853d9069eb7d901dfb",
+      "cases": 21,
+      "stops": 3
+    },
+    {
+      "id": "OVL_0038_09C0",
+      "path": "src/recovered/overlay_u38_handler_09c0_dos16.c",
+      "symbol": "pr_ovl_0038_09c0",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_09C0.json",
+      "sha256": "2940523a233f0a0a7d5f2e34805a56e07d2922f4ca083d0b0e0086710fce76a9",
+      "fixture_sha256": "0e60316f686d9333ecea427e61665485c40835453905269f6b5bd1d513d1b423",
+      "cases": 48,
+      "stops": 5
+    },
+    {
+      "id": "OVL_0038_0A65",
+      "path": "src/recovered/overlay_u38_handler_0a65_dos16.c",
+      "symbol": "pr_ovl_0038_0a65",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_0A65.json",
+      "sha256": "ab2a5577a9b08ded48831c1ca16f0d0fc5dbe749c6849b42902c1c8ad97c1b91",
+      "fixture_sha256": "bb42389691d7edebb67327b42274a5512fdbd36926b092fce33c2aee65fd707f",
+      "cases": 47,
+      "stops": 4
+    },
+    {
+      "id": "OVL_0038_0B1B",
+      "path": "src/recovered/overlay_u38_handler_0b1b_dos16.c",
+      "symbol": "pr_ovl_0038_0b1b",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_0B1B.json",
+      "sha256": "222e24e327abd396917dd2dad472c9e0b579d7cf5739ad5fff4003961a795a5e",
+      "fixture_sha256": "f6ba04b1dc3b9de68b12bdbe723b9b7a0aafb5bb287f34d529d1d8886ba320cd",
+      "cases": 42,
+      "stops": 2
+    },
+    {
+      "id": "OVL_0038_0BCF",
+      "path": "src/recovered/overlay_u38_handler_0bcf_dos16.c",
+      "symbol": "pr_ovl_0038_0bcf",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_0BCF.json",
+      "sha256": "606ec6489aad5b33131c37e12b409807cc31efef9b7b9df119e7f25bb46e584e",
+      "fixture_sha256": "96bc398b50ca4e1151adf9b14c81265fe2ad5a290935eec96d5aa4acc313a691",
+      "cases": 42,
+      "stops": 2
+    },
+    {
+      "id": "OVL_0038_14EB",
+      "path": "src/recovered/overlay_u38_handler_14eb_dos16.c",
+      "symbol": "pr_ovl_0038_14eb",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_14EB.json",
+      "sha256": "45972f1c838d893572d98d82765353ca31cc961586f78dae237395e92183559e",
+      "fixture_sha256": "5a9bfd76bf04d6f709e7c01198d61a4b9ef4ab7f6541cd0e0a41de84a47fddd2",
+      "cases": 8,
+      "stops": 3
+    },
+    {
+      "id": "OVL_0038_18B5",
+      "path": "src/recovered/overlay_u38_handler_18b5_dos16.c",
+      "symbol": "pr_ovl_0038_18b5",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_18B5.json",
+      "sha256": "442555047bd057e3437b37f5cc3458bc492294d6138bb9d44b7e2852cd0cb654",
+      "fixture_sha256": "30393584f5085f802cedbb4e3ce62eb5a14fb2eb09404928f4883ef827d455c5",
+      "cases": 44,
+      "stops": 4
+    },
+    {
+      "id": "OVL_0038_1935",
+      "path": "src/recovered/overlay_u38_handler_1935_dos16.c",
+      "symbol": "pr_ovl_0038_1935",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_1935.json",
+      "sha256": "36c834079adbdf1805d48423686d36f83921182ac37d4e77b594c5637f850c26",
+      "fixture_sha256": "a6adda92d69983966c5a03a9bd8d06d20ca6a95c17d2cc0beb3bb71022fd37d3",
+      "cases": 18,
+      "stops": 6
+    },
+    {
+      "id": "OVL_0038_1A19",
+      "path": "src/recovered/overlay_u38_handler_1a19_dos16.c",
+      "symbol": "pr_ovl_0038_1a19",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_1A19.json",
+      "sha256": "9e9fcf743e7988fe78e26c92f3daedb6b79a237a0ecacc7645e3184089cb3ef6",
+      "fixture_sha256": "a3812910f52b1487c7f89a3bf65a9750a44c49e064ea275dfa71bea3705628e3",
+      "cases": 42,
+      "stops": 2
+    },
+    {
+      "id": "OVL_0038_1BA8",
+      "path": "src/recovered/overlay_u38_handler_1ba8_dos16.c",
+      "symbol": "pr_ovl_0038_1ba8",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_1BA8.json",
+      "sha256": "a60ce94c0a0be626d79494841a6bfaf9ce0c2e37e6175ddec0a5c53dc0069317",
+      "fixture_sha256": "9d3c6b0c1a14832a0834d5d7f26aa542d83f681383b6a362095b7efbf47d017d",
+      "cases": 11,
+      "stops": 6
+    },
+    {
+      "id": "OVL_0038_23A4",
+      "path": "src/recovered/overlay_u38_handler_23a4_dos16.c",
+      "symbol": "pr_ovl_0038_23a4",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_23A4.json",
+      "sha256": "b90d0de886351ef28f2e4c4223531f30f891ece94375c6351a224a1d352868f0",
+      "fixture_sha256": "0d7cd4a9e0af232dd1491c4839d891335b3b3bbae3db9e236dfb6a9811992753",
+      "cases": 41,
+      "stops": 1
+    },
+    {
+      "id": "OVL_0038_23C2",
+      "path": "src/recovered/overlay_u38_handler_23c2_dos16.c",
+      "symbol": "pr_ovl_0038_23c2",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_23C2.json",
+      "sha256": "9d0496e67b53edb1234afde915e4839026f71f4202e34072ee34a49f75744b38",
+      "fixture_sha256": "4814cb5c374bd83aea40f6f19fffc09464e0db16c4c46bdc2ced400e28248459",
+      "cases": 41,
+      "stops": 1
+    },
+    {
+      "id": "OVL_0038_2730",
+      "path": "src/recovered/overlay_u38_handler_2730_dos16.c",
+      "symbol": "pr_ovl_0038_2730",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_2730.json",
+      "sha256": "328d2b378a76b64355c2560c6f33863bd1b2bf23e7ca1b55f7f10e4f8c3e0fbd",
+      "fixture_sha256": "ff3a63d80eabed6fb1b14031b44f5fb687e6d94ddbb3a3ea866545af2a80cab2",
+      "cases": 49,
+      "stops": 4
+    },
+    {
+      "id": "OVL_0038_2901",
+      "path": "src/recovered/overlay_u38_handler_2901_dos16.c",
+      "symbol": "pr_ovl_0038_2901",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_2901.json",
+      "sha256": "0adec986462d1568630ff04515a6cdf9dc0bb3154aa4ff5ce8a2c62682973115",
+      "fixture_sha256": "7bd44084f929ea09fe6d79c1d9edfc73c1df139747c5fff7277c5f0d2f395f40",
+      "cases": 41,
+      "stops": 1
+    },
+    {
+      "id": "OVL_0038_2F57",
+      "path": "src/recovered/overlay_u38_handler_2f57_dos16.c",
+      "symbol": "pr_ovl_0038_2f57",
+      "fixture": "tests/recovered/dos16_cases/OVL_0038_2F57.json",
+      "sha256": "f4639f08ccca6bc73ad477d5f006a23dff8e78427c1067714cf124f83aa0d752",
+      "fixture_sha256": "8d3bb1a8e5e64d504423883e4f6512b3cabddfb39718ee85168def232f2e1d52",
+      "cases": 63,
+      "stops": 8
+    },
+    {
+      "id": "OVL_005E_2414",
+      "path": "src/recovered/overlay_u5e_handler_2414_dos16.c",
+      "symbol": "pr_ovl_005e_2414",
+      "fixture": "tests/recovered/dos16_cases/OVL_005E_2414.json",
+      "sha256": "9803fa36b8654e756bd83c8117c50ed0270389ec3ea98ebb8a7bf5a74065cf66",
+      "fixture_sha256": "3a1e9e912bc4b7388fbfb04901c3512dcdda7b4768aac19b290245655b8d899b",
+      "cases": 54,
+      "stops": 10
+    },
+    {
+      "id": "OVL_0086_08C3",
+      "path": "src/recovered/overlay_u86_handler_08c3_dos16.c",
+      "symbol": "pr_ovl_0086_08c3",
+      "fixture": "tests/recovered/dos16_cases/OVL_0086_08C3.json",
+      "sha256": "da1d40ec9ba01f1647d75bd37a168a9ead822f740e7224c60ace5b665c937e37",
+      "fixture_sha256": "7fc3800f948a8c62ff4722aa9dd3b71e0794bb0fdf14b0bde802b632ab7d6be2",
+      "cases": 44,
+      "stops": 20
+    },
+    {
+      "id": "OVL_0086_1B11",
+      "path": "src/recovered/overlay_u86_handler_1b11_dos16.c",
+      "symbol": "pr_ovl_0086_1b11",
+      "fixture": "tests/recovered/dos16_cases/OVL_0086_1B11.json",
+      "sha256": "4a37125040dbea706dc7aab4acabe736d365df808f36fe7a69b192f4062a3b69",
+      "fixture_sha256": "0d8cab8f47a21d2fcf38654965d1d14b20df3b613e654c9178f0a85ebf6ac3a5",
+      "cases": 109,
+      "stops": 12
+    },
+    {
+      "id": "OVL_0086_1F41",
+      "path": "src/recovered/overlay_u86_handler_1f41_dos16.c",
+      "symbol": "pr_ovl_0086_1f41",
+      "fixture": "tests/recovered/dos16_cases/OVL_0086_1F41.json",
+      "sha256": "d89ec836d884e496cb64164b14e415157527ba65c296bf927c5769503c70397f",
+      "fixture_sha256": "16dbaed114272edcc5ec1315aee85c9ad0717b0ba63d1d42d82642cbf962bd3c",
+      "cases": 57,
+      "stops": 8
+    },
+    {
+      "id": "OVL_0086_206F",
+      "path": "src/recovered/overlay_u86_handler_206f_dos16.c",
+      "symbol": "pr_ovl_0086_206f",
+      "fixture": "tests/recovered/dos16_cases/OVL_0086_206F.json",
+      "sha256": "dfae0626b49910de1028bbf2fb7f588769a47aecf5b23c28f1ea3dd4fb3f3668",
+      "fixture_sha256": "770b8addd8a0d0b76fba8c1de28549c819c94dd2df4acdb8868707baebccecdd",
+      "cases": 52,
+      "stops": 8
+    },
+    {
+      "id": "OVL_0086_2764",
+      "path": "src/recovered/overlay_u86_handler_2764_dos16.c",
+      "symbol": "pr_ovl_0086_2764",
+      "fixture": "tests/recovered/dos16_cases/OVL_0086_2764.json",
+      "sha256": "1a337757046481415f82043f574a716642ca86e0f8bee91e1b576e7145b22001",
+      "fixture_sha256": "755f3a8f9442a2d9a6c6af3766edfc628df159cecf3b2cc7be49fef9873b6704",
+      "cases": 33,
+      "stops": 5
+    },
+    {
+      "id": "OVL_0086_2C09",
+      "path": "src/recovered/overlay_u86_handler_2c09_dos16.c",
+      "symbol": "pr_ovl_0086_2c09",
+      "fixture": "tests/recovered/dos16_cases/OVL_0086_2C09.json",
+      "sha256": "d72aedf10b5d74e139a3b495d673ce3e312d78bf34af151111b5075917c4e99a",
+      "fixture_sha256": "ac755aa024319c4f7f4bf66e547722cacfb20074a067870af3cbfb818f6db90b",
+      "cases": 43,
+      "stops": 3
+    },
+    {
+      "id": "OVL_0086_2E4D",
+      "path": "src/recovered/overlay_u86_handler_2e4d_dos16.c",
+      "symbol": "pr_ovl_0086_2e4d",
+      "fixture": "tests/recovered/dos16_cases/OVL_0086_2E4D.json",
+      "sha256": "404d1f0e1b29925f41314573c8321cecb0d4d8ff4c0e7c280e281e3619d3b3a6",
+      "fixture_sha256": "ff53feb0781d1bed67f15bb658d0269272217a5859feac67ff579508bdcd000c",
+      "cases": 47,
+      "stops": 7
+    },
+    {
+      "id": "OVL_0086_3092",
+      "path": "src/recovered/overlay_u86_handler_3092_dos16.c",
+      "symbol": "pr_ovl_0086_3092",
+      "fixture": "tests/recovered/dos16_cases/OVL_0086_3092.json",
+      "sha256": "855c26baa9e0ad94aa43a77c9075ef7c893560393009377aa5c91172750b4b1b",
+      "fixture_sha256": "71dd2768db70ace1f4694355f504190d9dd90c805812fa307bfc460a84040750",
+      "cases": 1,
+      "stops": 0
+    },
+    {
+      "id": "OVL_009E_0026",
+      "path": "src/recovered/overlay_u9e_handler_0026_dos16.c",
+      "symbol": "pr_ovl_009e_0026",
+      "fixture": "tests/recovered/dos16_cases/OVL_009E_0026.json",
+      "sha256": "7e6a55e7dd280c149bb2be5318f0ae98c85f1e41357672d7c1e89dc62f1545b9",
+      "fixture_sha256": "7c5259302433be67b6116af6481478acbd1bba6d1977f86806ca29cf0d91203b",
+      "cases": 39,
+      "stops": 2
+    },
+    {
+      "id": "OVL_009E_02FA",
+      "path": "src/recovered/overlay_u9e_handler_02fa_dos16.c",
+      "symbol": "pr_ovl_009e_02fa",
+      "fixture": "tests/recovered/dos16_cases/OVL_009E_02FA.json",
+      "sha256": "c69afab62edec9f06cabb226a812f7a35682d1bda4d40ec9d89f588b20e00093",
+      "fixture_sha256": "ec0b130e20d751095b7f35e91a36bf7a5bd9871682ed332536e414fa488e971b",
+      "cases": 181,
+      "stops": 140
+    },
+    {
+      "id": "OVL_009E_1081",
+      "path": "src/recovered/overlay_u9e_handler_1081_dos16.c",
+      "symbol": "pr_ovl_009e_1081",
+      "fixture": "tests/recovered/dos16_cases/OVL_009E_1081.json",
+      "sha256": "c0f5ea29aeb9dcda108013ddd59ad0c97ba71807190752798b9fd877f9849caf",
+      "fixture_sha256": "6fe11a6f87ca00cf7265a3f68b162e8cbe2294495bcca62771e66de46f312a24",
+      "cases": 44,
+      "stops": 4
+    }
+  ]
+}
