@@ -61,8 +61,9 @@ void adjust_saving_and_check_rolls(struct saving_throw_state *roll, int8_t delta
 
 /* --- shared.c --- */
 
-/* Run the main exploration gameplay loop until exit is requested. */
-void run_gameplay_loop(struct game_state *game);
+/* True for normal exit; false stops at an interrupted Map call, preserving
+ * effects already performed and leaving the exit request untouched. */
+bool run_gameplay_loop(struct game_state *game);
 
 /* Return true if the item's indexed table byte is between 11 and 13 inclusive. */
 bool is_item_table_byte_in_range(const struct item *item);
@@ -73,7 +74,8 @@ uint8_t roll_dice(uint8_t count, uint8_t sides, uint32_t *random_seed);
 /* Return the zero-based indexed node in a menu list, or NULL if the list ends first. */
 struct menu_node *get_menu_node_by_index(struct menu_node *head, uint16_t index);
 
-/* Free every node in a menu list without clearing the caller's head pointer. */
+/* Consume an acyclic list of individually malloc-allocated native nodes.
+ * The caller's head cell is not written; replace it before using it again. */
 void release_menu_list_nodes(struct menu_node **head);
 
 #endif /* POOLRAD_SHARED_AREA_H */

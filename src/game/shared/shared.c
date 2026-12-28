@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <ctype.h>
+#include <stdlib.h>
 
 #include "outside.h"
 #include "shared.h"
@@ -10,8 +11,7 @@ enum {
     MAP_SPECIAL_FIRST = 25,
     MAP_SPECIAL_LAST = 27,
     ITEM_RANGE_LOW = 10,
-    ITEM_RANGE_HIGH = 14,
-    MENU_NODE_RECORD_SIZE = 46
+    ITEM_RANGE_HIGH = 14
 };
 
 /* Set up exploration and suppress the opening redraw on certain maps. */
@@ -26,8 +26,9 @@ static void init_gameplay_state(struct game_state *game)
     game->mode = MODE_DEFAULT;
     ecl_repeat_cycle_flag = 0;
 
-    current_map_id = (uint8_t)(game->encounter.area.map_number & 255u);
-    if (current_map_id >= MAP_SPECIAL_FIRST && current_map_id <= MAP_SPECIAL_LAST &&
+    /* Setup and the map readers share the same live gate. */
+    game->map.id = (uint8_t)game->encounter.area.map_number;
+    if (game->map.id >= MAP_SPECIAL_FIRST && game->map.id <= MAP_SPECIAL_LAST &&
         game->encounter.area.picture_mode == 0) {
         game->mode = MODE_NO_REDRAW;
     }
@@ -37,7 +38,7 @@ static void init_gameplay_state(struct game_state *game)
 static void run_gameplay_setup(struct game_state *game)
 {
     if (!skip_initial_ecl_load)
-        load_ecl_block_payload_into_script_buffer(current_map_id);
+        load_ecl_block_payload_into_script_buffer(game->map.id);
 
     initialize_ecl_script_state();
     run_ecl_interpreter_loop(game->encounter.entries.initial);
@@ -50,15 +51,16 @@ static void run_gameplay_setup(struct game_state *game)
         refresh_selected_exploration_view();
     }
 
-    game->encounter.area.map_number = current_map_id;
+    game->encounter.area.map_number = game->map.id;
 }
 
-/* Read the next exploration key and remember the active party member. */
-static uint8_t poll_exploration_keys(struct game_state *game)
+/* Remember the active party member only after a completed key read. */
+static bool poll_exploration_keys(struct game_state *game, uint8_t *key)
 {
-    uint8_t key = dispatch_exploration_map_keys(game);
+    if (!gameplay_read_map_key(game, key))
+        return false;
     gameplay_active_member_copy = game->party.active;
-    return key;
+    return true;
 }
 
 /* Check for the camp key, ignoring case. */
@@ -68,15 +70,15 @@ static bool is_camp_key(uint8_t key)
 }
 
 /* Handle camp and script-triggered search entries before moving. */
-static void run_search_and_camp_loop(struct game_state *game, uint8_t *key)
+static bool run_search_and_camp_loop(struct game_state *game, uint8_t key)
 {
     while (!exit_gameplay_loop) {
         /* Meaning of variables.unknown_b[8] not fully known yet. */
         uint16_t flags = game->encounter.variables.unknown_b[8];
-        if (flags <= 1 && !is_camp_key(*key))
-            return;
+        if (flags <= 1 && !is_camp_key(key))
+            return true;
 
-        if (is_camp_key(*key)) {
+        if (is_camp_key(key)) {
             run_camp_script_entry_and_conditional_followup(game);
         } else {
             saved_search_bit = (uint8_t)(flags & 1u);
@@ -90,9 +92,10 @@ static void run_search_and_camp_loop(struct game_state *game, uint8_t *key)
             game->encounter.variables.unknown_b[8] = saved_search_bit;
         }
 
-        if (!exit_gameplay_loop)
-            *key = poll_exploration_keys(game);
+        if (!exit_gameplay_loop && !poll_exploration_keys(game, &key))
+            return false;
     }
+    return true;
 }
 
 /* Check whether the coordinates match; a negative party coordinate never matches. */
@@ -102,23 +105,24 @@ static bool area_coordinate_matches_party(uint16_t area_coord, int8_t party_coor
 }
 
 /* Run the turn's script entry, commit movement, play step sound if moved, and run search. */
-static void run_post_key_step(struct game_state *game)
+static bool run_post_key_step(struct game_state *game)
 {
     if (!exit_gameplay_loop)
         run_ecl_interpreter_loop(game->encounter.entries.run);
 
     if (ecl_repeat_cycle_flag) {
         run_ecl_entry_cycle_until_repeat_flag_clears();
-        return;
+        return true;
     }
 
     if (exit_gameplay_loop)
-        return;
+        return true;
 
     game->encounter.area.party_x = game->party.x;
     game->encounter.area.party_y = game->party.y;
 
-    dispatch_map_move_and_obstacle(game);
+    if (!gameplay_move_on_map(game))
+        return false;
     refresh_selected_exploration_view();
 
     if (!area_coordinate_matches_party((uint16_t)game->encounter.area.party_x, game->party.x) ||
@@ -132,10 +136,11 @@ static void run_post_key_step(struct game_state *game)
 
     if (ecl_repeat_cycle_flag)
         run_ecl_entry_cycle_until_repeat_flag_clears();
+    return true;
 }
 
-/* Run the main exploration gameplay loop until exit is requested. */
-void run_gameplay_loop(struct game_state *game)
+/* Run exploration until a normal exit or an interrupted Map operation. */
+bool run_gameplay_loop(struct game_state *game)
 {
     assert(game != NULL);
 
@@ -144,13 +149,16 @@ void run_gameplay_loop(struct game_state *game)
 
     /* The opening script may request exit, but the first key is still read. */
     do {
-        uint8_t key = poll_exploration_keys(game);
-        game->encounter.area.map_number = current_map_id;
-        run_search_and_camp_loop(game, &key);
-        run_post_key_step(game);
+        uint8_t key;
+        if (!poll_exploration_keys(game, &key))
+            return false;
+        game->encounter.area.map_number = game->map.id;
+        if (!run_search_and_camp_loop(game, key) || !run_post_key_step(game))
+            return false;
     } while (!exit_gameplay_loop);
 
     exit_gameplay_loop = 0;
+    return true;
 }
 
 /* Return true if the item's indexed table byte is between 11 and 13 inclusive. */
@@ -205,7 +213,6 @@ void release_menu_list_nodes(struct menu_node **head)
     while (node) {
         struct menu_node *finished_node = node;
         node = node->next;
-        void *to_free = finished_node;
-        free_aligned_block(&to_free, MENU_NODE_RECORD_SIZE);
+        free(finished_node);
     }
 }

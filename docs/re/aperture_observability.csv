@@ -363,12 +363,12 @@ consume_knock_slot_for_door_k_action.c,flat,no,no
 dispatch_exploration_map_keys.c,flat,no,no
 dispatch_map_move_and_obstacle.c,flat,no,no
 door_effects.c,flat,no,no
+doors.c,flat,no,no
 exploration_keys.c,flat,no,no
 find_byte_index_in_twenty_one_record_slots.c,flat,no,no
 find_first_linked_record_with_matching_byte.c,flat,no,no
 geometry.c,flat,no,no
 geometry_loader.c,flat,no,no
-bash.c,flat,no,no
 directions.c,flat,no,no
 grid.c,flat,no,no
 open_door.c,flat,no,no
@@ -381,6 +381,7 @@ lookup_geo_quarter2_cell_byte.c,flat,no,no
 map_effective_door_state.c,flat,no,no
 map_route.c,flat,no,yes
 map_wall_nibble.c,flat,no,no
+movement.c,flat,no,no
 movement_menu.c,flat,no,no
 party_step.c,flat,no,no
 pick_door.c,flat,no,no
@@ -393,6 +394,7 @@ step_party_and_refresh_geo_cache.c,flat,no,no
 tile_step.c,flat,no,no
 try_door_p_action.c,flat,no,no
 try_tile_map_step.c,flat,no,no
+typed_geometry.c,flat,no,no
 up_boundary.c,flat,no,no
 wrapped_step.c,flat,no,no
 add_adjusted_award_to_eligible_party_records.c,flat,no,no
@@ -532,6 +534,7 @@ save_game_to_selected_slot.c,flat,no,no
 write_character_files.c,flat,no,no
 write_roster_text_file.c,flat,no,no
 advance_line_record_and_store_step_direction.c,flat,no,no
+ecl.c,flat,no,no
 ecl_helpers.c,flat,no,no
 get_list_node_by_zero_based_index.c,flat,no,no
 get_signed_word_sign.c,flat,no,no
@@ -539,6 +542,8 @@ initialize_line_record_from_endpoints.c,flat,no,no
 release_menu_list_nodes_without_clearing_head_cell.c,flat,no,no
 roll_dice.c,flat,no,no
 run_gameplay_loop.c,flat,no,no
+saves.c,flat,no,no
+shared.c,flat,no,no
 test_nonnull_record_table_byte_between_10_and_14.c,flat,no,no
 add_2d4_to_target_byte_then_cap_at_19h.c,flat,no,no
 animate_dead_spell_application.c,flat,no,no

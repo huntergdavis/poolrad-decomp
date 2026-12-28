@@ -24,7 +24,6 @@ extern uint8_t gameplay_flag_d;
 extern struct character *gameplay_active_member_copy;
 extern uint8_t skip_initial_ecl_load;
 extern uint8_t exit_gameplay_loop;
-extern uint8_t current_map_id;
 extern uint8_t saved_search_bit;
 extern uint8_t script_picture_request;
 extern uint8_t post_step_flag;
@@ -56,16 +55,14 @@ void redraw_screen_for_game_mode(void);
 /* Refresh the active exploration view (3D or overland map). */
 void refresh_selected_exploration_view(void);
 
-/* Read and dispatch exploration input keys and return the last key read. */
-uint8_t dispatch_exploration_map_keys(struct game_state *game);
-
-/* Attempt movement or handle an obstacle on the current map. */
-void dispatch_map_move_and_obstacle(struct game_state *game);
+/* Unbound session adapters, not the two-argument Map dispatchers. The
+ * owner must use this game's live play and input state. On interruption
+ * return false without retrying or undoing effects. Only a completed
+ * exploration call supplies a key, including the retained inactive key. */
+bool gameplay_read_map_key(struct game_state *game, uint8_t *key);
+bool gameplay_move_on_map(struct game_state *game);
 
 /* Dispatch a sound or device command. */
 void dispatch_device_command(uint16_t command);
-
-/* Free a runtime heap block whose size is rounded up to a multiple of eight bytes. */
-void free_aligned_block(void **ptr, uint16_t size);
 
 #endif /* POOLRAD_SHARED_OUTSIDE_H */
