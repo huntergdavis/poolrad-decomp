@@ -1,0 +1,230 @@
+struct,field,original_record,offset,width,record_size,encoding,shape,target,evidence
+map,id,MAP_ID,0,1,1,u8,,,overlay_u3bd_nibble.h:41 map_id; SLOT_A_U3BD_FIRST_WALL_TILE.md:78-90 separate from live grid
+map,walls_north_east,MAP_GRID,0,256,1024,u8,16x16,,geo.c pr_geo_wall first plane; map_wall_nibble.c selectors 0/2; SLOT_A_U3BD_FIRST_WALL_TILE.md:88-90
+map,walls_south_west,MAP_GRID,256,256,1024,u8,16x16,,geo.c pr_geo_wall second plane; map_wall_nibble.c selectors 4/6; SLOT_A_U3BD_FIRST_WALL_TILE.md:88-90
+map,special,MAP_GRID,512,256,1024,u8,16x16,,geo.c pr_geo_event; lookup_geo_quarter2_cell_byte.c third plane
+map,doors,MAP_GRID,768,256,1024,u8,16x16,,geo.c pr_geo_door; map_effective_door_state.c fourth plane
+character,name.length,CHARACTER,0,1,285,u8,,,DOS_CHARACTER.md:22-24 length-prefixed name
+character,name.text,CHARACTER,1,15,285,raw8,15,,DOS_CHARACTER.md:24 observed storage including unused tail; dos_character.h name capacity
+character,abilities.strength,CHARACTER,16,1,285,u8,,,DOS_CHARACTER_DISPLAY_FIELDS.md STR; add_adjusted_award_to_eligible_party_records.c:66-71 and 110 unsigned bonus gate
+character,abilities.intelligence,CHARACTER,17,1,285,u8,,,DOS_CHARACTER_DISPLAY_FIELDS.md INT; add_adjusted_award_to_eligible_party_records.c:66-71 and 112 unsigned bonus gate
+character,abilities.wisdom,CHARACTER,18,1,285,u8,,,DOS_CHARACTER_DISPLAY_FIELDS.md WIS; add_adjusted_award_to_eligible_party_records.c:66-71 and 108 unsigned bonus gate
+character,abilities.dexterity,CHARACTER,19,1,285,u8,,,DOS_CHARACTER_DISPLAY_FIELDS.md DEX; RESIDENT_FIELD_NAMES.md ranks 165-166
+character,abilities.constitution,CHARACTER,20,1,285,u8,,,DOS_CHARACTER_DISPLAY_FIELDS.md CON; resolve_ecl_class1_load_hook.c key 18h unsigned
+character,abilities.charisma,CHARACTER,21,1,285,u8,,,DOS_CHARACTER_DISPLAY_FIELDS.md CHA; create_character.c cur_stat_pos and clamp_stat for stat 5
+character,abilities.exceptional_strength,CHARACTER,22,1,285,u8,,,DOS_CHARACTER_EDITOR_LAYOUT.csv str_suffix_display_input; names.csv CHARACTER_STRENGTH_SUFFIX
+character,memorized_spells,CHARACTER,23,21,285,u8,21,,RES_00BA_SPELL_SLOT_CLEAR_148B_CPU.md; subtract_matching_spell_slots_from_capacity.c:20-73; P66/P68; complete_or_scan_pending_memorization_slots.c high-bit test
+character,tagged_spell_tier,CHARACTER,44,1,285,raw8,,,weigh_tagged_record_entries_and_store_tier.c:17-22 and 104-131 character result after both scans; zero_tagged_record_entries_and_tier.c:44
+character,base_attack_rating,CHARACTER,45,1,285,u8,,,names.csv CHARACTER_BASE_ATTACK_RATING; update_character_fields_from_class_tables.c:63-69 unsigned maximum
+character,race,CHARACTER,46,1,285,s8,,,create_character.c:990-1002 signed race row; P13-P15; not item type
+character,class_code,CHARACTER,47,1,285,s8,,,create_character.c:978-981 signed index; P76-P78; resolve_ecl_class1_load_hook.c store_class_value also tests unsigned ranges
+character,age,CHARACTER,48,2,285,u16le,,,create_character.c:1086-1098 unsigned comparison; P126
+character,maximum_hp,CHARACTER,50,1,285,u8,,,CHARACTER_FIELD_032.md unsigned cap; names.csv CHARACTER_MAXIMUM_HP; P23
+character,known_spells,CHARACTER,51,56,285,raw8,56,,update_character_fields_from_class_tables.c:137-152 mark for spell n is element n-1 for n=1..56 immediately after maximum HP; P26
+character,sweep_target_limit,CHARACTER,107,1,285,raw8,,,names.csv CHARACTER_SWEEP_TARGET_LIMIT; rebuild_equipment_slots_and_derived_character_fields.c:510-513; P242
+character,combat_shape_flags,CHARACTER,108,1,285,u8,,,names.csv CHARACTER_COMBAT_SHAPE_FLAGS; P202; try_combat_slot_placement_and_rebuild_occupancy.c:78-81 masks high bit; resolve_attack_hits_and_report_outcome.c:142-146 masks differently
+character,saving_throws,CHARACTER,109,5,285,u8,5,,seed_and_lower_five_record_bytes_from_class_tables.c:53-99 unsigned minima for 0 through 4; P243/P244
+character,base_movement_rate,CHARACTER,114,1,285,raw8,,,RESIDENT_FIELD_NAMES.md ranks 155/163; names.csv CHARACTER_BASE_MOVEMENT_RATE
+character,highest_class_level,CHARACTER,115,1,285,s8,,,update_character_fields_from_class_tables.c:72-77; resolve_ecl_class1_load_hook.c key A0h signed; P156
+character,level_drains,CHARACTER,116,1,285,u8,,,U_MIXED_7B6_IDENTITIES.md OVL_0038_2122 and OVL_0086_2C43; dispatch_level_drain_result.c:128-129 increments; apply_restoration_quotient_and_update_record_slot.c:56-58 and 92-93 decrements
+character,drained_hp,CHARACTER,117,1,285,u8,,,dispatch_level_drain_result.c:183-210 accumulates HP loss; apply_restoration_quotient_and_update_record_slot.c:61-89 restores a share
+character,unknown_a,CHARACTER,118,1,285,raw8,,,animate_dead_spell_application.c:85 byte store; P159/P161 skills begin one byte later
+character,thief_skills,CHARACTER,119,8,285,u8,8,,names.csv THIEF_SKILL_BASES and THIEF_SKILL_RACE_MODIFIERS; P159/P161/P246/P247; resolve_ecl_class1_load_hook.c:54-72 zero extends indices 1 through 8
+character,effects,CHARACTER,127,4,285,link,,effect,EFFECT_LIST_NODE.md list head; load_character_items_and_effects.c:55-114 and 222-234 relink
+character,unknown_b,CHARACTER,131,1,285,raw8,,,DOS_CHARACTER_EDITOR_LAYOUT.csv unknown_083_095 before morale
+character,npc_morale,CHARACTER,132,1,285,u8,,,names.csv CHARACTER_NPC_MORALE packed flag and value; resolve_ecl_class1_load_hook.c key B8h; P162/P163
+character,unknown_c,CHARACTER,133,3,285,raw8,3,,DOS_CHARACTER_EDITOR_LAYOUT.csv unknown_083_095 remainder before resources
+character,money.copper,CHARACTER,136,2,285,u16le,,,scale_record_resource_words_by_real_factor.c:25-39 zero extends; names.csv CHARACTER_COINS_COPPER; U7F_COIN_TYPE_0B93.md index 0; P107/P108
+character,money.silver,CHARACTER,138,2,285,u16le,,,scale_record_resource_words_by_real_factor.c:25-39 zero extends; names.csv CHARACTER_COINS_SILVER; U7F_COIN_TYPE_0B93.md index 1; P249
+character,money.electrum,CHARACTER,140,2,285,u16le,,,scale_record_resource_words_by_real_factor.c:25-39 zero extends; names.csv CHARACTER_COINS_ELECTRUM; U7F_COIN_TYPE_0B93.md index 2; P250
+character,money.gold,CHARACTER,142,2,285,u16le,,,scale_record_resource_words_by_real_factor.c:25-39 zero extends; names.csv CHARACTER_COINS_GOLD; U7F_COIN_TYPE_0B93.md index 3; P251
+character,money.platinum,CHARACTER,144,2,285,u16le,,,scale_record_resource_words_by_real_factor.c:25-39 zero extends; names.csv CHARACTER_COINS_PLATINUM; U7F_COIN_TYPE_0B93.md index 4; P204/P205
+character,money.gems,CHARACTER,146,2,285,u16le,,,scale_record_resource_words_by_real_factor.c:25-39 zero extends; U7F_COIN_TYPE_0B93.md index 5; P111; appraise_gems_and_jewelry.c:294-302 handle_gem
+character,money.jewelry,CHARACTER,148,2,285,u16le,,,scale_record_resource_words_by_real_factor.c:25-39 zero extends; U7F_COIN_TYPE_0B93.md index 6; P111; appraise_gems_and_jewelry.c:356-364 handle_jewelry
+character,class_levels,CHARACTER,150,8,285,s8,8,,DOS_CHARACTER_DISPLAY_FIELDS.md signed display test; seed_and_lower_five_record_bytes_from_class_tables.c:53-85; P38-P46/P252/P253; party score also reads unsigned
+character,gender,CHARACTER,158,1,285,s8,,,create_character.c step_pick_gender:359-438 and load_race_gen_gender_bound:990-1002 signed index
+character,creature_type,CHARACTER,159,1,285,raw8,,,names.csv CHARACTER_CREATURE_TYPE; P173 not shape flags
+character,alignment,CHARACTER,160,1,285,s8,,,names.csv CHARACTER_ALIGNMENT; resolve_ecl_class1_load_hook.c key D8h signed; P177/P178
+character,base_attacks[0].count,CHARACTER,161,1,285,raw8,,,P254; update_combat_attack_count.c:146-171 primary base half-rate seeds working count before adjustment; U5E_HALF_0E52.md:35-39
+character,base_attacks[1].count,CHARACTER,162,1,285,raw8,,,P254; initialize_character_combat_runtime_fields.c:52-67 secondary base half-rate enters the effect and halving path; U5E_HALF_0E52.md
+character,base_attacks[0].dice,CHARACTER,163,1,285,raw8,,,rebuild_equipment_slots_and_derived_character_fields.c:278-289 and 307-312 copies indices 1 and 2; P255
+character,base_attacks[1].dice,CHARACTER,164,1,285,raw8,,,rebuild_equipment_slots_and_derived_character_fields.c:278-289 and 307-312 copies indices 1 and 2; P255
+character,base_attacks[0].sides,CHARACTER,165,1,285,raw8,,,rebuild_equipment_slots_and_derived_character_fields.c:278-289 and 307-312 copies indices 1 and 2; P256
+character,base_attacks[1].sides,CHARACTER,166,1,285,raw8,,,rebuild_equipment_slots_and_derived_character_fields.c:278-289 and 307-312 copies indices 1 and 2; P256
+character,base_attacks[0].modifier,CHARACTER,167,1,285,s8,,,rebuild_equipment_slots_and_derived_character_fields.c:307-312 copies to signed modifiers; roll_scale_and_dispatch_pending_attack_damage.c:44-46; P257
+character,base_attacks[1].modifier,CHARACTER,168,1,285,s8,,,rebuild_equipment_slots_and_derived_character_fields.c:307-312 copies to signed modifiers; roll_scale_and_dispatch_pending_attack_damage.c:44-46; P257
+character,base_armor_rating,CHARACTER,169,1,285,u8,,,names.csv CHARACTER_BASE_ARMOR_RATING; RESIDENT_FIELD_NAMES.md rank 164
+character,use_strength_adjustment,CHARACTER,170,1,285,raw8,,,names.csv IS_CHARACTER_STRENGTH_ADJUSTMENT_ENABLED; RESIDENT_FIELD_NAMES.md ranks 168-169 nonzero gate
+character,unknown_d,CHARACTER,171,1,285,raw8,,,create_character.c:190 byte store; DOS_CHARACTER_EDITOR_LAYOUT.csv unknown_09e_0b1
+character,experience,CHARACTER,172,4,285,raw32le,,,add_adjusted_award_to_eligible_party_records.c:130-138 low word then high word with carry; P258
+character,ready_mask,CHARACTER,176,1,285,u8,,,create_character.c:643-694 sum by class; toggle_item_readied_state.c:154-160 tests against item mask
+character,hp_seed,CHARACTER,177,1,285,u8,,,create_character.c:1476-1479 seeds maximum HP then 1536-1541 divides; dispatch_level_drain_result.c:193-199 and apply_restoration_quotient_and_update_record_slot.c:82-83 adjust with HP
+character,spell_capacity,CHARACTER,178,6,285,u8,2x3,,update_character_fields_from_class_tables.c:81-107 and 155-185 columns 1 through 3 for classes 0 and 5; subtract_matching_spell_slots_from_capacity.c:81-92 unsigned; P206/P207/P260
+character,unknown_e,CHARACTER,184,2,285,raw16le,,,resolve_ecl_class1_load_hook.c:198 word for key F7h; apply_ecl_class1_special_store_hook.c FIELD_B8
+character,unknown_f,CHARACTER,186,1,285,u8,,,resolve_ecl_class1_load_hook.c:200 unsigned byte for key F9h
+character,portrait,CHARACTER,187,1,285,raw8,,,prepare_indexed_member_bitmaps_and_dispatch_draw.c:30/76/82 first picture selector; P261
+character,class_portrait,CHARACTER,188,1,285,raw8,,,prepare_indexed_member_bitmaps_and_dispatch_draw.c:36/78/83 second picture selector; P262
+character,unknown_g,CHARACTER,189,2,285,raw8,2,,DOS_CHARACTER_EDITOR_LAYOUT.csv unknown_0b5_0be remainder before party slot
+character,party_slot,CHARACTER,191,1,285,u8,,,DOS_CHARACTER_EDITOR_LAYOUT.csv runtime_party_slot; DOS_CHARACTER.md assigned during load
+character,unknown_h,CHARACTER,192,7,285,raw8,7,,DOS_CHARACTER_EDITOR_LAYOUT.csv unknown_0c0_0c7 before count; create_character.c:161 first byte
+character,inventory_count,CHARACTER,199,1,285,u8,,,rebuild_equipment_slots_and_derived_character_fields.c count_and_total_node and build_node_index; test_item_contribution_against_record_capacity.c:76-80 unsigned; P214/P215
+character,inventory,CHARACTER,200,4,285,link,,item,append_item_copy_to_active_inventory.c MEMBER_HEAD_OFF/SEG; P217; load_character_items_and_effects.c:55-114 and 222-234 relink
+character,readied,CHARACTER,204,52,285,link,13,item,rebuild_equipment_slots_and_derived_character_fields.c:91-109 and 173-220 slots 0 through 12; P219/P264; names.csv CHARACTER_READIED_WEAPON_OFF and SEG
+character,hands_in_use,CHARACTER,256,1,285,raw8,,,names.csv CHARACTER_HANDS_IN_USE; rebuild_equipment_slots_and_derived_character_fields.c:225-230 and 245; P180/P181
+character,saving_throw_modifier,CHARACTER,257,1,285,s8,,,names.csv CHARACTER_SAVING_THROW_MODIFIER; RESIDENT_FIELD_NAMES.md rank 159 and contribution discussion; P224
+character,encumbrance,CHARACTER,258,2,285,u16le,,,rebuild_equipment_slots_and_derived_character_fields.c:419-435 unsigned comparisons; P55-P61; RESIDENT_FIELD_NAMES.md rank 157
+character,next,CHARACTER,260,4,285,link,,character,DOS_CHARACTER_EDITOR_LAYOUT.csv next_character_pointer; SLOT_A_PARTY_INPUT.md tail traversal
+character,combat,CHARACTER,264,4,285,link,,combat_state,allocate_and_initialize_combat_attachment_for_party_records.c:38-57 allocation and dereference; set_combatant_guarding.c:32-33; DOS_CHARACTER.md clears on load
+character,condition,CHARACTER,268,1,285,raw8,,,names.csv CHARACTER_CONDITION; P138/P139; add_adjusted_award_to_eligible_party_records.c:39
+character,active_in_combat,CHARACTER,269,1,285,raw8,,,names.csv IS_CHARACTER_ACTIVE_IN_COMBAT; RESIDENT_FIELD_NAMES.md rank 170; P112-P114
+character,combat_side,CHARACTER,270,1,285,s8,,,names.csv CHARACTER_COMBAT_SIDE signed indexing; RESIDENT_FIELD_NAMES.md rank 171; P47/P48
+character,automatic_turn,CHARACTER,271,1,285,raw8,,,names.csv IS_CHARACTER_TURN_AUTOMATIC; P116-P118 independent of side; prepare_active_combatant_and_dispatch_turn.c:90-108
+character,attack_rating,CHARACTER,272,1,285,u8,,,names.csv CHARACTER_ATTACK_RATING; roll_modified_check_against_threshold.c:117-119 unsigned; P141-P143
+character,armor_rating,CHARACTER,273,1,285,u8,,,names.csv CHARACTER_ARMOR_RATING; test_modified_roll_plus_argument_against_record_byte.c:62-65 unsigned; P182/P183
+character,alternate_armor_rating,CHARACTER,274,1,285,u8,,,names.csv CHARACTER_ALTERNATE_ARMOR_RATING; stinking_cloud_target_state_callback.c:55-72 unsigned comparison
+character,attacks[0].count,CHARACTER,275,1,285,u8,,,update_combat_attack_count.c:100-135 and 146-171 rejected final store leaves the base half-rate; probe_combat_step_candidates.c:305-323 uses unsigned count as stored
+character,attacks[1].count,CHARACTER,276,1,285,u8,,,initialize_character_combat_runtime_fields.c:52-67 stores halved result on return; probe_combat_step_candidates.c:305-323 uses unsigned count as stored
+character,attacks[0].dice,CHARACTER,277,1,285,raw8,,,P226/P227; rebuild_equipment_slots_and_derived_character_fields.c:307-312 indices 1 and 2; roll_scale_and_dispatch_pending_attack_damage.c:35
+character,attacks[1].dice,CHARACTER,278,1,285,raw8,,,P226/P227; rebuild_equipment_slots_and_derived_character_fields.c:307-312 indices 1 and 2; roll_scale_and_dispatch_pending_attack_damage.c:35
+character,attacks[0].sides,CHARACTER,279,1,285,raw8,,,P228; names.csv CHARACTER_DAMAGE_DIE_SIDES; rebuild_equipment_slots_and_derived_character_fields.c:307-312 indices 1 and 2; roll_scale_and_dispatch_pending_attack_damage.c:37
+character,attacks[1].sides,CHARACTER,280,1,285,raw8,,,P228; names.csv CHARACTER_DAMAGE_DIE_SIDES; rebuild_equipment_slots_and_derived_character_fields.c:307-312 indices 1 and 2; roll_scale_and_dispatch_pending_attack_damage.c:37
+character,attacks[0].modifier,CHARACTER,281,1,285,s8,,,P229/P184/P185; names.csv CHARACTER_PRIMARY_DAMAGE_MODIFIER; rebuild_equipment_slots_and_derived_character_fields.c:307-312; roll_scale_and_dispatch_pending_attack_damage.c:44-46 signed
+character,attacks[1].modifier,CHARACTER,282,1,285,s8,,,P229/P184/P185; names.csv CHARACTER_PRIMARY_DAMAGE_MODIFIER; rebuild_equipment_slots_and_derived_character_fields.c:307-312; roll_scale_and_dispatch_pending_attack_damage.c:44-46 signed
+character,current_hp,CHARACTER,283,1,285,u8,,,names.csv CHARACTER_CURRENT_HP; CHARACTER_FIELD_032.md unsigned comparison; P120/P122/P123
+character,movement_rate,CHARACTER,284,1,285,u8,,,names.csv CHARACTER_MOVEMENT_RATE; resolve_ecl_class1_load_hook.c key 11Bh unsigned; P87-P91
+item,display_text.length,ITEM,0,1,63,u8,,,format_item_display_line.c:400-423 resets length; SYSTEM_STRSTORE_0B25.md:45-54
+item,display_text.text,ITEM,1,40,63,raw8,40,,format_item_display_line.c:32 and 63-75 storage after length; SYSTEM_STRSTORE_0B25.md:45-54
+item,unknown_a,ITEM,41,1,63,raw8,,,Between format_item_display_line.c MAX_LEN payload and append_item_copy_to_active_inventory.c NODE_NEXT_OFF; no terminator assumed
+item,next,ITEM,42,4,63,link,,item,append_item_copy_to_active_inventory.c NODE_NEXT_OFF/SEG; initialize_item_record_from_type_roll_and_optional_table.c:124-127 clears both halves; P235/P146
+item,type,ITEM,46,1,63,u8,,,initialize_item_record_from_type_roll_and_optional_table.c:131-132; rebuild_equipment_slots_and_derived_character_fields.c index_node_table zero extends; P1-P3
+item,name_parts,ITEM,47,3,63,raw8,3,,initialize_item_record_from_type_roll_and_optional_table.c:29-31 and 133 three-byte clear; P79-P81/P124/P125/P127/P92
+item,modifier,ITEM,50,1,63,s8,,,names.csv ITEM_MODIFIER signed; P16/P17; RESIDENT_FIELD_NAMES.md rank 153 not character HP
+item,saving_throw_modifier,ITEM,51,1,63,s8,,,names.csv ITEM_SAVING_THROW_MODIFIER; RESIDENT_FIELD_NAMES.md rank 156; P194/P195
+item,readied,ITEM,52,1,63,raw8,,,initialize_item_record_from_type_roll_and_optional_table.c:128; rebuild_equipment_slots_and_derived_character_fields.c:254 nonzero; P98-P101
+item,name_suppression_mask,ITEM,53,1,63,u8,,,initialize_item_record_from_type_roll_and_optional_table.c:129; offer_paid_item_identification.c:158/208; P237
+item,curse_marker,ITEM,54,1,63,raw8,,,initialize_item_record_from_type_roll_and_optional_table.c:130; P147-P149; toggle_item_readied_state.c:64-70
+item,unit_encumbrance,ITEM,55,2,63,u16le,,,names.csv ITEM_UNIT_ENCUMBRANCE; RESIDENT_FIELD_NAMES.md rank 154 unsigned; P102-P106
+item,stack_count,ITEM,57,1,63,u8,,,names.csv ITEM_STACK_COUNT; rebuild_equipment_slots_and_derived_character_fields.c:143-146 zero extends; P150-P152
+item,base_value,ITEM,58,2,63,u16le,,,initialize_item_record_from_type_roll_and_optional_table.c:300/611; sell_character_item.c:43-76 unsigned price arithmetic; P239
+item,effects,ITEM,60,3,63,u8,3,,weigh_tagged_record_entries_and_store_tier.c:61-70 and 95-106 three tagged bytes; toggle_item_readied_state.c:43-50 and 64-77 and 203-215 and 248-254 tests high bit of last and passes full selector; P198/P199/P128/P129/P131/P153-P155
+effect,number,EFFECT_NODE,0,1,9,u8,,,EFFECT_LIST_NODE.md:17 and 23-42 open list key; U9E_LIST_APPEND_0E52_CPU.md stores low byte; effect_list_find.c:71-77 unsigned key equality; names.csv NODE_EFFECT_NUMBER
+effect,time_left,EFFECT_NODE,1,2,9,u16le,,,U_MIXED_PACKET_14_IDENTITIES.md:35; count_down_party_effect_durations_in_chunks.c:257-273 unsigned countdown skips zero
+effect,parameter,EFFECT_NODE,3,1,9,raw8,,,EFFECT_LIST_NODE.md node payload; U_MIXED_HELIUM_7B2_IDENTITIES.md OVL_005E_3A86 slot example; names.csv EFFECT_CHARM_SIDE_STATE only on Charm path
+effect,trigger_on_removal,EFFECT_NODE,4,1,9,raw8,,,EFFECT_LIST_NODE.md:23-34 nonzero dispatches caller key which may differ from supplied node key; names.csv NODE_DISPATCH_ON_REMOVE
+effect,next,EFFECT_NODE,5,4,9,link,,effect,EFFECT_LIST_NODE.md nullable successor; U9E_LIST_APPEND_0E52_CPU.md link initialization
+combat_state,pending_spell_index,COMBAT_STATE,0,1,22,u8,,,cast_spell_in_combat.c:168-171; dispatch_combat_keys.c:288-305 unsigned test and clear
+combat_state,count_spells,COMBAT_STATE,1,1,22,raw8,,,initialize_character_combat_runtime_fields.c:39; select_available_spell_and_request_combat_cast.c:167-172 nonzero enables count pass
+combat_state,item_commands,COMBAT_STATE,2,1,22,raw8,,,initialize_character_combat_runtime_fields.c:41; run_active_character_item_commands_menu.c:128-140 mode five gate
+combat_state,turn_rank,COMBAT_STATE,3,1,22,s8,,,pick_party_member_by_runtime_byte_and_roll.c:21-27; initialize_character_combat_runtime_fields.c:93-136 signed range
+combat_state,attack_selector,COMBAT_STATE,4,1,22,u8,,,initialize_character_combat_runtime_fields.c:45 starts at 2; resolve_attack_hits_and_report_outcome.c:264-302 and 372-376 normal 2 secondary and 1 primary; 65-86 and 443-449 decrement on zero count can probe alternate armor at 0 and wrap
+combat_state,sweep_target_limit,COMBAT_STATE,5,1,22,u8,,,initialize_character_combat_runtime_fields.c:69-73; attack_listed_sweep_targets.c:58-64 unsigned cap
+combat_state,movement_left,COMBAT_STATE,6,1,22,u8,,,initialize_character_combat_runtime_fields.c:139-145; step_combatant_and_redraw_position.c:130-144 unsigned cost
+combat_state,guarding,COMBAT_STATE,7,1,22,raw8,,,set_combatant_guarding.c:16-33; P245
+combat_state,attack_started,COMBAT_STATE,8,1,22,raw8,,,initialize_character_combat_runtime_fields.c:43 clear; resolve_attack_hits_and_report_outcome.c:439-441 source store; update_combat_attack_count.c:103-119
+combat_state,direction,COMBAT_STATE,9,1,22,u8,,,allocate_and_initialize_combat_attachment_for_party_records.c:72-100 direction with side adjustment; P165
+combat_state,target,COMBAT_STATE,10,4,22,link,,character,gate_attack_and_store_runtime_target_pointer.c:53-58; retain_or_select_combat_target_record.c:35-87 and 157-189 character or nil
+combat_state,condition_progress,COMBAT_STATE,14,1,22,u8,,,process_party_and_check_battle_continuation.c:66-82 increment count in condition 5 and switch to 6 if new count exceeds 9; combat_bandage_action.c:27-50 successful bandaging changes 5 to 4 and resets unlike eligibility check
+combat_state,direction_updates,COMBAT_STATE,15,1,22,u8,,,P265; accumulate_folded_linked_direction_delta.c:19-34 increments before computing direction even for equal directions; resolve_attack_hits_and_report_outcome.c:208-212 unsigned test; step_combatant_and_redraw_position.c:166 reset
+combat_state,turned,COMBAT_STATE,16,1,22,raw8,,,try_turn_undead.c:128-131 target store; check_combat_morale.c:54-61 nonzero gate
+combat_state,attempted_turning,COMBAT_STATE,17,1,22,raw8,,,try_turn_undead.c:196-201 acting record; gate_record_update_on_candidate_presence.c:47-55
+combat_state,folded_direction_total,COMBAT_STATE,18,1,22,u8,,,accumulate_folded_linked_direction_delta.c:31-51 accumulates folded difference from heading modulo eight; U5E_DIRECTION_GATE_17F6.md:3-7; step_combatant_and_redraw_position.c:169 reset; resolve_attack_hits_and_report_outcome.c:219-227 unsigned test
+combat_state,beyond_party,COMBAT_STATE,19,1,22,raw8,,,allocate_and_initialize_combat_attachment_for_party_records.c:37-70 and 107-116 one-based list ordinal exceeds initial party size
+combat_state,alternate_movement,COMBAT_STATE,20,1,22,raw8,,,check_combat_morale.c:48-61 and 157-168; process_combatant_movement_step.c:84-102 and 163-184 changes path
+combat_state,movement_pattern,COMBAT_STATE,21,1,22,u8,,,process_combatant_movement_step.c:97-102 and 195-205 and 235-246 unsigned table row
+grid,unknown_a,BATTLE_GRID,0,2,1257,raw8,2,,allocate_battle_grid_and_dispatch_builder.c:63-75 prefix before known view coordinates
+grid,view_x,BATTLE_GRID,2,1,1257,s8,,,names.csv COMBAT_MAP_VIEW_X; rebuild_combat_occupancy_and_relative_coordinates.c:103-116 signed subtraction
+grid,view_y,BATTLE_GRID,3,1,1257,s8,,,names.csv COMBAT_MAP_VIEW_Y; rebuild_combat_occupancy_and_relative_coordinates.c:118-130 signed subtraction
+grid,show_marker,BATTLE_GRID,4,1,1257,raw8,,,redraw_combat_slot_shape.c:35-38; redraw_placed_shape_and_underlying_cells.c:150-161
+grid,draw_shape,BATTLE_GRID,5,1,1257,u8,,,redraw_combat_slot_shape.c:46-54 and 77; redraw_placed_shape_and_underlying_cells.c:99-110
+grid,selecting_target,BATTLE_GRID,6,1,1257,raw8,,,read_halved_candidate_entry_byte.c:41-70; retain_or_select_combat_target_record.c:166-167 and 217-218 and 276-277 target search gate
+grid,terrain,BATTLE_GRID,7,1250,1257,u8,25x50,,fill_battle_grid_and_run_dice_passes.c:19-29; read_bounded_combat_map_and_slot_cell_bytes.c:1-67; redraw_placed_shape_and_underlying_cells.c:130-146 tile index
+grid,occupants,OCCUPANCY,0,1250,1250,u8,25x50,,rebuild_combat_occupancy_and_relative_coordinates.c:30-100 clears and writes independent plane; read_bounded_combat_map_and_slot_cell_bytes.c:12-16
+grid,slot_count,SLOT_COUNT,0,1,1,u8,,,populate_combatant_slots_for_battle_placement.c:265 and 363; rebuild_combat_occupancy_and_relative_coordinates.c:41 inclusive bound; combat_slot_accessors.c:5-30 shape at zero aliases count; try_combat_slot_placement_and_rebuild_occupancy.c:78-81 and 120-127 refusal clears shape
+grid,miss_x,SLOT_MISS_X,0,1,1,s8,,,combat_slot_accessors.c:5-20 X at index zero on miss; initialize_battle_grid_and_party_state.c:128-136 sign extends; try_combat_slot_placement_and_rebuild_occupancy.c:55-89 and 120-127 writes before validation and retains on refusal
+grid,miss_y,SLOT_MISS_Y,0,1,1,s8,,,combat_slot_accessors.c:5-25 Y at index zero on miss; initialize_battle_grid_and_party_state.c:138-145 sign extends; try_combat_slot_placement_and_rebuild_occupancy.c:55-89 and 120-127 writes before validation and retains on refusal
+combat_slot,x,COMBAT_SLOT,0,1,4,s8,,,names.csv COMBAT_SLOT_X; rebuild_combat_occupancy_and_relative_coordinates.c:72-93 signed cell
+combat_slot,y,COMBAT_SLOT,1,1,4,s8,,,names.csv COMBAT_SLOT_Y; rebuild_combat_occupancy_and_relative_coordinates.c:72-93 signed cell
+combat_slot,number,COMBAT_SLOT,2,1,4,u8,,,populate_combatant_slots_for_battle_placement.c:290-292 one-based slot number
+combat_slot,shape,COMBAT_SLOT,3,1,4,u8,,,populate_combatant_slots_for_battle_placement.c:294-298; try_combat_slot_placement_and_rebuild_occupancy.c:78-81 uses wider mask
+combat_slot,actor,SLOT_ACTOR,0,4,4,link,,character,populate_combatant_slots_for_battle_placement.c:264-284 and 377 separate same-index character pointer; overlay_u3c6_slot.h:8-15 and 23-30 index zero aliases last four occupancy bytes
+party,members,PARTY_HEAD,0,4,4,link,,character,unlink_and_release_active_party_record.c:19-55 party head; RESIDENT_PARTY_COUNT.md
+party,active,ACTIVE_CHARACTER,0,4,4,link,,character,names.csv LIVE_MEMBER_PTR; unlink_and_release_active_party_record.c:33-68 current member
+script_call,resume_at,SCRIPT_CALL,0,2,6,u16le,,,rec_ecl_push_call_frame.c:66-87 saved script position; ecl_return.c:9-60 restore
+script_call,next,SCRIPT_CALL,2,4,6,link,,script_call,rec_ecl_push_call_frame.c:20-65 prepend node or nil; ecl_return.c:9-60
+encounter,calls,SCRIPT_CALLS,0,4,4,link,,script_call,rec_ecl_push_call_frame.c:16-65 live head; ecl_return.c:9-60
+encounter,entries.run,SCRIPT_ENTRIES,0,2,10,u16le,,,initialize_ecl_script_state.c:76-93 five-word entry list; U1C_ECL_RUN_3171.md:43
+encounter,entries.search,SCRIPT_ENTRIES,2,2,10,u16le,,,initialize_ecl_script_state.c:76-93; U1C_ECL_RUN_3171.md:42-44
+encounter,entries.camp,SCRIPT_ENTRIES,4,2,10,u16le,,,initialize_ecl_script_state.c:76-93; run_camp_script_entry_and_conditional_followup.c:24
+encounter,entries.after_camp,SCRIPT_ENTRIES,6,2,10,u16le,,,initialize_ecl_script_state.c:76-93; run_camp_script_entry_and_conditional_followup.c:43
+encounter,entries.initial,SCRIPT_ENTRIES,8,2,10,u16le,,,initialize_ecl_script_state.c:76-93; U1C_ECL_RUN_3171.md:41
+encounter,next_instruction,SCRIPT_POSITION,0,2,2,u16le,,,U1C_ECL_RUN_3171.md:32; ECL_CONTRACTS.md:30 script position not a host pointer
+encounter,comparison.equal,SCRIPT_COMPARISON,0,1,6,raw8,,,initialize_ecl_script_state.c:51-60 clears six bytes; names.csv IS_COMPARISON_EQUAL
+encounter,comparison.unequal,SCRIPT_COMPARISON,1,1,6,raw8,,,names.csv IS_COMPARISON_UNEQUAL; ECL_CONTRACTS.md:35
+encounter,comparison.less,SCRIPT_COMPARISON,2,1,6,raw8,,,ecl_conditional_skip.c:11; ECL_CONTRACTS.md:35
+encounter,comparison.greater,SCRIPT_COMPARISON,3,1,6,raw8,,,ecl_conditional_skip.c:12; ECL_CONTRACTS.md:35
+encounter,comparison.less_or_equal,SCRIPT_COMPARISON,4,1,6,raw8,,,ecl_conditional_skip.c:13; ECL_CONTRACTS.md:35
+encounter,comparison.greater_or_equal,SCRIPT_COMPARISON,5,1,6,raw8,,,ecl_conditional_skip.c:14; ECL_CONTRACTS.md:35
+encounter,previous_command,PREVIOUS_COMMAND,0,1,1,u8,,,U1C_ECL_RUN_3171.md:32 saves last command before fetch
+encounter,command,CURRENT_COMMAND,0,1,1,u8,,,U1C_ECL_RUN_3171.md:32 fetch; ECL_CONTRACTS.md:32 and 56 and 99 distinguishes GOSUB 2 from CALL 45; ecl_gosub.c:18-32
+encounter,exit_requested,SCRIPT_EXIT,0,1,1,raw8,,,U1C_ECL_RUN_3171.md:32 and 62-64; ecl_exit.c:71
+encounter,interrupted,SCRIPT_INTERRUPT,0,1,1,raw8,,,U1C_ECL_RUN_3171.md:32 and 68-71 second stop test
+game_state,battlefield,BATTLEFIELD,0,4,4,link,,grid,allocate_battle_grid_and_dispatch_builder.c:63-75 returned grid link; release_battle_resources_and_rebind_procvar.c:60
+game_state,bash_menu_enabled,BASH_MENU_ENABLED,0,1,1,raw8,,,names.csv IS_BASH_MENU_OPTION_ENABLED; dispatch_map_move_and_obstacle.c:54-66 and 97 and 162 includes Bash if nonzero; bash_door.c:50 and 69 clears independently of success; DOOR_MAP_CALL_NAMES.md:52-58 live byte only
+game_state,current_spell,CURRENT_SPELL,0,1,1,u8,,,DS_681B_SPELL_ID.md cast dispatcher zero extends; names.csv CURRENT_SPELL_ID
+game_state,pending_effect,PENDING_EFFECT,0,1,1,raw8,,,names.csv PENDING_EFFECT_ID; attach_effect_node_with_conditional_replacement.c:42 and 150
+game_state,pending_damage,PENDING_DAMAGE,0,1,1,u8,,,names.csv PENDING_DAMAGE; roll_scale_and_dispatch_pending_attack_damage.c:47 and 65-68 zero extends before multiply
+game_state,damage_flags,DAMAGE_FLAGS,0,1,1,u8,,,names.csv DAMAGE_EFFECT_FLAGS bit mask; roll_scale_and_dispatch_pending_attack_damage.c clears before effects
+game_state,resource_file,SAVGAM,0,1,13137,u8,,,DOS_SAVGAM.md first transfer; restore_selected_saved_game.c:253 and 464-465 later overwritten from script file word
+encounter,area.unknown_a,SAVGAM,1,458,13137,raw16le,229,,DOS_SAVGAM.md transfer at 1; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,area.spellcasting_blocked,SAVGAM,459,2,13137,u16le,,,check_spell_action_and_report_refusal.c:57-60 unsigned test; initialize_ecl_script_state.c:72-74
+encounter,area.picture_mode,SAVGAM,461,2,13137,raw16le,,,initialize_ecl_script_state.c:96; ecl_handle_picture_request_or_clear.c:28-31 zero gate; also used at combat entry
+encounter,area.unknown_b,SAVGAM,463,18,13137,raw16le,9,,DOS_SAVGAM.md transfer at 1; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,area.party_x,SAVGAM,481,2,13137,s16le,,,run_gameplay_loop.c:241-244 sign-extended copy of X; not the direct saved party byte
+encounter,area.party_y,SAVGAM,483,2,13137,s16le,,,run_gameplay_loop.c:246-249 sign-extended copy of Y
+encounter,area.map_number,SAVGAM,485,2,13137,raw16le,,,run_gameplay_loop.c:54 and 112 map ID uses low byte of script word; DOS_SAVGAM.md
+encounter,area.unknown_c,SAVGAM,487,18,13137,raw16le,9,,DOS_SAVGAM.md transfer at 1; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,area.unknown_d,SAVGAM,505,2,13137,u16le,,,save_game_to_selected_slot.c:241-245 zero extended; restore_selected_saved_game.c:274 low byte
+encounter,area.unknown_e,SAVGAM,507,4,13137,raw16le,2,,DOS_SAVGAM.md transfer at 1; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,area.unknown_f,SAVGAM,511,2,13137,u16le,,,save_game_to_selected_slot.c:246-254 packed word; restore_selected_saved_game.c:268-272 unpacks
+encounter,area.unknown_g,SAVGAM,513,64,13137,raw16le,32,,initialize_ecl_script_state.c:98-117 conditional clear of 32 words
+encounter,area.unknown_h,SAVGAM,577,1472,13137,raw16le,736,,DOS_SAVGAM.md transfer at 1; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,variables.unknown_a,SAVGAM,2049,1408,13137,raw16le,704,,DOS_SAVGAM.md transfer at 2049; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,variables.approach_limit,SAVGAM,3457,2,13137,u16le,,,ecl_run_encounter_choice_loop.c:143 and 230-238 unsigned upper limit
+encounter,variables.approach_remaining,SAVGAM,3459,2,13137,u16le,,,ecl_run_encounter_choice_loop.c:89 and 113 and 227-238 unsigned comparison and low byte display
+encounter,variables.unknown_b,SAVGAM,3461,32,13137,raw16le,16,,DOS_SAVGAM.md transfer at 2049; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,variables.unknown_c,SAVGAM,3493,4,13137,raw16le,2,,initialize_ecl_script_state.c:65-70 separate word clears do not establish a link
+encounter,variables.unknown_d,SAVGAM,3497,26,13137,raw16le,13,,DOS_SAVGAM.md transfer at 2049; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,variables.picture_slot,SAVGAM,3523,2,13137,raw16le,,,initialize_ecl_script_state.c:63-64; ecl_handle_picture_request_or_clear.c:57-66 and 98-105 operand 255 selects clear; otherwise compare full slot word to 255 and pass only low byte on mismatch
+encounter,variables.unknown_e,SAVGAM,3525,96,13137,raw16le,48,,DOS_SAVGAM.md transfer at 2049; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,variables.script_file,SAVGAM,3621,2,13137,u16le,,,save_game_to_selected_slot.c:256-259 zero-extended file number; restore_selected_saved_game.c:464-465 consumes low byte
+encounter,variables.unknown_f,SAVGAM,3623,86,13137,raw16le,43,,DOS_SAVGAM.md transfer at 2049; ECL_CONTRACTS.md word variables; remaining extent only
+party,size,SAVGAM,3709,2,13137,raw16le,,,names.csv PARTY_SIZE; restore_selected_saved_game.c:276-278 resets before relink; resolve_ecl_class1_load_hook.c:222 reads script word
+encounter,variables.unknown_g,SAVGAM,3711,116,13137,raw16le,58,,DOS_SAVGAM.md transfer at 2049; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,variables.unknown_h,SAVGAM,3827,20,13137,raw16le,10,,initialize_ecl_script_state.c:118-136 conditional clear of ten words
+encounter,variables.unknown_i,SAVGAM,3847,250,13137,raw16le,125,,DOS_SAVGAM.md transfer at 2049; ECL_CONTRACTS.md word variables; remaining extent only
+encounter,unknown_a,SAVGAM,4097,1024,13137,raw16le,512,,DOS_SAVGAM.md third variable area; ECL_CONTRACTS.md word access; no fixed variable labels assumed
+encounter,script,SAVGAM,5121,7680,13137,raw8,7680,,DOS_SAVGAM.md script transfer; ECL_BLOCK_LOAD.md loaded code plus unused tail; entries decoded separately
+party,x,SAVGAM,12801,1,13137,s8,,,names.csv PARTY_MAP_X; DOS_SAVGAM.md five-byte party transfer; restore_selected_saved_game.c:258
+party,y,SAVGAM,12802,1,13137,s8,,,names.csv PARTY_MAP_Y; DOS_SAVGAM.md five-byte party transfer; restore_selected_saved_game.c:258
+party,facing,SAVGAM,12803,1,13137,u8,,,names.csv PARTY_FACING; DOS_SAVGAM.md five-byte party transfer; restore_selected_saved_game.c:258
+party,facing_wall,SAVGAM,12804,1,13137,raw8,,,names.csv FACING_MAP_NIBBLE; DOS_SAVGAM.md five-byte party transfer; restore_selected_saved_game.c:258
+party,cell,SAVGAM,12805,1,13137,u8,,,names.csv PARTY_MAP_CELL_BYTE; DOS_SAVGAM.md five-byte party transfer; restore_selected_saved_game.c:258
+game_state,unknown_a,SAVGAM,12806,1,13137,raw8,,,DOS_SAVGAM.md post-load selector; restore_selected_saved_game.c:259
+game_state,mode,SAVGAM,12807,1,13137,raw8,,,DOS_SAVGAM.md; names.csv GAME_MODE; restore_selected_saved_game.c:260
+game_state,saved_character_count,SAVGAM,12808,1,13137,u8,,,restore_selected_saved_game.c:261 and 284-289 unsigned loop bound separate from party.size
+game_state,character_files[0].length,SAVGAM,12809,1,13137,u8,,,DOS_SAVGAM.md roster stride; save_game_to_selected_slot.c:317-335 string store; SYSTEM_STRSTORE_0B25.md
+game_state,character_files[0].name,SAVGAM,12810,40,13137,raw8,40,,save_game_to_selected_slot.c:317-335 cap 40; restore_selected_saved_game.c:297 stride 41; DOS_SAVGAM.md
+game_state,character_files[1].length,SAVGAM,12850,1,13137,u8,,,DOS_SAVGAM.md roster stride; save_game_to_selected_slot.c:317-335 string store; SYSTEM_STRSTORE_0B25.md
+game_state,character_files[1].name,SAVGAM,12851,40,13137,raw8,40,,save_game_to_selected_slot.c:317-335 cap 40; restore_selected_saved_game.c:297 stride 41; DOS_SAVGAM.md
+game_state,character_files[2].length,SAVGAM,12891,1,13137,u8,,,DOS_SAVGAM.md roster stride; save_game_to_selected_slot.c:317-335 string store; SYSTEM_STRSTORE_0B25.md
+game_state,character_files[2].name,SAVGAM,12892,40,13137,raw8,40,,save_game_to_selected_slot.c:317-335 cap 40; restore_selected_saved_game.c:297 stride 41; DOS_SAVGAM.md
+game_state,character_files[3].length,SAVGAM,12932,1,13137,u8,,,DOS_SAVGAM.md roster stride; save_game_to_selected_slot.c:317-335 string store; SYSTEM_STRSTORE_0B25.md
+game_state,character_files[3].name,SAVGAM,12933,40,13137,raw8,40,,save_game_to_selected_slot.c:317-335 cap 40; restore_selected_saved_game.c:297 stride 41; DOS_SAVGAM.md
+game_state,character_files[4].length,SAVGAM,12973,1,13137,u8,,,DOS_SAVGAM.md roster stride; save_game_to_selected_slot.c:317-335 string store; SYSTEM_STRSTORE_0B25.md
+game_state,character_files[4].name,SAVGAM,12974,40,13137,raw8,40,,save_game_to_selected_slot.c:317-335 cap 40; restore_selected_saved_game.c:297 stride 41; DOS_SAVGAM.md
+game_state,character_files[5].length,SAVGAM,13014,1,13137,u8,,,DOS_SAVGAM.md roster stride; save_game_to_selected_slot.c:317-335 string store; SYSTEM_STRSTORE_0B25.md
+game_state,character_files[5].name,SAVGAM,13015,40,13137,raw8,40,,save_game_to_selected_slot.c:317-335 cap 40; restore_selected_saved_game.c:297 stride 41; DOS_SAVGAM.md
+game_state,character_files[6].length,SAVGAM,13055,1,13137,u8,,,DOS_SAVGAM.md roster stride; save_game_to_selected_slot.c:317-335 string store; SYSTEM_STRSTORE_0B25.md
+game_state,character_files[6].name,SAVGAM,13056,40,13137,raw8,40,,save_game_to_selected_slot.c:317-335 cap 40; restore_selected_saved_game.c:297 stride 41; DOS_SAVGAM.md
+game_state,character_files[7].length,SAVGAM,13096,1,13137,u8,,,DOS_SAVGAM.md roster stride; save_game_to_selected_slot.c:317-335 string store; SYSTEM_STRSTORE_0B25.md
+game_state,character_files[7].name,SAVGAM,13097,40,13137,raw8,40,,save_game_to_selected_slot.c:317-335 cap 40; restore_selected_saved_game.c:297 stride 41; DOS_SAVGAM.md
