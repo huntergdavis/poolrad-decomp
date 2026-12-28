@@ -368,6 +368,10 @@ find_byte_index_in_twenty_one_record_slots.c,flat,no,no
 find_first_linked_record_with_matching_byte.c,flat,no,no
 geometry.c,flat,no,no
 geometry_loader.c,flat,no,no
+grid.c,flat,no,no
+open_door.c,flat,no,no
+special.c,flat,no,no
+walls_and_doors.c,flat,no,no
 is_in_map_grid.c,flat,no,no
 knock_slot.c,flat,no,no
 load_3d_map_geometry.c,flat,no,no

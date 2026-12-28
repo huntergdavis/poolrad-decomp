@@ -68,6 +68,7 @@ int map_door_state(const struct map *map, int x, int y, enum direction side)
     if (wall_at(map, x, y, side) == NO_WALL)
         return DOOR_OPEN;
 
+    /* The meanings of packed door states 0, 2 and 3 are not known yet. */
     /* Each direction names the first of its two door bits. */
     return (map->doors[y][x] >> side) & DOOR_STATE_MASK;
 }
