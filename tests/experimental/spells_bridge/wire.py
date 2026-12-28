@@ -4,9 +4,13 @@ The typed body sees role-tagged tokens and present/absent scalars only. This
 side owns addresses, the frame, pushed words and helper bindings, all taken
 from the row table.
 """
+from __future__ import annotations
+
 import ctypes as C
 from dataclasses import dataclass, replace
 import re
+
+from snapshot import paired
 
 OK, STOP, REFUSED = 0, 1, 2
 RETURNED, UNSUPPORTED, STOPPED = 0, 1, 2      # the runner's terminal codes
@@ -180,7 +184,7 @@ class Projection:
         return int.from_bytes(bytes(self.ram[p] for p in self.places(seg, off, width)), 'little')
 
     def store(self, seg, off, width, value):
-        for p, b in zip(self.places(seg, off, width), value.to_bytes(width, 'little'), strict=True):
+        for p, b in paired(self.places(seg, off, width), value.to_bytes(width, 'little')):
             self.ram[p] = b
 
     def stack(self, value):
@@ -317,7 +321,7 @@ class Projection:
         need(site is not None, 'no declared variant for this request')
         self.request(site, q)
         if site.reply == 'same':
-            a, b = (self.lease(r, (role,), nil=True).raw for r, role in zip((q.object, q.other), site.refs, strict=True))
+            a, b = (self.lease(r, (role,), nil=True).raw for r, role in paired((q.object, q.other), site.refs))
             out.scalar = Scalar(int(a == b), 1)
             return
         if site.carried:
@@ -469,7 +473,7 @@ def compare(outcome, reference, slots, word):
         return 'status'
     if not len(outcome.steps) == len(events) == len(slots):
         return 'helper count'
-    for i, (b, (seg, off, state, memory, kind, pop, skip), want) in enumerate(zip(outcome.steps, events, slots), 1):
+    for i, (b, (seg, off, state, memory, kind, pop, skip), want) in enumerate(paired(outcome.steps, events, slots), 1):
         if kind != 'far' or skip:
             return f'helper {i} kind'
         for name, ours, theirs in (('seg', b.seg, seg), ('off', b.off, off), ('pop', b.pop, pop),

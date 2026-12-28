@@ -4,13 +4,17 @@
 The runner, fixtures, retained sources and typed sources all come from the
 pinned Git objects. The receipt holds counts and failure classes only.
 """
+from __future__ import annotations
+
 import argparse
 import ctypes as C
 import gc
 from hashlib import sha256
 import importlib
+from importlib import metadata
 import json
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import sys
@@ -25,6 +29,9 @@ ROOT = HERE.parents[2]
 MODES = {'O2': (), 'O2-NDEBUG': ('-DNDEBUG',)}
 RUNNER = 'tests/recovered/check_dos16_handlers.py'
 CASES = 'tests/recovered/dos16_cases/'
+# What the runner, its dependencies and both compilations can read. The whole tree
+# cannot be written on macOS: two docs/re names in it differ only by case.
+PIN_PARTS = ('include/', 'src/', 'tests/', 'tools/overlay/')
 
 
 def require(ok, message):
@@ -83,7 +90,7 @@ def bind_pack(raw):
     lock = json.loads(read(data['lock']))
     require([r['id'] for r in lock['rows']] == [r.id for r in rows.values()], 'row order or IDs differ from the lock')
     fixtures, sources = {}, []
-    for pin, row in zip(lock['rows'], rows.values(), strict=True):
+    for pin, row in snapshot.paired(lock['rows'], rows.values()):
         body = read(CASES + row.id + '.json')
         fixture = fixtures[row.key] = json.loads(body)
         stops = sum(c['stop'] is not None for c in fixture['cases'])
@@ -310,6 +317,20 @@ def replay_row(runner, abi, row, pin, fixture, model, builds, unrun, evidence):
                 synthetic_indirect_targets=len(synthetic), issues=issues, first=first)
 
 
+def tools():
+    """What actually compiled and emulated. On macOS cc is a shim, so its target is named by xcrun."""
+    cc = Path(shutil.which('cc')).resolve()
+    out = dict(platform=platform.platform(), machine=platform.machine(), python=sys.version,
+               cc_version=subprocess.check_output([str(cc), '--version'], text=True).splitlines()[0],
+               cc_sha256=digest(cc.read_bytes()))
+    if sys.platform == 'darwin':
+        real = Path(subprocess.check_output(['xcrun', '-f', 'clang'], text=True).strip()).resolve()
+        out.update(clang=str(real), clang_sha256=digest(real.read_bytes()))
+    for name in ('capstone', 'unicorn'):
+        out[name] = dict(distribution=metadata.version(name), module=importlib.import_module(name).__version__)
+    return out
+
+
 def build(pin, typed, mode, directory):
     library = directory / f'{mode}.so'
     subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-O2', *MODES[mode], '-shared', '-fPIC',
@@ -347,15 +368,16 @@ def main():
     head, own = bind_bridge()
     raw = source.read_bytes()
     data, rows, abi, lock, fixtures, tree, typed, state, inputs = bind_pack(raw)
+    parts = {p: v for p, v in tree.items() if p.startswith(PIN_PARTS)}
     directory.mkdir(mode=0o700)
     pin = directory / 'pin'
-    snapshot.materialize(ROOT, tree, pin)
+    snapshot.materialize(ROOT, parts, pin)
     runner = load_runner(pin)
     identity = dict(pack=data['pack'], commit=data['commit'], tree=data['tree'], bridge_head=head, checkout_state=state,
-                    bridge=own, inputs=inputs, lock_sha256=digest((pin / data['lock']).read_bytes()))
+                    bridge=own, inputs=inputs, pin_parts=PIN_PARTS, lock_sha256=digest((pin / data['lock']).read_bytes()))
     if args.bind_only:
-        snapshot.verify(pin, tree)
-        print(json.dumps(dict(bound=True, rows=len(rows), files=len(tree), inputs=len(inputs), checkout_state=state,
+        snapshot.verify(pin, parts)
+        print(json.dumps(dict(bound=True, rows=len(rows), files=len(parts), inputs=len(inputs), checkout_state=state,
                               bridge_head=head, seconds=round(time.monotonic() - started, 3))))
         return 0
     order = [fixtures[k] for k in rows]
@@ -365,7 +387,7 @@ def main():
     unrun = runner.load_batch_unrun(runner.CHECKER_ROWS)
     reports = []
     with (directory / 'rows.jsonl').open('x') as log, (directory / 'original-witness.jsonl').open('x') as evidence:
-        for row, entry in zip(rows.values(), lock['rows'], strict=True):
+        for row, entry in snapshot.paired(rows.values(), lock['rows']):
             report = replay_row(runner, abi, row, entry, fixtures[row.key], models[row.id], builds,
                                 unrun.get(row.id, set()), evidence)
             reports.append(report)
@@ -373,21 +395,17 @@ def main():
             log.write(line + '\n')
             log.flush()
             print(line, flush=True)
-    snapshot.verify(pin, tree)
+    snapshot.verify(pin, parts)
     require(bind_bridge() == (head, own) and source.read_bytes() == raw, 'bridge changed during the replay')
     require(not foreign_modules(pin), 'dependency loaded from a working checkout')
     want = data['expected']
     passed, totals, modes, controls = verdict(want, reports)
-    import capstone
-    import unicorn
-    cc = Path(shutil.which('cc')).resolve()
     result = dict(identity, passed=passed, expected=want, totals=totals, typed=modes, mutation_controls=controls,
                   passing_rows=sum(not r['issues'] for r in reports), seconds=round(time.monotonic() - started, 3),
                   witness_sha256=digest((directory / 'original-witness.jsonl').read_bytes()),
                   rows_sha256=digest((directory / 'rows.jsonl').read_bytes()),
                   binaries={m: sha for m, (_, sha) in libraries.items()},
-                  tools=dict(python=sys.version, capstone=capstone.__version__, unicorn=unicorn.__version__,
-                             cc_sha256=digest(cc.read_bytes())))
+                  tools=tools())
     (directory / 'receipt.json').write_text(json.dumps(result, indent=1, sort_keys=True) + '\n')
     print(json.dumps({k: v for k, v in result.items() if k not in ('bridge', 'inputs', 'tools')}, sort_keys=True), flush=True)
     return 0 if passed else 1

@@ -4,6 +4,8 @@ A row declares its frame, its field grants and its service sites. A site is
 data: which request members it takes, what is pushed in which order, the call
 and the reply. No Python is supplied by a pack.
 """
+from __future__ import annotations
+
 from dataclasses import dataclass
 import json
 import re

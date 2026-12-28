@@ -8,6 +8,7 @@ import copy
 import json
 
 import rows
+from snapshot import Unbound, paired
 import wire
 
 HEADER = '''
@@ -84,7 +85,7 @@ def reference(stop):
     sp = bp - 4
     events, slots = [], []
     a = [sp - 2 * k for k in (1, 2, 3, 4, 5)]
-    for at, v in zip(a, (0x5000, 0x0200, 0xAB09, SS, bp - 4), strict=True):
+    for at, v in paired(a, (0x5000, 0x0200, 0xAB09, SS, bp - 4)):
         put(ram, SS, at, v)
     put(ram, SS, sp - 12, CS)
     put(ram, SS, sp - 14, 0x105)
@@ -242,6 +243,10 @@ refuse('declared calls differ', lambda: run(row=service_change(call='20:31/8>105
 differs('helper 2 RAM', row=loaded(lambda d: d['rows']['1_0010']['fields']['SAVED'].update(off=-2))['1_0010'])
 differs('return sp', row=loaded(lambda d: d['rows']['1_0010'].update(pops=8))['1_0010'])
 
+
+refuse('unequal lengths', lambda: paired((1, 2), (1,)), Unbound)
+refuse('unequal lengths', lambda: paired((), (1,)), Unbound)
+check(list(paired((1, 2), 'ab')) == [(1, 'a'), (2, 'b')], 'equal lengths pair in order')
 
 # Capability and terminal refusals.
 def item(h):

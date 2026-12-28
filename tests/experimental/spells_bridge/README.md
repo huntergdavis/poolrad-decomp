@@ -14,7 +14,9 @@ Nothing here changes a historical comparator, input, credit or approval.
 ## What is bound
 
 The runner, its dependencies, fixtures, retained C and typed C are written out
-from the pack's pinned commit and measured before and after the run. The working
+from the pack's pinned commit and measured before and after the run. Only
+`include/`, `src/`, `tests/` and `tools/overlay/` are written: the pinned tree
+has two `docs/re` names that differ only by case, which macOS cannot hold. The working
 checkout is never imported or compiled. Separately, each inherited path must be
 a regular file whose bytes and executable class equal HEAD and its only
 stage-zero index entry. All paths must be in the historical state or all coupled
@@ -44,7 +46,8 @@ the pinned Pack C code on synthetic state. These are not DOS evidence.
 
 ## Private replay
 
-Needs `POOLRAD_DOS_DIR`, Capstone, Unicorn and a C compiler:
+Runs on macOS/arm64 with Apple clang or on Linux. Needs Python 3.9 or later,
+`POOLRAD_DOS_DIR`, Capstone, Unicorn and a C compiler:
 
     python3 -B tests/experimental/spells_bridge/replay.py spells_c resources/NEW
 

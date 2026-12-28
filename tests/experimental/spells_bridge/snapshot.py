@@ -4,6 +4,8 @@ A blob ID is SHA-1 over "blob <size>\\0" plus the content. Modes, types and
 bytes are measured here rather than read from `git diff`, so core.filemode,
 index flags and restored worktrees cannot hide a change.
 """
+from __future__ import annotations
+
 from hashlib import sha1
 import os
 from pathlib import Path
@@ -26,6 +28,13 @@ def require(ok, message):
 
 def blob_id(data):
     return sha1(b'blob %d\0' % len(data) + data).hexdigest()
+
+
+def paired(*groups):
+    """zip() that refuses unequal lengths; zip(strict=True) needs Python 3.10."""
+    groups = [tuple(g) for g in groups]
+    require(len({len(g) for g in groups}) <= 1, 'unequal lengths')
+    return zip(*groups)
 
 
 def git(repo, *args, stdin=None):
@@ -141,6 +150,11 @@ def admit(observed, historical, successors):
 
 def materialize(repo, entries, target):
     """Write the admitted objects into a new directory, then measure all of it."""
+    names = set()
+    for path in entries:                 # two such names are one file on a default macOS disk
+        parts = path.split('/')
+        names.update('/'.join(parts[:i + 1]) for i in range(len(parts)))
+    require(len({n.casefold() for n in names}) == len(names), 'admitted paths differ only by case')
     target = Path(target)
     target.mkdir(mode=0o700)
     contents = {}

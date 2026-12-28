@@ -132,6 +132,8 @@ def controls(filemode):
         refuse('path set changed', s.admit, {k: v for k, v in pair.items() if k != 'run.sh'}, old, moves)
         s.materialize(repo, s.tree(repo, pin), box / 'again')
         check((box / 'again/d/a.h').read_text() == 'old header\n', 'the pin survives a later move')
+        refuse('differ only by case', s.materialize, repo, {'d/a.h': old['d/a.h'], 'D/b.h': old['d/a.h']}, box / 'case')
+        check(not (box / 'case').exists(), 'nothing written for a case collision')
         refuse('another tree', s.tree, repo, pin, '0' * 40)
         refuse('full object ID', s.tree, repo, 'HEAD')
         refuse('missing pinned blob', lambda: list(s.blobs(repo, ['0' * 40])))
