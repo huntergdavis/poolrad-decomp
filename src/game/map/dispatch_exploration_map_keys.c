@@ -1,6 +1,9 @@
 /* OVL_0068_0989, GAME.OVR unit 68h [0989h,0D4Ch).
  * Written by Gemini Helium from the disassembly; checked by check_dos16_handlers.py. */
 #include "internal.h"
+#ifdef POOLRAD_TYPED_MAPS
+#include "route.h"
+#endif
 
 DOS16_CALL_FAR(0AF8, 0B0B)
 DOS16_CALL_FAR(03C5, 002A)
@@ -31,13 +34,8 @@ enum {
     LOC_STR_3B = 0x3B
 };
 
-static bool push_prompt_and_read_key(machine *m, cpu *c, uint16_t ds_off,
-                                     uint16_t r_b0b, uint16_t r_2a)
+static bool read_prompt_key(machine *m, cpu *c, uint16_t ds_off, uint16_t r_2a)
 {
-    push_local_address_below(m, c, LOC_STR_33);
-    push_cs_pointer(m, c, 0x097A);
-    if (!call_0AF8_0B0B(m, c, r_b0b))
-        return false;
     c->di = ds_off;
     push16(m, c, c->ds);
     push16(m, c, c->di);
@@ -48,6 +46,18 @@ static bool push_prompt_and_read_key(machine *m, cpu *c, uint16_t ds_off,
     push_byte_arg(m, c, 0);
     push_local_address_below(m, c, LOC_EXTENDED);
     if (!call_03C5_002A(m, c, r_2a))
+        return false;
+    return true;
+}
+
+static bool push_prompt_and_read_key(machine *m, cpu *c, uint16_t ds_off,
+                                     uint16_t r_b0b, uint16_t r_2a)
+{
+    push_local_address_below(m, c, LOC_STR_33);
+    push_cs_pointer(m, c, 0x097A);
+    if (!call_0AF8_0B0B(m, c, r_b0b))
+        return false;
+    if (!read_prompt_key(m, c, ds_off, r_2a))
         return false;
     wr8(m, c->ss, frame_below(c, LOC_KEY), get_al(c));
     return true;
@@ -324,8 +334,92 @@ static bool run_mode2_loop(machine *m, cpu *c)
     return true;
 }
 
+#ifdef POOLRAD_TYPED_MAPS
+static uint8_t key_read(void *ctx, MapKeyField field)
+{
+    MapBoundary *b = ctx;
+    switch (field) {
+    case KEY_MODE: return b->route->ds[0x49fa];
+    case KEY_SAVED: return b->key;
+    case KEY_EXTENDED: return b->ext;
+    case KEY_DONE: return b->done;
+    case KEY_MESSAGE_CLEAR: return b->route->ds[PR_IS_MESSAGE_AREA_CLEARED];
+    default: b->route->status = PR_MAP_UNBOUND; return 0;
+    }
+}
+static void key_write(void *ctx, MapKeyField field, uint8_t value)
+{
+    MapBoundary *b = ctx;
+    switch (field) {
+    case KEY_SAVED: b->key = value; break;
+    case KEY_DONE: b->done = value; break;
+    case KEY_PREVIOUS_MODE: b->route->ds[0x49f9] = value; break;
+    case KEY_MESSAGE_CLEAR: b->route->ds[PR_IS_MESSAGE_AREA_CLEARED] = value; break;
+    default: b->route->status = PR_MAP_UNBOUND;
+    }
+}
+static void reset_counter(void *ctx)
+{
+    uint8_t *p = ((MapBoundary *)ctx)->route->w1 + 0x592;
+    p[0] = p[1] = 0;
+}
+/* The nested input reader can observe parent values, not an anonymous
+ * copy of a guest frame. Keep the arguments live through completion. */
+static bool key_service(void *ctx, MapKeySet set, MapKeyCall op, uint8_t arg, uint8_t *out)
+{
+    MapBoundary *b = ctx;
+    const pr_map_binding *h = &b->route->binding;
+    const pr_map_services *s = h->services;
+    (void)arg;
+    if (set != MAP_GRID || b->route->status != PR_MAP_RETURNED) return false;
+    switch (op) {
+    case KEY_PROMPT:
+        return map_completed(b, s->load(h->context, b->prompt, map_literal(b, 0x097a)));
+    case KEY_INPUT: {
+        uint8_t *frame = b->machine->ram + 16u * b->edge->ss + b->edge->bp;
+        pr_map_input_locals parent = {frame - LOC_KEY, frame - LOC_DONE};
+        *parent.key = b->key;
+        *parent.decision = b->done;
+        if (!map_completed(b, s->input(h->context, b->prompt, b->route->ds + 0x04b6,
+                           13, 10, 15, 1, 0, frame - LOC_EXTENDED, parent, out))) return false;
+        b->key = *parent.key;
+        b->done = *parent.decision;
+        b->ext = frame[-LOC_EXTENDED];
+        return b->ext && *out == 'H';
+    }
+    case KEY_DISPLAY: return map_completed(b, s->display(h->context));
+    case KEY_CLEAR_MESSAGE: return map_completed(b, s->clear(h->context, 1, 17, 38, 22));
+    default: return false;
+    }
+}
+
+static bool bound_keys(machine *m, cpu *c)
+{
+    MapBoundary b = {.machine=m, .edge=c, .route=m->context};
+    uint8_t *frame = m->ram + 16u * c->ss + c->bp;
+    b.key = frame[-LOC_KEY];
+    b.done = frame[-LOC_DONE];
+    MapKeyOps ops = {.ctx=&b, .read=key_read, .write=key_write,
+        .clear_counter=reset_counter, .call=key_service};
+    uint8_t key;
+    if (!map_dispatch_exploration_keys(&ops, &key)) return false;
+    /* These two parent cells were exposed to the nested reader. */
+    frame[-LOC_KEY] = b.key;
+    frame[-LOC_DONE] = b.done;
+    set_al(c, key);
+    return true;
+}
+#endif
+
 static bool body(machine *m, cpu *c)
 {
+#ifdef POOLRAD_TYPED_MAPS
+    if (m->call == map_area_call) {
+        if (bound_keys(m, c)) return true;
+        if (m->status == PR_DOS16_OK) m->status = PR_DOS16_CALL_ABORT;
+        return false;
+    }
+#endif
     c->di = les(m, c, c->ds, 0x49D6);
     c->ax = xor16(c, c->ax, c->ax);
     wr16(m, c->es, (uint16_t)(c->di + 0x0592), c->ax);

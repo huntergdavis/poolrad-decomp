@@ -1693,6 +1693,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_time_caller_composed_08ae_001f.c
                                     src/recovered/resident_time_caller_08ae_0033.c
                                     src/recovered/resident_time_caller_08ae_0036.c)
+include(cmake/TypedMaps.cmake)
 target_include_directories(poolrad_recovered
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/recovered)
@@ -1722,6 +1723,11 @@ target_link_libraries(poolrad_resident_dax_rle_audit PRIVATE
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(poolrad_map_door_route tests/game/map/door_route.c)
+    target_link_libraries(poolrad_map_door_route PRIVATE poolrad_recovered)
+    if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        target_link_options(poolrad_map_door_route PRIVATE "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/door-route.map")
+    endif()
     add_executable(poolrad_slot_a_store_classifier_call_chain_tests tests/replay/test_slot_a_store_classifier_call_chain.c)
     target_link_libraries(poolrad_slot_a_store_classifier_call_chain_tests PRIVATE poolrad_slot_a_store_classifier_call poolrad_slot_a_and_store_stub poolrad_slot_a_and_store_call poolrad_slot_a_and_store_args poolrad_slot_a_and_compare_helper poolrad_slot_a_and_compare_args poolrad_slot_a_synthetic_and_arithmetic poolrad_slot_a_and_word_helper poolrad_slot_a_and_return_args poolrad_slot_a_synthetic_reader_return poolrad_slot_a_synthetic_loadword_return poolrad_slot_a_synthetic_cell_read poolrad_slot_a_loadword_index poolrad_slot_a_loadword_class4 poolrad_slot_a_loadword_classifier poolrad_slot_a_loadword_classifier_call poolrad_slot_a_and_loadword_call poolrad_slot_a_and_reader_address poolrad_slot_a_and_reader_tag poolrad_slot_a_and_reader_bytes poolrad_slot_a_and_reader_prefix poolrad_slot_a_and_second_stub poolrad_slot_a_and_second_call poolrad_slot_a_and_first_value poolrad_slot_a_and_loader_call poolrad_slot_a_and_handler_prefix poolrad_slot_a_and_dispatch poolrad_slot_a_goto_dispatch_return poolrad_slot_a_goto_body poolrad_slot_a_goto_dispatch poolrad_slot_a_if_equal_path poolrad_slot_a_compare_6dd5_slot poolrad_slot_a_save_49fe_store poolrad_slot_a_dispatch_save_select poolrad_slot_a_save_call_frame poolrad_slot_a_save_6e7d_slot poolrad_slot_a_save_49fd_store poolrad_slot_a_save_store_args poolrad_slot_a_save_word_args poolrad_slot_a_save_word_helper poolrad_slot_a_save_tag_branch poolrad_slot_a_save_slot_value poolrad_slot_a_save_handler_prefix poolrad_slot_a_save_loader_call poolrad_slot_a_save_loader_compose poolrad_slot_a_if_dispatch_return poolrad_slot_a_if_return poolrad_slot_a_skip_return poolrad_slot_a_skip_loader_body poolrad_slot_a_skip_loader_entry poolrad_slot_a_skip_selection poolrad_slot_a_skip_fetch poolrad_slot_a_if_skip_entry poolrad_slot_a_if_handler_prefix poolrad_slot_a_if_call poolrad_slot_a_if_later_dispatch poolrad_slot_a_if_dispatch_prefix poolrad_slot_a_compare_runner_next poolrad_slot_a_compare_dispatch_return poolrad_slot_a_compare_return poolrad_slot_a_compare_word_effects poolrad_slot_a_compare_second_slot poolrad_slot_a_compare_first_slot poolrad_slot_a_compare_tag_tests poolrad_slot_a_compare_loader poolrad_slot_a_compare_handler_prefix poolrad_slot_a_compare_dispatch poolrad_slot_a_runner_opcode_fetch poolrad_slot_a_runner_opcode_prefix poolrad_slot_a_save_runner_loop poolrad_slot_a_save_runner_jump poolrad_slot_a_save_dispatch_return poolrad_slot_a_save_epilogue poolrad_slot_a_first_save_compose)
     add_test(NAME poolrad_slot_a_store_classifier_call_chain_tests COMMAND poolrad_slot_a_store_classifier_call_chain_tests)

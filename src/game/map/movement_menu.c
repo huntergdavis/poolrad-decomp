@@ -1,6 +1,9 @@
 /* Private policy comparison for 0068:0D6D. Menu services may mutate
  * the next option's gate or the eventual movement result. */
 #include "dispatch.h"
+#ifdef POOLRAD_TYPED_MAPS
+#include "route.h"
+#endif
 
 static bool equal(const MapMoveOps *ops, uint8_t a, uint8_t b)
 {
@@ -39,7 +42,13 @@ static bool menu(const MapMoveOps *ops, MapDoorMenu field)
     /* The comparison reply is authoritative, not a count of offers. */
     bool alone;
     if (!ops->only_end(ctx, &alone)) return false;
-    if (alone) return perform(ops, MOVE_CLEAR);
+    if (alone) {
+#ifdef POOLRAD_TYPED_MAPS
+        return map_route_clear(((MapBoundary *)ctx)->route);
+#else
+        return perform(ops, MOVE_CLEAR);
+#endif
+    }
 
     uint8_t key, result;
     if (!ops->call(ctx, MOVE_PROMPT, &key)) return false;
@@ -53,7 +62,17 @@ static bool menu(const MapMoveOps *ops, MapDoorMenu field)
         action = MOVE_PICK;
     } else if (equal(ops, key, 'K')) action = MOVE_KNOCK;
     else return true;
+#ifdef POOLRAD_TYPED_MAPS
+    MapRoute *route = ((MapBoundary *)ctx)->route;
+    switch (action) {
+    case MOVE_BASH:  if (!map_route_bash(route, &result)) return false; break;
+    case MOVE_PICK:  if (!map_route_pick(route, &result)) return false; break;
+    case MOVE_KNOCK: if (!map_route_knock(route, &result)) return false; break;
+    default: return false;
+    }
+#else
     if (!ops->call(ctx, action, &result)) return false;
+#endif
     ops->write(ctx, MOVE_RESULT, result);
     return true;
 }
@@ -61,7 +80,11 @@ static bool menu(const MapMoveOps *ops, MapDoorMenu field)
 static bool grid(const MapMoveOps *ops)
 {
     uint8_t field;
+#ifdef POOLRAD_TYPED_MAPS
+    if (!map_route_field(((MapBoundary *)ops->ctx)->route, &field)) return false;
+#else
     if (!ops->call(ops->ctx, MOVE_FIELD, &field)) return false;
+#endif
     if (equal(ops, field, 1)) ops->write(ops->ctx, MOVE_RESULT, 1);
     else if (equal(ops, field, 2)) {
         if (!menu(ops, MENU_FIELD_TWO)) return false;
@@ -69,6 +92,9 @@ static bool grid(const MapMoveOps *ops)
         if (!menu(ops, MENU_FIELD_THREE)) return false;
     }
     MapMoveCall next = enabled(ops, MOVE_RESULT) ? MOVE_COMMIT : MOVE_BLOCKED;
+#ifdef POOLRAD_TYPED_MAPS
+    if (next == MOVE_COMMIT) return map_route_step(ops->ctx) && perform(ops, MOVE_GRID_DISPLAY);
+#endif
     return perform(ops, next) && perform(ops, MOVE_GRID_DISPLAY);
 }
 

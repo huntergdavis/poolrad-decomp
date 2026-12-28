@@ -141,6 +141,7 @@ store_ecl_string_by_address_class.c,flat,no,no
 store_party_query_results_in_ecl_variables.c,flat,no,no
 bash_door.c,flat,no,no
 bash_scan.c,flat,no,no
+bound_door.c,flat,no,no
 clear_door_direction_field.c,flat,no,no
 commit_wrapped_party_step.c,flat,no,no
 consume_knock_slot_for_door_k_action.c,flat,no,no
@@ -155,6 +156,7 @@ knock_slot.c,flat,no,no
 load_3d_map_geometry.c,flat,no,no
 lookup_geo_quarter2_cell_byte.c,flat,no,no
 map_effective_door_state.c,flat,no,no
+map_route.c,flat,no,yes
 map_wall_nibble.c,flat,no,no
 movement_menu.c,flat,no,no
 party_step.c,flat,no,no

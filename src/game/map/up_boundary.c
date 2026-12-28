@@ -31,6 +31,11 @@ pr_u68_up_status map_preflight_up_grid_boundary(pr_u68_up_state *s, pr_u68_up_re
     if (pr_u3bd_entry3(&s->field, s->party_x, s->party_y, s->facing,
                        &r->lookup, &r->field) != PR_U3BD_FIELD_OK)
         return PR_U68_UP_ARGUMENT;
+    return map_apply_up_boundary(s, r);
+}
+
+pr_u68_up_status map_apply_up_boundary(pr_u68_up_state *s, pr_u68_up_report *r)
+{
     if (!r->lookup) {
         r->skipped = 1;
         return PR_U68_UP_OK;

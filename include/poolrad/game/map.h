@@ -9,7 +9,7 @@
 #include "poolrad/recovered/overlay_u25_move.h"
 #include "poolrad/recovered/overlay_u68_up_preflight.h"
 
-/* Shared value types for the additive typed comparisons. */
+/* Map state, door state and party records do not overlap the active stack. */
 #include <stddef.h>
 #include <stdint.h>
 
