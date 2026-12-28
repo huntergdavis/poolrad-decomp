@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2992",
- "source": "src/recovered/overlay_u38_handler_2992_dos16.c",
- "symbol": "pr_ovl_0038_2992",
+ "source": "src/game/spells/roll_90_or_less_roll_clears_matching_pending_keys.c",
+ "symbol": "pr_roll_90_or_less_roll_clears_matching_pending_keys",
  "unit": 56,
  "start": 10642,
  "end": 10678,

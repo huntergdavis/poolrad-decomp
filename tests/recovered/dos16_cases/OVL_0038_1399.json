@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1399",
- "source": "src/recovered/overlay_u38_handler_1399_dos16.c",
- "symbol": "pr_ovl_0038_1399",
+ "source": "src/game/spells/rot_state_charisma_adjustment_and_restaging.c",
+ "symbol": "pr_rot_state_charisma_adjustment_and_restaging",
  "unit": 56,
  "start": 5017,
  "end": 5202,

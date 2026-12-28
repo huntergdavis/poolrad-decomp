@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2A11",
- "source": "src/recovered/overlay_u38_handler_2a11_dos16.c",
- "symbol": "pr_ovl_0038_2a11",
+ "source": "src/game/spells/flag_bit_0_unconditional_pending_clear.c",
+ "symbol": "pr_flag_bit_0_unconditional_pending_clear",
  "unit": 56,
  "start": 10769,
  "end": 10792,

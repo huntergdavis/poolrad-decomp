@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_29CB",
- "source": "src/recovered/overlay_u38_handler_29cb_dos16.c",
- "symbol": "pr_ovl_0038_29cb",
+ "source": "src/game/spells/clear_pending_on_key_34h.c",
+ "symbol": "pr_clear_pending_on_key_34h",
  "unit": 56,
  "start": 10699,
  "end": 10713,

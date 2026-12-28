@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_19D9",
- "source": "src/recovered/overlay_u38_handler_19d9_dos16.c",
- "symbol": "pr_ovl_0038_19d9",
+ "source": "src/game/spells/request_effect_4eh_if_get_up_returns_zero.c",
+ "symbol": "pr_request_effect_4eh_if_get_up_returns_zero",
  "unit": 56,
  "start": 6617,
  "end": 6681,

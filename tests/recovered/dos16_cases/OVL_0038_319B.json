@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_319B",
- "source": "src/recovered/overlay_u38_handler_319b_dos16.c",
- "symbol": "pr_ovl_0038_319b",
+ "source": "src/game/spells/shared_effect_dispatch_noop.c",
+ "symbol": "pr_shared_effect_dispatch_noop",
  "unit": 56,
  "start": 12699,
  "end": 12706,

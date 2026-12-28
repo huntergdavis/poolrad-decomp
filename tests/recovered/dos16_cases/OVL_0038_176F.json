@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_176F",
- "source": "src/recovered/overlay_u38_handler_176f_dos16.c",
- "symbol": "pr_ovl_0038_176f",
+ "source": "src/game/spells/apply_blood_drinking_damage_effect.c",
+ "symbol": "pr_apply_blood_drinking_damage_effect",
  "unit": 56,
  "start": 5999,
  "end": 6325,

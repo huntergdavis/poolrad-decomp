@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2A87",
- "source": "src/recovered/overlay_u38_handler_2a87_dos16.c",
- "symbol": "pr_ovl_0038_2a87",
+ "source": "src/game/spells/halve_pending_damage_on_zero_or_bit0_target_entry.c",
+ "symbol": "pr_halve_pending_damage_on_zero_or_bit0_target_entry",
  "unit": 56,
  "start": 10887,
  "end": 10982,

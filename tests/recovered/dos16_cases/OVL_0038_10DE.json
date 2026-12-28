@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_10DE",
- "source": "src/recovered/overlay_u38_handler_10de_dos16.c",
- "symbol": "pr_ovl_0038_10de",
+ "source": "src/game/spells/disease_linked_strength_loss_stage.c",
+ "symbol": "pr_disease_linked_strength_loss_stage",
  "unit": 56,
  "start": 4318,
  "end": 4456,

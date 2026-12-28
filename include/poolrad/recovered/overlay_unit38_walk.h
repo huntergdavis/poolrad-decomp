@@ -35,7 +35,7 @@ typedef struct {
  * flagged with PR_U38_PATH_SECOND. [0x6816] += bracket (16-bit add of
  * zero-extended bytes, low byte stored). paths: PR_U38_PATH_EFFECT when the
  * add ran; `bracket_out` receives the byte added. */
-pr_u38_status pr_u38_entry81(pr_u38w_state *state, const uint8_t *record,
+pr_u38_status pr_categories_2_4_constitution_saving_roll_modifier(pr_u38w_state *state, const uint8_t *record,
                              uint8_t stack_residue, unsigned *paths, unsigned *bracket_out);
 
 /* How entry 110's outer loop ended. */
@@ -60,7 +60,7 @@ typedef enum {
  * (nodes that failed the null test are not counted); `matched_out` receives
  * 1 if this call set the flag. The original has no bound on the number of
  * nodes; `node_limit` (>= 1) is this translation's explicit guard. */
-pr_u38_walk_status pr_u38_entry110(pr_u38w_state *state, const uint8_t *record,
+pr_u38_walk_status pr_linked_inventory_target_veto_scan(pr_u38w_state *state, const uint8_t *record,
                                    pr_u38_resolve_fn resolve, void *context,
                                    unsigned node_limit, unsigned *nodes_out, unsigned *matched_out);
 

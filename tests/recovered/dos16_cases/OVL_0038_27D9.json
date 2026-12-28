@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_27D9",
- "source": "src/recovered/overlay_u38_handler_27d9_dos16.c",
- "symbol": "pr_ovl_0038_27d9",
+ "source": "src/game/spells/roll_3d6_and_request_effect_66h_if_flags_clear.c",
+ "symbol": "pr_roll_3d6_and_request_effect_66h_if_flags_clear",
  "unit": 56,
  "start": 10201,
  "end": 10260,

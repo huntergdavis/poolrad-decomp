@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2DE4",
- "source": "src/recovered/overlay_u38_handler_2de4_dos16.c",
- "symbol": "pr_ovl_0038_2de4",
+ "source": "src/game/spells/roll_30_or_less_roll_clears_matching_pending_keys.c",
+ "symbol": "pr_roll_30_or_less_roll_clears_matching_pending_keys",
  "unit": 56,
  "start": 11748,
  "end": 11784,

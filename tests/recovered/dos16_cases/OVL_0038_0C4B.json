@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_0C4B",
- "source": "src/recovered/overlay_u38_handler_0c4b_dos16.c",
- "symbol": "pr_ovl_0038_0c4b",
+ "source": "src/game/spells/haste_associated_node_counter_modifier.c",
+ "symbol": "pr_haste_associated_node_counter_modifier",
  "unit": 56,
  "start": 3147,
  "end": 3240,

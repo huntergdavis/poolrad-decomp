@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_11F9",
- "source": "src/recovered/overlay_u38_handler_11f9_dos16.c",
- "symbol": "pr_ovl_0038_11f9",
+ "source": "src/game/spells/subtract_four_per_linked_string_match_under_active_member_gate.c",
+ "symbol": "pr_subtract_four_per_linked_string_match_under_active_member_gate",
  "unit": 56,
  "start": 4601,
  "end": 4712,

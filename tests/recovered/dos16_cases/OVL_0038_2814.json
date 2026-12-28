@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2814",
- "source": "src/recovered/overlay_u38_handler_2814_dos16.c",
- "symbol": "pr_ovl_0038_2814",
+ "source": "src/game/spells/append_effect_3bh_if_two_keys_absent.c",
+ "symbol": "pr_append_effect_3bh_if_two_keys_absent",
  "unit": 56,
  "start": 10260,
  "end": 10342,

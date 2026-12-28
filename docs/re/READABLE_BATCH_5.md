@@ -63,7 +63,7 @@ fixture, writer parity, accepted reading and proof hashes when available.
 | [`OVL_0033_0615`](../../src/recovered/overlay_u33_handler_0615_dos16.c) | A-LIMITED | 31 | 196/196 | 61/62 | 6/6 | V2-19 report lines 10,35 |
 | [`OVL_0033_08A4`](../../src/recovered/overlay_u33_handler_08a4_dos16.c) | A-LIMITED | 107 | 338/338 | 271/274 | 0/0 | V2-18 report lines 13 |
 | [`OVL_0033_1577`](../../src/recovered/overlay_u33_handler_1577_dos16.c) | A-LIMITED | 23 | 468/470 | 65/70 | 5/5 | V2-17 report lines 24 |
-| [`OVL_0038_04BA`](../../src/recovered/overlay_u38_handler_04ba_dos16.c) | A-LIMITED | 14 | 96/99 | 16/20 | 3/3 | V2-04 report lines 7 |
+| [`OVL_0038_04BA`](../../src/game/spells/decode_and_conditionally_exchange_record_byte_pair.c) | A-LIMITED | 14 | 96/99 | 16/20 | 3/3 | V2-04 report lines 7 |
 | [`OVL_0038_2002`](../../src/recovered/overlay_u38_handler_2002_dos16.c) | A | 7 | 75/75 | 16/16 | 0/0 | V2-04 report lines 11,24,25 |
 | [`OVL_006A_0824`](../../src/recovered/overlay_u6a_handler_0824_dos16.c) | A-LIMITED | 2 | 57/57 | 7/8 | 0/0 | V2-27 report lines 31 |
 | [`OVL_006A_14A9`](../../src/recovered/overlay_u6a_handler_14a9_dos16.c) | A-LIMITED | 5 | 97/104 | 18/22 | 0/0 | V2-27 report lines 42 |
@@ -73,7 +73,7 @@ fixture, writer parity, accepted reading and proof hashes when available.
 | [`RES_00BA_0BB8`](../../src/recovered/resident_00ba_0bb8_dos16.c) | A-LIMITED | 21 | 374/375 | 50/52 | 7/7 | V2-09 report lines 23 |
 | [`RES_00BA_2F57`](../../src/recovered/resident_00ba_2f57_dos16.c) | A-LIMITED | 83 | 106/110 | 67/70 | 0/0 | V2-10 report lines 18,72 |
 | [`RES_0464_0D71`](../../src/recovered/resident_0464_0d71_dos16.c) | A-LIMITED | 41 | 685/689 | 82/88 | 6/6 | V2-31 report lines 3,22 |
-| [`OVL_0038_133F`](../../src/recovered/overlay_u38_handler_133f_dos16.c) | A | 5 | 9/9 | 0/0 | 1/1 | V2-04 report lines 9 |
+| [`OVL_0038_133F`](../../src/game/spells/shared_character_target_reset.c) | A | 5 | 9/9 | 0/0 | 1/1 | V2-04 report lines 9 |
 | [`RES_0464_15C7`](../../src/recovered/resident_0464_15c7_dos16.c) | A-LIMITED | 23 | 339/340 | 46/50 | 11/11 | V2-30 report lines 6,35 |
 
 ## Exact remaining scope

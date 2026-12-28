@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2C1C",
- "source": "src/recovered/overlay_u38_handler_2c1c_dos16.c",
- "symbol": "pr_ovl_0038_2c1c",
+ "source": "src/game/spells/run_gated_acid_spit_effect.c",
+ "symbol": "pr_run_gated_acid_spit_effect",
  "unit": 56,
  "start": 11292,
  "end": 11576,

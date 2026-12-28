@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_29F0",
- "source": "src/recovered/overlay_u38_handler_29f0_dos16.c",
- "symbol": "pr_ovl_0038_29f0",
+ "source": "src/game/spells/two_key_pending_clear_and_category_zero_saving_roll_override.c",
+ "symbol": "pr_two_key_pending_clear_and_category_zero_saving_roll_override",
  "unit": 56,
  "start": 10736,
  "end": 10769,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1168",
- "source": "src/recovered/overlay_u38_handler_1168_dos16.c",
- "symbol": "pr_ovl_0038_1168",
+ "source": "src/game/spells/disease_linked_damage_refresh_stage.c",
+ "symbol": "pr_disease_linked_damage_refresh_stage",
  "unit": 56,
  "start": 4456,
  "end": 4601,

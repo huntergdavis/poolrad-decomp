@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1CAD",
- "source": "src/recovered/overlay_u38_handler_1cad_dos16.c",
- "symbol": "pr_ovl_0038_1cad",
+ "source": "src/game/spells/apply_petrifying_gaze_with_reflection_check.c",
+ "symbol": "pr_apply_petrifying_gaze_with_reflection_check",
  "unit": 56,
  "start": 7341,
  "end": 7779,

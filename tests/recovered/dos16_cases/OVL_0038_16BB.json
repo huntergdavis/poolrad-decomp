@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_16BB",
- "source": "src/recovered/overlay_u38_handler_16bb_dos16.c",
- "symbol": "pr_ovl_0038_16bb",
+ "source": "src/game/spells/linked_category_gated_paralysis_worker.c",
+ "symbol": "pr_linked_category_gated_paralysis_worker",
  "unit": 56,
  "start": 5819,
  "end": 5862,

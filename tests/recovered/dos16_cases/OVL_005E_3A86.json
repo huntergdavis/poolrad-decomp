@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_3A86",
- "source": "src/recovered/overlay_u5e_handler_3a86_dos16.c",
- "symbol": "pr_ovl_005e_3a86",
+ "source": "src/game/spells/dispatch_slot_linked_effect_cleanup_or_update.c",
+ "symbol": "pr_dispatch_slot_linked_effect_cleanup_or_update",
  "unit": 94,
  "start": 14982,
  "end": 15225,

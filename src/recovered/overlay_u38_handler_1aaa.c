@@ -1,4 +1,4 @@
-/* SUPERSEDED for OVL_0038_1AAA by overlay_u38_handler_1aaa_dos16.c; kept for its own tests and audits. */ /* GAME.OVR U38: readable translation of [1AAA,1B91).
+/* SUPERSEDED for OVL_0038_1AAA by src/game/spells/dispatch_effect_variants_to_matching_party_records.c; kept for its own tests and audits. */ /* GAME.OVR U38: readable translation of [1AAA,1B91).
  *
  * Walks the global record list at DS:5D96 through the live +104h link.  For
  * every marked record (+10Dh nonzero) it asks resident 00BA:23B7 about the

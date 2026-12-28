@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1730",
- "source": "src/recovered/overlay_u38_handler_1730_dos16.c",
- "symbol": "pr_ovl_0038_1730",
+ "source": "src/game/spells/append_effect_19h_on_percentile_roll_at_most_95.c",
+ "symbol": "pr_append_effect_19h_on_percentile_roll_at_most_95",
  "unit": 56,
  "start": 5936,
  "end": 5982,

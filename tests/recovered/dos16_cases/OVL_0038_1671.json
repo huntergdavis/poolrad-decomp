@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1671",
- "source": "src/recovered/overlay_u38_handler_1671_dos16.c",
- "symbol": "pr_ovl_0038_1671",
+ "source": "src/game/spells/poison_worker_wrapper_mode_4.c",
+ "symbol": "pr_poison_worker_wrapper_mode_4",
  "unit": 56,
  "start": 5745,
  "end": 5765,

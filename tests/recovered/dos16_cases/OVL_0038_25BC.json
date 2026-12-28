@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_25BC",
- "source": "src/recovered/overlay_u38_handler_25bc_dos16.c",
- "symbol": "pr_ovl_0038_25bc",
+ "source": "src/game/spells/halve_pending_damage_on_target_mask_81h.c",
+ "symbol": "pr_halve_pending_damage_on_target_mask_81h",
  "unit": 56,
  "start": 9660,
  "end": 9733,

@@ -371,8 +371,8 @@
   ],
   "id": "OVL_0038_04BA",
   "sha256": "0556f1d0f2eb60cc9d8d5e346274a4b6ba13c9e0a0dad054bc2d7eccbbcf010e",
-  "source": "src/recovered/overlay_u38_handler_04ba_dos16.c",
+  "source": "src/game/spells/decode_and_conditionally_exchange_record_byte_pair.c",
   "start": 1210,
-  "symbol": "pr_ovl_0038_04ba",
+  "symbol": "pr_decode_and_conditionally_exchange_record_byte_pair",
   "unit": 56
 }

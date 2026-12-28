@@ -28,7 +28,7 @@ The normal DOS16 checker compares CPU registers, FLAGS, full RAM, and outside-ca
 | `OVL_0033_12E1` | `src/recovered/overlay_u33_party_attach_12e1_cpu.c` | `src/recovered/overlay_u33_handler_12e1_dos16.c` | 290 | 9 | 91/91 | 14/14 | — |
 | `OVL_0038_0000` | `src/recovered/overlay_u38_helper_cluster_cpu.c` | `src/recovered/overlay_u38_handler_0000_dos16.c` | 31 | 3 | 11/11 | 4/4 | — |
 | `OVL_0038_001F` | `src/recovered/overlay_u38_gated_append_001f_cpu.c` | `src/recovered/overlay_u38_handler_001f_dos16.c` | 57 | 3 | 22/22 | 2/2 | — |
-| `OVL_0038_0679` | `src/recovered/overlay_u38_string_match_cpu.c` | `src/recovered/overlay_u38_handler_0679_dos16.c` | 107 | 10 | 37/37 | 8/8 | — |
+| `OVL_0038_0679` | `src/recovered/overlay_u38_string_match_cpu.c` | `src/game/spells/increment_check_byte_for_matches_in_four_linked_string_rows.c` | 107 | 10 | 37/37 | 8/8 | — |
 | `OVL_0038_101D` | `src/recovered/overlay_u38_target_select_101d.c` | `src/recovered/overlay_u38_handler_101d_dos16.c` | 105 | 5 | 36/36 | 6/6 | — |
 | `OVL_005E_0E52` | `src/recovered/overlay_u5e_half_0e52.c` | `src/recovered/overlay_u5e_handler_0e52_dos16.c` | 41 | 3 | 17/17 | 2/2 | — |
 | `OVL_005E_1351` | `src/recovered/overlay_u5e_slot_minimum_1351_cpu.c` | `src/recovered/overlay_u5e_handler_1351_dos16.c` | 181 | 3 | 62/62 | 10/10 | — |

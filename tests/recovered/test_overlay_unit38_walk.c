@@ -79,7 +79,7 @@ static int test_entry81(void)
         unsigned paths = 99u, br = 99u;
         s.b682a = (uint8_t)gate; before = s;
         memset(record, 0, sizeof record); record[0x14] = 8;     /* bracket 2 if open */
-        CHECK(pr_u38_entry81(&s, record, 0x77, &paths, &br) == PR_U38_OK);
+        CHECK(pr_categories_2_4_constitution_saving_roll_modifier(&s, record, 0x77, &paths, &br) == PR_U38_OK);
         if (gate == 2u || gate == 4u) {
             CHECK(paths == PR_U38_PATH_EFFECT && br == 2 && s.b6816 == (uint8_t)(before.b6816 + 2u));
             CHECK(same_except(&s, &before, "b6816"));
@@ -97,7 +97,7 @@ static int test_entry81(void)
                 memset(record, (int)(v ^ 0xC3u), sizeof record);
                 record[0x14] = (uint8_t)v;
                 memcpy(copy, record, sizeof record);
-                CHECK(pr_u38_entry81(&s, record, (uint8_t)residue, &paths, &br) == PR_U38_OK);
+                CHECK(pr_categories_2_4_constitution_saving_roll_modifier(&s, record, (uint8_t)residue, &paths, &br) == PR_U38_OK);
                 CHECK(memcmp(record, copy, sizeof record) == 0);
                 if (expect) {
                     CHECK(paths == PR_U38_PATH_EFFECT && br == expect);
@@ -120,13 +120,13 @@ static int test_entry81(void)
             pr_u38w_state s = seeded(1); unsigned br;
             s.b682a = 4; s.b6816 = 0xFE;
             memset(record, 0, sizeof record); record[0x14] = (uint8_t)edge[i].v;
-            CHECK(pr_u38_entry81(&s, record, 9, NULL, &br) == PR_U38_OK);
+            CHECK(pr_categories_2_4_constitution_saving_roll_modifier(&s, record, 9, NULL, &br) == PR_U38_OK);
             CHECK(br == (edge[i].br ? edge[i].br : 9u));
             CHECK(s.b6816 == (uint8_t)(0xFEu + br));
         }
     }
-    { pr_u38w_state s = seeded(2); CHECK(pr_u38_entry81(&s, NULL, 0, NULL, NULL) == PR_U38_ARGUMENT); }
-    CHECK(pr_u38_entry81(NULL, record, 0, NULL, NULL) == PR_U38_ARGUMENT);
+    { pr_u38w_state s = seeded(2); CHECK(pr_categories_2_4_constitution_saving_roll_modifier(&s, NULL, 0, NULL, NULL) == PR_U38_ARGUMENT); }
+    CHECK(pr_categories_2_4_constitution_saving_roll_modifier(NULL, record, 0, NULL, NULL) == PR_U38_ARGUMENT);
     return 0;
 }
 
@@ -164,7 +164,7 @@ static int test_entry110_exits(void)
     /* null head: END, no node read, scratch written */
     setup_chain(&f, record, 0, 0);
     s = seeded(1); before = s;
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END);
     CHECK(nodes == 0 && matched == 0 && f.calls == 2);
     CHECK(f.need[0] == 0x0E && f.need[1] == 0xCC);
     CHECK(s.scratch_6826.offset == 0x100 && s.scratch_6826.segment == 0x2000);
@@ -172,14 +172,14 @@ static int test_entry110_exits(void)
 
     /* null head with the flag preset: the null test comes first, so END */
     s = seeded(1); s.b681e = 1;
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END);
     CHECK(nodes == 0 && s.b681e == 1);
 
     /* non-null head with the flag preset: FLAG before any node is read */
     setup_chain(&f, record, 0x40, 0x3000);
     link_node(&f, 0, 0xFFFFu);
     s = seeded(2); s.b681e = 0x55;
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_FLAG);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_FLAG);
     CHECK(nodes == 0 && matched == 0 && f.calls == 2 && s.b681e == 0x55);
 
     /* one node, [0x34] == 0: inner loop skipped, link followed, END */
@@ -187,7 +187,7 @@ static int test_entry110_exits(void)
     link_node(&f, 0, 0xFFFFu);
     node_at(&f, 0)[0x2F] = 0x76;                 /* would match if examined */
     s = seeded(3);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END);
     CHECK(nodes == 1 && matched == 0 && s.b681e == 0);
     CHECK(f.calls == 3 && f.need[2] == 0x35 && f.trace[2].offset == 0x40 && f.trace[2].segment == 0x3000);
 
@@ -195,23 +195,23 @@ static int test_entry110_exits(void)
     setup_chain(&f, record, 0x40, 0x3000);
     put_far(record + 0x108, 0x20, 0x7000);
     s = seeded(4); before = s;
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_ARGUMENT);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_ARGUMENT);
     CHECK(f.calls == 1 && same_except(&s, &before, ""));
     put_far(record + 0x108, 0x20, 0x2000);
     put_far(f.seg_a + 0x20 + 0x0A, 0x3F0, 0x2000);   /* 0xCC bytes do not fit */
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_ARGUMENT);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_ARGUMENT);
     CHECK(s.scratch_6826.offset == 0x3F0 && same_except(&s, &before, "scratch"));
 
     /* unresolvable node pointer: ARGUMENT after the head was found non-null */
     setup_chain(&f, record, 0x10, 0x9000);
     s = seeded(5);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_ARGUMENT);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_ARGUMENT);
     CHECK(nodes == 0 && f.calls == 3);
 
-    CHECK(pr_u38_entry110(NULL, record, resolve, &f, 8, NULL, NULL) == PR_U38_WALK_ARGUMENT);
-    CHECK(pr_u38_entry110(&s, NULL, resolve, &f, 8, NULL, NULL) == PR_U38_WALK_ARGUMENT);
-    CHECK(pr_u38_entry110(&s, record, NULL, &f, 8, NULL, NULL) == PR_U38_WALK_ARGUMENT);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 0, NULL, NULL) == PR_U38_WALK_ARGUMENT);
+    CHECK(pr_linked_inventory_target_veto_scan(NULL, record, resolve, &f, 8, NULL, NULL) == PR_U38_WALK_ARGUMENT);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, NULL, resolve, &f, 8, NULL, NULL) == PR_U38_WALK_ARGUMENT);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, NULL, &f, 8, NULL, NULL) == PR_U38_WALK_ARGUMENT);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 0, NULL, NULL) == PR_U38_WALK_ARGUMENT);
     return 0;
 }
 
@@ -236,7 +236,7 @@ static int test_entry110_matching(void)
                 node_at(&f, 0)[0x31] = (uint8_t)b31;
                 node_at(&f, 0)[0x2E + i] = (uint8_t)probe;  /* i == 3 overwrites 0x31 */
                 s = seeded(probe);
-                CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END);
+                CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END);
                 expect = (probe == 0x76u) ||
                          (probe == 0x98u && node_at(&f, 0)[0x31] == 0xFCu);
                 CHECK(matched == expect && s.b681e == (expect ? 1u : 0u));
@@ -248,17 +248,17 @@ static int test_entry110_matching(void)
     setup_chain(&f, record, 0x40, 0x3000); link_node(&f, 0, 0xFFFFu);
     node_at(&f, 0)[0x34] = 1; node_at(&f, 0)[0x2F] = 0x98; node_at(&f, 0)[0x31] = 0xFC;
     s = seeded(7);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END && matched == 1);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END && matched == 1);
     node_at(&f, 0)[0x31] = 0xFB; s = seeded(7);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END && matched == 0);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END && matched == 0);
     /* index 3 is [0x31] itself: 0x98 there cannot pair with 0xFC, so no match; 0x76 there matches */
     node_at(&f, 0)[0x2F] = 0; node_at(&f, 0)[0x31] = 0x98; s = seeded(7);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END && matched == 0);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END && matched == 0);
     node_at(&f, 0)[0x31] = 0x76; s = seeded(7);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END && matched == 1);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END && matched == 1);
     /* byte 0x2E (index 0) and 0x32 (index 4) are never examined */
     memset(node_at(&f, 0) + 0x2E, 0, 5); node_at(&f, 0)[0x2E] = 0x76; node_at(&f, 0)[0x32] = 0x76; s = seeded(7);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END && matched == 0);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END && matched == 0);
     return 0;
 }
 
@@ -277,7 +277,7 @@ static int test_entry110_chains(void)
     node_at(&f, 0)[0x34] = 1; node_at(&f, 1)[0x34] = 1; node_at(&f, 2)[0x34] = 1;
     node_at(&f, 1)[0x30] = 0x76; node_at(&f, 2)[0x2F] = 0x76;
     s = seeded(8);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_FLAG);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_FLAG);
     CHECK(nodes == 2 && matched == 1 && s.b681e == 1 && f.calls == 4);
     CHECK(f.trace[3].offset == 0x80 && f.trace[3].segment == 0x3000);
 
@@ -287,7 +287,7 @@ static int test_entry110_chains(void)
     node_at(&f, 0)[0x34] = 1; node_at(&f, 1)[0x34] = 0; node_at(&f, 2)[0x34] = 1;
     node_at(&f, 1)[0x2F] = 0x76;                     /* disabled: not examined */
     s = seeded(9);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 8, &nodes, &matched) == PR_U38_WALK_END);
     CHECK(nodes == 3 && matched == 0 && s.b681e == 0 && f.calls == 5);
 
     /* a two-node cycle with no match: the original never terminates; the
@@ -296,17 +296,17 @@ static int test_entry110_chains(void)
     link_node(&f, 0, 1); link_node(&f, 1, 0);
     node_at(&f, 0)[0x34] = 1; node_at(&f, 1)[0x34] = 1;
     s = seeded(10);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 5, &nodes, &matched) == PR_U38_WALK_LIMIT);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 5, &nodes, &matched) == PR_U38_WALK_LIMIT);
     CHECK(nodes == 5 && matched == 0 && s.b681e == 0);
     /* the same cycle with a match on the second node exits by the flag */
     node_at(&f, 1)[0x31] = 0x76; s = seeded(10);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 5, &nodes, &matched) == PR_U38_WALK_FLAG);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 5, &nodes, &matched) == PR_U38_WALK_FLAG);
     CHECK(nodes == 2 && matched == 1);
     /* a limit of exactly the chain length still reaches END on an acyclic list */
     setup_chain(&f, record, 0x40, 0x3000);
     link_node(&f, 0, 1); link_node(&f, 1, 0xFFFFu);
     s = seeded(11);
-    CHECK(pr_u38_entry110(&s, record, resolve, &f, 2, &nodes, &matched) == PR_U38_WALK_END && nodes == 2);
+    CHECK(pr_linked_inventory_target_veto_scan(&s, record, resolve, &f, 2, &nodes, &matched) == PR_U38_WALK_END && nodes == 2);
     return 0;
 }
 
