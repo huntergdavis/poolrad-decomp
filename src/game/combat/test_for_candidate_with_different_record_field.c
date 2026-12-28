@@ -20,7 +20,7 @@ enum {
     MAP_POINTER = 0x6716,
     CANDIDATE_COUNT = 0x671A,
     CANDIDATE_BASE = 0x6718,  /* Three bytes per record, one-based. */
-    FIELD_10E = 0x10E,  /* UNKNOWN: FIELD_10E - record byte compared with the live member's zero test. */
+    PR_CANDIDATE_COMBAT_SIDE = 0x10E,  /* Resolved: PR_CANDIDATE_COMBAT_SIDE - Candidate combatant side byte compared with active-character side-zero predicate. */
 };
 
 static bool build_candidates(machine *m, cpu *c)
@@ -51,7 +51,7 @@ static void read_candidate_field(machine *m, cpu *c)
     c->di = c->ax;
     c->di = shl16(c, c->di, 1);
     c->di = shl16(c, c->di, 1);
-    dos16_les_di_read_al(m, c, c->ds, (uint16_t)(c->di + SLOT_POINTERS), FIELD_10E);
+    dos16_les_di_read_al(m, c, c->ds, (uint16_t)(c->di + SLOT_POINTERS), PR_CANDIDATE_COMBAT_SIDE);
 }
 
 static bool compare_candidates(machine *m, cpu *c)

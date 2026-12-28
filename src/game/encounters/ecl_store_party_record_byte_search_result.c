@@ -20,8 +20,8 @@ enum {
     SCAN_STOP = -8,
     INDEX_ADDRESS_LOW = -9,
     COUNT_ADDRESS_LOW = -0xA,
-    /* UNKNOWN: FIELD_17 - byte search uses this displacement plus a one-based index */
-    FIELD_17 = 0x17,
+    /* Resolved: PR_CHARACTER_RAW_SCAN_BASE - Raw character-byte scan base for ECL 3Bh, using C+17h+index. */
+    PR_CHARACTER_RAW_SCAN_BASE = 0x17,
     NEXT_MEMBER_OFF = 0x104,
     NEXT_MEMBER_SEG = 0x106,
     PARTY_HEAD_OFF = 0x5D96,
@@ -108,7 +108,7 @@ static void scan_member(machine *m, cpu *c)
         dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, BYTE_INDEX));
         c->di = les(m, c, c->ss, frame_address(c, MEMBER_OFF));
         c->di = add16(c, c->di, c->ax);
-        set_al(c, rd8(m, c->es, (uint16_t)(c->di + FIELD_17)));
+        set_al(c, rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_RAW_SCAN_BASE)));
         uint8_t key = frame_byte(m, c, SEARCH_KEY);
         cmp8(c, get_al(c), key);
         if (get_al(c) == key) {

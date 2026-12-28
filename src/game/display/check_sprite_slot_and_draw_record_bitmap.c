@@ -22,8 +22,8 @@ enum {
     LOC_SPRITE_SEG = -0x44,
     SLOT_OFF_BASE = LOC_RECORD - 2,
     SLOT_SEG_BASE = LOC_RECORD,
-    FIELD_4 = 4, /* UNKNOWN: FIELD_4 - sprite word adjusted by +3 then -1 for compositor argument one. */
-    FIELD_6 = 6, /* UNKNOWN: FIELD_6 - sprite word adjusted by +3 then -1 for compositor argument two. */
+    PR_SPRITE_X_PLACEMENT = 4, /* Resolved: PR_SPRITE_X_PLACEMENT - Sprite object's X placement word passed as adjusted first compositor coordinate. */
+    PR_SPRITE_Y_PLACEMENT = 6, /* Resolved: PR_SPRITE_Y_PLACEMENT - Sprite object's second placement coordinate word adjusted for compositor. */
     DS_4A20 = 0x4A20, /* UNKNOWN: DS_4A20 - far object pointer passed after the sprite pointer. */
     DS_OUTPUT = 0x8608,
     CS_RANGE_MESSAGE = 0x6E9
@@ -94,8 +94,8 @@ static bool draw_slot_if_present(machine *m, cpu *c)
     c->di = les(m, c, c->ss, frame_address(c, SLOT_OFF_BASE + c->di));
     frame_store16(m, c, LOC_SPRITE_OFF, c->di);
     frame_store16(m, c, LOC_SPRITE_SEG, c->es);
-    push_adjusted_sprite_word(m, c, FIELD_4);
-    push_adjusted_sprite_word(m, c, FIELD_6);
+    push_adjusted_sprite_word(m, c, PR_SPRITE_X_PLACEMENT);
+    push_adjusted_sprite_word(m, c, PR_SPRITE_Y_PLACEMENT);
     PUSH_BYTE_ARGS(m, c, 0, 1);
 
     /* The compositor takes the pointer reread from the slot, not the local. */

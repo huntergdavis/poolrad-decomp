@@ -18,7 +18,7 @@ enum {
     LOC_MESSAGE = -0xD,
     POOL_LOW = 0x67F4,
     POOL_HIGH = 0x67F6,
-    FIELD_88 = 0x88, /* UNKNOWN: FIELD_88 - indexed word increased by the pool debit. */
+    PR_CHARACTER_RESOURCE_WORDS = 0x88, /* Resolved: PR_CHARACTER_RESOURCE_WORDS - Indexed character resource word credited from corresponding pool entry. */
 };
 
 /* +0054 supplies the limit test and remaining word. OVL_007F_0A88
@@ -97,11 +97,11 @@ static bool transfer_from_pool(machine *m, cpu *c)
 {
     debit_pool(m, c);
     load_indexed_record(m, c);
-    c->ax = rd16(m, c->es, (uint16_t)(c->di + FIELD_88));
+    c->ax = rd16(m, c->es, (uint16_t)(c->di + PR_CHARACTER_RESOURCE_WORDS));
     c->ax = add16(c, c->ax, frame_word(m, c, ARG_AMOUNT));
     c->dx = c->ax;
     load_indexed_record(m, c);
-    wr16(m, c->es, (uint16_t)(c->di + FIELD_88), c->dx);
+    wr16(m, c->es, (uint16_t)(c->di + PR_CHARACTER_RESOURCE_WORDS), c->dx);
 
     push_record_and_amount(m, c);
     return call_add_to_field_102(m, c, 0x0B54);

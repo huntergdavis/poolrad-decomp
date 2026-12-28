@@ -17,9 +17,9 @@ enum {
 
     INVENTORY_HEAD = 0xC8,
     ITEM_NEXT = 0x2A,
-    /* UNKNOWN: FIELD_37 - unsigned word selecting the reduction. GUESS: item cost;
-     * because U25_ITEM_LOSS_1DF0_CPU describes the no-reduction fixtures as cost-zero items. */
-    FIELD_37 = 0x37
+    /* Resolved: PR_ITEM_UNIT_ENCUMBRANCE - Item unit-encumbrance word used for cumulative inventory-loss chance reductions.
+ */
+    PR_ITEM_UNIT_ENCUMBRANCE = 0x37
 };
 
 static void reduce_chance(machine *m, cpu *c, uint8_t reduction)
@@ -39,7 +39,7 @@ static void reduce_chance(machine *m, cpu *c, uint8_t reduction)
 static bool item_word_above(machine *m, cpu *c, uint16_t threshold)
 {
     c->di = les(m, c, c->ss, frame_address(c, ITEM_PTR));
-    uint16_t value = rd16(m, c->es, (uint16_t)(c->di + FIELD_37));
+    uint16_t value = rd16(m, c->es, (uint16_t)(c->di + PR_ITEM_UNIT_ENCUMBRANCE));
     cmp16(c, value, threshold);
     return value > threshold;
 }

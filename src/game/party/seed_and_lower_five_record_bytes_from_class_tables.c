@@ -10,8 +10,8 @@ enum {
     OUTPUT_INDEX = -1,
     CLASS_SLOT = -2,
 
-    FIELD_6D = 0x6D, /* UNKNOWN: FIELD_6D - indexed byte initialized to 20 and lowered by DS_426E */
-    FIELD_96 = 0x96, /* UNKNOWN: FIELD_96 - signed class bytes indexed by slot */
+    PR_CHARACTER_SAVING_THROW_THRESHOLDS_BASE = 0x6D, /* Resolved: PR_CHARACTER_SAVING_THROW_THRESHOLDS_BASE - Indexed character saving-throw threshold bytes for five categories. */
+    PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE = 0x96, /* Resolved: PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE - Indexed character class-level slots selecting saving-throw target candidates. */
     DS_426E = 0x426E /* UNKNOWN: DS_426E - byte table at slot * 45 + class * 5 + output index */
 };
 
@@ -31,7 +31,7 @@ static void lookup_candidate(machine *m, cpu *c)
     c->bx = c->ax;
 
     locate_record_index(m, c, CLASS_SLOT);
-    set_al(c, rd8(m, c->es, (uint16_t)(c->di + FIELD_96)));
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE)));
     cbw(c);
     c->si = c->ax;
     c->ax = shl16(c, c->ax, 1);
@@ -53,26 +53,26 @@ static void lookup_candidate(machine *m, cpu *c)
 static void lower_for_positive_class(machine *m, cpu *c)
 {
     locate_record_index(m, c, CLASS_SLOT);
-    uint8_t class_byte = rd8(m, c->es, (uint16_t)(c->di + FIELD_96));
+    uint8_t class_byte = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE));
     cmp8(c, class_byte, 0);
     if ((int8_t)class_byte <= 0)
         return;
 
     lookup_candidate(m, c);
-    set_al(c, rd8(m, c->es, (uint16_t)(c->di + FIELD_6D)));
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_SAVING_THROW_THRESHOLDS_BASE)));
     cmp8(c, get_al(c), get_dl(c));
     if (get_al(c) <= get_dl(c))
         return;
 
     /* The store repeats the table and record reads rather than reusing either value. */
     lookup_candidate(m, c);
-    wr8(m, c->es, (uint16_t)(c->di + FIELD_6D), get_dl(c));
+    wr8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_SAVING_THROW_THRESHOLDS_BASE), get_dl(c));
 }
 
 static void set_output_minimum(machine *m, cpu *c)
 {
     locate_record_index(m, c, OUTPUT_INDEX);
-    wr8(m, c->es, (uint16_t)(c->di + FIELD_6D), 20);
+    wr8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_SAVING_THROW_THRESHOLDS_BASE), 20);
 
     frame_store8(m, c, CLASS_SLOT, 0);
     for (;;) {

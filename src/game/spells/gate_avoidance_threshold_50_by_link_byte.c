@@ -13,13 +13,13 @@ enum {
     MEMBER_LINK_SEG = 0xCE,
     SAVED_LINK_OFF = -4,
     SAVED_LINK_SEG = -2,
-    FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - linked record byte compared with 57h and 58h */
+    PR_SLOT0_ITEM_TYPE = 0x2E, /* Resolved: PR_SLOT0_ITEM_TYPE - Equipped slot-zero item type code with 0x57/0x58 gate. */
 };
 
 static bool linked_byte_equals(machine *m, cpu *c, uint8_t expected)
 {
     c->di = les(m, c, c->ss, frame_address(c, SAVED_LINK_OFF));
-    uint8_t linked_byte = rd8(m, c->es, (uint16_t)(c->di + FIELD_2E));
+    uint8_t linked_byte = rd8(m, c->es, (uint16_t)(c->di + PR_SLOT0_ITEM_TYPE));
     cmp8(c, linked_byte, expected);
     return linked_byte == expected;
 }

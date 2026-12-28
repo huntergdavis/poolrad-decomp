@@ -11,7 +11,7 @@ enum {
     LOCAL_DIFFERENCE = -2,
     LOCAL_CANDIDATE = -3,
     PR_CHARACTER_ENCUMBRANCE = 0x102, /* word, zero-extended before subtraction */
-    FIELD_11C = 0x11C, /* UNKNOWN: FIELD_11C - byte subject to caps of 9, 6 or 3 */
+    PR_CHARACTER_MOVEMENT_RATE = 0x11C, /* Resolved: PR_CHARACTER_MOVEMENT_RATE - Working movement-rate byte after adjusted-encumbrance cap. */
 };
 
 static bool ax_in_signed_range(cpu *c, int16_t low, int16_t high)
@@ -47,7 +47,7 @@ static uint8_t candidate_byte(machine *m, cpu *c)
 {
     c->ax = frame_word(m, c, LOCAL_DIFFERENCE);
     if (ax_in_signed_range(c, 0, 512)) {
-        dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), FIELD_11C);
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, ARG_RECORD), PR_CHARACTER_MOVEMENT_RATE);
         return get_al(c);
     }
     if (ax_in_signed_range(c, 513, 768))
@@ -71,11 +71,11 @@ static void res_00ba_03a0(machine *m, cpu *c)
     /* Compare against a fresh byte even when the candidate came from +11C. */
     set_al(c, frame_byte(m, c, LOCAL_CANDIDATE));
     c->di = les(m, c, c->ss, frame_address(c, ARG_RECORD));
-    uint8_t current = rd8(m, c->es, (uint16_t)(c->di + FIELD_11C));
+    uint8_t current = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_MOVEMENT_RATE));
     cmp8(c, get_al(c), current);
     if (get_al(c) < current) {
         set_al(c, frame_byte(m, c, LOCAL_CANDIDATE));
-        dos16_les_di_write_al(m, c, c->ss, frame_address(c, ARG_RECORD), FIELD_11C);
+        dos16_les_di_write_al(m, c, c->ss, frame_address(c, ARG_RECORD), PR_CHARACTER_MOVEMENT_RATE);
     }
     LEAVE_FRAME(m, c, 4);
 }

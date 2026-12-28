@@ -22,7 +22,7 @@ enum {
     FIRST_ITEM_SEG = 0xCA,
     NEXT_ITEM_OFF = 0x2A,
     NEXT_ITEM_SEG = 0x2C,
-    FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - item byte compared with the search key */
+    PR_ITEM_TYPE = 0x2E, /* Resolved: PR_ITEM_TYPE - Item type/table code used as ECL FIND ITEM key. */
     DS_6F78 = 0x6F78,
     SEARCH_KEY = -1,
     MEMBER = -6,
@@ -98,7 +98,7 @@ static void search_member_items(machine *m, cpu *c)
     while (search_continues(m, c, ITEM)) {
         set_al(c, frame_byte(m, c, SEARCH_KEY));
         c->di = les(m, c, c->ss, frame_address(c, ITEM));
-        uint8_t item_byte = rd8(m, c->es, (uint16_t)(c->di + FIELD_2E));
+        uint8_t item_byte = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_TYPE));
         cmp8(c, get_al(c), item_byte);
         if (get_al(c) == item_byte) {
             wr8(m, c->ds, PR_IS_COMPARISON_EQUAL, 1);

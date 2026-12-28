@@ -19,9 +19,9 @@ enum {
     BEST_TERM = 4,
 
     NODE_TABLE_INDEX = 0x2E,
-    FIELD_32 = 0x32,   /* UNKNOWN: FIELD_32 - signed node byte combined with the table base or a term */
+    PR_ITEM_MODIFIER = 0x32,   /* Resolved: PR_ITEM_MODIFIER - Signed readied-item modifier for selected armor-term calculations. */
     PR_ITEM_SAVING_THROW_MODIFIER = 0x33,   /* signed node byte added to character +101h */
-    FIELD_101 = 0x101, /* UNKNOWN: FIELD_101 - character byte accumulating node +33h values */
+    PR_CHARACTER_SAVING_THROW_MODIFIER = 0x101, /* Resolved: PR_CHARACTER_SAVING_THROW_MODIFIER - Character saving-throw modifier accumulated from signed item contributions. */
     SLOT_CODE_TABLE = 0x5582,
     DS_5588 = 0x5588,  /* UNKNOWN: DS_5588 - bit 7 enables processing; low seven bits give the base */
 };
@@ -39,7 +39,7 @@ static void index_node_table(machine *m, cpu *c, int node_slot)
 /* Form a word from the zero-extended base and the sign-extended node byte. */
 static void load_candidate(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), FIELD_32);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), PR_ITEM_MODIFIER);
     cbw(c);
     c->dx = c->ax;
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, TABLE_BASE_BYTE));
@@ -61,7 +61,7 @@ static void update_best_term(machine *m, cpu *c)
     dos16_les_di_write_al(m, c, c->ss, frame_address(c, TERMS_PTR), BEST_TERM);
 
     c->di = les(m, c, c->ss, frame_address(c, NODE));
-    uint8_t contribution = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+    uint8_t contribution = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_MODIFIER));
     cmp8(c, contribution, 0);
     if ((int8_t)contribution <= 0)
         return;
@@ -76,12 +76,12 @@ static void update_best_term(machine *m, cpu *c)
 
 static void update_slot_9_max(machine *m, cpu *c)
 {
-    dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), FIELD_32);
+    dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), PR_ITEM_MODIFIER);
     c->di = les(m, c, c->ss, frame_address(c, TERMS_PTR));
     uint8_t previous = rd8(m, c->es, (uint16_t)(c->di + SLOT_9_MAX));
     cmp8(c, get_al(c), previous);
     if ((int8_t)get_al(c) > (int8_t)previous) {
-        dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), FIELD_32);
+        dos16_les_di_read_al(m, c, c->ss, frame_address(c, NODE), PR_ITEM_MODIFIER);
         dos16_les_di_write_al(m, c, c->ss, frame_address(c, TERMS_PTR), SLOT_9_MAX);
     }
 }
@@ -136,8 +136,8 @@ static void apply_node(machine *m, cpu *c)
     if (slot_code == 9)
         update_slot_9_max(m, c);
     else
-        add_signed_node_byte(m, c, FIELD_32, TERMS_PTR, SUM_TERM);
-    add_signed_node_byte(m, c, PR_ITEM_SAVING_THROW_MODIFIER, CHARACTER, FIELD_101);
+        add_signed_node_byte(m, c, PR_ITEM_MODIFIER, TERMS_PTR, SUM_TERM);
+    add_signed_node_byte(m, c, PR_ITEM_SAVING_THROW_MODIFIER, CHARACTER, PR_CHARACTER_SAVING_THROW_MODIFIER);
 }
 
 static void res_00ba_0282(machine *m, cpu *c)

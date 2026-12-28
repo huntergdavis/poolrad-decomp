@@ -15,7 +15,7 @@ enum {
     DS_PARTY_HEAD_SEG = 0x5D98,
     MEMBER_NEXT_OFF = 0x104,
     MEMBER_NEXT_SEG = 0x106,
-    FIELD_30 = 0x30, /* UNKNOWN: FIELD_30 - member counter word incremented on the final carry. */
+    PR_CHARACTER_AGE = 0x30, /* Resolved: PR_CHARACTER_AGE - Character Age word incremented on final time-array carry. */
     LAST_INDEX = 6
 };
 
@@ -72,7 +72,7 @@ static void increment_party_counters(machine *m, cpu *c)
             return;
 
         c->di = les(m, c, c->ss, frame_address(c, LOC_MEMBER_OFF));
-        uint16_t counter = (uint16_t)(c->di + FIELD_30);
+        uint16_t counter = (uint16_t)(c->di + PR_CHARACTER_AGE);
         wr16(m, c->es, counter, inc16(c, rd16(m, c->es, counter)));
 
         /* A counter write can change the member pointer in the frame. */

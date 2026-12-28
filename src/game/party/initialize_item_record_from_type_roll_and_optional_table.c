@@ -23,24 +23,24 @@ enum {
 
     ITEM_TABLE = 0x0970,
     ITEM_SIZE = 0x3F,
-    FIELD_2A = 0x2A, /* UNKNOWN: FIELD_2A - word cleared with the word at +2C. */
-    FIELD_2C = 0x2C, /* UNKNOWN: FIELD_2C - second word cleared using the same ES:DI. */
+    PR_ITEM_NEXT_LINK_OFF = 0x2A, /* Resolved: PR_ITEM_NEXT_LINK_OFF - New item node's next-link offset cleared as half of nil successor pair. */
+    PR_ITEM_NEXT_LINK_SEG = 0x2C, /* Resolved: PR_ITEM_NEXT_LINK_SEG - Item successor-link segment word cleared during initialization. */
     ITEM_TYPE = 0x2E,
-    FIELD_2F = 0x2F, /* UNKNOWN: FIELD_2F - first of three bytes filled by type or from the table. */
-    FIELD_30 = 0x30, /* UNKNOWN: FIELD_30 - middle byte, often derived from +32. */
-    FIELD_31 = 0x31, /* UNKNOWN: FIELD_31 - last byte, often a copy of the type. */
-    FIELD_32 = 0x32, /* UNKNOWN: FIELD_32 - byte used to scale the word at +3A.
-                      * GUESS: item class; because +0FD2 supplies it and its evidence filename says ROLL_CLASS. */
-    FIELD_33 = 0x33, /* UNKNOWN: FIELD_33 - byte set to match +32 on the table path. */
-    FIELD_34 = 0x34, /* UNKNOWN: FIELD_34 - byte cleared at initialization. */
-    FIELD_35 = 0x35, /* UNKNOWN: FIELD_35 - byte initially 6, set to 4 for types 32h..3Ah. */
-    FIELD_36 = 0x36, /* UNKNOWN: FIELD_36 - byte cleared after setting +35. */
-    FIELD_37 = 0x37, /* UNKNOWN: FIELD_37 - word selected by type or read from the table.
-                      * GUESS: weight; because the documented weight could be the word\n                      * chosen by type rather than scaled by the roll. */
-    FIELD_39 = 0x39, /* UNKNOWN: FIELD_39 - byte set to 0, 5 or 10 alongside +37. */
-    FIELD_3A = 0x3A, /* UNKNOWN: FIELD_3A - word scaled, accumulated or copied from the table.
-                      * GUESS: value; because the documented value could be the word\n                      * computed from roll multiples. */
-    FIELD_3C = 0x3C, /* UNKNOWN: FIELD_3C - three trailing bytes filled from rolls or table bytes. */
+    PR_ITEM_NAME_COMPONENT_ONE = 0x2F, /* Resolved: PR_ITEM_NAME_COMPONENT_ONE - First of three item display-name component codes initialized by roll, type or table. */
+    PR_ITEM_NAME_COMPONENT_TWO = 0x30, /* Resolved: PR_ITEM_NAME_COMPONENT_TWO - Second item display-name component written by type/roll and overwritten by selected table row. */
+    PR_ITEM_NAME_COMPONENT_THREE = 0x31, /* Resolved: PR_ITEM_NAME_COMPONENT_THREE - Third item-name component written by type cases and optional table row. */
+    PR_ITEM_MODIFIER = 0x32, /* Resolved: PR_ITEM_MODIFIER - Item modifier initialized from roll bands or direct assignments.
+ */
+    PR_ITEM_SAVING_THROW_MODIFIER = 0x33, /* Resolved: PR_ITEM_SAVING_THROW_MODIFIER - Item saving-throw modifier byte initialized along direct-type and table paths. */
+    PR_ITEM_READIED = 0x34, /* Resolved: PR_ITEM_READIED - Initializer clears the item readied mark. */
+    PR_ITEM_NAME_SUPPRESSION_MASK = 0x35, /* Resolved: PR_ITEM_NAME_SUPPRESSION_MASK - Item-name component suppression mask seeded during generation. */
+    PR_ITEM_CURSE_MARKER = 0x36, /* Resolved: PR_ITEM_CURSE_MARKER - Initializer explicitly clears item curse marker. */
+    PR_ITEM_UNIT_ENCUMBRANCE = 0x37, /* Resolved: PR_ITEM_UNIT_ENCUMBRANCE - Item unit-encumbrance word initialized from type constants or live table.
+ */
+    PR_ITEM_STACK_COUNT = 0x39, /* Resolved: PR_ITEM_STACK_COUNT - Initializer writes type-dependent item stack-count byte. */
+    PR_ITEM_BASE_VALUE = 0x3A, /* Resolved: PR_ITEM_BASE_VALUE - Generated item's base value word, independently used as sale-price input.
+ */
+    PR_ITEM_EFFECT_TAIL_START = 0x3C, /* Resolved: PR_ITEM_EFFECT_TAIL_START - Item effect-tail start for three-byte clear and later one-based writes. */
 };
 
 /* Short-circuit tests keep each comparison in the original order. */
@@ -118,19 +118,19 @@ static bool initialize_defaults(machine *m, cpu *c)
     c->di = les(m, c, c->ss, frame_address(c, ARG_OUTPUT));
     frame_store16(m, c, ITEM_OFFSET, c->di);
     frame_store16(m, c, ITEM_SEGMENT, c->es);
-    if (!clear_three_bytes(m, c, FIELD_3C, 0x1049))
+    if (!clear_three_bytes(m, c, PR_ITEM_EFFECT_TAIL_START, 0x1049))
         return false;
 
     load_item(m, c);
     c->ax = xor16(c, c->ax, c->ax);
-    wr16(m, c->es, (uint16_t)(c->di + FIELD_2A), c->ax);
-    wr16(m, c->es, (uint16_t)(c->di + FIELD_2C), c->ax);
-    set_item_byte(m, c, FIELD_34, 0);
-    set_item_byte(m, c, FIELD_35, 6);
-    set_item_byte(m, c, FIELD_36, 0);
+    wr16(m, c->es, (uint16_t)(c->di + PR_ITEM_NEXT_LINK_OFF), c->ax);
+    wr16(m, c->es, (uint16_t)(c->di + PR_ITEM_NEXT_LINK_SEG), c->ax);
+    set_item_byte(m, c, PR_ITEM_READIED, 0);
+    set_item_byte(m, c, PR_ITEM_NAME_SUPPRESSION_MASK, 6);
+    set_item_byte(m, c, PR_ITEM_CURSE_MARKER, 0);
     set_al(c, frame_byte(m, c, ARG_ITEM_TYPE));
     store_item_al(m, c, ITEM_TYPE);
-    return clear_three_bytes(m, c, FIELD_2F, 0x108D);
+    return clear_three_bytes(m, c, PR_ITEM_NAME_COMPONENT_ONE, 0x108D);
 }
 
 /* roll_dice takes count and sides in the low bytes of two words; callers use AL. */
@@ -142,7 +142,7 @@ static bool roll_one_die(machine *m, cpu *c, uint8_t sides, uint16_t return_ip)
 
 static void store_biased_byte(machine *m, cpu *c, uint16_t field)
 {
-    read_item_al(m, c, FIELD_32);
+    read_item_al(m, c, PR_ITEM_MODIFIER);
     cbw(c);
     c->ax = add16(c, c->ax, 0xA1);
     store_item_al(m, c, field);
@@ -150,37 +150,37 @@ static void store_biased_byte(machine *m, cpu *c, uint16_t field)
 
 static void set_type_4d_bytes(machine *m, cpu *c)
 {
-    set_item_byte(m, c, FIELD_31, 0x4F);
-    set_item_byte(m, c, FIELD_30, 0xA7);
+    set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_THREE, 0x4F);
+    set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_TWO, 0xA7);
 
     /* Use the stored low byte of twice the sign-extended roll plus two. */
-    read_item_al(m, c, FIELD_32);
+    read_item_al(m, c, PR_ITEM_MODIFIER);
     cbw(c);
     c->ax = shl16(c, c->ax, 1);
     c->ax = inc16(c, c->ax);
     c->ax = inc16(c, c->ax);
-    store_item_al(m, c, FIELD_32);
-    read_item_al(m, c, FIELD_32);
+    store_item_al(m, c, PR_ITEM_MODIFIER);
+    read_item_al(m, c, PR_ITEM_MODIFIER);
     if (al_equals(c, 4))
-        set_item_byte(m, c, FIELD_2F, 0xDD);
+        set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_ONE, 0xDD);
     else if (al_equals(c, 6))
-        set_item_byte(m, c, FIELD_2F, 0xDE);
+        set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_ONE, 0xDE);
     else if (al_equals(c, 8))
-        set_item_byte(m, c, FIELD_2F, 0xDC);
+        set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_ONE, 0xDC);
 }
 
 static void copy_type_to_31(machine *m, cpu *c)
 {
     read_item_al(m, c, ITEM_TYPE);
-    store_item_al(m, c, FIELD_31);
+    store_item_al(m, c, PR_ITEM_NAME_COMPONENT_THREE);
 }
 
 static void set_types_32_to_3a(machine *m, cpu *c, uint8_t middle_byte)
 {
     copy_type_to_31(m, c);
-    set_item_byte(m, c, FIELD_30, middle_byte);
-    store_biased_byte(m, c, FIELD_2F);
-    set_item_byte(m, c, FIELD_35, 4);
+    set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_TWO, middle_byte);
+    store_biased_byte(m, c, PR_ITEM_NAME_COMPONENT_ONE);
+    set_item_byte(m, c, PR_ITEM_NAME_SUPPRESSION_MASK, 4);
 }
 
 static bool set_bytes_after_roll(machine *m, cpu *c)
@@ -195,11 +195,11 @@ static bool set_bytes_after_roll(machine *m, cpu *c)
         cmp8(c, roll, 5);
         if (roll == 5)
             frame_store8(m, c, TABLE_INDEX, 0x90);
-        set_item_byte(m, c, FIELD_31, 0x15);
-        store_biased_byte(m, c, FIELD_30);
+        set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_THREE, 0x15);
+        store_biased_byte(m, c, PR_ITEM_NAME_COMPONENT_TWO);
     } else if (al_equals(c, 0x1C)) {
-        set_item_byte(m, c, FIELD_31, 0x1C);
-        store_biased_byte(m, c, FIELD_30);
+        set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_THREE, 0x1C);
+        store_biased_byte(m, c, PR_ITEM_NAME_COMPONENT_TWO);
     } else if (al_equals(c, 0x32) || al_equals(c, 0x33)) {
         set_types_32_to_3a(m, c, 0x31);
     } else if (al_equals(c, 0x34)) {
@@ -207,17 +207,17 @@ static bool set_bytes_after_roll(machine *m, cpu *c)
     } else if (al_in_range(c, 0x35, 0x3A)) {
         set_types_32_to_3a(m, c, 0x30);
     } else if (al_equals(c, 0x49)) {
-        set_item_byte(m, c, FIELD_31, 0x3D);
-        store_biased_byte(m, c, FIELD_30);
+        set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_THREE, 0x3D);
+        store_biased_byte(m, c, PR_ITEM_NAME_COMPONENT_TWO);
     } else if (al_equals(c, 0x4D)) {
         set_type_4d_bytes(m, c);
     } else if (al_equals(c, 0x5D)) {
-        set_item_byte(m, c, FIELD_31, 0x42);
-        set_item_byte(m, c, FIELD_30, 0xE0);
-        store_biased_byte(m, c, FIELD_2F);
+        set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_THREE, 0x42);
+        set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_TWO, 0xE0);
+        store_biased_byte(m, c, PR_ITEM_NAME_COMPONENT_ONE);
     } else {
         copy_type_to_31(m, c);
-        store_biased_byte(m, c, FIELD_30);
+        store_biased_byte(m, c, PR_ITEM_NAME_COMPONENT_TWO);
     }
     return true;
 }
@@ -244,19 +244,19 @@ static void set_type_word_and_bytes(machine *m, cpu *c)
         {0x37, 300}, {0x39, 350}, {0x3A, 450}, {0x2F, 1}, {0x5D, 1}
     };
 
-    set_item_byte(m, c, FIELD_33, 0);
-    set_item_byte(m, c, FIELD_39, 0);
+    set_item_byte(m, c, PR_ITEM_SAVING_THROW_MODIFIER, 0);
+    set_item_byte(m, c, PR_ITEM_STACK_COUNT, 0);
     read_item_al(m, c, ITEM_TYPE);
     for (unsigned i = 0; i < sizeof choices / sizeof choices[0]; ++i) {
         if (!al_equals(c, choices[i].type))
             continue;
-        set_item_word(m, c, FIELD_37, choices[i].word);
+        set_item_word(m, c, PR_ITEM_UNIT_ENCUMBRANCE, choices[i].word);
         if (choices[i].type == 9)
-            set_item_byte(m, c, FIELD_39, 5);
+            set_item_byte(m, c, PR_ITEM_STACK_COUNT, 5);
         return;
     }
-    set_item_word(m, c, FIELD_37, 40);
-    set_item_byte(m, c, FIELD_39, 10);
+    set_item_word(m, c, PR_ITEM_UNIT_ENCUMBRANCE, 40);
+    set_item_byte(m, c, PR_ITEM_STACK_COUNT, 10);
 }
 
 static uint16_t multiplier_for_type(cpu *c)
@@ -285,7 +285,7 @@ static bool initialize_from_roll(machine *m, cpu *c)
      * within +0FD2 and callees.txt cites U7F_ROLL_CLASS_0FD2_CPU.md. */
     if (!call_near_0FD2(m, c, 0x10AF))
         return false;
-    store_item_al(m, c, FIELD_32);
+    store_item_al(m, c, PR_ITEM_MODIFIER);
     if (!set_bytes_after_roll(m, c))
         return false;
     set_type_word_and_bytes(m, c);
@@ -293,11 +293,11 @@ static bool initialize_from_roll(machine *m, cpu *c)
     /* Sign-extend the +32 byte before unsigned MUL; store only the low word. */
     read_item_al(m, c, ITEM_TYPE);
     uint16_t multiplier = multiplier_for_type(c);
-    read_item_al(m, c, FIELD_32);
+    read_item_al(m, c, PR_ITEM_MODIFIER);
     cbw(c);
     c->dx = multiplier;
     mul16(c, c->dx);
-    store_item_ax(m, c, FIELD_3A);
+    store_item_ax(m, c, PR_ITEM_BASE_VALUE);
     return true;
 }
 
@@ -356,7 +356,7 @@ static void store_tail_byte(machine *m, cpu *c)
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, INDEX));
     load_item(m, c);
     c->di = add16(c, c->di, c->ax);
-    wr8(m, c->es, (uint16_t)(c->di + FIELD_3C - 1), get_dl(c));
+    wr8(m, c->es, (uint16_t)(c->di + PR_ITEM_EFFECT_TAIL_START - 1), get_dl(c));
 }
 
 static void add_roll_to_word(machine *m, cpu *c)
@@ -365,8 +365,8 @@ static void add_roll_to_word(machine *m, cpu *c)
     c->dx = 300;
     mul16(c, c->dx);
     load_item(m, c);
-    c->ax = add16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + FIELD_3A)));
-    store_item_ax(m, c, FIELD_3A);
+    c->ax = add16(c, c->ax, rd16(m, c->es, (uint16_t)(c->di + PR_ITEM_BASE_VALUE)));
+    store_item_ax(m, c, PR_ITEM_BASE_VALUE);
 }
 
 static void advance_index(machine *m, cpu *c)
@@ -408,17 +408,17 @@ static bool initialize_types_3d_3e(machine *m, cpu *c)
         return false;
     frame_store8(m, c, ROLLED_COUNT, get_al(c));
     bool type_3d = item_is_3d(m, c);
-    set_item_byte(m, c, FIELD_31, type_3d ? 0xD1 : 0xD0);
+    set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_THREE, type_3d ? 0xD1 : 0xD0);
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, ROLLED_COUNT));
     c->ax = add16(c, c->ax, 0xD1);
-    store_item_al(m, c, FIELD_30);
-    set_item_byte(m, c, FIELD_2F, 0);
-    set_item_byte(m, c, FIELD_32, 1);
-    set_item_word(m, c, FIELD_37, 25);
-    set_item_byte(m, c, FIELD_39, 0);
+    store_item_al(m, c, PR_ITEM_NAME_COMPONENT_TWO);
+    set_item_byte(m, c, PR_ITEM_NAME_COMPONENT_ONE, 0);
+    set_item_byte(m, c, PR_ITEM_MODIFIER, 1);
+    set_item_word(m, c, PR_ITEM_UNIT_ENCUMBRANCE, 25);
+    set_item_byte(m, c, PR_ITEM_STACK_COUNT, 0);
     load_item(m, c);
     c->ax = xor16(c, c->ax, c->ax);
-    wr16(m, c->es, (uint16_t)(c->di + FIELD_3A), c->ax);
+    wr16(m, c->es, (uint16_t)(c->di + PR_ITEM_BASE_VALUE), c->ax);
     return fill_rolled_tail(m, c);
 }
 
@@ -597,18 +597,18 @@ static void apply_table_entry(machine *m, cpu *c)
         return;
 
     copy_leading_bytes(m, c);
-    set_item_byte(m, c, FIELD_32, 1);
-    set_item_byte(m, c, FIELD_33, 1);
+    set_item_byte(m, c, PR_ITEM_MODIFIER, 1);
+    set_item_byte(m, c, PR_ITEM_SAVING_THROW_MODIFIER, 1);
     table_index = frame_byte(m, c, TABLE_INDEX);
     cmp8(c, table_index, 0x61);
     if (table_index == 0x61) {
-        set_item_byte(m, c, FIELD_32, 2);
-        set_item_byte(m, c, FIELD_33, 2);
+        set_item_byte(m, c, PR_ITEM_MODIFIER, 2);
+        set_item_byte(m, c, PR_ITEM_SAVING_THROW_MODIFIER, 2);
     }
 
-    copy_table_word(m, c, 3, FIELD_37);
-    set_item_byte(m, c, FIELD_39, 0);
-    copy_table_word(m, c, 4, FIELD_3A);
+    copy_table_word(m, c, 3, PR_ITEM_UNIT_ENCUMBRANCE);
+    set_item_byte(m, c, PR_ITEM_STACK_COUNT, 0);
+    copy_table_word(m, c, 4, PR_ITEM_BASE_VALUE);
     copy_trailing_bytes(m, c);
 }
 

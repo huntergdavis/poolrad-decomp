@@ -26,15 +26,15 @@ enum {
     CS_MESSAGE = 0x07D2,
     RECORD_HEAD_OFF = 0xC8,
     RECORD_HEAD_SEG = 0xCA,
-    FIELD_C7 = 0xC7, /* UNKNOWN: FIELD_C7 - unsigned record byte; 10h or more prevents insertion. */
+    PR_CHARACTER_INVENTORY_NODE_COUNT = 0xC7, /* Resolved: PR_CHARACTER_INVENTORY_NODE_COUNT - Character's cached inventory-node count gating an insertion. */
     NODE_NEXT_OFF = 0x2A,
     NODE_NEXT_SEG = 0x2C,
-    FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - node byte matched and initialized to 14h. */
-    FIELD_30 = 0x30, /* UNKNOWN: FIELD_30 - new node byte set to 14h. */
-    FIELD_31 = 0x31, /* UNKNOWN: FIELD_31 - node byte matched and initialized to F3h. */
-    FIELD_32 = 0x32, /* UNKNOWN: FIELD_32 - new node byte set to 1. */
-    FIELD_3D = 0x3D, /* UNKNOWN: FIELD_3D - new node byte set to 17h. */
-    FIELD_3E = 0x3E, /* UNKNOWN: FIELD_3E - new node byte set to 89h. */
+    PR_ITEM_TYPE = 0x2E, /* Resolved: PR_ITEM_TYPE - Item type/table code 0x14 on this match and initialization path. */
+    PR_ITEM_NAME_COMPONENT_TWO = 0x30, /* Resolved: PR_ITEM_NAME_COMPONENT_TWO - Item display-name component seeded to 14h in the hammer-node initializer. */
+    PR_ITEM_NAME_COMPONENT_THREE = 0x31, /* Resolved: PR_ITEM_NAME_COMPONENT_THREE - Item-name component byte used in the F3h list signature and initializer. */
+    PR_ITEM_MODIFIER = 0x32, /* Resolved: PR_ITEM_MODIFIER - Initial item modifier byte set to 1 on insert path. */
+    PR_ITEM_EFFECT_BYTE = 0x3D, /* Resolved: PR_ITEM_EFFECT_BYTE - Item effect byte seeded to 17h in new hammer inventory node. */
+    PR_ITEM_READY_EFFECT_SELECTOR = 0x3E, /* Resolved: PR_ITEM_READY_EFFECT_SELECTOR - Item ready/unready effect selector initialized to 89h in new hammer node. */
     NODE_BYTES = 0x3F
 };
 
@@ -54,13 +54,13 @@ static bool node_present(machine *m, cpu *c)
 static bool node_matches(machine *m, cpu *c)
 {
     c->di = les(m, c, c->ss, frame_address(c, LOC_NODE_OFF));
-    uint8_t byte_2e = rd8(m, c->es, (uint16_t)(c->di + FIELD_2E));
+    uint8_t byte_2e = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_TYPE));
     cmp8(c, byte_2e, 0x14);
     if (byte_2e != 0x14)
         return false;
 
     c->di = les(m, c, c->ss, frame_address(c, LOC_NODE_OFF));
-    uint8_t byte_31 = rd8(m, c->es, (uint16_t)(c->di + FIELD_31));
+    uint8_t byte_31 = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_NAME_COMPONENT_THREE));
     cmp8(c, byte_31, 0xF3);
     return byte_31 == 0xF3;
 }
@@ -108,7 +108,7 @@ static bool should_insert(machine *m, cpu *c)
         return false;
 
     c->di = les(m, c, c->ss, frame_address(c, ARG_RECORD));
-    uint8_t byte_c7 = rd8(m, c->es, (uint16_t)(c->di + FIELD_C7));
+    uint8_t byte_c7 = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_INVENTORY_NODE_COUNT));
     cmp8(c, byte_c7, 0x10);
     return byte_c7 < 0x10;
 }
@@ -136,12 +136,12 @@ static bool insert_node(machine *m, cpu *c)
         return false;
 
     /* A store may alias the local pointer, so reload it for each field. */
-    set_node_byte(m, c, FIELD_2E, 0x14);
-    set_node_byte(m, c, FIELD_30, 0x14);
-    set_node_byte(m, c, FIELD_31, 0xF3);
-    set_node_byte(m, c, FIELD_32, 1);
-    set_node_byte(m, c, FIELD_3D, 0x17);
-    set_node_byte(m, c, FIELD_3E, 0x89);
+    set_node_byte(m, c, PR_ITEM_TYPE, 0x14);
+    set_node_byte(m, c, PR_ITEM_NAME_COMPONENT_TWO, 0x14);
+    set_node_byte(m, c, PR_ITEM_NAME_COMPONENT_THREE, 0xF3);
+    set_node_byte(m, c, PR_ITEM_MODIFIER, 1);
+    set_node_byte(m, c, PR_ITEM_EFFECT_BYTE, 0x17);
+    set_node_byte(m, c, PR_ITEM_READY_EFFECT_SELECTOR, 0x89);
 
     push_record_and_node(m, c);
     /* 00BA:15F7 inserts the new node for this record (U38_HANDLER_07E0.md).

@@ -19,7 +19,7 @@ enum {
     SELECTED_LOW = -0x31, SELECTED_HIGH = -0x2F,
     CANDIDATE_LOW = -0x2D, CANDIDATE_HIGH = -0x2B,
 
-    FIELD_96 = 0x96,  /* UNKNOWN: FIELD_96 - signed cell bytes indexed by the sign-extended BP-2 byte. */
+    PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE = 0x96,  /* Resolved: PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE - Indexed character level-slot bytes used as signed selection tiers. */
     SCORE_TABLE = 0x409B,
     ROW_BYTES = 0x38
 };
@@ -31,7 +31,7 @@ static void read_cell(machine *m, cpu *c)
     c->di = frame_word(m, c, PARENT_FRAME);
     c->di = les(m, c, c->ss, (uint16_t)(c->di + CELL_RECORD_PTR));
     c->di = add16(c, c->di, c->ax);
-    set_al(c, rd8(m, c->es, (uint16_t)(c->di + FIELD_96)));
+    set_al(c, rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CLASS_LEVEL_SLOTS_BASE)));
     frame_store8(m, c, CELL, get_al(c));
 }
 

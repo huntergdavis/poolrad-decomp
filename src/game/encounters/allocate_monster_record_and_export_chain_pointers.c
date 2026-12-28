@@ -14,10 +14,10 @@ enum {
     ARG_BLOCK_ID = 0x12,
     MONSTER_RECORD_SIZE = 0x11D,
 
-    /* UNKNOWN: FIELD_C8 - far chain pointer. GUESS: inventory head; because +1DF0 walks that field in a member record. */
-    FIELD_C8 = 0xC8,
-    /* UNKNOWN: FIELD_7F - far chain pointer. GUESS: effect list head; because names.txt identifies it at +7Fh in character records. */
-    FIELD_7F = 0x7F
+    /* Resolved: PR_MONSTER_INVENTORY_HEAD_OFF - Offset word of the loaded monster record's inventory head, exported to caller. */
+    PR_MONSTER_INVENTORY_HEAD_OFF = 0xC8,
+    /* Resolved: PR_MONSTER_EFFECT_LIST_HEAD_OFF - Loaded monster's effect-list head offset, exported as half of the +7Fh/+81h far pointer. */
+    PR_MONSTER_EFFECT_LIST_HEAD_OFF = 0x7F
 };
 
 static void store_output_pointer(machine *m, cpu *c, int output)
@@ -57,8 +57,8 @@ static void ovl_0025_0411(machine *m, cpu *c)
     if (!call_007C_003E(m, c, 0x0449))
         return;
 
-    copy_chain_pointer(m, c, FIELD_C8, ARG_CHAIN_C8_OUT);
-    copy_chain_pointer(m, c, FIELD_7F, ARG_CHAIN_7F_OUT);
+    copy_chain_pointer(m, c, PR_MONSTER_INVENTORY_HEAD_OFF, ARG_CHAIN_C8_OUT);
+    copy_chain_pointer(m, c, PR_MONSTER_EFFECT_LIST_HEAD_OFF, ARG_CHAIN_7F_OUT);
     LEAVE_FRAME(m, c, 0xE);
 }
 

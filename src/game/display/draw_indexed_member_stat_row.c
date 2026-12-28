@@ -26,8 +26,8 @@ enum {
     COLUMN = -0x2A,
     COLOR = -0x2B,
     PRINT_BUFFER = -0x12B,
-    FIELD_10 = 0x10, /* UNKNOWN: FIELD_10 - base of the member bytes indexed by row. */
-    FIELD_16 = 0x16, /* UNKNOWN: FIELD_16 - unsigned extension byte for row zero. */
+    PR_CHARACTER_STATS_BASE = 0x10, /* Resolved: PR_CHARACTER_STATS_BASE - Indexed character stat display base, with row-zero fixed Strength read. */
+    PR_CHARACTER_STRENGTH_SUFFIX = 0x16, /* Resolved: PR_CHARACTER_STRENGTH_SUFFIX - Active character's exceptional Strength display suffix byte. */
     EXTENSION_LIMIT = 40,
     CS_PADDING = 0x08F8,
     CS_EXTENSION_100 = 0x08FA,
@@ -49,7 +49,7 @@ static uint8_t read_indexed_byte(machine *m, cpu *c)
     cbw(c);
     load_live_member(m, c);
     c->di = add16(c, c->di, c->ax);
-    return rd8(m, c->es, (uint16_t)(c->di + FIELD_10));
+    return rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_STATS_BASE));
 }
 
 static bool print_party_value(machine *m, cpu *c)
@@ -73,7 +73,7 @@ static bool print_party_value(machine *m, cpu *c)
 static uint8_t read_extension(machine *m, cpu *c)
 {
     load_live_member(m, c);
-    return rd8(m, c->es, (uint16_t)(c->di + FIELD_16));
+    return rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_STRENGTH_SUFFIX));
 }
 
 static bool store_extension_text(machine *m, cpu *c, uint16_t return_ip)
@@ -92,7 +92,7 @@ static bool append_extension_text(machine *m, cpu *c, uint16_t return_ip)
 static bool format_extension(machine *m, cpu *c)
 {
     dos16_push_ss_di_offset(m, c, frame_address(c, PRINT_BUFFER));
-    dos16_les_di_read_al(m, c, c->ds, PR_LIVE_MEMBER_PTR, FIELD_16);
+    dos16_les_di_read_al(m, c, c->ds, PR_LIVE_MEMBER_PTR, PR_CHARACTER_STRENGTH_SUFFIX);
     push16(m, c, c->ax);
     if (!format_byte(m, c, 0x09B4) || !store_extension_text(m, c, 0x09C2))
         return false;
@@ -125,7 +125,7 @@ static bool print_extension_if_present(machine *m, cpu *c)
         return true;
 
     load_live_member(m, c);
-    uint8_t first_value = rd8(m, c->es, (uint16_t)(c->di + FIELD_10));
+    uint8_t first_value = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_STATS_BASE));
     cmp8(c, first_value, 18);
     if (first_value != 18)
         return true;

@@ -43,7 +43,7 @@ enum {
     GROUP_COUNT = 0,
     BLOCKS_PER_GROUP = 2,
     PASS_COUNT = 8,
-    FIELD_9 = 9,             /* UNKNOWN: FIELD_9 - its far address accompanies each nibble sent to 007B */
+    PR_BITMAP_NIBBLE_TABLE_OFFSET = 9,             /* Resolved: PR_BITMAP_NIBBLE_TABLE_OFFSET - Bitmap packed nibble table address at destination header +09h. */
     COPY_LENGTH = 0x11,
     MASK_PTR = 0x13,
     OUTPUT_BYTES = 0x17
@@ -237,7 +237,7 @@ static bool merge_table_nibble(machine *m, cpu *c, bool second_byte)
     load_nibble(m, c, low, TABLE_MODE);
     push16(m, c, c->ax);
     c->di = les(m, c, c->ss, frame_address(c, RECORD_PTR));
-    c->di = add16(c, c->di, FIELD_9);
+    c->di = add16(c, c->di, PR_BITMAP_NIBBLE_TABLE_OFFSET);
     push_far_pointer(m, c, c->es, c->di);
     uint16_t return_ip = second_byte ? (low ? 0x04FA : 0x0553)
                                      : (low ? 0x03FA : 0x0450);

@@ -12,8 +12,8 @@ DOS16_CALL_NEAR(101D)
 enum {
     TARGET_OFF = -4,
     TARGET_SEG = -2,
-    FIELD_31 = 0x31, /* UNKNOWN: FIELD_31 - target byte compared with B1h when +32h is zero */
-    FIELD_32 = 0x32, /* UNKNOWN: FIELD_32 - nonzero target byte prevents clearing DS:6818 */
+    PR_SELECTED_ITEM_NAME_COMPONENT_THREE = 0x31, /* Resolved: PR_SELECTED_ITEM_NAME_COMPONENT_THREE - Selected equipment item's name-component byte tested for B1h in the damage-clear path. */
+    PR_ITEM_MODIFIER = 0x32, /* Resolved: PR_ITEM_MODIFIER - Selected equipment item modifier as nonzero suppressor of clear. */
 };
 
 /* Save the selected DX:AX, then test the two words read back from the frame.
@@ -37,13 +37,13 @@ static bool should_clear_6818(machine *m, cpu *c)
         return true;
 
     c->di = les(m, c, c->ss, frame_address(c, TARGET_OFF));
-    uint8_t target_32 = rd8(m, c->es, (uint16_t)(c->di + FIELD_32));
+    uint8_t target_32 = rd8(m, c->es, (uint16_t)(c->di + PR_ITEM_MODIFIER));
     cmp8(c, target_32, 0);
     if (target_32 != 0)
         return false;
 
     c->di = les(m, c, c->ss, frame_address(c, TARGET_OFF));
-    uint8_t target_31 = rd8(m, c->es, (uint16_t)(c->di + FIELD_31));
+    uint8_t target_31 = rd8(m, c->es, (uint16_t)(c->di + PR_SELECTED_ITEM_NAME_COMPONENT_THREE));
     cmp8(c, target_31, 0xB1);
     return target_31 != 0xB1;
 }

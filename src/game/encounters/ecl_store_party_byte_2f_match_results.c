@@ -15,7 +15,7 @@ enum {
     PARTY_HEAD_SEG = 0x5D98,
     NEXT_MEMBER_OFF = 0x104,
     NEXT_MEMBER_SEG = 0x106,
-    FIELD_2F = 0x2F, /* UNKNOWN: FIELD_2F - member byte compared with 4 and 10 */
+    PR_CHARACTER_CLASS_CODE = 0x2F, /* Resolved: PR_CHARACTER_CLASS_CODE - Party character class-selection code in ECL 22h match test. */
     SLOT_1_LOW = 0x7086,
     SLOT_1_HIGH = 0x7046,
     SLOT_2_LOW = 0x7087,
@@ -85,7 +85,7 @@ static void next_party_member(machine *m, cpu *c, int member_at)
 static bool member_byte_equals(machine *m, cpu *c, uint8_t expected)
 {
     c->di = les(m, c, c->ss, frame_address(c, MEMBER));
-    uint8_t value = rd8(m, c->es, (uint16_t)(c->di + FIELD_2F));
+    uint8_t value = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CLASS_CODE));
     cmp8(c, value, expected);
     return value == expected;
 }

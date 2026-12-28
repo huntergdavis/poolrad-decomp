@@ -21,18 +21,18 @@ enum {
     MEMBER_INVENTORY_SEG = 0xCA,
     NEXT_OFF = 0x2A,
     NEXT_SEG = 0x2C,
-    FIELD_2E = 0x2E, /* UNKNOWN: FIELD_2E - fourth byte compared with the target. */
-    FIELD_2F = 0x2F, /* UNKNOWN: FIELD_2F - first byte compared with the target. */
-    FIELD_30 = 0x30, /* UNKNOWN: FIELD_30 - second byte compared with the target. */
-    FIELD_31 = 0x31, /* UNKNOWN: FIELD_31 - third byte compared with the target. */
-    FIELD_32 = 0x32, /* UNKNOWN: FIELD_32 - fifth byte compared with the target. */
-    FIELD_33 = 0x33, /* UNKNOWN: FIELD_33 - sixth byte compared with the target. */
-    FIELD_36 = 0x36, /* UNKNOWN: FIELD_36 - last byte compared with the target. */
-    FIELD_37 = 0x37, /* UNKNOWN: FIELD_37 - word required to match the target. */
+    PR_ITEM_TYPE = 0x2E, /* Resolved: PR_ITEM_TYPE - Item type/table code in stack compatibility comparison. */
+    PR_ITEM_NAME_COMPONENT_ONE = 0x2F, /* Resolved: PR_ITEM_NAME_COMPONENT_ONE - Item display-name component code compared for stack compatibility. */
+    PR_ITEM_NAME_COMPONENT_TWO = 0x30, /* Resolved: PR_ITEM_NAME_COMPONENT_TWO - Item display-name component compared between current and destination stack. */
+    PR_ITEM_NAME_COMPONENT_THREE = 0x31, /* Resolved: PR_ITEM_NAME_COMPONENT_THREE - Item-name component compared across join candidate and live destination stack. */
+    PR_ITEM_MODIFIER = 0x32, /* Resolved: PR_ITEM_MODIFIER - Item modifier equality in stack compatibility comparison. */
+    PR_ITEM_SAVING_THROW_MODIFIER = 0x33, /* Resolved: PR_ITEM_SAVING_THROW_MODIFIER - Item saving-throw modifier byte compared for stack compatibility. */
+    PR_ITEM_CURSE_MARKER = 0x36, /* Resolved: PR_ITEM_CURSE_MARKER - Item curse-marker byte compared between join candidate and saved target. */
+    PR_ITEM_UNIT_ENCUMBRANCE = 0x37, /* Resolved: PR_ITEM_UNIT_ENCUMBRANCE - Unit-encumbrance word equality between two candidate inventory stacks. */
     STACK_COUNT = 0x39,
-    FIELD_3C = 0x3C, /* UNKNOWN: FIELD_3C - self-compared byte, then must be below 2. */
-    FIELD_3D = 0x3D, /* UNKNOWN: FIELD_3D - byte checked against a second read of itself. */
-    FIELD_3E = 0x3E, /* UNKNOWN: FIELD_3E - final byte checked against a second read of itself. */
+    PR_ITEM_FIRST_EFFECT_BYTE = 0x3C, /* Resolved: PR_ITEM_FIRST_EFFECT_BYTE - First item effect byte self-compared and tested below two for Join eligibility. */
+    PR_ITEM_EFFECT_BYTE = 0x3D, /* Resolved: PR_ITEM_EFFECT_BYTE - Current inventory node's item-effect byte reread on both sides of Join comparison. */
+    PR_ITEM_READY_EFFECT_SELECTOR = 0x3E, /* Resolved: PR_ITEM_READY_EFFECT_SELECTOR - Item effect selector reread on both sides of Join's final equality. */
     STACK_LIMIT = 255,
 };
 
@@ -79,18 +79,18 @@ static bool current_byte_matches(machine *m, cpu *c, int other_slot, uint16_t fi
 
 static bool matches_target_fields(machine *m, cpu *c)
 {
-    if (!current_byte_matches(m, c, TARGET_OFF, FIELD_2F) ||
-        !current_byte_matches(m, c, TARGET_OFF, FIELD_30) ||
-        !current_byte_matches(m, c, TARGET_OFF, FIELD_31) ||
-        !current_byte_matches(m, c, TARGET_OFF, FIELD_2E) ||
-        !current_byte_matches(m, c, TARGET_OFF, FIELD_32) ||
-        !current_byte_matches(m, c, TARGET_OFF, FIELD_33) ||
-        !current_byte_matches(m, c, TARGET_OFF, FIELD_36))
+    if (!current_byte_matches(m, c, TARGET_OFF, PR_ITEM_NAME_COMPONENT_ONE) ||
+        !current_byte_matches(m, c, TARGET_OFF, PR_ITEM_NAME_COMPONENT_TWO) ||
+        !current_byte_matches(m, c, TARGET_OFF, PR_ITEM_NAME_COMPONENT_THREE) ||
+        !current_byte_matches(m, c, TARGET_OFF, PR_ITEM_TYPE) ||
+        !current_byte_matches(m, c, TARGET_OFF, PR_ITEM_MODIFIER) ||
+        !current_byte_matches(m, c, TARGET_OFF, PR_ITEM_SAVING_THROW_MODIFIER) ||
+        !current_byte_matches(m, c, TARGET_OFF, PR_ITEM_CURSE_MARKER))
         return false;
 
-    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, CURRENT_OFF), FIELD_37);
+    dos16_les_di_read_ax(m, c, c->ss, frame_address(c, CURRENT_OFF), PR_ITEM_UNIT_ENCUMBRANCE);
     c->di = les(m, c, c->ss, frame_address(c, TARGET_OFF));
-    uint16_t target_word = rd16(m, c->es, (uint16_t)(c->di + FIELD_37));
+    uint16_t target_word = rd16(m, c->es, (uint16_t)(c->di + PR_ITEM_UNIT_ENCUMBRANCE));
     cmp16(c, c->ax, target_word);
     return c->ax == target_word;
 }
@@ -105,13 +105,13 @@ static bool can_join_current(machine *m, cpu *c)
         return false;
 
     /* Unlike the earlier comparisons, both operands here use the current node. */
-    if (!current_byte_matches(m, c, CURRENT_OFF, FIELD_3C))
+    if (!current_byte_matches(m, c, CURRENT_OFF, PR_ITEM_FIRST_EFFECT_BYTE))
         return false;
-    uint8_t value = read_node_byte(m, c, CURRENT_OFF, FIELD_3C);
+    uint8_t value = read_node_byte(m, c, CURRENT_OFF, PR_ITEM_FIRST_EFFECT_BYTE);
     cmp8(c, value, 2);
     return value < 2 &&
-           current_byte_matches(m, c, CURRENT_OFF, FIELD_3D) &&
-           current_byte_matches(m, c, CURRENT_OFF, FIELD_3E);
+           current_byte_matches(m, c, CURRENT_OFF, PR_ITEM_EFFECT_BYTE) &&
+           current_byte_matches(m, c, CURRENT_OFF, PR_ITEM_READY_EFFECT_SELECTOR);
 }
 
 static void fill_target_and_keep_remainder(machine *m, cpu *c)

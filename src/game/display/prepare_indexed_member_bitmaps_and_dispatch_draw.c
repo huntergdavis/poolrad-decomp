@@ -17,8 +17,8 @@ enum {
     LOC_SELECTOR_STRING = -9,
     LOC_MEMBER_OFF = -0xC,
     LOC_MEMBER_SEG = -0xA,
-    FIELD_BB = 0xBB, /* UNKNOWN: FIELD_BB - byte tested for zero and used to index DS:286F. */
-    FIELD_BC = 0xBC, /* UNKNOWN: FIELD_BC - byte tested for zero and used to index DS:287D. */
+    PR_CHARACTER_PORTRAIT_SELECTOR_ONE = 0xBB, /* Resolved: PR_CHARACTER_PORTRAIT_SELECTOR_ONE - Character's first portrait selector feeding the paired-picture cache. */
+    PR_CHARACTER_CLASS_PORTRAIT_SELECTOR = 0xBC, /* Resolved: PR_CHARACTER_CLASS_PORTRAIT_SELECTOR - Character's second, class-picture portrait selector feeding the paired-picture cache. */
     DS_286F = 0x286F, /* UNKNOWN: DS_286F - byte table supplying the first cache argument. */
     DS_287D = 0x287D, /* UNKNOWN: DS_287D - byte table supplying the second cache argument. */
     CS_SELECTOR_STRING = 0x4F8
@@ -27,13 +27,13 @@ enum {
 static bool both_indices_nonzero(machine *m, cpu *c)
 {
     load_live_member(m, c);
-    uint8_t first = rd8(m, c->es, (uint16_t)(c->di + FIELD_BB));
+    uint8_t first = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_PORTRAIT_SELECTOR_ONE));
     cmp8(c, first, 0);
     if (first == 0)
         return false;
 
     load_live_member(m, c);
-    uint8_t second = rd8(m, c->es, (uint16_t)(c->di + FIELD_BC));
+    uint8_t second = rd8(m, c->es, (uint16_t)(c->di + PR_CHARACTER_CLASS_PORTRAIT_SELECTOR));
     cmp8(c, second, 0);
     return second != 0;
 }
@@ -73,14 +73,14 @@ static bool load_member_portrait(machine *m, cpu *c)
     load_live_member(m, c);
     frame_store16(m, c, LOC_MEMBER_OFF, c->di);
     frame_store16(m, c, LOC_MEMBER_SEG, c->es);
-    if (!format_table_byte(m, c, FIELD_BB, DS_286F, LOC_FIRST_STRING, 0x0571))
+    if (!format_table_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, DS_286F, LOC_FIRST_STRING, 0x0571))
         return false;
-    if (!format_table_byte(m, c, FIELD_BC, DS_287D, LOC_SECOND_STRING, 0x0598))
+    if (!format_table_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, DS_287D, LOC_SECOND_STRING, 0x0598))
         return false;
 
     /* The portrait cache receives the two table bytes, not the strings. */
-    push_byte_arg(m, c, lookup_member_byte(m, c, FIELD_BB, DS_286F));
-    push_byte_arg(m, c, lookup_member_byte(m, c, FIELD_BC, DS_287D));
+    push_byte_arg(m, c, lookup_member_byte(m, c, PR_CHARACTER_PORTRAIT_SELECTOR_ONE, DS_286F));
+    push_byte_arg(m, c, lookup_member_byte(m, c, PR_CHARACTER_CLASS_PORTRAIT_SELECTOR, DS_287D));
     if (!call_near_05D9(m, c, 0x05BE))
         return false;
 

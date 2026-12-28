@@ -17,8 +17,8 @@ enum {
     ARG_PP = 0xA,
     ARG_QQ = 0xE,
     MESSAGE_BUFFER = -0xB,
-    FIELD_88 = 0x88,   /* UNKNOWN: FIELD_88 - array of words debited in Q and credited in P. */
-    FIELD_102 = 0x102, /* UNKNOWN: FIELD_102 - P's word tested with EXTRA against the class value. */
+    PR_CHARACTER_RESOURCE_WORDS = 0x88,   /* Resolved: PR_CHARACTER_RESOURCE_WORDS - Indexed character resource word debited in Q and credited in P. */
+    PR_CHARACTER_ENCUMBRANCE = 0x102, /* Resolved: PR_CHARACTER_ENCUMBRANCE - Destination character encumbrance word in indexed-resource transfer gate. */
 };
 
 static void push_record_pointer(machine *m, cpu *c, int pointer_slot)
@@ -42,7 +42,7 @@ static uint16_t indexed_word_offset(machine *m, cpu *c, int pointer_slot)
     c->di = les(m, c, c->ss, frame_address(c, pointer_slot));
     c->di = les(m, c, c->es, c->di);
     c->di = add16(c, c->di, c->ax);
-    return (uint16_t)(c->di + FIELD_88);
+    return (uint16_t)(c->di + PR_CHARACTER_RESOURCE_WORDS);
 }
 
 static bool transfer_indexed_word(machine *m, cpu *c)
@@ -83,7 +83,7 @@ static void ovl_007f_044c(machine *m, cpu *c)
         return;
     c->dx = c->ax;
     c->di = les(m, c, c->ss, frame_address(c, ARG_PP));
-    dos16_les_di_read_ax(m, c, c->es, c->di, FIELD_102);
+    dos16_les_di_read_ax(m, c, c->es, c->di, PR_CHARACTER_ENCUMBRANCE);
     c->ax = add16(c, c->ax, frame_word(m, c, ARG_EXTRA));
     cmp16(c, c->ax, c->dx);
     if (c->ax > c->dx) {

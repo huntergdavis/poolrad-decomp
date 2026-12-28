@@ -10,7 +10,7 @@
 DOS16_CALL_FAR(03E0, 0070)
 
 enum {
-    ARG_6 = 6,   /* UNKNOWN: ARG_6 - unsigned byte selecting a 66-byte grid within the map stride */
+    PR_ARG_PLACEMENT_SEARCH_PASS = 6,   /* Resolved: PR_ARG_PLACEMENT_SEARCH_PASS - Placement search pass byte selecting one availability-grid plane. */
     ARG_8 = 8,   /* UNKNOWN: ARG_8 - signed byte scaled by 5 in both origin coordinates */
     ARG_A = 0xA, /* UNKNOWN: ARG_A - signed byte scaled by 6 in the x origin only */
     CELL_Y = 0xC,
@@ -40,7 +40,7 @@ static void load_availability_index(machine *m, cpu *c)
     mul16(c, c->dx);
     c->bx = c->ax;
 
-    dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, ARG_6));
+    dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, PR_ARG_PLACEMENT_SEARCH_PASS));
     c->dx = 66;
     mul16(c, c->dx);
     c->cx = c->ax;

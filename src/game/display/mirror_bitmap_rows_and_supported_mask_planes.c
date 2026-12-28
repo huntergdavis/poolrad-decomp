@@ -35,7 +35,7 @@ enum {
 
     ROW_COUNT = 0,
     WIDTH_UNITS = 2,
-    FIELD_9 = 9,              /* UNKNOWN: FIELD_9 - eight bytes copied unchanged before layout selection */
+    PR_BITMAP_HEADER_SUBSPAN_OFFSET = 9,              /* Resolved: PR_BITMAP_HEADER_SUBSPAN_OFFSET - Eight-byte bitmap header subspan copied unchanged before mirror layout dispatch. */
     MASK_PTR = 0x13,
     DATA_BYTES = 0x17,
     DS_ROW_LAYOUT = 0x4A1E
@@ -80,7 +80,7 @@ static bool record_present(machine *m, cpu *c, int record)
 static void push_field_9(machine *m, cpu *c, int record)
 {
     c->di = les(m, c, c->ss, frame_address(c, record));
-    c->di = add16(c, c->di, FIELD_9);
+    c->di = add16(c, c->di, PR_BITMAP_HEADER_SUBSPAN_OFFSET);
     push_far_pointer(m, c, c->es, c->di);
 }
 

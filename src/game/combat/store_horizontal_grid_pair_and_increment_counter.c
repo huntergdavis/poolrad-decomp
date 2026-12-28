@@ -7,7 +7,7 @@
 enum {
     NEAR_PTR = 6, COLUMN = 8, ROW = 0xA,
     GRID_PTR = 0x6716, GRID_WIDTH = 50, CELL_OFFSET = 7,
-    FIELD_M2 = -2, /* UNKNOWN: FIELD_M2 - byte incremented relative to P after the two stores */
+    PR_CALLER_TILE_PAIR_WRITE_COUNT = -2, /* Resolved: PR_CALLER_TILE_PAIR_WRITE_COUNT - Caller-frame count of invoked tile-pair writes, incremented through near static link. */
 };
 
 /* AX holds the signed column. MUL uses the sign-extended row as an unsigned word. */
@@ -42,7 +42,7 @@ static void ovl_0033_0b97(machine *m, cpu *c)
     wr8(m, c->es, offset, 0x35);
 
     c->di = frame_word(m, c, NEAR_PTR);
-    uint16_t field = (uint16_t)(c->di + FIELD_M2);
+    uint16_t field = (uint16_t)(c->di + PR_CALLER_TILE_PAIR_WRITE_COUNT);
     wr8(m, c->ss, field, inc8(c, rd8(m, c->ss, field)));
 
     c->bp = pop16(m, c);
