@@ -1,0 +1,96 @@
+#ifndef POOLRAD_MODEL_EFFECT_H
+#define POOLRAD_MODEL_EFFECT_H
+
+#include <stdint.h>
+
+/* Selected spell IDs for casting. A spell can have more than one ID. */
+enum spell_number {
+    SPELL_BLESS = 1,
+    SPELL_CURSE = 2,
+    SPELL_DETECT_MAGIC = 5,
+    SPELL_PROTECTION_FROM_EVIL = 6,
+    SPELL_PROTECTION_FROM_GOOD = 7,
+    SPELL_RESIST_COLD = 8,
+    SPELL_CHARM_PERSON = 10,
+    SPELL_FRIENDS = 14,
+    SPELL_ALTERNATE_PROTECTION_FROM_EVIL = 16,
+    SPELL_ALTERNATE_PROTECTION_FROM_GOOD = 17,
+    SPELL_SHIELD = 19,
+    SPELL_SHOCKING_GRASP = 20,
+    SPELL_SLEEP = 21,
+    SPELL_HOLD_PERSON = 23,
+    SPELL_RESIST_FIRE = 24,
+    SPELL_SILENCE = 25,
+    SPELL_SLOW_POISON = 26,
+    SPELL_SNAKE_CHARM = 27,
+    SPELL_SPIRITUAL_HAMMER = 28,
+    SPELL_MIRROR_IMAGE = 32,
+    SPELL_RAY_OF_ENFEEBLEMENT = 33,
+    SPELL_STINKING_CLOUD = 34,
+    SPELL_STRENGTH = 35,
+    SPELL_ANIMATE_DEAD = 36,
+    SPELL_CAUSE_BLINDNESS = 38,
+    SPELL_CURE_DISEASE = 39,
+    SPELL_CAUSE_DISEASE = 40,
+    SPELL_PRAYER = 42,
+    SPELL_REMOVE_CURSE = 43,
+    SPELL_BESTOW_CURSE = 44,
+    SPELL_BLINK = 45,
+    SPELL_HASTE = 48,
+    SPELL_ALTERNATE_HOLD_PERSON = 49,
+    SPELL_PROTECTION_FROM_EVIL_RADIUS = 52,
+    SPELL_PROTECTION_FROM_GOOD_RADIUS = 53,
+    SPELL_SLOW = 55
+};
+
+/* Selected effect dispatch slots only, not cast IDs or a list of valid keys.
+ * A spell's configured key requests an effect; it need not become a list entry. */
+enum effect_number {
+    EFFECT_SLOT_BLESS = 1,
+    EFFECT_SLOT_CURSE = 2,
+    EFFECT_SLOT_CONSTITUTION_BOOST = 7,
+    EFFECT_SLOT_PROTECTION_FROM_EVIL = 8,
+    EFFECT_SLOT_PROTECTION_FROM_GOOD = 9,
+    EFFECT_SLOT_RESIST_COLD = 10,
+    EFFECT_SLOT_CHARM_PERSON = 11,
+    EFFECT_SLOT_FRIENDS = 14,
+    EFFECT_SLOT_SHIELD = 17,
+    EFFECT_SLOT_RESIST_FIRE = 20,
+    EFFECT_SLOT_SILENCE = 21,
+    EFFECT_SLOT_SLOW_POISON = 22,
+    EFFECT_SLOT_SPIRITUAL_HAMMER = 23,
+    EFFECT_SLOT_MIRROR_IMAGE = 28,
+    EFFECT_SLOT_RAY_OF_ENFEEBLEMENT = 29,
+    EFFECT_SLOT_STINKING_CLOUD = 30,
+    EFFECT_SLOT_ANIMATE_DEAD = 32,
+    EFFECT_SLOT_BLINDNESS_PENALTY = 33,
+    EFFECT_SLOT_CAUSE_DISEASE = 34,
+    EFFECT_SLOT_BESTOW_CURSE = 36,
+    EFFECT_SLOT_BLINK = 37,
+    EFFECT_SLOT_HASTE = 39,
+    EFFECT_SLOT_SLOW = 42,
+    EFFECT_SLOT_DISEASE_STRENGTH_LOSS = 43,
+    EFFECT_SLOT_DISEASE_DAMAGE = 44,
+    EFFECT_SLOT_ALTERNATE_PROTECTION_FROM_EVIL = 45,
+    EFFECT_SLOT_ALTERNATE_PROTECTION_FROM_GOOD = 46,
+    EFFECT_SLOT_ROT = 57,
+    EFFECT_SLOT_RAKE = 73,
+    EFFECT_SLOT_BLOOD_DRINKING = 75,
+    EFFECT_SLOT_PETRIFYING_GAZE = 83,
+    EFFECT_SLOT_CHARM_GAZE = 84,
+    EFFECT_SLOT_REQUEST_ONE_DRAIN_PASS = 85,
+    EFFECT_SLOT_REQUEST_TWO_DRAIN_PASSES = 86,
+    EFFECT_SLOT_ACID_SPIT = 121,
+    EFFECT_SLOT_REMOVE_SPIRITUAL_HAMMER = 137
+};
+
+/* One active effect on a character. */
+struct effect {
+    uint8_t number;  /* Open list key, not restricted to the named dispatch slots. */
+    uint16_t time_left;  /* The countdown skips zero. */
+    uint8_t parameter;  /* Its meaning depends on the effect. */
+    uint8_t trigger_on_removal;  /* Nonzero dispatches the caller's key, not necessarily number. */
+    struct effect *next;
+};
+
+#endif
