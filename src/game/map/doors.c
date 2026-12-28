@@ -1,14 +1,35 @@
-#include "poolrad/model/character.h"
-#include "poolrad/model/game_state.h"
-#include "poolrad/model/map.h"
+#include "map.h"
+#include "map_services.h"
+#include "shared/shared.h"
+#include "spells/spells_b.h"
 
-/* A single die with six or eight sides returns a number from one through sides. */
-int roll_dice(int sides, int count);
-void open_door(struct map *map, int x, int y, enum direction side);
+enum { LOCK_PICK_SKILL = 1, PERCENTILE_DIE = 100, ONE_DIE = 1 };
+
+/* Clear the door state on one side of an in-bounds square without wrapping. */
+void clear_door_state(struct map *map, int x, int y, enum direction side)
+{
+    if (!map || !is_in_map_grid(x, y))
+        return;
+    if (side != NORTH && side != EAST && side != SOUTH && side != WEST)
+        return;
+
+    unsigned mask = (unsigned)DOOR_STATE_MASK << (unsigned)side;
+    map->doors[y][x] &= (uint8_t)~mask;
+}
+
+/* Open the party's side first, then the far side if it is in the map. */
+static void open_both_sides(struct game_state *game)
+{
+    const struct party *party = &game->party;
+    open_door(&game->map, party->x, party->y, party->facing);
+    int x, y;
+    if (square_beyond(party, &x, &y))
+        open_door(&game->map, x, y, opposite_direction(party->facing));
+}
 
 struct bash_chance {
     int winning_faces;
-    int sides;
+    uint8_t sides;
     bool automatic;
 };
 
@@ -65,19 +86,47 @@ bool bash_door(struct game_state *game)
         if (chance.automatic) {
             success = true;
         } else if (chance.sides) {
-            int roll = roll_dice(chance.sides, 1);
+            int roll = roll_dice(ONE_DIE, chance.sides, &game_random_seed);
             success = roll <= chance.winning_faces;
         } else if (stuck_fast) {
             /* Even if the next member succeeds, Bash stays off the menu. */
             game->bash_menu_enabled = 0;
         }
     }
-    if (!success)
+    if (success)
+        open_both_sides(game);
+    return success;
+}
+
+/* Try picking the lock, then disable Pick even if nobody tried. */
+bool try_pick_door(struct game_state *game, uint8_t *pick_enabled)
+{
+    bool picked = false;
+    for (const struct character *member = game->party.members; member; member = member->next) {
+        /* Even a member who is down uses a roll. */
+        int roll = roll_dice(ONE_DIE, PERCENTILE_DIE, &game_random_seed);
+        if (roll <= member->thief_skills[LOCK_PICK_SKILL] && member->condition == CONDITION_UP) {
+            picked = true;
+            break;
+        }
+    }
+
+    *pick_enabled = 0;
+    if (picked)
+        open_both_sides(game);
+    return picked;
+}
+
+/* Spending the first Knock permits the step but does not open either side. */
+bool consume_knock_spell(const struct game_state *game)
+{
+    struct character *caster = find_party_member_with_spell(game, SPELL_KNOCK);
+    if (!caster)
         return false;
 
-    open_door(&game->map, party->x, party->y, party->facing);
-    int x, y;
-    if (square_beyond(party, &x, &y))
-        open_door(&game->map, x, y, opposite_direction(party->facing));
+    uint8_t slot = find_memorized_spell_index(caster, SPELL_KNOCK);
+    if (slot >= sizeof caster->memorized_spells / sizeof caster->memorized_spells[0])
+        return false;
+    caster->memorized_spells[slot] = 0;
     return true;
 }
