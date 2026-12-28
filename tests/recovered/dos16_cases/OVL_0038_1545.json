@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_1545",
- "source": "src/recovered/overlay_u38_handler_1545_dos16.c",
- "symbol": "pr_ovl_0038_1545",
+ "source": "src/game/spells/apply_poison_save_failure_effect.c",
+ "symbol": "pr_apply_poison_save_failure_effect",
  "unit": 56,
  "start": 5445,
  "end": 5598,

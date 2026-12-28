@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2385",
- "source": "src/recovered/overlay_u86_handler_2385_dos16.c",
- "symbol": "pr_ovl_0086_2385",
+ "source": "src/game/spells/roll_to_remove_eligible_effect_nodes.c",
+ "symbol": "pr_roll_to_remove_eligible_effect_nodes",
  "unit": 134,
  "start": 9093,
  "end": 9419,

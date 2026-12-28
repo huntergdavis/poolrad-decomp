@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_090A",
- "source": "src/recovered/overlay_u6a_handler_090a_dos16.c",
- "symbol": "pr_ovl_006a_090a",
+ "source": "src/game/spells/select_and_queue_spells_for_memorization.c",
+ "symbol": "pr_select_and_queue_spells_for_memorization",
  "unit": 106,
  "start": 2314,
  "end": 2745,

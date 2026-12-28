@@ -1,7 +1,7 @@
 {
  "id": "OVL_001E_083A",
- "source": "src/recovered/overlay_u1e_handler_083a_dos16.c",
- "symbol": "pr_ovl_001e_083a",
+ "source": "src/game/spells/temple_remove_curse.c",
+ "symbol": "pr_temple_remove_curse",
  "unit": 30,
  "start": 2106,
  "end": 2314,

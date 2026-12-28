@@ -68,8 +68,8 @@
   ],
   "id": "OVL_006A_019C",
   "sha256": "d1c2b5b72d6abc696263f11879fa61be5a86c7ed7d4e0d040d9b2509cba34972",
-  "source": "src/recovered/overlay_u6a_handler_019c_dos16.c",
+  "source": "src/game/spells/clear_high_bits_on_selected_record_nodes.c",
   "start": 412,
-  "symbol": "pr_ovl_006a_019c",
+  "symbol": "pr_clear_high_bits_on_selected_record_nodes",
   "unit": 106
 }

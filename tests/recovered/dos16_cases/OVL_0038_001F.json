@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_001F",
- "source": "src/recovered/overlay_u38_handler_001f_dos16.c",
- "symbol": "pr_ovl_0038_001f",
+ "source": "src/game/spells/append_effect_payload_if_681fh_clear.c",
+ "symbol": "pr_append_effect_payload_if_681fh_clear",
  "unit": 56,
  "start": 31,
  "end": 88,

@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_0B73",
- "source": "src/recovered/resident_00ba_0b73_dos16.c",
- "symbol": "pr_res_00ba_0b73",
+ "source": "src/game/spells/test_helplessness_effect_keys.c",
+ "symbol": "pr_test_helplessness_effect_keys",
  "segment": 186,
  "start": 2931,
  "end": 3000,

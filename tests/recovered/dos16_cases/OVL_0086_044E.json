@@ -175,8 +175,8 @@
   ],
   "id": "OVL_0086_044E",
   "sha256": "a6b87b8c682cc8664e5ada6c55e970983f20987a9780bb65b5bda61770c04606",
-  "source": "src/recovered/overlay_u86_handler_044e_dos16.c",
+  "source": "src/game/spells/list_eligible_spell_slots_for_current_object.c",
   "start": 1102,
-  "symbol": "pr_ovl_0086_044e",
+  "symbol": "pr_list_eligible_spell_slots_for_current_object",
   "unit": 134
 }

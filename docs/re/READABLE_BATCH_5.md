@@ -44,9 +44,9 @@ fixture, writer parity, accepted reading and proof hashes when available.
 | [`OVL_0033_012B`](../../src/recovered/overlay_u33_handler_012b_dos16.c) | A | 36 | 49/49 | 18/18 | 2/2 | V2-17 report lines 12 |
 | [`OVL_0033_02BA`](../../src/recovered/overlay_u33_handler_02ba_dos16.c) | A | 11 | 86/86 | 10/10 | 6/6 | V2-19 report lines 7,19 |
 | [`OVL_0033_0BDE`](../../src/recovered/overlay_u33_handler_0bde_dos16.c) | A | 17 | 138/138 | 18/18 | 9/9 | V2-16 second report lines 8,19,48 |
-| [`OVL_006A_019C`](../../src/recovered/overlay_u6a_handler_019c_dos16.c) | A | 2 | 42/42 | 6/6 | 1/1 | V2-27 report lines 19 |
+| [`OVL_006A_019C`](../../src/game/spells/clear_high_bits_on_selected_record_nodes.c) | A | 2 | 42/42 | 6/6 | 1/1 | V2-27 report lines 19 |
 | [`OVL_007D_02F2`](../../src/recovered/overlay_u7d_handler_02f2_dos16.c) | A | 5 | 69/69 | 8/8 | 0/0 | V2-14 second report lines 10 |
-| [`OVL_0086_044E`](../../src/recovered/overlay_u86_handler_044e_dos16.c) | A | 7 | 71/71 | 18/18 | 2/2 | V2-07 report lines 11,40 |
+| [`OVL_0086_044E`](../../src/game/spells/list_eligible_spell_slots_for_current_object.c) | A | 7 | 71/71 | 18/18 | 2/2 | V2-07 report lines 11,40 |
 | [`OVL_03B0_0000`](../../src/recovered/overlay_u3b0_handler_0000_dos16.c) | A | 3 | 38/38 | 6/6 | 0/0 | V2-14 second report lines 13 |
 | [`OVL_03B0_00CB`](../../src/recovered/overlay_u3b0_handler_00cb_dos16.c) | A | 9 | 93/93 | 8/8 | 3/3 | V2-14 second report lines 14 |
 | [`OVL_03B9_0708`](../../src/recovered/overlay_u3b9_handler_0708_dos16.c) | A | 12 | 74/74 | 6/6 | 7/7 | V2-14 second report lines 20 |
@@ -65,13 +65,13 @@ fixture, writer parity, accepted reading and proof hashes when available.
 | [`OVL_0033_1577`](../../src/recovered/overlay_u33_handler_1577_dos16.c) | A-LIMITED | 23 | 468/470 | 65/70 | 5/5 | V2-17 report lines 24 |
 | [`OVL_0038_04BA`](../../src/game/spells/decode_and_conditionally_exchange_record_byte_pair.c) | A-LIMITED | 14 | 96/99 | 16/20 | 3/3 | V2-04 report lines 7 |
 | [`OVL_0038_2002`](../../src/recovered/overlay_u38_handler_2002_dos16.c) | A | 7 | 75/75 | 16/16 | 0/0 | V2-04 report lines 11,24,25 |
-| [`OVL_006A_0824`](../../src/recovered/overlay_u6a_handler_0824_dos16.c) | A-LIMITED | 2 | 57/57 | 7/8 | 0/0 | V2-27 report lines 31 |
+| [`OVL_006A_0824`](../../src/game/spells/sort_active_record_entries_by_low_seven_bits.c) | A-LIMITED | 2 | 57/57 | 7/8 | 0/0 | V2-27 report lines 31 |
 | [`OVL_006A_14A9`](../../src/recovered/overlay_u6a_handler_14a9_dos16.c) | A-LIMITED | 5 | 97/104 | 18/22 | 0/0 | V2-27 report lines 42 |
 | [`OVL_007F_063A`](../../src/recovered/overlay_u7f_handler_063a_dos16.c) | A | 22 | 385/385 | 34/34 | 13/13 | V2-11 report lines 12,20 |
 | [`OVL_007F_1010`](../../src/recovered/overlay_u7f_handler_1010_dos16.c) | A-LIMITED | 126 | 826/826 | 261/262 | 17/17 | V2-13 report lines 3,15 |
 | [`OVL_03BD_0E08`](../../src/recovered/overlay_u3bd_handler_0e08_dos16.c) | A-LIMITED | 36 | 257/258 | 27/28 | 16/16 | V2-23 report lines 15,36 |
 | [`RES_00BA_0BB8`](../../src/recovered/resident_00ba_0bb8_dos16.c) | A-LIMITED | 21 | 374/375 | 50/52 | 7/7 | V2-09 report lines 23 |
-| [`RES_00BA_2F57`](../../src/recovered/resident_00ba_2f57_dos16.c) | A-LIMITED | 83 | 106/110 | 67/70 | 0/0 | V2-10 report lines 18,72 |
+| [`RES_00BA_2F57`](../../src/game/spells/test_spell_level_rule_by_class_index_and_strength.c) | A-LIMITED | 83 | 106/110 | 67/70 | 0/0 | V2-10 report lines 18,72 |
 | [`RES_0464_0D71`](../../src/recovered/resident_0464_0d71_dos16.c) | A-LIMITED | 41 | 685/689 | 82/88 | 6/6 | V2-31 report lines 3,22 |
 | [`OVL_0038_133F`](../../src/game/spells/shared_character_target_reset.c) | A | 5 | 9/9 | 0/0 | 1/1 | V2-04 report lines 9 |
 | [`RES_0464_15C7`](../../src/recovered/resident_0464_15c7_dos16.c) | A-LIMITED | 23 | 339/340 | 46/50 | 11/11 | V2-30 report lines 6,35 |

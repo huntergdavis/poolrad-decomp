@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_0B0A",
- "source": "src/recovered/overlay_u7d_handler_0b0a_dos16.c",
- "symbol": "pr_ovl_007d_0b0a",
+ "source": "src/game/spells/tick_party_scribe_and_memorize_delays.c",
+ "symbol": "pr_tick_party_scribe_and_memorize_delays",
  "unit": 125,
  "start": 2826,
  "end": 2994,

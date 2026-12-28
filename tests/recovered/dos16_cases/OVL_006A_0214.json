@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_0214",
- "source": "src/recovered/overlay_u6a_handler_0214_dos16.c",
- "symbol": "pr_ovl_006a_0214",
+ "source": "src/game/spells/clear_tagged_entry_state_for_party.c",
+ "symbol": "pr_clear_tagged_entry_state_for_party",
  "unit": 106,
  "start": 532,
  "end": 604,

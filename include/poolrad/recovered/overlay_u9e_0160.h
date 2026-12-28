@@ -55,7 +55,7 @@
 #define PR_U9E0160_SPECIAL_TYPE 0x31u         /* +0x0202: cmp byte [bp+6], 0x31 */
 #define PR_U9E0160_STEP_CAP 65536u            /* host guard for a cyclic party or sidecar list */
 
-/* The resident sidecar lookup 0xBA:0x2199 (translated as pr_rec_res_00ba_2199, whose semantics the
+/* The resident sidecar lookup 0xBA:0x2199 (translated as pr_effect_list_find, whose semantics the
  * default below mirrors): searches `character`'s sidecar list for the first node whose byte +0 equals
  * `key`. Returns AL (1 = found); writes the node, or NULL when absent, to *cell. */
 typedef uint8_t (*pr_u9e0160_lookup)(void *ctx, pr_u7d0_member *character, uint8_t key, pr_u7d0_item **cell);

@@ -34,7 +34,7 @@ typedef struct {
  * to cursor_cell and set *found to DOS AL (0 or 1). The original RETF 10
  * removes all three arguments. Host failures leave *found unchanged, but
  * earlier far-memory writes are not rolled back. */
-pr_rec_lookup_status pr_rec_res_00ba_2199(const pr_rec_lookup_io *io,
+pr_rec_lookup_status pr_effect_list_find(const pr_rec_lookup_io *io,
                                            pr_rec_far_ptr cursor_cell,
                                            uint16_t key_word,
                                            pr_rec_far_ptr character,

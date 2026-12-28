@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_1822",
- "source": "src/recovered/overlay_u86_handler_1822_dos16.c",
- "symbol": "pr_ovl_0086_1822",
+ "source": "src/game/spells/dispatch_silence_notice_with_zero_options.c",
+ "symbol": "pr_dispatch_silence_notice_with_zero_options",
  "unit": 134,
  "start": 6178,
  "end": 6223,

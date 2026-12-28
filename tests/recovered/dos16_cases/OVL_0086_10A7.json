@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_10A7",
- "source": "src/recovered/overlay_u86_handler_10a7_dos16.c",
- "symbol": "pr_ovl_0086_10a7",
+ "source": "src/game/spells/dispatch_spell_worker_with_004dh_result_and_empty_notice.c",
+ "symbol": "pr_dispatch_spell_worker_with_004dh_result_and_empty_notice",
  "unit": 134,
  "start": 4263,
  "end": 4317,

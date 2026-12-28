@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_185B",
- "source": "src/recovered/overlay_u86_handler_185b_dos16.c",
- "symbol": "pr_ovl_0086_185b",
+ "source": "src/game/spells/slow_poison_spell_wrapper.c",
+ "symbol": "pr_slow_poison_spell_wrapper",
  "unit": 134,
  "start": 6235,
  "end": 6404,

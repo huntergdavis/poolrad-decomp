@@ -77,7 +77,7 @@ static int lookup(void *context, uint8_t *ram, size_t size,
     assert(cursor.offset == (uint16_t)(cpu->bp - 4u) &&
            cursor.segment == cpu->ss && (key & 255u) == 0x18u);
     assert(character.offset == 0x2300u && character.segment == 0x4000u);
-    assert(pr_rec_res_00ba_2199(&io, cursor, key, character,
+    assert(pr_effect_list_find(&io, cursor, key, character,
                                 &found) == PR_REC_LOOKUP_OK);
     assert(found <= 1u);
     cpu->ax = (uint16_t)((cpu->ax & 0xFF00u) | found);

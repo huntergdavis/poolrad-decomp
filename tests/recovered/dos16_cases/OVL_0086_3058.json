@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_3058",
- "source": "src/recovered/overlay_u86_handler_3058_dos16.c",
- "symbol": "pr_ovl_0086_3058",
+ "source": "src/game/spells/roll_2d4_plus_two_damage_worker_caller.c",
+ "symbol": "pr_roll_2d4_plus_two_damage_worker_caller",
  "unit": 134,
  "start": 12376,
  "end": 12434,

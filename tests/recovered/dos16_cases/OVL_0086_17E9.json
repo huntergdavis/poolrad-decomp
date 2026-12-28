@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_17E9",
- "source": "src/recovered/overlay_u86_handler_17e9_dos16.c",
- "symbol": "pr_ovl_0086_17e9",
+ "source": "src/game/spells/dispatch_fire_resistance_notice_with_zero_options.c",
+ "symbol": "pr_dispatch_fire_resistance_notice_with_zero_options",
  "unit": 134,
  "start": 6121,
  "end": 6166,

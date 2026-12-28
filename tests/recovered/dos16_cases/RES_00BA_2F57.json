@@ -2443,7 +2443,7 @@
   "id": "RES_00BA_2F57",
   "segment": 186,
   "sha256": "92d1395ec0d47b1090757be19c072701fb430715adcb0c02cc4013207ff5f51c",
-  "source": "src/recovered/resident_00ba_2f57_dos16.c",
+  "source": "src/game/spells/test_spell_level_rule_by_class_index_and_strength.c",
   "start": 12119,
-  "symbol": "pr_res_00ba_2f57"
+  "symbol": "pr_test_spell_level_rule_by_class_index_and_strength"
 }

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_30A2",
- "source": "src/recovered/overlay_u86_handler_30a2_dos16.c",
- "symbol": "pr_ovl_0086_30a2",
+ "source": "src/game/spells/dispatch_reading_notice_with_ffh_and_one_options.c",
+ "symbol": "pr_dispatch_reading_notice_with_ffh_and_one_options",
  "unit": 134,
  "start": 12450,
  "end": 12495,

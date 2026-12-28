@@ -41,19 +41,19 @@ LITERAL_2E43h,code_literal,CS:2E43h (unit 86h),0x2E43,proven,docs/re/NINE_MORE_R
 LITERAL_022Ch,code_literal,CS:022Ch (unit 1Eh),0x022C,unknown,docs/re/NINE_MORE_ROUTINES_IDENTITIES.md,`OVL_001E_0249` | 022Ch,,,,,"Address only, within this overlay.",,,
 LITERAL_023Ah,code_literal,CS:023Ah (unit 1Eh),0x023A,unknown,docs/re/NINE_MORE_ROUTINES_IDENTITIES.md,`OVL_001E_0249` | 023Ah,,,,,"Address only, within this overlay.",,,
 EFFECT_POISON,effect_alias,37h,0x37,derived,docs/re/U1E_NEUTRALIZE_POISON_0751_CPU.md,It calls resident :2199 for sidecar type 37h,docs/re/U86_SLOW_POISON_185B_CPU.md,key 37h. A hit changes,,,derived from callers OVL_001E_0751 and OVL_0086_185B; not an established effect name,,,
-CURRENT_SPELL_ID,ds_global,DS:681B,0x681B,proven,src/recovered/overlay_u86_handler_0c20_dos16.c,"wr8(m, c->ds, PR_CURRENT_SPELL_ID, get_al(c))",docs/re/DS_681B_SPELL_ID.md,holds the ID of the spell being resolved,,,Spell dispatch indexes 6B84h with this byte; OVL_0038_1E77:1F70 also sets it.,byte,OVL_0086_0C20:0EAF,
+CURRENT_SPELL_ID,ds_global,DS:681B,0x681B,proven,src/game/spells/dispatch_selected_spell.c,"wr8(m, c->ds, PR_CURRENT_SPELL_ID, get_al(c))",docs/re/DS_681B_SPELL_ID.md,holds the ID of the spell being resolved,,,Spell dispatch indexes 6B84h with this byte; OVL_0038_1E77:1F70 also sets it.,byte,OVL_0086_0C20:0EAF,
 PARTY_FACING,ds_global,DS:6AAF,0x6AAF,proven,src/recovered/overlay_u25_handler_0c77_dos16.c,"wr8(m, c->ds, PR_PARTY_FACING, 0)",docs/re/SLOT_A_ONE_UP_NATIVE_COORDINATE_WATCH.md,Facing byte DS:6AAF was 6,,,Converts four directions to 0/2/4/6. OVL_0025_0E0C:0EDD reads raw facing; 0F1B halves it. Not necessarily even.,byte (eighth-turn units),OVL_0025_0C77:0D9D,
 PARTY_MAP_X,ds_global,DS:6AAD,0x6AAD,proven,src/recovered/overlay_u1c_handler_32f8_dos16.c,"set_al(c, rd8(m, c->ds, PR_PARTY_MAP_X));",docs/re/SLOT_A_ONE_UP_NATIVE_COORDINATE_WATCH.md,"DS:6AAD, party x",,,Sign-extended to window +1E0. Facing 6 steps X from 15 to 14 while Y holds.,signed byte (tiles),OVL_001C_32F8:3473,
 FACING_MAP_NIBBLE,ds_global,DS:6AB0,0x6AB0,proven,src/game/map/dispatch_exploration_map_keys.c,"wr8(m, c->ds, PR_FACING_MAP_NIBBLE, get_al(c))",docs/re/OVL_0025_19DB_CPU.md,"the nibble lookup, `[6AB0] := AL`",,,Caches the X/Y/facing lookup after rotation; not a range guarantee.,byte (lookup result),OVL_0068_0989:0AE3,
 PENDING_DAMAGE,ds_global,DS:6818,0x6818,proven,src/recovered/overlay_u9e_handler_1344_dos16.c,"wr8(m, c->ds, PR_PENDING_DAMAGE, get_al(c))",docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md,Deals damage to a record and reports it,,,Staged before RES_00BA_2228; OVL_0038_25BC:25F5 halves it before application.,byte,OVL_009E_1344:134E,
 MODIFIED_CHECK_ROLL,ds_global,DS:6822,0x6822,proven,src/recovered/overlay_u9e_handler_0c4f_dos16.c,"wr8(m, c->ds, PR_MODIFIED_CHECK_ROLL, get_al(c));",docs/re/U_MIXED_BROLY_2_IDENTITIES.md,to the roll in `DS:6822`,,,Also modified by effects. OVL_009E_0CB7:0D41 adds attack rating; OVL_001C_2775:2998 uses a check for scripted damage.,signed byte,OVL_009E_0C4F:0C63,
 SIDE_ACTIVE_CHARACTER_COUNT,ds_global,DS:6814:indexed,0x6814,proven,src/recovered/resident_party_count.c,counter_offset = (uint16_t)(0x6814u + (int16_t)(int8_t)raw_index),docs/re/RESIDENT_PARTY_COUNT.md,counts records whose byte `+0x10D` is nonzero,,,"Indexes by signed +10E, not ordinal. RES_00BA_2228:2302 decrements by side.","array (byte; two initialized, no bounds check)",RES_00BA_23DB:2416,
-CHARACTER_CONDITION,field,FIELD:DS:5D92:+10C,0x10C,proven,src/recovered/overlay_u1e_handler_0928_dos16.c,"uint8_t field = rd8(m, c->es, (uint16_t)(c->di + 0x10C))",docs/re/U_MIXED_HELIUM_1_IDENTITIES.md,C+10Ch:** condition,,,Status 7 can return to 0. OVL_006A_036C:03A3 checks 1; not a training flag.,byte (code),OVL_001E_0928:093D,
-IS_CHARACTER_ACTIVE_IN_COMBAT,field,FIELD:DS:5D92:+10D,0x10D,proven,src/recovered/overlay_u1e_handler_0928_dos16.c,"wr8(m, c->es, (uint16_t)(c->di + 0x10D), 1)",docs/re/U_MIXED_HELIUM_1_IDENTITIES.md,C+10Dh:** takes part in the fight,,,Restores participation. RES_00BA_23DB:2403 tests nonzero for the count.,yes/no (byte; nonzero true),OVL_001E_0928:09A1,
+CHARACTER_CONDITION,field,FIELD:DS:5D92:+10C,0x10C,proven,src/game/spells/temple_stone_to_flesh.c,"uint8_t field = rd8(m, c->es, (uint16_t)(c->di + 0x10C))",docs/re/U_MIXED_HELIUM_1_IDENTITIES.md,C+10Ch:** condition,,,Status 7 can return to 0. OVL_006A_036C:03A3 checks 1; not a training flag.,byte (code),OVL_001E_0928:093D,
+IS_CHARACTER_ACTIVE_IN_COMBAT,field,FIELD:DS:5D92:+10D,0x10D,proven,src/game/spells/temple_stone_to_flesh.c,"wr8(m, c->es, (uint16_t)(c->di + 0x10D), 1)",docs/re/U_MIXED_HELIUM_1_IDENTITIES.md,C+10Dh:** takes part in the fight,,,Restores participation. RES_00BA_23DB:2403 tests nonzero for the count.,yes/no (byte; nonzero true),OVL_001E_0928:09A1,
 CHARACTER_READIED_WEAPON_SEG,field,FIELD:DS:5D92:+CE,0xCE,proven,src/game/spells/set_pending_damage_to_roll_plus_one_on_link_match.c,"MEMBER_LINK_OFF = 0xCC, MEMBER_LINK_SEG = 0xCE",docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md,`+195Dh` follows the link `C+CCh`,,,Segment above +CC. OVL_005E_1884:195D follows the weapon link; slot zero only.,"far pointer half (segment word, weapon slot zero)",OVL_0038_2B20:2B2F,
 CHARACTER_ALIGNMENT,field,FIELD:DS:5D92:+A0,0xA0,proven,src/recovered/overlay_u25_handler_07bc_dos16.c,"load_signed_byte(m, c, FIELD_A0);",src/recovered/overlay_u77_handler_004a_dos16.c,"if (!copy_ds_table_str(m, c, 0xA0, 0x11, 0x0F53, 0x01BE))",,,"OVL_0038_0377:037E and OVL_0038_03AC:03B3 test opposite columns. OVL_0077_004A:0198 indexes the nine alignment entries at DS:0F53, stride 11h.",signed byte (table index),OVL_0025_07BC:08C0,
 IS_CHARACTER_TURN_AUTOMATIC,field,FIELD:DS:5D92:+10F,0x10F,proven,src/recovered/overlay_u25_handler_0a74_dos16.c,"set_member_byte(m, c, FIELD_10F, 1)",docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md,Prepares a character and runs its turn in combat,,,OVL_002F_01F6:02B3 selects automatic vs key dispatch. OVL_0025_07BC:092B distinguishes automatic control on the same side.,yes/no (byte),OVL_0025_0A74:0BD7,
-PENDING_EFFECT_ID,ds_global,DS:6817,0x6817,proven,src/recovered/overlay_u9e_handler_1656_dos16.c,"wr8(m, c->ds, PR_PENDING_EFFECT_ID, get_al(c));",docs/re/MERGED_C_IDENTITIES_1.md,Appends a node to the effect list,,,"Stages the key, then checks it after dispatch. OVL_0038_0000:0016 can cancel it.",byte (zero cancels),OVL_009E_1656:1672,
+PENDING_EFFECT_ID,ds_global,DS:6817,0x6817,proven,src/game/spells/attach_effect_node_with_conditional_replacement.c,"wr8(m, c->ds, PR_PENDING_EFFECT_ID, get_al(c));",docs/re/MERGED_C_IDENTITIES_1.md,Appends a node to the effect list,,,"Stages the key, then checks it after dispatch. OVL_0038_0000:0016 can cancel it.",byte (zero cancels),OVL_009E_1656:1672,
 COMBAT_MAP_VIEW_Y,field,FIELD:DS:6716:+3,0x3,proven,src/recovered/overlay_u3c6_handler_0068_dos16.c,"store_slot_offset(m, c, FIELD_3, PR_COMBAT_SLOT_Y, SECOND_SLOT_OFFSETS)",docs/re/OVL_03C6_02D5_CPU.md,X minus `G[+2]` and Y minus `G[+3]`,,,Subtract signed view origin from slot Y. OVL_0033_1E31:1F3E stores center minus three.,signed byte (tiles),OVL_03C6_0068:00B1,
 OFFSCREEN_BITMAP_OFF,ds_global,DS:4A20,0x4A20,proven,src/recovered/overlay_u3ce_handler_00f1_dos16.c,OFFSCREEN_OBJECT = 0x4A20,docs/re/SLOT_A_RES464_SECOND_FLUSH.md,`DS:[4A20]` resolves to offscreen object,,,Offset of the bitmap passed to composition; RES_0464_1B52:1B7C uses it for flush. Segment partner at DS:4A22.,far pointer half (offset word; also base of 32-bit LES),OVL_03CE_00F1:0119,
 COMBAT_SLOT_X,ds_global,DS:5F27:indexed,0x5F27,proven,src/recovered/overlay_u5e_handler_0712_dos16.c,"set_al(c, rd8(m, c->ds, (uint16_t)(off + PR_COMBAT_SLOT_X)))",docs/re/U3C6_SLOT_OFFSETS_0068.md,CBW(DS:[5F27+4s]),,,Reads old X at 0772; 0829 writes stepped X. OVL_0033_1434:14C2 stores the slot origin.,"array (signed byte X in tiles; 4-byte stride, length not shown)",OVL_005E_0712:0772,
@@ -66,7 +66,7 @@ IS_MESSAGE_AREA_CLEARED,ds_global,DS:84E4,0x84E4,proven,src/game/map/dispatch_ex
 IS_SCRIPT_BOX_CLEARED,ds_global,DS:84DE,0x84DE,proven,src/recovered/overlay_u1c_handler_2b14_dos16.c,"wr8(m, c->ds, PR_IS_SCRIPT_BOX_CLEARED, 1)",docs/re/U1C_TEXT_2E7D_CPU.md,If DS:84DE is nonzero and y exceeds 13,,,Set after the clear returns; OVL_001C_2E7D:2EB9 tests without consuming.,yes/no (byte),OVL_001C_2B14:2B2C,
 HAS_PARTY_REFRESH_ZERO_STORE,ds_global,DS:84D3,0x84D3,proven,src/recovered/overlay_u25_handler_0a74_dos16.c,"set_flag_if_zero(m, c, PR_HAS_PARTY_REFRESH_ZERO_STORE)",docs/re/U1C_LOAD_CHARACTER_02E0.md,"flag path only if hi_flag, [0x84D2] and [0x84D3] are nonzero",,,Records zero stored to script key 6B00. OVL_001C_02E0:036F tests it with the character latch and option.,yes/no (byte),OVL_0025_0A74:0A91,
 IS_EXIT_BOX_REDRAW_PENDING,ds_global,DS:84E2,0x84E2,proven,src/recovered/overlay_u1c_handler_0001_dos16.c,"uint8_t byte_84e2 = rd8(m, c->ds, PR_IS_EXIT_BOX_REDRAW_PENDING)",docs/re/U1C_TEXT_2E7D_CPU.md,If DS:84DE is nonzero and y exceeds 13,,,"Gates first exit-box draw, cleared at 0096. OVL_001C_2E7D:2ED1 sets it after cursor reset.",yes/no (byte),OVL_001C_0001:0007,
-SPELL_TARGET_SEG,ds_global,DS:6DB7,0x6DB7,proven,src/recovered/overlay_u86_handler_0a91_dos16.c,"c->ax = or16(c, c->ax, rd16(m, c->ds, PR_SPELL_TARGET_SEG))",docs/re/U86_PROCVARS_3413.md,clears words DS:6DB5 and 6DB7,,,"Segment of selected spell target, paired with 6DB5. Selection is copied to 6C95/6C97, not the same cell.",far pointer half (segment word; 6DB5 offset),OVL_0086_0A91:0A9A,
+SPELL_TARGET_SEG,ds_global,DS:6DB7,0x6DB7,proven,src/game/spells/prepare_spell_target_list_by_spell_row_selector.c,"c->ax = or16(c, c->ax, rd16(m, c->ds, PR_SPELL_TARGET_SEG))",docs/re/U86_PROCVARS_3413.md,clears words DS:6DB5 and 6DB7,,,"Segment of selected spell target, paired with 6DB5. Selection is copied to 6C95/6C97, not the same cell.",far pointer half (segment word; 6DB5 offset),OVL_0086_0A91:0A9A,
 CHARACTER_COINS_PLATINUM,field,FIELD:DS:5D92:+90,0x90,proven,src/recovered/overlay_u25_handler_0a74_dos16.c,"store_member_word(m, c, FIELD_90)",docs/re/U7F_COIN_TYPE_0B93.md,D := `+0B66`,,,OVL_007F_0B93:0C39 returns index 4. OVL_007F_0A88:0B42 addresses +88h + 2*i.,word (count),OVL_0025_0A74:0B3C,
 ITEM_TYPE_FLAGS,ds_global,DS:5590:indexed,0x5590,proven,src/recovered/overlay_u31_handler_13ca_dos16.c,"set_al(c, and8(c, rd8(m, c->ds, (uint16_t)(tbl + PR_ITEM_TYPE_FLAGS)), 0x08))",docs/re/RESIDENT_CHARACTER_LINK_FLAGS.md,read character link words `+0xCC/+0xCE`,,,Ready checks use item +2E to select a row. RES_00BA_0000:0048 tests a separate bit of that row.,array of 16-byte rows (byte bit mask; length not shown),OVL_0031_13CA:1524,
 POOLED_COINS_PLATINUM_HIGH,ds_global,DS:6806,0x6806,proven,src/recovered/overlay_u77_handler_1cee_dos16.c,"wr16(m, c->ds, PR_POOLED_COINS_PLATINUM_HIGH, adc16(c, rd16(m, c->ds, PR_POOLED_COINS_PLATINUM_HIGH), c->dx))",docs/re/OVL_007F_0A88_CPU.md,32-bit pool `DS:[67F4h+4I]`,,,ADC follows ADD to 6804. OVL_007F_0B93:0C39 selects index 4; OVL_007F_0203:026D stores the high word.,32-bit half (high word; 6804 low),OVL_0077_1CEE:1E87,
@@ -86,10 +86,10 @@ IS_GLYPH_DELAY_ENABLED,ds_global,DS:4A00,0x4A00,proven,src/recovered/overlay_u1c
 SAVING_THROW_CATEGORY,ds_global,DS:682A,0x682A,proven,src/recovered/overlay_u9e_handler_0d63_dos16.c,"wr8(m, c->ds, PR_SAVING_THROW_CATEGORY, get_al(c));",src/game/spells/two_key_pending_clear_and_category_zero_saving_roll_override.c,"uint8_t gate = rd8(m, c->ds, PR_SAVING_THROW_CATEGORY);",,,Latches the category used for +6D. OVL_0038_29F0:2A01 tests category zero before forcing the roll.,byte (index),OVL_009E_0D63:0DAD,
 IS_COMPARISON_EQUAL,ds_global,DS:6F78,0x6F78,proven,src/recovered/overlay_u1c_handler_0aed_dos16.c,"wr8(m, c->ds, PR_IS_COMPARISON_EQUAL, 1)",docs/re/OVL_0025_1815_CPU.md,`[6F78]` a = b,,,Both pairs match: flag index zero gets one. OVL_001C_0B52:0B60 tests it.,yes/no (byte; slot 0 of six 1-byte flags),OVL_001C_0AED:0B42,
 MORALE_SCORE,ds_global,DS:6825,0x6825,proven,src/recovered/overlay_u31_handler_10d7_dos16.c,"wr8(m, c->ds, PR_MORALE_SCORE, get_al(c))",src/game/spells/charm_person_side_state_callback.c,"wr8(m, c->ds, PR_MORALE_SCORE, 0x64);",,,Doubles low seven bits of +84; values over 102 become zero. OVL_0038_0400:04B1 forces 100.,byte (zero-extended),OVL_0031_10D7:1154,
-DAMAGE_DICE_COUNT,ds_global,DS:681C,0x681C,proven,src/recovered/overlay_u9e_handler_0e2e_dos16.c,"wr8(m, c->ds, PR_DAMAGE_DICE_COUNT, count);",docs/re/U9E_ENTRY9_ROLL_LATCH_0E2E.md,receives count at `[BP+8]` and range at `[BP+6]`,,,Latches count before rolling. OVL_0038_1490:149F iterates; OVL_0038_2D38:2D7B adds it to damage.,byte (unsigned count),OVL_009E_0E2E:0E37,
-SPELL_TARGET_OFF,ds_global,DS:6DB5,0x6DB5,proven,src/recovered/overlay_u86_handler_0a91_dos16.c,"c->ax = rd16(m, c->ds, PR_SPELL_TARGET_OFF)",docs/re/U86_PROCVARS_3413.md,clears words DS:6DB5 and 6DB7,,,Offset defaults to active character if the pair is null. Selection is passed by reference to RES_00BA_2C48.,far pointer half (word offset; SPELL_TARGET_SEG at 6DB7),OVL_0086_0A91:0A97,
+DAMAGE_DICE_COUNT,ds_global,DS:681C,0x681C,proven,src/game/spells/latch_dice_count_and_roll.c,"wr8(m, c->ds, PR_DAMAGE_DICE_COUNT, count);",docs/re/U9E_ENTRY9_ROLL_LATCH_0E2E.md,receives count at `[BP+8]` and range at `[BP+6]`,,,Latches count before rolling. OVL_0038_1490:149F iterates; OVL_0038_2D38:2D7B adds it to damage.,byte (unsigned count),OVL_009E_0E2E:0E37,
+SPELL_TARGET_OFF,ds_global,DS:6DB5,0x6DB5,proven,src/game/spells/prepare_spell_target_list_by_spell_row_selector.c,"c->ax = rd16(m, c->ds, PR_SPELL_TARGET_OFF)",docs/re/U86_PROCVARS_3413.md,clears words DS:6DB5 and 6DB7,,,Offset defaults to active character if the pair is null. Selection is passed by reference to RES_00BA_2C48.,far pointer half (word offset; SPELL_TARGET_SEG at 6DB7),OVL_0086_0A91:0A97,
 POOLED_COINS_PLATINUM_LOW,ds_global,DS:6804,0x6804,proven,src/recovered/overlay_u77_handler_1cee_dos16.c,"wr16(m, c->ds, PR_POOLED_COINS_PLATINUM_LOW, add16(c, rd16(m, c->ds, PR_POOLED_COINS_PLATINUM_LOW), c->ax))",docs/re/OVL_007F_0A88_CPU.md,32-bit pool `DS:[67F4h+4I]`,,,ADD before ADC to 6806. OVL_007F_0B93:0C39 selects index 4; OVL_007F_0203:026A stores the low word.,32-bit half (low word; POOLED_COINS_PLATINUM_HIGH at 6806; index 4 of seven 4-byte elements),OVL_0077_1CEE:1E83,
-IS_CHARACTER_VIEW_REDRAW_PENDING,ds_global,DS:6821,0x6821,proven,src/recovered/overlay_u77_handler_0ef8_dos16.c,"wr8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING, 0)",src/recovered/overlay_u86_handler_3413_dos16.c,"wr8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING, 1);",,,"Local or global request triggers redraw at 1194. Clears both, writing zero here; OVL_0086_3413:3435 writes one.",yes/no (byte),OVL_0077_0EF8:1242,
+IS_CHARACTER_VIEW_REDRAW_PENDING,ds_global,DS:6821,0x6821,proven,src/recovered/overlay_u77_handler_0ef8_dos16.c,"wr8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING, 0)",src/game/spells/install_spell_procedure_pointers_and_initialize_shared_state.c,"wr8(m, c->ds, PR_IS_CHARACTER_VIEW_REDRAW_PENDING, 1);",,,"Local or global request triggers redraw at 1194. Clears both, writing zero here; OVL_0086_3413:3435 writes one.",yes/no (byte),OVL_0077_0EF8:1242,
 CHARACTER_COINS_GOLD,field,FIELD:DS:5D92:+8E,0x8E,proven,src/recovered/overlay_u25_handler_0a74_dos16.c,"store_member_word(m, c, FIELD_8E)",docs/re/U7F_COIN_TYPE_0B93.md,otherwise D := `+0B60`,,,OVL_007F_0B93:0C1B selects index 3. OVL_007F_0A88:0B42 addresses +88h + 2*i.,word (money array: seven 2-byte elements; index 3),OVL_0025_0A74:0B28,
 CHARACTER_READIED_WEAPON_OFF,field,FIELD:DS:5D92:+CC,0xCC,proven,src/game/spells/set_pending_damage_to_roll_plus_one_on_link_match.c,"MEMBER_LINK_OFF = 0xCC, MEMBER_LINK_SEG = 0xCE",docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md,Carries out an attack with the weapon of the attacker,,,"OVL_005E_1884:195D follows slot zero to item +2E. Offset, paired with +CE; not other equipment slots.","far pointer half (offset word, weapon slot zero)",OVL_0038_2B20:2B2A,
 COIN_VALUE_LOW,ds_global,DS:0D24:indexed,0x0D24,proven,src/recovered/overlay_u77_handler_28be_dos16.c,DS_0D24 = 0x0D24,src/recovered/overlay_u7f_handler_00a8_dos16.c,WEIGHTS = 0x0D24,,,"AX holds low, DX high from DS:0D26:indexed. OVL_007F_00A8:00EC/00F0 uses the same order.","array (4-byte elements; 32-bit half, low word; five coin indices observed, full length not shown)",OVL_0077_28BE:28F5,
@@ -98,19 +98,19 @@ HAS_CHARACTER_REFRESH_ZERO_STORE,ds_global,DS:84D2,0x84D2,proven,src/recovered/o
 HAS_MONSTER_LOAD_SINCE_RESET,ds_global,DS:84E7,0x84E7,proven,src/recovered/overlay_u1c_handler_0450_dos16.c,"wr8(m, c->ds, PR_HAS_MONSTER_LOAD_SINCE_RESET, 1)",src/recovered/overlay_u1c_handler_125d_dos16.c,"wr8(m, c->ds, PR_HAS_MONSTER_LOAD_SINCE_RESET, 0);",,,Marks a processed load. OVL_001C_125D:126C resets; OVL_001C_179B:17A5 tests without consuming.,yes/no (byte),OVL_001C_0450:0801,
 CHARACTER_NPC_MORALE,field,FIELD:DS:5D92:+84,0x84,proven,src/recovered/overlay_u1c_handler_2b7e_dos16.c,"wr8(m, c->es, (uint16_t)(c->di + 0x84), get_al(c))",src/recovered/overlay_u31_handler_10d7_dos16.c,"uint8_t b84 = rd8(m, c->es, (uint16_t)(c->di + 0x84))",,,Bit 7 marks the NPC; OVL_0031_10D7:1149 doubles the low seven morale bits and clears results over 102.,"byte (bit 7 flag, bits 0-6 value)",OVL_001C_2B7E:2BC4,
 CHARACTER_STRENGTH_SUFFIX,field,FIELD:DS:5D92:+16,0x16,proven,src/recovered/overlay_u77_handler_0901_dos16.c,FIELD_16 = 0x16,docs/formats/DOS_CHARACTER_EDITOR_LAYOUT.csv,"0x016,1,str_suffix_display_input",,,Displayed with strength 18 on row zero. OVL_006C_209F:2103 saves the suffix separately.,byte,OVL_0077_0901:0996,
-SPELL_TARGET_MODE,ds_global,DS:3200:indexed,0x3200,proven,src/recovered/overlay_u5e_handler_20c3_dos16.c,"return rd8(m, c->ds, (uint16_t)(c->di + PR_SPELL_TARGET_MODE))",src/recovered/overlay_u86_handler_0729_dos16.c,"uint8_t replace_zero = read_entry_byte(m, c, PR_SPELL_TARGET_MODE);",,,Low nibble selects targeting behavior. OVL_0086_0729:07B2 tests the entire byte to adjust range.,"array (byte, 16-byte stride, length not shown)",OVL_005E_20C3:2105,
+SPELL_TARGET_MODE,ds_global,DS:3200:indexed,0x3200,proven,src/game/spells/collect_spell_target_pointers_by_row_mode.c,"return rd8(m, c->ds, (uint16_t)(c->di + PR_SPELL_TARGET_MODE))",src/game/spells/compute_scaled_target_row_byte.c,"uint8_t replace_zero = read_entry_byte(m, c, PR_SPELL_TARGET_MODE);",,,Low nibble selects targeting behavior. OVL_0086_0729:07B2 tests the entire byte to adjust range.,"array (byte, 16-byte stride, length not shown)",OVL_005E_20C3:2105,
 LOADED_MONSTER_COUNT,ds_global,DS:4435,0x4435,proven,src/recovered/overlay_u1c_handler_0450_dos16.c,"wr8(m, c->ds, PR_LOADED_MONSTER_COUNT, inc8(c, rd8(m, c->ds, PR_LOADED_MONSTER_COUNT)))",src/recovered/overlay_u1c_handler_125d_dos16.c,"wr8(m, c->ds, PR_LOADED_MONSTER_COUNT, 0);",,,Increment per linked monster including copies. OVL_001C_125D:1267 resets this separately from picture slot 6F83.,byte,OVL_001C_0450:059B,
 CLASS_LEVEL_ATTACK_RATINGS,ds_global,DS:3C7C:indexed,0x3C7C,proven,src/recovered/overlay_u9b_handler_0000_dos16.c,"set_al(c, rd8(m, c->ds, (uint16_t)(c->di + PR_CLASS_LEVEL_ATTACK_RATINGS)))",src/recovered/overlay_u6c_handler_056c_dos16.c,"uint8_t val = rd8(m, c->ds, (uint16_t)(c->di + PR_CLASS_LEVEL_ATTACK_RATINGS))",,,Slot and signed level select the +2D seed. OVL_006C_056C:0D17 skips nonpositive levels; this update does not.,"array (byte, 8 rows used, 11-byte stride, allocated length not shown)",OVL_009B_0000:003B,
 IS_LOCK_PICKING_AVAILABLE,ds_global,DS:6DDF,0x6DDF,proven,src/game/map/dispatch_map_move_and_obstacle.c,"uint8_t flag = rd8(m, c->ds, PR_IS_LOCK_PICKING_AVAILABLE)",docs/re/U68_MOVEMENT_FLAG_04DF_CPU.md,The roll succeeds if AL is at most the member's byte `+78h`,,,Gates the option at CS:0D51 separately from level. OVL_0068_04DF:0545 consumes it even on failure.,"yes/no (byte, zero/nonzero)",OVL_0068_0D6D:0DD3,
-SPELL_BASE_RANGE_TILES,ds_global,DS:31FC:indexed,0x31FC,proven,src/recovered/overlay_u86_handler_0729_dos16.c,"dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, PR_SPELL_BASE_RANGE_TILES))",src/recovered/overlay_u86_handler_08c3_dos16.c,"uint8_t b31fc = rd8(m, c->ds, (uint16_t)(di_681b + PR_SPELL_BASE_RANGE_TILES))",,,Add base to level-scaled term; OVL_0086_08C3:09A0 tests raw FFh. RES_00BA_2433:2451 applies grid range.,"array (byte, 16-byte stride, length not shown)",OVL_0086_0729:0763,
+SPELL_BASE_RANGE_TILES,ds_global,DS:31FC:indexed,0x31FC,proven,src/game/spells/compute_scaled_target_row_byte.c,"dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, PR_SPELL_BASE_RANGE_TILES))",src/recovered/overlay_u86_handler_08c3_dos16.c,"uint8_t b31fc = rd8(m, c->ds, (uint16_t)(di_681b + PR_SPELL_BASE_RANGE_TILES))",,,Add base to level-scaled term; OVL_0086_08C3:09A0 tests raw FFh. RES_00BA_2433:2451 applies grid range.,"array (byte, 16-byte stride, length not shown)",OVL_0086_0729:0763,
 ITEM_EFFECT_HALVING_FLAGS,ds_global,DS:5589:indexed,0x5589,proven,src/game/spells/halve_pending_damage_on_target_mask_81h.c,"set_al(c, rd8(m, c->ds, (uint16_t)(PR_ITEM_EFFECT_HALVING_FLAGS + c->di)))",src/game/spells/halve_pending_damage_on_zero_or_bit0_target_entry.c,"return rd8(m, c->ds, (uint16_t)(c->di + PR_ITEM_EFFECT_HALVING_FLAGS));",,,Tests mask 81h before halving pending damage by right shift. OVL_0038_2A87:2AB6 uses a different gate for the same reduction.,"array (byte bit mask, 16-byte stride, length not shown)",OVL_0038_25BC:25EB,
 TILE_BAND_BASES,ds_global,DS:2722:indexed,0x2722,proven,src/recovered/overlay_u40c_tile_015d_cpu.c,case 0x020F:,docs/re/OVL_03BD_0E08_CPU.md,DS:[2722+2·slot] − DS:[2724],,,Subtract band base for tile index. OVL_03BD_0E08:0ECA uses the same table for relocation.,"array (word, 5 bands)",OVL_040C_015D:020F,
-HELPLESS_EFFECT_KEYS,ds_global,DS:286B:indexed,0x286B,proven,src/recovered/resident_00ba_0b73_dos16.c,"push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_286B)))",src/recovered/overlay_u5e_handler_1e16_dos16.c,"set_dl(c, rd8(m, c->ds, (uint16_t)(c->di + 0x286B)))",,,"Scans four keys via list lookup. OVL_005E_1E16:1FF7 compares the spell key after this predicate. Displacement, not first element.","array (byte, 4 elements, one-based)",RES_00BA_0B73:0B93,
+HELPLESS_EFFECT_KEYS,ds_global,DS:286B:indexed,0x286B,proven,src/game/spells/test_helplessness_effect_keys.c,"push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_286B)))",src/recovered/overlay_u5e_handler_1e16_dos16.c,"set_dl(c, rd8(m, c->ds, (uint16_t)(c->di + 0x286B)))",,,"Scans four keys via list lookup. OVL_005E_1E16:1FF7 compares the spell key after this predicate. Displacement, not first element.","array (byte, 4 elements, one-based)",RES_00BA_0B73:0B93,
 CHARACTER_COINS_COPPER,field,FIELD:DS:5D92:+88,0x88,proven,src/recovered/overlay_u25_handler_0a74_dos16.c,"store_member_word(m, c, FIELD_88)",docs/re/U7F_COIN_TYPE_0B93.md,D := `+0B82`,,,OVL_007F_0B93:0C90 selects index 0. OVL_007F_0A88:0B42 addresses +88h + 2*i.,word,OVL_0025_0A74:0AEC,
 CHARACTER_COINS_SILVER,field,FIELD:DS:5D92:+8A,0x8A,proven,src/recovered/overlay_u25_handler_0a74_dos16.c,"store_member_word(m, c, FIELD_8A)",docs/re/U7F_COIN_TYPE_0B93.md,D := `+0B7A`,,,OVL_007F_0B93:0C73 selects index 1. OVL_007F_0A88:0B42 addresses +88h + 2*i.,word,OVL_0025_0A74:0B00,
 CHARACTER_COINS_ELECTRUM,field,FIELD:DS:5D92:+8C,0x8C,proven,src/recovered/overlay_u25_handler_0a74_dos16.c,"store_member_word(m, c, FIELD_8C)",docs/re/U7F_COIN_TYPE_0B93.md,D := `+0B70`,,,OVL_007F_0B93:0C56 selects index 2. OVL_007F_0A88:0B42 addresses +88h + 2*i.,word,OVL_0025_0A74:0B14,
-CHARACTER_CLERIC_LEVEL,field,FIELD:DS:5D92:+96,0x96,proven,src/recovered/overlay_u86_handler_044e_dos16.c,"uint8_t member_byte = rd8(m, c->es, (uint16_t)(c->di + FIELD_96));",src/recovered/overlay_u6c_handler_056c_dos16.c,"wr8(m, c->es, (uint16_t)(c->di + 0x96), 1)",,,Positive level for the first family. OVL_006C_056C:0BC3 initializes +96 by class; OVL_0077_004A:01D6 uses class zero at DS:0D38.,signed byte,OVL_0086_044E:0471,
-CHARACTER_CREATURE_TYPE,field,FIELD:DS:5D92:+9F,0x9F,proven,src/game/spells/subtract_four_per_linked_string_match_under_active_member_gate.c,"uint8_t byte_9f = rd8(m, c->es, (uint16_t)(c->di + FIELD_9F))",src/recovered/overlay_u86_handler_190f_dos16.c,"0x9F)), 0x0E",,,"Checks type 1; 2 applies to masked +6C, not +9F. OVL_0086_190F:193E tests a different type. Active member only.",byte,OVL_0038_11F9:121A,
+CHARACTER_CLERIC_LEVEL,field,FIELD:DS:5D92:+96,0x96,proven,src/game/spells/list_eligible_spell_slots_for_current_object.c,"uint8_t member_byte = rd8(m, c->es, (uint16_t)(c->di + FIELD_96));",src/recovered/overlay_u6c_handler_056c_dos16.c,"wr8(m, c->es, (uint16_t)(c->di + 0x96), 1)",,,Positive level for the first family. OVL_006C_056C:0BC3 initializes +96 by class; OVL_0077_004A:01D6 uses class zero at DS:0D38.,signed byte,OVL_0086_044E:0471,
+CHARACTER_CREATURE_TYPE,field,FIELD:DS:5D92:+9F,0x9F,proven,src/game/spells/subtract_four_per_linked_string_match_under_active_member_gate.c,"uint8_t byte_9f = rd8(m, c->es, (uint16_t)(c->di + FIELD_9F))",src/game/spells/snake_charm_spell_wrapper.c,"0x9F)), 0x0E",,,"Checks type 1; 2 applies to masked +6C, not +9F. OVL_0086_190F:193E tests a different type. Active member only.",byte,OVL_0038_11F9:121A,
 CHARACTER_COMBAT_SHAPE_FLAGS,field,FIELD:DS:6826:+6C,0x6C,proven,src/game/spells/increment_check_byte_for_matches_in_four_linked_string_rows.c,"if (gate_is_one(m, c, 0x9F) && gate_is_one(m, c, 0x6C)) {",src/recovered/overlay_u3c6_handler_10a7_dos16.c,"set_al(c, and8(c, rd8(m, c->es, (uint16_t)(c->di + 0x6Cu)), 0x7Fu))",,,Linked target via +108 and +0A. Raw equality to one excludes 81h. OVL_03C6_10A7:10CB masks the shape into the slot.,byte (shape and flags),OVL_0038_0679:06A6,
 CHARACTER_ENCUMBRANCE,field,FIELD:RES_00BA_0BB8:ARG:BP+6:+102,0x102,proven,src/recovered/resident_00ba_0bb8_dos16.c,"wr16(m, c->es, total_at, add16(c, rd16(m, c->es, total_at), c->ax));",docs/re/U77_CAPACITY_CHECK_275B_CPU.md,the quantity when the count is 0,,,"Sums equipment and money, bounded below by readied weight. OVL_0077_0608:0822 displays this load (CS:05EA).",word,RES_00BA_0BB8:0C5A,
 CHARACTER_ATTACK_RATING,field,FIELD:RES_00BA_0000:ARG:BP+6:+110,0x110,proven,src/recovered/resident_00ba_0000_dos16.c,FIELD_110 = 0x110,docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md,the number 3Ch minus `C+110h`,,,"Seed from +2D on a non-null weapon. RES_00BA_0BB8:0ECD passes the character even on nil; callee skips updates, not the call.",byte,RES_00BA_0000:0038,
@@ -130,7 +130,7 @@ CHARACTER_ATTACK_RATING,field,FIELD:RES_00BA_0BB8:ARG:BP+6:+110,0x110,proven,src
 CHARACTER_STRENGTH,field,FIELD:RES_00BA_11EA:ARG:BP+6:+10,0x10,proven,src/recovered/resident_00ba_character_helpers_cpu.c,case 0x11F3u:,docs/formats/DOS_CHARACTER_EDITOR_LAYOUT.csv,"0x010,1,str_display_input",,,Uses +16 only when strength is 18. OVL_0077_0901:0962 reads the score for display.,byte,RES_00BA_11EA:11F3,
 PORTRAIT_HEAD_BLOCKS,ds_global,DS:286F:indexed,0x286F,proven,src/recovered/overlay_u3b9_handler_04f9_dos16.c,"if (!format_table_byte(m, c, FIELD_BB, DS_286F, LOC_FIRST_STRING, 0x0571))",src/recovered/overlay_u3b9_handler_05d9_dos16.c,"if (!load_slot(m, c, 0x05CFu, arg_hi_off, 0x6B01u, 0x6B00u, 0x061Fu, 0x0629u, 0x063Du))",,,Head selection +BB supplies first block. OVL_03B9_05D9:05FA loads it into DS:6B01; OVL_006C_33E7:3455 edits the choice.,"array (byte, 14 editor choices 1..14, physical length not shown)",OVL_03B9_04F9:0556,
 PORTRAIT_BODY_BLOCKS,ds_global,DS:287D:indexed,0x287D,proven,src/recovered/overlay_u3b9_handler_04f9_dos16.c,"if (!format_table_byte(m, c, FIELD_BC, DS_287D, LOC_SECOND_STRING, 0x0598))",src/recovered/overlay_u3b9_handler_05d9_dos16.c,"if (!load_slot(m, c, 0x05D4u, arg_lo_off, 0x6B06u, 0x6B05u, 0x0668u, 0x0672u, 0x0686u))",,,Body selection +BC supplies second block. OVL_03B9_05D9:0643 loads it into DS:6B06; OVL_006C_33E7:3479 edits the choice.,"array (byte, 12 editor choices 1..12, physical length not shown)",OVL_03B9_04F9:057D,
-SPELL_RANGE_PER_LEVEL_TILES,ds_global,DS:31FD:indexed,0x31FD,proven,src/recovered/overlay_u86_handler_0729_dos16.c,"dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, PR_SPELL_RANGE_PER_LEVEL_TILES))",docs/re/RES_00BA_TARGET_FILTER_2433_CPU.md,a byte-valued range word,,,"Multiply by effective level or six, then add base 31FC. RES_00BA_2433:2451 passes grid range.","array (byte, 16-byte stride, length not shown)",OVL_0086_0729:074E,
+SPELL_RANGE_PER_LEVEL_TILES,ds_global,DS:31FD:indexed,0x31FD,proven,src/game/spells/compute_scaled_target_row_byte.c,"dos16_zero_extend_byte_ax(c, read_entry_byte(m, c, PR_SPELL_RANGE_PER_LEVEL_TILES))",docs/re/RES_00BA_TARGET_FILTER_2433_CPU.md,a byte-valued range word,,,"Multiply by effective level or six, then add base 31FC. RES_00BA_2433:2451 passes grid range.","array (byte, 16-byte stride, length not shown)",OVL_0086_0729:074E,
 THIEF_SKILL_BASES,ds_global,DS:3CF3:indexed,0x3CF3,proven,src/recovered/overlay_u9b_handler_0329_dos16.c,"dos16_zero_extend_byte_ax(c, rd8(m, c->ds, (uint16_t)(c->di + DS_3CF3)))",docs/re/U9B_RECORD_FIELDS_0329.md,+0x3CF3 + 8*record[+0x9C] + index,,,"Positive thief level gates the call at OVL_009B_0000:0197. Level, not class ID, selects the unsigned base.","array (byte, 8 columns per level, length not shown)",OVL_009B_0329:0377,
 SAVING_THROW_TARGETS,ds_global,DS:426E:indexed,0x426E,proven,src/recovered/overlay_u9b_handler_0255_dos16.c,"set_dl(c, rd8(m, c->ds, (uint16_t)(c->di + DS_426E)))",docs/re/U_MIXED_BROLY_2_IDENTITIES.md,compares the total with C+6Dh + index,,,Minimum over positive class levels populates +6D through +71. OVL_009E_0D63:0DC6 compares a roll with the selected target.,"array (byte, 8 class slots at stride 45, 5 columns per level, length not shown)",OVL_009B_0255:02BD,
 ITEM_STACK_COUNT,field,FIELD:OVL_0077_275B:ARG:BP+6:+39,0x39,proven,src/recovered/overlay_0077_275b_cpu.c,"count_byte = ram[physical(c->es, (uint16_t)(c->di + 0x39))]",docs/re/U77_SPLIT_17ED_IDENTITY.md,the count byte it halves,,,Zero skips multiplication but retains one +37 weight. OVL_0077_17ED:17F6 splits the stack.,byte,OVL_0077_275B:278C,
@@ -266,24 +266,24 @@ linked_inventory_target_veto_scan,routine,OVL_0038_2E37,,proven,src/game/spells/
 shared_payload_key_effect_remove_apply_adapter,routine,OVL_0038_2EDA,,proven,src/game/spells/shared_payload_key_effect_remove_apply_adapter.c,"push_byte_arg(m, c, rd8(m, c->es, (uint16_t)(c->di + 0x003D)));",docs/re/u9e_dispatch_handlers.json,"""handler_id"": ""OVL_0038_2EDA""",0041:024B,,"Effect slot(s) 128,129,130,133,134,136,138,139. Mode chooses key-based removal or append and dispatch; key is reread from object +3Dh. Callback role; installation is not cast-time activation.",,,
 strength_pair_replacement_and_character_refresh,routine,OVL_0038_2F57,,proven,src/recovered/overlay_u38_handler_2f57_dos16.c,"push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));",docs/re/u9e_dispatch_handlers.json,"""handler_id"": ""OVL_0038_2F57""",0041:0250,,"Effect slot(s) 131. Decodes/updates the Strength pair through U9E helpers, attaches effect 26h and flags redraw in the admitted path. Callback role; installation is not cast-time activation.",,,
 conditional_spiritual_hammer_key_removal,routine,OVL_0038_317A,,proven,src/game/spells/conditional_spiritual_hammer_key_removal.c,"uint8_t flag = rd8(m, c->ss, (uint16_t)(c->bp + ARG_FLAG));",docs/re/u9e_dispatch_handlers.json,"""handler_id"": ""OVL_0038_317A""",0041:025F,,Effect slot(s) 137. Nonzero caller flag passes key 17h and nil search pointer to effect removal. Callback role; installation is not cast-time activation.,,,
-shield_spell_wrapper,routine,OVL_0086_1499,,proven,src/recovered/overlay_u86_handler_1499_dos16.c,"push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x0070, 0x006B, 0x0098, 0x009D, 0x00A2, 0x006B, 0x00A7, 0x00AC,",0096:0098,,"Installed spell ID 19. Forwards live spell ID, four zero options and copied status text to +08C3. Named-record association: spell ID(s) 19.",,,
-shocking_grasp_spell_wrapper,routine,OVL_0086_14C7,,proven,src/recovered/overlay_u86_handler_14c7_dos16.c,"push_al(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x0070, 0x006B, 0x0098, 0x009D, 0x00A2, 0x006B, 0x00A7, 0x00AC,",0096:009D,,"Installed spell ID 20. Gets class-value input, calls dice entry with 1d8, sums and supplies the result to +08C3. Named-record association: spell ID(s) 20.",,,
-slow_poison_spell_wrapper,routine,OVL_0086_185B,,proven,src/recovered/overlay_u86_handler_185b_dos16.c,"uint8_t byte11b = rd8(m, c->es, (uint16_t)(c->di + 0x11B));",src/recovered/overlay_u86_procvars_3413.c,"0x00B1, 0x00B6, 0x00BB, 0x00C0, 0x006B, 0x00C5, 0x00CA, 0x00CF,",0096:00B6,,Installed spell ID 26. Tests target state and 37h node; worker call is followed by separate 4Eh dispatch and 0Fh append. Named-record association: spell ID(s) 26.,,,
-snake_charm_spell_wrapper,routine,OVL_0086_190F,,proven,src/recovered/overlay_u86_handler_190f_dos16.c,"wr8(m, c->ds, D_TALLY, inc8(c, rd8(m, c->ds, D_TALLY)));",src/recovered/overlay_u86_procvars_3413.c,"0x00B1, 0x00B6, 0x00BB, 0x00C0, 0x006B, 0x00C5, 0x00CA, 0x00CF,",0096:00BB,,"Installed spell ID 27. Scans records using +9Fh and +11Bh budget, builds candidate list, then sends ID to +08C3. Worker-call evidence extends through C:117-149. Named-record association: spell ID(s) 27.",,,
-spiritual_hammer_spell_wrapper,routine,OVL_0086_19C3,,proven,src/recovered/overlay_u86_handler_19c3_dos16.c,"set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x00B1, 0x00B6, 0x00BB, 0x00C0, 0x006B, 0x00C5, 0x00CA, 0x00CF,",0096:00C0,,Installed spell ID 28. Worker call then effect-17h mode-zero dispatch using reread target and nil second pointer. Named-record association: spell ID(s) 28.,,,
-mirror_image_spell_wrapper,routine,OVL_0086_1A8A,,proven,src/recovered/overlay_u86_handler_1a8a_dos16.c,"set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x00B1, 0x00B6, 0x00BB, 0x00C0, 0x006B, 0x00C5, 0x00CA, 0x00CF,",0096:00CF,,"Installed spell ID 32. Rolls 1d4, forwards result with live ID and copied text to +08C3. Named-record association: spell ID(s) 32.",,,
+shield_spell_wrapper,routine,OVL_0086_1499,,proven,src/game/spells/shield_spell_wrapper.c,"push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x0070, 0x006B, 0x0098, 0x009D, 0x00A2, 0x006B, 0x00A7, 0x00AC,",0096:0098,,"Installed spell ID 19. Forwards live spell ID, four zero options and copied status text to +08C3. Named-record association: spell ID(s) 19.",,,
+shocking_grasp_spell_wrapper,routine,OVL_0086_14C7,,proven,src/game/spells/shocking_grasp_spell_wrapper.c,"push_al(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x0070, 0x006B, 0x0098, 0x009D, 0x00A2, 0x006B, 0x00A7, 0x00AC,",0096:009D,,"Installed spell ID 20. Gets class-value input, calls dice entry with 1d8, sums and supplies the result to +08C3. Named-record association: spell ID(s) 20.",,,
+slow_poison_spell_wrapper,routine,OVL_0086_185B,,proven,src/game/spells/slow_poison_spell_wrapper.c,"uint8_t byte11b = rd8(m, c->es, (uint16_t)(c->di + 0x11B));",src/recovered/overlay_u86_procvars_3413.c,"0x00B1, 0x00B6, 0x00BB, 0x00C0, 0x006B, 0x00C5, 0x00CA, 0x00CF,",0096:00B6,,Installed spell ID 26. Tests target state and 37h node; worker call is followed by separate 4Eh dispatch and 0Fh append. Named-record association: spell ID(s) 26.,,,
+snake_charm_spell_wrapper,routine,OVL_0086_190F,,proven,src/game/spells/snake_charm_spell_wrapper.c,"wr8(m, c->ds, D_TALLY, inc8(c, rd8(m, c->ds, D_TALLY)));",src/recovered/overlay_u86_procvars_3413.c,"0x00B1, 0x00B6, 0x00BB, 0x00C0, 0x006B, 0x00C5, 0x00CA, 0x00CF,",0096:00BB,,"Installed spell ID 27. Scans records using +9Fh and +11Bh budget, builds candidate list, then sends ID to +08C3. Worker-call evidence extends through C:117-149. Named-record association: spell ID(s) 27.",,,
+spiritual_hammer_spell_wrapper,routine,OVL_0086_19C3,,proven,src/game/spells/spiritual_hammer_spell_wrapper.c,"set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x00B1, 0x00B6, 0x00BB, 0x00C0, 0x006B, 0x00C5, 0x00CA, 0x00CF,",0096:00C0,,Installed spell ID 28. Worker call then effect-17h mode-zero dispatch using reread target and nil second pointer. Named-record association: spell ID(s) 28.,,,
+mirror_image_spell_wrapper,routine,OVL_0086_1A8A,,proven,src/game/spells/mirror_image_spell_wrapper.c,"set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x00B1, 0x00B6, 0x00BB, 0x00C0, 0x006B, 0x00C5, 0x00CA, 0x00CF,",0096:00CF,,"Installed spell ID 32. Rolls 1d4, forwards result with live ID and copied text to +08C3. Named-record association: spell ID(s) 32.",,,
 strength_spell_application,routine,OVL_0086_1F41,,proven,src/recovered/overlay_u86_handler_1f41_dos16.c,"push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 7)));",src/recovered/overlay_u86_procvars_3413.c,"0x00D4, 0x00D9, 0x00DE, 0x00E3, 0x00E8, 0x00ED, 0x00F2, 0x00F7,",0096:00DE,,"Installed spell ID 35. Rolls class-gated adjustments, requests Strength-pair update, and stages key 26h with computed word and result payload. Named-record association: spell ID(s) 35.",,,
 animate_dead_spell_application,routine,OVL_0086_206F,,proven,src/recovered/overlay_u86_handler_206f_dos16.c,"wr8(m, c->ss, (uint16_t)(c->bp - 1), inc8(c, rd8(m, c->ss, (uint16_t)(c->bp - 1))));",src/recovered/overlay_u86_procvars_3413.c,"0x00D4, 0x00D9, 0x00DE, 0x00E3, 0x00E8, 0x00ED, 0x00F2, 0x00F7,",0096:00E3,,"Installed spell ID 36. Filters records, updates qualifying member state, and conditionally sends 20h to list update. Named-record association: spell ID(s) 36.",,,
-cure_disease_spell_wrapper,routine,OVL_0086_232F,,proven,src/recovered/overlay_u86_handler_232f_dos16.c,"wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));",src/recovered/overlay_u86_procvars_3413.c,"0x00D4, 0x00D9, 0x00DE, 0x00E3, 0x00E8, 0x00ED, 0x00F2, 0x00F7,",0096:00F2,,Installed spell ID 39. Calls +228A and saves returned byte to a frame local. Named-record association: spell ID(s) 39.,,,
-prayer_spell_wrapper,routine,OVL_0086_24D6,,proven,src/recovered/overlay_u86_handler_24d6_dos16.c,"set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x10E)));",src/recovered/overlay_u86_procvars_3413.c,"0x00FC, 0x0101, 0x004D, 0x0106, 0x010B, 0x00FC, 0x0110, 0x0115,",0096:0101,,Installed spell ID 42. Prepares the spell-specific parameters and forwards the live spell ID to the shared application worker. Named-record association: spell ID(s) 42.,,,
-remove_curse_spell_application,routine,OVL_0086_2540,,proven,src/recovered/overlay_u86_handler_2540_dos16.c,"uint8_t field = rd8(m, c->es, (uint16_t)(c->di + 0x36));",src/recovered/overlay_u86_procvars_3413.c,"0x00FC, 0x0101, 0x004D, 0x0106, 0x010B, 0x00FC, 0x0110, 0x0115,",0096:004D,,"Installed spell ID 43. Attempts to remove effect 24h, then examines/clears the linked curse marker on its other path and reports the result. Named-record association: spell ID(s) 43.",,,
-blink_spell_wrapper,routine,OVL_0086_263D,,proven,src/recovered/overlay_u86_handler_263d_dos16.c,"push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x00FC, 0x0101, 0x004D, 0x0106, 0x010B, 0x00FC, 0x0110, 0x0115,",0096:010B,,"Installed spell ID 45. Supplies current ID, zero option bytes and copied status text to the worker. Named-record association: spell ID(s) 45.",,,
-haste_spell_wrapper,routine,OVL_0086_2892,,proven,src/recovered/overlay_u86_handler_2892_dos16.c,"set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x10E)));",src/recovered/overlay_u86_procvars_3413.c,"0x00FC, 0x0101, 0x004D, 0x0106, 0x010B, 0x00FC, 0x0110, 0x0115,",0096:0115,,"Installed spell ID 48. Passes key 2Ah, active member field and copied status text to filtered worker +2764. Named-record association: spell ID(s) 48.",,,
+cure_disease_spell_wrapper,routine,OVL_0086_232F,,proven,src/game/spells/cure_disease_spell_wrapper.c,"wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));",src/recovered/overlay_u86_procvars_3413.c,"0x00D4, 0x00D9, 0x00DE, 0x00E3, 0x00E8, 0x00ED, 0x00F2, 0x00F7,",0096:00F2,,Installed spell ID 39. Calls +228A and saves returned byte to a frame local. Named-record association: spell ID(s) 39.,,,
+prayer_spell_wrapper,routine,OVL_0086_24D6,,proven,src/game/spells/prayer_spell_wrapper.c,"set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x10E)));",src/recovered/overlay_u86_procvars_3413.c,"0x00FC, 0x0101, 0x004D, 0x0106, 0x010B, 0x00FC, 0x0110, 0x0115,",0096:0101,,Installed spell ID 42. Prepares the spell-specific parameters and forwards the live spell ID to the shared application worker. Named-record association: spell ID(s) 42.,,,
+remove_curse_spell_application,routine,OVL_0086_2540,,proven,src/game/spells/remove_curse_spell_application.c,"uint8_t field = rd8(m, c->es, (uint16_t)(c->di + 0x36));",src/recovered/overlay_u86_procvars_3413.c,"0x00FC, 0x0101, 0x004D, 0x0106, 0x010B, 0x00FC, 0x0110, 0x0115,",0096:004D,,"Installed spell ID 43. Attempts to remove effect 24h, then examines/clears the linked curse marker on its other path and reports the result. Named-record association: spell ID(s) 43.",,,
+blink_spell_wrapper,routine,OVL_0086_263D,,proven,src/game/spells/blink_spell_wrapper.c,"push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x00FC, 0x0101, 0x004D, 0x0106, 0x010B, 0x00FC, 0x0110, 0x0115,",0096:010B,,"Installed spell ID 45. Supplies current ID, zero option bytes and copied status text to the worker. Named-record association: spell ID(s) 45.",,,
+haste_spell_wrapper,routine,OVL_0086_2892,,proven,src/game/spells/haste_spell_wrapper.c,"set_al(c, rd8(m, c->es, (uint16_t)(c->di + 0x10E)));",src/recovered/overlay_u86_procvars_3413.c,"0x00FC, 0x0101, 0x004D, 0x0106, 0x010B, 0x00FC, 0x0110, 0x0115,",0096:0115,,"Installed spell ID 48. Passes key 2Ah, active member field and copied status text to filtered worker +2764. Named-record association: spell ID(s) 48.",,,
 slow_spell_wrapper,routine,OVL_0086_2C09,,proven,src/recovered/overlay_u86_handler_2c09_dos16.c,"c->sp = sub16(c, c->sp, LOCALS_BYTES);     /* SUB SP, 0xA (FLAGS reach the first call) */",src/recovered/overlay_u86_procvars_3413.c,"0x00A7, 0x00C5, 0x011A, 0x0070, 0x0070, 0x0070, 0x011F, 0x0124,",0096:011F,,Installed spell ID 55. Tests the selected character and supplies an opposing-effect selector and status to the shared filtered-effect path at 2764. Named-record association: spell ID(s) 55.,,,
 remove_slow_or_apply_speed_effect,routine,OVL_0086_2E02,,proven,src/recovered/overlay_u86_handler_2e02_dos16.c,"push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x0129, 0x012E, 0x0133, 0x0138, 0x013D, 0x0142, 0x0147, 0x0110,",0096:0129,,"Installed spell ID 57. Tries removal by key 2Ah; if none removed, forwards live ID and status message to +08C3.",,,
 fixed_strength_pair_request_and_effect_attach,routine,OVL_0086_2EE5,,proven,src/recovered/overlay_u86_handler_2ee5_dos16.c,"/* 00B0:007A: record pointer, 0x15, 0, local slot bp-1 (it removes these 12 bytes) */ push_global_pointer(m, c); push_byte_arg(m, c, 0x15); push_byte_arg(m, c, 0); push_local_pointer(m, c, -1); if (!call_00B0_007A(m, c, 0x2F03))",src/recovered/overlay_u86_procvars_3413.c,"0x0129, 0x012E, 0x0133, 0x0138, 0x013D, 0x0142, 0x0147, 0x0110,",0096:0133,,"Installed spell ID 59. Requests 21/0, not a guaranteed increase; separate append tail. ID 59 title unknown (docs/re/U86_STRENGTHEN_2EE5_CPU.md:14-21; docs/re/U9E_CHARACTER_PAIR_115C_CPU.md:52-72).",,,
-roll_2d4_plus_two_healing_wrapper,routine,OVL_0086_2FD0,,proven,src/recovered/overlay_u86_handler_2fd0_dos16.c,"set_ah(c, xor8(c, get_ah(c), get_ah(c)));   /* XOR AH,AH clears AH and sets FLAGS */",src/recovered/overlay_u86_procvars_3413.c,"0x0129, 0x012E, 0x0133, 0x0138, 0x013D, 0x0142, 0x0147, 0x0110,",0096:0142,,"Installed spell ID 62. Rolls 2d4+2, calls healing helper, then displays conditionally on its result.",,,
-roll_2d4_plus_two_damage_worker_caller,routine,OVL_0086_3058,,proven,src/recovered/overlay_u86_handler_3058_dos16.c,"set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x014C, 0x0151, 0x0156",0096:014C,,"Installed spell ID 65. Uses dice-latch entry for 2d4, adds two and forwards amount into +08C3 damage option.",,,
+roll_2d4_plus_two_healing_wrapper,routine,OVL_0086_2FD0,,proven,src/game/spells/roll_2d4_plus_two_healing_wrapper.c,"set_ah(c, xor8(c, get_ah(c), get_ah(c)));   /* XOR AH,AH clears AH and sets FLAGS */",src/recovered/overlay_u86_procvars_3413.c,"0x0129, 0x012E, 0x0133, 0x0138, 0x013D, 0x0142, 0x0147, 0x0110,",0096:0142,,"Installed spell ID 62. Rolls 2d4+2, calls healing helper, then displays conditionally on its result.",,,
+roll_2d4_plus_two_damage_worker_caller,routine,OVL_0086_3058,,proven,src/game/spells/roll_2d4_plus_two_damage_worker_caller.c,"set_al(c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));",src/recovered/overlay_u86_procvars_3413.c,"0x014C, 0x0151, 0x0156",0096:014C,,"Installed spell ID 65. Uses dice-latch entry for 2d4, adds two and forwards amount into +08C3 damage option.",,,
 heap_error_hook,routine,OVL_0016_0042,,proven,src/recovered/overlay_u16_handler_0042_dos16.c,"/* Repeat while byte [bp - 3] is still 0. */ bp_m3 = rd8(m, c->ss, (uint16_t)(c->bp - BP_MINUS_3)); cmp8(c, bp_m3, 0u); } while (bp_m3 == 0u); if (!call_0899_0000(m, c, 0x00A3u)) return; } /* Load word [bp - 2] into AX, restore frame, and return popping 2 bytes. */ c->ax = rd16(m, c->ss, (uint16_t)(c->bp - 2u)); c->sp = c->bp; c->bp = pop16(m, c); retf(m, c, 2);",docs/re/U_MIXED_PACKET_9_IDENTITIES.md,"| `OVL_0016_0042` | by name: heap-error hook | No decoded direct game call. `OVL_0016_00AC` installs the pointer `0016:0025` at `DS:4414h/4416h` at `+00B5h`–`+00B8h`; the stub resolves to `+0042h`. SYSTEM calls that hook on a heap error at unpacked image `0B337h` and `0B343h`. This is factor 1 by the stored hook and startup chain, not a direct call. The gate `DS:49D0h` at `+0069h` has no documented meaning. See [census](FUNCTION_CEILING_CENSUS.md) and [SYSTEM GetMem](SYSTEM_GETMEM_023F.md). |",,,"Original ingress: docs/re/U_MIXED_PACKET_9_IDENTITIES.md:47. Bounded operation: src/recovered/overlay_u16_handler_0042_dos16.c:67-79. Tracked startup/runtime hook, not a census game-callable row.",,,
 install_heap_error_hook,routine,OVL_0016_00AC,,proven,docs/re/U_MIXED_PACKET_9_IDENTITIES.md,"| `OVL_0016_00AC` | by name: heap-error hook initialization | The startup sequence at unpacked image `0000:00F1` calls `0016:0020`, the unit-init stub to `+00ACh`. The body stores `0016:0025` at `DS:4414h/4416h` (`+00B5h`, `+00B8h`), a SYSTEM hook rather than game state. Factor 1 is the documented [startup sequence](STARTUP_UNITS.md), a closed exception for this row and the program entry. |",,,,,"Original ingress: docs/re/U_MIXED_PACKET_9_IDENTITIES.md:48. Bounded operation: docs/re/U_MIXED_PACKET_9_IDENTITIES.md:48. Tracked unit init, not a census game-callable row.",,,
 draw_title_credits,routine,OVL_0017_0206,,proven,docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md,| `OVL_0017_0206` | Shows the title credits: two frames and a table of constant texts at constant places. Reads no DS address and no record |,,,,,Original ingress: docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:64. Bounded operation: docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:124. Documentary project name for this entry only.,,,
@@ -1454,7 +1454,7 @@ paths return AL=0.
 AH is not cleared when writing the return byte. False paths can therefore
 return a nonzero AX word with AL=0. Stack pointer pairs, the condition byte,
 the optionally unwritten type byte and the result byte remain in RAM.",,,"After raw record/link checks, requires linked +0F above one, invokes +263D and returns whether the direction equals linked +09. Ingress: docs/re/U5E_DIRECTION_MATCH_2574.md:24-28; src/recovered/overlay_u5e_handler_0191_dos16.c:49-55. Scope: This is a predicate, not direction selection or a proven backstab rule. Only AL is the Boolean result.",,,
-remove_all_effect_nodes_with_key_19h,routine,OVL_009E_0FD2,,proven,src/recovered/overlay_u9e_handler_0fd2_dos16.c,"static bool body(machine *m, cpu *c)
+remove_all_effect_nodes_with_key_19h,routine,OVL_009E_0FD2,,proven,src/game/spells/remove_all_effect_nodes_with_key_19h.c,"static bool body(machine *m, cpu *c)
 {
     for (;;) {
         push_far_at(m, c, c->ss, (uint16_t)(c->bp + ARG_REC));
@@ -1522,7 +1522,7 @@ apply_and_report_effect_scaled_damage,routine,OVL_009E_1344,,proven,src/recovere
     cmp8(c, mode, 5);
     if (mode == 5) {
         c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_TGT));",docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md,"| `OVL_009E_1344` | Deals damage to a record and reports it (""takes n points of damage"", ""Goes Down"", ""is killed""). | `+134Eh` stores the damage in `DS:6818`, which effect handlers called at `+135Bh` may scale or clear before it is read at `+1376h`/`+1380h` ([U38_EFFECT_CLEAR_264B_CPU.md](U38_EFFECT_CLEAR_264B_CPU.md)); the flag byte `DS:6819` chooses ""from Fire"", ""from Cold"" and so on (`+13E4h`, `+14A8h`; [U38_HELPER_CLUSTER_CPU.md](U38_HELPER_CLUSTER_CPU.md)). `+1500h` and `+15FBh` compare the mode byte `DS:49F3` with 5 ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)). `+1563h` and `+1623h` test `C+10Dh` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)), which decides the ""Goes Down"" message and the call of the death animation at `+1631h`. |",00B0:007F,,"Latches pending damage, lets effect handlers modify it, then calls record-damage application and reporting/cleanup paths as reached. Ingress: docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md:61; src/recovered/overlay_u38_handler_176f_dos16.c:123-133. Scope: Distinct from lower-level RES_00BA_2228 and from the attack result formatter; not all inputs deal nonzero damage or lead to a state change.",,,
-remove_effects_for_sixteen_table_keys,routine,OVL_009E_100A,,proven,src/recovered/overlay_u9e_handler_100a_dos16.c,"/* Loop byte at bp-1 from 1 through 0x10 inclusive. */
+remove_effects_for_sixteen_table_keys,routine,OVL_009E_100A,,proven,src/game/spells/remove_effects_for_sixteen_table_keys.c,"/* Loop byte at bp-1 from 1 through 0x10 inclusive. */
     wr8(m, c->ss, (uint16_t)(c->bp - BP_M01), 1);
     for (;;) {
         /* Push far pointer [bp+6], ds:[0x0C13 + idx], and 0:0 to call_near_0026. */
@@ -1570,7 +1570,7 @@ set_incapacitation_status_and_clear_active_marker,routine,OVL_0038_0058,,proven,
     push_frame_far_pointer(m, c, ITEM);   /* [bp+0xE],[bp+0xC]: pointer slot is 0xC */
     if (!call_00B0_002F(m, c, 0x00D3))
         return false;",docs/re/U_MIXED_HELIUM_1_IDENTITIES.md,"| `OVL_0038_0058` | Takes a character out of action | Unless C+10Ch is already 6, 7 or 8: stores its argument there, clears C+10Dh, the byte that decides whether `RES_00BA_23DB` counts the record ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)), and clears C+11Bh. Compares the mode byte `DS:49F3` with 5; otherwise passes the active character `DS:5D92` to `00BA:0767` | +008Ah..+009Bh; +00A3h, +00ABh, +00B4h; +00F3h..+0102h |",,,"When admitted, sets the character status byte +10C from the argument and zeros +10D and +11B; calls message and effect/combat cleanup paths. Ingress: src/recovered/overlay_u38_handler_1545_dos16.c:89-98; src/recovered/overlay_u38_handler_1cad_dos16.c:194-202. Scope: Existing status values 6/7/8 bypass the status-change path; not synonymous with death, nor the separate U9E +0F06 path.",,,
-clear_first_matching_active_character_spell_slot,routine,RES_00BA_148B,,proven,src/recovered/resident_00ba_148b_dos16.c,"ENTER_FRAME(m, c, 2);
+clear_first_matching_active_character_spell_slot,routine,RES_00BA_148B,,proven,src/game/spells/clear_first_matching_active_character_spell_slot.c,"ENTER_FRAME(m, c, 2);
     frame_store8(m, c, LOCAL_INDEX, 0);
     for (;;) {
         uint8_t index = frame_byte(m, c, LOCAL_INDEX);
@@ -1595,7 +1595,7 @@ for the argument low byte. A miss writes no record slot. Stack
 locals, the pointer reload before the clear, and the return pair
 retain their original aliasing. The final counter comparison
 produces 1 or 2, clearing the six arithmetic flags in either case.",00BA:148B,,Scans the active character's spell bytes at +17..+2B and clears only the first matching byte. Ingress: docs/re/RES_00BA_SPELL_SLOT_CLEAR_148B_CPU.md:3-7; src/recovered/overlay_u9e_handler_1344_dos16.c:230-232. Scope: A miss writes no record slot. This does not itself decide why a spell is lost or remove duplicates.,,,
-attach_effect_node_with_conditional_replacement,routine,OVL_009E_1656,,proven,src/recovered/overlay_u9e_handler_1656_dos16.c,"static bool update_entry(machine *m, cpu *c)
+attach_effect_node_with_conditional_replacement,routine,OVL_009E_1656,,proven,src/game/spells/attach_effect_node_with_conditional_replacement.c,"static bool update_entry(machine *m, cpu *c)
 {
     push_frame_far_pointer(m, c, ARG_PTR_16);
     push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp + ARG_KEY)));
@@ -1745,7 +1745,7 @@ apply_petrifying_gaze_with_reflection_check,routine,OVL_0038_1CAD,,proven,src/ga
         if (!call_0AF8_0B0B(m, c, 0x1E59))
             return false;
         return call_near_0058(m, c, 0x1E5D);",docs/re/U_MIXED_HELIUM_5_IDENTITIES.md,"| `OVL_0038_1CAD` | Unit 0x38 effect handler | Copies the pointer at +0Ah/+0Ch behind the runtime pointer `C+108h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) to `DS:6826/6828`; X is what it points to. Loads ""gazes..."" and calls `00BA:16EC`, passes 12h to `00BA:19DE`, and passes what `03E0:005C` and `03E0:0061` return for C and for X, 4 and 2Dh to `00BA:1A29`. Asks `RES_00BA_2199` for a node with key 7Fh in the effect list of C ([EFFECT_LIST_NODE.md](EFFECT_LIST_NODE.md)). If there is one, walks the list whose head is at X+C8h by the pointer at +2Ah. At a node whose byte +34h is not 0 and that has 76h in byte +2Fh, +30h or +31h, loads ""reflects it!"", calls `00BA:16EC` for X and `00BA:1A29` in the other direction, writes the pointer to C to `DS:6826/6828`, reads the next pointer at +2Ah once more and ends the walk. Passes the record at `DS:6826/6828`, 1 and 0 to `00B0:0043` and, if that returns 0, passes the record, 7 and ""is Stoned"" to unit 0x38 `+0058` | +1CB3h..+1CC6h; +1CCAh..+1D2Ch; +1D31h..+1D48h; +1D4Fh..+1E25h; +1E28h..+1E5Ah |",0041:0179,,"Gaze effect looks up the runtime-linked target, conditionally redirects it through a reflection path, runs the save check and can apply the documented stone status. Ingress: docs/re/U_MIXED_HELIUM_5_IDENTITIES.md:39; docs/re/u9e_dispatch_handlers.json:1207-1214. Scope: No named item type, bit identity, specific creature or player trigger; reflection and petrification are conditional.",,,
-apply_poison_save_failure_effect,routine,OVL_0038_1545,,proven,src/recovered/overlay_u38_handler_1545_dos16.c,"/* 1562-1571: the lookup call. */
+apply_poison_save_failure_effect,routine,OVL_0038_1545,,proven,src/game/spells/apply_poison_save_failure_effect.c,"/* 1562-1571: the lookup call. */
     push_record_pointer(m, c);
     push_al(m, c, 0);
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp + 6)));
@@ -1795,7 +1795,7 @@ apply_poison_save_failure_effect,routine,OVL_0038_1545,,proven,src/recovered/ove
     if (!call_0AF8_0B0B(m, c, 0x15D4))
         return false;
     return call_near_0058(m, c, 0x15D8);",docs/re/U_MIXED_HELIUM_2_IDENTITIES.md,"| `OVL_0038_1545` | Poison effect | Through runtime pointer `C+108h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)), copies `+0Ah/+0Ch` into `DS:6826/6828` and passes it to `00B0:0043`. If AL is 0, loads ""is Poisoned"", calls `00B0:0052`, loads ""is killed"", and calls unit 0x38 `+0058` | +154Bh..+155Eh; +1562h..+1578h; +157Ah..+15D5h |",,,"Reads the character's runtime-linked target, calls the indexed save routine, and on failure emits poison notice and dispatches killed-status handling. Ingress: docs/re/U_MIXED_HELIUM_2_IDENTITIES.md:79; docs/re/U_MIXED_HELIUM_2_IDENTITIES.md:108. Scope: This is the shared worker, not a poison-mode wrapper or proof that any particular weapon or creature called it. Caller role uncertainty does not change the operation.",,,
-apply_hold_effect_to_eligible_targets,routine,OVL_0086_1658,,proven,src/recovered/overlay_u86_handler_1658_dos16.c,"/* Call 00B0:0043 with local ptr, [DI+3203], and [BP-7]. */
+apply_hold_effect_to_eligible_targets,routine,OVL_0086_1658,,proven,src/game/spells/apply_hold_effect_to_eligible_targets.c,"/* Call 00B0:0043 with local ptr, [DI+3203], and [BP-7]. */
             push_local_ptr(m, c);
             load_sel_shifted(m, c);
             push_byte_arg(m, c, rd8(m, c->ds, (uint16_t)(c->di + DS_BASE + 3)));
@@ -1962,7 +1962,7 @@ prepare_and_dispatch_breath_area_attack,routine,OVL_0086_30D9,,proven,src/recove
     push_byte_arg(m, c, 0u);
     if (!call_near_295B(m, c, 0x3202u))
         return;",docs/re/U_MIXED_PACKET_9_IDENTITIES.md,"| `OVL_0086_30D9` | identity (a, c): breath attack | Credited `OVL_0086_3413` stores the offset and relocated segment of stub `0096:015B` in `DS:6988h/698Ah` at `+37A7h` and `+37AAh`; see [procedure variables](U86_PROCVARS_3413.md). The attack writes `DS:6DB9h/6DBAh` at `+315Dh` and `+317Ah`, calls the square/area routines including `OVL_0086_295B` at `+31FFh`, and calls credited `OVL_009E_0026` at `+3224h` to remove a node. See the [area-spell argument](U_MIXED_7B5_IDENTITIES.md) for the selected square. `DS:6DE3h` is tested at `+30DFh`. No documented meaning is claimed for `DS:6DB9h`, `DS:6DBAh`, or `DS:6DE3h`. |",0096:015B,,"Installer-bound breath path adjusts the two coordinate bytes, then dispatches both a square operation and the line-area worker before conditional cleanup. Ingress: docs/re/U_MIXED_PACKET_9_IDENTITIES.md:53; src/recovered/overlay_u86_handler_3413_dos16.c:64; docs/re/u9e_dispatch_handlers.json:1262-1269. Scope: The breath label is the documented route; no specific creature, damage subtype, argument-field meanings, or unique target selection claimed.",,,
-apply_square_damage_after_save_and_flag_cell,routine,OVL_0086_28BC,,proven,src/recovered/overlay_u86_handler_28bc_dos16.c,"uint8_t v6 = rd8(m, c->ss, (uint16_t)(c->bp - 6));
+apply_square_damage_after_save_and_flag_cell,routine,OVL_0086_28BC,,proven,src/game/spells/apply_square_damage_after_save_and_flag_cell.c,"uint8_t v6 = rd8(m, c->ss, (uint16_t)(c->bp - 6));
     cmp8(c, v6, 0);
     if (v6 > 0) {
         set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 6)));
@@ -2013,7 +2013,7 @@ apply_square_damage_after_save_and_flag_cell,routine,OVL_0086_28BC,,proven,src/r
             return false;
 
         wr8(m, c->ds, PR_DAMAGE_EFFECT_FLAGS, 0);",docs/re/U_MIXED_7B4_IDENTITIES.md,"| `OVL_0086_28BC` | clear, (a, c) | Takes the combatant record from the slot table DS:65B9 + 4*n (+2910, U3C6_CALLER_10A7_CPU.md, U3C6_SLOT_GETTERS_CPU.md) and damages it after a saving throw; DS:6819 := 0Ch around it, then 0 (+291E, +2950) |",,,"Tests the queried cell class for FFh weight and sets the output flag when it matches; separately resolves a nonzero slot, runs a saving throw and sends its result to damage with DS:6819=0C before clearing it on the returning path. Ingress: docs/re/U_MIXED_7B4_IDENTITIES.md:72; src/recovered/overlay_u86_handler_295b_dos16.c:309-318. Scope: Output flag is not the damage result; no semantic label for flag bits, cell weight, or particular spell.",,,
-trace_and_apply_line_area_effect,routine,OVL_0086_295B,,proven,src/recovered/overlay_u86_handler_295b_dos16.c,"for (;;) {
+trace_and_apply_line_area_effect,routine,OVL_0086_295B,,proven,src/game/spells/trace_and_apply_line_area_effect.c,"for (;;) {
         uint8_t rem = rd8(m, c->ss, (uint16_t)(c->bp - LOC_REM));
         cmp8(c, rem, 0);
         if (rem == 0)
@@ -2125,7 +2125,7 @@ apply_blood_drinking_damage_effect,routine,OVL_0038_176F,,proven,src/game/spells
     if (!call_00BA_2637(m, c, 0x1864))
         return false;
     wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));",docs/re/U_MIXED_HELIUM_2_IDENTITIES.md,"| `OVL_0038_176F` | Sucks blood | Installed in `DS:6954` (`0041:0151`). Indexes `DS:65B9` by byte `+3` of `[BP+8]` (`*4`) into `DS:6826/6828`. Checks `C+10Dh`, the byte that decides whether `RES_00BA_23DB` counts the record ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)), on `[BP+0Ch]` and `DS:6826/6828`. When byte argument `[BP+6]` is not 0, or either record's `C+10Dh` is 0, calls `00B0:002A`; if `[BP+6]` is 0 it also clears `[BP+8]+4`; then, if both `C+10Dh`, read again, are nonzero, it sets `C+108h` byte `+10h` to 1. Otherwise loads ""Sucks some Blood"", calls `00B0:004D` with 1 and 4, clears `DS:6819`, and passes the result r of `00B0:004D` to `00B0:007F`, then calls `00BA:2637`. If `C+10Dh` of the record at `DS:6826/6828` is not 0 and the word at `[BP+8]+1`, shifted right by 4, is above r, subtracts `r<<4` from that word; otherwise calls `00B0:002A` | +1775h..+178Fh; +1793h..+17AEh; +17B0h..+180Ch; +180Fh..+18AAh |",0041:0151,,"Effect callback resolves a combat slot and validates both records, emits the blood-drinking notice, rolls damage and applies it; other branches remove or update effect data. Ingress: docs/re/U_MIXED_HELIUM_2_IDENTITIES.md:49; docs/re/u9e_dispatch_handlers.json:1119-1126. Scope: Does not prove a life-steal heal, a specific monster, or the purpose of the packed node word.",,,
-latch_dice_count_and_roll,routine,OVL_009E_0E2E,,proven,src/recovered/overlay_u9e_handler_0e2e_dos16.c,"push16(m, c, c->bp);
+latch_dice_count_and_roll,routine,OVL_009E_0E2E,,proven,src/game/spells/latch_dice_count_and_roll.c,"push16(m, c, c->bp);
     c->bp = c->sp;
     c->sp = sub16(c, c->sp, 2);
 
@@ -2280,7 +2280,7 @@ resolve_aim_target_and_publish_coordinates,routine,OVL_005E_1E16,,proven,src/rec
     }
 
     set_al(c, rd8(m, c->ss, frame_below(c, LOC_RESULT)));",docs/re/U_MIXED_7B7_IDENTITIES.md,"| `OVL_005E_1E16` | Resolve an aimed square | Loads a slot record from the combatant pointer table `DS:65B9` at `+1FBFh` ([slot getters](U3C6_SLOT_GETTERS_CPU.md)); `+1FC3h` reads record byte 10Eh from that result, not from the argument itself. |",,,"Resolves an aim output by mode, using the aim selector, direct/neighbor handling or repeated candidate search; on success writes the chosen coordinate bytes to DS:6DB9/6DBA and returns one. Ingress: docs/re/U_MIXED_7B7_IDENTITIES.md:80; src/recovered/overlay_u5e_handler_20c3_dos16.c:44-52. Scope: Not necessarily interactive, and a nonzero slot pointer is not required on every success. No interpretation of raw eligibility fields or unique spell/player action.",,,
-collect_spell_target_pointers_by_row_mode,routine,OVL_005E_20C3,,proven,src/recovered/overlay_u5e_handler_20c3_dos16.c,"{
+collect_spell_target_pointers_by_row_mode,routine,OVL_005E_20C3,,proven,src/game/spells/collect_spell_target_pointers_by_row_mode.c,"{
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_OFF));
     wr8(m, c->es, c->di, 1);
     wr8(m, c->ds, 0x6C94, 0);
@@ -2362,7 +2362,7 @@ bytes from DS:6718+3*i to SS:parent-DB+3*i using original forward SYSTEM
 Move semantics. The byte between count and first record is left alone.
 The parent argument is reloaded for every record, so output can alter
 subsequent destinations, saved BP, and the final return address.",,,"Reads the supplied slot's three getter bytes, invokes the builder, then copies count and one-based candidate triplets into the caller-provided parent frame. Ingress: src/recovered/overlay_u5e_handler_3558_dos16.c:65-69; docs/re/U5E_CALLER_32E6.md:34-43. Scope: Does not itself choose an aim target; writes use live parent-frame offsets and may alias later inputs. Distinct from the builder and resident filtered slot list.",,,
-lookup_and_dispatch_member_effect_key,routine,OVL_009E_0160,,proven,src/recovered/overlay_u9e_handler_0160_dos16.c,"static bool body(machine *m, cpu *c)
+lookup_and_dispatch_member_effect_key,routine,OVL_009E_0160,,proven,src/game/spells/lookup_and_dispatch_member_effect_key.c,"static bool body(machine *m, cpu *c)
 {
     c->sp = sub16(c, c->sp, FRAME_SZ);
     wr8(m, c->ss, (uint16_t)(c->bp - 0xE1), 0);
@@ -2619,7 +2619,7 @@ static bool check_target_row(machine *m, cpu *c)
   - A zero `DS:[3209h+16r]` gives result 1.
   - Otherwise, for each listed slot, U31 +0255 runs at that slot's `DS:5F27/5F28` cell. The first nonzero AL gives
     result 0, and all clear gives result 1.",,,"Tests an indexed row and argument; depending on row/flags calls neighbor selection, filters candidates, or tests listed slot origins until a rejection. Ingress: docs/re/OVL_0031_02EB_CPU.md:3-6; src/recovered/overlay_u31_handler_03e4_dos16.c:98-107; src/recovered/overlay_u31_handler_0545_dos16.c:140-149. Scope: No general spell-validity promise or guessed purpose of DS:3207/3208/3209 fields. Some successful paths do not enumerate candidates.",,,
-compute_scaled_target_row_byte,routine,OVL_0086_0729,,proven,src/recovered/overlay_u86_handler_0729_dos16.c,"static bool compute_with_class_value(machine *m, cpu *c)
+compute_scaled_target_row_byte,routine,OVL_0086_0729,,proven,src/game/spells/compute_scaled_target_row_byte.c,"static bool compute_with_class_value(machine *m, cpu *c)
 {
     /* RES_00BA_26C2 takes the index in the pushed AL and returns the class value in AL. */
     push_byte_arg(m, c, frame_byte(m, c, TABLE_INDEX));
@@ -3207,7 +3207,7 @@ step_combatant_and_redraw_position,routine,OVL_005E_0712,,proven,src/recovered/o
     push_byte_arg(m, c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
     push_byte_arg(m, c, 8);
     return call_03E0_0052(m, c, 0x0858);",docs/re/U_MIXED_7B7_IDENTITIES.md,| `OVL_005E_0712` | Move a combatant | Reads slot coordinates from `DS:5F27/5F28` at `+0772h` and `+0784h` ([slot getters](U3C6_SLOT_GETTERS_CPU.md)) before applying movement deltas. |,0068:002F,,"Computes step coordinates and, on its admitted path, writes both slot coordinate bytes and invokes rebuild/redraw. This is the continuing movement call after the separate temporary candidate probe in the input route. Ingress: docs/re/U_MIXED_7B7_IDENTITIES.md:77; src/recovered/overlay_u2f_handler_09df_dos16.c:223-240. Scope: Not a guaranteed movement commit: gates may return before position writes, and follow-up work depends on the state. No particular key assigned.",,,
-test_helplessness_effect_keys,routine,RES_00BA_0B73,,proven,src/recovered/resident_00ba_0b73_dos16.c,"static void res_00ba_0b73(machine *m, cpu *c)
+test_helplessness_effect_keys,routine,RES_00BA_0B73,,proven,src/game/spells/test_helplessness_effect_keys.c,"static void res_00ba_0b73(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 6);
     frame_store8(m, c, LOCAL_ANY_MATCH, 0);
@@ -4867,7 +4867,7 @@ argument word at SS:SP+4. Only its low byte is used. It performs:
    `[BP-1]` before returning it.
 5. Restore BP; read the four-byte far-return frame contiguously; consume
    the return frame and argument, leaving SP advanced by six bytes.",,,"If bit zero of DS:6DE3 is set, increments the local argument byte modulo 256; then zero-extends and halves it, returning AL. Ingress: src/recovered/overlay_u5e_handler_0000_dos16.c:63-67; src/recovered/overlay_u5e_handler_0d23_dos16.c:161-164. Scope: Not a generic ceiling division: FFh with the increment wraps and returns zero. No semantics assigned to the flag byte.",,,
-double_adjusted_character_byte_and_dispatch_effects,routine,OVL_005E_0123,,proven,src/recovered/overlay_u5e_handler_0123_dos16.c,"static bool body(machine *m, cpu *c)
+double_adjusted_character_byte_and_dispatch_effects,routine,OVL_005E_0123,,proven,src/game/spells/double_adjusted_character_byte_and_dispatch_effects.c,"static bool body(machine *m, cpu *c)
 {
     /* keep record field 11Ch in the local byte at bp-2 */
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + 6));
@@ -8220,7 +8220,7 @@ U33:+1403..1433 predicate. AL is one exactly when signed byte a is outside
 0..5 **and** signed byte b is outside 0..10; otherwise AL is zero. AH is
 preserved. The application meaning of these two caller locals is unverified.
 Natural game reach, verified game identity and strict-credit eligibility",,,"Returns one only when both signed low bytes are outside their respective 11- and 6-element coordinate ranges. Ingress: src/recovered/overlay_u33_handler_1577_dos16.c:209-221; src/recovered/overlay_u33_handler_1577_dos16.c:351-362. Scope: Not the ordinary outside-rectangle predicate, which rejects when either axis is outside. The second test is short-circuited when the first is in range.",,,
-compute_selector_roll_or_scaled_table_value,routine,OVL_0086_07D6,,proven,src/recovered/overlay_u86_handler_07d6_dos16.c,"}
+compute_selector_roll_or_scaled_table_value,routine,OVL_0086_07D6,,proven,src/game/spells/compute_selector_roll_or_scaled_table_value.c,"}
     c->ax = (uint16_t)get_al(c);
     c->dx = 0x000A;
     mul16(c, c->dx);
@@ -8312,7 +8312,7 @@ return there. Otherwise the result is one of these statuses:
 - **`CODE`.** A reached site or stub is not in its loaded form.
 - **`CALLEE`.** The chain stopped, for example at its SYSTEM-call cap, and
   `*callee_status` holds its status.",,,"Returns a word selected by the input byte: special dice/scaling cases, a constant for 43h, or a default table base plus table factor times a resident result. Ingress: src/recovered/overlay_u86_handler_12a5_dos16.c:60-71; docs/re/U86_ROLL_VALUE_07D6.md:16-25. Scope: Not exclusively a roll, range, damage or spell duration. The 3Fh case also tests the live game mode; no value semantics guessed from its users.",,,
-dispatch_12h_character_pair_update_and_effect_append,routine,OVL_0086_12A5,,proven,src/recovered/overlay_u86_handler_12a5_dos16.c,"static void select_second(machine *m, cpu *c)
+dispatch_12h_character_pair_update_and_effect_append,routine,OVL_0086_12A5,,proven,src/game/spells/dispatch_12h_character_pair_update_and_effect_append.c,"static void select_second(machine *m, cpu *c)
 {
     static const uint8_t second[6] = { 0, 1, 0x33, 0x4C, 0x5B, 0x64 };
     for (uint8_t n = 1; n <= 6; n++) {
@@ -8376,7 +8376,7 @@ static bool body(machine *m, cpu *c)
     if (get_al(c) != 0 && !show_text(m, c))
         return false;
     return append_effect(m, c);",docs/re/U_MIXED_HELIUM_4_IDENTITIES.md,"| `OVL_0086_12A5` | Handler of spell ID 12 | Sets `DS:4844` to 12h. Passes the current spell ID `DS:681B` ([DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md)) to `00BA:26C2` and for a returned byte of 1 to 6 sets `DS:4845` to 0, 1, 33h, 4Ch, 5Bh or 64h; for any other it leaves `DS:4845` alone. Passes the first target `DS:6C95/6C97` ([U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md)), both bytes and a frame address to `00B0:007A`; if that returns nonzero, loads ""is stronger"" and calls `00BA:16EC`. Passes the spell ID to unit 0x86 `+07D6` and the target, 0Ch, the word it returns, the frame byte and 1 to `00B0:0052` | +12ABh; +12B0h..+12F4h; +12F9h..+1315h; +1317h..+1334h; +1339h..+1354h |",0096:0084,,"Sets the first byte of a pair to 12h, conditionally updates its other byte, calls the pair worker for the first target, conditionally shows a notice and dispatches effect append with a computed word. Ingress: docs/re/u9e_dispatch_handlers.json:88-92; docs/re/U_MIXED_HELIUM_4_IDENTITIES.md:35-47. Scope: 12h is the fixed pair byte here, not a claimed spell ID in the name. The other byte can retain its old value and the notice can be skipped; ingress is static dispatch-table evidence.",,,
-update_character_byte_pair_and_encode_displaced_value,routine,OVL_009E_115C,,proven,src/recovered/overlay_u9e_handler_115c_dos16.c,"uint16_t ptr_e = les(m, c, c->ss, (uint16_t)(c->bp + 0x0e));
+update_character_byte_pair_and_encode_displaced_value,routine,OVL_009E_115C,,proven,src/game/spells/update_character_byte_pair_and_encode_displaced_value.c,"uint16_t ptr_e = les(m, c, c->ss, (uint16_t)(c->bp + 0x0e));
     c->di = ptr_e;
     set_al(c, rd8(m, c->es, (uint16_t)(ptr_e + 0x10)));
     wr8(m, c->ss, (uint16_t)(c->bp - 0x0a), get_al(c));
@@ -8485,7 +8485,7 @@ the node's old payload is decoded into the live old-pair locals. It writes
 the requested pair to the member, calls the complete resident +0BB8 chain,
 encodes the retained old-pair locals through actual +10E4, writes the
 result, and returns AL=1. Restored BP, return IP/CS and RETF 12 cleanup",00B0:007A,,"Compares requested and current character byte pairs. On an admitted update it can decode a matching list node and store the old encoded value there, writes record bytes +10h/+16h and emits the retained old-pair encoding to the output byte. Ingress: src/recovered/overlay_u86_handler_12a5_dos16.c:82-94; docs/re/U9E_CHARACTER_PAIR_115C_CPU.md:33-45. Scope: Rejection instead emits the adjusted requested encoding while leaving the pair unchanged for disjoint state. Not a universal strength effect, and linked-node replacement is conditional.",,,
-decode_node_byte_into_two_output_bytes,routine,OVL_009E_110D,,proven,src/recovered/overlay_u9e_handler_110d_dos16.c,"static void convert_byte(machine *m, cpu *c)
+decode_node_byte_into_two_output_bytes,routine,OVL_009E_110D,,proven,src/game/spells/decode_node_byte_into_two_output_bytes.c,"static void convert_byte(machine *m, cpu *c)
 {
     store_byte(m, c, ARG_A, 0);
     load_pointer(m, c, ARG_C);
@@ -8524,7 +8524,7 @@ operand reads across offset `FFFF` follow the already recovered
 The translation executes all 79 bytes, including saved `BP`, every `LES`,
 ES byte writes, final AX/flags and `RETF 12`. Invalid API inputs return
 before memory mutation; this host guard is outside DOS parity.",00B0:0075,,"Clears one output, masks the source node +3 byte with 7Fh and writes it to the other output; then branches on its live value to split the encoding into the output pair. Ingress: src/recovered/overlay_u9e_handler_115c_dos16.c:132-142; src/recovered/overlay_u38_handler_04ba_dos16.c:29-37. Scope: Includes byte wrapping and rereads if pointers alias. No inferred identity or units for either decoded byte.",,,
-encode_byte_pair_with_12h_selector,routine,OVL_009E_10E4,,proven,src/recovered/overlay_u9e_handler_10e4_dos16.c,"static void ovl_009e_10e4(machine *m, cpu *c)
+encode_byte_pair_with_12h_selector,routine,OVL_009E_10E4,,proven,src/game/spells/encode_byte_pair_with_12h_selector.c,"static void ovl_009e_10e4(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 2);
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, ARG_8));
@@ -8944,7 +8944,7 @@ DS:6DCA and DS:6DC8 at x12 and x15 in their selected colors. The separator at
 CS:05EE prints at x14 and x17 in color 10. The final field at x18 uses color
 index 2 and the low byte of the wrapping word expression
 10*DS:6DC6+DS:6DC4. The formatter zero-prefixes single digits and returns the",,,"Initializes per-field color words, marks the selected entry, then formats and prints three fields derived from the rest time counters. Ingress: src/recovered/overlay_u7d_handler_0c9a_dos16.c:161-167; src/recovered/overlay_u7d_handler_0871_dos16.c:62-65. Scope: Selection is a signed byte index, not bounds-checked; some indices do not correspond to a displayed field. Formatting uses live low bytes, not a general time formatter.",,,
-scribe_item_spell_or_scan_pending_scribing,routine,OVL_007D_09E7,,proven,src/recovered/overlay_u7d_handler_09e7_dos16.c,"static bool process_slot(machine *m, cpu *c)
+scribe_item_spell_or_scan_pending_scribing,routine,OVL_007D_09E7,,proven,src/game/spells/scribe_item_spell_or_scan_pending_scribing.c,"static bool process_slot(machine *m, cpu *c)
 {
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 2)));
     set_ah(c, xor8(c, get_ah(c), get_ah(c)));
@@ -9075,7 +9075,7 @@ static bool body(machine *m, cpu *c)
     wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
     return true;",docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md,"| `OVL_007D_09E7` | Copies spells from the items of a record into its spell book (""has scribed""), or reports the next one that is waiting. | Walks the item list from `C+C8h` by the pointer at `+2Ah` (`+09F4h`, `+0AEAh`; [OVL_0023_0239_CPU.md](OVL_0023_0239_CPU.md)) and reads the item bytes `+3Ch` to `+3Eh` above 80h (`+0A4Ah`; the item effect bytes, [OVL_009E_0000_INDEX_REACHABILITY.md](OVL_009E_0000_INDEX_REACHABILITY.md)). `+0AB0h` takes the spell off the item through `0086:328A` ([U86_ITEM_SPELL_CLEAR_328A_CPU.md](U86_ITEM_SPELL_CLEAR_328A_CPU.md)). When the byte behind `[BP+6]` is already set, `+0A75h` returns the spell's byte at `DS:31FB` + 16 * ID ([U86_LIST_BUILD_059C_CPU.md](U86_LIST_BUILD_059C_CPU.md)). The byte `C+32h` + ID written at `+0A9Bh` has no document. |",,,"Walks eligible inventory nodes and spell bytes above 80h. A clear caller flag allows a spell-book write, item-spell clear call, notice and flag update; a set flag reads the indexed spell-table byte and stops on a nonzero result. Ingress: src/recovered/overlay_u7d_handler_0b0a_dos16.c:79-91; src/recovered/overlay_u7d_handler_0bb2_dos16.c:17-29. Scope: Zero table bytes do not stop the scan. The operation neither transfers the whole item nor guarantees any eligible spell. The two modes do not share a single Boolean success return.",,,
-tick_party_scribe_and_memorize_delays,routine,OVL_007D_0B0A,,proven,src/recovered/overlay_u7d_handler_0b0a_dos16.c,"static bool loop(machine *m, cpu *c)
+tick_party_scribe_and_memorize_delays,routine,OVL_007D_0B0A,,proven,src/game/spells/tick_party_scribe_and_memorize_delays.c,"static bool loop(machine *m, cpu *c)
 {
     for (;;) {
         /* MOV AX,WORD [BP-6] ; OR AX,WORD [BP-4] ; JNE, else JMP to the epilogue */
@@ -9132,7 +9132,7 @@ tick_party_scribe_and_memorize_delays,routine,OVL_007D_0B0A,,proven,src/recovere
         wr16(m, c->ss, slot(c, PTR_SEG), c->dx);
         wr8(m, c->ss, slot(c, COUNTER), inc8(c, rd8(m, c->ss, slot(c, COUNTER))));
     }",docs/re/U_MIXED_HELIUM_1_IDENTITIES.md,"`OVL_001C_2F2D` calls `OVL_001C_179B` after `CMP AL,24h` at +3079h. `OVL_007D_0C9A` calls `OVL_007D_0BB2` right after its call of credited `OVL_007D_0B0A` at +0DC3h.",,,"Decrements each per-member delay byte. When it becomes zero and the member's +2C is zero, calls the scribe handler, falls back to the memorize handler on zero, then stores three times the resulting byte as a low byte. Ingress: src/recovered/overlay_u7d_handler_0c9a_dos16.c:175-181. Scope: Decrement is unconditional and zero wraps to FFh. A helper call does not guarantee completion of a spell, and the byte roles are derived only from the paired rest path.",,,
-complete_or_scan_pending_memorization_slots,routine,OVL_007D_0925,,proven,src/recovered/overlay_u7d_handler_0925_dos16.c,"/* 095Fh: byte at bp-2 = byte at DS:( (AX<<4) after masking )+31FBh */
+complete_or_scan_pending_memorization_slots,routine,OVL_007D_0925,,proven,src/game/spells/complete_or_scan_pending_memorization_slots.c,"/* 095Fh: byte at bp-2 = byte at DS:( (AX<<4) after masking )+31FBh */
 static void byte_via_shift(machine *m, cpu *c)
 {
     target_from_local3(m, c);
@@ -9234,7 +9234,7 @@ static void ovl_007d_0925(machine *m, cpu *c)
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_2)));
     wr8(m, c->ss, (uint16_t)(c->bp - LOCAL_1), get_al(c));
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - LOCAL_1)));",docs/re/U_MIXED_HELIUM_4_IDENTITIES.md,"| `OVL_007D_0925` | Works on the pending spell slots | Goes through the 21 spell slots `C+17h` to `C+2Bh` ([RES_00BA_SPELL_SLOT_CLEAR_148B_CPU.md](RES_00BA_SPELL_SLOT_CLEAR_148B_CPU.md)) of the record at `[BP+0Ah]` as long as a frame byte is 0, and looks at slots above 7Fh. If the byte behind the pointer at `[BP+6]` is not 0, it sets the frame byte from `DS:31FBh` + 10h * the low seven bits of the slot. If it is 0, it lowers the slot by 80h, calls unit 0x7D `+05F0`, loads ""has memorized"", passes the record, the text and the slot, read again, to `0096:0048`, and sets the byte behind `[BP+6]` to 1. Returns the frame byte | +092Bh..+0954h, +09C6h..+09C9h; +0956h..+097Bh; +0980h..+09C2h; +09CCh..+09D2h |",,,"Scans 21 record spell slots for bytes above 7Fh. With clear caller flag it subtracts 80h, requests the notice and sets the flag; with set flag it reads the indexed spell-table byte and stops on nonzero. Ingress: src/recovered/overlay_u7d_handler_0b0a_dos16.c:86-91; src/recovered/overlay_u7d_handler_0bb2_dos16.c:17-29. Scope: A newly set flag can change the mode later in the same scan. A zero table value can continue scanning; no live memorization completion is asserted.",,,
-step_party_spell_countdowns_at_tick_threshold,routine,OVL_007D_0BB2,,proven,src/recovered/overlay_u7d_handler_0bb2_dos16.c,"static bool body(machine *m, cpu *c)
+step_party_spell_countdowns_at_tick_threshold,routine,OVL_007D_0BB2,,proven,src/game/spells/step_party_spell_countdowns_at_tick_threshold.c,"static bool body(machine *m, cpu *c)
 {
     c->sp = sub16(c, c->sp, LOCAL_SIZE);
 
@@ -9728,7 +9728,7 @@ run_camp_menu_and_restore_mode,routine,OVL_006A_1E6F,,proven,src/recovered/overl
     if (!call_00BA_17E3(m, c, 0x1FCE))
         return false;
     return call_03C5_002F(m, c, 0x1FD3);",docs/re/U_MIXED_HELIUM_3_IDENTITIES.md,"| `OVL_006A_1E6F` | Camp menu | Saves the mode byte `DS:49F3` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) and sets it to 2, and clears `DS:6DD8`. Loads ""The party makes camp..."". Until the byte behind the pointer at `[BP+6]` is not 0 or `0AF8:0DC0` accepts the last key, loads ""Camp: "", calls `03C5:002A` and, unless that call stored a value other than 0 for its last argument, chooses by the key: S loads ""Quit TO DOS "" and on answer Y calls `0899:0000`; V calls `0085:0039`; M, R and A call near +13F1h, +077Ah and +1C59h. At the end clears `DS:6DB5` and `DS:6DB7` and restores `DS:49F3` | +1E75h..+1E82h; +1EBAh; +1ED8h..+1FAFh; +1FB6h..+1FC1h |",0075:0025,,"Saves current mode, sets camp mode, reads and routes camp choices, then clears the target pair and restores mode on the cleanup path. Ingress: src/recovered/overlay_u1c_handler_2dd3_dos16.c:24-38. Scope: Menu choices can call nonreturning dependencies. No guarantee a specific command is chosen, mode is always restored, or player ingress is unique.",,,
-run_camp_magic_command_menu,routine,OVL_006A_13F1,,proven,src/recovered/overlay_u6a_handler_13f1_dos16.c,"static bool read_key(machine *m, cpu *c)
+run_camp_magic_command_menu,routine,OVL_006A_13F1,,proven,src/game/spells/run_camp_magic_command_menu.c,"static bool read_key(machine *m, cpu *c)
 {
     push_local_address(m, c, TEXT);
     push_cs_pointer(m, c, 0x13D2);
@@ -10199,7 +10199,7 @@ static bool body(machine *m, cpu *c)
 
     push_ds_ptr(m, c, DS_PTR_5D92);
     return call_00BA_0767(m, c, 0x1A08);",docs/re/U_MIXED_HELIUM_7B3_IDENTITIES.md,"| `OVL_006A_18E5` | ""Drop from party?"" for the active character; for the last member it offers ""quit TO DOS"" instead. | `+18EFh`..`+190Ch` read the next pointer `C+104h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) of `DS:5D92` and compare the active character with the party head `DS:5D96/5D98` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)), which chooses the question. `+1991h` tests `C+10Dh` and chooses ""bids you farewell"" or ""is dumped in a ditch"". On ""Y"" `+19E5h` calls unit 0x6C `+3291h`, which unlinks and releases the record ([U6C_RECORD_UNLINK_3291_CPU.md](U6C_RECORD_UNLINK_3291_CPU.md)). |",,,"Compares the active record to the party head and checks its successor; the sole-member branch confirms a quit path, while the other branch confirms drop, selects a farewell notice, and calls the removal worker and display cleanup. Ingress: src/recovered/overlay_u6a_handler_1c59_dos16.c:155-162. Scope: Confirmation may decline and no removal is guaranteed. The quit path is separate from ordinary drop; no meanings inferred from the farewell-selection byte.",,,
-select_and_mark_scroll_spells_for_scribing,routine,OVL_006A_0B5B,,proven,src/recovered/overlay_u6a_handler_0b5b_dos16.c,"static bool mark_slot_in_nodes(machine *m, cpu *c)
+select_and_mark_scroll_spells_for_scribing,routine,OVL_006A_0B5B,,proven,src/game/spells/select_and_mark_scroll_spells_for_scribing.c,"static bool mark_slot_in_nodes(machine *m, cpu *c)
 {
     set_al(c, rd8(m, c->ss, frame_below(c, LOC_SLOT)));
     set_ah(c, 0);
@@ -10286,7 +10286,7 @@ select_and_mark_scroll_spells_for_scribing,routine,OVL_006A_0B5B,,proven,src/rec
     }
     return true;
 }",docs/re/U_MIXED_7B5_IDENTITIES.md,"| `OVL_006A_0B5B` | ""Scribe These Spells?"": marks scroll spells of the active character for scribing. | Refuses a spell when `+0C43h` finds the byte `C+32h` + spell ID set (the spells already known) and when `+0D2Fh` finds the matrix byte at `C+B1h` for the spell's row at `DS:31FAh`/`DS:31FBh` not above 0 (`+0D0Ah`, `+0D1Ch`; both in [U86_LIST_BUILD_059C_CPU.md](U86_LIST_BUILD_059C_CPU.md)). Walks the item list from `C+C8h` by `+2Ah` (`+0C65h`; [OVL_0023_0239_CPU.md](OVL_0023_0239_CPU.md)) and at `+0D8Fh` sets bit 7 of the matching item byte among `+3Ch` to `+3Eh` ([U86_ITEM_SPELL_CLEAR_328A_CPU.md](U86_ITEM_SPELL_CLEAR_328A_CPU.md)). |",,,"Runs the scribe selection and confirmation flow; checks known or already-marked spells and the spell-row availability byte, then sets the high bit of the matching inventory spell byte on the admitted path. Ingress: src/recovered/overlay_u6a_handler_13f1_dos16.c:69-76. Scope: A mark is pending scribing, not transfer into the spell book. Selection can be declined and a match may be absent. The availability byte is checked for zero, not claimed signed positive.",,,
-select_and_queue_spells_for_memorization,routine,OVL_006A_090A,,proven,src/recovered/overlay_u6a_handler_090a_dos16.c,"/* Store ([bp - 4] + 0x80) into the first zero byte at [5D92] + 0x17 + i, then call near 0824. */
+select_and_queue_spells_for_memorization,routine,OVL_006A_090A,,proven,src/game/spells/select_and_queue_spells_for_memorization.c,"/* Store ([bp - 4] + 0x80) into the first zero byte at [5D92] + 0x17 + i, then call near 0824. */
 static bool record_selection(machine *m, cpu *c)
 {
     uint16_t off = slot_table_off(m, c);
@@ -10428,7 +10428,7 @@ show_spell_list_and_return_selection,routine,OVL_0077_299C,,proven,src/recovered
 
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
     return true;",docs/re/U_MIXED_HELIUM_3_IDENTITIES.md,"| `OVL_0077_299C` | Heads and shows a spell list | Chooses by byte argument `[BP+10h]` one of ""in Memory"", ""in Spell Book"", ""on Scroll"", ""on Scrolls"", ""to choose from"", ""to be memorized"" and ""to be scribed"", or an empty text (+2A57h) for a value above 6. Stores the result of `0096:002A` through the pointer at `[BP+6]`; if it is 0, returns 0. If the word behind the pointer at `[BP+0Ah]` is negative, passes the active character to `00BA:1816`, reads the name length `C+00h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) of the active character, adds 4, joins ""Spells "" and the chosen text into one string in the frame (`0AF8:0B0B`, `0AF8:0B98`), and passes the sum, 1, 0Ah and that string to `0709:0626`. Returns the result of `0096:0025` | +29A3h..+2A57h; +2A5Bh..+2A73h, +2B00h; +2A76h..+2AE8h; +2AEDh..+2B04h |",0085:005C,,"Chooses a heading from the kind byte, asks the list builder, writes that result through the caller byte cell, and returns zero when the reread is zero. Otherwise optionally prints the heading and returns AL from the list selector. Ingress: src/recovered/overlay_u6a_handler_04a1_dos16.c:35-43; src/recovered/overlay_u77_handler_1a8a_dos16.c:154-166. Scope: Heading redraw is gated by the caller word being negative. The byte cell indicates the builder result, separate from the returned selection; no guarantee a spell is selected.",,,
-select_and_dispatch_memorized_spell,routine,OVL_006A_04A1,,proven,src/recovered/overlay_u6a_handler_04a1_dos16.c,"static bool body(machine *m, cpu *c)
+select_and_dispatch_memorized_spell,routine,OVL_006A_04A1,,proven,src/game/spells/select_and_dispatch_memorized_spell.c,"static bool body(machine *m, cpu *c)
 {
     wr8(m, c->ss, (uint16_t)(c->bp - 4), 0);
     wr16(m, c->ss, (uint16_t)(c->bp - 2), 0xFFFF);
@@ -10506,7 +10506,7 @@ select_and_dispatch_memorized_spell,routine,OVL_006A_04A1,,proven,src/recovered/
     cmp8(c, b4, 0);
     if (b4 != 0)
         return call_00BA_27D9(m, c, 0x056A);",docs/re/U_MIXED_7B4_IDENTITIES.md,"| `OVL_006A_04A1` | Shows the memorized spells and hands the chosen one to unit 0x86 +0C20h, which casts it. The words DS:6DB5/6DB7 that it clears have no documented meaning; it reads no field itself. |",0075:002A,,"Clears the target pair, checks the casting gate, asks the memorized-spell list, and hands a nonzero choice to 0096:0039 with a local result cell. Zero choices branch to cancel or notice handling. Ingress: src/recovered/overlay_u6a_handler_13f1_dos16.c:66-74; src/game/map/dispatch_exploration_map_keys.c:151-155. Scope: This is a dispatcher, not proof of a spell effect, successful cast, or unique ingress. Clear occurs even if the precheck refuses casting.",,,
-check_spell_action_and_report_refusal,routine,OVL_006A_036C,,proven,src/recovered/overlay_u6a_handler_036c_dos16.c,"static bool body(machine *m, cpu *c)
+check_spell_action_and_report_refusal,routine,OVL_006A_036C,,proven,src/game/spells/check_spell_action_and_report_refusal.c,"static bool body(machine *m, cpu *c)
 {
     wr8(m, c->ss, (uint16_t)(c->bp - 0x2A), 0);
 
@@ -10575,7 +10575,7 @@ check_spell_action_and_report_refusal,routine,OVL_006A_036C,,proven,src/recovere
 
     set_al(c, rd8(m, c->ss, (uint16_t)(c->bp - 1)));
     return true;",docs/re/U_MIXED_HELIUM_5_IDENTITIES.md,"| `OVL_006A_036C` | Tests the active character and loads a refusal | Starts with an empty text. If its byte argument is 1 and the window-0 word +1CAh ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) is not 0, takes ""cannot cast spells in this area"". Otherwise, if C+10Ch of the active character `DS:5D92` is 1 or its `C+10Dh` ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)) is 0, takes ""is in no condition to "" and adds ""cast any spells"", ""memorize spells"" or ""scribe any scrolls"" for the argument 1, 2 or 3. Returns 1 if the text is still empty. Otherwise passes the active character and the text to `00BA:16EC` and returns 0 | +0373h..+039Ch; +039Fh..+03C8h; +03CDh..+0453h; +0458h..+0480h |",,,"For cast mode first checks the area word; otherwise checks active-record bytes and builds the applicable cast, memorize or scribe refusal. An empty message returns AL=1; nonempty prints it and returns zero on normal completion. Ingress: src/recovered/overlay_u6a_handler_04a1_dos16.c:27-36; src/recovered/overlay_u6a_handler_090a_dos16.c:175-184; src/recovered/overlay_u6a_handler_0b5b_dos16.c:221-229. Scope: This is the precheck, not a guarantee that a spell action succeeds. Unknown modes do not necessarily select one of the three action suffixes.",,,
-dispatch_item_spell_and_conditionally_consume,routine,OVL_0077_1A8A,,proven,src/recovered/overlay_u77_handler_1a8a_dos16.c,"static bool body(machine *m, cpu *c)
+dispatch_item_spell_and_conditionally_consume,routine,OVL_0077_1A8A,,proven,src/game/spells/dispatch_item_spell_and_conditionally_consume.c,"static bool body(machine *m, cpu *c)
 {
     wr16(m, c->ss, frame_below(c, LOC_WORD_3), 0xFFFF);
     wr8(m, c->ds, 0x6DBF, 0);
@@ -12216,7 +12216,7 @@ display_memorization_capacity_by_spell_level,routine,OVL_006A_05A4,,proven,src/r
             return true;
         wr8(m, c->ss, (uint16_t)(c->bp - LOC_I), inc8(c, i));
     }",docs/re/U_MIXED_7B5_IDENTITIES.md,"| `OVL_006A_05A4` | ""can memorize:"": shows how many cleric and magic-user spells the active character can memorize. | `+061Dh`/`+0625h` read the active character `DS:5D92` ([OVL_0023_0239_CPU.md](OVL_0023_0239_CPU.md)) at `C+B1h` + 3 * class + level, the matrix that the spell list builder tests ([U86_LIST_BUILD_059C_CPU.md](U86_LIST_BUILD_059C_CPU.md)); a 0 there is shown as a blank, otherwise the number that `+05DAh` fetched before is shown. |",,,"Builds two rows of three formatted remaining-capacity values using 025C, blanks a cell when its underlying matrix byte is zero, and prints the admitted rows, returning the any-cell flag. Ingress: src/recovered/overlay_u6a_handler_090a_dos16.c:130-143. Scope: The flag describes nonzero matrix cells, not whether the computed remaining values are all positive. This is a display pass, not spell-slot allocation.",,,
-subtract_matching_spell_slots_from_capacity,routine,OVL_006A_025C,,proven,src/recovered/overlay_u6a_handler_025c_dos16.c,"static bool descriptor_matches(machine *m, cpu *c, uint16_t column, int selector_slot)
+subtract_matching_spell_slots_from_capacity,routine,OVL_006A_025C,,proven,src/game/spells/subtract_matching_spell_slots_from_capacity.c,"static bool descriptor_matches(machine *m, cpu *c, uint16_t column, int selector_slot)
 {
     uint16_t offset = live_entry_offset(m, c, INDEX);
     set_al(c, rd8(m, c->es, offset));
@@ -16894,7 +16894,7 @@ static bool body(machine *m, cpu *c)
         return ok;
     return call_001f(m, c);
 }",docs/re/MERGED_C_IDENTITIES_1.md,"| `OVL_0038_2866` | Unit 0x38 effect handler | Passes C and its byte `C+32h` ([CHARACTER_FIELD_032.md](CHARACTER_FIELD_032.md)) to `00B0:008E`. If that returns 0, passes C, 66h, byte +3 behind the pointer at `[BP+8]` and 1 to unit 0x38 `+001F`, and stores the low byte of what that returns in a frame byte that it does not read again | +286Ch..+287Ah; +287Fh..+289Ch |",0041:01CE,,"Calls the get-up helper with the supplied record and its +32 byte. On zero AL requests gated append with key 66h, the byte at +3 behind the other pointer, and word one. Ingress: docs/re/u9e_dispatch_handlers.json:1416-1422; docs/re/MERGED_C_IDENTITIES_1.md:51; src/recovered/overlay_u38_handler_31a2_dos16.c:34 DS:69C0. Scope: No append request on nonzero AL; 001F has a separate gate. Saved AL is not reread by this body. Static ingress only.",,,
-append_effect_payload_if_681fh_clear,routine,OVL_0038_001F,,proven,src/recovered/overlay_u38_handler_001f_dos16.c,"static void ovl_0038_001f(machine *m, cpu *c) {
+append_effect_payload_if_681fh_clear,routine,OVL_0038_001F,,proven,src/game/spells/append_effect_payload_if_681fh_clear.c,"static void ovl_0038_001f(machine *m, cpu *c) {
     push16(m, c, c->bp);
     uint16_t bp = c->sp;
     c->bp = bp;
@@ -17365,7 +17365,7 @@ show_training_notice_and_request_effect_07h,routine,OVL_0038_017F,,proven,src/ga
     push16(m, c, c->ax);
     if (!call_00B0_0052(m, c, 0x01BD))
         return;",docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md,"| `OVL_0038_017F` | Passes the record and a text to `00BA:16EC`, and the record with constants to `00B0:0052`. Reads no field and no DS address |",0041:0039,,"Sends the supplied record and the training notice to the display helper; on return calls the effect-list append helper with key 07h, word A8C0h, and low bytes FFh and 1. Ingress: docs/re/u9e_dispatch_handlers.json:338-344; docs/re/SEVEN_OVERLAY_ROUTINES_IDENTITIES.md:27; src/recovered/overlay_u38_handler_31a2_dos16.c:20 DS:6838. Scope: Notice and append request are separate calls. No training outcome or meaning of the payload word is inferred; static installer only.",,,
-gate_charm_dispatch_and_check_effect_0bh,routine,OVL_0086_11DD,,proven,src/recovered/overlay_u86_handler_11dd_dos16.c,"static bool body(machine *m, cpu *c)
+gate_charm_dispatch_and_check_effect_0bh,routine,OVL_0086_11DD,,proven,src/game/spells/gate_charm_dispatch_and_check_effect_0bh.c,"static bool body(machine *m, cpu *c)
 {
     c->ax = rd16(m, c->ds, 0x6C95);
     c->dx = rd16(m, c->ds, 0x6C97);
@@ -17458,7 +17458,7 @@ gate_charm_dispatch_and_check_effect_0bh,routine,OVL_0086_11DD,,proven,src/recov
     set_al(c, 0);
     push16(m, c, c->ax);
     return call_00B0_0025(m, c, 0x1295);",docs/re/U_MIXED_HELIUM_4_IDENTITIES.md,"| `OVL_0086_11DD` | Handler of spell ID 10 | Reads the first target `DS:6C95/6C97` ([U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md)). If its byte `C+9Fh` or `C+6Ch` is above 1, loads ""is unaffected"" and calls `00BA:16EC`. Otherwise passes the current spell ID `DS:681B` ([DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md)) to `00BA:26C2`, adds 80h times `C+10Eh` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) of the active character `DS:5D92`, taken as a signed byte, to the byte it returns, loads ""is charmed"", and passes the spell ID, that sum, words with 1, 0 and 0 in the low byte, and the text to unit 0x86 `+08C3`. Then passes the target and 0Bh to `00BA:2199` and, if that returns nonzero, calls `00B0:0025` | +11E3h..+1203h; +1205h..+1225h; +1227h..+1262h; +1265h..+1290h |",0096:007F,,"Shows an unaffected notice if the first target's +9F or +6C exceeds one. Otherwise calls the charm-notice operation with the spell byte and a signed-byte-scaled adjustment, then looks up key 0Bh and only on a hit dispatches 00B0:0025. Ingress: docs/re/u9e_dispatch_handlers.json:74-78; docs/re/U_MIXED_HELIUM_4_IDENTITIES.md:44; src/recovered/overlay_u86_handler_3413_dos16.c:25 DS:6BAC. Scope: Does not establish a universal charm outcome, identify raw field meanings or promise the lookup or final call returns. Static installer only.",,,
-show_reduction_notice_after_target_checks,routine,OVL_0086_136E,,proven,src/recovered/overlay_u86_handler_136e_dos16.c,"static bool body(machine *m, cpu *c)
+show_reduction_notice_after_target_checks,routine,OVL_0086_136E,,proven,src/game/spells/show_reduction_notice_after_target_checks.c,"static bool body(machine *m, cpu *c)
 {
     uint8_t available = rd8(m, c->ds, 0x6C94);
     cmp8(c, available, 0);
@@ -17500,7 +17500,7 @@ show_reduction_notice_after_target_checks,routine,OVL_0086_136E,,proven,src/reco
     push_byte_arg(m, c, 1);
     return call_00BA_16EC(m, c, 0x13C8);
 }",docs/re/U_MIXED_HELIUM_3_IDENTITIES.md,"| `OVL_0086_136E` | Reduce | Does nothing if the target count `DS:6C94` ([U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md)) is 0. Passes the target `DS:6C95/6C97` ([U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md)) with 4 and 0 to `00B0:0043`; if the result is 0, with 0Ch to `00B0:006B`; if that is not 0, loads ""has been reduced"" and calls `00BA:16EC` | +1374h..+1379h; +137Bh..+13A4h; +13A6h..+13C3h |",0096:0089,,"No target count skips the body. For a present first target, calls 00B0:0043 with 4 and 0 then, only if zero, calls 00B0:006B with 0Ch. A nonzero second result takes the reduction-notice path. Ingress: docs/re/u9e_dispatch_handlers.json:95-99; docs/re/U_MIXED_HELIUM_3_IDENTITIES.md:54; src/recovered/overlay_u86_handler_3413_dos16.c:25 DS:6BB8. Scope: The caller dispatches checks and notice; no exact field reduction or final outcome is asserted here. Static installer only.",,,
-apply_restoration_quotient_and_update_record_slot,routine,OVL_0086_2C43,,proven,src/recovered/overlay_u86_handler_2c43_dos16.c,"static bool body(machine *m, cpu *c)
+apply_restoration_quotient_and_update_record_slot,routine,OVL_0086_2C43,,proven,src/game/spells/apply_restoration_quotient_and_update_record_slot.c,"static bool body(machine *m, cpu *c)
 {
     c->sp = sub16(c, c->sp, FRAME_SZ);
     c->ax = rd16(m, c->ds, DS_PTR_6C95);
@@ -17629,7 +17629,7 @@ set_rake_parameters_and_dispatch_linked_target,routine,OVL_005E_39D2,,proven,src
         return false;
 
     wr8(m, c->ss, (uint16_t)(c->bp - 1), get_al(c));",docs/re/U_MIXED_HELIUM_4_IDENTITIES.md,"| `OVL_005E_39D2` | Unit 0x5E handler in the same table | Goes on only if `DS:6823` is 2 and the record whose pointer is at +0Ah/+0Ch behind the runtime pointer `C+108h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) has a nonzero byte +10Dh, the byte that decides whether `RES_00BA_23DB` counts it ([RESIDENT_PARTY_COUNT.md](RESIDENT_PARTY_COUNT.md)). Then sets byte +4 behind `C+108h` to 2, `C+114h` and `C+116h` to 2, `C+118h` to 4 and `C+113h` to 0, loads ""Rakes..."", calls `00BA:16EC`, passes C and the pointer at +0Ah/+0Ch to unit 0x5E `+1884`, and passes C to `00BA:2637` | +39D8h..+39F6h; +39F9h..+3A24h; +3A2Ah..+3A45h; +3A4Ah..+3A7Dh |",0068:008E,,"Gates on mode byte two and nonzero linked-record +10D, writes exact parameter bytes, sends the rake notice and calls 1884 with the original and linked record pointers. Then calls 2637 with the original record. Ingress: docs/re/u9e_dispatch_handlers.json:1097-1103; docs/re/U_MIXED_HELIUM_4_IDENTITIES.md:43; src/recovered/overlay_u38_handler_31a2_dos16.c:30 DS:694C. Scope: No claim of a successful hit, field semantics, or linked target reset. 2637 only reached on returning path. Special relocated installer slot only.",,,
-announce_paralysis_and_request_effect_34h,routine,OVL_0038_15EB,,proven,src/recovered/overlay_u38_handler_15eb_dos16.c,"static bool body(machine *m, cpu *c)
+announce_paralysis_and_request_effect_34h,routine,OVL_0038_15EB,,proven,src/game/spells/announce_paralysis_and_request_effect_34h.c,"static bool body(machine *m, cpu *c)
 {
     /* LES DI, PTR [BP+0A] ; LES DI, PTR ES:[DI+0x108]
      * MOV AX, ES:[DI+0A] ; MOV DX, ES:[DI+0C]
@@ -17846,7 +17846,7 @@ static void ovl_0038_1472(machine *m, cpu *c)
 list. The payload is key 62h, word 0, byte FFh, byte 0, followed by a nil
 next pointer. The complete caller composes the raw U9E +0E52/GetMem chain
 and retains its ordered CPU/RAM effects without callbacks.",0041:0115,,"Passes supplied record to effect append with fixed key 62h, word zero, FFh and zero. Ingress: docs/re/u9e_dispatch_handlers.json:943-949; src/recovered/overlay_u38_handler_31a2_dos16.c:27 DS:6914. Scope: Does not test for an existing node or assert payload meanings. Static installer and request only, not guaranteed allocator completion.",,,
-roll_to_remove_eligible_effect_nodes,routine,OVL_0086_2385,,proven,src/recovered/overlay_u86_handler_2385_dos16.c,"static bool body(machine *m, cpu *c)
+roll_to_remove_eligible_effect_nodes,routine,OVL_0086_2385,,proven,src/game/spells/roll_to_remove_eligible_effect_nodes.c,"static bool body(machine *m, cpu *c)
 {
     wr8(m, c->ds, 0x6820, 1);
     push_byte_arg(m, c, rd8(m, c->ds, PR_CURRENT_SPELL_ID));
@@ -17982,7 +17982,7 @@ roll_to_remove_eligible_effect_nodes,routine,OVL_0086_2385,,proven,src/recovered
             return true;
         wr8(m, c->ss, frame_below(c, 0x01), inc8(c, i));
     }",docs/re/U_MIXED_7B4_IDENTITIES.md,"| `OVL_0086_2385` | Dispel handler: may remove the effects of the target and reports ""is affected"". | Takes the target `DS:6C95/6C97` and the target count `DS:6C94` (`+239Ch`, `+23B8h`, `+23BBh`; [U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md)); the pointer read is the first entry in every pass. Walks its effect list from `C+7Fh` by the node's `+5` (`+23C8h`, `+23E5h`) and `+2481h` removes a node, chosen by a percentile roll, through `009E:0026` ([EFFECT_LIST_NODE.md](EFFECT_LIST_NODE.md)). The node byte `+3`, which sets the chance, has no documented meaning. |",0096:00FC,,"Per pass reloads the first target pointer, walks its effect list and admits nodes whose +3 byte is below FFh for threshold calculation. A qualifying percentile result dispatches removal; a local removal-path marker gates the notice. Ingress: docs/re/U_MIXED_7B4_IDENTITIES.md:47-48; src/recovered/overlay_u86_handler_3413_dos16.c:23-32; src/recovered/overlay_u86_handler_3413_dos16.c:29 DS:6C28; src/recovered/overlay_u86_handler_3413_dos16.c:29 DS:6C3C. Scope: Does not index different target pointers per pass. Node byte +3 meaning is unresolved; the marker is not proof of removed-node count or runtime activation. Static installer only.",,,
-roll_against_adjusted_threshold_to_clear_pending_effect,routine,OVL_0038_2915,,proven,src/recovered/overlay_u38_handler_2915_dos16.c,"static void store_adjusted_threshold(machine *m, cpu *c)
+roll_against_adjusted_threshold_to_clear_pending_effect,routine,OVL_0038_2915,,proven,src/game/spells/roll_against_adjusted_threshold_to_clear_pending_effect.c,"static void store_adjusted_threshold(machine *m, cpu *c)
 {
     /* Keep the low byte of base - 5 * (11 - result); both input bytes widen with zeros. */
     frame_store8(m, c, ADJUSTMENT_INPUT, get_al(c));
@@ -18049,7 +18049,7 @@ IP, `[SP+2]` is CS and `[SP+4]` is a word whose low byte is b.
 4. If `DS:6817` is nonzero, or `DS:6819` bit 3 is set, the routine runs
    roll(1, 64h). If AL is not above `[BP-2]`, it then runs helper(0).
 5. `RETF 2`.",,,"Computes threshold as the low byte of base minus 5 × (11 minus the helper result), then rolls one-to-100 only if the pending key is nonzero or state bit three is set. On a roll at most the threshold calls the clear helper with zero. Ingress: src/recovered/overlay_u38_handler_2976_dos16.c:9-18; src/recovered/overlay_u38_handler_2984_dos16.c:9-18. Scope: The threshold wraps and is compared unsigned, not saturated or an assured probability; the prior helper runs even when no roll follows.",,,
-clear_pending_damage_and_effect_for_zero_or_matching_key,routine,OVL_0038_0000,,proven,src/recovered/overlay_u38_handler_0000_dos16.c,"static void ovl_0038_0000(machine *m, cpu *c)
+clear_pending_damage_and_effect_for_zero_or_matching_key,routine,OVL_0038_0000,,proven,src/game/spells/clear_pending_damage_and_effect_for_zero_or_matching_key.c,"static void ovl_0038_0000(machine *m, cpu *c)
 {
     uint8_t arg;
 
@@ -18080,7 +18080,7 @@ which builds a far frame:
 `PUSH BP; MOV BP,SP; CMP BYTE [BP+6],0`. If k is 0, or `DS:6817`, loaded
 into AL and compared with k, equals k, then `DS:6818` := 0 and `DS:6817`
 := 0. Then `POP BP; RETF 2`. The final flags are the last `CMP`'s.",,,"Clears DS:6818 and DS:6817 in that order if the low argument is zero or equals the live pending key; otherwise skips both stores. Ingress: src/recovered/overlay_u38_handler_2915_dos16.c:63-71; src/recovered/overlay_u38_handler_29b6_dos16.c:10-23. Scope: Does not scan or remove any record's effect nodes, and it does not reset the other state bytes.",,,
-filter_sleep_targets_by_rolled_budget,routine,OVL_0086_151B,,proven,src/recovered/overlay_u86_handler_151b_dos16.c,"static bool process_entries(machine *m, cpu *c)
+filter_sleep_targets_by_rolled_budget,routine,OVL_0086_151B,,proven,src/game/spells/filter_sleep_targets_by_rolled_budget.c,"static bool process_entries(machine *m, cpu *c)
 {
     uint8_t count = rd8(m, c->ss, (uint16_t)(c->bp - LOC_COUNT));
     set_al(c, 1);
@@ -18167,7 +18167,7 @@ static void ovl_0086_151b(machine *m, cpu *c)
     push16(m, c, c->di);
     if (!call_0AF8_0B0B(m, c, 0x1648)) return;
     if (!call_near_08C3(m, c, 0x164C)) return;",docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md,"| `OVL_0086_151B` | Handler of spell ID 21, ""falls asleep"" | Goes through the target list `DS:6C95/6C97` from entry 1 to its count `DS:6C94` ([U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md)). Gives each target a cost by the signed byte C+73h: 1 for 0 and 1, 2 for 2, 4 for 3, 6 for 4, 0Ah or 14h for 5 by C+2Eh, 14h for every other value, also a negative one. Takes a target from the list if C+10Ch is 1, if `RES_00BA_2199` finds a node with key 35h in its effect list ([EFFECT_LIST_NODE.md](EFFECT_LIST_NODE.md)), or if the cost is more than what is left of the number that `00B0:0048` returned; otherwise subtracts the cost. Then passes the current spell ID `DS:681B` ([DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md)) and ""falls asleep"" to unit 0x86 `+08C3` | +152Ch..+1534h; +1557h..+15B7h; +15C7h..+15EEh; +15F7h..+161Ah; +1629h..+1649h |",0096:00A2,,"Rolls a budget and scans target slots, computing a cost from record bytes. Clears pointer pairs for the status gate, a key-35h hit or unaffordable cost; otherwise subtracts from the live budget. Then dispatches the sleep-notice path with the current spell byte. Ingress: docs/re/u9e_dispatch_handlers.json:151-155; docs/re/U_MIXED_HELIUM_7B2_IDENTITIES.md:56; src/recovered/overlay_u86_handler_3413_dos16.c:26 DS:6BD8. Scope: Filtering clears entries rather than compacting the list. No inferred raw-field meanings, guaranteed sleep or activation. Static installer only.",,,
-add_2d4_to_target_byte_then_cap_at_19h,routine,OVL_0086_13D8,,proven,src/recovered/overlay_u86_handler_13d8_dos16.c,"static bool body(machine *m, cpu *c)
+add_2d4_to_target_byte_then_cap_at_19h,routine,OVL_0086_13D8,,proven,src/game/spells/add_2d4_to_target_byte_then_cap_at_19h.c,"static bool body(machine *m, cpu *c)
 {
     /* Keep the old value of field 15h in the local. */
     load_rec_pointer(m, c);
@@ -18215,7 +18215,7 @@ add_2d4_to_target_byte_then_cap_at_19h,routine,OVL_0086_13D8,,proven,src/recover
     if (!call_near_08C3(m, c, 0x1434))
         return false;
     return true;",docs/re/U_MIXED_HELIUM_3_IDENTITIES.md,"| `OVL_0086_13D8` | Friends | Adds the result of `00B0:0048` with 2 and 4 to `C+15h` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) of the target `DS:6C95/6C97` ([U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md)) as a byte sum (modulo 256) and lowers that byte to 19h if it is larger, unsigned. Passes the current spell ID `DS:681B` ([DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md)), the old value of `C+15h`, 1, 0, 0 and the string ""is friendly"" to near +08C3h | +13DEh..+140Bh; +1410h..+1431h |",0096:008E,,"Saves the first target's +15 byte, rolls two with range four, adds the returned AL with byte wrap and caps the reread unsigned value at 19h. Passes the saved byte and current spell ID to the friendly-notice helper. Ingress: docs/re/u9e_dispatch_handlers.json:102-106; docs/re/U_MIXED_HELIUM_3_IDENTITIES.md:55; src/recovered/overlay_u86_handler_3413_dos16.c:25 DS:6BBC. Scope: Cap follows wrap and is not a full-width saturated sum. No guarantee of a stat increase or behavior change. Static installer only.",,,
-clear_tagged_entry_state_for_party,routine,OVL_006A_0214,,proven,src/recovered/overlay_u6a_handler_0214_dos16.c,"const uint16_t link_off = (uint16_t)(bp - 4);
+clear_tagged_entry_state_for_party,routine,OVL_006A_0214,,proven,src/game/spells/clear_tagged_entry_state_for_party.c,"const uint16_t link_off = (uint16_t)(bp - 4);
     const uint16_t link_seg = (uint16_t)(bp - 2);
     c->ax = rd16(m, c->ds, 0x5d96);
     c->dx = rd16(m, c->ds, 0x5d98);
@@ -18250,7 +18250,7 @@ composes two merged models on each record:
 - the [`+0159` high-item clearer](U6A_RECORD_CLEAR_HIGH_0159.md);
 - the [`+019C` node clearer](U6A_LINK_HIGH_CLEAR_019C.md), which reaches unit
   0x86 public entry 6 `+323D` through the overlay stub `0096:003E`.",,,Starts at the party head and applies the record-byte/tier clearer then the selected node tag clearer to each nonnil member before reading its successor. Ingress: src/recovered/overlay_u6a_handler_1e6f_dos16.c:65-74; src/recovered/overlay_u6a_handler_1e6f_dos16.c:187-198. Scope: Record bytes and node bits use different clear rules. No return on an arbitrary malformed chain or wider camp reset implied.,,,
-clear_high_bits_on_selected_record_nodes,routine,OVL_006A_019C,,proven,src/recovered/overlay_u6a_handler_019c_dos16.c,"static void clear_node_tags(machine *m, cpu *c)
+clear_high_bits_on_selected_record_nodes,routine,OVL_006A_019C,,proven,src/game/spells/clear_high_bits_on_selected_record_nodes.c,"static void clear_node_tags(machine *m, cpu *c)
 {
     frame_store8(m, c, INDEX, 1);
     for (;;) {
@@ -18293,7 +18293,7 @@ the overlay stub `0096:003E`. The routine walks the far-linked node list
 of a record and clears bit 7 of three node bytes wherever the predicate
 accepts the node. It is the second half of the pair documented in
 [U6A_RECORD_WEIGHT_0000.md](U6A_RECORD_WEIGHT_0000.md); the recall",,,Follows the record's C8 far chain and masks each of offsets 3C through 3E with 7Fh on a node admitted by the nonzero predicate result. Ingress: src/recovered/overlay_u6a_handler_0214_dos16.c:22-35; src/recovered/overlay_u6a_handler_0b5b_dos16.c:239-249; src/recovered/overlay_u6a_handler_0b5b_dos16.c:319-330. Scope: The predicate's gameplay meaning is not needed; it does not clear the low seven bits or all nodes unconditionally.,,,
-zero_tagged_record_entries_and_tier,routine,OVL_006A_0159,,proven,src/recovered/overlay_u6a_handler_0159_dos16.c,"static void ovl_006a_0159(machine *m, cpu *c)
+zero_tagged_record_entries_and_tier,routine,OVL_006A_0159,,proven,src/game/spells/zero_tagged_record_entries_and_tier.c,"static void ovl_006a_0159(machine *m, cpu *c)
 {
     ENTER_FRAME(m, c, 2);
     frame_store8(m, c, INDEX, 0);
@@ -18322,7 +18322,7 @@ The +090A caller passes DS:[5D92/5D94], the active-character pointer
 independently established by [U6F insertion evidence](U6F_PARTY_INSERT_1446.md).
 The same 21-byte record list is examined by the separately recovered
 [U6A +025C helper](U6A_RECORD_REMAINING_025C.md).",,,"In the record's byte fields starting at 17h, zeroes entries above 7Fh and after the loop zeroes 2Ch, the tier set by the weight helper. Ingress: src/recovered/overlay_u6a_handler_0214_dos16.c:18-31; src/recovered/overlay_u6a_handler_090a_dos16.c:191-201; src/recovered/overlay_u6a_handler_090a_dos16.c:217-227. Scope: Unlike the node helper this clears whole qualifying bytes, not only bit seven. Iteration rereads live state; no alias-safety claim.",,,
-weigh_tagged_record_entries_and_store_tier,routine,OVL_006A_0000,,proven,src/recovered/overlay_u6a_handler_0000_dos16.c,"/* AL's low seven bits select a 16-byte descriptor. */
+weigh_tagged_record_entries_and_store_tier,routine,OVL_006A_0000,,proven,src/game/spells/weigh_tagged_record_entries_and_store_tier.c,"/* AL's low seven bits select a 16-byte descriptor. */
 static void load_descriptor_byte(machine *m, cpu *c, uint16_t column)
 {
     set_al(c, and8(c, get_al(c), 0x7F));
@@ -18473,7 +18473,7 @@ the overlay stub `0096:003E`. The routine scans 21 record bytes and a
 far-linked node list through a DS table, stores a tier byte into the
 record and returns a weighted 16-bit sum. The companion routine
 `+019C` is in [U6A_LINK_HIGH_CLEAR_019C.md](U6A_LINK_HIGH_CLEAR_019C.md);",,,"For high-bit entries in the record and predicate-selected nodes, fetches descriptor bytes indexed by the low seven bits, tracks separate byte sums and maxima, stores a 0/4/6 tier, and returns the weighted word in AX. Ingress: src/recovered/overlay_u6a_handler_077a_dos16.c:27-43. Scope: The two sums wrap as bytes, and the descriptor and tier's gameplay meaning or units are not established by this calculation.",,,
-sort_active_record_entries_by_low_seven_bits,routine,OVL_006A_0824,,proven,src/recovered/overlay_u6a_handler_0824_dos16.c,"/* Each access reloads both the index and the live member's far pointer. */
+sort_active_record_entries_by_low_seven_bits,routine,OVL_006A_0824,,proven,src/game/spells/sort_active_record_entries_by_low_seven_bits.c,"/* Each access reloads both the index and the live member's far pointer. */
 static uint16_t live_entry_offset(machine *m, cpu *c, int index_slot)
 {
     dos16_zero_extend_ss_byte_ax(m, c, frame_address(c, index_slot));
@@ -18891,7 +18891,7 @@ then passes the far local-array pointer to this routine with aligned
 The [coordinate writer](U68_COORDINATE_WRITER_073B.md) calls that public
 entry through stub `0x008C:0x0025`. This establishes game ownership
 without claiming a measured saved-game route.",,,"On each unsigned word at or above its threshold, increments the next word and subtracts a threshold once, or at index six increments word 30h for every party member. Ingress: src/recovered/overlay_u7d_handler_03a3_dos16.c:18-26; src/recovered/overlay_u7d_handler_03d5_dos16.c:83-98. Scope: The final array word is not reduced. No repeated carry until in range or gameplay meaning for the member counter is implied.",,,
-count_down_party_effect_durations_in_chunks,routine,OVL_007D_0000,,proven,src/recovered/overlay_u7d_handler_0000_dos16.c,"/* Process one outer node's inner list (0x00C5..0x02BF). */
+count_down_party_effect_durations_in_chunks,routine,OVL_007D_0000,,proven,src/game/spells/count_down_party_effect_durations_in_chunks.c,"/* Process one outer node's inner list (0x00C5..0x02BF). */
 static bool process_outer_node(machine *m, cpu *c)
 {
     set_al(c, rd_local8(m, c, LOC_IDX));
@@ -20061,7 +20061,7 @@ Flags at the RETF: ADD's, or CMP's on the kept path. XOR's flags are overwritten
 **`+06FB`:**
 1. `[BP-1] := 4`.
 2. For the ranges 4900–4CFF, 6B00–6EFF, 9700–98FF and 9900–B6FF in turn: `CMP lo; JB next; CMP hi; JA next; [BP-1] :=",,,Adds 40h to a code at most 1Fh and passes larger codes through. The packed-text loop and tail both dispatch through append_code with different table return IPs. Ingress: src/recovered/overlay_u25_handler_1153_dos16.c:124-143; src/recovered/overlay_u25_handler_1153_dos16.c:171-189. Scope: The caller separately skips zero; the leaf would map zero. The semantic C byte function is not a full register/flag model; the inherited HOLD and listing gap remain in place.,,,
-list_eligible_spell_slots_for_current_object,routine,OVL_0086_044E,,proven,src/recovered/overlay_u86_handler_044e_dos16.c,"static bool category_opens_gate(machine *m, cpu *c)
+list_eligible_spell_slots_for_current_object,routine,OVL_0086_044E,,proven,src/game/spells/list_eligible_spell_slots_for_current_object.c,"static bool category_opens_gate(machine *m, cpu *c)
 {
     load_live_member(m, c);
     uint8_t member_byte = rd8(m, c->es, (uint16_t)(c->di + FIELD_96));
@@ -20184,7 +20184,7 @@ changed byte. Index 255 can wrap the counter to zero.
 
 The loop compares its live byte local with three and otherwise increments
 it. Heap/stack aliases can alter this local and extend the scan, so a",,,"Checks the active member's effect lookup and category fallback before possibly clearing the current object's +35 gate. When the gate is zero, examines three live slot bytes, requests an item string for each admitted code, records the current object pointer for that row, and increments the live byte count. Ingress: src/recovered/overlay_u86_handler_051c_dos16.c:52-64; src/recovered/overlay_u86_handler_059c_dos16.c:130-136. Scope: Nonzero mode accepts >80h; zero mode accepts nonzero, with separate live reads. No gate field meaning, array-bound guarantee, or promise of three completed appends.",,,
-build_spell_choice_list_for_mode,routine,OVL_0086_059C,,proven,src/recovered/overlay_u86_handler_059c_dos16.c,"static void ovl_0086_059c(machine *m, cpu *c)
+build_spell_choice_list_for_mode,routine,OVL_0086_059C,,proven,src/game/spells/build_spell_choice_list_for_mode.c,"static void ovl_0086_059c(machine *m, cpu *c)
 {
     uint8_t mode;
 
@@ -20368,7 +20368,7 @@ bytes are sign-extended, not unsigned host indices. Argument reads,
 byte counters, history writes, heap/list pointers and returned state stay
 live under data/stack aliases. The final AL boolean tests the live
 DS:4766/4768 pair, rather than a host count of successful appends.",0096:002A,,"Zeros the list-head pair and 21 history bytes, then chooses among record-byte scans, indexed candidates and the object-list helpers by mode. Returns the live head's nonnull test. Ingress: src/recovered/overlay_u77_handler_299c_dos16.c:50-60. Scope: Abandons the previous pointer without freeing the prior nodes here. Unknown mode performs the initial reset only on disjoint state; not a numerical count or selection.",,,
-scan_character_sidecar_objects_for_spell_choices,routine,OVL_0086_051C,,proven,src/recovered/overlay_u86_handler_051c_dos16.c,"static void reset_item_objects(machine *m, cpu *c)
+scan_character_sidecar_objects_for_spell_choices,routine,OVL_0086_051C,,proven,src/game/spells/scan_character_sidecar_objects_for_spell_choices.c,"static void reset_item_objects(machine *m, cpu *c)
 {
     frame_store8(m, c, CLEAR_INDEX, 0);
     for (;;) {
@@ -20435,7 +20435,7 @@ DS:6B80/+82. Every iteration reloads that live pointer. Non-null records
 call +323D; nonzero AL calls +044E with the original mode's low byte.
 Afterward the current DS pointer is reloaded, and record +2A/+2C supplies
 the next pointer. Neither the next record nor the mode is cached across calls.",,,"Clears 49 pointer cells and the count, copies active character +C8/+CA to the current object pointer, and walks +2A/+2C links. Nonzero result from the record predicate dispatches the object-slot list helper with the original mode byte. Ingress: src/recovered/overlay_u86_handler_059c_dos16.c:135-144. Scope: Walk and mode values are live after calls; not a universal eligibility judgment or a guarantee of bounded traversal.",,,
-append_spell_choice_string_with_optional_group_heading,routine,OVL_0086_028D,,proven,src/recovered/overlay_u86_handler_028d_dos16.c,"static bool start_new_node(machine *m, cpu *c)
+append_spell_choice_string_with_optional_group_heading,routine,OVL_0086_028D,,proven,src/game/spells/append_spell_choice_string_with_optional_group_heading.c,"static bool start_new_node(machine *m, cpu *c)
 {
     c->ax = rd16(m, c->ds, STRING_HEAD);
     c->dx = rd16(m, c->ds, STRING_HEAD + 2);
@@ -20728,7 +20728,7 @@ sites are `20C4`, `20C9`, `2153`, `2158`, and `218C`; the sole return is
 | `0x213E..0x215D` | Empty head or exhausted chain invokes the second error message path and exits without link writes or free. |
 | `0x215F..0x2181` | On a match, copy `target->next` into `current->next`, then zero `target->next`. The head case writes target's link redundantly before clearing it; the translation preserves this order. |
 | `0x2182..0x2194` | Call SYSTEM free with the original target far pointer and size `0x003F`, then return. |",00BA:1509,,"Callback model reports a null or missing target; on a match splices its next pointer through record +C8 or the predecessor, clears the target's +2A/+2C link and requests release of 63 bytes. Ingress: src/recovered/overlay_u38_handler_07e0_dos16.c:173-184; src/recovered/overlay_u77_handler_1734_dos16.c:114-121; src/recovered/overlay_u86_handler_328a_dos16.c:64-69. Scope: V4 exact listing unknown. Supported as the bounded semantic C operation with tracked resident-call ingress; callback outcomes and walk caps are host conventions, not a DOS return contract or runtime proof.",,,
-clear_last_matching_item_spell_slot_and_decrement_byte,routine,OVL_0086_328A,,proven,src/recovered/overlay_u86_handler_328a_dos16.c,"static bool body(machine *m, cpu *c)
+clear_last_matching_item_spell_slot_and_decrement_byte,routine,OVL_0086_328A,,proven,src/game/spells/clear_last_matching_item_spell_slot_and_decrement_byte.c,"static bool body(machine *m, cpu *c)
 {
     uint16_t bp_m1 = (uint16_t)(c->bp - 1);
     uint16_t bp_m2 = (uint16_t)(c->bp - 2);
@@ -20866,7 +20866,7 @@ return register.
 | `0x21CC..0x21FA` | Read character head at `+0xC8/+0xCA`. If both words are zero, store the new pointer there and return. |
 | `0x21FC..0x221A` | Otherwise read both words of `current->next`. If non-null, read both again to advance, then repeat. There is no DOS cycle limit. |
 | `0x221C..0x2230` | Store the new pointer to the tail's next field, then return. |",00BA:15F7,,"Callback model allocates and copies a 63-byte sidecar, clears the copy's next pair, then places it at record +C8 if empty or links it after the live tail. Ingress: src/recovered/overlay_u38_handler_07e0_dos16.c:142-152; src/recovered/overlay_u77_handler_1734_dos16.c:104-113. Scope: V4 exact listing unknown. Semantic C and tracked ingress only; no claim that host stops or cycle limit are DOS behavior, successful completion after allocation, or transfer of the original node.",,,
-run_spell_choice_selector_and_return_choice_byte,routine,OVL_0086_008A,,proven,src/recovered/overlay_u86_handler_008a_dos16.c,"static bool run_selector_loop(machine *m, cpu *c)
+run_spell_choice_selector_and_return_choice_byte,routine,OVL_0086_008A,,proven,src/game/spells/run_spell_choice_selector_and_return_choice_byte.c,"static bool run_selector_loop(machine *m, cpu *c)
 {
     c->ax = xor16(c, c->ax, c->ax);
     wr16(m, c->ss, (uint16_t)(c->bp - 5), c->ax);
@@ -21772,7 +21772,7 @@ at +0C. This order remains observable through aliases.
 Null and equal paths return AX=0 and ES:DI=the last child pointer.
 The unequal path returns ES:DI=the reloaded record, with AL=target[10E]
 and AH retained from the earlier OR of the target pointer words.",,,"Writes the original record's +10F byte to one. Through +108, tests the +0A/+0C link, then clears both words in order only when the linked record's +10E equals the original's +10E. Ingress: src/recovered/overlay_u2f_handler_031a_dos16.c:148-157; src/recovered/overlay_u2f_handler_031a_dos16.c:215-225. Scope: Only tests that specific link for zero, not the argument or +108 pointer. The initial flag store happens on all returning paths and can alias later addresses.",,,
-request_removal_for_two_record_effect_keys,routine,OVL_009E_1041,,proven,src/recovered/overlay_u9e_handler_1041_dos16.c,"static bool body(machine *m, cpu *c)
+request_removal_for_two_record_effect_keys,routine,OVL_009E_1041,,proven,src/game/spells/request_removal_for_two_record_effect_keys.c,"static bool body(machine *m, cpu *c)
 {
     wr8(m, c->ss, (uint16_t)(c->bp - LOC_IDX), 1);
     for (;;) {
@@ -21942,7 +21942,7 @@ select_candidate_with_lowest_admitted_positive_byte,routine,OVL_005E_1351,,prove
 
 What is not argued:
 - the meaning of record `+76` (no layout row) or of `+108 -> +10` (the pointed-to meaning is UNVERIFIED in the layout);",0068:0052,,"Clears the caller's pointer result, asks the filter for a slot list, and chooses entries with linked +10 zero and signed record +76 in 1 through 12. Each strictly smaller value replaces the saved pointer; AL is the resulting found flag. Ingress: src/recovered/overlay_u31_handler_0203_dos16.c:65-79; src/recovered/overlay_u5e_handler_116a_dos16.c:70-78. Scope: Ties do not replace. Bounds and reads are live; does not infer what +76 measures, optimal targeting, or actual downstream use by 0203.",,,
-filter_target_slots_by_record_byte_and_dispatch_notice,routine,OVL_0086_0F4F,,proven,src/recovered/overlay_u86_handler_0f4f_dos16.c,"static bool filter_entry(machine *m, cpu *c)
+filter_target_slots_by_record_byte_and_dispatch_notice,routine,OVL_0086_0F4F,,proven,src/game/spells/filter_target_slots_by_record_byte_and_dispatch_notice.c,"static bool filter_entry(machine *m, cpu *c)
 {
     load_slot_offset(m, c);
     c->di = les(m, c, c->ds, (uint16_t)(c->di + 0x6C91));
@@ -22025,7 +22025,7 @@ static bool body(machine *m, cpu *c)
     push16(m, c, c->ss);
     push16(m, c, c->di);
     return call_near_08C3(m, c, 0x0FFE);",docs/re/U_MIXED_HELIUM_4_IDENTITIES.md,"| `OVL_0086_0F4F` | Filters the target list | Goes through the target list from entry 1 to the count `DS:6C94` ([U_MIXED_HELIUM_1_IDENTITIES.md](U_MIXED_HELIUM_1_IDENTITIES.md)). Clears an entry if `C+10Eh` ([DOS_CHARACTER_EDITOR_LAYOUT.csv](../formats/DOS_CHARACTER_EDITOR_LAYOUT.csv)) of its record differs from the byte argument at `[BP+0Ah]`. Also clears an entry where they are equal if the current spell ID `DS:681B` ([DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md)) is 1, the mode byte `DS:49F3` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) is 5 and `00BA:2433` returns a nonzero byte for the record and 1. Sets `DS:6820` to 1 before the loop, and after it passes the spell ID, four words with a zero low byte and its copy of the text argument to unit 0x86 `+08C3` | +0F68h..+0F82h, +0FDDh..+0FE3h; +0F85h..+0F99h, +0FC8h..+0FD9h; +0F9Bh..+0FC6h; +0FE5h..+0FFBh |",,,Walks counted target slots and clears the far pair when record +10E differs from the requested byte. Matching byte still allows a second rejection when spell byte is one and mode five invokes a nonzero filter result. Dispatches the supplied notice through 08C3 afterward. Ingress: src/recovered/overlay_u86_handler_100f_dos16.c:32-41; src/recovered/overlay_u86_handler_1040_dos16.c:78-86. Scope: Does not compact the list or interpret +10E; the post-filter helper can have separate effects. No runtime spell outcome claimed.,,,
-dispatch_curse_notice_with_active_record_predicate,routine,OVL_0086_1040,,proven,src/recovered/overlay_u86_handler_1040_dos16.c,"static void ovl_0086_1040(machine *m, cpu *c)
+dispatch_curse_notice_with_active_record_predicate,routine,OVL_0086_1040,,proven,src/game/spells/dispatch_curse_notice_with_active_record_predicate.c,"static void ovl_0086_1040(machine *m, cpu *c)
 {
     push16(m, c, c->bp);                     /* PUSH BP */
     c->bp = c->sp;                             /* MOV BP, SP */
@@ -22718,7 +22718,7 @@ Every operand is reread from RAM in source order, so an earlier record
 store is seen by later reads. The loops compare byte counters for equality.
 They terminate unless a store aliases those counters, which can happen only
 when SS and DS overlap.",,,Pairwise sorts the three-byte candidate records. Smaller distance wins; a tie swaps only when the later direction is smaller and its remainder mod two is no greater. A swap uses three three-byte moves through a local. Ingress: src/recovered/overlay_u3c2_handler_0909_dos16.c:326-336; docs/re/readable_batch_6_gates.csv:23; docs/re/READABLE_BATCH_6.md:30. Scope: Not a general stable secondary order under aliasing. A-LIMITED leaves direction 004C:fallthrough and start 004E unrun; no reachability or full-path ruling.,,,
-roll_and_dispatch_grid_effect_then_followup,routine,OVL_0086_2F4D,,proven,src/recovered/overlay_u86_handler_2f4d_dos16.c,"static void ovl_0086_2f4d(machine *m, cpu *c)
+roll_and_dispatch_grid_effect_then_followup,routine,OVL_0086_2F4D,,proven,src/game/spells/roll_and_dispatch_grid_effect_then_followup.c,"static void ovl_0086_2f4d(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
@@ -23506,7 +23506,7 @@ Reached binding, refusal, and transfer stops preserve state. The
 comparison uses synthetic callee effects and verifies the caller
 across host frame and DS changes. Live reachability and callee
 behavior remain unverified by this slice.",0041:0255,,"Zero mode and mismatch of the low item nibble with actor +A0 gate the update. Clears item +34, reloads its high nibble, sets DS:6819 to eight, calls the mode-five helper if admitted and dispatches the actor update; sets redraw pending on return. Ingress: docs/re/u9e_dispatch_handlers.json:1746-1753; src/recovered/overlay_u9e_handler_0000_dos16.c:14-38; src/recovered/overlay_u38_handler_31a2_dos16.c:38 DS:6A38. Scope: No semantic name for raw item or actor fields, guaranteed redraw, or live activation. Static installer only.",,,
-prepare_spell_target_list_by_spell_row_selector,routine,OVL_0086_0A91,,proven,src/recovered/overlay_u86_handler_0a91_dos16.c,"static bool body(machine *m, cpu *c)
+prepare_spell_target_list_by_spell_row_selector,routine,OVL_0086_0A91,,proven,src/game/spells/prepare_spell_target_list_by_spell_row_selector.c,"static bool body(machine *m, cpu *c)
 {
     /* 0A97..0AC8 */
     c->ax = rd16(m, c->ds, PR_SPELL_TARGET_OFF);
@@ -23615,7 +23615,7 @@ prepare_spell_target_list_by_spell_row_selector,routine,OVL_0086_0A91,,proven,sr
     c->di = les(m, c, c->ss, (uint16_t)(c->bp + ARG_OUT_PTR));
     wr8(m, c->es, c->di, 0);
     return true;",docs/re/U_MIXED_HELIUM_1_IDENTITIES.md,"| `OVL_0086_0A91` | Chooses the targets of a spell outside combat | Reads byte 1 of the spell row for its spell ID argument. 1: the active character `DS:5D92`. 2: asks ""Cast Spell on whom"" and takes the choice. 4: every member of the party list from `DS:5D96` by C+104h. Fills the target list `DS:6C95` and its count `DS:6C94`, which credited cure handlers read ([U86_CURE_LIGHT_WOUNDS_106B_CPU.md](U86_CURE_LIGHT_WOUNDS_106B_CPU.md)) | +0ACBh..+0AD3h; +0AAEh..+0ABCh; +0AE2h..+0B2Ch; +0B36h..+0B99h |",0096:0034,,"Seeds target slot one and count from the active record, fills a separate nil target pointer if needed, and reads the spell-row selector. One retains the seed; two invokes the member picker and uses its result or clears output on nil; four walks the party chain to fill slots. Ingress: docs/re/u9e_dispatch_handlers.json:4-8; docs/re/U_MIXED_HELIUM_1_IDENTITIES.md:36; src/recovered/overlay_u86_handler_0c20_dos16.c:180-191; src/recovered/overlay_u86_handler_3413_dos16.c:49 DS:6B84. Scope: Unsupported selector clears caller flag without necessarily undoing seed writes. No nil or cyclic-list safety, button outcome, or assertion of a successful spell. Static special installer at 6B84.",,,
-dispatch_spell_worker_with_004dh_result_and_empty_notice,routine,OVL_0086_10A7,,proven,src/recovered/overlay_u86_handler_10a7_dos16.c,"static void ovl_0086_10a7(machine *m, cpu *c)
+dispatch_spell_worker_with_004dh_result_and_empty_notice,routine,OVL_0086_10A7,,proven,src/game/spells/dispatch_spell_worker_with_004dh_result_and_empty_notice.c,"static void ovl_0086_10a7(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
@@ -23650,7 +23650,7 @@ dispatch_spell_worker_with_004dh_result_and_empty_notice,routine,OVL_0086_10A7,,
     c->sp = c->bp;                /* mov sp, bp (plain mov: FLAGS untouched) */
     c->bp = pop16(m, c);
     retf(m, c, 0);",docs/re/U_MIXED_HELIUM_2_IDENTITIES.md,"| `OVL_0086_10A7` | Spell handler (cell `DS:6B94`) | Installed in `DS:6B94` (`0096:0066`, spell ID 4). Reads current spell ID `DS:681B` ([DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md)), passes it with `00B0:004D(1, 8)` and an empty string to unit 0x86 `+08C3h` | +10ADh..+10D6h |",0096:0066,,"Pushes live spell byte and two zero low bytes, calls 00B0:004D with one and eight, and forwards returned AX with low byte eight and the copied empty literal to 08C3. Ingress: docs/re/u9e_dispatch_handlers.json:32-36; src/recovered/overlay_u86_handler_3413_dos16.c:24 DS:6B94. Scope: No effect identity inferred from the option or helper value. Static installer route only, without a successful worker outcome claim.",,,
-dispatch_spell_worker_with_26c2_result_and_empty_notice,routine,OVL_0086_1190,,proven,src/recovered/overlay_u86_handler_1190_dos16.c,"static void ovl_0086_1190(machine *m, cpu *c)
+dispatch_spell_worker_with_26c2_result_and_empty_notice,routine,OVL_0086_1190,,proven,src/game/spells/dispatch_spell_worker_with_26c2_result_and_empty_notice.c,"static void ovl_0086_1190(machine *m, cpu *c)
 {
     push16(m, c, c->bp);
     c->bp = c->sp;
@@ -23684,7 +23684,7 @@ dispatch_spell_worker_with_26c2_result_and_empty_notice,routine,OVL_0086_1190,,p
     c->sp = c->bp;                /* mov sp, bp (plain mov: FLAGS untouched) */
     c->bp = pop16(m, c);
     retf(m, c, 0);",docs/re/U_MIXED_HELIUM_2_IDENTITIES.md,"| `OVL_0086_1190` | Spell handler (cell `DS:6BA8`) | Installed in `DS:6BA8` (`0096:007A`, spell ID 9). Reads current spell ID `DS:681B` ([DS_681B_SPELL_ID.md](DS_681B_SPELL_ID.md)), passes it with `00BA:26C2(DS:681B)` and an empty string to unit 0x86 `+08C3h` | +1196h..+11BDh |",0096:007A,,"Pushes the live spell byte and two zeros, rereads the spell byte for 26C2, and forwards its AX with low byte nine and the copied empty literal to 08C3. Ingress: docs/re/u9e_dispatch_handlers.json:67-71; src/recovered/overlay_u86_handler_3413_dos16.c:25 DS:6BA8. Scope: Does not interpret the returned word or guarantee a worker return. Static installer only.",,,
-dispatch_protection_notice_with_zero_options,routine,OVL_0086_1123,,proven,src/recovered/overlay_u86_handler_1123_dos16.c,"static void ovl_0086_1123(machine *m, cpu *c)
+dispatch_protection_notice_with_zero_options,routine,OVL_0086_1123,,proven,src/game/spells/dispatch_protection_notice_with_zero_options.c,"static void ovl_0086_1123(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x0E,
@@ -23720,7 +23720,7 @@ StrLoad at +1143, copying the preceding Pascal literal from CS:+1116
 into SS:[BP-0Dh], and presents the original far frame to the synthetic
 +08C3 worker. The continuation at +114C reaches the outer RETF.
 Stops and transfers preserve reached state.",0096:0070,,"Passes live spell ID, four zero low-byte options and the copied protection literal to 08C3. Seven installer entries use the same handler. Ingress: docs/re/u9e_dispatch_handlers.json:46-50; docs/re/u9e_dispatch_handlers.json:53-57; docs/re/u9e_dispatch_handlers.json:116-120; docs/re/u9e_dispatch_handlers.json:123-127; docs/re/U86_PROTECTION_1123_CPU.md:3-5; src/recovered/overlay_u86_handler_3413_dos16.c:24 DS:6B9C; src/recovered/overlay_u86_handler_3413_dos16.c:24 DS:6BA0; src/recovered/overlay_u86_handler_3413_dos16.c:25 DS:6BC4; src/recovered/overlay_u86_handler_3413_dos16.c:26 DS:6BC8; src/recovered/overlay_u86_handler_3413_dos16.c:30 DS:6C54; src/recovered/overlay_u86_handler_3413_dos16.c:30 DS:6C58; src/recovered/overlay_u86_handler_3413_dos16.c:30 DS:6C5C. Scope: Only four rows are present in the tracked dispatch JSON; all seven are backed by the installer array and documentary binding. No single spell identity or guarantee of applied protection.",,,
-dispatch_cold_resistance_notice_with_zero_options,routine,OVL_0086_1162,,proven,src/recovered/overlay_u86_handler_1162_dos16.c,"static void ovl_0086_1162(machine *m, cpu *c)
+dispatch_cold_resistance_notice_with_zero_options,routine,OVL_0086_1162,,proven,src/game/spells/dispatch_cold_resistance_notice_with_zero_options.c,"static void ovl_0086_1162(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x12,
@@ -23753,7 +23753,7 @@ Original-byte replay matched CPU, modeled FLAGS, full ordinary RAM and
 ordered worker frames across 16 cases, all 25 caller starts, 16 synthetic
 worker frames and 16 original StrLoad executions. The replay composes
 the existing C StrLoad model through the host hook. Cases cover live ID and",0096:0075,,"Passes the live spell ID, four zero options and the copied cold-resistance literal to 08C3. Ingress: docs/re/u9e_dispatch_handlers.json:60-64; src/recovered/overlay_u86_handler_3413_dos16.c:24 DS:6BA4. Scope: Wrapper only; static installer binding does not establish a successful resistance effect or actual runtime activation.",,,
-dispatch_fire_resistance_notice_with_zero_options,routine,OVL_0086_17E9,,proven,src/recovered/overlay_u86_handler_17e9_dos16.c,"static void ovl_0086_17e9(machine *m, cpu *c)
+dispatch_fire_resistance_notice_with_zero_options,routine,OVL_0086_17E9,,proven,src/game/spells/dispatch_fire_resistance_notice_with_zero_options.c,"static void ovl_0086_17e9(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x12,
@@ -24068,7 +24068,7 @@ frame for the merged entry-9 model's own RETF 4 accounting. Then AL :=
 `DS:6819 AND 9`, `OR AL,AL`; when nonzero AL := `DS:681C` and the byte at
 `DS:6818` gains it with `ADD`'s flags. The final flags come from that
 `ADD` when it runs, otherwise from `OR AL,AL`; the pointer `OR` never",0041:0232,,"For a nonnull active +CC/+CE link with byte +2E equal to 56h, calls the dice latch with three and eight and stores AL at 6818h. Separately, if either bit of mask 09h at 6819h is set, adds the live 681Ch byte to 6818h. Ingress: docs/re/u9e_dispatch_handlers.json:1636-1643; src/recovered/overlay_u9e_handler_0000_dos16.c:14-38; src/recovered/overlay_u38_handler_31a2_dos16.c:37 DS:6A10. Scope: The count addition may run without a new roll; its byte sum wraps. No downstream damage or live activation claim. Static installer ingress only.",,,
-install_effect_dispatch_pointers_skipping_slot_88,routine,OVL_0038_31A2,,proven,src/recovered/overlay_u38_handler_31a2_dos16.c,"/* Indexed by effect number. The four no-op handlers have distinct stubs. */
+install_effect_dispatch_pointers_skipping_slot_88,routine,OVL_0038_31A2,,proven,src/game/spells/install_effect_dispatch_pointers_skipping_slot_88.c,"/* Indexed by effect number. The four no-op handlers have distinct stubs. */
 static const uint16_t stub_offsets[] = {
     [  1] = 0x002A, 0x002F, 0x0034, 0x0039, NOP_319B, 0x003E, 0x0043, 0x0048,
     [  9] = 0x004D, 0x0052, 0x0057, 0x005C, NOP_319B, 0x0061, 0x0066, NOP_0647,
@@ -24130,7 +24130,7 @@ Original segment operands are 0041 in 136 groups and 0068 in groups 72/73
 installs resolve to 117 distinct original overlay entry pointers; repeated
 slots are retained and do not become new function identities. The installer
 does not execute the installed callbacks.",0041:0025,,Installs 138 offset-then-relocated-segment pairs in the effect dispatch table for slots one through 139 except slot 88. Keeps repeated offsets and loads each live segment fixup. Ingress: src/recovered/overlay_u36_handler_002d_dos16.c:398-407. Scope: Does not zero the skipped slot or invoke installed handlers. Frame aliasing is outside a guarantee that the skipped bytes stay unchanged.,,,
-install_spell_procedure_pointers_and_initialize_shared_state,routine,OVL_0086_3413,,proven,src/recovered/overlay_u86_handler_3413_dos16.c,"static void install_procedure(machine *m, cpu *c, uint16_t slot,
+install_spell_procedure_pointers_and_initialize_shared_state,routine,OVL_0086_3413,,proven,src/game/spells/install_spell_procedure_pointers_and_initialize_shared_state.c,"static void install_procedure(machine *m, cpu *c, uint16_t slot,
                               uint16_t entry, uint16_t segment_fixup)
 {
     /* Read each relocated segment at its original site, even for repeated entries. */
@@ -24184,7 +24184,7 @@ pointer installation before the state clears. Its host loop compacts the
 only flag-writing instruction is XOR AX,AX at +342D; all subsequent body
 instructions are MOV. Returned AX is 015B, DX is the last loaded pointer
 segment. Other general registers remain unchanged, except the live restored",0096:0052,,"Installs the first special pointer at 6B84h, clears bytes 681Fh and 6DBFh and words 6DB5h and 6DB7h, sets 6821h to one, then writes 67 ordered relocated pointers and the final special pair at 6988h. Ingress: src/recovered/overlay_u36_handler_002d_dos16.c:398-407. Scope: Installation and shared-state writes only, not execution or a guarantee of unchanged aliased return state. Duplicate table offsets are retained.",,,
-dispatch_silence_notice_with_zero_options,routine,OVL_0086_1822,,proven,src/recovered/overlay_u86_handler_1822_dos16.c,"static void ovl_0086_1822(machine *m, cpu *c)
+dispatch_silence_notice_with_zero_options,routine,OVL_0086_1822,,proven,src/game/spells/dispatch_silence_notice_with_zero_options.c,"static void ovl_0086_1822(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x0C,
@@ -24219,7 +24219,7 @@ StrLoad at +1842, copying the preceding Pascal literal from CS:+1816
 into SS:[BP-0Ch], and presents the original far frame to the synthetic
 +08C3 worker. The expected continuation at +184B reaches the outer RETF.
 Stops and transfers preserve reached state.",0096:00B1,,"Passes the live spell byte, four zero low-byte options and the copied silence literal at CS:1816 to 08C3. Ingress: docs/re/u9e_dispatch_handlers.json:179-183; src/recovered/overlay_u86_handler_3413_dos16.c:27 DS:6BE8. Scope: The wrapper does not compute an area or establish silence. Static installer evidence only.",,,
-dispatch_invisibility_notice_for_shared_spell_slots,routine,OVL_0086_1A16,,proven,src/recovered/overlay_u86_handler_1a16_dos16.c,"static void ovl_0086_1a16(machine *m, cpu *c)
+dispatch_invisibility_notice_for_shared_spell_slots,routine,OVL_0086_1A16,,proven,src/game/spells/dispatch_invisibility_notice_for_shared_spell_slots.c,"static void ovl_0086_1a16(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x0E,
@@ -24246,7 +24246,7 @@ dispatch_invisibility_notice_for_shared_spell_slots,routine,OVL_0086_1A16,,prove
 with four zero low bytes, carrying AH in each word. Raw StrLoad
 copies the +1A09 Pascal literal into SS:[BP−0Dh]. The +08C3 host
 receives the reached far frame and supplies its RETF 0Eh cleanup.",0096:00C5,,"Passes the live spell byte, four zero options and the copied CS:1A09 invisibility literal to 08C3. Spell installer entries for IDs 30 and 50 point to this body. Ingress: docs/re/u9e_dispatch_handlers.json:214-218; docs/re/U86_INVISIBILITY_1A16_CPU.md:6-13; src/recovered/overlay_u86_handler_3413_dos16.c:27 DS:6BFC; src/recovered/overlay_u86_handler_3413_dos16.c:30 DS:6C4C. Scope: Does not imply the live spell byte is fixed by the caller or that invisibility is applied. The U9E alias is outside its admitted modeled dispatch range; spell installer proof only.",,,
-dispatch_knock_notice_with_zero_options,routine,OVL_0086_1A4F,,proven,src/recovered/overlay_u86_handler_1a4f_dos16.c,"static void ovl_0086_1a4f(machine *m, cpu *c)
+dispatch_knock_notice_with_zero_options,routine,OVL_0086_1A4F,,proven,src/game/spells/dispatch_knock_notice_with_zero_options.c,"static void ovl_0086_1a4f(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x0C,
@@ -24277,7 +24277,7 @@ that cell for spell ID 31. U9E ledger index 246 names the same cell
 outside that C dispatcher's admitted range. Registry row 610 records
 a unique entry. Both retained native captures recorded zero arrivals.
 Ownership was audited in Sheep Recall passage 364028.",0096:00CA,,"Passes live spell ID, four zero options and the copied CS:1A43 knock literal to 08C3. Ingress: docs/re/u9e_dispatch_handlers.json:221-225; docs/re/U86_KNOCK_1A4F_CPU.md:5-9; src/recovered/overlay_u86_handler_3413_dos16.c:27 DS:6C00. Scope: No door or lock is edited in this body. The U9E alias is outside its modeled range; zero retained arrivals do not disprove static installation or prove reachability.",,,
-dispatch_enfeeblement_notice_with_zero_options,routine,OVL_0086_1ACC,,proven,src/recovered/overlay_u86_handler_1acc_dos16.c,"static void ovl_0086_1acc(machine *m, cpu *c)
+dispatch_enfeeblement_notice_with_zero_options,routine,OVL_0086_1ACC,,proven,src/game/spells/dispatch_enfeeblement_notice_with_zero_options.c,"static void ovl_0086_1acc(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x0C,
@@ -24308,7 +24308,7 @@ the +35DE segment relocation at GAME.OVR +2AA3F.
 The +0EBD dispatch selects the cell for spell ID 33.
 U9E ledger index 248 names the same cell outside the
 modeled dispatcher's admitted range. Registry row 612 is",0096:00D4,,"Passes live spell ID, four zero options and the copied CS:1AC0 enfeeblement literal to 08C3. Ingress: docs/re/u9e_dispatch_handlers.json:235-239; docs/re/U86_RAY_OF_ENFEEBLEMENT_1ACC_CPU.md:6-10; src/recovered/overlay_u86_handler_3413_dos16.c:28 DS:6C08. Scope: No attribute write is established by the wrapper. U9E alias outside its modeled range is not runtime proof. Static spell installer only.",,,
-dispatch_blindness_notice_with_zero_options,routine,OVL_0086_225D,,proven,src/recovered/overlay_u86_handler_225d_dos16.c,"static void ovl_0086_225d(machine *m, cpu *c)
+dispatch_blindness_notice_with_zero_options,routine,OVL_0086_225D,,proven,src/game/spells/dispatch_blindness_notice_with_zero_options.c,"static void ovl_0086_225d(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x0A,
@@ -24339,7 +24339,7 @@ The +361F segment operand has its GAME.OVR fixup at +2AA49.
 The +0EBD dispatcher selects that cell for spell ID 38.
 U9E ledger index 253 names the same cell outside the modeled
 dispatcher range. Both retained captures show a unique entry",0096:00ED,,"Passes live spell ID, four zero options and the copied CS:2254 blindness literal to 08C3. Ingress: docs/re/u9e_dispatch_handlers.json:270-274; docs/re/U86_CAUSE_BLINDNESS_225D_CPU.md:6-10; src/recovered/overlay_u86_handler_3413_dos16.c:28 DS:6C1C. Scope: No proof of applied blindness. Static spell installer, not a live call from the outside-range U9E alias.",,,
-dispatch_disease_notice_with_second_option_one,routine,OVL_0086_234C,,proven,src/recovered/overlay_u86_handler_234c_dos16.c,"static void ovl_0086_234c(machine *m, cpu *c)
+dispatch_disease_notice_with_second_option_one,routine,OVL_0086_234C,,proven,src/game/spells/dispatch_disease_notice_with_second_option_one.c,"static void ovl_0086_234c(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x0C,
@@ -24369,7 +24369,7 @@ The installer at +3635 binds 0096:00F7 at DS:6C24/6C26.
 Spell ID 40 selects it through +0EBD. The U9E effect index FFh
 resolves the same pointer in the retained synthetic probe,
 which stops before activation. See Sheep Recall passage 364183.",0096:00F7,,"Passes live spell ID, low option bytes zero, one, zero, zero in push order, and the copied CS:2340 disease literal to 08C3. Ingress: docs/re/u9e_dispatch_handlers.json:284-288; docs/re/U86_CAUSE_DISEASE_234C_CPU.md:6-9; src/recovered/overlay_u86_handler_3413_dos16.c:28 DS:6C24. Scope: No inferred meaning for the nonzero option or proof of a disease effect. A synthetic alias probe stopping before activation is not runtime evidence.",,,
-dispatch_bestow_curse_notice_with_zero_options,routine,OVL_0086_2604,,proven,src/recovered/overlay_u86_handler_2604_dos16.c,"static void ovl_0086_2604(machine *m, cpu *c)
+dispatch_bestow_curse_notice_with_zero_options,routine,OVL_0086_2604,,proven,src/game/spells/dispatch_bestow_curse_notice_with_zero_options.c,"static void ovl_0086_2604(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x12,
@@ -24399,7 +24399,7 @@ SS:[BP-11h]. The scratch byte at BP-12h lies outside that
 destination. The synthetic +08C3 callback receives the reached
 far frame and supplies RETF 0Eh to +262D. The final RETF reads
 the live outer frame.",0096:0106,,"Passes live spell ID, four zero options and the copied CS:25F3 curse literal to 08C3. Ingress: docs/re/U86_BESTOW_CURSE_2604_CPU.md:3-9; src/recovered/overlay_u86_handler_3413_dos16.c:23-32; src/recovered/overlay_u86_handler_3413_dos16.c:29 DS:6C34. Scope: Does not filter targets or establish curse application itself. Static installer evidence only, including when retained captures report no arrival.",,,
-dispatch_paralysis_notice_with_zero_options,routine,OVL_0086_2F99,,proven,src/recovered/overlay_u86_handler_2f99_dos16.c,"static void ovl_0086_2f99(machine *m, cpu *c)
+dispatch_paralysis_notice_with_zero_options,routine,OVL_0086_2F99,,proven,src/game/spells/dispatch_paralysis_notice_with_zero_options.c,"static void ovl_0086_2f99(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x0E,
@@ -24428,7 +24428,7 @@ copies the 13-byte Pascal literal from +2F8C into SS:[BP-0Dh],
 leaving the adjacent BP-0Eh scratch byte intact. The synthetic
 +08C3 worker receives the full far frame and supplies RETF 0Eh
 to +2FC2. The outer RETF uses the live return frame.",0096:013D,,"Passes live spell ID, four zero options and the copied CS:2F8C paralysis literal to 08C3. Ingress: docs/re/U86_PARALYSIS_MESSAGE_2F99_CPU.md:3-9; src/recovered/overlay_u86_handler_3413_dos16.c:23-32; src/recovered/overlay_u86_handler_3413_dos16.c:31 DS:6C78. Scope: No direct paralysis check or setting in this wrapper. Static installer only; no runtime or successful worker outcome claim.",,,
-dispatch_invisibility_notice_with_zero_options,routine,OVL_0086_302A,,proven,src/recovered/overlay_u86_handler_302a_dos16.c,"static void ovl_0086_302a(machine *m, cpu *c)
+dispatch_invisibility_notice_with_zero_options,routine,OVL_0086_302A,,proven,src/game/spells/dispatch_invisibility_notice_with_zero_options.c,"static void ovl_0086_302a(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x0E,
@@ -24463,7 +24463,7 @@ raw StrLoad at +304A, copying the preceding Pascal literal from CS:+301D
 into SS:[BP-0Dh], and presents the original far frame to the synthetic
 +08C3 worker. The expected worker continuation at +3053 reaches the outer
 RETF. Stops and transfers preserve reached state.",0096:0147,,"Passes live spell ID, four zero options and the copied CS:301D invisibility literal to 08C3, through its separately installed entry. Ingress: docs/re/U86_INVISIBILITY_MESSAGE_302A_CPU.md:3-7; src/recovered/overlay_u86_handler_3413_dos16.c:23-32; src/recovered/overlay_u86_handler_3413_dos16.c:31 DS:6C80. Scope: The other invisibility-message handler has separate ingress; neither establishes applied invisibility. Static installer only.",,,
-dispatch_reading_notice_with_ffh_and_one_options,routine,OVL_0086_30A2,,proven,src/recovered/overlay_u86_handler_30a2_dos16.c,"static void ovl_0086_30a2(machine *m, cpu *c)
+dispatch_reading_notice_with_ffh_and_one_options,routine,OVL_0086_30A2,,proven,src/game/spells/dispatch_reading_notice_with_ffh_and_one_options.c,"static void ovl_0086_30a2(machine *m, cpu *c)
 {
     enum {
         FRAME_SIZE = 0x0C,
@@ -31310,7 +31310,7 @@ report_full_or_partial_healing_from_record_comparison,routine,RES_00BA_234A,,pro
     push16(m, c, rd16(m, c->ds, DS_WIN_SEG));
     push16(m, c, rd16(m, c->ds, DS_WIN_OFF));
     return call_near_0767(m, c, 0x23B1);",docs/re/START_EXE_PACKET_6_IDENTITIES.md,"| `RES_00BA_234A` | ""is fully healed"" or ""is partially healed"" | C is what the pointer at `[BP+6]` points to. Compares `C+11Bh` with `C+32h` ([CHARACTER_FIELD_032.md](CHARACTER_FIELD_032.md)). Equal: takes ""is fully healed"", otherwise ""is partially healed"". Passes the pointer, the text, 0Ah and 1 to `00BA:16EC`. If the mode byte `DS:49F3` ([DOS_SAVGAM.md](../formats/DOS_SAVGAM.md)) is not 5, passes the pointer to the active character, `DS:5D92/5D94` ([NEAR_ONLY_GAME_SEGMENT_IDENTITY.md](NEAR_ONLY_GAME_SEGMENT_IDENTITY.md), row `27D9`), to `00BA:0767` | +2350h..+235Fh; +2361h..+2384h; +2389h..+239Bh; +239Eh..+23AEh |",00BA:234A,,"Selects the fully-healed or partially-healed message by comparing record bytes +11Bh and +32h, dispatches the message with the supplied record, then conditionally calls the active-record refresh helper outside mode five. Ingress: src/recovered/overlay_u38_handler_12fb_dos16.c:42-58; src/recovered/overlay_u38_handler_14eb_dos16.c:39-50; src/recovered/overlay_u86_handler_106b_dos16.c:40-50. Scope: Does not write health or establish that a preceding heal succeeded. The record passed to any refresh is loaded live, not necessarily the message record.",,,
-test_spell_level_rule_by_class_index_and_strength,routine,RES_00BA_2F57,,proven,src/recovered/resident_00ba_2f57_dos16.c,"static bool matches_class_rule(machine *m, cpu *c)
+test_spell_level_rule_by_class_index_and_strength,routine,RES_00BA_2F57,,proven,src/game/spells/test_spell_level_rule_by_class_index_and_strength.c,"static bool matches_class_rule(machine *m, cpu *c)
 {
     uint8_t level = frame_byte(m, c, LOCAL_LEVEL);
     cmp8(c, level, 0);

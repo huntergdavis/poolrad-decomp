@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2540",
- "source": "src/recovered/overlay_u86_handler_2540_dos16.c",
- "symbol": "pr_ovl_0086_2540",
+ "source": "src/game/spells/remove_curse_spell_application.c",
+ "symbol": "pr_remove_curse_spell_application",
  "unit": 134,
  "start": 9536,
  "end": 9715,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2BB7",
- "source": "src/recovered/overlay_u86_handler_2bb7_dos16.c",
- "symbol": "pr_ovl_0086_2bb7",
+ "source": "src/game/spells/cast_lightning_bolt.c",
+ "symbol": "pr_cast_lightning_bolt",
  "unit": 134,
  "start": 11191,
  "end": 11263,

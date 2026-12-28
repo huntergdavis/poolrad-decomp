@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_24D6",
- "source": "src/recovered/overlay_u86_handler_24d6_dos16.c",
- "symbol": "pr_ovl_0086_24d6",
+ "source": "src/game/spells/prayer_spell_wrapper.c",
+ "symbol": "pr_prayer_spell_wrapper",
  "unit": 134,
  "start": 9430,
  "end": 9502,

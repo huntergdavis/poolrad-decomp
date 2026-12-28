@@ -86,22 +86,22 @@ The checker validates the per-body SHA-256 in each
 | [`OVL_0038_2D88`](../../src/game/spells/halve_or_clear_pending_damage_from_target_bytes.c) | V2-06 | 92 | 18 | 32/32 | 8/8 | 1/1 | match |
 | [`OVL_0038_30A5`](../../src/game/spells/clear_item_byte_and_dispatch_actor_update_on_nibble_mismatch.c) | V2-03 | 118 | 26 | 41/41 | 6/6 | 2/2 | match |
 | [`OVL_0038_3134`](../../src/game/spells/clear_record_byte_34h_and_show_gated_notice.c) | V2-03 | 70 | 19 | 26/26 | 4/4 | 2/2 | match |
-| [`OVL_0086_10E9`](../../src/recovered/overlay_u86_handler_10e9_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_1123`](../../src/recovered/overlay_u86_handler_1123_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_1162`](../../src/recovered/overlay_u86_handler_1162_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_1499`](../../src/recovered/overlay_u86_handler_1499_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_17E9`](../../src/recovered/overlay_u86_handler_17e9_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_1822`](../../src/recovered/overlay_u86_handler_1822_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_1A16`](../../src/recovered/overlay_u86_handler_1a16_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_1A4F`](../../src/recovered/overlay_u86_handler_1a4f_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_1ACC`](../../src/recovered/overlay_u86_handler_1acc_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_225D`](../../src/recovered/overlay_u86_handler_225d_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_234C`](../../src/recovered/overlay_u86_handler_234c_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_2604`](../../src/recovered/overlay_u86_handler_2604_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_263D`](../../src/recovered/overlay_u86_handler_263d_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_2F99`](../../src/recovered/overlay_u86_handler_2f99_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_302A`](../../src/recovered/overlay_u86_handler_302a_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
-| [`OVL_0086_30A2`](../../src/recovered/overlay_u86_handler_30a2_dos16.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_10E9`](../../src/game/spells/cast_shared_detection_spell.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_1123`](../../src/game/spells/dispatch_protection_notice_with_zero_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_1162`](../../src/game/spells/dispatch_cold_resistance_notice_with_zero_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_1499`](../../src/game/spells/shield_spell_wrapper.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_17E9`](../../src/game/spells/dispatch_fire_resistance_notice_with_zero_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_1822`](../../src/game/spells/dispatch_silence_notice_with_zero_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_1A16`](../../src/game/spells/dispatch_invisibility_notice_for_shared_spell_slots.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_1A4F`](../../src/game/spells/dispatch_knock_notice_with_zero_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_1ACC`](../../src/game/spells/dispatch_enfeeblement_notice_with_zero_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_225D`](../../src/game/spells/dispatch_blindness_notice_with_zero_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_234C`](../../src/game/spells/dispatch_disease_notice_with_second_option_one.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_2604`](../../src/game/spells/dispatch_bestow_curse_notice_with_zero_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_263D`](../../src/game/spells/blink_spell_wrapper.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_2F99`](../../src/game/spells/dispatch_paralysis_notice_with_zero_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_302A`](../../src/game/spells/dispatch_invisibility_notice_with_zero_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
+| [`OVL_0086_30A2`](../../src/game/spells/dispatch_reading_notice_with_ffh_and_one_options.c) | V2-08 | 45 | 6 | 25/25 | 0/0 | 2/2 | match |
 
 ## Limits
 

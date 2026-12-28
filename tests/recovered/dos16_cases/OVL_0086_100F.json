@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_100F",
- "source": "src/recovered/overlay_u86_handler_100f_dos16.c",
- "symbol": "pr_ovl_0086_100f",
+ "source": "src/game/spells/cast_bless_spell.c",
+ "symbol": "pr_cast_bless_spell",
  "unit": 134,
  "start": 4111,
  "end": 4150,

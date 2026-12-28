@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_1658",
- "source": "src/recovered/overlay_u86_handler_1658_dos16.c",
- "symbol": "pr_ovl_0086_1658",
+ "source": "src/game/spells/apply_hold_effect_to_eligible_targets.c",
+ "symbol": "pr_apply_hold_effect_to_eligible_targets",
  "unit": 134,
  "start": 5720,
  "end": 6103,

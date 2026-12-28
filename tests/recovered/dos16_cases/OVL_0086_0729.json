@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_0729",
- "source": "src/recovered/overlay_u86_handler_0729_dos16.c",
- "symbol": "pr_ovl_0086_0729",
+ "source": "src/game/spells/compute_scaled_target_row_byte.c",
+ "symbol": "pr_compute_scaled_target_row_byte",
  "unit": 134,
  "start": 1833,
  "end": 2006,

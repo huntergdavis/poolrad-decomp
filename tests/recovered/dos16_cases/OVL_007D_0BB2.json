@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_0BB2",
- "source": "src/recovered/overlay_u7d_handler_0bb2_dos16.c",
- "symbol": "pr_ovl_007d_0bb2",
+ "source": "src/game/spells/step_party_spell_countdowns_at_tick_threshold.c",
+ "symbol": "pr_step_party_spell_countdowns_at_tick_threshold",
  "unit": 125,
  "start": 2994,
  "end": 3178,

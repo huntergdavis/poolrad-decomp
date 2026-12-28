@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_110D",
- "source": "src/recovered/overlay_u9e_handler_110d_dos16.c",
- "symbol": "pr_ovl_009e_110d",
+ "source": "src/game/spells/decode_node_byte_into_two_output_bytes.c",
+ "symbol": "pr_decode_node_byte_into_two_output_bytes",
  "unit": 158,
  "start": 4365,
  "end": 4444,

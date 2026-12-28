@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2F4D",
- "source": "src/recovered/overlay_u86_handler_2f4d_dos16.c",
- "symbol": "pr_ovl_0086_2f4d",
+ "source": "src/game/spells/roll_and_dispatch_grid_effect_then_followup.c",
+ "symbol": "pr_roll_and_dispatch_grid_effect_then_followup",
  "unit": 134,
  "start": 12109,
  "end": 12172,

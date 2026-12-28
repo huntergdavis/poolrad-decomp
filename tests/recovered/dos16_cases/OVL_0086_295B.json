@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_295B",
- "source": "src/recovered/overlay_u86_handler_295b_dos16.c",
- "symbol": "pr_ovl_0086_295b",
+ "source": "src/game/spells/trace_and_apply_line_area_effect.c",
+ "symbol": "pr_trace_and_apply_line_area_effect",
  "unit": 134,
  "start": 10587,
  "end": 11191,

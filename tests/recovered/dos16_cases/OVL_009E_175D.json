@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_175D",
- "source": "src/recovered/overlay_u9e_handler_175d_dos16.c",
- "symbol": "pr_ovl_009e_175d",
+ "source": "src/game/spells/apply_healing.c",
+ "symbol": "pr_apply_healing",
  "unit": 158,
  "start": 5981,
  "end": 6216,

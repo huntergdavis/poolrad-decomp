@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_0000",
- "source": "src/recovered/overlay_u7d_handler_0000_dos16.c",
- "symbol": "pr_ovl_007d_0000",
+ "source": "src/game/spells/count_down_party_effect_durations_in_chunks.c",
+ "symbol": "pr_count_down_party_effect_durations_in_chunks",
  "unit": 125,
  "start": 0,
  "end": 754,

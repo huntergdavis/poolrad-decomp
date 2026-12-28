@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_234C",
- "source": "src/recovered/overlay_u86_handler_234c_dos16.c",
- "symbol": "pr_ovl_0086_234c",
+ "source": "src/game/spells/dispatch_disease_notice_with_second_option_one.c",
+ "symbol": "pr_dispatch_disease_notice_with_second_option_one",
  "unit": 134,
  "start": 9036,
  "end": 9081,

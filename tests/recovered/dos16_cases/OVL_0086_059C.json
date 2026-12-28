@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_059C",
- "source": "src/recovered/overlay_u86_handler_059c_dos16.c",
- "symbol": "pr_ovl_0086_059c",
+ "source": "src/game/spells/build_spell_choice_list_for_mode.c",
+ "symbol": "pr_build_spell_choice_list_for_mode",
  "unit": 134,
  "start": 1436,
  "end": 1833,

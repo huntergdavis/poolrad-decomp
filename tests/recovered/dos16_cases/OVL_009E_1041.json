@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_1041",
- "source": "src/recovered/overlay_u9e_handler_1041_dos16.c",
- "symbol": "pr_ovl_009e_1041",
+ "source": "src/game/spells/request_removal_for_two_record_effect_keys.c",
+ "symbol": "pr_request_removal_for_two_record_effect_keys",
  "unit": 158,
  "start": 4161,
  "end": 4216,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_11DD",
- "source": "src/recovered/overlay_u86_handler_11dd_dos16.c",
- "symbol": "pr_ovl_0086_11dd",
+ "source": "src/game/spells/gate_charm_dispatch_and_check_effect_0bh.c",
+ "symbol": "pr_gate_charm_dispatch_and_check_effect_0bh",
  "unit": 134,
  "start": 4573,
  "end": 4761,

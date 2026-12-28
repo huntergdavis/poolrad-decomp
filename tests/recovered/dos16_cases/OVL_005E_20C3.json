@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_20C3",
- "source": "src/recovered/overlay_u5e_handler_20c3_dos16.c",
- "symbol": "pr_ovl_005e_20c3",
+ "source": "src/game/spells/collect_spell_target_pointers_by_row_mode.c",
+ "symbol": "pr_collect_spell_target_pointers_by_row_mode",
  "unit": 94,
  "start": 8387,
  "end": 9205,

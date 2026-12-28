@@ -763,8 +763,8 @@
   ],
   "id": "OVL_0086_028D",
   "sha256": "5f82bdbca3270a4d7dcf6a93f41fa14debd04f8f4a21d8860a9b4a64d2cd5038",
-  "source": "src/recovered/overlay_u86_handler_028d_dos16.c",
+  "source": "src/game/spells/append_spell_choice_string_with_optional_group_heading.c",
   "start": 653,
-  "symbol": "pr_ovl_0086_028d",
+  "symbol": "pr_append_spell_choice_string_with_optional_group_heading",
   "unit": 134
 }

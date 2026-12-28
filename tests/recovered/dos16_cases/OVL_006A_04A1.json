@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_04A1",
- "source": "src/recovered/overlay_u6a_handler_04a1_dos16.c",
- "symbol": "pr_ovl_006a_04a1",
+ "source": "src/game/spells/select_and_dispatch_memorized_spell.c",
+ "symbol": "pr_select_and_dispatch_memorized_spell",
  "unit": 106,
  "start": 1185,
  "end": 1390,

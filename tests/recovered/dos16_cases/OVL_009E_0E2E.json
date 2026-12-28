@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_0E2E",
- "source": "src/recovered/overlay_u9e_handler_0e2e_dos16.c",
- "symbol": "pr_ovl_009e_0e2e",
+ "source": "src/game/spells/latch_dice_count_and_roll.c",
+ "symbol": "pr_latch_dice_count_and_roll",
  "unit": 158,
  "start": 3630,
  "end": 3666,

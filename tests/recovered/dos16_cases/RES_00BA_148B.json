@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_148B",
- "source": "src/recovered/resident_00ba_148b_dos16.c",
- "symbol": "pr_res_00ba_148b",
+ "source": "src/game/spells/clear_first_matching_active_character_spell_slot.c",
+ "symbol": "pr_clear_first_matching_active_character_spell_slot",
  "segment": 186,
  "start": 5259,
  "end": 5326,

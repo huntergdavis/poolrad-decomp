@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2892",
- "source": "src/recovered/overlay_u86_handler_2892_dos16.c",
- "symbol": "pr_ovl_0086_2892",
+ "source": "src/game/spells/haste_spell_wrapper.c",
+ "symbol": "pr_haste_spell_wrapper",
  "unit": 134,
  "start": 10386,
  "end": 10428,

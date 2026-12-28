@@ -131,7 +131,7 @@ static int test_empty_and_head_match(void) {
     pr_rec_far_ptr head = ptr(0x0500u, 0x4000u);
     uint8_t found = 0xA5u;
 
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 7u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 7u, owner, &found) ==
           PR_REC_LOOKUP_OK);
     CHECK(found == 0u);
     CHECK(same(get_far(&state, cursor, 0u), ptr(0u, 0u)));
@@ -142,7 +142,7 @@ static int test_empty_and_head_match(void) {
     found = 0xA5u;
     set_far(&state, owner, 0x7Fu, head);
     set_node(&state, head, 7u, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 0xAB07u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 0xAB07u, owner, &found) ==
           PR_REC_LOOKUP_OK);
     CHECK(found == 1u);
     CHECK(same(get_far(&state, cursor, 0u), head));
@@ -162,7 +162,7 @@ static int test_later_match_and_exhaustion(void) {
     set_far(&state, owner, 0x7Fu, first);
     set_node(&state, first, 4u, second);
     set_node(&state, second, 7u, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 7u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 7u, owner, &found) ==
           PR_REC_LOOKUP_OK);
     CHECK(found == 1u);
     CHECK(same(get_far(&state, cursor, 0u), second));
@@ -175,7 +175,7 @@ static int test_later_match_and_exhaustion(void) {
     found = 0xA5u;
     set_far(&state, owner, 0x7Fu, first);
     set_node(&state, first, 4u, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 7u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 7u, owner, &found) ==
           PR_REC_LOOKUP_OK);
     CHECK(found == 0u);
     CHECK(same(get_far(&state, cursor, 0u), ptr(0u, 0u)));
@@ -193,7 +193,7 @@ static int test_half_zero_and_alias(void) {
     uint8_t found = 0xA5u;
     set_far(&state, owner, 0x7Fu, head);
     set_node(&state, head, 0u, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 0u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 0u, owner, &found) ==
           PR_REC_LOOKUP_OK);
     CHECK(found == 1u);
     CHECK(same(get_far(&state, cursor, 0u), head));
@@ -204,7 +204,7 @@ static int test_half_zero_and_alias(void) {
     found = 0xA5u;
     set_far(&state, owner, 0x7Fu, head);
     set_node(&state, head, 4u, ptr(0u, 0u));
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 7u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 7u, owner, &found) ==
           PR_REC_LOOKUP_OK);
     CHECK(found == 0u);
     CHECK(same(get_far(&state, owner, 0x7Fu), ptr(0u, 0u)));
@@ -223,7 +223,7 @@ static int test_cycle_and_failures(void) {
     set_far(&state, owner, 0x7Fu, first);
     set_node(&state, first, 4u, second);
     set_node(&state, second, 5u, first);
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 7u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 7u, owner, &found) ==
           PR_REC_LOOKUP_LIMIT);
     CHECK(found == 0xA5u);
     CHECK(same(get_far(&state, cursor, 0u), first));
@@ -232,7 +232,7 @@ static int test_cycle_and_failures(void) {
     memset(&state, 0, sizeof state);
     io = make_io(&state, 2u);
     state.fail_word_read_at = 1u;
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 7u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 7u, owner, &found) ==
           PR_REC_LOOKUP_MEMORY);
     CHECK(found == 0xA5u);
     CHECK(trace_is(&state, "R"));
@@ -240,7 +240,7 @@ static int test_cycle_and_failures(void) {
     memset(&state, 0, sizeof state);
     io = make_io(&state, 2u);
     state.fail_word_write_at = 1u;
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 7u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 7u, owner, &found) ==
           PR_REC_LOOKUP_MEMORY);
     CHECK(trace_is(&state, "RRW"));
 
@@ -248,18 +248,18 @@ static int test_cycle_and_failures(void) {
     io = make_io(&state, 2u);
     set_far(&state, owner, 0x7Fu, first);
     state.fail_byte_read_at = 1u;
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 7u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 7u, owner, &found) ==
           PR_REC_LOOKUP_MEMORY);
     CHECK(same(get_far(&state, cursor, 0u), first));
     CHECK(trace_is(&state, "RRWWRRRRB"));
     CHECK(found == 0xA5u);
 
-    CHECK(pr_rec_res_00ba_2199(NULL, cursor, 7u, owner, &found) ==
+    CHECK(pr_effect_list_find(NULL, cursor, 7u, owner, &found) ==
           PR_REC_LOOKUP_ARGUMENT);
     io.max_nodes = 0u;
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 7u, owner, &found) ==
+    CHECK(pr_effect_list_find(&io, cursor, 7u, owner, &found) ==
           PR_REC_LOOKUP_ARGUMENT);
-    CHECK(pr_rec_res_00ba_2199(&io, cursor, 7u, owner, NULL) ==
+    CHECK(pr_effect_list_find(&io, cursor, 7u, owner, NULL) ==
           PR_REC_LOOKUP_ARGUMENT);
     return 0;
 }

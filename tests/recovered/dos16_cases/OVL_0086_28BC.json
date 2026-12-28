@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_28BC",
- "source": "src/recovered/overlay_u86_handler_28bc_dos16.c",
- "symbol": "pr_ovl_0086_28bc",
+ "source": "src/game/spells/apply_square_damage_after_save_and_flag_cell.c",
+ "symbol": "pr_apply_square_damage_after_save_and_flag_cell",
  "unit": 134,
  "start": 10428,
  "end": 10587,

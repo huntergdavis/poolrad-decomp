@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_10E4",
- "source": "src/recovered/overlay_u9e_handler_10e4_dos16.c",
- "symbol": "pr_ovl_009e_10e4",
+ "source": "src/game/spells/encode_byte_pair_with_12h_selector.c",
+ "symbol": "pr_encode_byte_pair_with_12h_selector",
  "unit": 158,
  "start": 4324,
  "end": 4365,
