@@ -133,6 +133,7 @@ def controls(filemode):
         s.materialize(repo, s.tree(repo, pin), box / 'again')
         check((box / 'again/d/a.h').read_text() == 'old header\n', 'the pin survives a later move')
         refuse('differ only by case', s.materialize, repo, {'d/a.h': old['d/a.h'], 'D/b.h': old['d/a.h']}, box / 'case')
+        check(s.colliding(['x/A', 'x/a', 'x/b', 'Y/c', 'y/d']) == {'x/A', 'x/a', 'Y/c', 'y/d'}, 'only colliding names are left out')
         check(not (box / 'case').exists(), 'nothing written for a case collision')
         refuse('another tree', s.tree, repo, pin, '0' * 40)
         refuse('full object ID', s.tree, repo, 'HEAD')

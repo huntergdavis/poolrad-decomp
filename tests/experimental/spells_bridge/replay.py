@@ -30,9 +30,6 @@ ROOT = HERE.parents[2]
 MODES = {'O2': (), 'O2-NDEBUG': ('-DNDEBUG',)}
 RUNNER = 'tests/recovered/check_dos16_handlers.py'
 CASES = 'tests/recovered/dos16_cases/'
-# What the runner, its dependencies and both compilations can read. The whole tree
-# cannot be written on macOS: two docs/re names in it differ only by case.
-PIN_PARTS = ('include/', 'src/', 'tests/', 'tools/overlay/')
 
 
 def require(ok, message):
@@ -370,7 +367,9 @@ def prepare(description, extra=()):
     head, own = bind_bridge()
     raw = source.read_bytes()
     data, rows, abi, lock, fixtures, tree, typed, state, inputs = bind_pack(raw)
-    parts = {p: v for p, v in tree.items() if p.startswith(PIN_PARTS)}
+    left_out = snapshot.colliding(tree)
+    parts = {p: v for p, v in tree.items() if p not in left_out}
+    require(not set(inputs) & left_out, 'an inherited input cannot be written on every disk')
     directory.mkdir(mode=0o700)
     pin = directory / 'pin'
     snapshot.materialize(ROOT, parts, pin)
@@ -381,7 +380,7 @@ def prepare(description, extra=()):
         require(bind_bridge() == (head, own) and source.read_bytes() == raw, 'bridge changed during the run')
         require(not foreign_modules(pin), 'dependency loaded from a working checkout')
     identity = dict(pack=data['pack'], commit=data['commit'], tree=data['tree'], bridge_head=head, checkout_state=state,
-                    bridge=own, inputs=inputs, pin_parts=PIN_PARTS, lock_sha256=digest((pin / data['lock']).read_bytes()))
+                    bridge=own, inputs=inputs, pin_left_out=sorted(left_out), lock_sha256=digest((pin / data['lock']).read_bytes()))
     return SimpleNamespace(args=args, directory=directory, pin=pin, runner=runner, data=data, rows=rows, abi=abi, lock=lock,
                            fixtures=fixtures, typed=typed, parts=parts, identity=identity, recheck=recheck)
 

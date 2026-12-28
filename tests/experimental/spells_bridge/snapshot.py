@@ -148,13 +148,21 @@ def admit(observed, historical, successors):
     raise Unbound('mixed or unknown coupled inputs')
 
 
+def colliding(entries):
+    """Files whose path, or a parent of it, differs from another only by case. macOS cannot hold both."""
+    spellings = {}
+    for path in entries:
+        parts = path.split('/')
+        for i in range(len(parts)):
+            name = '/'.join(parts[:i + 1])
+            spellings.setdefault(name.casefold(), set()).add(name)
+    twins = {n for names in spellings.values() if len(names) > 1 for n in names}
+    return {p for p in entries if any(p == t or p.startswith(t + '/') for t in twins)}
+
+
 def materialize(repo, entries, target):
     """Write the admitted objects into a new directory, then measure all of it."""
-    names = set()
-    for path in entries:                 # two such names are one file on a default macOS disk
-        parts = path.split('/')
-        names.update('/'.join(parts[:i + 1]) for i in range(len(parts)))
-    require(len({n.casefold() for n in names}) == len(names), 'admitted paths differ only by case')
+    require(not colliding(entries), 'admitted paths differ only by case')
     target = Path(target)
     target.mkdir(mode=0o700)
     contents = {}
