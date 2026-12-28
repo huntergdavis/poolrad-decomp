@@ -26,15 +26,15 @@ The normal DOS16 checker compares CPU registers, FLAGS, full RAM, and outside-ca
 | `OVL_0033_0810` | `src/recovered/overlay_u33_neighbourhood_0810.c` | `src/recovered/overlay_u33_handler_0810_dos16.c` | 148 | 9 | 71/71 | 4/4 | — |
 | `OVL_0033_11B4` | `src/recovered/overlay_u33_grid_driver_11b4.c` | `src/recovered/overlay_u33_handler_11b4_dos16.c` | 120 | 8 | 46/46 | 4/4 | — |
 | `OVL_0033_12E1` | `src/recovered/overlay_u33_party_attach_12e1_cpu.c` | `src/recovered/overlay_u33_handler_12e1_dos16.c` | 290 | 9 | 91/91 | 14/14 | — |
-| `OVL_0038_0000` | `src/recovered/overlay_u38_helper_cluster_cpu.c` | `src/recovered/overlay_u38_handler_0000_dos16.c` | 31 | 3 | 11/11 | 4/4 | — |
-| `OVL_0038_001F` | `src/recovered/overlay_u38_gated_append_001f_cpu.c` | `src/recovered/overlay_u38_handler_001f_dos16.c` | 57 | 3 | 22/22 | 2/2 | — |
+| `OVL_0038_0000` | `src/recovered/overlay_u38_helper_cluster_cpu.c` | `src/game/spells/clear_pending_damage_and_effect_for_zero_or_matching_key.c` | 31 | 3 | 11/11 | 4/4 | — |
+| `OVL_0038_001F` | `src/recovered/overlay_u38_gated_append_001f_cpu.c` | `src/game/spells/append_effect_payload_if_681fh_clear.c` | 57 | 3 | 22/22 | 2/2 | — |
 | `OVL_0038_0679` | `src/recovered/overlay_u38_string_match_cpu.c` | `src/game/spells/increment_check_byte_for_matches_in_four_linked_string_rows.c` | 107 | 10 | 37/37 | 8/8 | — |
 | `OVL_0038_101D` | `src/recovered/overlay_u38_target_select_101d.c` | `src/recovered/overlay_u38_handler_101d_dos16.c` | 105 | 5 | 36/36 | 6/6 | — |
 | `OVL_005E_0E52` | `src/recovered/overlay_u5e_half_0e52.c` | `src/recovered/overlay_u5e_handler_0e52_dos16.c` | 41 | 3 | 17/17 | 2/2 | — |
 | `OVL_005E_1351` | `src/recovered/overlay_u5e_slot_minimum_1351_cpu.c` | `src/recovered/overlay_u5e_handler_1351_dos16.c` | 181 | 3 | 62/62 | 10/10 | — |
 | `OVL_005E_17F6` | `src/recovered/overlay_u5e_direction_gate_17f6.c` | `src/recovered/overlay_u5e_handler_17f6_dos16.c` | 142 | 4 | 53/53 | 2/2 | — |
 | `OVL_005E_2879` | `src/recovered/overlay_u5e_party_value_2879.c` | `src/recovered/overlay_u5e_handler_2879_dos16.c` | 143 | 2 | 50/50 | 8/8 | — |
-| `OVL_006A_0214` | `src/recovered/overlay_u6a_record_walk_0214.c` | `src/recovered/overlay_u6a_handler_0214_dos16.c` | 72 | 4 | 27/27 | 2/2 | — |
+| `OVL_006A_0214` | `src/recovered/overlay_u6a_record_walk_0214.c` | `src/game/spells/clear_tagged_entry_state_for_party.c` | 72 | 4 | 27/27 | 2/2 | — |
 | `OVL_006C_3291` | `src/recovered/overlay_u6c_record_unlink_3291_cpu.c` | `src/recovered/overlay_u6c_handler_3291_dos16.c` | 326 | 10 | 95/95 | 21/22 | `+32BA` taken |
 | `OVL_006F_032F` | `src/recovered/overlay_u6f_vector_merge_032f.c` | `src/recovered/overlay_u6f_handler_032f_dos16.c` | 327 | 5 | 121/121 | 15/18 | `+0353` taken, `+03D8` taken, `+042D` taken |
 | `OVL_006F_0EC4` | `src/recovered/overlay_u6f_entry6_0ec4_cpu.c` | `src/recovered/overlay_u6f_handler_0ec4_dos16.c` | 926 | 36 | 341/341 | 28/32 | `+0FB2` taken, `+0FB6` fallthrough, `+0FC9` taken, `+0FCD` taken |
@@ -43,13 +43,13 @@ The normal DOS16 checker compares CPU registers, FLAGS, full RAM, and outside-ca
 | `OVL_007D_047A` | `src/recovered/overlay_u7d_update_047a_cpu.c` | `src/recovered/overlay_u7d_handler_047a_dos16.c` | 233 | 9 | 92/92 | 19/20 | `+0509` taken |
 | `OVL_007D_05F0` | `src/recovered/overlay_u7d_entry_05f0_cpu.c` | `src/recovered/overlay_u7d_handler_05f0_dos16.c` | 232 | 9 | 102/102 | 4/4 | — |
 | `OVL_007F_0A01` | `src/recovered/overlay_u7f_resource_subtract_0a01.c` | `src/recovered/overlay_u7f_handler_0a01_dos16.c` | 124 | 56 | 49/49 | 4/4 | — |
-| `OVL_0086_059C` | `src/recovered/overlay_u86_list_build_059c_cpu.c` | `src/recovered/overlay_u86_handler_059c_dos16.c` | 397 | 16 | 154/154 | 38/38 | — |
-| `OVL_0086_07D6` | `src/recovered/overlay_u86_roll_value_07d6.c` | `src/recovered/overlay_u86_handler_07d6_dos16.c` | 237 | 14 | 99/99 | 14/14 | — |
+| `OVL_0086_059C` | `src/recovered/overlay_u86_list_build_059c_cpu.c` | `src/game/spells/build_spell_choice_list_for_mode.c` | 397 | 16 | 154/154 | 38/38 | — |
+| `OVL_0086_07D6` | `src/recovered/overlay_u86_roll_value_07d6.c` | `src/game/spells/compute_selector_roll_or_scaled_table_value.c` | 237 | 14 | 99/99 | 14/14 | — |
 | `OVL_0086_323D` | `src/recovered/overlay_u86_record_predicate_323d.c` | `src/recovered/overlay_u86_handler_323d_dos16.c` | 77 | 4 | 29/29 | 6/6 | — |
-| `OVL_009E_0E2E` | `src/recovered/overlay_u9e_entry9_roll_latch_0e2e.c` | `src/recovered/overlay_u9e_handler_0e2e_dos16.c` | 36 | 10 | 16/16 | 0/0 | — |
-| `OVL_009E_0E52` | `src/recovered/overlay_u9e_list_append_0e52_cpu.c` | `src/recovered/overlay_u9e_handler_0e52_dos16.c` | 180 | 4 | 57/57 | 4/4 | — |
-| `OVL_009E_110D` | `src/recovered/overlay_u9e_entry17_110d.c` | `src/recovered/overlay_u9e_handler_110d_dos16.c` | 79 | 10 | 29/29 | 2/2 | — |
-| `OVL_009E_115C` | `src/recovered/overlay_u9e_character_pair_115c_cpu.c` | `src/recovered/overlay_u9e_handler_115c_dos16.c` | 299 | 10 | 109/109 | 18/18 | — |
+| `OVL_009E_0E2E` | `src/recovered/overlay_u9e_entry9_roll_latch_0e2e.c` | `src/game/spells/latch_dice_count_and_roll.c` | 36 | 10 | 16/16 | 0/0 | — |
+| `OVL_009E_0E52` | `src/recovered/overlay_u9e_list_append_0e52_cpu.c` | `src/game/spells/effect_list_append.c` | 180 | 4 | 57/57 | 4/4 | — |
+| `OVL_009E_110D` | `src/recovered/overlay_u9e_entry17_110d.c` | `src/game/spells/decode_node_byte_into_two_output_bytes.c` | 79 | 10 | 29/29 | 2/2 | — |
+| `OVL_009E_115C` | `src/recovered/overlay_u9e_character_pair_115c_cpu.c` | `src/game/spells/update_character_byte_pair_and_encode_displaced_value.c` | 299 | 10 | 109/109 | 18/18 | — |
 | `OVL_03B0_06FB` | `src/recovered/overlay_u3b0_row_clear_06fb_cpu.c` | `src/recovered/overlay_u3b0_handler_06fb_dos16.c` | 22 | 2 | 13/13 | 0/0 | — |
 | `OVL_03B0_11F3` | `src/recovered/overlay_u3b0_dispose_11f3_cpu.c` | `src/recovered/overlay_u3b0_handler_11f3_dos16.c` | 82 | 3 | 29/29 | 2/2 | — |
 | `OVL_03B4_00C7` | `src/recovered/overlay_u3b4_case_maps.c` | `src/recovered/overlay_u3b4_handler_00c7_dos16.c` | 52 | 18 | 21/21 | 6/6 | — |

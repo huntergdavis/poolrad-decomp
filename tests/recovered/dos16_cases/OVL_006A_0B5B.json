@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_0B5B",
- "source": "src/recovered/overlay_u6a_handler_0b5b_dos16.c",
- "symbol": "pr_ovl_006a_0b5b",
+ "source": "src/game/spells/select_and_mark_scroll_spells_for_scribing.c",
+ "symbol": "pr_select_and_mark_scroll_spells_for_scribing",
  "unit": 106,
  "start": 2907,
  "end": 3639,

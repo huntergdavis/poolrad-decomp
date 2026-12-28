@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_12A5",
- "source": "src/recovered/overlay_u86_handler_12a5_dos16.c",
- "symbol": "pr_ovl_0086_12a5",
+ "source": "src/game/spells/dispatch_12h_character_pair_update_and_effect_append.c",
+ "symbol": "pr_dispatch_12h_character_pair_update_and_effect_append",
  "unit": 134,
  "start": 4773,
  "end": 4957,

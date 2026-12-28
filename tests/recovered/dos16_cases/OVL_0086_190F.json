@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_190F",
- "source": "src/recovered/overlay_u86_handler_190f_dos16.c",
- "symbol": "pr_ovl_0086_190f",
+ "source": "src/game/spells/snake_charm_spell_wrapper.c",
+ "symbol": "pr_snake_charm_spell_wrapper",
  "unit": 134,
  "start": 6415,
  "end": 6594,

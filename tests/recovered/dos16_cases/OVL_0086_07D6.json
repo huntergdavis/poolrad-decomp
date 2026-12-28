@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_07D6",
- "source": "src/recovered/overlay_u86_handler_07d6_dos16.c",
- "symbol": "pr_ovl_0086_07d6",
+ "source": "src/game/spells/compute_selector_roll_or_scaled_table_value.c",
+ "symbol": "pr_compute_selector_roll_or_scaled_table_value",
  "unit": 134,
  "start": 2006,
  "end": 2243,

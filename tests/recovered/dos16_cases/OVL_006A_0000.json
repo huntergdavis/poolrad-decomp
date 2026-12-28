@@ -737,8 +737,8 @@
   ],
   "id": "OVL_006A_0000",
   "sha256": "b361d881a02fc656fa6e5e7ad390b54724164d9f8eab5c751a3b57545da0760a",
-  "source": "src/recovered/overlay_u6a_handler_0000_dos16.c",
+  "source": "src/game/spells/weigh_tagged_record_entries_and_store_tier.c",
   "start": 0,
-  "symbol": "pr_ovl_006a_0000",
+  "symbol": "pr_weigh_tagged_record_entries_and_store_tier",
   "unit": 106
 }

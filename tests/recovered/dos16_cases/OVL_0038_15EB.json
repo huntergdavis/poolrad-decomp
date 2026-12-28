@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_15EB",
- "source": "src/recovered/overlay_u38_handler_15eb_dos16.c",
- "symbol": "pr_ovl_0038_15eb",
+ "source": "src/game/spells/announce_paralysis_and_request_effect_34h.c",
+ "symbol": "pr_announce_paralysis_and_request_effect_34h",
  "unit": 56,
  "start": 5611,
  "end": 5725,

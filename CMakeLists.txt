@@ -288,7 +288,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u1c_save_table_0ebc_cpu.c
                                     src/recovered/resident_sidecar_remove.c
                                     src/recovered/resident_sidecar_append.c
-                                    src/recovered/resident_sidecar_lookup.c
+                                    src/game/spells/effect_list_find.c
                                     src/recovered/resident_00ba_sidecar_lookup_2199_cpu.c
                                     src/recovered/resident_00ba_helpless_0b73_cpu.c
                                     src/recovered/resident_00ba_class_value_26c2_cpu.c
@@ -484,7 +484,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u9e_handler_0c4f_dos16.c
                                     src/recovered/overlay_u9e_handler_0d63_dos16.c
                                     src/recovered/overlay_u3c6_handler_00e3_dos16.c
-                                    src/recovered/overlay_u7d_handler_0bb2_dos16.c
+                                    src/game/spells/step_party_spell_countdowns_at_tick_threshold.c
                                     src/recovered/overlay_u5e_handler_3b93_dos16.c
                                     src/recovered/overlay_u86_handler_331a_dos16.c
                                     src/recovered/overlay_u31_handler_0fc1_dos16.c
@@ -499,10 +499,10 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u33_handler_0e9e_dos16.c
                                     src/recovered/overlay_u38_handler_0cc3_dos16.c
                                     src/game/spells/dispatch_effect_update_on_bit_match_or_decrement_counters.c
-                                    src/recovered/overlay_u6a_handler_0000_dos16.c
+                                    src/game/spells/weigh_tagged_record_entries_and_store_tier.c
                                     src/recovered/overlay_u6a_handler_1601_dos16.c
                                     src/recovered/overlay_u7f_handler_0294_dos16.c
-                                    src/recovered/overlay_u86_handler_028d_dos16.c
+                                    src/game/spells/append_spell_choice_string_with_optional_group_heading.c
                                     src/recovered/resident_0464_02a5_dos16.c
                                     src/recovered/resident_0709_00b7_dos16.c
                                     src/recovered/resident_0709_01df_dos16.c
@@ -534,9 +534,9 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u33_handler_012b_dos16.c
                                     src/recovered/overlay_u33_handler_02ba_dos16.c
                                     src/recovered/overlay_u33_handler_0bde_dos16.c
-                                    src/recovered/overlay_u6a_handler_019c_dos16.c
+                                    src/game/spells/clear_high_bits_on_selected_record_nodes.c
                                     src/recovered/overlay_u7d_handler_02f2_dos16.c
-                                    src/recovered/overlay_u86_handler_044e_dos16.c
+                                    src/game/spells/list_eligible_spell_slots_for_current_object.c
                                     src/recovered/overlay_u3b0_handler_0000_dos16.c
                                     src/recovered/overlay_u3b0_handler_00cb_dos16.c
                                     src/recovered/overlay_u3b9_handler_0708_dos16.c
@@ -555,13 +555,13 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u33_handler_1577_dos16.c
                                     src/game/spells/decode_and_conditionally_exchange_record_byte_pair.c
                                     src/recovered/overlay_u38_handler_2002_dos16.c
-                                    src/recovered/overlay_u6a_handler_0824_dos16.c
+                                    src/game/spells/sort_active_record_entries_by_low_seven_bits.c
                                     src/recovered/overlay_u6a_handler_14a9_dos16.c
                                     src/recovered/overlay_u7f_handler_063a_dos16.c
                                     src/recovered/overlay_u7f_handler_1010_dos16.c
                                     src/recovered/overlay_u3bd_handler_0e08_dos16.c
                                     src/recovered/resident_00ba_0bb8_dos16.c
-                                    src/recovered/resident_00ba_2f57_dos16.c
+                                    src/game/spells/test_spell_level_rule_by_class_index_and_strength.c
                                     src/recovered/resident_0464_0d71_dos16.c
                                     src/game/spells/shared_character_target_reset.c
                                     src/recovered/resident_0464_15c7_dos16.c
@@ -575,8 +575,8 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u33_handler_1434_dos16.c
                                     src/recovered/overlay_u5e_handler_263d_dos16.c
                                     src/game/map/try_door_p_action.c
-                                    src/recovered/overlay_u6a_handler_0159_dos16.c
-                                    src/recovered/overlay_u6a_handler_025c_dos16.c
+                                    src/game/spells/zero_tagged_record_entries_and_tier.c
+                                    src/game/spells/subtract_matching_spell_slots_from_capacity.c
                                     src/recovered/overlay_u6a_handler_0e37_dos16.c
                                     src/recovered/overlay_u6c_handler_2033_dos16.c
                                     src/recovered/overlay_u6c_handler_3f31_dos16.c
@@ -625,7 +625,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/conditional_paired_effect_list_attach_with_payload_roll.c
                                     src/game/spells/magic_missile_or_damage_flag_pending_clear.c
                                     src/game/spells/append_effect_3bh_if_two_keys_absent.c
-                                    src/recovered/overlay_u38_handler_2915_dos16.c
+                                    src/game/spells/roll_against_adjusted_threshold_to_clear_pending_effect.c
                                     src/game/spells/class_adjusted_pending_clear_base_50.c
                                     src/game/spells/class_adjusted_pending_clear_base_15.c
                                     src/game/spells/roll_90_or_less_roll_clears_matching_pending_keys.c
@@ -637,7 +637,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/roll_30_or_less_roll_clears_matching_pending_keys.c
                                     src/game/spells/four_key_pending_clear_and_category_zero_roll_override.c
                                     src/game/spells/shared_effect_dispatch_noop.c
-                                    src/recovered/overlay_u38_handler_31a2_dos16.c
+                                    src/game/spells/install_effect_dispatch_pointers_skipping_slot_88.c
                                     src/recovered/overlay_u7d_handler_03a3_dos16.c
                                     src/recovered/overlay_u7d_handler_0565_dos16.c
                                     src/recovered/overlay_u7f_handler_0000_dos16.c
@@ -650,13 +650,13 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u7f_handler_0b93_dos16.c
                                     src/recovered/overlay_u7f_handler_0f7e_dos16.c
                                     src/recovered/overlay_u7f_handler_0fd2_dos16.c
-                                    src/recovered/overlay_u86_handler_051c_dos16.c
-                                    src/recovered/overlay_u86_handler_0729_dos16.c
-                                    src/recovered/overlay_u86_handler_3413_dos16.c
+                                    src/game/spells/scan_character_sidecar_objects_for_spell_choices.c
+                                    src/game/spells/compute_scaled_target_row_byte.c
+                                    src/game/spells/install_spell_procedure_pointers_and_initialize_shared_state.c
                                     src/recovered/overlay_u9b_handler_0000_dos16.c
                                     src/recovered/overlay_u9b_handler_0255_dos16.c
                                     src/recovered/overlay_u9b_handler_0329_dos16.c
-                                    src/recovered/overlay_u9e_handler_10e4_dos16.c
+                                    src/game/spells/encode_byte_pair_with_12h_selector.c
                                     src/recovered/overlay_u3b0_handler_0067_dos16.c
                                     src/recovered/overlay_u3b0_handler_0711_dos16.c
                                     src/recovered/overlay_u3b0_handler_07a4_dos16.c
@@ -675,13 +675,13 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u3ce_handler_00f1_dos16.c
                                     src/recovered/resident_00ba_0000_dos16.c
                                     src/recovered/resident_00ba_0973_dos16.c
-                                    src/recovered/resident_00ba_0b73_dos16.c
+                                    src/game/spells/test_helplessness_effect_keys.c
                                     src/recovered/resident_00ba_1037_dos16.c
                                     src/recovered/resident_00ba_10e6_dos16.c
                                     src/recovered/resident_00ba_1282_dos16.c
                                     src/recovered/resident_00ba_1325_dos16.c
                                     src/recovered/resident_00ba_13ab_dos16.c
-                                    src/recovered/resident_00ba_148b_dos16.c
+                                    src/game/spells/clear_first_matching_active_character_spell_slot.c
                                     src/recovered/resident_00ba_17e3_dos16.c
                                     src/recovered/resident_00ba_1816_dos16.c
                                     src/recovered/resident_00ba_2686_dos16.c
@@ -697,22 +697,22 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_0802_025d_dos16.c
                                     src/recovered/resident_0802_05cd_dos16.c
                                     src/recovered/resident_0802_06e7_dos16.c
-                                    src/recovered/overlay_u86_handler_10e9_dos16.c
-                                    src/recovered/overlay_u86_handler_1123_dos16.c
-                                    src/recovered/overlay_u86_handler_1162_dos16.c
-                                    src/recovered/overlay_u86_handler_1499_dos16.c
-                                    src/recovered/overlay_u86_handler_17e9_dos16.c
-                                    src/recovered/overlay_u86_handler_1822_dos16.c
-                                    src/recovered/overlay_u86_handler_1a16_dos16.c
-                                    src/recovered/overlay_u86_handler_1a4f_dos16.c
-                                    src/recovered/overlay_u86_handler_1acc_dos16.c
-                                    src/recovered/overlay_u86_handler_225d_dos16.c
-                                    src/recovered/overlay_u86_handler_234c_dos16.c
-                                    src/recovered/overlay_u86_handler_2604_dos16.c
-                                    src/recovered/overlay_u86_handler_263d_dos16.c
-                                    src/recovered/overlay_u86_handler_2f99_dos16.c
-                                    src/recovered/overlay_u86_handler_302a_dos16.c
-                                    src/recovered/overlay_u86_handler_30a2_dos16.c
+                                    src/game/spells/cast_shared_detection_spell.c
+                                    src/game/spells/dispatch_protection_notice_with_zero_options.c
+                                    src/game/spells/dispatch_cold_resistance_notice_with_zero_options.c
+                                    src/game/spells/shield_spell_wrapper.c
+                                    src/game/spells/dispatch_fire_resistance_notice_with_zero_options.c
+                                    src/game/spells/dispatch_silence_notice_with_zero_options.c
+                                    src/game/spells/dispatch_invisibility_notice_for_shared_spell_slots.c
+                                    src/game/spells/dispatch_knock_notice_with_zero_options.c
+                                    src/game/spells/dispatch_enfeeblement_notice_with_zero_options.c
+                                    src/game/spells/dispatch_blindness_notice_with_zero_options.c
+                                    src/game/spells/dispatch_disease_notice_with_second_option_one.c
+                                    src/game/spells/dispatch_bestow_curse_notice_with_zero_options.c
+                                    src/game/spells/blink_spell_wrapper.c
+                                    src/game/spells/dispatch_paralysis_notice_with_zero_options.c
+                                    src/game/spells/dispatch_invisibility_notice_with_zero_options.c
+                                    src/game/spells/dispatch_reading_notice_with_ffh_and_one_options.c
                                     src/recovered/overlay_u1c_handler_00f4_dos16.c
                                     src/recovered/overlay_u1c_handler_0111_dos16.c
                                     src/recovered/overlay_u1c_handler_0292_dos16.c
@@ -762,14 +762,14 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u33_handler_0810_dos16.c
                                     src/recovered/overlay_u33_handler_11b4_dos16.c
                                     src/recovered/overlay_u33_handler_12e1_dos16.c
-                                    src/recovered/overlay_u38_handler_0000_dos16.c
-                                    src/recovered/overlay_u38_handler_001f_dos16.c
+                                    src/game/spells/clear_pending_damage_and_effect_for_zero_or_matching_key.c
+                                    src/game/spells/append_effect_payload_if_681fh_clear.c
                                     src/recovered/overlay_u38_handler_101d_dos16.c
                                     src/recovered/overlay_u5e_handler_0e52_dos16.c
                                     src/recovered/overlay_u5e_handler_1351_dos16.c
                                     src/recovered/overlay_u5e_handler_17f6_dos16.c
                                     src/recovered/overlay_u5e_handler_2879_dos16.c
-                                    src/recovered/overlay_u6a_handler_0214_dos16.c
+                                    src/game/spells/clear_tagged_entry_state_for_party.c
                                     src/recovered/overlay_u6c_handler_3291_dos16.c
                                     src/recovered/overlay_u6f_handler_032f_dos16.c
                                     src/recovered/overlay_u6f_handler_0ec4_dos16.c
@@ -777,13 +777,13 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u77_handler_27df_dos16.c
                                     src/recovered/overlay_u7d_handler_047a_dos16.c
                                     src/recovered/overlay_u7d_handler_05f0_dos16.c
-                                    src/recovered/overlay_u86_handler_059c_dos16.c
-                                    src/recovered/overlay_u86_handler_07d6_dos16.c
+                                    src/game/spells/build_spell_choice_list_for_mode.c
+                                    src/game/spells/compute_selector_roll_or_scaled_table_value.c
                                     src/recovered/overlay_u86_handler_323d_dos16.c
-                                    src/recovered/overlay_u9e_handler_0e2e_dos16.c
-                                    src/recovered/overlay_u9e_handler_0e52_dos16.c
-                                    src/recovered/overlay_u9e_handler_110d_dos16.c
-                                    src/recovered/overlay_u9e_handler_115c_dos16.c
+                                    src/game/spells/latch_dice_count_and_roll.c
+                                    src/game/spells/effect_list_append.c
+                                    src/game/spells/decode_node_byte_into_two_output_bytes.c
+                                    src/game/spells/update_character_byte_pair_and_encode_displaced_value.c
                                     src/recovered/overlay_u3b0_handler_06fb_dos16.c
                                     src/recovered/overlay_u3b0_handler_11f3_dos16.c
                                     src/recovered/overlay_u3b4_handler_00c7_dos16.c
@@ -817,13 +817,13 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_0899_0059_dos16.c
                                     src/recovered/overlay_u5e_handler_0191_dos16.c
                                     src/recovered/overlay_u3b0_handler_0d9a_dos16.c
-                                    src/recovered/overlay_u5e_handler_20c3_dos16.c
+                                    src/game/spells/collect_spell_target_pointers_by_row_mode.c
                                     src/recovered/overlay_u77_handler_1cee_dos16.c
                                     src/recovered/overlay_u1c_handler_1ef8_dos16.c
                                     src/recovered/overlay_u6c_handler_056c_dos16.c
                                     src/recovered/overlay_u20_handler_0000_dos16.c
                                     src/recovered/resident_0464_2632_dos16.c
-                                    src/recovered/overlay_u7d_handler_0000_dos16.c
+                                    src/game/spells/count_down_party_effect_durations_in_chunks.c
                                     src/recovered/overlay_u36_handler_002d_dos16.c
                                     src/recovered/overlay_u6c_handler_209f_dos16.c
                                     src/recovered/resident_00ba_1a29_dos16.c
@@ -890,19 +890,19 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u16_handler_00ac_dos16.c
                                     src/recovered/overlay_u2f_handler_007a_dos16.c
                                     src/recovered/overlay_u33_handler_19f5_dos16.c
-                                    src/recovered/overlay_u86_handler_0c20_dos16.c
+                                    src/game/spells/dispatch_selected_spell.c
                                     src/recovered/overlay_u86_handler_30d9_dos16.c
-                                    src/recovered/overlay_u9e_handler_0000_dos16.c
+                                    src/game/spells/effect_dispatch.c
                                     src/recovered/resident_0000_00f6_dos16.c
                                     src/recovered/resident_0709_0000_dos16.c
                                     src/recovered/overlay_u1c_handler_19b0_dos16.c
                                     src/recovered/overlay_u1e_handler_0510_dos16.c
                                     src/recovered/overlay_u31_handler_0b3c_dos16.c
                                     src/recovered/overlay_u77_handler_0ab3_dos16.c
-                                    src/recovered/overlay_u38_handler_2122_dos16.c
+                                    src/game/spells/dispatch_level_drain_result.c
                                     src/recovered/overlay_u2f_handler_09df_dos16.c
                                     src/recovered/overlay_u20_handler_0ecd_dos16.c
-                                    src/recovered/overlay_u86_handler_2c43_dos16.c
+                                    src/game/spells/apply_restoration_quotient_and_update_record_slot.c
                                     src/recovered/overlay_u5e_handler_2908_dos16.c
                                     src/recovered/overlay_u1e_handler_09d7_dos16.c
                                     src/recovered/overlay_u23_handler_0030_dos16.c
@@ -910,13 +910,13 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u5e_handler_0e82_dos16.c
                                     src/recovered/overlay_u5e_handler_116a_dos16.c
                                     src/recovered/overlay_u6a_handler_05a4_dos16.c
-                                    src/recovered/overlay_u6a_handler_0b5b_dos16.c
+                                    src/game/spells/select_and_mark_scroll_spells_for_scribing.c
                                     src/recovered/overlay_u6c_handler_0161_dos16.c
                                     src/recovered/overlay_u6f_handler_1d58_dos16.c
                                     src/recovered/overlay_u77_handler_2156_dos16.c
                                     src/recovered/overlay_u77_handler_24a7_dos16.c
-                                    src/recovered/overlay_u86_handler_008a_dos16.c
-                                    src/recovered/overlay_u86_handler_295b_dos16.c
+                                    src/game/spells/run_spell_choice_selector_and_return_choice_byte.c
+                                    src/game/spells/trace_and_apply_line_area_effect.c
                                     src/recovered/overlay_u5e_handler_37e4_dos16.c
                                     src/game/map/dispatch_exploration_map_keys.c
                                     src/recovered/overlay_u77_handler_14d0_dos16.c
@@ -924,10 +924,10 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u3c6_handler_07d4_dos16.c
                                     src/recovered/overlay_u1c_handler_10d1_dos16.c
                                     src/recovered/overlay_u25_handler_156d_dos16.c
-                                    src/recovered/overlay_u6a_handler_04a1_dos16.c
+                                    src/game/spells/select_and_dispatch_memorized_spell.c
                                     src/recovered/overlay_u6c_handler_33e7_dos16.c
                                     src/recovered/overlay_u7d_handler_03d5_dos16.c
-                                    src/recovered/overlay_u86_handler_2385_dos16.c
+                                    src/game/spells/roll_to_remove_eligible_effect_nodes.c
                                     src/recovered/overlay_u23_handler_053e_dos16.c
                                     src/recovered/overlay_u5e_handler_3558_dos16.c
                                     src/recovered/overlay_u6c_handler_306d_dos16.c
@@ -938,12 +938,12 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u31_handler_10d7_dos16.c
                                     src/recovered/overlay_u5e_handler_1884_dos16.c
                                     src/recovered/overlay_u5e_handler_1b1e_dos16.c
-                                    src/recovered/overlay_u6a_handler_090a_dos16.c
+                                    src/game/spells/select_and_queue_spells_for_memorization.c
                                     src/recovered/overlay_u6a_handler_18e5_dos16.c
                                     src/recovered/overlay_u7d_handler_0721_dos16.c
-                                    src/recovered/overlay_u7d_handler_09e7_dos16.c
+                                    src/game/spells/scribe_item_spell_or_scan_pending_scribing.c
                                     src/recovered/overlay_u86_handler_08c3_dos16.c
-                                    src/recovered/overlay_u86_handler_1658_dos16.c
+                                    src/game/spells/apply_hold_effect_to_eligible_targets.c
                                     src/recovered/overlay_u9e_handler_1344_dos16.c
                                     src/recovered/overlay_u3bd_handler_0000_dos16.c
                                     src/recovered/resident_00ba_09e3_dos16.c
@@ -965,7 +965,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u3b9_handler_0697_dos16.c
                                     src/recovered/resident_0802_0356_dos16.c
                                     src/recovered/overlay_u6a_handler_1780_dos16.c
-                                    src/recovered/overlay_u9e_handler_0160_dos16.c
+                                    src/game/spells/lookup_and_dispatch_member_effect_key.c
                                     src/recovered/overlay_u6a_handler_1c59_dos16.c
                                     src/recovered/overlay_u5e_handler_0627_dos16.c
                                     src/recovered/overlay_u1e_handler_0d09_dos16.c
@@ -977,13 +977,13 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/dispatch_slot_linked_effect_cleanup_or_update.c
                                     src/recovered/overlay_u3c6_handler_052b_dos16.c
                                     src/recovered/overlay_u75_handler_02a4_dos16.c
-                                    src/recovered/overlay_u86_handler_151b_dos16.c
+                                    src/game/spells/filter_sleep_targets_by_rolled_budget.c
                                     src/recovered/overlay_u77_handler_0608_dos16.c
                                     src/recovered/overlay_u5e_handler_02f9_dos16.c
-                                    src/recovered/overlay_u86_handler_328a_dos16.c
-                                    src/recovered/overlay_u9e_handler_0fd2_dos16.c
+                                    src/game/spells/clear_last_matching_item_spell_slot_and_decrement_byte.c
+                                    src/game/spells/remove_all_effect_nodes_with_key_19h.c
                                     src/recovered/resident_0464_00ff_dos16.c
-                                    src/recovered/overlay_u86_handler_232f_dos16.c
+                                    src/game/spells/cure_disease_spell_wrapper.c
                                     src/game/spells/poison_worker_wrapper_mode_0.c
                                     src/game/spells/poison_worker_wrapper_mode_4.c
                                     src/game/spells/poison_worker_wrapper_mode_2.c
@@ -994,8 +994,8 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_0464_00cf_dos16.c
                                     src/recovered/overlay_u25_handler_0511_dos16.c
                                     src/recovered/overlay_u38_handler_0bcf_dos16.c
-                                    src/recovered/overlay_u9e_handler_100a_dos16.c
-                                    src/recovered/overlay_u9e_handler_1041_dos16.c
+                                    src/game/spells/remove_effects_for_sixteen_table_keys.c
+                                    src/game/spells/request_removal_for_two_record_effect_keys.c
                                     src/recovered/overlay_u1c_handler_3171_dos16.c
                                     src/recovered/overlay_u3b9_handler_0000_dos16.c
                                     src/recovered/overlay_u3b6_handler_0207_dos16.c
@@ -1012,8 +1012,8 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/resident_0464_1509_dos16.c
                                     src/recovered/resident_0709_0b66_dos16.c
                                     src/recovered/overlay_u6a_handler_077a_dos16.c
-                                    src/recovered/overlay_u86_handler_190f_dos16.c
-                                    src/recovered/overlay_u1e_handler_02ed_dos16.c
+                                    src/game/spells/snake_charm_spell_wrapper.c
+                                    src/game/spells/temple_cure_disease.c
                                     src/recovered/overlay_u3d2_handler_0004_dos16.c
                                     src/recovered/overlay_u1c_handler_2ccf_dos16.c
                                     src/recovered/overlay_u75_handler_0006_dos16.c
@@ -1038,11 +1038,11 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/game/spells/apply_petrifying_gaze_with_reflection_check.c
                                     src/recovered/overlay_u5e_handler_26b0_dos16.c
                                     src/recovered/overlay_u5e_handler_2c3d_dos16.c
-                                    src/recovered/overlay_u6a_handler_036c_dos16.c
+                                    src/game/spells/check_spell_action_and_report_refusal.c
                                     src/recovered/overlay_u6f_handler_0482_dos16.c
                                     src/recovered/overlay_u6f_handler_1262_dos16.c
                                     src/recovered/overlay_u77_handler_0d70_dos16.c
-                                    src/recovered/overlay_u77_handler_1a8a_dos16.c
+                                    src/game/spells/dispatch_item_spell_and_conditionally_consume.c
                                     src/recovered/overlay_u7d_handler_0c9a_dos16.c
                                     src/recovered/overlay_u86_handler_1f41_dos16.c
                                     src/recovered/overlay_u9e_handler_0ae7_dos16.c
@@ -1085,15 +1085,15 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u5e_handler_0c6a_dos16.c
                                     src/recovered/overlay_u5e_handler_1085_dos16.c
                                     src/game/spells/set_rake_parameters_and_dispatch_linked_target.c
-                                    src/recovered/overlay_u6a_handler_13f1_dos16.c
-                                    src/recovered/overlay_u7d_handler_0925_dos16.c
-                                    src/recovered/overlay_u86_handler_0f4f_dos16.c
-                                    src/recovered/overlay_u86_handler_11dd_dos16.c
-                                    src/recovered/overlay_u86_handler_12a5_dos16.c
-                                    src/recovered/overlay_u86_handler_185b_dos16.c
-                                    src/recovered/overlay_u86_handler_2540_dos16.c
-                                    src/recovered/overlay_u86_handler_28bc_dos16.c
-                                    src/recovered/overlay_u86_handler_2f4d_dos16.c
+                                    src/game/spells/run_camp_magic_command_menu.c
+                                    src/game/spells/complete_or_scan_pending_memorization_slots.c
+                                    src/game/spells/filter_target_slots_by_record_byte_and_dispatch_notice.c
+                                    src/game/spells/gate_charm_dispatch_and_check_effect_0bh.c
+                                    src/game/spells/dispatch_12h_character_pair_update_and_effect_append.c
+                                    src/game/spells/slow_poison_spell_wrapper.c
+                                    src/game/spells/remove_curse_spell_application.c
+                                    src/game/spells/apply_square_damage_after_save_and_flag_cell.c
+                                    src/game/spells/roll_and_dispatch_grid_effect_then_followup.c
                                     src/recovered/overlay_u9e_handler_1081_dos16.c
                                     src/recovered/overlay_u3b0_handler_10d1_dos16.c
                                     src/game/spells/gaze_driven_charm_effect_application.c
@@ -1103,14 +1103,14 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u1c_handler_2b7e_dos16.c
                                     src/recovered/overlay_u1c_handler_2e10_dos16.c
                                     src/recovered/overlay_u1e_handler_0013_dos16.c
-                                    src/recovered/overlay_u1e_handler_0249_dos16.c
-                                    src/recovered/overlay_u1e_handler_0928_dos16.c
+                                    src/game/spells/temple_cure_blindness.c
+                                    src/game/spells/temple_stone_to_flesh.c
                                     src/recovered/overlay_u25_handler_1684_dos16.c
                                     src/game/spells/disease_linked_damage_refresh_stage.c
                                     src/recovered/overlay_u38_handler_18b5_dos16.c
                                     src/game/spells/dispatch_effect_variants_to_matching_party_records.c
                                     src/recovered/overlay_u38_handler_2f57_dos16.c
-                                    src/recovered/overlay_u5e_handler_0123_dos16.c
+                                    src/game/spells/double_adjusted_character_byte_and_dispatch_effects.c
                                     src/game/map/try_tile_map_step.c
                                     src/recovered/overlay_u6a_handler_1e6f_dos16.c
                                     src/recovered/overlay_u6f_handler_0010_dos16.c
@@ -1118,15 +1118,15 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u77_handler_1734_dos16.c
                                     src/recovered/overlay_u77_handler_299c_dos16.c
                                     src/recovered/overlay_u7d_handler_0871_dos16.c
-                                    src/recovered/overlay_u86_handler_136e_dos16.c
-                                    src/recovered/overlay_u86_handler_13d8_dos16.c
-                                    src/recovered/overlay_u86_handler_1439_dos16.c
+                                    src/game/spells/show_reduction_notice_after_target_checks.c
+                                    src/game/spells/add_2d4_to_target_byte_then_cap_at_19h.c
+                                    src/game/spells/cast_magic_missile.c
                                     src/recovered/overlay_u86_handler_206f_dos16.c
-                                    src/recovered/overlay_u86_handler_228a_dos16.c
-                                    src/recovered/overlay_u86_handler_2bb7_dos16.c
+                                    src/game/spells/remove_disease.c
+                                    src/game/spells/cast_lightning_bolt.c
                                     src/recovered/overlay_u86_handler_2e4d_dos16.c
                                     src/recovered/overlay_u86_handler_2ee5_dos16.c
-                                    src/recovered/overlay_u86_handler_2fd0_dos16.c
+                                    src/game/spells/roll_2d4_plus_two_healing_wrapper.c
                                     src/recovered/overlay_u3b4_handler_016d_dos16.c
                                     src/recovered/overlay_u3c6_handler_1298_dos16.c
                                     src/recovered/overlay_u1c_handler_0001_dos16.c
@@ -1134,14 +1134,14 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u1c_handler_0817_dos16.c
                                     src/recovered/overlay_u1c_handler_2aa2_dos16.c
                                     src/recovered/overlay_u1e_handler_0401_dos16.c
-                                    src/recovered/overlay_u1e_handler_0751_dos16.c
-                                    src/recovered/overlay_u1e_handler_083a_dos16.c
+                                    src/game/spells/temple_neutralize_poison.c
+                                    src/game/spells/temple_remove_curse.c
                                     src/recovered/overlay_u25_handler_20cc_dos16.c
                                     src/recovered/overlay_u31_handler_0203_dos16.c
                                     src/game/spells/silence_target_state_callback.c
                                     src/recovered/overlay_u38_handler_0fac_dos16.c
-                                    src/recovered/overlay_u38_handler_1545_dos16.c
-                                    src/recovered/overlay_u38_handler_15eb_dos16.c
+                                    src/game/spells/apply_poison_save_failure_effect.c
+                                    src/game/spells/announce_paralysis_and_request_effect_34h.c
                                     src/game/spells/apply_blood_drinking_damage_effect.c
                                     src/game/spells/request_effect_4eh_if_get_up_returns_zero.c
                                     src/recovered/overlay_u38_handler_1a19_dos16.c
@@ -1153,26 +1153,26 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u5e_handler_0000_dos16.c
                                     src/recovered/overlay_u5e_handler_2998_dos16.c
                                     src/recovered/overlay_u6c_handler_34df_dos16.c
-                                    src/recovered/overlay_u86_handler_100f_dos16.c
-                                    src/recovered/overlay_u86_handler_1040_dos16.c
-                                    src/recovered/overlay_u86_handler_106b_dos16.c
-                                    src/recovered/overlay_u86_handler_10a7_dos16.c
-                                    src/recovered/overlay_u86_handler_1190_dos16.c
-                                    src/recovered/overlay_u86_handler_14c7_dos16.c
-                                    src/recovered/overlay_u86_handler_19c3_dos16.c
-                                    src/recovered/overlay_u86_handler_1a8a_dos16.c
-                                    src/recovered/overlay_u86_handler_2217_dos16.c
-                                    src/recovered/overlay_u86_handler_24d6_dos16.c
-                                    src/recovered/overlay_u86_handler_2892_dos16.c
+                                    src/game/spells/cast_bless_spell.c
+                                    src/game/spells/dispatch_curse_notice_with_active_record_predicate.c
+                                    src/game/spells/cast_cure_light_wounds.c
+                                    src/game/spells/dispatch_spell_worker_with_004dh_result_and_empty_notice.c
+                                    src/game/spells/dispatch_spell_worker_with_26c2_result_and_empty_notice.c
+                                    src/game/spells/shocking_grasp_spell_wrapper.c
+                                    src/game/spells/spiritual_hammer_spell_wrapper.c
+                                    src/game/spells/mirror_image_spell_wrapper.c
+                                    src/game/spells/spell_cure_blindness.c
+                                    src/game/spells/prayer_spell_wrapper.c
+                                    src/game/spells/haste_spell_wrapper.c
                                     src/recovered/overlay_u86_handler_2c09_dos16.c
                                     src/recovered/overlay_u86_handler_2e02_dos16.c
-                                    src/recovered/overlay_u86_handler_3058_dos16.c
-                                    src/recovered/overlay_u9e_handler_1656_dos16.c
+                                    src/game/spells/roll_2d4_plus_two_damage_worker_caller.c
+                                    src/game/spells/attach_effect_node_with_conditional_replacement.c
                                     src/recovered/overlay_u3c6_handler_02d5_dos16.c
-                                    src/recovered/overlay_u86_handler_0a91_dos16.c
+                                    src/game/spells/prepare_spell_target_list_by_spell_row_selector.c
                                     src/game/map/load_3d_map_geometry.c
-                                    src/recovered/overlay_u9e_handler_175d_dos16.c
-                                    src/recovered/overlay_u86_handler_266b_dos16.c
+                                    src/game/spells/apply_healing.c
+                                    src/game/spells/run_fireball_associated_spell_path.c
                                     src/recovered/overlay_u33_handler_1e31_dos16.c
                                     src/recovered/overlay_u1c_handler_179b_dos16.c
                                     src/recovered/overlay_u5e_handler_2414_dos16.c
@@ -1181,7 +1181,7 @@ add_library(poolrad_recovered STATIC src/recovered/overlay_u25_slot_value_0136.c
                                     src/recovered/overlay_u9e_handler_1869_dos16.c
                                     src/recovered/overlay_u3ce_handler_0022_dos16.c
                                     src/recovered/overlay_u1c_handler_0bd1_dos16.c
-                                    src/recovered/overlay_u7d_handler_0b0a_dos16.c
+                                    src/game/spells/tick_party_scribe_and_memorize_delays.c
                                     src/recovered/overlay_u9e_handler_0cb7_dos16.c
                                     src/recovered/overlay_u3c6_handler_0af8_dos16.c
                                     src/recovered/overlay_u38_handler_1ba8.c

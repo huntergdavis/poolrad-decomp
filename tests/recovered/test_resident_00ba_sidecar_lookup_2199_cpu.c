@@ -1,5 +1,5 @@
 /* Focused synthetic test for the raw-CPU RES_00BA_2199 model (docs/re/RESIDENT_SIDECAR_LOOKUP_2199_CPU.md),
- * cross-checked against the credited callback model pr_rec_res_00ba_2199. */
+ * cross-checked against the credited callback model pr_effect_list_find. */
 #include "poolrad/recovered/resident_00ba_sidecar_lookup_2199_cpu.h"
 #include "poolrad/recovered/resident_sidecar_lookup.h"
 
@@ -220,7 +220,7 @@ int main(void)
         cursor_cell.segment = 0x4C00u;
         character.offset = 0x0100u;
         character.segment = 0x4800u;
-        CHECK(pr_rec_res_00ba_2199(&io, cursor_cell, (uint16_t)key, character, &found) == PR_REC_LOOKUP_OK);
+        CHECK(pr_effect_list_find(&io, cursor_cell, (uint16_t)key, character, &found) == PR_REC_LOOKUP_OK);
         CHECK(pr_res_00ba_2199_cpu(ram, RAM, &cpu, 254u) == PR_RES_2199_OK);
         CHECK(found == (uint8_t)cpu.ax && found == (hit < n));
         CHECK(get16(ram, 0x4C00u, cursor_cell.offset) == get16(other, 0x4C00u, cursor_cell.offset));

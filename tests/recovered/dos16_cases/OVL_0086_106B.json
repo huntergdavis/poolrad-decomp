@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_106B",
- "source": "src/recovered/overlay_u86_handler_106b_dos16.c",
- "symbol": "pr_ovl_0086_106b",
+ "source": "src/game/spells/cast_cure_light_wounds.c",
+ "symbol": "pr_cast_cure_light_wounds",
  "unit": 134,
  "start": 4203,
  "end": 4262,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2FD0",
- "source": "src/recovered/overlay_u86_handler_2fd0_dos16.c",
- "symbol": "pr_ovl_0086_2fd0",
+ "source": "src/game/spells/roll_2d4_plus_two_healing_wrapper.c",
+ "symbol": "pr_roll_2d4_plus_two_healing_wrapper",
  "unit": 134,
  "start": 12240,
  "end": 12317,

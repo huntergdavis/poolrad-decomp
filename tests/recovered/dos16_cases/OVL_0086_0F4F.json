@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_0F4F",
- "source": "src/recovered/overlay_u86_handler_0f4f_dos16.c",
- "symbol": "pr_ovl_0086_0f4f",
+ "source": "src/game/spells/filter_target_slots_by_record_byte_and_dispatch_notice.c",
+ "symbol": "pr_filter_target_slots_by_record_byte_and_dispatch_notice",
  "unit": 134,
  "start": 3919,
  "end": 4100,

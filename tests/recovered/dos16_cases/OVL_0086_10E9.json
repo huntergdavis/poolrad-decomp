@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_10E9",
- "source": "src/recovered/overlay_u86_handler_10e9_dos16.c",
- "symbol": "pr_ovl_0086_10e9",
+ "source": "src/game/spells/cast_shared_detection_spell.c",
+ "symbol": "pr_cast_shared_detection_spell",
  "unit": 134,
  "start": 4329,
  "end": 4374,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_1439",
- "source": "src/recovered/overlay_u86_handler_1439_dos16.c",
- "symbol": "pr_ovl_0086_1439",
+ "source": "src/game/spells/cast_magic_missile.c",
+ "symbol": "pr_cast_magic_missile",
  "unit": 134,
  "start": 5177,
  "end": 5261,

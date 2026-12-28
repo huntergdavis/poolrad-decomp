@@ -1,7 +1,7 @@
 {
  "id": "OVL_001E_0928",
- "source": "src/recovered/overlay_u1e_handler_0928_dos16.c",
- "symbol": "pr_ovl_001e_0928",
+ "source": "src/game/spells/temple_stone_to_flesh.c",
+ "symbol": "pr_temple_stone_to_flesh",
  "unit": 30,
  "start": 2344,
  "end": 2485,

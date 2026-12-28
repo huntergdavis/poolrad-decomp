@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_0123",
- "source": "src/recovered/overlay_u5e_handler_0123_dos16.c",
- "symbol": "pr_ovl_005e_0123",
+ "source": "src/game/spells/double_adjusted_character_byte_and_dispatch_effects.c",
+ "symbol": "pr_double_adjusted_character_byte_and_dispatch_effects",
  "unit": 94,
  "start": 291,
  "end": 401,

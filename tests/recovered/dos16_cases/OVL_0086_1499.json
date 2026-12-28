@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_1499",
- "source": "src/recovered/overlay_u86_handler_1499_dos16.c",
- "symbol": "pr_ovl_0086_1499",
+ "source": "src/game/spells/shield_spell_wrapper.c",
+ "symbol": "pr_shield_spell_wrapper",
  "unit": 134,
  "start": 5273,
  "end": 5318,

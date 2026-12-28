@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2C43",
- "source": "src/recovered/overlay_u86_handler_2c43_dos16.c",
- "symbol": "pr_ovl_0086_2c43",
+ "source": "src/game/spells/apply_restoration_quotient_and_update_record_slot.c",
+ "symbol": "pr_apply_restoration_quotient_and_update_record_slot",
  "unit": 134,
  "start": 11331,
  "end": 11768,

@@ -42,8 +42,8 @@
   "fixups": [],
   "id": "OVL_006A_0824",
   "sha256": "c77f6aa238e6d9f11bf01decb9084b02ac0a6cd4a5742611adae6848b0d927d7",
-  "source": "src/recovered/overlay_u6a_handler_0824_dos16.c",
+  "source": "src/game/spells/sort_active_record_entries_by_low_seven_bits.c",
   "start": 2084,
-  "symbol": "pr_ovl_006a_0824",
+  "symbol": "pr_sort_active_record_entries_by_low_seven_bits",
   "unit": 106
 }

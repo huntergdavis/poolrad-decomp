@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_0A91",
- "source": "src/recovered/overlay_u86_handler_0a91_dos16.c",
- "symbol": "pr_ovl_0086_0a91",
+ "source": "src/game/spells/prepare_spell_target_list_by_spell_row_selector.c",
+ "symbol": "pr_prepare_spell_target_list_by_spell_row_selector",
  "unit": 134,
  "start": 2705,
  "end": 2990,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0077_1A8A",
- "source": "src/recovered/overlay_u77_handler_1a8a_dos16.c",
- "symbol": "pr_ovl_0077_1a8a",
+ "source": "src/game/spells/dispatch_item_spell_and_conditionally_consume.c",
+ "symbol": "pr_dispatch_item_spell_and_conditionally_consume",
  "unit": 119,
  "start": 6794,
  "end": 7307,

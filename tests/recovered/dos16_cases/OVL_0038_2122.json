@@ -1,7 +1,7 @@
 {
  "id": "OVL_0038_2122",
- "source": "src/recovered/overlay_u38_handler_2122_dos16.c",
- "symbol": "pr_ovl_0038_2122",
+ "source": "src/game/spells/dispatch_level_drain_result.c",
+ "symbol": "pr_dispatch_level_drain_result",
  "unit": 56,
  "start": 8482,
  "end": 9124,

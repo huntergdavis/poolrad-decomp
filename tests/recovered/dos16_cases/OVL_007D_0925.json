@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_0925",
- "source": "src/recovered/overlay_u7d_handler_0925_dos16.c",
- "symbol": "pr_ovl_007d_0925",
+ "source": "src/game/spells/complete_or_scan_pending_memorization_slots.c",
+ "symbol": "pr_complete_or_scan_pending_memorization_slots",
  "unit": 125,
  "start": 2341,
  "end": 2523,

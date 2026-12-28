@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_025C",
- "source": "src/recovered/overlay_u6a_handler_025c_dos16.c",
- "symbol": "pr_ovl_006a_025c",
+ "source": "src/game/spells/subtract_matching_spell_slots_from_capacity.c",
+ "symbol": "pr_subtract_matching_spell_slots_from_capacity",
  "unit": 106,
  "start": 604,
  "end": 770,

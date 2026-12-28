@@ -1,7 +1,7 @@
 {
  "id": "OVL_007D_09E7",
- "source": "src/recovered/overlay_u7d_handler_09e7_dos16.c",
- "symbol": "pr_ovl_007d_09e7",
+ "source": "src/game/spells/scribe_item_spell_or_scan_pending_scribing.c",
+ "symbol": "pr_scribe_item_spell_or_scan_pending_scribing",
  "unit": 125,
  "start": 2535,
  "end": 2826,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2217",
- "source": "src/recovered/overlay_u86_handler_2217_dos16.c",
- "symbol": "pr_ovl_0086_2217",
+ "source": "src/game/spells/spell_cure_blindness.c",
+ "symbol": "pr_spell_cure_blindness",
  "unit": 134,
  "start": 8727,
  "end": 8788,

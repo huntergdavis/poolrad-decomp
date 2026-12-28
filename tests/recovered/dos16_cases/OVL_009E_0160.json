@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_0160",
- "source": "src/recovered/overlay_u9e_handler_0160_dos16.c",
- "symbol": "pr_ovl_009e_0160",
+ "source": "src/game/spells/lookup_and_dispatch_member_effect_key.c",
+ "symbol": "pr_lookup_and_dispatch_member_effect_key",
  "unit": 158,
  "start": 352,
  "end": 762,

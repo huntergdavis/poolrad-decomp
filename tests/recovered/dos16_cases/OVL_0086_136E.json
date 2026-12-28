@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_136E",
- "source": "src/recovered/overlay_u86_handler_136e_dos16.c",
- "symbol": "pr_ovl_0086_136e",
+ "source": "src/game/spells/show_reduction_notice_after_target_checks.c",
+ "symbol": "pr_show_reduction_notice_after_target_checks",
  "unit": 134,
  "start": 4974,
  "end": 5068,

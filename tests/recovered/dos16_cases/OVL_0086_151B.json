@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_151B",
- "source": "src/recovered/overlay_u86_handler_151b_dos16.c",
- "symbol": "pr_ovl_0086_151b",
+ "source": "src/game/spells/filter_sleep_targets_by_rolled_budget.c",
+ "symbol": "pr_filter_sleep_targets_by_rolled_budget",
  "unit": 134,
  "start": 5403,
  "end": 5712,

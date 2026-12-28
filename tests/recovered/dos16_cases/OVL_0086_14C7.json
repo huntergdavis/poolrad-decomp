@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_14C7",
- "source": "src/recovered/overlay_u86_handler_14c7_dos16.c",
- "symbol": "pr_ovl_0086_14c7",
+ "source": "src/game/spells/shocking_grasp_spell_wrapper.c",
+ "symbol": "pr_shocking_grasp_spell_wrapper",
  "unit": 134,
  "start": 5319,
  "end": 5390,

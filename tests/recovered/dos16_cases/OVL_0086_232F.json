@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_232F",
- "source": "src/recovered/overlay_u86_handler_232f_dos16.c",
- "symbol": "pr_ovl_0086_232f",
+ "source": "src/game/spells/cure_disease_spell_wrapper.c",
+ "symbol": "pr_cure_disease_spell_wrapper",
  "unit": 134,
  "start": 9007,
  "end": 9024,

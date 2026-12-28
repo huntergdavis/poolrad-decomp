@@ -1,4 +1,4 @@
-/* SUPERSEDED for OVL_005E_0123 by overlay_u5e_handler_0123_dos16.c; kept for its own tests and audits. */ /* Original GAME.OVR U5E entry 2: +0123..+0190, 110 bytes. */
+/* SUPERSEDED for OVL_005E_0123 by src/game/spells/double_adjusted_character_byte_and_dispatch_effects.c; kept for its own tests and audits. */ /* Original GAME.OVR U5E entry 2: +0123..+0190, 110 bytes. */
 #include "poolrad/recovered/overlay_u5e_entry2_0123.h"
 
 #define MASK (PR_U5E_0123_RAM_SIZE - 1u)

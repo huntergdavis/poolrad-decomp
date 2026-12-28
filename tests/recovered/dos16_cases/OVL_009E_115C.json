@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_115C",
- "source": "src/recovered/overlay_u9e_handler_115c_dos16.c",
- "symbol": "pr_ovl_009e_115c",
+ "source": "src/game/spells/update_character_byte_pair_and_encode_displaced_value.c",
+ "symbol": "pr_update_character_byte_pair_and_encode_displaced_value",
  "unit": 158,
  "start": 4444,
  "end": 4743,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_2F99",
- "source": "src/recovered/overlay_u86_handler_2f99_dos16.c",
- "symbol": "pr_ovl_0086_2f99",
+ "source": "src/game/spells/dispatch_paralysis_notice_with_zero_options.c",
+ "symbol": "pr_dispatch_paralysis_notice_with_zero_options",
  "unit": 134,
  "start": 12185,
  "end": 12230,

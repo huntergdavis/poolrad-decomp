@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_328A",
- "source": "src/recovered/overlay_u86_handler_328a_dos16.c",
- "symbol": "pr_ovl_0086_328a",
+ "source": "src/game/spells/clear_last_matching_item_spell_slot_and_decrement_byte.c",
+ "symbol": "pr_clear_last_matching_item_spell_slot_and_decrement_byte",
  "unit": 134,
  "start": 12938,
  "end": 13061,

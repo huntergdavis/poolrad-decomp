@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_3413",
- "source": "src/recovered/overlay_u86_handler_3413_dos16.c",
- "symbol": "pr_ovl_0086_3413",
+ "source": "src/game/spells/install_spell_procedure_pointers_and_initialize_shared_state.c",
+ "symbol": "pr_install_spell_procedure_pointers_and_initialize_shared_state",
  "unit": 134,
  "start": 13331,
  "end": 14256,

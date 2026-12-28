@@ -1,7 +1,7 @@
 {
  "id": "OVL_0086_302A",
- "source": "src/recovered/overlay_u86_handler_302a_dos16.c",
- "symbol": "pr_ovl_0086_302a",
+ "source": "src/game/spells/dispatch_invisibility_notice_with_zero_options.c",
+ "symbol": "pr_dispatch_invisibility_notice_with_zero_options",
  "unit": 134,
  "start": 12330,
  "end": 12375,

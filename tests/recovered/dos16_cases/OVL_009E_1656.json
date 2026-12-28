@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_1656",
- "source": "src/recovered/overlay_u9e_handler_1656_dos16.c",
- "symbol": "pr_ovl_009e_1656",
+ "source": "src/game/spells/attach_effect_node_with_conditional_replacement.c",
+ "symbol": "pr_attach_effect_node_with_conditional_replacement",
  "unit": 158,
  "start": 5718,
  "end": 5949,

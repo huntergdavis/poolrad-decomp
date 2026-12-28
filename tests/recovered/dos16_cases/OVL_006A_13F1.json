@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_13F1",
- "source": "src/recovered/overlay_u6a_handler_13f1_dos16.c",
- "symbol": "pr_ovl_006a_13f1",
+ "source": "src/game/spells/run_camp_magic_command_menu.c",
+ "symbol": "pr_run_camp_magic_command_menu",
  "unit": 106,
  "start": 5105,
  "end": 5289,

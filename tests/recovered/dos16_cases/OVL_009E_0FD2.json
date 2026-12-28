@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_0FD2",
- "source": "src/recovered/overlay_u9e_handler_0fd2_dos16.c",
- "symbol": "pr_ovl_009e_0fd2",
+ "source": "src/game/spells/remove_all_effect_nodes_with_key_19h.c",
+ "symbol": "pr_remove_all_effect_nodes_with_key_19h",
  "unit": 158,
  "start": 4050,
  "end": 4106,

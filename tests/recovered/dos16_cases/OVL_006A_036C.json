@@ -1,7 +1,7 @@
 {
  "id": "OVL_006A_036C",
- "source": "src/recovered/overlay_u6a_handler_036c_dos16.c",
- "symbol": "pr_ovl_006a_036c",
+ "source": "src/game/spells/check_spell_action_and_report_refusal.c",
+ "symbol": "pr_check_spell_action_and_report_refusal",
  "unit": 106,
  "start": 876,
  "end": 1161,
