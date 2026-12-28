@@ -26,12 +26,12 @@ open-coverage rows are not included. Separate PR review is still required.
 |---|---|---:|---:|---:|---:|---:|
 | [`OVL_0025_0756`](../../src/recovered/overlay_u25_handler_0756_dos16.c) | V2-22 | 2 | 35 | 8 | 0 | 0 |
 | [`OVL_0031_0255`](../../src/recovered/overlay_u31_handler_0255_dos16.c) | V2-28 | 8 | 58 | 6 | 2 | 0 |
-| [`OVL_0031_0675`](../../src/recovered/overlay_u31_handler_0675_dos16.c) | V2-28 | 29 | 137 | 20 | 5 | 0 |
+| [`OVL_0031_0675`](../../src/game/combat/test_combat_step_against_scan_and_scaled_threshold.c) | V2-28 | 29 | 137 | 20 | 5 | 0 |
 | [`OVL_0031_0F4F`](../../src/recovered/overlay_u31_handler_0f4f_dos16.c) | V2-28 | 14 | 31 | 6 | 5 | 0 |
-| [`OVL_0033_01AD`](../../src/recovered/overlay_u33_handler_01ad_dos16.c) | V2-18 | 6 | 54 | 0 | 2 | 0 |
-| [`OVL_0033_0377`](../../src/recovered/overlay_u33_handler_0377_dos16.c) | V2-19 | 18 | 82 | 2 | 8 | 0 |
-| [`OVL_0033_1403`](../../src/recovered/overlay_u33_handler_1403_dos16.c) | V2-16 | 21 | 18 | 8 | 0 | 0 |
-| [`OVL_0033_1434`](../../src/recovered/overlay_u33_handler_1434_dos16.c) | V2-18 | 44 | 138 | 16 | 1 | 0 |
+| [`OVL_0033_01AD`](../../src/game/combat/or_facing_cell_code_with_neighbour.c) | V2-18 | 6 | 54 | 0 | 2 | 0 |
+| [`OVL_0033_0377`](../../src/game/combat/stamp_grid_square_at_column_offsets_3_4.c) | V2-19 | 18 | 82 | 2 | 8 | 0 |
+| [`OVL_0033_1403`](../../src/game/combat/test_both_signed_axes_outside_11_by_6.c) | V2-16 | 21 | 18 | 8 | 0 | 0 |
+| [`OVL_0033_1434`](../../src/game/combat/claim_available_combat_placement_cell.c) | V2-18 | 44 | 138 | 16 | 1 | 0 |
 | [`OVL_005E_263D`](../../src/recovered/overlay_u5e_handler_263d_dos16.c) | V2-28 | 9 | 41 | 2 | 5 | 0 |
 | [`OVL_0068_04DF`](../../src/game/map/try_door_p_action.c) | V2-19 | 5 | 81 | 10 | 3 | 0 |
 | [`OVL_006A_0159`](../../src/game/spells/zero_tagged_record_entries_and_tier.c) | V2-27 | 9 | 24 | 4 | 0 | 0 |
@@ -53,8 +53,8 @@ open-coverage rows are not included. Separate PR review is still required.
 | [`OVL_03C2_01A0`](../../src/recovered/overlay_u3c2_handler_01a0_dos16.c) | V2-26 | 6 | 99 | 2 | 2 | 0 |
 | [`OVL_03C2_02CC`](../../src/recovered/overlay_u3c2_handler_02cc_dos16.c) | V2-25 | 23 | 111 | 10 | 0 | 0 |
 | [`OVL_03C2_0422`](../../src/recovered/overlay_u3c2_handler_0422_dos16.c) | V2-26 | 12 | 141 | 12 | 4 | 0 |
-| [`OVL_03C2_057B`](../../src/recovered/overlay_u3c2_handler_057b_dos16.c) | V2-26 | 78 | 410 | 108 | 0 | 0 |
-| [`OVL_03C2_0909`](../../src/recovered/overlay_u3c2_handler_0909_dos16.c) | V2-25 | 18 | 297 | 34 | 6 | 0 |
+| [`OVL_03C2_057B`](../../src/game/combat/test_grid_target_against_directional_region.c) | V2-26 | 78 | 410 | 108 | 0 | 0 |
+| [`OVL_03C2_0909`](../../src/game/combat/build_and_sort_combat_slot_candidates.c) | V2-25 | 18 | 297 | 34 | 6 | 0 |
 | [`OVL_040C_003B`](../../src/recovered/overlay_u40c_handler_003b_dos16.c) | V2-19 | 23 | 106 | 4 | 17 | 0 |
 
 ## Boundaries

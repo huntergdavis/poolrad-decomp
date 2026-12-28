@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_0450",
- "source": "src/recovered/overlay_u1c_handler_0450_dos16.c",
- "symbol": "pr_ovl_001c_0450",
+ "source": "src/game/encounters/ecl_load_monsters_and_append_party_records.c",
+ "symbol": "pr_ecl_load_monsters_and_append_party_records",
  "unit": 28,
  "start": 1104,
  "end": 2071,

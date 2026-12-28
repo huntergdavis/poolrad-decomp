@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_2AA0",
- "source": "src/recovered/overlay_u5e_handler_2aa0_dos16.c",
- "symbol": "pr_ovl_005e_2aa0",
+ "source": "src/game/combat/prompt_for_combat_aim_option.c",
+ "symbol": "pr_prompt_for_combat_aim_option",
  "unit": 94,
  "start": 10912,
  "end": 11325,

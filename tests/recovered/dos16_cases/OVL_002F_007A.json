@@ -6,8 +6,8 @@
  "sha256": "28831d6846b1c4480cb4fb81969a91c0c0b2d35cd125dd75f28271e08870c583",
  "calls": [{"seg": 59, "off": 37, "far": 1, "load": 9029, "args": 0}, {"seg": 186, "off": 9179, "far": 1, "load": 13980, "args": 0}, {"seg": 104, "off": 37, "far": 1, "load": 18931, "args": 4}, {"seg": 0, "off": 305, "far": 0, "load": 0, "args": 4}, {"seg": 0, "off": 502, "far": 0, "load": 0, "args": 4}, {"seg": 0, "off": 2176, "far": 0, "load": 0, "args": 4}, {"seg": 0, "off": 0, "far": 0, "load": 0, "args": 0}],
  "fixups": [[149, 9029], [182, 13980], [214, 18931], [137, 18931]],
- "source": "src/recovered/overlay_u2f_handler_007a_dos16.c",
- "symbol": "pr_ovl_002f_007a",
+ "source": "src/game/combat/run_battle_turn_loop_and_cleanup.c",
+ "symbol": "pr_run_battle_turn_loop_and_cleanup",
  "cases": [
   {"seed": 301, "layout": 0, "pokes": [[1, 223252, "00"]], "al": {}, "stop": null},
   {"seed": 302, "layout": 0, "pokes": [[1, 223252, "01"], [1, 223253, "00"]], "al": {}, "stop": null},

@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_03A0",
- "source": "src/recovered/overlay_u3c6_handler_03a0_dos16.c",
- "symbol": "pr_ovl_03c6_03a0",
+ "source": "src/game/combat/rebuild_combat_occupancy_and_relative_coordinates.c",
+ "symbol": "pr_rebuild_combat_occupancy_and_relative_coordinates",
  "unit": 966,
  "start": 928,
  "end": 1214,

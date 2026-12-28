@@ -545,8 +545,8 @@
   ],
   "id": "OVL_005E_1BF8",
   "sha256": "e4d40ee52d77251769257793d73634d80def7043b5264c6e050ea98902c11e1a",
-  "source": "src/recovered/overlay_u5e_handler_1bf8_dos16.c",
+  "source": "src/game/combat/select_neighbor_occupant_or_fallback_record.c",
   "start": 7160,
-  "symbol": "pr_ovl_005e_1bf8",
+  "symbol": "pr_select_neighbor_occupant_or_fallback_record",
   "unit": 94
 }

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_01B6",
- "source": "src/recovered/overlay_u25_handler_01b6_dos16.c",
- "symbol": "pr_ovl_0025_01b6",
+ "source": "src/game/encounters/initialize_ecl_script_state.c",
+ "symbol": "pr_initialize_ecl_script_state",
  "unit": 37,
  "start": 438,
  "end": 802,

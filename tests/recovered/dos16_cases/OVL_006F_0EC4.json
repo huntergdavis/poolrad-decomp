@@ -1,7 +1,7 @@
 {
  "id": "OVL_006F_0EC4",
- "source": "src/recovered/overlay_u6f_handler_0ec4_dos16.c",
- "symbol": "pr_ovl_006f_0ec4",
+ "source": "src/game/encounters/load_monster_record_and_linked_data.c",
+ "symbol": "pr_load_monster_record_and_linked_data",
  "unit": 111,
  "start": 3780,
  "end": 4706,

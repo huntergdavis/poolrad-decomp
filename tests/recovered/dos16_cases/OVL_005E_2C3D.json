@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_2C3D",
- "source": "src/recovered/overlay_u5e_handler_2c3d_dos16.c",
- "symbol": "pr_ovl_005e_2c3d",
+ "source": "src/game/combat/prepare_aim_target_and_optionally_attack.c",
+ "symbol": "pr_prepare_aim_target_and_optionally_attack",
  "unit": 94,
  "start": 11325,
  "end": 11687,

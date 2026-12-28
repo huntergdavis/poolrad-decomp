@@ -1912,8 +1912,8 @@
   "fixups": [],
   "id": "OVL_0033_08A4",
   "sha256": "c721e542769e5b590a6ef00ee92ffa9b4a9b7a5a76a9c4563eda25b3a4b703bc",
-  "source": "src/recovered/overlay_u33_handler_08a4_dos16.c",
+  "source": "src/game/combat/classify_grid_class_byte_into_generation_flags.c",
   "start": 2212,
-  "symbol": "pr_ovl_0033_08a4",
+  "symbol": "pr_classify_grid_class_byte_into_generation_flags",
   "unit": 51
 }

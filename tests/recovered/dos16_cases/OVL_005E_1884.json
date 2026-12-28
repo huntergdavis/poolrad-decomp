@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_1884",
- "source": "src/recovered/overlay_u5e_handler_1884_dos16.c",
- "symbol": "pr_ovl_005e_1884",
+ "source": "src/game/combat/resolve_combat_weapon_attack.c",
+ "symbol": "pr_resolve_combat_weapon_attack",
  "unit": 94,
  "start": 6276,
  "end": 6942,

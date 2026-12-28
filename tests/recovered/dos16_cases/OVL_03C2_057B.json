@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C2_057B",
- "source": "src/recovered/overlay_u3c2_handler_057b_dos16.c",
- "symbol": "pr_ovl_03c2_057b",
+ "source": "src/game/combat/test_grid_target_against_directional_region.c",
+ "symbol": "pr_test_grid_target_against_directional_region",
  "unit": 962,
  "start": 1403,
  "end": 2313,

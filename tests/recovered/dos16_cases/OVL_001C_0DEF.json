@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_0DEF",
- "source": "src/recovered/overlay_u1c_handler_0def_dos16.c",
- "symbol": "pr_ovl_001c_0def",
+ "source": "src/game/encounters/ecl_bitwise_and_or.c",
+ "symbol": "pr_ecl_bitwise_and_or",
  "unit": 28,
  "start": 3567,
  "end": 3678,

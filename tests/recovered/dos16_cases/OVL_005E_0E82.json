@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_0E82",
- "source": "src/recovered/overlay_u5e_handler_0e82_dos16.c",
- "symbol": "pr_ovl_005e_0e82",
+ "source": "src/game/combat/attack_listed_sweep_targets.c",
+ "symbol": "pr_attack_listed_sweep_targets",
  "unit": 94,
  "start": 3714,
  "end": 4229,

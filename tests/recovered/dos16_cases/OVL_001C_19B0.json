@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_19B0",
- "source": "src/recovered/overlay_u1c_handler_19b0_dos16.c",
- "symbol": "pr_ovl_001c_19b0",
+ "source": "src/game/encounters/ecl_populate_treasure_totals_and_items.c",
+ "symbol": "pr_ecl_populate_treasure_totals_and_items",
  "unit": 28,
  "start": 6576,
  "end": 7601,

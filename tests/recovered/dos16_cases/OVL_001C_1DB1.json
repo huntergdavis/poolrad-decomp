@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_1DB1",
- "source": "src/recovered/overlay_u1c_handler_1db1_dos16.c",
- "symbol": "pr_ovl_001c_1db1",
+ "source": "src/game/encounters/ecl_apply_coin_and_item_loss.c",
+ "symbol": "pr_ecl_apply_coin_and_item_loss",
  "unit": 28,
  "start": 7601,
  "end": 7835,

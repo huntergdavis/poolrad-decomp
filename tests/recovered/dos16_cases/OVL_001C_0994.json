@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_0994",
- "source": "src/recovered/overlay_u1c_handler_0994_dos16.c",
- "symbol": "pr_ovl_001c_0994",
+ "source": "src/game/encounters/read_ecl_string_input_and_store_destination.c",
+ "symbol": "pr_read_ecl_string_input_and_store_destination",
  "unit": 28,
  "start": 2452,
  "end": 2569,

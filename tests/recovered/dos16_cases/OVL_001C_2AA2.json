@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_2AA2",
- "source": "src/recovered/overlay_u1c_handler_2aa2_dos16.c",
- "symbol": "pr_ovl_001c_2aa2",
+ "source": "src/game/encounters/handle_ecl_sprite_off_request.c",
+ "symbol": "pr_handle_ecl_sprite_off_request",
  "unit": 28,
  "start": 10914,
  "end": 10945,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0033_0221",
- "source": "src/recovered/overlay_u33_handler_0221_dos16.c",
- "symbol": "pr_ovl_0033_0221",
+ "source": "src/game/combat/store_encoded_glyph_in_bounded_grid_cell.c",
+ "symbol": "pr_store_encoded_glyph_in_bounded_grid_cell",
  "unit": 51,
  "start": 545,
  "end": 698,

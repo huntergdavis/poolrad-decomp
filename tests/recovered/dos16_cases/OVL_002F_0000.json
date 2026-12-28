@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_0000",
- "source": "src/recovered/overlay_u2f_handler_0000_dos16.c",
- "symbol": "pr_ovl_002f_0000",
+ "source": "src/game/combat/release_battle_resources_and_rebind_procvar.c",
+ "symbol": "pr_release_battle_resources_and_rebind_procvar",
  "unit": 47,
  "start": 0,
  "end": 122,

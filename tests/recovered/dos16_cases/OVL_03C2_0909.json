@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C2_0909",
- "source": "src/recovered/overlay_u3c2_handler_0909_dos16.c",
- "symbol": "pr_ovl_03c2_0909",
+ "source": "src/game/combat/build_and_sort_combat_slot_candidates.c",
+ "symbol": "pr_build_and_sort_combat_slot_candidates",
  "unit": 962,
  "start": 2313,
  "end": 3033,

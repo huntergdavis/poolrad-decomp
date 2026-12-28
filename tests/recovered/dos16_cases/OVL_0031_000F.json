@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_000F",
- "source": "src/recovered/overlay_u31_handler_000f_dos16.c",
- "symbol": "pr_ovl_0031_000f",
+ "source": "src/game/combat/run_combatant_turn_action_sequence.c",
+ "symbol": "pr_run_combatant_turn_action_sequence",
  "unit": 49,
  "start": 15,
  "end": 515,

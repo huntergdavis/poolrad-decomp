@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_1325",
- "source": "src/recovered/resident_00ba_1325_dos16.c",
- "symbol": "pr_res_00ba_1325",
+ "source": "src/game/combat/map_strength_to_primary_damage_adjustment.c",
+ "symbol": "pr_map_strength_to_primary_damage_adjustment",
  "segment": 186,
  "start": 4901,
  "end": 5035,

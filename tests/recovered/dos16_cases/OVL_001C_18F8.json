@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_18F8",
- "source": "src/recovered/overlay_u1c_handler_18f8_dos16.c",
- "symbol": "pr_ovl_001c_18f8",
+ "source": "src/game/encounters/ecl_indexed_goto_or_gosub.c",
+ "symbol": "pr_ecl_indexed_goto_or_gosub",
  "unit": 28,
  "start": 6392,
  "end": 6541,

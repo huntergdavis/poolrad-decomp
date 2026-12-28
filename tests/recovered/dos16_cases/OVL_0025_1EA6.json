@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_1EA6",
- "source": "src/recovered/overlay_u25_handler_1ea6_dos16.c",
- "symbol": "pr_ovl_0025_1ea6",
+ "source": "src/game/encounters/skip_ecl_statement_by_opcode_operand_count.c",
+ "symbol": "pr_skip_ecl_statement_by_opcode_operand_count",
  "unit": 37,
  "start": 7846,
  "end": 8113,

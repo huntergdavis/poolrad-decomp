@@ -278,8 +278,8 @@
   ],
   "id": "OVL_001C_01A3",
   "sha256": "32f04c0374596652b532b94da3cd8eddfaa90108b8b3b7ed9f754c7591aa7707",
-  "source": "src/recovered/overlay_u1c_handler_01a3_dos16.c",
+  "source": "src/game/encounters/ecl_arithmetic_ops.c",
   "start": 419,
-  "symbol": "pr_ovl_001c_01a3",
+  "symbol": "pr_ecl_arithmetic_ops",
   "unit": 28
 }

@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_0C4F",
- "source": "src/recovered/overlay_u9e_handler_0c4f_dos16.c",
- "symbol": "pr_ovl_009e_0c4f",
+ "source": "src/game/combat/test_modified_roll_plus_argument_against_record_byte.c",
+ "symbol": "pr_test_modified_roll_plus_argument_against_record_byte",
  "unit": 158,
  "start": 3151,
  "end": 3255,

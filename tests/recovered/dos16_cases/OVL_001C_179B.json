@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_179B",
- "source": "src/recovered/overlay_u1c_handler_179b_dos16.c",
- "symbol": "pr_ovl_001c_179b",
+ "source": "src/game/encounters/ecl_enter_combat.c",
+ "symbol": "pr_ecl_enter_combat",
  "unit": 28,
  "start": 6043,
  "end": 6392,

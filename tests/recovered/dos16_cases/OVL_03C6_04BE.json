@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_04BE",
- "source": "src/recovered/overlay_u3c6_handler_04be_dos16.c",
- "symbol": "pr_ovl_03c6_04be",
+ "source": "src/game/combat/read_bounded_combat_map_and_slot_cell_bytes.c",
+ "symbol": "pr_read_bounded_combat_map_and_slot_cell_bytes",
  "unit": 966,
  "start": 1214,
  "end": 1323,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_2AC1",
- "source": "src/recovered/overlay_u1c_handler_2ac1_dos16.c",
- "symbol": "pr_ovl_001c_2ac1",
+ "source": "src/game/encounters/read_ecl_slot_and_dispatch_clock_advance.c",
+ "symbol": "pr_read_ecl_slot_and_dispatch_clock_advance",
  "unit": 28,
  "start": 10945,
  "end": 10987,

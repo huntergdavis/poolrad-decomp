@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_1406",
- "source": "src/recovered/overlay_u5e_handler_1406_dos16.c",
- "symbol": "pr_ovl_005e_1406",
+ "source": "src/game/combat/resolve_attack_hits_and_report_outcome.c",
+ "symbol": "pr_resolve_attack_hits_and_report_outcome",
  "unit": 94,
  "start": 5126,
  "end": 6134,

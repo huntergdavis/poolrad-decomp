@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_0F06",
- "source": "src/recovered/overlay_u9e_handler_0f06_dos16.c",
- "symbol": "pr_ovl_009e_0f06",
+ "source": "src/game/combat/announce_and_remove_character_from_combat.c",
+ "symbol": "pr_announce_and_remove_character_from_combat",
  "unit": 158,
  "start": 3846,
  "end": 4050,

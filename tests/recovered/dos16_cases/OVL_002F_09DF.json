@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_09DF",
- "source": "src/recovered/overlay_u2f_handler_09df_dos16.c",
- "symbol": "pr_ovl_002f_09df",
+ "source": "src/game/combat/dispatch_combat_move_attack_direction.c",
+ "symbol": "pr_dispatch_combat_move_attack_direction",
  "unit": 47,
  "start": 2527,
  "end": 3376,

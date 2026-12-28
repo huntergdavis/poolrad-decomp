@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_2B7E",
- "source": "src/recovered/overlay_u1c_handler_2b7e_dos16.c",
- "symbol": "pr_ovl_001c_2b7e",
+ "source": "src/game/encounters/ecl_set_active_record_bytes_84_and_10e.c",
+ "symbol": "pr_ecl_set_active_record_bytes_84_and_10e",
  "unit": 28,
  "start": 11134,
  "end": 11267,

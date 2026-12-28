@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_1E16",
- "source": "src/recovered/overlay_u5e_handler_1e16_dos16.c",
- "symbol": "pr_ovl_005e_1e16",
+ "source": "src/game/combat/resolve_aim_target_and_publish_coordinates.c",
+ "symbol": "pr_resolve_aim_target_and_publish_coordinates",
  "unit": 94,
  "start": 7702,
  "end": 8365,

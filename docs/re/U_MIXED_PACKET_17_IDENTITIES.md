@@ -8,7 +8,7 @@ Initial assembly base: `debdb98450eb8ca7e1e2df380accb43e2e5a83a2`; this packet i
 
 | Routine | Original span | GAME.OVR file offset | Bytes / instructions | Body SHA-256 | Pinned source |
 | --- | --- | --- | --- | --- | --- |
-| `OVL_001C_1EF8` | unit 001Ch: [1EF8h,25A8h) | 002C3Eh | 1712 / 628 | `60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6` | [overlay_u1c_handler_1ef8_dos16.c](../../src/recovered/overlay_u1c_handler_1ef8_dos16.c) (`packet-7c/tree`) |
+| `OVL_001C_1EF8` | unit 001Ch: [1EF8h,25A8h) | 002C3Eh | 1712 / 628 | `60025e0b4f0f53cf3ed94d979275296f247a83ed6958f88cbb98cf5bb41fc4e6` | [overlay_u1c_handler_1ef8_dos16.c](../../src/game/encounters/ecl_run_encounter_choice_loop.c) (`packet-7c/tree`) |
 
 ## Authorship and readings
 

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0033_1E31",
- "source": "src/recovered/overlay_u33_handler_1e31_dos16.c",
- "symbol": "pr_ovl_0033_1e31",
+ "source": "src/game/combat/initialize_battle_grid_and_party_state.c",
+ "symbol": "pr_initialize_battle_grid_and_party_state",
  "unit": 51,
  "start": 7729,
  "end": 8077,

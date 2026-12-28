@@ -1,7 +1,7 @@
 {
  "id": "OVL_0033_0377",
- "source": "src/recovered/overlay_u33_handler_0377_dos16.c",
- "symbol": "pr_ovl_0033_0377",
+ "source": "src/game/combat/stamp_grid_square_at_column_offsets_3_4.c",
+ "symbol": "pr_stamp_grid_square_at_column_offsets_3_4",
  "unit": 51,
  "start": 887,
  "end": 1039,

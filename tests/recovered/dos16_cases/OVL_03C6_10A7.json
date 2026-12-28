@@ -1,7 +1,7 @@
 {
  "id": "OVL_03C6_10A7",
- "source": "src/recovered/overlay_u3c6_handler_10a7_dos16.c",
- "symbol": "pr_ovl_03c6_10a7",
+ "source": "src/game/combat/try_combat_slot_placement_and_rebuild_occupancy.c",
+ "symbol": "pr_try_combat_slot_placement_and_rebuild_occupancy",
  "unit": 966,
  "start": 4263,
  "end": 4760,

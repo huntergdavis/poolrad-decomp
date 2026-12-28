@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_02F9",
- "source": "src/recovered/overlay_u5e_handler_02f9_dos16.c",
- "symbol": "pr_ovl_005e_02f9",
+ "source": "src/game/combat/report_attack_result_and_run_cleanup.c",
+ "symbol": "pr_report_attack_result_and_run_cleanup",
  "unit": 94,
  "start": 761,
  "end": 1575,

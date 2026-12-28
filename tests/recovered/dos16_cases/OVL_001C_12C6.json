@@ -147,8 +147,8 @@
   ],
   "id": "OVL_001C_12C6",
   "sha256": "d05d638ad745ffead625d9983e1ad6751d0ce20254c40cef299403b7fad18058",
-  "source": "src/recovered/overlay_u1c_handler_12c6_dos16.c",
+  "source": "src/game/encounters/ecl_store_party_strength_score.c",
   "start": 4806,
-  "symbol": "pr_ovl_001c_12c6",
+  "symbol": "pr_ecl_store_party_strength_score",
   "unit": 28
 }

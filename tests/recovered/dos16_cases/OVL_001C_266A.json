@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_266A",
- "source": "src/recovered/overlay_u1c_handler_266a_dos16.c",
- "symbol": "pr_ovl_001c_266a",
+ "source": "src/game/encounters/find_ecl_item_in_party_and_set_compare_flags.c",
+ "symbol": "pr_find_ecl_item_in_party_and_set_compare_flags",
  "unit": 28,
  "start": 9834,
  "end": 10015,

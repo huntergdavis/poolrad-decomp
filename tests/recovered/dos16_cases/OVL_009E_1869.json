@@ -1,7 +1,7 @@
 {
  "id": "OVL_009E_1869",
- "source": "src/recovered/overlay_u9e_handler_1869_dos16.c",
- "symbol": "pr_ovl_009e_1869",
+ "source": "src/game/combat/update_getting_up_record_if_placement_admits.c",
+ "symbol": "pr_update_getting_up_record_if_placement_admits",
  "unit": 158,
  "start": 6249,
  "end": 6450,

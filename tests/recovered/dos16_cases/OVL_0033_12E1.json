@@ -1,7 +1,7 @@
 {
  "id": "OVL_0033_12E1",
- "source": "src/recovered/overlay_u33_handler_12e1_dos16.c",
- "symbol": "pr_ovl_0033_12e1",
+ "source": "src/game/combat/allocate_and_initialize_combat_attachment_for_party_records.c",
+ "symbol": "pr_allocate_and_initialize_combat_attachment_for_party_records",
  "unit": 51,
  "start": 4833,
  "end": 5123,

@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_0136",
- "source": "src/recovered/overlay_u25_handler_0136_dos16.c",
- "symbol": "pr_ovl_0025_0136",
+ "source": "src/game/encounters/read_tagged_ecl_operand_value.c",
+ "symbol": "pr_read_tagged_ecl_operand_value",
  "unit": 37,
  "start": 310,
  "end": 438,

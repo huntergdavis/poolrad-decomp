@@ -380,8 +380,8 @@
   "fixups": [],
   "id": "OVL_0033_1577",
   "sha256": "c94183327c81204272caf4a0ae4ba6b3881ddad9f01ca60775ee5a154580f288",
-  "source": "src/recovered/overlay_u33_handler_1577_dos16.c",
+  "source": "src/game/combat/search_rings_for_combat_slot_placement.c",
   "start": 5495,
-  "symbol": "pr_ovl_0033_1577",
+  "symbol": "pr_search_rings_for_combat_slot_placement",
   "unit": 51
 }

@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_0C74",
- "source": "src/recovered/overlay_u1c_handler_0c74_dos16.c",
- "symbol": "pr_ovl_001c_0c74",
+ "source": "src/game/encounters/ecl_load_files_or_pieces.c",
+ "symbol": "pr_ecl_load_files_or_pieces",
  "unit": 28,
  "start": 3188,
  "end": 3567,

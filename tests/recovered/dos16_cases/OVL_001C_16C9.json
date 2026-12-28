@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_16C9",
- "source": "src/recovered/overlay_u1c_handler_16c9_dos16.c",
- "symbol": "pr_ovl_001c_16c9",
+ "source": "src/game/encounters/ecl_store_surprise_roll_result.c",
+ "symbol": "pr_ecl_store_surprise_roll_result",
  "unit": 28,
  "start": 5833,
  "end": 6031,

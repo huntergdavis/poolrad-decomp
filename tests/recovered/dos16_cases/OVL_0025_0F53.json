@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_0F53",
- "source": "src/recovered/overlay_u25_handler_0f53_dos16.c",
- "symbol": "pr_ovl_0025_0f53",
+ "source": "src/game/encounters/store_ecl_string_by_address_class.c",
+ "symbol": "pr_store_ecl_string_by_address_class",
  "unit": 37,
  "start": 3923,
  "end": 4435,

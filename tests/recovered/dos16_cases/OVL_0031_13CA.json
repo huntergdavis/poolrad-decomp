@@ -1,7 +1,7 @@
 {
  "id": "OVL_0031_13CA",
- "source": "src/recovered/overlay_u31_handler_13ca_dos16.c",
- "symbol": "pr_ovl_0031_13ca",
+ "source": "src/game/combat/select_and_ready_combat_equipment.c",
+ "symbol": "pr_select_and_ready_combat_equipment",
  "unit": 49,
  "start": 5066,
  "end": 6434,

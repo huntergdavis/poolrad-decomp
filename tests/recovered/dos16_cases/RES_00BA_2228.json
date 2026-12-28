@@ -1,7 +1,7 @@
 {
  "id": "RES_00BA_2228",
- "source": "src/recovered/resident_00ba_2228_dos16.c",
- "symbol": "pr_res_00ba_2228",
+ "source": "src/game/combat/apply_record_damage.c",
+ "symbol": "pr_apply_record_damage",
  "segment": 186,
  "start": 8744,
  "end": 8998,

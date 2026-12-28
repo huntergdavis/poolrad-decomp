@@ -1,7 +1,7 @@
 {
  "id": "OVL_0033_01AD",
- "source": "src/recovered/overlay_u33_handler_01ad_dos16.c",
- "symbol": "pr_ovl_0033_01ad",
+ "source": "src/game/combat/or_facing_cell_code_with_neighbour.c",
+ "symbol": "pr_or_facing_cell_code_with_neighbour",
  "unit": 51,
  "start": 429,
  "end": 545,

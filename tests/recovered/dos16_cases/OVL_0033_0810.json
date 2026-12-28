@@ -1,7 +1,7 @@
 {
  "id": "OVL_0033_0810",
- "source": "src/recovered/overlay_u33_handler_0810_dos16.c",
- "symbol": "pr_ovl_0033_0810",
+ "source": "src/game/combat/stamp_party_neighbourhood_grid.c",
+ "symbol": "pr_stamp_party_neighbourhood_grid",
  "unit": 51,
  "start": 2064,
  "end": 2212,

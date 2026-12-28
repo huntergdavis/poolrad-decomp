@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_2998",
- "source": "src/recovered/overlay_u5e_handler_2998_dos16.c",
- "symbol": "pr_ovl_005e_2998",
+ "source": "src/game/combat/confirm_ally_attack_and_mark_party_state_on_yes.c",
+ "symbol": "pr_confirm_ally_attack_and_mark_party_state_on_yes",
  "unit": 94,
  "start": 10648,
  "end": 10857,

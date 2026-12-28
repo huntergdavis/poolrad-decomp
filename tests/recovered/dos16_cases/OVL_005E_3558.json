@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_3558",
- "source": "src/recovered/overlay_u5e_handler_3558_dos16.c",
- "symbol": "pr_ovl_005e_3558",
+ "source": "src/game/combat/choose_combat_aim_target_or_square.c",
+ "symbol": "pr_choose_combat_aim_target_or_square",
  "unit": 94,
  "start": 13656,
  "end": 14308,

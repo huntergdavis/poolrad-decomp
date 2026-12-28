@@ -558,8 +558,8 @@
   "fixups": [],
   "id": "OVL_0033_0615",
   "sha256": "c973402de9f97dbf004ece46254273f351e9a0a8600bc1f442dbbd9b1b4371e9",
-  "source": "src/recovered/overlay_u33_handler_0615_dos16.c",
+  "source": "src/game/combat/stamp_grid_pattern_at_column_offsets_5_6.c",
   "start": 1557,
-  "symbol": "pr_ovl_0033_0615",
+  "symbol": "pr_stamp_grid_pattern_at_column_offsets_5_6",
   "unit": 51
 }

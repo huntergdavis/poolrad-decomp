@@ -449,7 +449,7 @@
   "id": "RES_00BA_1168",
   "segment": 186,
   "sha256": "4c5c49b63f5a382b3de7df784840f406cd807921aeeffbb88948483067ac49a4",
-  "source": "src/recovered/resident_00ba_1168_dos16.c",
+  "source": "src/game/combat/map_dexterity_to_combat_adjustment.c",
   "start": 4456,
-  "symbol": "pr_res_00ba_1168"
+  "symbol": "pr_map_dexterity_to_combat_adjustment"
 }

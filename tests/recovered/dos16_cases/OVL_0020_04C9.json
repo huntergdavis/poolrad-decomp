@@ -1,7 +1,7 @@
 {
  "id": "OVL_0020_04C9",
- "source": "src/recovered/overlay_u20_handler_04c9_dos16.c",
- "symbol": "pr_ovl_0020_04c9",
+ "source": "src/game/combat/process_post_combat_party_state_and_conditional_awards.c",
+ "symbol": "pr_process_post_combat_party_state_and_conditional_awards",
  "unit": 32,
  "start": 1225,
  "end": 2108,

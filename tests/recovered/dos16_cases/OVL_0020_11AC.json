@@ -1,7 +1,7 @@
 {
  "id": "OVL_0020_11AC",
- "source": "src/recovered/overlay_u20_handler_11ac_dos16.c",
- "symbol": "pr_ovl_0020_11ac",
+ "source": "src/game/combat/count_combat_records_and_dispatch_removal_or_sidecar_release.c",
+ "symbol": "pr_count_combat_records_and_dispatch_removal_or_sidecar_release",
  "unit": 32,
  "start": 4524,
  "end": 4776,

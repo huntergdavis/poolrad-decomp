@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_0FFF",
- "source": "src/recovered/overlay_u2f_handler_0fff_dos16.c",
- "symbol": "pr_ovl_002f_0fff",
+ "source": "src/game/combat/combat_bandage_action.c",
+ "symbol": "pr_combat_bandage_action",
  "unit": 47,
  "start": 4095,
  "end": 4271,

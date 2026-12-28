@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_0A74",
- "source": "src/recovered/overlay_u25_handler_0a74_dos16.c",
- "symbol": "pr_ovl_0025_0a74",
+ "source": "src/game/encounters/apply_ecl_class1_special_store_hook.c",
+ "symbol": "pr_apply_ecl_class1_special_store_hook",
  "unit": 37,
  "start": 2676,
  "end": 3191,

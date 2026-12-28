@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_0191",
- "source": "src/recovered/overlay_u5e_handler_0191_dos16.c",
- "symbol": "pr_ovl_005e_0191",
+ "source": "src/game/combat/roll_scale_and_dispatch_pending_attack_damage.c",
+ "symbol": "pr_roll_scale_and_dispatch_pending_attack_damage",
  "unit": 94,
  "start": 401,
  "end": 562,

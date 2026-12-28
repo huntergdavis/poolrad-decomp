@@ -1,7 +1,7 @@
 {
  "id": "OVL_002F_01F6",
- "source": "src/recovered/overlay_u2f_handler_01f6_dos16.c",
- "symbol": "pr_ovl_002f_01f6",
+ "source": "src/game/combat/prepare_active_combatant_and_dispatch_turn.c",
+ "symbol": "pr_prepare_active_combatant_and_dispatch_turn",
  "unit": 47,
  "start": 502,
  "end": 757,

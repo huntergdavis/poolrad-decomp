@@ -1,7 +1,7 @@
 {
  "id": "OVL_0025_0341",
- "source": "src/recovered/overlay_u25_handler_0341_dos16.c",
- "symbol": "pr_ovl_0025_0341",
+ "source": "src/game/encounters/load_ecl_block_payload_into_script_buffer.c",
+ "symbol": "pr_load_ecl_block_payload_into_script_buffer",
  "unit": 37,
  "start": 833,
  "end": 1041,

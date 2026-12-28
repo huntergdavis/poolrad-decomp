@@ -1,7 +1,7 @@
 {
  "id": "OVL_001C_0234",
- "source": "src/recovered/overlay_u1c_handler_0234_dos16.c",
- "symbol": "pr_ovl_001c_0234",
+ "source": "src/game/encounters/ecl_random.c",
+ "symbol": "pr_ecl_random",
  "unit": 28,
  "start": 564,
  "end": 658,

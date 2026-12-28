@@ -1210,8 +1210,8 @@
   ],
   "id": "OVL_001C_1435",
   "sha256": "cc48d6044499007b8e31cbd858f1c9f9c23b48126250e2bf8fc4d2c92a563f95",
-  "source": "src/recovered/overlay_u1c_handler_1435_dos16.c",
+  "source": "src/game/encounters/ecl_query_party_statistics_or_sidecar.c",
   "start": 5173,
-  "symbol": "pr_ovl_001c_1435",
+  "symbol": "pr_ecl_query_party_statistics_or_sidecar",
   "unit": 28
 }

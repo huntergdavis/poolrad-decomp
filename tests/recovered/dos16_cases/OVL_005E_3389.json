@@ -1,7 +1,7 @@
 {
  "id": "OVL_005E_3389",
- "source": "src/recovered/overlay_u5e_handler_3389_dos16.c",
- "symbol": "pr_ovl_005e_3389",
+ "source": "src/game/combat/cycle_combat_slot_list_and_optionally_trace_selection.c",
+ "symbol": "pr_cycle_combat_slot_list_and_optionally_trace_selection",
  "unit": 94,
  "start": 13193,
  "end": 13624,
