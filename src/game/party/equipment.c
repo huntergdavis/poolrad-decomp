@@ -153,7 +153,7 @@ void set_movement_rate_from_armor(const struct item *item, struct character *cha
 
 /* Apply a readied item's armor and saving-throw contributions to the running rebuild terms. */
 void apply_item_armor_and_save_modifiers(bool *suppress_slot_nine,
-                                         uint8_t terms[NUM_ARMOR_TERMS],
+                                         uint8_t terms[],
                                          const struct item *item,
                                          struct character *character)
 {

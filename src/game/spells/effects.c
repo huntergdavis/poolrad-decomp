@@ -110,6 +110,8 @@ bool append_effect_if_unblocked(struct character *character, uint8_t effect_numb
 void update_effect_counters_by_side_match(struct character *target, const struct effect *node,
                                           uint8_t bonus)
 {
+    /* bonus is unused; readable 12B2 and 0C06 fix the adjustment at +1/-1. */
+    (void)bonus;
     uint8_t effect_side = (node->parameter & EFFECT_SIDE_PARAMETER_MASK)
         >> EFFECT_SIDE_PARAMETER_SHIFT;
     if (target->combat_side == (int8_t)effect_side) {
