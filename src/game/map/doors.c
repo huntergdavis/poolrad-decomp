@@ -1,35 +1,19 @@
-#include "map.h"
-#include "map_services.h"
-#include "shared/shared.h"
-#include "spells/spells_b.h"
+#include "../common/runtime.h"
+#include <assert.h>
+#include <stddef.h>
 
-enum { LOCK_PICK_SKILL = 1, PERCENTILE_DIE = 100, ONE_DIE = 1 };
 
-/* Clear the door state on one side of an in-bounds square without wrapping. */
-void clear_door_state(struct map *map, int x, int y, enum direction side)
-{
-    if (!map || !is_in_map_grid(x, y))
-        return;
-    if (side != NORTH && side != EAST && side != SOUTH && side != WEST)
-        return;
 
-    unsigned mask = (unsigned)DOOR_STATE_MASK << (unsigned)side;
-    map->doors[y][x] &= (uint8_t)~mask;
-}
-
-/* Open the party's side first, then the far side if it is in the map. */
-static void open_both_sides(struct game_state *game)
-{
-    const struct party *party = &game->party;
-    open_door(&game->map, party->x, party->y, party->facing);
-    int x, y;
-    if (square_beyond(party, &x, &y))
-        open_door(&game->map, x, y, opposite_direction(party->facing));
-}
+enum {
+    MEMORIZED_SPELL_SLOTS = 21,
+    SPELL_SLOT_MISSING = -1,
+    LOCK_PICK_SKILL = 1,
+    PERCENTILE_DIE = 100
+};
 
 struct bash_chance {
     int winning_faces;
-    uint8_t sides;
+    int sides;
     bool automatic;
 };
 
@@ -41,6 +25,42 @@ static const struct bash_chance four_in_six = {4, 6, false};
 static const struct bash_chance five_in_six = {5, 6, false};
 static const struct bash_chance seven_in_eight = {7, 8, false};
 static const struct bash_chance certain = {.automatic = true};
+
+/* Clear the two door-state bits on one side of a map square. */
+void clear_door_state(struct map *map, int x, int y, enum direction side)
+{
+    uint8_t side_mask;
+
+    if (side != NORTH && side != EAST && side != SOUTH && side != WEST)
+        return;
+
+    /* The original did not bounds-check x or y here. */
+    assert(map != NULL);
+    assert(is_in_map_grid(x, y));
+
+    side_mask = (uint8_t)(DOOR_STATE_MASK << (unsigned)side);
+    map->doors[y][x] = (uint8_t)(map->doors[y][x] & (uint8_t)~side_mask);
+}
+
+/* Opens the door on one side of a map square. */
+void open_door(struct map *map, int x, int y, enum direction side)
+{
+    unsigned shift;
+    uint8_t side_mask;
+
+    if (x < 0 || x >= MAP_SIZE || y < 0 || y >= MAP_SIZE) {
+        return;
+    }
+
+    if (side != NORTH && side != EAST && side != SOUTH && side != WEST) {
+        return;
+    }
+
+    shift = (unsigned)side;
+    side_mask = (uint8_t)(DOOR_STATE_MASK << shift);
+    map->doors[y][x] = (uint8_t)((map->doors[y][x] & (uint8_t)~side_mask) |
+                                 ((unsigned)DOOR_OPEN << shift));
+}
 
 /* How likely is this party member to force the door open? */
 static struct bash_chance chance_to_bash(const struct character *member, bool stuck_fast)
@@ -86,25 +106,32 @@ bool bash_door(struct game_state *game)
         if (chance.automatic) {
             success = true;
         } else if (chance.sides) {
-            int roll = roll_dice(ONE_DIE, chance.sides, &game_random_seed);
+            int roll = roll_dice(1, chance.sides, &poolrad_random_seed);
             success = roll <= chance.winning_faces;
         } else if (stuck_fast) {
             /* Even if the next member succeeds, Bash stays off the menu. */
             game->bash_menu_enabled = 0;
         }
     }
-    if (success)
-        open_both_sides(game);
-    return success;
+    if (!success)
+        return false;
+
+    open_door(&game->map, party->x, party->y, party->facing);
+    int x, y;
+    if (square_beyond(party, &x, &y))
+        open_door(&game->map, x, y, opposite_direction(party->facing));
+    return true;
 }
 
-/* Try picking the lock, then disable Pick even if nobody tried. */
+/* Give each party member a chance to pick the lock, then retire the menu option. */
 bool try_pick_door(struct game_state *game, uint8_t *pick_enabled)
 {
+    const struct party *party = &game->party;
     bool picked = false;
-    for (const struct character *member = game->party.members; member; member = member->next) {
+
+    for (const struct character *member = party->members; member; member = member->next) {
         /* Even a member who is down uses a roll. */
-        int roll = roll_dice(ONE_DIE, PERCENTILE_DIE, &game_random_seed);
+        int roll = roll_dice(1, PERCENTILE_DIE, &poolrad_random_seed);
         if (roll <= member->thief_skills[LOCK_PICK_SKILL] && member->condition == CONDITION_UP) {
             picked = true;
             break;
@@ -112,21 +139,46 @@ bool try_pick_door(struct game_state *game, uint8_t *pick_enabled)
     }
 
     *pick_enabled = 0;
-    if (picked)
-        open_both_sides(game);
-    return picked;
+    if (!picked)
+        return false;
+
+    open_door(&game->map, party->x, party->y, party->facing);
+    int x, y;
+    if (square_beyond(party, &x, &y))
+        open_door(&game->map, x, y, opposite_direction(party->facing));
+    return true;
 }
 
-/* Spending the first Knock permits the step but does not open either side. */
-bool consume_knock_spell(const struct game_state *game)
+/* Return the index of the first memorized slot holding spell_id, or -1 if absent. */
+static int find_memorized_spell_slot(const struct character *member, uint8_t spell_id)
 {
-    struct character *caster = find_party_member_with_spell(game, SPELL_KNOCK);
+    for (int i = 0; i < MEMORIZED_SPELL_SLOTS; i++) {
+        if (member->memorized_spells[i] == spell_id)
+            return i;
+    }
+    return SPELL_SLOT_MISSING;
+}
+
+/* Find the first party member who has the given spell memorized. */
+struct character *find_member_with_memorized_spell(struct character *members, uint8_t spell_id)
+{
+    for (struct character *member = members; member; member = member->next) {
+        if (find_memorized_spell_slot(member, spell_id) != SPELL_SLOT_MISSING)
+            return member;
+    }
+    return NULL;
+}
+
+/* Spend the first memorized Knock spell found in the party. */
+bool consume_knock_spell(struct character *members)
+{
+    struct character *caster = find_member_with_memorized_spell(members, SPELL_KNOCK);
     if (!caster)
         return false;
 
-    uint8_t slot = find_memorized_spell_index(caster, SPELL_KNOCK);
-    if (slot >= sizeof caster->memorized_spells / sizeof caster->memorized_spells[0])
-        return false;
+    int slot = find_memorized_spell_slot(caster, SPELL_KNOCK);
+    /* The original did not re-check for a miss here and would write past the array. */
+    assert(slot != SPELL_SLOT_MISSING);
     caster->memorized_spells[slot] = 0;
     return true;
 }

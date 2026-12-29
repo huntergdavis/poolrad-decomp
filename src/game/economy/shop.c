@@ -1,6 +1,6 @@
-#include "economy.h"
-#include "../common/texts.h"
-#include "outside.h"
+#include "../common/runtime.h"
+
+
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,7 +38,7 @@ static void format_shop_item_prices(struct item *items)
             node->base_value = 1;
 
         char price_text[17];
-        format_unsigned_word_as_decimal_string(node->base_value, price_text, sizeof(price_text));
+        format_decimal(node->base_value, false, price_text, sizeof(price_text));
 
         size_t price_len = strlen(price_text);
         if (price_len > SHOP_LABEL_WIDTH)
@@ -86,21 +86,21 @@ static uint16_t item_sale_price(const struct item *item)
     return scaled;
 }
 
-/* Build a temporary menu_entry list mirroring the formatted shop item labels. */
-static struct menu_entry *build_shop_menu_entries(const struct item *items)
+/* Build a temporary menu_node list mirroring the formatted shop item labels. */
+static struct menu_node *build_shop_menu_entries(const struct item *items)
 {
-    struct menu_entry *head = NULL;
-    struct menu_entry **tail = &head;
+    struct menu_node *head = NULL;
+    struct menu_node **tail = &head;
 
     for (const struct item *node = items; node; node = node->next) {
-        struct menu_entry *entry = calloc(1, sizeof(*entry));
+        struct menu_node *entry = calloc(1, sizeof(*entry));
         if (!entry)
             break;
 
         size_t len = node->display_text.length;
-        if (len > sizeof(entry->label) - 1)
-            len = sizeof(entry->label) - 1;
-        memcpy(entry->label, node->display_text.text, len);
+        if (len > sizeof(entry->text) - 1)
+            len = sizeof(entry->text) - 1;
+        memcpy(entry->text, node->display_text.text, len);
 
         *tail = entry;
         tail = &entry->next;
@@ -120,11 +120,11 @@ static struct item *item_at_index(struct item *items, uint16_t index)
     return NULL;
 }
 
-/* Free all nodes in a temporary menu_entry list. */
-static void free_shop_menu_entries(struct menu_entry *head)
+/* Free all nodes in a temporary menu_node list. */
+static void free_shop_menu_entries(struct menu_node *head)
 {
     while (head) {
-        struct menu_entry *next = head->next;
+        struct menu_node *next = head->next;
         free(head);
         head = next;
     }
@@ -136,14 +136,14 @@ void select_shop_item(struct item *items, struct item **selected, uint16_t *sele
 {
     format_shop_item_prices(items);
 
-    draw_frame_with_optional_centered_caption(SHOP_FRAME_LEFT, SHOP_FRAME_TOP,
+    draw_frame_with_caption(SHOP_FRAME_LEFT, SHOP_FRAME_TOP,
                                               SHOP_FRAME_RIGHT, SHOP_FRAME_BOTTOM,
                                               BG_ATTR_DEFAULT, MENU_ATTR_TEXT,
                                               game_text(TEXT_SHOP_TITLE));
 
-    struct menu_entry *entries = build_shop_menu_entries(items);
-    struct menu_entry *chosen = NULL;
-    uint8_t allow_flag = 1;
+    struct menu_node *entries = build_shop_menu_entries(items);
+    struct menu_node *chosen = NULL;
+    bool allow_flag = 1;
     *result_key = pick_linked_list_entry(game_text(TEXT_SHOP_ITEMS_PROMPT),
                                          game_text(TEXT_BUY_ITEM_OPTION),
                                          MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM, MENU_ATTR_TEXT,
@@ -176,7 +176,7 @@ void run_shop_purchase_loop(struct game_state *game, struct item *shop_items,
         uint16_t cost = selected->base_value;
         uint16_t purse_value = (uint16_t)coins_gold_value(&active->money, NULL, false);
         if (cost <= purse_value) {
-            if (append_item_copy_to_active_inventory(selected) == 0) {
+            if (inventory_copy_accepted(&game->party, selected)) {
                 split_coins_to_platinum_and_gold(&active->money, NULL,
                                                  (uint16_t)(purse_value - cost), false);
             }
@@ -185,7 +185,7 @@ void run_shop_purchase_loop(struct game_state *game, struct item *shop_items,
 
         int32_t pool_value = coins_gold_value(NULL, pool, true);
         if ((int32_t)cost <= pool_value) {
-            if (append_item_copy_to_active_inventory(selected) == 0) {
+            if (inventory_copy_accepted(&game->party, selected)) {
                 split_coins_to_platinum_and_gold(NULL, pool,
                                                  (uint16_t)((uint32_t)pool_value - (uint32_t)cost),
                                                  true);
@@ -193,7 +193,7 @@ void run_shop_purchase_loop(struct game_state *game, struct item *shop_items,
             continue;
         }
 
-        show_timed_status_line_message(game_text(TEXT_SHOP_NOT_ENOUGH_MONEY));
+        show_timed_status_message(game_text(TEXT_SHOP_NOT_ENOUGH_MONEY));
     }
 }
 
@@ -202,27 +202,27 @@ static bool confirm_shop_exit(void)
 {
     bool has_money = false;
     bool has_items = false;
-    write_pool_and_item_list_presence_flags(&has_money, &has_items);
+    check_loot_presence(&has_money, &has_items);
     if (!has_money)
         return true;
 
-    print_wrapped_text_in_window(SHOP_FRAME_LEFT, SHOP_PROMPT_TOP,
+    print_wrapped_text(SHOP_FRAME_LEFT, SHOP_PROMPT_TOP,
                                  SHOP_FRAME_RIGHT, SHOP_FRAME_BOTTOM,
                                  MENU_ATTR_DIM, BG_ATTR_PANEL,
                                  game_text(TEXT_SHOP_POOL_WARNING));
-    print_wrapped_text_in_window(SHOP_FRAME_LEFT, SHOP_PROMPT_TOP,
+    print_wrapped_text(SHOP_FRAME_LEFT, SHOP_PROMPT_TOP,
                                  SHOP_FRAME_RIGHT, SHOP_FRAME_BOTTOM,
                                  MENU_ATTR_TEXT, BG_ATTR_DEFAULT,
                                  game_text(TEXT_SHOP_POOL_EXIT_QUESTION));
 
-    uint8_t choice = prompt_for_menu_hotkey_index("", game_text(TEXT_CONFIRM_EXIT_OPTIONS),
+    uint8_t choice = prompt_menu_hotkey_index("", game_text(TEXT_CONFIRM_EXIT_OPTIONS),
                                                   MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM,
                                                   MENU_ATTR_TEXT, 0, 0);
     if (choice == 1)
         return true;
 
-    clear_display_rectangle_0709(SHOP_FRAME_LEFT, SHOP_PROMPT_TOP,
-                                 SHOP_FRAME_RIGHT, SHOP_FRAME_BOTTOM);
+    clear_display_rectangle(SHOP_FRAME_LEFT, SHOP_PROMPT_TOP,
+                                 SHOP_FRAME_RIGHT, SHOP_FRAME_BOTTOM, CLEAR_LAYER_WINDOW);
     return false;
 }
 
@@ -242,14 +242,14 @@ void run_shop_menu(struct game_state *game, struct item *shop_items,
     while (!done) {
         bool has_money = false;
         bool has_items = false;
-        write_pool_and_item_list_presence_flags(&has_money, &has_items);
+        check_loot_presence(&has_money, &has_items);
 
         const char *options = has_money
             ? game_text(TEXT_SHOP_MENU_WITH_POOL)
             : game_text(TEXT_SHOP_MENU_WITHOUT_POOL);
 
         uint8_t not_selectable = 0;
-        uint8_t key = run_key_menu_with_wrapping_highlight(options,
+        uint8_t key = run_prompted_key_menu_with_wrapping_highlight("", options,
                                                            MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM,
                                                            MENU_ATTR_TEXT, 1, 0, &not_selectable);
         bool did_appraise = false;
@@ -258,17 +258,17 @@ void run_shop_menu(struct game_state *game, struct item *shop_items,
             run_shop_purchase_loop(game, shop_items, pool);
             break;
         case 'V':
-            dispatch_character_view_menu(&not_selectable);
+            { bool done = not_selectable; dispatch_character_view_menu(game, &done); not_selectable = done; }
             break;
         case 'T':
             take_selected_pooled_currency(game, pool);
             break;
         case 'P':
             if (not_selectable == 0)
-                pool_and_clear_eligible_party_resources();
+                pool_and_clear_eligible_party_money(&game->party);
             break;
         case 'S':
-            distribute_pool_to_party();
+            distribute_pool_to_party(&game->party);
             break;
         case 'A':
             appraise_gems_and_jewelry(game, pool, &did_appraise);
@@ -278,7 +278,7 @@ void run_shop_menu(struct game_state *game, struct item *shop_items,
             break;
         case 'G':
         case 'O':
-            select_active_party_member(key);
+            select_active_party_member(&game->party, key);
             break;
         default:
             break;
@@ -302,14 +302,14 @@ void trade_character_item(struct game_state *game, struct item *item)
         return;
 
     trade_target_character = target;
-    if (test_item_contribution_against_record_capacity(target, item)) {
-        show_timed_status_line_message(game_text(TEXT_OVERLOADED));
+    if (item_exceeds_capacity(target, item)) {
+        show_timed_status_message(game_text(TEXT_OVERLOADED));
         return;
     }
 
-    append_copied_character_sidecar_node(target, item);
-    unlink_and_release_character_sidecar_node(game->party.active, item);
-    rebuild_equipment_slots_and_derived_character_fields(target);
+    append_copied_item_to_character(target, item);
+    remove_item_from_character(game->party.active, item);
+    rebuild_equipment_and_derived_fields(target);
 }
 
 /* Credit platinum and gold from a sold item, pooling excess platinum when overloaded. */
@@ -320,10 +320,10 @@ static void credit_item_sale_proceeds(struct character *active, int32_t pool[COI
     uint16_t gold = (uint16_t)(price % GOLD_PER_PLATINUM);
     uint16_t remaining = 0;
 
-    if (check_encumbrance_limit_and_output_remainder(active,
+    if (check_encumbrance_limit(active,
                                                      (uint16_t)(gold + platinum),
                                                      &remaining)) {
-        show_timed_status_line_message(game_text(TEXT_SELL_OVERLOADED_POOL_EXCESS));
+        show_timed_status_message(game_text(TEXT_SELL_OVERLOADED_POOL_EXCESS));
         if (remaining > platinum) {
             active->money.platinum = (uint16_t)(active->money.platinum + platinum);
         } else {
@@ -349,25 +349,25 @@ void sell_character_item(struct game_state *game, struct item *item,
     format_item_display_line(NULL, item, 0, 0, 0, 0);
 
     char price_text[32];
-    format_unsigned_word_as_decimal_string(price, price_text, sizeof(price_text));
+    format_decimal(price, false, price_text, sizeof(price_text));
 
     char offer[256];
     snprintf(offer, sizeof(offer), "%s%s%s%.*s",
              game_text(TEXT_SELL_OFFER_PREFIX), price_text,
              game_text(TEXT_SELL_OFFER_ITEM_PREFIX),
              (int)item->display_text.length, (const char *)item->display_text.text);
-    print_wrapped_text_in_window(SHOP_FRAME_LEFT, SELL_OFFER_TOP,
+    print_wrapped_text(SHOP_FRAME_LEFT, SELL_OFFER_TOP,
                                  SHOP_FRAME_RIGHT, SHOP_FRAME_BOTTOM,
                                  SELL_OFFER_FG_ATTR, BG_ATTR_PANEL, offer);
 
     uint8_t answer = prompt_yes_no(game_text(TEXT_SELL_PROMPT),
                                    MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM, MENU_ATTR_TEXT);
     if (answer == 'Y') {
-        show_timed_status_line_message(game_text(TEXT_ITEM_SOLD));
-        unlink_and_release_character_sidecar_node(active, item);
+        show_timed_status_message(game_text(TEXT_ITEM_SOLD));
+        remove_item_from_character(active, item);
         credit_item_sale_proceeds(active, pool, price);
     }
 
-    clear_display_rectangle_03f1(SHOP_FRAME_LEFT, SELL_OFFER_TOP,
-                                 SHOP_FRAME_RIGHT, SHOP_FRAME_BOTTOM);
+    clear_display_rectangle(SHOP_FRAME_LEFT, SELL_OFFER_TOP,
+                                 SHOP_FRAME_RIGHT, SHOP_FRAME_BOTTOM, CLEAR_LAYER_FRAME);
 }

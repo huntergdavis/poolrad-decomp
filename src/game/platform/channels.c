@@ -1,4 +1,4 @@
-#include "platform.h"
+#include "../common/runtime.h"
 
 #include <string.h>
 

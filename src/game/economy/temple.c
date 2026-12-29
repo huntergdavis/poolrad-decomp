@@ -1,6 +1,6 @@
-#include "economy.h"
-#include "../common/texts.h"
-#include "outside.h"
+#include "../common/runtime.h"
+
+
 
 #include <stdio.h>
 #include <string.h>
@@ -62,10 +62,10 @@ static const struct wound_tier wound_tiers[] = {
 /* Display a cure-related status message for the active character and ask whether to proceed anyway. */
 uint8_t confirm_temple_cure(struct character *member, const char *status_message)
 {
-    show_character_message_window(member, status_message, 0, 0);
+    show_character_message(member, status_message, 0, 0);
     uint8_t answer = prompt_yes_no(game_text(TEXT_TEMPLE_CAST_ANYWAY),
                                    MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM, MENU_ATTR_TEXT);
-    clear_mode_selected_text_rectangle();
+    clear_mode_text_rectangle();
     return answer;
 }
 
@@ -77,11 +77,11 @@ uint8_t pay_for_temple_cure(struct game_state *game, int32_t pool[COIN_KIND_COUN
     char cost_text[32];
     char prompt[256];
 
-    format_unsigned_word_as_decimal_string(cost_gold, cost_text, sizeof(cost_text));
+    format_decimal(cost_gold, false, cost_text, sizeof(cost_text));
     snprintf(prompt, sizeof(prompt), "%s%s%s%s",
              service_name, game_text(TEXT_TEMPLE_COST_PREFIX),
              cost_text, game_text(TEXT_TEMPLE_COST_SUFFIX));
-    print_wrapped_text_in_window(FRAME_LEFT, PROMPT_TOP, FRAME_RIGHT, FRAME_BOTTOM,
+    print_wrapped_text(FRAME_LEFT, PROMPT_TOP, FRAME_RIGHT, FRAME_BOTTOM,
                                  MENU_ATTR_DIM, BG_ATTR_PANEL, prompt);
 
     uint8_t answer = prompt_yes_no(game_text(TEXT_TEMPLE_PAY_PROMPT),
@@ -98,15 +98,15 @@ uint8_t pay_for_temple_cure(struct game_state *game, int32_t pool[COIN_KIND_COUN
                                                  (uint16_t)((uint32_t)pool_value - cost_gold),
                                                  true);
             } else {
-                show_timed_status_line_message(game_text(TEXT_TEMPLE_NOT_ENOUGH_MONEY));
+                show_timed_status_message(game_text(TEXT_TEMPLE_NOT_ENOUGH_MONEY));
                 answer = 'N';
             }
         }
     }
 
     if (answer == 'Y') {
-        clear_mode_selected_text_rectangle();
-        show_character_message_window(active, game_text(TEXT_TEMPLE_CURED), 0, 1);
+        clear_mode_text_rectangle();
+        show_character_message(active, game_text(TEXT_TEMPLE_CURED), 0, 1);
     }
 
     return answer;
@@ -123,9 +123,9 @@ void offer_wound_treatment(struct game_state *game, int32_t pool[COIN_KIND_COUNT
                                 wound_tiers[i].cost_gold) != 'Y')
             return;
 
-        uint8_t amount = (uint8_t)(roll_dice(wound_tiers[i].dice, WOUND_DIE_SIDES) +
+        uint8_t amount = (uint8_t)(roll_dice(wound_tiers[i].dice, WOUND_DIE_SIDES, &poolrad_random_seed) +
                                    wound_tiers[i].bonus);
-        apply_healing(game->party.active, amount, false);
+        apply_healing(game, game->party.active, amount, false);
         return;
     }
 }
@@ -136,7 +136,7 @@ void temple_cure_blindness(struct game_state *game, int32_t pool[COIN_KIND_COUNT
     struct character *active = game->party.active;
     uint8_t answer = 'Y';
 
-    if (!effect_list_find(active, EFFECT_SLOT_BLINDNESS_PENALTY))
+    if (!has_effect_number(active, EFFECT_SLOT_BLINDNESS_PENALTY))
         answer = confirm_temple_cure(active, game_text(TEXT_TEMPLE_NOT_BLIND));
 
     if (answer != 'Y')
@@ -156,7 +156,7 @@ void temple_cure_disease(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
     bool diseased = false;
 
     for (size_t i = 0; i < sizeof(disease_effect_ids) / sizeof(disease_effect_ids[0]); ++i) {
-        if (effect_list_find(active, disease_effect_ids[i]))
+        if (has_effect_number(active, disease_effect_ids[i]))
             diseased = true;
     }
 
@@ -171,10 +171,10 @@ void temple_cure_disease(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
                             PRICE_CURE_DISEASE) != 'Y')
         return;
 
-    spell_removal_mode_flag = true;
+    effect_removal_blocked = true;
     for (size_t i = 0; i < sizeof(disease_effect_ids) / sizeof(disease_effect_ids[0]); ++i)
         effect_list_remove(active, disease_effect_ids[i], NULL);
-    spell_removal_mode_flag = false;
+    effect_removal_blocked = false;
 }
 
 /* Offer Neutralize Poison at the temple and remove poison, slow poison, and effect 15 on payment. */
@@ -183,7 +183,7 @@ void temple_neutralize_poison(struct game_state *game, int32_t pool[COIN_KIND_CO
     struct character *active = game->party.active;
     uint8_t answer = 'Y';
 
-    if (!effect_list_find(active, EFFECT_POISON))
+    if (!has_effect_number(active, EFFECT_POISON))
         answer = confirm_temple_cure(active, game_text(TEXT_TEMPLE_NOT_POISONED));
 
     if (answer != 'Y')
@@ -193,11 +193,11 @@ void temple_neutralize_poison(struct game_state *game, int32_t pool[COIN_KIND_CO
                             PRICE_NEUTRALIZE_POISON) != 'Y')
         return;
 
-    spell_removal_mode_flag = true;
+    effect_removal_blocked = true;
     effect_list_remove(active, EFFECT_POISON, NULL);
     effect_list_remove(active, EFFECT_SLOT_SLOW_POISON, NULL);
     effect_list_remove(active, EFFECT_TEMPLE_UNKNOWN_15, NULL);
-    spell_removal_mode_flag = false;
+    effect_removal_blocked = false;
 }
 
 /* Compute the constitution-bonus divisor weight across all positive class levels. */
@@ -274,10 +274,10 @@ void temple_raise_dead(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
     if (!eligible)
         return;
 
-    spell_removal_mode_flag = true;
+    effect_removal_blocked = true;
     effect_list_remove(active, EFFECT_SLOT_ANIMATE_DEAD, NULL);
     effect_list_remove(active, EFFECT_POISON, NULL);
-    spell_removal_mode_flag = false;
+    effect_removal_blocked = false;
 
     apply_raise_dead_penalties(active);
 }
@@ -298,7 +298,7 @@ void temple_remove_curse(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
     struct character *active = game->party.active;
     uint8_t answer = 'Y';
 
-    if (!has_cursed_item(active) && !effect_list_find(active, EFFECT_SLOT_BESTOW_CURSE))
+    if (!has_cursed_item(active) && !has_effect_number(active, EFFECT_SLOT_BESTOW_CURSE))
         answer = confirm_temple_cure(active, game_text(TEXT_TEMPLE_NOT_CURSED));
 
     if (answer != 'Y')
@@ -307,8 +307,8 @@ void temple_remove_curse(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
                             PRICE_REMOVE_CURSE) != 'Y')
         return;
 
-    spell_target_character = active;
-    remove_curse_spell_application();
+    spell_target_list[1] = active;
+    spell_remove_curse();
 }
 
 /* Offer Stone to Flesh at the temple and restore a petrified character to 1 HP on payment. */
@@ -383,20 +383,20 @@ void run_temple_service_picker(struct game_state *game, int32_t pool[COIN_KIND_C
         TEXT_TEMPLE_SERVICE_RAISE_DEAD, TEXT_TEMPLE_SERVICE_REMOVE_CURSE,
         TEXT_TEMPLE_SERVICE_STONE_TO_FLESH, TEXT_TEMPLE_SERVICE_EXIT
     };
-    struct menu_entry *head = allocate_menu_list(SERVICE_COUNT);
-    struct menu_entry *entry = head;
+    struct menu_node *head = allocate_menu_list(SERVICE_COUNT);
+    struct menu_node *entry = head;
     for (int i = 0; i < SERVICE_COUNT && entry; ++i, entry = entry->next)
-        snprintf(entry->label, sizeof(entry->label), "%s", game_text(services[i]));
+        snprintf(entry->text, sizeof(entry->text), "%s", game_text(services[i]));
 
-    clear_display_rectangle_0709(SCREEN_LEFT, STATUS_ROW, SCREEN_RIGHT, STATUS_ROW);
-    draw_frame_with_optional_centered_caption(FRAME_LEFT, FRAME_TOP, FRAME_RIGHT, FRAME_BOTTOM,
+    clear_display_rectangle(SCREEN_LEFT, STATUS_ROW, SCREEN_RIGHT, STATUS_ROW, CLEAR_LAYER_WINDOW);
+    draw_frame_with_caption(FRAME_LEFT, FRAME_TOP, FRAME_RIGHT, FRAME_BOTTOM,
                                               BG_ATTR_DEFAULT, MENU_ATTR_TEXT, "");
-    draw_frame_with_optional_centered_caption(FRAME_LEFT, FRAME_TOP, FRAME_RIGHT, FRAME_TOP,
+    draw_frame_with_caption(FRAME_LEFT, FRAME_TOP, FRAME_RIGHT, FRAME_TOP,
                                               BG_ATTR_DEFAULT, MENU_ATTR_TEXT, "");
 
-    uint8_t allow_flag = 1;
+    bool allow_flag = 1;
     uint16_t selected_index = 0;
-    struct menu_entry *selected_node = NULL;
+    struct menu_node *selected_node = NULL;
 
     bool done = false;
     while (!done) {
@@ -406,8 +406,8 @@ void run_temple_service_picker(struct game_state *game, int32_t pool[COIN_KIND_C
         snprintf(header, sizeof(header), "%.*s%s",
                  (int)active->name.length, (const char *)active->name.text,
                  game_text(TEXT_TEMPLE_SERVICE_GREETING));
-        print_pascal_string_at(FRAME_LEFT, FRAME_TOP, MENU_ATTR_TEXT, header);
-        draw_frame_with_optional_centered_caption(FRAME_LEFT, PROMPT_TOP,
+        print_text_at(FRAME_LEFT, FRAME_TOP, MENU_ATTR_TEXT, header);
+        draw_frame_with_caption(FRAME_LEFT, PROMPT_TOP,
                                                   FRAME_RIGHT, FRAME_BOTTOM,
                                                   BG_ATTR_DEFAULT, MENU_ATTR_TEXT, "");
 
@@ -423,8 +423,8 @@ void run_temple_service_picker(struct game_state *game, int32_t pool[COIN_KIND_C
             done = true;
     }
 
-    release_menu_list_nodes_without_clearing_head_cell(&head);
-    clear_display_rectangle_0709(SCREEN_LEFT, SCREEN_TOP, SCREEN_RIGHT, SCREEN_BOTTOM);
+    release_menu_list_nodes(&head);
+    clear_display_rectangle(SCREEN_LEFT, SCREEN_TOP, SCREEN_RIGHT, SCREEN_BOTTOM, CLEAR_LAYER_WINDOW);
     redraw_screen_for_game_mode();
     draw_party_status_list(game->party.active);
 }
@@ -434,24 +434,24 @@ static bool confirm_temple_exit(void)
 {
     bool has_money = false;
     bool has_items = false;
-    write_pool_and_item_list_presence_flags(&has_money, &has_items);
+    check_loot_presence(&has_money, &has_items);
     if (!has_money)
         return true;
 
-    print_wrapped_text_in_window(FRAME_LEFT, PROMPT_TOP, FRAME_RIGHT, FRAME_BOTTOM,
+    print_wrapped_text(FRAME_LEFT, PROMPT_TOP, FRAME_RIGHT, FRAME_BOTTOM,
                                  MENU_ATTR_DIM, BG_ATTR_PANEL,
                                  game_text(TEXT_TEMPLE_POOL_WARNING));
-    print_wrapped_text_in_window(FRAME_LEFT, PROMPT_TOP, FRAME_RIGHT, FRAME_BOTTOM,
+    print_wrapped_text(FRAME_LEFT, PROMPT_TOP, FRAME_RIGHT, FRAME_BOTTOM,
                                  MENU_ATTR_TEXT, BG_ATTR_DEFAULT,
                                  game_text(TEXT_TEMPLE_POOL_EXIT_QUESTION));
 
-    uint8_t choice = prompt_for_menu_hotkey_index("", game_text(TEXT_CONFIRM_EXIT_OPTIONS),
+    uint8_t choice = prompt_menu_hotkey_index(game_text(TEXT_TEMPLE_MENU_PROMPT), game_text(TEXT_CONFIRM_EXIT_OPTIONS),
                                                   MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM,
                                                   MENU_ATTR_TEXT, 0, 0);
     if (choice == 1)
         return true;
 
-    clear_display_rectangle_0709(FRAME_LEFT, PROMPT_TOP, FRAME_RIGHT, FRAME_BOTTOM);
+    clear_display_rectangle(FRAME_LEFT, PROMPT_TOP, FRAME_RIGHT, FRAME_BOTTOM, CLEAR_LAYER_WINDOW);
     return false;
 }
 
@@ -469,14 +469,14 @@ void run_temple_menu(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
     while (!done) {
         bool has_money = false;
         bool has_items = false;
-        write_pool_and_item_list_presence_flags(&has_money, &has_items);
+        check_loot_presence(&has_money, &has_items);
 
         const char *options = has_money
             ? game_text(TEXT_TEMPLE_MENU_WITH_POOL)
             : game_text(TEXT_TEMPLE_MENU_WITHOUT_POOL);
 
         uint8_t not_selectable = 0;
-        uint8_t key = run_key_menu_with_wrapping_highlight(options,
+        uint8_t key = run_prompted_key_menu_with_wrapping_highlight(game_text(TEXT_TEMPLE_MENU_PROMPT), options,
                                                            MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM,
                                                            MENU_ATTR_TEXT, 1, 0, &not_selectable);
         bool did_appraise = false;
@@ -486,17 +486,17 @@ void run_temple_menu(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
                 run_temple_service_picker(game, pool);
             break;
         case 'V':
-            dispatch_character_view_menu(&not_selectable);
+            { bool done = not_selectable; dispatch_character_view_menu(game, &done); not_selectable = done; }
             break;
         case 'T':
             take_selected_pooled_currency(game, pool);
             break;
         case 'P':
             if (not_selectable == 0)
-                pool_and_clear_eligible_party_resources();
+                pool_and_clear_eligible_party_money(&game->party);
             break;
         case 'S':
-            distribute_pool_to_party();
+            distribute_pool_to_party(&game->party);
             break;
         case 'A':
             appraise_gems_and_jewelry(game, pool, &did_appraise);
@@ -506,7 +506,7 @@ void run_temple_menu(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
             break;
         case 'G':
         case 'O':
-            select_active_party_member(key);
+            select_active_party_member(&game->party, key);
             break;
         default:
             break;

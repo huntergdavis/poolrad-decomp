@@ -1,4 +1,4 @@
-#include "platform.h"
+#include "../common/runtime.h"
 
 #include <string.h>
 
@@ -90,8 +90,8 @@ void clear_video_screen(void)
         clear_video_plane(VIDEO_PLANE_1, VIDEO_PLANE_BYTES, 0);
         clear_video_plane(VIDEO_PLANE_0, VIDEO_PLANE_BYTES, 0);
     } else if (screen_clear_mode == CLEAR_MODE_EGA) {
-        fill_ega_rectangle_on_page(0, 0, EGA_SCREEN_RIGHT, EGA_SCREEN_BOTTOM, 0, 0);
-        fill_ega_rectangle_on_page(0, 0, EGA_SCREEN_RIGHT, EGA_SCREEN_BOTTOM, 1, 0);
+        fill_ega_cell_rect(0, 0, EGA_SCREEN_RIGHT, EGA_SCREEN_BOTTOM, 0, 0);
+        fill_ega_cell_rect(0, 0, EGA_SCREEN_RIGHT, EGA_SCREEN_BOTTOM, 1, 0);
     } else if (screen_clear_mode == CLEAR_MODE_TANDY) {
         clear_video_plane(VIDEO_PLANE_0, VIDEO_PLANE_BYTES, 0);
         clear_video_plane(VIDEO_PLANE_1, VIDEO_PLANE_BYTES, 0);
@@ -122,7 +122,6 @@ void write_message_across_columns(uint8_t column, uint8_t row, uint8_t attr, con
 
     for (size_t i = 0; i < len; i++) {
         write_character_run(column, row, attr, 1, (uint8_t)local[i]);
-        /* Original wraps column as an 8-bit unsigned byte without checking screen width. */
         column++;
     }
 }

@@ -1,6 +1,6 @@
+#include "../common/runtime.h"
 #include <assert.h>
 
-#include "shared.h"
 
 enum {
     PROTECTION_ROLL_ADJUST = 2,

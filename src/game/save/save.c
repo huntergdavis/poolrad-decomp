@@ -1,8 +1,9 @@
-#include "save.h"
-#include "../common/texts.h"
+#include "../common/runtime.h"
+
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 enum {
@@ -15,22 +16,10 @@ enum {
     SAVE_FIRST_LETTER = 'A',
     SAVE_LAST_LETTER = 'J',
     SLOT_LIST_LIMIT = 20,
-    FILE_EXT_LIMIT = 4,
-    PATH_COPY_LIMIT = 255,
-
-    MEMBER_NAME_BUF_SIZE = 32,
-    SLOT_ENTRY_BUF_SIZE = 64,
-    STRING_BUF_SIZE = 256,
-    PATH_BUF_SIZE = 320,
-    MAIN_PATH_BUF_SIZE = 336,
-    EXT_BUF_SIZE = 8,
-    LOAD_BASE_PATH_BUF_SIZE = 520,
-    LOAD_MAIN_PATH_BUF_SIZE = 540,
 
     MENU_BG_ATTR = 13,
     MENU_FG_ATTR = 10,
     MENU_BORDER_ATTR = 15,
-    STATUS_COL = 0,
     STATUS_ROW = 24,
     STATUS_TEXT_ATTR = 10,
 
@@ -39,7 +28,6 @@ enum {
     WORLD_BUF_2_SIZE = 1024,
     SCRIPT_BUF_SIZE = 7680,
     PARTY_BLOCK_SIZE = 5,
-    BYTE_RECORD_SIZE = 1,
 
     ROSTER_PARTY_MARKER_CHAR = '*',
     MODE_ALLOW_ENTER_SAVE = 2,
@@ -105,27 +93,27 @@ static void cstr_to_char_file(const char *src, struct character_file *dst)
 /* Display a drive-letter disk error prompt on the status line and wait for a key. */
 static void show_drive_error_prompt(const char *prefix, const char *suffix)
 {
-    char message[STRING_BUF_SIZE];
+    char message[256];
     snprintf(message, sizeof(message), "%s%c%s",
              prefix, save_drive_letter, suffix);
-    prompt_on_status_line_for_key(DISK_PROMPT_ATTR, message);
+    prompt_on_status_line(DISK_PROMPT_ATTR, message);
 }
 
 /* Build a sanitized uppercase filename stem from a name and optional suffix. */
 static void build_sanitized_stem(const char *name, const char *suffix, char *out, size_t out_size)
 {
-    char stripped[STRING_BUF_SIZE];
-    char clean[STRING_BUF_SIZE];
+    char stripped[256];
+    char clean[256];
 
-    remove_matching_text_slices(name, suffix, stripped, sizeof(stripped));
-    sanitize_and_uppercase_prefix(stripped, clean, sizeof(clean));
+    remove_matching_slices(name, suffix, stripped, sizeof(stripped));
+    clean_and_uppercase_name(stripped, clean, sizeof(clean));
     copy_capped(out, out_size, clean, NAME_LIMIT);
 }
 
 /* Erase a file with the given base path and suffix if it currently exists. */
 static bool erase_if_exists(const char *base_path, const char *suffix)
 {
-    char path[PATH_BUF_SIZE];
+    char path[320];
     struct binary_file file;
 
     snprintf(path, sizeof(path), "%s%s", base_path, suffix);
@@ -140,7 +128,7 @@ static bool erase_if_exists(const char *base_path, const char *suffix)
 /* Return true if the given character name matches any member in the live party. */
 static bool is_name_in_party(const char *name)
 {
-    char member_name[MEMBER_NAME_BUF_SIZE];
+    char member_name[32];
     for (const struct character *m = current_game.party.members; m != NULL; m = m->next) {
         short_text_to_cstr(&m->name, member_name, sizeof(member_name));
         if (strcmp(member_name, name) == 0) {
@@ -167,11 +155,11 @@ static void write_item_sidecar(const struct character *member, const char *base_
         return;
     }
 
-    char path[PATH_BUF_SIZE];
+    char path[320];
     struct binary_file file;
     snprintf(path, sizeof(path), "%s%s", base_path, game_text(TEXT_CHAR_ITEMS_EXT));
     file_assign(&file, path);
-    file_rewrite(&file, BYTE_RECORD_SIZE);
+    file_rewrite(&file, 1);
 
     for (const struct item *item = member->inventory; item != NULL; item = item->next) {
         file_write_item(&file, item);
@@ -186,11 +174,11 @@ static void write_effect_sidecar(const struct character *member, const char *bas
         return;
     }
 
-    char path[PATH_BUF_SIZE];
+    char path[320];
     struct binary_file file;
     snprintf(path, sizeof(path), "%s%s", base_path, game_text(TEXT_CHAR_EFFECTS_EXT));
     file_assign(&file, path);
-    file_rewrite(&file, BYTE_RECORD_SIZE);
+    file_rewrite(&file, 1);
 
     for (const struct effect *eff = member->effects; eff != NULL; eff = eff->next) {
         file_write_effect(&file, eff);
@@ -201,7 +189,7 @@ static void write_effect_sidecar(const struct character *member, const char *bas
 /* Load a character's inventory item list from its sidecar file, if present. */
 static void load_item_sidecar(const char *base_path, const char *prompt, struct character *member)
 {
-    char path[PATH_BUF_SIZE];
+    char path[320];
     struct binary_file file;
     uint16_t bytes_read = 0;
 
@@ -210,17 +198,22 @@ static void load_item_sidecar(const char *base_path, const char *prompt, struct 
         return;
     }
 
-    struct item *node = (struct item *)runtime_alloc_raw(ITEM_RECORD_SIZE);
+    struct item *node = (struct item *)runtime_alloc_raw(sizeof(struct item));
     member->inventory = node;
-    /* Original ignores open_data_file's return value and reads anyway. */
     (void)open_data_file(path, prompt, false, &file);
 
     for (;;) {
         file_read_item(&file, node, &bytes_read);
+        if (bytes_read != ITEM_RECORD_SIZE) {
+            struct item **link = &member->inventory;
+            while (*link != node) link = &(*link)->next;
+            *link = NULL;
+            runtime_free_raw(node, sizeof *node);
+            break;
+        }
         node->next = NULL;
-        /* Original checks file_eof both before allocating the next node and before breaking. */
         if (!file_eof(&file)) {
-            struct item *next = (struct item *)runtime_alloc_raw(ITEM_RECORD_SIZE);
+            struct item *next = (struct item *)runtime_alloc_raw(sizeof(struct item));
             node->next = next;
             node = next;
         }
@@ -234,7 +227,7 @@ static void load_item_sidecar(const char *base_path, const char *prompt, struct 
 /* Load a character's active effect list from its sidecar file, if present. */
 static void load_effect_sidecar(const char *base_path, const char *prompt, struct character *member)
 {
-    char path[PATH_BUF_SIZE];
+    char path[320];
     struct binary_file file;
     uint16_t bytes_read = 0;
 
@@ -243,17 +236,22 @@ static void load_effect_sidecar(const char *base_path, const char *prompt, struc
         return;
     }
 
-    struct effect *node = (struct effect *)runtime_alloc_raw(EFFECT_RECORD_SIZE);
+    struct effect *node = (struct effect *)runtime_alloc_raw(sizeof(struct effect));
     member->effects = node;
-    /* Original ignores open_data_file's return value and reads anyway. */
     (void)open_data_file(path, prompt, false, &file);
 
     for (;;) {
         file_read_effect(&file, node, &bytes_read);
+        if (bytes_read != EFFECT_RECORD_SIZE) {
+            struct effect **link = &member->effects;
+            while (*link != node) link = &(*link)->next;
+            *link = NULL;
+            runtime_free_raw(node, sizeof *node);
+            break;
+        }
         node->next = NULL;
-        /* Original checks file_eof both before allocating the next node and before breaking. */
         if (!file_eof(&file)) {
-            struct effect *next = (struct effect *)runtime_alloc_raw(EFFECT_RECORD_SIZE);
+            struct effect *next = (struct effect *)runtime_alloc_raw(sizeof(struct effect));
             node->next = next;
             node = next;
         }
@@ -268,19 +266,19 @@ static void load_effect_sidecar(const char *base_path, const char *prompt, struc
 static void prepare_new_character_path(const struct character *member, char *base_out,
                                        size_t base_out_size, char *ext_out, size_t ext_out_size)
 {
-    struct roster_entry *roster = NULL;
-    struct roster_entry *tail = NULL;
-    char member_name[MEMBER_NAME_BUF_SIZE];
+    struct menu_node *roster = NULL;
+    struct menu_node *tail = NULL;
+    char member_name[32];
     char stem[NAME_LIMIT + 1];
 
     read_roster_names_and_mark_party(&roster);
     for (tail = roster; tail != NULL && tail->next != NULL; tail = tail->next) {
     }
 
-    struct roster_entry *entry = (struct roster_entry *)runtime_alloc_raw(sizeof(*entry));
+    struct menu_node *entry = (struct menu_node *)runtime_alloc_raw(sizeof(*entry));
     memset(entry, 0, sizeof(*entry));
     short_text_to_cstr(&member->name, member_name, sizeof(member_name));
-    copy_capped(entry->name, sizeof(entry->name), member_name, NAME_LIMIT);
+    copy_capped(entry->text, sizeof(entry->text), member_name, NAME_LIMIT);
 
     if (tail != NULL) {
         tail->next = entry;
@@ -289,9 +287,9 @@ static void prepare_new_character_path(const struct character *member, char *bas
     }
 
     write_roster_text_file(roster);
-    release_menu_list_nodes_without_clearing_head_cell(&roster);
+    release_menu_list_nodes(&roster);
 
-    copy_capped(ext_out, ext_out_size, game_text(TEXT_CHAR_EXT_NEW), FILE_EXT_LIMIT);
+    copy_capped(ext_out, ext_out_size, game_text(TEXT_CHAR_EXT_NEW), 4);
     build_sanitized_stem(member_name, game_text(TEXT_CHAR_NAME_SUFFIX), stem, sizeof(stem));
     snprintf(base_out, base_out_size, "%s%s", save_directory_path, stem);
 }
@@ -320,7 +318,7 @@ static void unpack_party_block(const uint8_t in[PARTY_BLOCK_SIZE])
 static char prompt_restore_slot(void)
 {
     char available[SLOT_LIST_LIMIT + 1];
-    char slot_path[PATH_BUF_SIZE];
+    char slot_path[320];
     char letter = '\0';
     uint8_t cancelled = 0;
 
@@ -328,7 +326,7 @@ static char prompt_restore_slot(void)
     for (char ch = SAVE_FIRST_LETTER; ch <= SAVE_LAST_LETTER; ch++) {
         build_save_slot_path(ch, slot_path, sizeof(slot_path));
         if (probe_file_exists(slot_path)) {
-            char next[SLOT_ENTRY_BUF_SIZE];
+            char next[64];
             snprintf(next, sizeof(next), "%s%c%s",
                      available, ch, game_text(TEXT_SAVE_SLOT_SEPARATOR));
             copy_capped(available, sizeof(available), next, SLOT_LIST_LIMIT);
@@ -360,7 +358,6 @@ static char prompt_restore_slot(void)
 static void load_saved_party_members(void)
 {
     uint8_t count = current_game.saved_character_count;
-    /* Original does not clamp saved_character_count to 8 before indexing character_files. */
     assert(count <= MAX_SAVE_SLOTS_IN_HEADER);
     if (count > MAX_SAVE_SLOTS_IN_HEADER) {
         count = MAX_SAVE_SLOTS_IN_HEADER;
@@ -369,7 +366,7 @@ static void load_saved_party_members(void)
     for (uint8_t i = 0; i < count; i++) {
         char raw_name[NAME_LIMIT + 1];
         char stem[NAME_LIMIT + 1];
-        char path[PATH_BUF_SIZE];
+        char path[320];
 
         char_file_to_cstr(&current_game.character_files[i], raw_name, sizeof(raw_name));
         build_sanitized_stem(raw_name, game_text(TEXT_CHAR_NAME_SUFFIX), stem, sizeof(stem));
@@ -378,9 +375,9 @@ static void load_saved_party_members(void)
 
         if (probe_file_exists(path)) {
             struct character *member =
-                (struct character *)runtime_alloc_raw(CHARACTER_RECORD_SIZE);
+                (struct character *)runtime_alloc_raw(sizeof(struct character));
             load_character_items_and_effects(stem, member, true, true);
-            append_character_to_party_and_assign_slot(member);
+            append_character_to_party(&current_game, member);
             check_save_directory();
         }
     }
@@ -389,9 +386,9 @@ static void load_saved_party_members(void)
 /* Restore skips orphan sidecars; save checks them even without a main file. */
 static void erase_member_sidecars(const struct character *m, bool restoring)
 {
-    char member_name[MEMBER_NAME_BUF_SIZE];
+    char member_name[32];
     char stem[NAME_LIMIT + 1];
-    char base_path[PATH_BUF_SIZE];
+    char base_path[320];
 
     short_text_to_cstr(&m->name, member_name, sizeof(member_name));
     build_sanitized_stem(member_name, game_text(TEXT_CHAR_NAME_SUFFIX), stem, sizeof(stem));
@@ -412,39 +409,38 @@ static void finalize_restored_world(const struct saved_world_header *header)
     }
     current_game.party.active = current_game.party.members;
 
-    resource_file_number = header->saved_resource_file;
-    /* Meaning of post_load_selector and its < 2 / > 1 split is not known yet. */
-    if (post_load_selector < 2) {
-        load_3d_map_geometry(header->map_id);
+    current_game.resource_file = header->saved_resource_file;
+    if (current_game.unknown_a < 2) {
+        load_3d_map_geometry(&current_game, header->map_id);
     }
 
-    if (post_load_selector > 1) {
-        load_picture_pair_into_slot(game_text(TEXT_RESTORE_FALLBACK_PICTURE),
+    if (current_game.unknown_a > 1) {
+        load_picture_pair(game_text(TEXT_RESTORE_FALLBACK_PICTURE),
                                     0, FALLBACK_PICTURE_KIND);
     } else {
         for (int i = WALL_PAIR_FIRST; i <= WALL_PAIR_LAST; i++) {
             loaded_wall_pairs[i][0] = (uint16_t)header->wall_pairs[i][0];
             loaded_wall_pairs[i][1] = (uint16_t)header->wall_pairs[i][1];
             if (header->wall_pairs[i][0] >= 0) {
-                load_wall_set_into_slots((uint8_t)header->wall_pairs[i][0],
+                load_wall_set((uint8_t)header->wall_pairs[i][0],
                                          (uint8_t)header->wall_pairs[i][1]);
             }
         }
     }
 
     if (header->anim_trigger != 0) {
-        render_position_table_bitmap_animation(0);
+        render_position_table_animation(0);
     }
     return_without_key_poll();
-    clear_status_row_with_spaces();
+    clear_status_row();
 }
 
 /* Read the roster text file into a linked list and mark characters currently in the party. */
-void read_roster_names_and_mark_party(struct roster_entry **head)
+void read_roster_names_and_mark_party(struct menu_node **head)
 {
-    char path[PATH_BUF_SIZE];
+    char path[320];
     struct text_file file;
-    struct roster_entry *tail = NULL;
+    struct menu_node *tail = NULL;
 
     *head = NULL;
     check_save_directory();
@@ -458,7 +454,7 @@ void read_roster_names_and_mark_party(struct roster_entry **head)
     text_reset(&file);
 
     while (!text_eof(&file)) {
-        struct roster_entry *entry = (struct roster_entry *)runtime_alloc_raw(sizeof(*entry));
+        struct menu_node *entry = (struct menu_node *)runtime_alloc_raw(sizeof(*entry));
         memset(entry, 0, sizeof(*entry));
 
         if (*head == NULL) {
@@ -468,14 +464,14 @@ void read_roster_names_and_mark_party(struct roster_entry **head)
         }
         tail = entry;
 
-        text_read_line(&file, entry->name, NAME_LIMIT + 1);
+        text_read_line(&file, entry->text, NAME_LIMIT + 1);
         text_skip_line(&file);
 
-        if (is_name_in_party(entry->name)) {
+        if (is_name_in_party(entry->text)) {
             char marked[NAME_LIMIT + 1];
             snprintf(marked, sizeof(marked), "%s%s",
-                     game_text(TEXT_ROSTER_PARTY_MARKER), entry->name);
-            copy_capped(entry->name, sizeof(entry->name), marked, NAME_LIMIT);
+                     game_text(TEXT_ROSTER_PARTY_MARKER), entry->text);
+            copy_capped(entry->text, sizeof(entry->text), marked, NAME_LIMIT);
         }
     }
 
@@ -483,9 +479,9 @@ void read_roster_names_and_mark_party(struct roster_entry **head)
 }
 
 /* Write all non-party roster entry names to the roster text file. */
-void write_roster_text_file(struct roster_entry *head)
+void write_roster_text_file(struct menu_node *head)
 {
-    char path[PATH_BUF_SIZE];
+    char path[320];
     struct text_file file;
     uint16_t err = 0;
 
@@ -500,9 +496,9 @@ void write_roster_text_file(struct roster_entry *head)
         }
     } while (err != 0);
 
-    for (const struct roster_entry *node = head; node != NULL; node = node->next) {
-        if (node->name[0] != ROSTER_PARTY_MARKER_CHAR) {
-            text_write_line(&file, node->name);
+    for (const struct menu_node *node = head; node != NULL; node = node->next) {
+        if (node->text[0] != ROSTER_PARTY_MARKER_CHAR) {
+            text_write_line(&file, node->text);
         }
     }
     text_close(&file);
@@ -511,7 +507,7 @@ void write_roster_text_file(struct roster_entry *head)
 /* Verify the save directory is accessible, prompting until access succeeds or is denied. */
 void check_save_directory(void)
 {
-    char dir_path[STRING_BUF_SIZE];
+    char dir_path[256];
     uint16_t err = 0;
 
     do {
@@ -523,7 +519,6 @@ void check_save_directory(void)
         dos_change_directory(dir_path);
         err = file_io_result();
 
-        /* Original accepts access denied (5) alongside 0. */
         if (err != 0 && err != DIR_ACCESS_DENIED_OK) {
             show_drive_error_prompt(game_text(TEXT_SAVE_DIR_ERROR_PREFIX), game_text(TEXT_SAVE_DIR_ERROR_SUFFIX));
         }
@@ -534,9 +529,9 @@ void check_save_directory(void)
 void write_character_files(struct character *member, const char *file_base)
 {
     char short_base[SHORT_BASE_LIMIT + 1];
-    char base_path[PATH_BUF_SIZE];
-    char ext[EXT_BUF_SIZE];
-    char main_path[MAIN_PATH_BUF_SIZE];
+    char base_path[320];
+    char ext[8];
+    char main_path[336];
     struct binary_file file;
     uint16_t err = 0;
 
@@ -545,14 +540,14 @@ void write_character_files(struct character *member, const char *file_base)
         prepare_new_character_path(member, base_path, sizeof(base_path), ext, sizeof(ext));
     } else {
         check_save_directory();
-        copy_capped(ext, sizeof(ext), game_text(TEXT_CHAR_EXT_SAVED), FILE_EXT_LIMIT);
+        copy_capped(ext, sizeof(ext), game_text(TEXT_CHAR_EXT_SAVED), 4);
         snprintf(base_path, sizeof(base_path), "%s%s", save_directory_path, short_base);
     }
 
     do {
         snprintf(main_path, sizeof(main_path), "%s%s", base_path, ext);
         file_assign(&file, main_path);
-        file_rewrite(&file, BYTE_RECORD_SIZE);
+        file_rewrite(&file, 1);
         err = file_io_result();
         if (err != 0) {
             show_drive_error_prompt(game_text(TEXT_CHAR_WRITE_ERROR_PREFIX), game_text(TEXT_CHAR_WRITE_ERROR_SUFFIX));
@@ -572,38 +567,41 @@ void write_character_files(struct character *member, const char *file_base)
 void load_character_items_and_effects(const char *name, struct character *member,
                                       bool from_save_dir, bool use_save_ext)
 {
-    char base_path[LOAD_BASE_PATH_BUF_SIZE];
-    char prompt[STRING_BUF_SIZE];
-    char ext[EXT_BUF_SIZE];
-    char main_path[LOAD_MAIN_PATH_BUF_SIZE];
+    char base_path[520];
+    char prompt[256];
+    char ext[8];
+    char main_path[540];
     struct binary_file file;
     uint16_t bytes_read = 0;
 
     if (from_save_dir) {
-        char clean[STRING_BUF_SIZE];
-        sanitize_and_uppercase_prefix(name, clean, sizeof(clean));
+        char clean[256];
+        clean_and_uppercase_name(name, clean, sizeof(clean));
         snprintf(base_path, sizeof(base_path), "%s%s", save_directory_path, clean);
         snprintf(prompt, sizeof(prompt), "%s%c%s",
                  game_text(TEXT_CHAR_LOAD_PROMPT_PREFIX),
                  save_drive_letter,
                  game_text(TEXT_PROMPT_COLON_SUFFIX));
     } else {
-        copy_capped(base_path, sizeof(base_path), name, PATH_COPY_LIMIT);
+        copy_capped(base_path, sizeof(base_path), name, 255);
         snprintf(prompt, sizeof(prompt), "%s%c%s",
-                 disk_prompt_table[resource_file_number],
+                 disk_prompt_table[current_game.resource_file],
                  active_drive_letter,
                  game_text(TEXT_PROMPT_COLON_SUFFIX));
     }
 
     copy_capped(ext, sizeof(ext),
-                use_save_ext ? game_text(TEXT_CHAR_EXT_SAVED) : game_text(TEXT_CHAR_EXT_NEW),
-                FILE_EXT_LIMIT);
+                use_save_ext ? game_text(TEXT_CHAR_EXT_SAVED) : game_text(TEXT_CHAR_EXT_NEW), 4);
     snprintf(main_path, sizeof(main_path), "%s%s", base_path, ext);
 
-    /* Original ignores open_data_file's return value and reads anyway. */
     (void)open_data_file(main_path, prompt, false, &file);
     file_read_character(&file, member, &bytes_read);
     file_close(&file);
+    if (bytes_read != CHARACTER_RECORD_SIZE) {
+        *member = (struct character){0};
+        file_io_check();
+        return;
+    }
 
     member->next = NULL;
     member->inventory = NULL;
@@ -620,8 +618,8 @@ void restore_selected_saved_game(void)
 {
     struct binary_file file;
     struct saved_world_header header = {0};
-    char slot_path[PATH_BUF_SIZE];
-    char prompt[STRING_BUF_SIZE];
+    char slot_path[320];
+    char prompt[256];
     uint8_t party_block[PARTY_BLOCK_SIZE];
     uint16_t bytes_read = 0;
 
@@ -634,20 +632,19 @@ void restore_selected_saved_game(void)
     build_save_slot_path(slot, slot_path, sizeof(slot_path));
     snprintf(prompt, sizeof(prompt), "%s%s",
              game_text(TEXT_LOAD_GAME_PROMPT_PREFIX), save_directory_path);
-    /* Original ignores open_data_file's return value and reads anyway. */
     (void)open_data_file(slot_path, prompt, true, &file);
 
-    clear_status_row_with_spaces();
-    print_pascal_string_at(STATUS_COL, STATUS_ROW, STATUS_TEXT_ATTR, game_text(TEXT_LOADING_GAME_BANNER));
+    clear_status_row();
+    print_text_at(0, STATUS_ROW, STATUS_TEXT_ATTR, game_text(TEXT_LOADING_GAME_BANNER));
 
-    file_block_read(&file, &resource_file_number, 1, &bytes_read);
+    file_block_read(&file, &current_game.resource_file, 1, &bytes_read);
     file_block_read(&file, window_buffer_0, WORLD_BUF_0_SIZE, &bytes_read);
     file_block_read(&file, window_buffer_1, WORLD_BUF_1_SIZE, &bytes_read);
     file_block_read(&file, window_buffer_2, WORLD_BUF_2_SIZE, &bytes_read);
-    file_block_read(&file, script_buffer, SCRIPT_BUF_SIZE, &bytes_read);
+    file_block_read(&file, current_game.encounter.script, SCRIPT_BUF_SIZE, &bytes_read);
     file_block_read(&file, party_block, PARTY_BLOCK_SIZE, &bytes_read);
     unpack_party_block(party_block);
-    file_block_read(&file, &post_load_selector, 1, &bytes_read);
+    file_block_read(&file, &current_game.unknown_a, 1, &bytes_read);
     file_block_read(&file, &current_game.mode, 1, &bytes_read);
     file_block_read(&file, &current_game.saved_character_count, 1, &bytes_read);
     file_block_read(&file, current_game.character_files,
@@ -655,6 +652,10 @@ void restore_selected_saved_game(void)
     file_close(&file);
 
     read_saved_world_header(window_buffer_0, window_buffer_1, &header);
+    restore_world_words(&current_game, window_buffer_0, window_buffer_1);
+    current_game.map.id = (uint8_t)current_game.encounter.area.map_number;
+    current_game.party.size = 0; /* 006F:1602 relinks the saved roster below. */
+
     picture_enabled = header.picture_enabled;
     music_enabled = header.music_enabled;
     delay_calibration = header.delay_calibration;
@@ -672,7 +673,7 @@ void save_game_to_selected_slot(void)
 {
     struct binary_file file;
     struct saved_world_header header = {0};
-    char slot_path[PATH_BUF_SIZE];
+    char slot_path[320];
     uint8_t party_block[PARTY_BLOCK_SIZE];
     char slot = '\0';
     uint8_t cancelled = 0;
@@ -693,16 +694,17 @@ void save_game_to_selected_slot(void)
     do {
         build_save_slot_path(slot, slot_path, sizeof(slot_path));
         file_assign(&file, slot_path);
-        file_rewrite(&file, BYTE_RECORD_SIZE);
+        file_rewrite(&file, 1);
         err = file_io_result();
         if (err != 0) {
             show_drive_error_prompt(game_text(TEXT_SAVE_WRITE_ERROR_PREFIX), game_text(TEXT_SAVE_WRITE_ERROR_SUFFIX));
         }
     } while (err != 0);
 
-    clear_status_row_with_spaces();
-    print_pascal_string_at(STATUS_COL, STATUS_ROW, STATUS_TEXT_ATTR, game_text(TEXT_SAVING_GAME_BANNER));
+    clear_status_row();
+    print_text_at(0, STATUS_ROW, STATUS_TEXT_ATTR, game_text(TEXT_SAVING_GAME_BANNER));
 
+    store_world_words(&current_game, window_buffer_0, window_buffer_1);
     read_saved_world_header(window_buffer_0, window_buffer_1, &header);
     for (int i = WALL_PAIR_FIRST; i <= WALL_PAIR_LAST; i++) {
         header.wall_pairs[i][0] = (int16_t)loaded_wall_pairs[i][0];
@@ -711,22 +713,21 @@ void save_game_to_selected_slot(void)
     header.delay_calibration = delay_calibration;
     header.music_enabled = music_enabled;
     header.picture_enabled = picture_enabled;
-    header.saved_resource_file = resource_file_number;
+    header.saved_resource_file = current_game.resource_file;
     write_saved_world_header(window_buffer_0, window_buffer_1, &header);
 
-    file_block_write(&file, &resource_file_number, 1);
+    file_block_write(&file, &current_game.resource_file, 1);
     file_block_write(&file, window_buffer_0, WORLD_BUF_0_SIZE);
     file_block_write(&file, window_buffer_1, WORLD_BUF_1_SIZE);
     file_block_write(&file, window_buffer_2, WORLD_BUF_2_SIZE);
-    file_block_write(&file, script_buffer, SCRIPT_BUF_SIZE);
+    file_block_write(&file, current_game.encounter.script, SCRIPT_BUF_SIZE);
     pack_party_block(party_block);
     file_block_write(&file, party_block, PARTY_BLOCK_SIZE);
-    file_block_write(&file, &post_load_selector, 1);
+    file_block_write(&file, &current_game.unknown_a, 1);
     file_block_write(&file, &current_game.mode, 1);
 
     uint8_t count = 0;
     for (const struct character *m = current_game.party.members; m != NULL; m = m->next) {
-        /* Original does not clamp the party walk to 8 before writing character_files. */
         assert(count < MAX_SAVE_SLOTS_IN_HEADER);
         if (count >= MAX_SAVE_SLOTS_IN_HEADER) {
             break;
@@ -754,5 +755,5 @@ void save_game_to_selected_slot(void)
     }
 
     save_succeeded_flag = 1;
-    clear_status_row_with_spaces();
+    clear_status_row();
 }

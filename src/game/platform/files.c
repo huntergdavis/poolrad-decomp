@@ -1,5 +1,5 @@
-#include "platform.h"
-#include "../common/texts.h"
+#include "../common/runtime.h"
+
 
 #include <stdio.h>
 #include <string.h>
@@ -15,11 +15,7 @@ enum {
     PROBE_RECORD_SIZE = 128,
 
     RLE_MAX_LITERAL_CONTROL = 126,
-    RLE_MIN_REPEAT_CONTROL = -127,
-
-    MESSAGE_BUFFER_SIZE = 256,
-    PATH_BUFFER_SIZE = 256,
-    ARCHIVE_BASE_BUFFER_SIZE = 280
+    RLE_MIN_REPEAT_CONTROL = -127
 };
 
 /* Copy at most limit characters into dst and null-terminate. */
@@ -38,7 +34,7 @@ static void copy_capped(char *dst, size_t dst_size, const char *src, size_t limi
 static void format_disk_prompt(char *out, size_t out_size)
 {
     snprintf(out, out_size, "%s%c%s",
-             disk_prompt_table[resource_file_number],
+             disk_prompt_table[current_game.resource_file],
              active_drive_letter,
              game_text(TEXT_DRIVE_COLON_SUFFIX));
 }
@@ -54,11 +50,11 @@ static void read_directory_field(struct binary_file *dir_file, void *dest, uint1
 /* Abort with a prompt when a directory entry reports a packed block larger than the limit. */
 static void report_oversized_block(uint16_t packed_size)
 {
-    char message[MESSAGE_BUFFER_SIZE];
+    char message[256];
     snprintf(message, sizeof(message), "%s%6u",
              game_text(TEXT_ARCHIVE_BLOCK_TOO_LARGE),
              (unsigned)packed_size);
-    show_status_prompt_wait_and_clear(DISK_PROMPT_ATTR, message);
+    show_status_prompt_and_clear(DISK_PROMPT_ATTR, message);
     restore_sound_and_video_then_quit();
 }
 
@@ -76,7 +72,7 @@ bool open_data_file(const char *path, const char *prompt, bool suppress_prompt,
     do {
         found = probe_file_exists(local_path);
         if (!found && !suppress_prompt) {
-            show_status_prompt_wait_and_clear(DISK_PROMPT_ATTR, local_prompt);
+            show_status_prompt_and_clear(DISK_PROMPT_ATTR, local_prompt);
         }
     } while (!found && !suppress_prompt);
 
@@ -108,7 +104,6 @@ void expand_packed_block(uint16_t packed_size, uint8_t *output, const uint8_t *p
     uint16_t in_pos = 0;
     uint16_t out_pos = 0;
 
-    /* Original drops output_size and does not bounds-check writes into output; caller must size output. */
     /* Even a zero packed length reads one control byte before checking the bound. */
     do {
         int8_t control = (int8_t)packed[in_pos];
@@ -135,8 +130,8 @@ bool open_archive_pair(const char *base_path, const char *extension,
 {
     char local_base[PATH_LIMIT + 1];
     char local_ext[PATH_LIMIT + 1];
-    char full_path[PATH_BUFFER_SIZE];
-    char prompt[PATH_BUFFER_SIZE];
+    char full_path[256];
+    char prompt[256];
     uint16_t bytes_read = 0;
 
     copy_capped(local_base, sizeof(local_base), base_path, PATH_LIMIT);
@@ -153,7 +148,6 @@ bool open_archive_pair(const char *base_path, const char *extension,
     file_reset(dir_file, ARCHIVE_RECORD_SIZE);
     file_io_check();
 
-    /* Original does not verify bytes_read and wraps header_size + 2 to 16 bits. */
     file_block_read(dir_file, header_size, ARCHIVE_HEADER_WORD_BYTES, &bytes_read);
     file_io_check();
 
@@ -178,7 +172,7 @@ void load_numbered_dax_block(const char *base_path, const char *extension, uint8
 {
     char local_name[ARCHIVE_NAME_LIMIT + 1];
     char local_ext[ARCHIVE_NAME_LIMIT + 1];
-    char full_base[ARCHIVE_BASE_BUFFER_SIZE];
+    char full_base[280];
     struct binary_file data_file;
     struct binary_file dir_file;
     uint16_t header_size = 0;
@@ -197,7 +191,7 @@ void load_numbered_dax_block(const char *base_path, const char *extension, uint8
     }
 
     for (;;) {
-        read_directory_field(&dir_file, &entry_id, sizeof(entry_id));
+        read_directory_field(&dir_file, &entry_id, 1);
         read_directory_field(&dir_file, &entry_offset, ARCHIVE_OFFSET_BYTES);
         read_directory_field(&dir_file, output_size, sizeof(*output_size));
         read_directory_field(&dir_file, &packed_size, sizeof(packed_size));
@@ -239,12 +233,12 @@ void load_numbered_dax_block(const char *base_path, const char *extension, uint8
 /* Save the active resource file selector and switch to a new selector value. */
 void save_and_set_resource_file(uint8_t file_number)
 {
-    saved_resource_file_number = resource_file_number;
-    resource_file_number = file_number;
+    saved_resource_file_number = current_game.resource_file;
+    current_game.resource_file = file_number;
 }
 
 /* Restore the previously saved resource file selector. */
 void restore_resource_file(void)
 {
-    resource_file_number = saved_resource_file_number;
+    current_game.resource_file = saved_resource_file_number;
 }

@@ -1,5 +1,5 @@
-#include "platform.h"
-#include "../common/texts.h"
+#include "../common/runtime.h"
+
 
 #include <string.h>
 
@@ -88,7 +88,6 @@ void save_sound_mode_and_silence(void)
     saved_sound_mode = sound_mode;
     if (sound_mode != SOUND_MODE_DISABLED) {
         install_sound_timer();
-        /* Original stops speaker before PSG here (opposite order from stop_all_streams). */
         load_sound_streams(false, 0);
         load_sound_streams(true, 0);
         restore_sound_timer_and_silence();
@@ -102,7 +101,6 @@ void set_sound_active_state(uint16_t active_state)
         return;
     }
 
-    /* Original flag polarity is inverted: nonzero restores/silences when previously 0, zero installs. */
     if (active_state > 0) {
         if (sound_active_state == 0) {
             restore_sound_timer_and_silence();

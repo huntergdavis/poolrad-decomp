@@ -1,5 +1,5 @@
-#include "platform.h"
-#include "../common/texts.h"
+#include "../common/runtime.h"
+
 
 #include <stdio.h>
 #include <string.h>
@@ -9,10 +9,10 @@ enum {
     BLOCK_ALIGN_MASK = 7,
     BIOS_FN_SET_VIDEO_MODE = 0,
 
-    INITIAL_VIEW_A = 6,
-    INITIAL_VIEW_B = 7,
-    INITIAL_VIEW_C = 0,
-    INITIAL_VIEW_D = 11
+    INITIAL_VIEW_A = 11,
+    INITIAL_VIEW_B = 0,
+    INITIAL_VIEW_C = 7,
+    INITIAL_VIEW_D = 6
 };
 
 /* Round a 16-bit allocation size up to the next multiple of eight bytes. */
@@ -26,7 +26,7 @@ static void show_heap_error_prompt(enum text_id text_id)
 {
     char message[41];
     snprintf(message, sizeof(message), "%s", game_text(text_id));
-    prompt_on_status_line_for_key(HEAP_ERROR_ATTR, message);
+    prompt_on_status_line(HEAP_ERROR_ATTR, message);
 }
 
 /* Program entry point: initialize display/assets, check startup prompt, run menus/game, and exit. */
@@ -46,9 +46,9 @@ void enter_main_program(void)
         draw_title_credits();
     }
 
-    dispatch_main_party_menu();
-    store_four_view_parameters(INITIAL_VIEW_A, INITIAL_VIEW_B, INITIAL_VIEW_C, INITIAL_VIEW_D);
-    run_gameplay_loop();
+    dispatch_main_party_menu(&current_game);
+    store_view_parameters(INITIAL_VIEW_A, INITIAL_VIEW_B, INITIAL_VIEW_C, INITIAL_VIEW_D);
+    run_gameplay_loop(&current_game);
     restore_sound_and_video_then_quit();
     platform_exit_program(0);
 }

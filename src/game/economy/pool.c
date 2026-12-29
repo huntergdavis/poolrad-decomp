@@ -1,6 +1,15 @@
-#include "economy.h"
-#include "../common/texts.h"
-#include "outside.h"
+#include "../common/runtime.h"
+#include "../common/runtime.h"
+static const char *coin_name(enum coin_kind kind)
+{
+    static const enum text_id names[COIN_KIND_COUNT]={
+        TEXT_COIN_NAME_COPPER,TEXT_COIN_NAME_SILVER,TEXT_COIN_NAME_ELECTRUM,
+        TEXT_COIN_NAME_GOLD,TEXT_COIN_NAME_PLATINUM,TEXT_COIN_NAME_GEMS,TEXT_COIN_NAME_JEWELRY
+    };
+    return game_text(names[kind]);
+}
+
+
 
 #include <ctype.h>
 #include <stdio.h>
@@ -43,23 +52,24 @@ static bool purse_has_any_currency(const struct money *purse)
 }
 
 /* Prepend a newly allocated menu entry with the given text to *head. */
-static struct menu_entry *prepend_menu_entry(struct menu_entry **head, const char *text)
+static struct menu_node *prepend_menu_entry(struct menu_node **head, const char *text)
 {
-    struct menu_entry *entry = malloc(sizeof(*entry));
+    struct menu_node *entry = malloc(sizeof(*entry));
     if (!entry)
         return NULL;
 
-    snprintf(entry->label, sizeof(entry->label), "%.*s", LABEL_WIDTH, text);
+    snprintf(entry->text, sizeof(entry->text), "%.*s", LABEL_WIDTH, text);
+    entry->flags = 0;
     entry->next = *head;
     *head = entry;
     return entry;
 }
 
 /* Free all nodes in a menu list created by prepend_menu_entry. */
-static void free_menu_list(struct menu_entry *head)
+static void free_menu_list(struct menu_node *head)
 {
     while (head) {
-        struct menu_entry *next = head->next;
+        struct menu_node *next = head->next;
         free(head);
         head = next;
     }
@@ -68,7 +78,7 @@ static void free_menu_list(struct menu_entry *head)
 /* Build a right-aligned currency label matching the original wealth menu format. */
 static void format_currency_entry(char *out, size_t out_size, enum coin_kind kind, uint32_t count)
 {
-    const char *name = coin_names[kind];
+    const char *name = coin_name(kind);
     size_t name_len = strlen(name);
     size_t pad = name_len < NAME_COLUMN_WIDTH ? NAME_COLUMN_WIDTH - name_len : 0;
 
@@ -76,9 +86,9 @@ static void format_currency_entry(char *out, size_t out_size, enum coin_kind kin
 }
 
 /* Build a menu list of nonzero currency entries from the active character's purse. */
-static struct menu_entry *build_purse_menu(const struct money *purse)
+static struct menu_node *build_purse_menu(const struct money *purse)
 {
-    struct menu_entry *head = NULL;
+    struct menu_node *head = NULL;
     char label[LABEL_WIDTH + 1];
 
     /* Prepending from copper through jewelry displays jewelry down to copper. */
@@ -95,16 +105,16 @@ static struct menu_entry *build_purse_menu(const struct money *purse)
 }
 
 /* Build a menu list of positive currency entries from the shared party pool. */
-static struct menu_entry *build_pool_menu(const int32_t pool[COIN_KIND_COUNT])
+static struct menu_node *build_pool_menu(const int32_t pool[COIN_KIND_COUNT])
 {
-    struct menu_entry *head = NULL;
+    struct menu_node *head = NULL;
     char label[LABEL_WIDTH + 1];
 
     /* Prepending from jewelry down to copper displays copper through jewelry. */
     for (int kind = COIN_JEWELRY; kind >= COIN_COPPER; --kind) {
         if (pool[kind] <= 0)
             continue;
-        snprintf(label, sizeof(label), "%s: %ld", coin_names[kind], (long)pool[kind]);
+        snprintf(label, sizeof(label), "%s: %ld", coin_name(kind), (long)pool[kind]);
         if (!prepend_menu_entry(&head, label))
             break;
     }
@@ -118,15 +128,15 @@ void credit_platinum_and_pool_excess(struct character *member, int32_t pool[COIN
 {
     uint16_t remaining = 0;
 
-    if (!check_encumbrance_limit_and_output_remainder(member, amount, &remaining)) {
+    if (!check_encumbrance_limit(member, amount, &remaining)) {
         member->money.platinum = (uint16_t)(member->money.platinum + amount);
-        add_to_character_encumbrance(member, amount);
+        adjust_character_encumbrance(member, amount, false);
         return;
     }
 
-    show_timed_status_line_message(game_text(TEXT_OVERLOADED_POOL_EXCESS));
+    show_timed_status_message(game_text(TEXT_OVERLOADED_POOL_EXCESS));
     member->money.platinum = (uint16_t)(member->money.platinum + remaining);
-    add_to_character_encumbrance(member, remaining);
+    adjust_character_encumbrance(member, remaining, false);
 
     uint32_t excess = (uint32_t)amount - (uint32_t)remaining;
     pool[COIN_PLATINUM] = (int32_t)((uint32_t)pool[COIN_PLATINUM] + excess);
@@ -139,11 +149,11 @@ void transfer_currency_between_characters(struct character **destination,
 {
     struct character *dst = *destination;
     struct character *src = *source;
-    uint16_t limit = compute_strength_based_encumbrance_limit(dst);
+    uint16_t limit = strength_encumbrance_limit(dst);
     uint16_t new_load = (uint16_t)(dst->encumbrance + amount);
 
     if (new_load > limit) {
-        show_timed_status_line_message(game_text(TEXT_OVERLOADED));
+        show_timed_status_message(game_text(TEXT_OVERLOADED));
         return;
     }
 
@@ -153,10 +163,10 @@ void transfer_currency_between_characters(struct character **destination,
         return;
 
     *src_slot = (uint16_t)(*src_slot - amount);
-    subtract_from_character_encumbrance(src, amount);
+    adjust_character_encumbrance(src, amount, true);
     *dst_slot = (uint16_t)(*dst_slot + amount);
     /* Original bug: passes the source character instead of the destination to the encumbrance update. */
-    add_to_character_encumbrance(src, amount);
+    adjust_character_encumbrance(src, amount, false);
 }
 
 /* Subtract currency from a character, adding it to the party pool in shop/temple or treasure mode. */
@@ -169,7 +179,7 @@ void drop_character_currency(struct game_state *game, struct character *member,
         return;
 
     *slot = (uint16_t)(*slot - amount);
-    subtract_from_character_encumbrance(member, amount);
+    adjust_character_encumbrance(member, amount, true);
 
     if (game->mode == GAME_MODE_TREASURE || game->mode == GAME_MODE_SHOP_OR_TEMPLE)
         pool[kind] = (int32_t)((uint32_t)pool[kind] + (uint32_t)amount);
@@ -183,8 +193,8 @@ void transfer_pooled_currency_to_character(struct character *member,
     uint16_t remaining = 0;
 
     /* The encumbrance limit is checked before clamping amount to what remains in the pool. */
-    if (check_encumbrance_limit_and_output_remainder(member, amount, &remaining)) {
-        show_timed_status_line_message(game_text(TEXT_OVERLOADED));
+    if (check_encumbrance_limit(member, amount, &remaining)) {
+        show_timed_status_message(game_text(TEXT_OVERLOADED));
         return;
     }
 
@@ -198,7 +208,7 @@ void transfer_pooled_currency_to_character(struct character *member,
     if (!slot)
         return;
     *slot = (uint16_t)(*slot + amount);
-    add_to_character_encumbrance(member, amount);
+    adjust_character_encumbrance(member, amount, false);
 }
 
 /* Parse a leading coin-type label, copy its canonical name to output, and report the coin kind. */
@@ -258,10 +268,10 @@ static bool trade_coins_to_target(struct character **active, struct character *t
         display_nonzero_active_character_wealth();
         trade_target_character = target;
 
-        struct menu_entry *menu = build_purse_menu(&(*active)->money);
-        struct menu_entry *selected = NULL;
+        struct menu_node *menu = build_purse_menu(&(*active)->money);
+        struct menu_node *selected = NULL;
         uint16_t selected_index = 0;
-        uint8_t allow_flag = 1;
+        bool allow_flag = 1;
 
         pick_linked_list_entry(game_text(TEXT_SELECT_COIN_PROMPT), "",
                                MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM, MENU_ATTR_TEXT,
@@ -274,14 +284,14 @@ static bool trade_coins_to_target(struct character **active, struct character *t
         bool done_inner = true;
         if (selected) {
             char coin_label[LABEL_WIDTH + 1] = "";
-            enum coin_kind kind = parse_coin_type_label(selected->label, coin_label,
+            enum coin_kind kind = parse_coin_type_label(selected->text, coin_label,
                                                         sizeof(coin_label), COIN_COPPER);
             char prompt[64];
             snprintf(prompt, sizeof(prompt), "%s%s%s",
                      game_text(TEXT_COIN_QUANTITY_PREFIX), coin_label,
                      game_text(TEXT_TRADE_COIN_QUANTITY_SUFFIX));
             uint16_t available = purse_get(&(*active)->money, kind);
-            uint16_t amount = edit_numeric_input_line(available, prompt, MAX_INPUT_WIDTH);
+            uint16_t amount = edit_numeric_input(available, prompt, MAX_INPUT_WIDTH);
 
             transfer_currency_between_characters(&trade_target_character, active,
                                                  amount, kind);
@@ -325,10 +335,10 @@ void drop_character_coins(struct game_state *game, int32_t pool[COIN_KIND_COUNT]
     for (;;) {
         display_nonzero_active_character_wealth();
 
-        struct menu_entry *menu = build_purse_menu(&active->money);
-        struct menu_entry *selected = NULL;
+        struct menu_node *menu = build_purse_menu(&active->money);
+        struct menu_node *selected = NULL;
         uint16_t selected_index = 0;
-        uint8_t allow_flag = 1;
+        bool allow_flag = 1;
 
         pick_linked_list_entry(game_text(TEXT_SELECT_COIN_PROMPT), "",
                                MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM, MENU_ATTR_TEXT,
@@ -340,14 +350,14 @@ void drop_character_coins(struct game_state *game, int32_t pool[COIN_KIND_COUNT]
         bool done = true;
         if (selected) {
             char coin_label[LABEL_WIDTH + 1] = "";
-            enum coin_kind kind = parse_coin_type_label(selected->label, coin_label,
+            enum coin_kind kind = parse_coin_type_label(selected->text, coin_label,
                                                         sizeof(coin_label), COIN_COPPER);
             char prompt[64];
             snprintf(prompt, sizeof(prompt), "%s%s%s",
                      game_text(TEXT_COIN_QUANTITY_PREFIX), coin_label,
                      game_text(TEXT_DROP_COIN_QUANTITY_SUFFIX));
             uint16_t available = purse_get(&active->money, kind);
-            uint16_t amount = edit_numeric_input_line(available, prompt, MAX_INPUT_WIDTH);
+            uint16_t amount = edit_numeric_input(available, prompt, MAX_INPUT_WIDTH);
 
             drop_character_currency(game, active, pool, amount, kind);
             if (purse_has_any_currency(&active->money))
@@ -363,15 +373,15 @@ void drop_character_coins(struct game_state *game, int32_t pool[COIN_KIND_COUNT]
 /* Run the interactive menu allowing the active character to take currency from the party pool. */
 void take_selected_pooled_currency(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
 {
-    draw_frame_with_optional_centered_caption(POOL_FRAME_LEFT, POOL_FRAME_TOP,
+    draw_frame_with_caption(POOL_FRAME_LEFT, POOL_FRAME_TOP,
                                               POOL_FRAME_RIGHT, POOL_FRAME_BOTTOM,
                                               FRAME_BG_ATTR, MENU_ATTR_DIM, "");
 
     uint16_t selected_index = 0;
     for (;;) {
-        struct menu_entry *menu = build_pool_menu(pool);
-        struct menu_entry *selected = NULL;
-        uint8_t allow_flag = 1;
+        struct menu_node *menu = build_pool_menu(pool);
+        struct menu_node *selected = NULL;
+        bool allow_flag = 1;
 
         pick_linked_list_entry(game_text(TEXT_SELECT_COIN_PROMPT), "",
                                MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM, MENU_ATTR_TEXT,
@@ -385,7 +395,7 @@ void take_selected_pooled_currency(struct game_state *game, int32_t pool[COIN_KI
         }
 
         char coin_label[LABEL_WIDTH + 1] = "";
-        enum coin_kind kind = parse_coin_type_label(selected->label, coin_label,
+        enum coin_kind kind = parse_coin_type_label(selected->text, coin_label,
                                                     sizeof(coin_label), COIN_COPPER);
         char prompt[64];
         snprintf(prompt, sizeof(prompt), "%s%s%s",
@@ -394,7 +404,7 @@ void take_selected_pooled_currency(struct game_state *game, int32_t pool[COIN_KI
 
         /* Original passes only the low 16 bits of the pool entry as the prompt maximum. */
         uint16_t max_prompt = (uint16_t)pool[kind];
-        uint16_t amount = edit_numeric_input_line(max_prompt, prompt, MAX_INPUT_WIDTH);
+        uint16_t amount = edit_numeric_input(max_prompt, prompt, MAX_INPUT_WIDTH);
 
         transfer_pooled_currency_to_character(game->party.active, pool, amount, kind);
         free_menu_list(menu);

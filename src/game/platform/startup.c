@@ -1,5 +1,5 @@
-#include "platform.h"
-#include "../common/texts.h"
+#include "../common/runtime.h"
+
 
 #include <stdio.h>
 #include <string.h>
@@ -29,21 +29,10 @@ enum {
     SCRATCH_2_SIZE = 1024,
 
     SCREEN_HEIGHT = 200,
-    CGA_ROW_STRIDE = 5u,
     EGA_ROW_BYTES = 40,
-    TANDY_BANK_COUNT = 4u,
-    TANDY_ROW_STRIDE = 10u,
     DISPLAY_PLANE_BASE_A = 47104u,
     DISPLAY_PLANE_BASE_B = 47616u,
     DISPLAY_PLANE_STEP = 512u,
-
-    CHECK_FILE_RECORD_SIZE = 128,
-    AREA_SLOT_FIRST = 1,
-    AREA_SLOT_LAST = 2,
-    WALL_PAIR_FIRST = 2,
-    WALL_PAIR_LAST = 3,
-    LOADING_BANNER_ROW = 24,
-    LOADING_BANNER_ATTR = 10,
 
     STARTUP_DATA_OFFSET = 2,
     STARTUP_DATA_BYTES = 2064,
@@ -61,20 +50,9 @@ enum {
     TITLE_CHIME_THRESHOLD = 50000u,
     TITLE_CHIME_RANDOM_SPAN = 4,
     TITLE_CHIME_REPEAT_SPAN = 3,
-    CHIME_COLOR_LOW = 9,
-    CHIME_COLOR_MID = 11,
-    CHIME_COLOR_HIGH = 15,
-    CHIME_COLOR_REST = 1,
-    CHIME_LONG_MS = 150,
-    CHIME_MID_MS = 100,
-    CHIME_SHORT_MS = 50,
     HUNDREDTHS_PER_SECOND = 100,
 
     CODEWORD_ENTRY_COUNT = 13,
-    CODEWORD_FRAME_LEFT = 1,
-    CODEWORD_FRAME_TOP = 1,
-    CODEWORD_FRAME_RIGHT = 38,
-    CODEWORD_FRAME_BOTTOM = 22,
     CODEWORD_ANSWER_MAX_LEN = 6,
     CODEWORD_INPUT_ATTR = 13,
     CODEWORD_LABEL_ATTR = 10,
@@ -132,12 +110,12 @@ static void build_video_row_tables(void)
 {
     for (uint16_t y = 0; y < SCREEN_HEIGHT; y++) {
         uint16_t cga_bank = (y & 1u) ? DISPLAY_PLANE_BASE_B : DISPLAY_PLANE_BASE_A;
-        cga_row_bases[y] = (uint16_t)((y >> 1) * CGA_ROW_STRIDE + cga_bank);
+        cga_row_bases[y] = (uint16_t)((y >> 1) * 5u + cga_bank);
         ega_row_offsets[y] = (uint16_t)(y * EGA_ROW_BYTES);
 
-        uint16_t rem = (uint16_t)(y % TANDY_BANK_COUNT);
+        uint16_t rem = (uint16_t)(y % 4u);
         uint16_t tandy_bank = (uint16_t)(DISPLAY_PLANE_BASE_A + rem * DISPLAY_PLANE_STEP);
-        tandy_row_bases[y] = (uint16_t)((y >> 2) * TANDY_ROW_STRIDE + tandy_bank);
+        tandy_row_bases[y] = (uint16_t)((y >> 2) * 10u + tandy_bank);
     }
 }
 
@@ -149,10 +127,10 @@ static void reset_startup_defaults(void)
     memset(window_buffer_0, 0, WINDOW_BUFFER_0_SIZE);
     memset(window_buffer_1, 0, WINDOW_BUFFER_1_SIZE);
     memset(window_buffer_2, 0, WINDOW_BUFFER_2_SIZE);
-    memset(script_buffer, 0, SCRIPT_BUFFER_SIZE);
+    memset(current_game.encounter.script, 0, SCRIPT_BUFFER_SIZE);
     memset(startup_zero_c, 0, sizeof(startup_zero_c));
 
-    for (int i = AREA_SLOT_FIRST; i <= AREA_SLOT_LAST; i++) {
+    for (int i = 1; i <= 2; i++) {
         loaded_area_slots[i][0] = 0;
         loaded_area_slots[i][1] = 0;
     }
@@ -169,7 +147,7 @@ static void reset_startup_defaults(void)
 
     startup_word_c = 0;
     startup_word_d = 1;
-    for (int i = WALL_PAIR_FIRST; i <= WALL_PAIR_LAST; i++) {
+    for (int i = 2; i <= 3; i++) {
         loaded_wall_pairs[i][0] = UINT16_MAX;
         loaded_wall_pairs[i][1] = UINT16_MAX;
     }
@@ -185,7 +163,7 @@ static void reset_startup_defaults(void)
     game_clock_seed = STARTUP_CLOCK_SEED;
     delay_calibration = 1;
     startup_byte_a = 0;
-    resource_file_number = 1;
+    current_game.resource_file = 1;
     saved_resource_file_number = 1;
     startup_word_f = 1;
     startup_word_g = 1;
@@ -197,12 +175,12 @@ static void reset_startup_defaults(void)
     startup_byte_f = 0;
     startup_byte_g = 0;
     startup_byte_h = 0;
-    script_box_cleared = 0;
+    current_vm.script_box_cleared = 0;
     startup_byte_i = 0;
-    has_script_picture_request = 0;
+    current_vm.picture_request_active = 0;
     startup_byte_j = 0;
     startup_byte_k = 1;
-    message_area_cleared = 0;
+    current_vm.message_area_cleared = 0;
     disk_prompt_mode = 0;
     startup_byte_l = 0;
     startup_byte_m = 0xFF;
@@ -219,7 +197,7 @@ static void load_startup_data_header(void)
     char prompt[256];
 
     snprintf(prompt, sizeof(prompt), "%s%c%s",
-             disk_prompt_table[resource_file_number],
+             disk_prompt_table[current_game.resource_file],
              active_drive_letter,
              game_text(TEXT_STARTUP_DATA_EXTENSION));
 
@@ -230,12 +208,13 @@ static void load_startup_data_header(void)
     file_block_read(&startup_data_file, startup_data_header, STARTUP_DATA_BYTES,
                     &startup_data_bytes_read);
     file_close(&startup_data_file);
+    startup_data_loaded = poolrad_load_item_types(startup_data_header, startup_data_bytes_read);
 }
 
 /* Play one short palette-register chime step and pause. */
 static void title_chime_step(uint8_t color, uint16_t duration_ms)
 {
-    stage_and_dispatch_palette_register(1, color);
+    update_palette_register(1, color);
     crt_delay_ms(duration_ms);
 }
 
@@ -251,14 +230,13 @@ static void wait_on_title_screen(uint32_t deadline)
                 ((int16_t)(accumulator >> 16) == 0 && (uint16_t)accumulator > TITLE_CHIME_THRESHOLD)) {
                 accumulator = 0;
                 uint8_t repeats = (uint8_t)(random_below_word(TITLE_CHIME_REPEAT_SPAN) + 1u);
-                /* Original loop test is inclusive, so the chime plays repeats + 1 times. */
                 for (uint8_t i = 0; i <= repeats; i++) {
-                    title_chime_step(CHIME_COLOR_LOW, CHIME_LONG_MS);
-                    title_chime_step(CHIME_COLOR_MID, CHIME_MID_MS);
-                    title_chime_step(CHIME_COLOR_HIGH, CHIME_SHORT_MS);
-                    title_chime_step(CHIME_COLOR_MID, CHIME_MID_MS);
-                    title_chime_step(CHIME_COLOR_LOW, CHIME_LONG_MS);
-                    stage_and_dispatch_palette_register(1, CHIME_COLOR_REST);
+                    title_chime_step(9, 150);
+                    title_chime_step(11, 100);
+                    title_chime_step(15, 50);
+                    title_chime_step(11, 100);
+                    title_chime_step(9, 150);
+                    update_palette_register(1, 1);
                 }
             }
         }
@@ -283,16 +261,19 @@ static void draw_codeword_digit(uint8_t col, uint8_t row, uint8_t value)
                           (uint8_t)(value + DIGIT_CHAR_BASE), 0);
 }
 
-/* Retry opening the startup check file, then open the startup configuration file. */
-static void open_startup_check_and_config(void)
+/* Check startup files, load configuration, select video/sound modes, and verify available memory. */
+void initialize_startup_config(void)
 {
+    check_required_overlay_file();
+    runtime_enable_file_sharing();
+
     /* Retry opening the startup check file until it succeeds. */
     do {
         file_assign(&startup_check_file, game_text(TEXT_STARTUP_CHECK_FILENAME));
-        file_reset(&startup_check_file, CHECK_FILE_RECORD_SIZE);
+        file_reset(&startup_check_file, 128);
         startup_check_status = (uint8_t)file_io_result();
         if (startup_check_status != 0) {
-            text_write_line(game_text(TEXT_STARTUP_MISSING_FILE_PROMPT));
+            console_write_line(game_text(TEXT_STARTUP_MISSING_FILE_PROMPT));
             startup_config_choice = read_key_with_hotkeys();
         }
     } while (startup_check_status != 0);
@@ -302,61 +283,9 @@ static void open_startup_check_and_config(void)
     text_assign(&startup_config_file, game_text(TEXT_STARTUP_CONFIG_FILENAME));
     text_reset(&startup_config_file);
     if (file_io_result() != 0) {
-        text_write_line(game_text(TEXT_STARTUP_CONFIG_OPEN_ERROR));
+        console_write_line(game_text(TEXT_STARTUP_CONFIG_OPEN_ERROR));
         platform_exit_program(0);
     }
-}
-
-/* Verify that enough heap memory is available and that startup hardware checks succeeded. */
-static void verify_startup_memory_and_hardware(void)
-{
-    uint32_t available = runtime_available_memory();
-    uint32_t needed = REQUIRED_HEAP_BYTES - runtime_heap_size();
-    /* Original compares needed and available memory as signed 32-bit values. */
-    if ((int32_t)needed <= (int32_t)available) {
-        runtime_set_heap_size(REQUIRED_HEAP_BYTES);
-    } else {
-        char message[256];
-        restore_video_mode();
-        snprintf(message, sizeof(message), "%s%lu%s",
-                 game_text(TEXT_STARTUP_LOW_MEMORY_PREFIX),
-                 (unsigned long)needed,
-                 game_text(TEXT_STARTUP_LOW_MEMORY_SUFFIX));
-        text_write_line(message);
-        platform_exit_program(0);
-    }
-
-    if (startup_hardware_error != 0) {
-        restore_video_mode();
-        text_write_line(game_text(TEXT_STARTUP_HARDWARE_ERROR));
-        platform_exit_program(0);
-    }
-}
-
-/* Read the sound mode selector, adjust the heap limit, and silence the driver. */
-static void apply_startup_sound_config(void)
-{
-    startup_config_choice = (uint8_t)text_read_char(&startup_config_file);
-    text_skip_line(&startup_config_file);
-    if (startup_config_choice == 'T') {
-        sound_mode = SOUND_MODE_PSG;
-    } else if (startup_config_choice == 'P') {
-        sound_mode = SOUND_MODE_PC_SPEAKER;
-    } else {
-        sound_mode = SOUND_MODE_DISABLED;
-    }
-
-    /* Original shrinks the heap limit a second time here (even after Tandy mode). */
-    shrink_heap_limit();
-    save_sound_mode_and_silence();
-}
-
-/* Check startup files, load configuration, select video/sound modes, and verify available memory. */
-void initialize_startup_config(void)
-{
-    check_required_overlay_file();
-    runtime_enable_file_sharing();
-    open_startup_check_and_config();
 
     startup_config_choice = (uint8_t)text_read_char(&startup_config_file);
     text_skip_line(&startup_config_file);
@@ -367,8 +296,40 @@ void initialize_startup_config(void)
     current_video_mode = previous_video_mode;
 
     apply_startup_video_mode(startup_config_choice);
-    verify_startup_memory_and_hardware();
-    apply_startup_sound_config();
+
+    uint32_t available = runtime_available_memory();
+    uint32_t needed = REQUIRED_HEAP_BYTES - runtime_heap_size();
+    if ((int32_t)needed <= (int32_t)available) {
+        runtime_set_heap_size(REQUIRED_HEAP_BYTES);
+    } else {
+        char message[256];
+        restore_video_mode();
+        snprintf(message, sizeof(message), "%s%lu%s",
+                 game_text(TEXT_STARTUP_LOW_MEMORY_PREFIX),
+                 (unsigned long)needed,
+                 game_text(TEXT_STARTUP_LOW_MEMORY_SUFFIX));
+        console_write_line(message);
+        platform_exit_program(0);
+    }
+
+    if (startup_hardware_error != 0) {
+        restore_video_mode();
+        console_write_line(game_text(TEXT_STARTUP_HARDWARE_ERROR));
+        platform_exit_program(0);
+    }
+
+    startup_config_choice = (uint8_t)text_read_char(&startup_config_file);
+    text_skip_line(&startup_config_file);
+    if (startup_config_choice == 'T') {
+        sound_mode = SOUND_MODE_PSG;
+    } else if (startup_config_choice == 'P') {
+        sound_mode = SOUND_MODE_PC_SPEAKER;
+    } else {
+        sound_mode = SOUND_MODE_DISABLED;
+    }
+
+    shrink_heap_limit();
+    save_sound_mode_and_silence();
 
     read_config_line(archive_base_path, sizeof(archive_base_path));
     read_config_line(save_directory_path, sizeof(save_directory_path));
@@ -387,19 +348,19 @@ void check_required_overlay_file(void)
     do {
         found = probe_file_exists(game_text(TEXT_REQUIRED_OVERLAY_FILENAME));
         if (!found) {
-            text_write_line(game_text(TEXT_REQUIRED_OVERLAY_MISSING_PROMPT));
+            console_write_line(game_text(TEXT_REQUIRED_OVERLAY_MISSING_PROMPT));
             (void)read_key_with_hotkeys();
         }
     } while (!found);
 }
 
-/* Allocate the startup window, script, and scratch buffers and initialize startup bitmaps. */
-static void allocate_startup_buffers_and_bitmaps(void)
+/* Allocate startup buffers, build display row tables, initialize bitmaps, and load initial data. */
+void initialize_startup_windows_and_assets(void)
 {
     window_buffer_0 = runtime_alloc_raw(WINDOW_BUFFER_0_SIZE);
     window_buffer_1 = runtime_alloc_raw(WINDOW_BUFFER_1_SIZE);
     window_buffer_2 = runtime_alloc_raw(WINDOW_BUFFER_2_SIZE);
-    script_buffer = runtime_alloc_raw(SCRIPT_BUFFER_SIZE);
+    reset_exploration_defaults(&current_game, &current_vm);
     startup_scratch_0 = runtime_alloc_raw(SCRATCH_0_SIZE);
     startup_scratch_1 = runtime_alloc_raw(SCRATCH_1_SIZE);
     startup_scratch_2 = runtime_alloc_raw(SCRATCH_2_SIZE);
@@ -407,28 +368,6 @@ static void allocate_startup_buffers_and_bitmaps(void)
     construct_bitmap_object(8, 1, 1, 0, &startup_bitmap_0);
     construct_bitmap_object(168, 21, 1, 0, &startup_bitmap_1);
     construct_bitmap_object(24, 3, 1, 0, &startup_bitmap_2);
-}
-
-/* Load the startup bitmap objects and picture-pair slots from the root archive directory. */
-static void load_startup_artwork(void)
-{
-    load_bitmap_object_from_archive(game_text(TEXT_STARTUP_BITMAP_ASSET_NAME),
-                                    1, 0, 0, &startup_picture_pair_a);
-    load_bitmap_object_from_archive(game_text(TEXT_STARTUP_BITMAP_ASSET_NAME),
-                                    2, 0, 0, &startup_picture_pair_b);
-
-    for (uint8_t i = 0; i < STARTUP_PICTURE_COUNT; i++) {
-        load_picture_pair_into_slot(game_text(TEXT_STARTUP_PICTURE_ASSET_NAME),
-                                    i, (uint8_t)(i + STARTUP_PICTURE_FIRST_SLOT));
-    }
-    load_picture_pair_into_slot(game_text(TEXT_STARTUP_PICTURE_ASSET_NAME),
-                                STARTUP_PICTURE_LAST_PAIR, STARTUP_PICTURE_LAST_PAIR);
-}
-
-/* Allocate startup buffers, build display row tables, initialize bitmaps, and load initial data. */
-void initialize_startup_windows_and_assets(void)
-{
-    allocate_startup_buffers_and_bitmaps();
 
     memset(startup_table_a, 0, sizeof(startup_table_a));
     memset(startup_table_b, 0, sizeof(startup_table_b));
@@ -443,24 +382,34 @@ void initialize_startup_windows_and_assets(void)
     saved_archive_base_path[sizeof(saved_archive_base_path) - 1] = '\0';
     archive_base_path[0] = '\0';
 
-    load_ega_font_block();
-    clear_status_row_with_spaces();
-    print_pascal_string_at(0, LOADING_BANNER_ROW, LOADING_BANNER_ATTR,
-                           game_text(TEXT_STARTUP_LOADING_BANNER));
+    load_font();
+    clear_status_row();
+    print_text_at(0, 24, 10, game_text(TEXT_STARTUP_LOADING_BANNER));
 
-    stage_and_dispatch_palette_register(PALETTE_INDEX_A, PALETTE_COLOR_A);
-    stage_and_dispatch_palette_register(PALETTE_INDEX_B, PALETTE_COLOR_B);
+    update_palette_register(PALETTE_INDEX_A, PALETTE_COLOR_A);
+    update_palette_register(PALETTE_INDEX_B, PALETTE_COLOR_B);
 
-    load_startup_artwork();
+    load_bitmap_object_from_archive(game_text(TEXT_STARTUP_BITMAP_ASSET_NAME),
+                                    1, 0, 0, &startup_picture_pair_a);
+    load_bitmap_object_from_archive(game_text(TEXT_STARTUP_BITMAP_ASSET_NAME),
+                                    2, 0, 0, &startup_picture_pair_b);
+
+    for (uint8_t i = 0; i < STARTUP_PICTURE_COUNT; i++) {
+        load_picture_pair(game_text(TEXT_STARTUP_PICTURE_ASSET_NAME),
+                                    i, (uint8_t)(i + STARTUP_PICTURE_FIRST_SLOT));
+    }
+    load_picture_pair(game_text(TEXT_STARTUP_PICTURE_ASSET_NAME),
+                                STARTUP_PICTURE_LAST_PAIR, STARTUP_PICTURE_LAST_PAIR);
+
     load_startup_data_header();
 
     strncpy(archive_base_path, saved_archive_base_path, sizeof(archive_base_path) - 1);
     archive_base_path[sizeof(archive_base_path) - 1] = '\0';
 
-    clear_status_row_with_spaces();
+    clear_status_row();
     runtime_randomize();
-    install_spell_procedure_pointers();
-    install_effect_dispatch_pointers();
+    install_spell_handlers();
+    install_effect_handlers();
 }
 
 /* Display the title screen bitmap and optionally animate its palette while waiting for a key. */
@@ -504,26 +453,25 @@ void prompt_startup_code_word(void)
     char line_text[256];
     char answer[41];
 
-    draw_frame_with_optional_centered_caption(CODEWORD_FRAME_LEFT, CODEWORD_FRAME_TOP,
-                                              CODEWORD_FRAME_RIGHT, CODEWORD_FRAME_BOTTOM, 0, 0,
+    draw_frame_with_caption(1, 1, 38, 22, 0, 0,
                                               game_text(TEXT_CODEWORD_BOX_TITLE));
-    print_pascal_string_at(1, 1, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_HEADER_LINE_1));
-    print_pascal_string_at(1, 2, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_HEADER_LINE_2));
-    print_pascal_string_at(1, 5, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_PAGE_LABEL));
+    print_text_at(1, 1, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_HEADER_LINE_1));
+    print_text_at(1, 2, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_HEADER_LINE_2));
+    print_text_at(1, 5, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_PAGE_LABEL));
     draw_codeword_digit(8, 6, entry->page_digit_1);
     draw_codeword_digit(9, 6, entry->page_digit_2);
 
-    print_pascal_string_at(1, 8, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_LINE_LABEL));
+    print_text_at(1, 8, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_LINE_LABEL));
     draw_codeword_digit(8, 9, entry->line_digit_1);
     if (entry->line_digit_2 != SINGLE_DIGIT_SENTINEL) {
         draw_codeword_digit(9, 9, entry->line_digit_2);
     }
 
-    print_pascal_string_at(1, 11, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_WORD_LABEL));
+    print_text_at(1, 11, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_WORD_LABEL));
     snprintf(line_text, sizeof(line_text), "%s%s",
              game_text(TEXT_CODEWORD_SEPARATOR), entry->word_label);
-    print_pascal_string_at(1, 13, CODEWORD_VALUE_ATTR, line_text);
-    print_pascal_string_at(1, 14, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_READING_DIRECTION));
+    print_text_at(1, 13, CODEWORD_VALUE_ATTR, line_text);
+    print_text_at(1, 14, CODEWORD_LABEL_ATTR, game_text(TEXT_CODEWORD_READING_DIRECTION));
     return_without_key_poll();
     edit_bottom_row_text(answer, sizeof answer, game_text(TEXT_CODEWORD_INPUT_PROMPT),
                          CODEWORD_INPUT_ATTR, CODEWORD_ANSWER_MAX_LEN);
