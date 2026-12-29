@@ -100,10 +100,10 @@ void publish_party_hp_percentage(const struct party *party)
 uint8_t find_max_halved_movement_on_side(const struct party *party, const struct character *reference)
 {
     uint8_t best = 0;
-    /* Any nonzero reference combat side targets side 0. */
-    uint8_t target_side = is_character_on_side_zero(reference) ? 1 : 0;
 
     for (struct character *member = party->members; member; member = member->next) {
+        /* Match original OVL_005E_2908 (+2927): call 00BA:23B7(reference) once per visited node. */
+        uint8_t target_side = is_character_on_side_zero(reference) ? 1 : 0;
         if ((uint8_t)member->combat_side != target_side || member->active_in_combat == 0)
             continue;
 
