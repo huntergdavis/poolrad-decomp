@@ -29,7 +29,7 @@ legacy checker implementations are linked into the R14 overlay by this change.
   `3b710df28814a1c72a9a9d25f207d66c7f614c593a88daa5851055875d7f088b`;
   headless `5d2090f5ac7d1d0eef4f2de846e4827283100dadfb53c21122a0d5ebdfa3e982`.
   The O2 attempt failed under the unchanged warning policy on two potential
-  path truncations in `save/save.c`; this is not an O2 build claim.
+  path truncations in `save/save.c` (#2522); this is not an O2 build claim.
 - A separate sealed link inventory found 714 planned names defined by the
   expected archive members. Both the SDL2 and headless links contain 708 of
   those names, under normal static-archive extraction. The six omitted names
@@ -38,15 +38,28 @@ legacy checker implementations are linked into the R14 overlay by this change.
 
 ## Limits and follow-up
 
-The existing model suite passed 16 tests. The basename-based model census
-cannot distinguish `common/state.c` from `map/state.c`, or `display/video.c`
-from `platform/video.c`. The flag and aperture checks stop at the first
-collision. `git diff --check` reports three frozen blank lines at EOF in
-`common/state.c`, `display/menus.c`, and `shared/gameplay.c`; the source bytes
-are preserved. No check or warning policy is relaxed here.
+The existing model suite passed 16 tests on the frozen-source slice. The
+required checker fix (#2518) qualifies ambiguous model keys, so the census
+keeps separate rows for Common/Map `state.c` and Display/Platform `video.c`.
+The aperture regeneration adds 32 observations and removes the bare `video.c`
+key; the pair table is unchanged. The flag regeneration retires the old Shared
+search-loop hash, adds six author-proposed classifications for C menu data or
+encounter state rather than x86 FLAGS writes, and reproduces four `files`-only
+metadata changes already found on clean main. These classifications are not
+independent reviews. `git diff --check` reports three frozen blank lines at
+EOF in `common/state.c`, `display/menus.c`, and `shared/gameplay.c`; the source
+bytes are preserved. No check or warning policy is relaxed here.
 
 The full link uses the remaining frozen area and driver sources as private
 build inputs; the public slice alone is not a complete executable. No runtime
-route was exercised and no bench comparison was rerun. There is no checker
-registration, callable-denominator change, or strict-credit delta. Receipt
-reconciliation and the repository-check follow-up are tracked in #2521.
+route was exercised here and no bench comparison was rerun. The initial #29
+checkpoint covers a 272-ID PR1 scope across six areas: 141 IDs matched in both
+O0 and O2, one differed, and 130 were not run in this checkpoint (including
+some with earlier scoped evidence). Of 51,985 returning cases in each mode,
+51,937 matched. The separate bench reported an archive call-argument mismatch
+for `display/tiles.c`,
+`OVL_03CE_0022`: reference `(0,0,1)` vs. frozen `(0,1,0)`, with **0/48**
+matches at O0 and **0/48** at O2 (#2523). That row is pending audit and is not
+claimed equal; no visual or general equality is claimed. Receipt reconciliation
+is tracked in #2521. There is no new checker registration, callable-denominator
+change, or strict-credit delta.
