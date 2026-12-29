@@ -126,3 +126,94 @@ parity. Uncovered boundaries include cursor handling, string/name termination
 edge cases, and multi-digit archive-ID formatting paths. No checker
 registration, callable-denominator change, strict-credit delta, CI edit, or
 other C change is included.
+
+## Movement calendar and area-transition repair (#61)
+
+This follow-up preserves all frozen evidence above verbatim and documents four
+targeted fixes in `src/game/map/movement.c` on top of
+`6db1d65bcf55f7f977cce672a143e8e770bbf01b` (where `movement.c` was unchanged
+from `39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad`), compared against readable
+reference `dab5bba905ccd3109101f89109940c80b8040d99`:
+
+- Base `src/game/map/movement.c`: SHA-256
+  `6c613e591dcb1d6480d72b2bbaba89c7749777033af73a0967ede772c81a7550` (blob
+  `5c740640c74ff94bf2d82cddf4f43e5371ab0b34`).
+- Calendar-only intermediate: SHA-256
+  `5d548a29d723556e375758b2506331d56fe0220621faa25b4aba6dfda12a39af` (blob
+  `d07db01b310f928aed77e533f393fd251042e50b`).
+- Combined repair: SHA-256
+  `ea399c3bee2ee441d337d27bbf10b6ffb4d9951e8d2a5783647b18d8efa5947d` (blob
+  `054883fb8a15dc94850ac0faa4cb4bc1078b016a`).
+
+Changes in `src/game/map/movement.c`:
+
+- Calendar argument order for `OVL_007D_03D5` (`BP+6` column, `BP+8` count;
+  forwarded unchanged by `src/game/common/bridge.c:45-48` to the seven-word
+  array in `src/game/party/rest.c:8,108-124`):
+  - `OVL_0068_073B` (`commit_wrapped_party_step`, vs
+    `dab5bba9:src/game/map/commit_wrapped_party_step.c:114-126`): bit 0 of
+    `variables.unknown_b[8]` selects column `2` (set) or `1` (clear) with count
+    `1` (previously column `1` with count `2` or `1`).
+  - `OVL_0068_0818` (`try_tile_map_step`, vs
+    `dab5bba9:src/game/map/try_tile_map_step.c:140-142`): column `3`, count
+    `12` (previously column `12`, outside the seven-word array, count `3`).
+  - `OVL_0068_0989` `'L'` (`trigger_search_action`, vs
+    `dab5bba9:src/game/map/dispatch_exploration_map_keys.c:74-86`): column `2`,
+    count `1` (previously column `1`, count `2`).
+- `OVL_006F_22D5` (`prompt_area_transition`, vs
+  `dab5bba9:src/game/encounters/prompt_area_transition.c:19-76,112-138` and
+  `docs/re/U6F_22D5_TRANSITION_PROMPT.md`): copy at most 40 bytes into a local
+  `char[41]` before `probe_file_exists` (non-null domain preserved); format the
+  leading decimal digit of `game->resource_file` (`0..255`) into a `char[41]`
+  prompt buffer (menu args and early-return unchanged); perform modulo-256 byte
+  subtraction for `party->x`/`party->y` followed by portable unsigned checks
+  (`>= 128` to `15`, `else > 15` to `0`). Shared `wrap_map_edge` is unchanged.
+
+### Paired scripted bench summary (per mode, `O0` and `O2`)
+
+Counts are identical at `O0` and `O2` per mode and are not pooled. Seals:
+baseline `mr2` `FINAL.sha256`
+`f94372e7b68df14895f8219514c56c25c0f679928a1207de58eb17e89da3e274`;
+calendar-only `repair-movement-5d548a29/SHA256SUMS`
+`47b0e285e0e4a0c4f40fdaa271bfa3cf3e9a74ab60966d9ba7d54b576f783c90`;
+combined `repair-movement-ea399c3b/REPORT.md`
+`d3e69fe085796386098f1ad7812b9af5a5a127073709e36e99ac5345f91b1bf2` and
+`repair-movement-ea399c3b/SHA256SUMS`
+`d647247053089095f8607bdfeb7b27255745bb9185ec220e311547825611a307`;
+independent static review `review-movement-c-ea399c3b/REPORT.md`
+`8ee6921eda9ba28dad3334f83e6e799df652ab7c53e596b3aa9f7eddc0297af6`.
+
+| ID | Cases | `mr2` (`6c613e59`) | Calendar-only (`5d548a29`) | Combined (`ea399c3b`) |
+| --- | ---: | ---: | ---: | ---: |
+| `OVL_0025_19DB` | 1024 | 1024 | 1024 | 1024 |
+| `OVL_0068_068D` | 3888 | 3888 | 3888 | 3888 |
+| `OVL_0068_073B` | 1024 | 512 | 1024 | 1024 |
+| `OVL_0068_0818` | 6912 | 872 | 6912 | 6912 |
+| `OVL_0068_0989` | 384 | 312 | 330 | 330 |
+| `OVL_0068_0D6D` | 2112 | 1555 | 2064 | 2064 |
+| `OVL_006F_22D5` | 1320 | 477 | 477 | 1320 |
+| Total | 16664 | 8640 | 15719 | 16562 |
+
+All 843 prior `OVL_006F_22D5` failures became equal (`440` probe-first, `401`
+choices-first, `2` state-first), while the 477 prior matches and all six other
+IDs' raw hashes, per-seed hashes, outcomes, offsets, and failures remained
+unchanged from the calendar-only predecessor.
+
+Supplemental `cal2` (actual typed `rest.c` vs readable `007D:03D5`/`02F2`,
+not additive case credit): `7785` paired calls (`3876` carrying into the next
+word), `8854` neither, and `25` reference-only clock calls (`12` column `1`,
+`13` column `2`, postcondition mask `261`) within the `0D6D` decision
+differences.
+
+### Remaining differences and limits
+
+- `102` differences remain per mode, with no exceptions granted:
+  - `OVL_0068_0989`: `54` mode-0 stack-residue result differences (first seed
+    `135`: preseeded inactive key `71` vs initialized `0`).
+  - `OVL_0068_0D6D`: `48` injected decision-field differences (first seed
+    `260`, offset `69`; includes the `25` reference-only clock calls above).
+- Separate `src/game/encounters/effects.c` (`OVL_001C_2AC1`) clock repair is
+  not included here.
+- These results do not claim whole-file parity, true effect-countdown
+  mutations, full runtime bridge equivalence, filesystem/save/quit execution,
+  or end-to-end gameplay equivalence.
