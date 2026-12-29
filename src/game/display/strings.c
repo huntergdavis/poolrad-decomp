@@ -44,10 +44,14 @@ void remove_matching_slices(const char *source, const char *pattern, char *out, 
     /* Matches original unsigned byte subtraction: if pat_len > src_len the bound wraps. */
     uint8_t scan_end = (uint8_t)((src_len - pat_len) + 1u);
 
-    for (uint8_t pos = 1; pos <= scan_end; pos++) {
-        copy_substring(working, pos, pat_len, slice, sizeof(slice));
-        if (strings_equal(slice, pat))
-            delete_substring(working, pos, pat_len);
+    if (scan_end >= 1) {
+        for (uint8_t pos = 1; ; pos++) {
+            copy_substring(working, pos, pat_len, slice, sizeof(slice));
+            if (strings_equal(slice, pat))
+                delete_substring(working, pos, pat_len);
+            if (pos == scan_end)
+                break;
+        }
     }
 
     copy_bounded_string(out, out_size, working);

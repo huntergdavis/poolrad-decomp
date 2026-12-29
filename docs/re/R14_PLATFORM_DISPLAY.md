@@ -314,3 +314,49 @@ unchanged from `6db1d65b` and `bf871d01`):
   coverage, strict credit, or callable-denominator changes.
 - Separate exact-head commit and PR review gates remain required. No checker
   registration, CI change, header edit, or other source change is included.
+
+## Display strings follow-up: forward-scan loop termination
+
+All earlier frozen and historical evidence above is preserved verbatim. This
+change updates `src/game/display/strings.c` only (SHA-256
+`65340ad1526d9b6149eb37778caefcaa822d859f3b568faf98d69a5363d2feb4` to
+`e21cdcb3aa0e1e51d208c2c4b718e89c90583eb32e952f152042ab898ad259ee`, blob
+`bbd7cd4ae784768faa5cec65b7993264b8706753`; candidate manifest
+`942063c943e894f8c938d18419710072b0a0272ec32d59e65be495d3a8cda019`) against
+`fae9c2da4765d0cf64908e76c8762ee4d02677cb` and readable reference
+`dab5bba905ccd3109101f89109940c80b8040d99`.
+
+### Static loop fix (`RES_0802_0356` and `RES_0802_0425`)
+
+- `remove_matching_slices` retains `uint8_t scan_end = (uint8_t)((src_len - pat_len) + 1u);`,
+  matching the original unsigned byte subtraction and modulo-256 wrap.
+- Previously, `for (uint8_t pos = 1; pos <= scan_end; pos++)` could not
+  terminate when `scan_end == 255` (for example lengths `1/3` and `255/1`, or
+  `254/0` when `pat_len == 0`).
+- The updated loop guards entry with `if (scan_end >= 1)` (explicit zero skip)
+  and breaks on `if (pos == scan_end)` before `pos++` (inclusive `1..255` with
+  no wrap at `255`), matching
+  `src/game/display/remove_matching_text_slices_with_forward_scan.c:75-109`
+  (lines 100-108). This closes both former wraparound holds for
+  `RES_0802_0356` and its caller `RES_0802_0425` (`clean_and_uppercase_name`)
+  **statically only** (review manifest
+  `05e5f4ba75e46dde899882f21f21a72e18dc7e06d5afdd8111d6bce68a601adf`).
+
+### Regression summary (`O0` and `O2`, seal `e5902cca55fc13272507ec64f96590361b6c2cadc366728fbbe44dff7aa72915`)
+
+Five ledger IDs mapping to three native functions (three `format_decimal`
+variants: `RES_00BA_1037` unsigned 8-bit, `RES_00BA_1073` unsigned 16-bit,
+`RES_00BA_10AD` signed 32-bit; plus `RES_0802_0356` `remove_matching_slices`
+and `RES_0802_0425` `clean_and_uppercase_name`) each matched **168/168** per
+mode (**840/840 per mode** total) against
+`dab5bba905ccd3109101f89109940c80b8040d99`.
+
+### Limits
+
+- `RES_0802_0356` repeats six short texts (1-11 bytes) with a single-character
+  pattern; `RES_0802_0425` uses synthetic ten-byte single-character filters.
+- **Neither `scan_end == 0` nor `scan_end == 255` was exercised dynamically**;
+  zero-skip and `255` termination are established statically only.
+- No DOS parity, integrated `save.c` route parity, embedded-NUL or non-C-locale
+  parity, full-input parity, strict credit, or callable-denominator change is
+  claimed. Prior hold/stop records are preserved separately.
