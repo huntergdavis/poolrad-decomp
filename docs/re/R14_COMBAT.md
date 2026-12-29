@@ -113,3 +113,87 @@ false positives: one item-metadata byte in stats, one in targets, and
 four terrain-class masks. None writes CPU FLAGS; no instruction agreement
 or original-byte branch scan is claimed. Independent exact-head review
 is still required.
+
+## Horizontal pair right-edge wrap repair
+
+At base `39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad` (byte-identical on
+`6db1d65bcf55f7f977cce672a143e8e770bbf01b`, `src/game/combat/terrain.c`
+SHA-256 `309f94b5cf75f24b133344cfa4c4609830c0789cb2b4163e44339e758f0871f2`),
+both horizontal right-byte writes clipped at `x == GRID_WIDTH - 1` (`49`):
+`place_horizontal_terrain_pair` (original lines 176-177) and
+`stamp_diagonal_terrain` (original lines 206-208). Relative to the readable
+C reference `dab5bba905ccd3109101f89109940c80b8040d99`
+(`src/game/combat/store_horizontal_grid_pair_and_increment_counter.c` and
+`src/game/combat/roll_to_stamp_diagonal_grid_pairs.c`), legal diagonal
+start column `26` reaches `(x, y) = (49, 23)`, where the reference widens
+and writes flat terrain offset `23 * 50 + 49 + 1 = 1200` (`terrain[24][0]`):
+`53` (`H_PAIR_RIGHT`) or `51` (`DIAG_RIGHT`).
+
+This commit replaces `src/game/combat/terrain.c` with SHA-256
+`73545bf474d39b5d10da3ef4026553f95e3a2899c818af043807c65ac85c0e02` (Git blob
+`f9f926b2ac17ff5277772588b01e9b488bd085c8`; patch SHA-256
+`33b573bfcc2eeffa769b6494a1694270eacc3ff6b0005a01bbe0664d480d5d81`), adding
+`static void write_right_terrain_tile(struct grid *grid, int x, int y, uint8_t tile)`
+for both right-byte sites only:
+
+- For `x >= -1 && x < GRID_WIDTH - 1`, writes `grid->terrain[y][x + 1] = tile`.
+- For `x == GRID_WIDTH - 1 && y + 1 < GRID_HEIGHT`, writes `grid->terrain[y + 1][0] = tile`.
+- Never subscripts column `50`, never writes past row `GRID_HEIGHT - 1`, and
+  does not flatten across subarray boundaries.
+- Updates the stale clipping comment in `stamp_diagonal_terrain` and the
+  summary comment on `place_horizontal_terrain_pair`. Public signatures,
+  `if (y >= 0 && y < GRID_HEIGHT)`, `x == -1` right-only behavior, `x < -1`,
+  `x >= GRID_WIDTH`, and `(49, 24)` exclusions, left-byte stores, pair
+  counter increment, RNG calls, and call order are unchanged.
+
+Differential bench counts are per optimization mode (`-O0` and `-O2`,
+identical observations per mode) against base
+`39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad` and readable reference
+`dab5bba905ccd3109101f89109940c80b8040d99` (original discrepancy seal
+`8140d8f8`, repair re-bench seal `40e2ce60`):
+
+- Terrain (7 IDs): `933 / 938` -> `938 / 938` equal cases per mode. All
+  `933` prior equal cases (including `928` original and `5` added controls)
+  are unchanged; only the `5` previously failing cases changed, each with
+  zero differing cells across all `1,250` terrain bytes and matching ordered
+  calls, streams, and results:
+  - `OVL_0033_0B97` (`257 / 258` -> `258 / 258`): seed `257` at `(49, 23)`,
+    cell `1200` `23` -> `53` (readable `53`), pair count `1 / 1`, no draws,
+    RNG `49652`.
+  - `OVL_0033_0BDE` (`34 / 36` -> `36 / 36`): seeds `32` / `33` (initial
+    `630` / `13754`), cell `1200` `23` -> `51` / `53` (readable `51` / `53`),
+    `27` / `26` calls, `31` / `30` draws, final seeds `4103820049` /
+    `3098597300`.
+  - `OVL_0033_11B4` (`34 / 36` -> `36 / 36`): same seeds `32` / `33`; prior
+    `549` / `501` differing cells (call traces diverged at bytes `13864` /
+    `13897`) now `0` differing cells, cell `1200` `51` / `53`, `3595` / `3575`
+    calls, `3599` / `3579` draws, final seeds `2185132385` / `3757242777`.
+- Overall closure re-bench (29 unique IDs compiling `terrain.c`, **not**
+  additive with earlier receipts or `KEEP29`/`KEEP29b` totals): `26` equal,
+  `5,514` equal cases per mode, `0` different, `3` aborted/unscored:
+  - Terrain: `7` IDs, `938 / 938`
+  - Walls: `8` IDs, `2,688 / 2,688` (including `128` `OVL_0033_0810`)
+  - Placement: `5` IDs, `1,440 / 1,440`
+  - Battle: `6` of `9` IDs scored, `448 / 448` (`256` + `192`); all
+    non-terrain observation and summary hashes unchanged.
+  - Unchanged `3` unscored Battle aborts (unrelated): `OVL_002F_007A`,
+    `OVL_0033_1244`, and `OVL_0033_1E31` (runner exit `-6`, unbound
+    `load_tile_set_block`).
+
+All re-bench runs used `39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad`, not a
+separate run on `6db1d65bcf55f7f977cce672a143e8e770bbf01b`. Between those
+commits only `src/game/display/party.c`, `src/game/display/tiles.c`,
+`src/game/party/character.c`, `src/game/party/order.c`, and
+`src/game/party/roster.c` changed under `src/` and `include/`; none is
+compiled in the scored Combat closures above.
+
+Limits and exclusions: these receipts cover the exercised scripted
+boundaries only and make no claim of production gameplay equivalence, real
+map frequency, arbitrary out-of-grid coordinates, final-row overflow,
+invalid pointers or aliasing, arbitrary tile properties, non-current game
+state, or full function/whole-file parity. Existing bounds and exclusions
+remain unchanged (including deterministic `0` for unmatched class bytes in
+`OVL_0033_08A4` vs original stack residue, static guards outside valid
+pairs in `OVL_0033_0B97`, and the `3` unscored Battle aborts, which are not
+proof of equality). Two non-author exact-head gates remain pending; no
+credit or accounting change is made here.
