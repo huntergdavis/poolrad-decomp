@@ -386,8 +386,8 @@ void initialize_startup_windows_and_assets(void)
     clear_status_row();
     print_text_at(0, 24, 10, game_text(TEXT_STARTUP_LOADING_BANNER));
 
-    update_palette_register(PALETTE_INDEX_A, PALETTE_COLOR_A);
-    update_palette_register(PALETTE_INDEX_B, PALETTE_COLOR_B);
+    load_symbol_set(4, 202);
+    load_symbol_set(0, 203);
 
     load_bitmap_object_from_archive(game_text(TEXT_STARTUP_BITMAP_ASSET_NAME),
                                     1, 0, 0, &startup_picture_pair_a);
@@ -396,7 +396,7 @@ void initialize_startup_windows_and_assets(void)
 
     for (uint8_t i = 0; i < STARTUP_PICTURE_COUNT; i++) {
         load_picture_pair(game_text(TEXT_STARTUP_PICTURE_ASSET_NAME),
-                                    i, (uint8_t)(i + STARTUP_PICTURE_FIRST_SLOT));
+                                    (uint8_t)(i + STARTUP_PICTURE_FIRST_SLOT), i);
     }
     load_picture_pair(game_text(TEXT_STARTUP_PICTURE_ASSET_NAME),
                                 STARTUP_PICTURE_LAST_PAIR, STARTUP_PICTURE_LAST_PAIR);
@@ -426,9 +426,10 @@ void gate_title_screen_palette(void)
     blit_bitmap_to_video(0, 0, &title_bitmap);
     draw_title_animation_step(TITLE_ANIMATION_STEP);
 
-    if (title_gate_enabled == 0) {
+    if (fast_mode_flag == 0) {
         strncpy(archive_base_path, saved_path, sizeof(archive_base_path) - 1);
         archive_base_path[sizeof(archive_base_path) - 1] = '\0';
+        release_bitmap_object(&title_bitmap);
         return;
     }
 

@@ -43,7 +43,7 @@ void enter_main_program(void)
     runtime_command_arg(1, arg1, sizeof(arg1));
     if (strcmp(arg1, game_text(TEXT_STARTUP_SKIP_TITLE_ARG)) != 0) {
         gate_title_screen_palette();
-        draw_title_credits();
+        prompt_startup_code_word();
     }
 
     dispatch_main_party_menu(&current_game);
