@@ -182,14 +182,14 @@ void dispatch_item_spell_and_consume(struct game_state *game, struct item *item,
         return;
     }
 
-    if (game->mode == MODE_COMBAT && game->party.active->active_in_combat == 0)
+    if (game->mode == MODE_COMBAT && game->party.active->automatic_turn == 0)
         draw_combat_view_layout();
 
     if (spell_level_override_flag != 0)
         show_item_use_text(game, item, &spell_id);
 
     spell_level_override_flag = 1;
-    dispatch_selected_spell(spell_id, game->party.active->active_in_combat != 0, 0, ended_turn);
+    dispatch_selected_spell(spell_id, game->party.active->automatic_turn != 0, 0, ended_turn);
     spell_level_override_flag = 0;
 
     if (game->mode == MODE_COMBAT && spell_table[spell_id].usable_in_combat != 0)
