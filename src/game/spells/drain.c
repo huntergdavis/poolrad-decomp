@@ -73,8 +73,8 @@ static void show_level_drain_message(struct character *target, uint8_t levels)
     }
 
     char message[128];
-    snprintf(message, sizeof(message), "%s%s%s",
-             count_text, game_text(TEXT_DRAIN_PREFIX), suffix);
+    snprintf(message, sizeof(message), "%s%s",
+             game_text(TEXT_DRAIN_PREFIX), suffix);
     show_character_message(target, message, DRAIN_MESSAGE_COLOR, 1);
 }
 
@@ -155,8 +155,8 @@ void apply_linked_level_drain(const struct character *attacker, uint8_t levels)
 static bool find_restorable_class_slot(struct character *target, uint8_t *slot_out,
                                        uint32_t *xp_out)
 {
-    int8_t best_level = INT8_MAX;
-    uint32_t best_xp = UINT32_MAX;
+    int8_t best_level = 13;
+    uint32_t best_xp = 10000000;
     uint8_t best_slot = 0;
     bool found = false;
 
@@ -180,7 +180,7 @@ static bool find_restorable_class_slot(struct character *target, uint8_t *slot_o
     }
 
     *slot_out = best_slot;
-    *xp_out = best_xp;
+    *xp_out = found ? best_xp : UINT32_MAX;
     return found;
 }
 

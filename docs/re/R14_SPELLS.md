@@ -152,3 +152,59 @@ gameplay claim is added. All `4 + 6` whole-ID holds remain open:
   - `OVL_0086_206F`: no eligible corpse; conversion, attachment, and coordinate order untested.
   - Additionally for supported `OVL_0086_11DD`: the fixture checks a stable target slot
     only; the original reloads the live slot before dispatch, which is not modeled if rewritten.
+
+## Targeted `drain.c` defined-case repairs
+
+Two minimal repairs were applied to `src/game/spells/drain.c` on
+`c81d4efe994d24c70350d391f82e73c92af5437c` (5 changed lines total;
+`drain.c` was unchanged from `39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad`,
+tested SHA-256 `60b8837d659b3cdf8784f50837c16b3b5f5c0fe2ad7ffdba05857f8310d7eeb9`):
+
+- `show_level_drain_message` (lines 76–77): format `"%s%s"` with
+  `game_text(TEXT_DRAIN_PREFIX)` and `suffix` instead of
+  `count_text`, `TEXT_DRAIN_PREFIX`, `suffix`, eliminating the uninitialized
+  `count_text` read when `levels <= 1` and duplicate count/suffix when
+  `levels > 1`.
+- `find_restorable_class_slot` (lines 158–159, 183): initialize
+  `best_level = 13` (`0x0D`, keeping `level + 1` in bounds for
+  `class_level_xp_table[8][15]`) and `best_xp = 10000000` (`0x00989680`,
+  replacing `UINT32_MAX`, which compared as signed `-1` and discarded all
+  positive XP candidates), while preserving `*xp_out = found ? best_xp : UINT32_MAX`
+  so the caller's no-selection fallback does not export `10000000` XP.
+
+### Scripted defined-case results (`-O0` and `-O2`)
+
+The tested run replaced only `src/game/spells/drain.c` on
+`39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad` against the readable C reference at
+`dab5bba905ccd3109101f89109940c80b8040d99` (seal prefix `4db678e9`). All five
+paired-output digests matched across `-O0` and `-O2` (coverage: `-O0` `130/136`
+lines, `52/64` edges; `-O2` `137/143` lines, `57/72` edges):
+
+| ID | Function | Defined cases per mode (`-O0` / `-O2`) | Prior historical hold status |
+| --- | --- | ---: | --- |
+| `OVL_0038_2002` | `select_drain_class_slot` | `96/96` | Unchanged; eligible in-range/disjoint only |
+| `OVL_0038_2122` | `apply_level_drain` (`arg=0/1/2`) | `99/99` (`3` zero, `48` one, `48` two) | Formatter HOLD cleared for defined cases |
+| `OVL_0038_23A4` | `apply_linked_level_drain` (`passes=1`) | `96/96` | Inherited formatter HOLD cleared for valid linked target |
+| `OVL_0038_23C2` | `apply_linked_level_drain` (`passes=2`) | `96/96` | Inherited formatter HOLD cleared for valid linked target |
+| `OVL_0086_2C43` | `restore_drained_level` | `113/113` (`0..104`, `106..113`; `32` zero-drain, `81` active restores, `89` rule calls) | Eligible defined cases supported; `#2520` HOLD retained below |
+| **Total** | **5 IDs / 4 functions** | **`500/500`** | **Defined returning cases only** |
+
+Note that `c81d4efe994d24c70350d391f82e73c92af5437c` changed unrelated game
+paths; this evidence is from the pinned `39d9f5f2` replacement run, and no
+standalone build, test, bench, or replay was executed for this commit.
+
+### Retained holds and limits
+
+- **`#2520` HOLD retained for `OVL_0086_2C43` seeds `105`, `114`, and `115`**:
+  seed `105` (level `14`) and retained-index / no-slot probes `114` and `115`
+  were deliberately excluded. The reference updates its selected index only on
+  acceptance and later reads that frame byte; `restore_drained_level` ignores
+  `false` and uses slot `0` / `UINT32_MAX`. No no-slot or retained-index
+  outcome is tested, claimed, or inferred.
+- **Scripted boundary only**: returning seeded service stubs are compared; this
+  does not establish live update, rebuild, status, spell-rule, or text-provider
+  behavior, `2002` sentinel/no-selection/frame-residue handling, `2122` zero
+  divisor or arbitrary drain counts, `23A4`/`23C2` DOS stack cleanup or invalid
+  pointers, nonreturning callbacks, aliasing, DOS residue, gameplay,
+  real-provider, device, or full parity. All prior `items.c` and `control.c`
+  holds above remain unchanged. No checker credit is added.
