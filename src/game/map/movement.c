@@ -23,9 +23,11 @@ enum {
     MESSAGE_AREA_RIGHT = 38,
     MESSAGE_AREA_BOTTOM = 22,
     TIME_COLUMN_3D_STEP = 1,
-    TIME_COLUMN_TILE_STEP = 12,
-    TIME_STEPS_TILE_MOVE = 3,
-    TIME_STEPS_SEARCH = 2,
+    TIME_COLUMN_3D_STEP_ALT = 2,
+    TIME_COLUMN_SEARCH = 2,
+    TIME_COLUMN_TILE_STEP = 3,
+    TIME_STEPS_SEARCH = 1,
+    TIME_STEPS_TILE_MOVE = 12,
     FLAG_SEARCH_ACTIVE = 2,
     LOADED_PICTURE_EMPTY = 0xFF
 };
@@ -43,14 +45,28 @@ static int8_t wrap_map_edge(int value)
 /* Prompt to change disks or save and quit when the target area file is missing. */
 void prompt_area_transition(struct game_state *game, const char *area_name)
 {
-    char prompt[64];
+    enum { AREA_NAME_LIMIT = 40, AREA_PROMPT_LIMIT = 40 };
+    char local_name[AREA_NAME_LIMIT + 1];
+    char prompt[AREA_PROMPT_LIMIT + 1];
     uint8_t extended = 0;
 
-    if (probe_file_exists(area_name))
+    /* Copy at most 40 bytes before probing, matching OVL_006F_22D5 string[40]. */
+    size_t name_len = 0;
+    while (name_len < AREA_NAME_LIMIT && area_name[name_len] != '\0')
+        name_len++;
+    memcpy(local_name, area_name, name_len);
+    local_name[name_len] = '\0';
+
+    if (probe_file_exists(local_name))
         return;
 
-    snprintf(prompt, sizeof prompt, "%s%u",
-             game_text(TEXT_AREA_DISK_PROMPT), (unsigned)game->resource_file);
+    /* OVL_006F_22D5 formats resource_file with width 0 into string[1]: first decimal digit. */
+    unsigned first_digit = game->resource_file;
+    while (first_digit >= 10u)
+        first_digit /= 10u;
+
+    snprintf(prompt, sizeof prompt, "%s%c",
+             game_text(TEXT_AREA_DISK_PROMPT), (char)('0' + first_digit));
     uint8_t key = run_prompted_key_menu_with_wrapping_highlight(
         game_text(TEXT_AREA_TRANSITION_KEYS), prompt,
         KEY_PROMPT_ATTR_A, KEY_PROMPT_ATTR_B, KEY_PROMPT_ATTR_C,
@@ -60,10 +76,21 @@ void prompt_area_transition(struct game_state *game, const char *area_name)
         return;
 
     struct party *party = &game->party;
-    int prev_x = party->x - step_delta_x[party->facing];
-    int prev_y = party->y - step_delta_y[party->facing];
-    party->x = wrap_map_edge(prev_x);
-    party->y = wrap_map_edge(prev_y);
+    /* OVL_006F_22D5 subtracts modulo 256, then tests signed byte < 0 (-> 15) and > 15 (-> 0). */
+    uint8_t prev_x = (uint8_t)((uint8_t)party->x - (uint8_t)step_delta_x[party->facing]);
+    uint8_t prev_y = (uint8_t)((uint8_t)party->y - (uint8_t)step_delta_y[party->facing]);
+    if (prev_x >= 128u)
+        party->x = MAP_SIZE - 1;
+    else if (prev_x > MAP_SIZE - 1)
+        party->x = 0;
+    else
+        party->x = (int8_t)prev_x;
+    if (prev_y >= 128u)
+        party->y = MAP_SIZE - 1;
+    else if (prev_y > MAP_SIZE - 1)
+        party->y = 0;
+    else
+        party->y = (int8_t)prev_y;
 
     restore_resource_file();
     save_game_to_selected_slot();
@@ -152,9 +179,10 @@ void commit_wrapped_party_step(struct game_state *game)
 
     party->cell = (uint8_t)map_special(&game->map, party->x, party->y);
 
-    /* Bit 0 of variables.unknown_b[8] doubles the time step; meaning not known yet. */
-    uint8_t steps = (game->encounter.variables.unknown_b[8] & 1u) ? 2 : 1;
-    advance_calendar_time_column_in_steps(TIME_COLUMN_3D_STEP, steps);
+    /* Bit 0 of variables.unknown_b[8] selects calendar column 2 instead of 1 (still 1 step); meaning not known yet. */
+    uint8_t time_column = (game->encounter.variables.unknown_b[8] & 1u)
+        ? TIME_COLUMN_3D_STEP_ALT : TIME_COLUMN_3D_STEP;
+    advance_calendar_time_column_in_steps(time_column, 1);
 }
 
 /* Return true if the overland tile prevents movement entirely. */
@@ -235,7 +263,7 @@ static void toggle_search_mode_bit(struct game_state *game)
 static void trigger_search_action(struct game_state *game, bool *done)
 {
     game->encounter.variables.unknown_b[8] |= FLAG_SEARCH_ACTIVE;
-    advance_calendar_time_column_in_steps(TIME_COLUMN_3D_STEP, TIME_STEPS_SEARCH);
+    advance_calendar_time_column_in_steps(TIME_COLUMN_SEARCH, TIME_STEPS_SEARCH);
     game->encounter.next_instruction = game->encounter.entries.search;
     *done = true;
 }
