@@ -156,3 +156,43 @@ from `e396b2f1df462b5ac31817944de35f7a56777828` is byte-identical
 it distinct from production `src/game/map/bash_door.c` in censuses keyed by
 basename. The imports retain the source authors without bringing in unrelated
 history.
+
+## Successor cleanup: `OVL_03BD_10C7` effective-type fix (2026-12-29 PST)
+
+This dated successor section preserves all earlier evidence above verbatim and
+documents the single-file C11 effective-type correction in
+`src/game/map/geometry.c` (commit `2382f0bc4d6c330a72c8f60f68cc72df641ed77d`
+on base `2ef32a739e0385a1ee016a3c4e21cffd376941f8`; `#2542` is separate).
+
+- Change (`src/game/map/geometry.c:141-142`, `load_3d_map_geometry`,
+  `OVL_03BD_10C7`): replaced `free_aligned_block((void **)&buffer, size);` with
+  a genuine local `void *to_free = buffer; free_aligned_block(&to_free, size);`
+  (matching the existing idiom at lines 263-264). This removes the C11 `uint8_t *`
+  through `void **` aliasing cast while keeping `buffer` as `uint8_t *` for
+  `load_numbered_dax_block`, the same logical `size`, allocation, copy, and
+  call/effect order. File SHA-256 changed from
+  `9a36c58707e03bf97f6c96d0bb7146e1f61cc1180420cb637b5fa8e6e9e53a2b` (blob
+  `31a91c837d292b36b983c8d8d891bc85c289c368`) to
+  `d948c7464e7193da3b2b38959ab97344c41e7955d753b5c94199e4bd8ac2b0be` (blob
+  `cd441330597a9a525aaf9f0207a38fac34eebcd6`).
+- Independent review (`6f05dc23`): seal
+  `6f05dc237fdd1b34fe43f0bbf1ba984db4257d11ae2797cb1ee1c746ed3b620c`
+  (`REPORT.md`
+  `4d250e7c4c5890ed744880c2b33e4e1c37373446bc430829bf9b5d1522115cfd`,
+  `findings.tsv`
+  `681bf37893c6294c03246b6e6a1a9dbf0c89378173627cc09841eef8ea7dc565`): 7/7
+  geometry rows `SUPPORTED`, 0 `HOLD`, no `BLOCKER` for this narrow cleanup.
+- Independent whole-file bench (`aa2d68c0`): seal
+  `aa2d68c09d6c8623c14933b675bf5ad11c074f7d645322e13bca50108baad2d7` (`REPORT.md`
+  `40c16c76c0327dc5afb86b4ee819b916d75a81b81844d1d5b6b1e7e23d5bced0`) against
+  readable reference `dab5bba905ccd3109101f89109940c80b8040d99`, using the
+  retained `O2` run and the single `O0` recovery run (excluding the lost first
+  `O0` collection failure). Each mode (not pooled) matched 7/7 IDs,
+  `16388/16388` cases: `OVL_03BD_10C7` `256/256` (valid 1026-byte blocks,
+  resource digits `1`-`9`), `OVL_03BD_031F` `324/324`, `OVL_03BD_0350`
+  `3888/3888`, `OVL_03BD_047B` `3888/3888`, `OVL_03BD_057A` `3888/3888`,
+  `OVL_0025_0482` `3888/3888`, `OVL_0038_0CC3` `256/256`.
+- Limits and scope: synthetic services only; no malformed-size/returning-quit
+  coverage, real allocator, integrated caller (`encounters/script.c:130`,
+  `save/save.c:414`), dependent build rerun, or original executable claim. No
+  roster, path, or credit change is included.
