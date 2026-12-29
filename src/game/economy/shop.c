@@ -10,9 +10,6 @@ enum {
     GAME_MODE_SHOP = 1,
     GOLD_PER_PLATINUM = 5,
     SHOP_LABEL_WIDTH = 30,
-    STACK_SALE_DIVISOR = 20,
-    SPECIAL_STACK_TYPE_A = 73,
-    SPECIAL_STACK_TYPE_B = 28,
     MENU_ATTR_HIGHLIGHT = 13,
     MENU_ATTR_DIM = 10,
     MENU_ATTR_TEXT = 15,
@@ -76,14 +73,10 @@ static uint16_t item_sale_price(const struct item *item)
     if (item->stack_count <= 1)
         return price;
 
-    /* Original bug: tests item->type against two different constants with AND instead of OR,
-     * so the unscaled branch can never trigger and stack sales always divide by 20. */
-    bool direct_multiply = (item->type == SPECIAL_STACK_TYPE_A &&
-                            item->type == SPECIAL_STACK_TYPE_B);
+    /* The source checks both 73 (0x49) and 28 (0x1C); this path always
+     * divides the low 16 bits of the scaled product by 20. */
     uint16_t scaled = (uint16_t)((uint32_t)item->stack_count * (uint32_t)price);
-    if (!direct_multiply)
-        scaled = (uint16_t)(scaled / STACK_SALE_DIVISOR);
-    return scaled;
+    return (uint16_t)(scaled / 20);
 }
 
 /* Build a temporary menu_node list mirroring the formatted shop item labels. */
