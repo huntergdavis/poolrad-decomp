@@ -138,7 +138,8 @@ void load_3d_map_geometry(struct game_state *game, uint8_t slot)
     cursor += MAP_PLANE_SIZE;
     memcpy(game->map.doors, cursor, MAP_PLANE_SIZE);
 
-    free_aligned_block((void **)&buffer, size);
+    void *to_free = buffer;
+    free_aligned_block(&to_free, size);
     /* Meaning not known yet; distinct from area.map_number and map.id. */
     game->encounter.area.unknown_a[197] = slot;
 }
