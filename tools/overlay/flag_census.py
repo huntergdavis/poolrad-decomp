@@ -21,7 +21,7 @@ import re
 import sys
 from pathlib import Path
 
-from model_sources import SOURCE_ROOTS, model_files
+from model_sources import SOURCE_ROOTS, census_files
 
 ROOT = Path(__file__).resolve().parents[2]
 TSV = ROOT / "docs/re/FLAG_SEMANTICS_CENSUS.tsv"
@@ -88,7 +88,7 @@ def digest_of(body, env):
 
 def helpers(root=ROOT):
     """Yield (file name, function name, body, hash) for every flag-writing function (static or not)."""
-    for path in model_files(root):
+    for key, path in census_files(root):
         text = path.read_text()
         env = macro_env(path, root)
         for m in sorted(list(FUNCTION.finditer(text)) + list(PUBLIC.finditer(text)), key=lambda x: x.start()):
@@ -98,7 +98,7 @@ def helpers(root=ROOT):
                 i += 1
             body = text[m.start():i]
             if WRITES_FLAGS.search(body):
-                yield path.name, m.group(1), body, digest_of(body, env)
+                yield key, m.group(1), body, digest_of(body, env)
 
 
 def groups(root=ROOT):
