@@ -63,3 +63,66 @@ matches at O0 and **0/48** at O2 (#2523). That row is pending audit and is not
 claimed equal; no visual or general equality is claimed. Receipt reconciliation
 is tracked in #2521. There is no new checker registration, callable-denominator
 change, or strict-credit delta.
+
+## Display follow-up: archive arguments and status box text
+
+This follow-up preserves all frozen evidence recorded above verbatim and documents
+two single-call fixes landed on top of `39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad`
+in commit `b09d42b9bf3f431d1511db251b4b55ec0f8b4710` (tree
+`ccd258ce0de31f973c712ced1c216769d0c1b90f`):
+
+- `src/game/display/tiles.c` (`OVL_03CE_0022`, `load_tile_set_block`, #2523):
+  changed line 34 from `load_bitmap_from_archive(&temp, 0, 1, 0, name_buf);` to
+  `load_bitmap_from_archive(&temp, 0, 0, 1, name_buf);`. In the
+  `match_color, create_flags, archive_id` parameter order declared by
+  `src/game/display/display.h` and implemented by `RES_0464_0111`
+  (`src/game/display/load_bitmap_object_from_archive_block.c`), this matches
+  the `1, 0, 0` pushes before the slot pointer in
+  `dab5bba905ccd3109101f89109940c80b8040d99:src/game/display/load_picture_block_into_24x24_tile_set.c`
+  lines 86-93. File SHA-256 changed from
+  `da4350e6ae7bf116096b76bfdf00cfc62ee121565e40dec44b5cba77122ab104` (blob
+  `8bbe05a3538ef8ea9b54128c5f64ee8f2998ad5e`) to
+  `84c3f7be2cdea1416a9c9b6a3e046842b6ab1ecda28715d6599b99af3b06db0d` (blob
+  `145d029ea6d387100e947db56a06998479a5912f`).
+- `src/game/display/party.c` (`RES_00BA_09E3`, `draw_combatant_status_box`):
+  changed line 140 from `show_character_message(combatant, "", row, 0);` to
+  `show_character_message(combatant, game_text(TEXT_COMBATANT_NAME_SPACE), row, 0);`.
+  This restores the existing catalog lookup at
+  `src/game/common/text_locations.inc:733` (`RESIDENT`, offset `0x01569`,
+  length `1`) matching the copy from `CS:09C9` in
+  `dab5bba905ccd3109101f89109940c80b8040d99:src/game/display/draw_combatant_status_box.c:63`;
+  no literal game text is added. File SHA-256 changed from
+  `8e85d5bec8efece485f6eef4f3e44914e2fa87305e6d78e73362ab119bce7758` (blob
+  `ecdd4043c368842d9d7b8ac69b144c2dbda9b044`) to
+  `2d4c89e396c7e7d366081d745676ba8748d8b934c4efc81092b9ea33fe05844f` (blob
+  `9b5447c79fe172fe341dd06e6d97db00609e7d0c`).
+
+### Expanded scripted bench summary (per mode, `O0` and `O2`)
+
+Measured against `dab5bba905ccd3109101f89109940c80b8040d99` and recorded in
+`expanded.tsv` (SHA-256
+`30f6fa33a4bce5a0f5ab0722da689414d22fa73ca3c9c125613ac9d5184609e8`) and
+`expanded.sha256` (SHA-256
+`dd9627643449c04b38da0210270c2544352c9e41558854f15a51acdf20db1b9e`). Counts are
+identical at `O0` and `O2` per mode:
+
+| File | IDs | Baseline (`39d9f5f2`) | Fixed (`b09d42b9`) | Target ID change |
+| --- | ---: | ---: | ---: | --- |
+| `display/party.c` | 5 | 672/736 | 736/736 | `RES_00BA_09E3`: 0/64 to 64/64 |
+| `display/tiles.c` | 7 | 288/336 | 336/336 | `OVL_03CE_0022`: 0/48 to 48/48 |
+| `display/strings.c` | 5 | 840/840 | 840/840 | unchanged |
+
+The earlier `592/592` repair subset (`display/party.c` `256` plus
+`display/tiles.c` `336`) overlaps these expanded totals and is **not additive**.
+The baseline `OVL_03CE_0022` expanded run records `archive metadata added`
+(retaining all 48 first differences at offset 10); the fixed run matches 48/48
+with `subset_raw = same`.
+
+### Scope and limits
+
+These results cover the scripted cases above only and do not establish
+whole-file parity, live rendering parity, executable replay parity, or allocator
+parity. Uncovered boundaries include cursor handling, string/name termination
+edge cases, and multi-digit archive-ID formatting paths. No checker
+registration, callable-denominator change, strict-credit delta, CI edit, or
+other C change is included.

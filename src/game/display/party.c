@@ -137,7 +137,7 @@ void draw_combatant_status_box(const struct character *combatant)
     clear_display_rectangle(BOX_LEFT, BOX_TOP, BOX_RIGHT, BOX_BOTTOM, CLEAR_LAYER_FRAME);
 
     uint8_t row = 1;
-    show_character_message(combatant, "", row, 0);
+    show_character_message(combatant, game_text(TEXT_COMBATANT_NAME_SPACE), row, 0);
     row++;
 
     print_text_at(BOX_LEFT, (uint8_t)(row + 1u), COLOR_NORMAL, game_text(TEXT_COMBATANT_HP_LABEL));
