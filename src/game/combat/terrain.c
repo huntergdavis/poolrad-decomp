@@ -167,14 +167,24 @@ void vary_eligible_terrain(struct game_state *game)
     }
 }
 
-/* Place a horizontal two-tile feature within bounds and count the pair once. */
+/* Write a horizontal pair's right tile for an in-range row y, wrapping explicitly
+ * from the last column to [y + 1][0] when a next row exists. */
+static void write_right_terrain_tile(struct grid *grid, int x, int y, uint8_t tile)
+{
+    if (x >= -1 && x < GRID_WIDTH - 1)
+        grid->terrain[y][x + 1] = tile;
+    else if (x == GRID_WIDTH - 1 && y + 1 < GRID_HEIGHT)
+        grid->terrain[y + 1][0] = tile;
+}
+
+/* Place a horizontal two-tile feature within the grid, wrapping the right tile
+ * to the next row when valid, and count the pair once. */
 void place_horizontal_terrain_pair(struct grid *grid, int8_t x, int8_t y, uint8_t *pairs)
 {
     if (y >= 0 && y < GRID_HEIGHT) {
         if (x >= 0 && x < GRID_WIDTH)
             grid->terrain[y][x] = H_PAIR_LEFT;
-        if (x + 1 >= 0 && x + 1 < GRID_WIDTH)
-            grid->terrain[y][x + 1] = H_PAIR_RIGHT;
+        write_right_terrain_tile(grid, x, y, H_PAIR_RIGHT);
     }
     *pairs = (uint8_t)(*pairs + 1);
 }
@@ -203,9 +213,8 @@ void stamp_diagonal_terrain(struct game_state *game)
     for (int y = 0; y < GRID_HEIGHT && start + y < GRID_WIDTH; y++) {
         int x = start + y;
         grid->terrain[y][x] = DIAG_LEFT;
-        /* Guarded against row wrap present in the original flat array write. */
-        if (x + 1 < GRID_WIDTH)
-            grid->terrain[y][x + 1] = DIAG_RIGHT;
+        /* Wrap to the next row's first column when valid, matching the original flat write. */
+        write_right_terrain_tile(grid, x, y, DIAG_RIGHT);
 
         if (roll_dice(1, 20, &poolrad_random_seed) == 1 || (pairs % 2) != 0)
             place_horizontal_terrain_pair(grid, (int8_t)x, (int8_t)y, &pairs);
