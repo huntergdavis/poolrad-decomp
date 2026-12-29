@@ -226,7 +226,7 @@ _Static_assert(SCRIPT_RETURN == 19 && SCRIPT_IF_EQUAL == 22, "commands");
         binary = self.tmp / 'directions'
         subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-pedantic-errors',
                         '-O2', '-DNDEBUG', '-I', root / 'include',
-                        root / 'src/game/map/human/directions.c', root / 'tools/model/test_directions.c',
+                        root / 'src/game/map/directions.c', root / 'tools/model/test_directions.c',
                         '-o', binary], check=True)
         subprocess.run([binary], check=True)
 

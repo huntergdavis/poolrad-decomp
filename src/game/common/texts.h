@@ -704,15 +704,15 @@ enum text_id {
     TEXT_CAMP_MENU_PROMPT, /* run_camp_menu */
     TEXT_PICK_PARTY_SELECT_OPTION, /* pick_party_member_with_navigation */
     TEXT_MENU_PROMPT_TITLE, /* prompt_combat_menu_key */
-    TEXT_MENU_EXTENDED_IGNORED, /* Unbound: combat/menu.c */
-    TEXT_MENU_ACCEPTED_KEYS, /* Unbound: combat/menu.c */
-    TEXT_SUBMENU_EXIT_KEYS, /* Unbound: combat/menu.c */
     TEXT_SUBMENU_PROMPT, /* run_secondary_combat_menu */
     TEXT_SPIRITUAL_HAMMER_EMPTY, /* spell_spiritual_hammer */
-    TEXT_CAMP_MAGIC_EXIT_KEYS, /* Unbound: spells/spellbook.c */
-    TEXT_COMBAT_SPEED_LOOP_KEYS, /* Unbound: display/battle.c */
+    TEXT_CAMP_MAGIC_OPTIONS, /* run_camp_magic_command_menu */
     TEXT_WINDOW_FULL_PROMPT, /* print_wrapped_text_in_window */
     TEXT_NAME_SUFFIX, /* print_character_name */
+    TEXT_REMOVE_ITEM_NULL, /* remove_item_from_character */
+    TEXT_REMOVE_ITEM_MISSING, /* remove_item_from_character */
+    TEXT_ITEM_MENU_TITLE, /* run_item_commands_menu */
+    TEXT_ITEM_HEADER, /* run_item_commands_menu */
     TEXT_ICON_ORIGINAL_LABEL, /* run_icon_editor */
     TEXT_ICON_NEW_LABEL, /* run_icon_editor */
     TEXT_ICON_READY_ACTION_LABEL, /* run_icon_editor */
@@ -741,12 +741,51 @@ enum text_id {
     TEXT_COMBAT_AUTOMATED_REMAINING_MOVES_PREFIX, /* process_combatant_movement_step */
     TEXT_COMBAT_AUTOMATED_REMAINING_MOVES_SUFFIX, /* process_combatant_movement_step */
     TEXT_ECL_MONSTER_PICTURE_ARCHIVE, /* ecl_load_monsters_and_append_party_records */
-    /* The live catalog assigned these names to slots occupied in this enum. */
-    TEXT_CAMP_MAGIC_OPTIONS, /* run_camp_magic_command_menu */
-    TEXT_REMOVE_ITEM_NULL, /* remove_item_from_character */
-    TEXT_REMOVE_ITEM_MISSING, /* remove_item_from_character */
-    TEXT_ITEM_MENU_TITLE, /* run_item_commands_menu */
-    TEXT_ITEM_HEADER, /* run_item_commands_menu */
+    TEXT_COMBAT_MORALE_SURRENDER, /* check_combat_morale */
+    TEXT_COMBAT_AIM_RANGE_PREFIX, /* prompt_combat_aim_option */
+    TEXT_COMBAT_AIM_RANGE_SUFFIX, /* prompt_combat_aim_option */
+    TEXT_COMBAT_MANUAL_AIM_RANGE_PREFIX, /* run_manual_aim_cursor */
+    TEXT_COMBAT_MANUAL_AIM_RANGE_SUFFIX, /* run_manual_aim_cursor */
+    TEXT_COIN_NAME_COPPER, /* trade_character_coins; drop_character_coins; take_selected_pooled_currency */
+    TEXT_COIN_NAME_SILVER, /* trade_character_coins; drop_character_coins; take_selected_pooled_currency */
+    TEXT_COIN_NAME_ELECTRUM, /* trade_character_coins; drop_character_coins; take_selected_pooled_currency */
+    TEXT_COIN_NAME_GOLD, /* trade_character_coins; drop_character_coins; take_selected_pooled_currency */
+    TEXT_COIN_NAME_PLATINUM, /* trade_character_coins; drop_character_coins; take_selected_pooled_currency */
+    TEXT_COIN_NAME_GEMS, /* trade_character_coins; drop_character_coins; take_selected_pooled_currency */
+    TEXT_COIN_NAME_JEWELRY, /* trade_character_coins; drop_character_coins; take_selected_pooled_currency */
+    TEXT_FOUR_ROW_NAME_MATCH_1, /* increment_check_for_name_matches */
+    TEXT_FOUR_ROW_NAME_MATCH_2, /* increment_check_for_name_matches */
+    TEXT_FOUR_ROW_NAME_MATCH_3, /* increment_check_for_name_matches */
+    TEXT_FOUR_ROW_NAME_MATCH_4, /* increment_check_for_name_matches */
+    TEXT_EIGHT_ROW_NAME_MATCH_1, /* increment_check_for_name_matches */
+    TEXT_EIGHT_ROW_NAME_MATCH_2, /* increment_check_for_name_matches */
+    TEXT_EIGHT_ROW_NAME_MATCH_3, /* increment_check_for_name_matches */
+    TEXT_EIGHT_ROW_NAME_MATCH_4, /* increment_check_for_name_matches */
+    TEXT_EIGHT_ROW_NAME_MATCH_5, /* increment_check_for_name_matches */
+    TEXT_EIGHT_ROW_NAME_MATCH_6, /* increment_check_for_name_matches */
+    TEXT_EIGHT_ROW_NAME_MATCH_7, /* increment_check_for_name_matches */
+    TEXT_EIGHT_ROW_NAME_MATCH_8, /* increment_check_for_name_matches */
+    TEXT_NAME_PENALTY_MATCH_1, /* subtract_four_per_name_match */
+    TEXT_NAME_PENALTY_MATCH_2, /* subtract_four_per_name_match */
+    TEXT_NAME_PENALTY_MATCH_3, /* subtract_four_per_name_match */
+    TEXT_NAME_PENALTY_MATCH_4, /* subtract_four_per_name_match */
+    TEXT_NAME_PENALTY_MATCH_5, /* subtract_four_per_name_match */
+    TEXT_NAME_PENALTY_MATCH_6, /* subtract_four_per_name_match */
+    TEXT_NAME_PENALTY_MATCH_7, /* subtract_four_per_name_match */
+    TEXT_NAME_PENALTY_MATCH_8, /* subtract_four_per_name_match */
+    TEXT_SPELL_CHOICE_GROUP_HEADING_0, /* append_spell_choice_entry */
+    TEXT_SPELL_CHOICE_GROUP_HEADING_1, /* append_spell_choice_entry */
+    TEXT_SPELL_CHOICE_GROUP_HEADING_2, /* append_spell_choice_entry */
+    TEXT_SPELL_CHOICE_GROUP_HEADING_3, /* append_spell_choice_entry */
+    TEXT_SPELL_CHOICE_GROUP_HEADING_4, /* append_spell_choice_entry */
+    TEXT_SPELL_CHOICE_GROUP_HEADING_5, /* append_spell_choice_entry */
+    TEXT_SPELL_CHOICE_GROUP_HEADING_6, /* append_spell_choice_entry */
+    TEXT_SPELL_CHOICE_GROUP_HEADING_7, /* append_spell_choice_entry */
+    TEXT_SPELL_CHOICE_GROUP_HEADING_8, /* append_spell_choice_entry */
+    TEXT_SPELL_CHOICE_GROUP_HEADING_9, /* append_spell_choice_entry */
+    TEXT_REDRAW_FRAME_TITLE, /* redraw_screen_for_game_mode */
+    TEXT_REDRAW_PICTURE_ARCHIVE, /* redraw_screen_for_game_mode */
+    TEXT_TEMPLE_MENU_PROMPT, /* run_temple_menu */
     TEXT_ID_COUNT
 };
 

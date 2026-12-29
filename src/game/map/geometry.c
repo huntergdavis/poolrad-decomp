@@ -1,190 +1,266 @@
-#include "map_fields.h"
-#include "map_services.h"
-#include "map_text.h"
+#include "../common/runtime.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+
+
 
 enum {
-    ARCHIVE_PREFIX_LENGTH = 3,
-    ARCHIVE_EXTENSION_LENGTH = 4,
-    BAD_SIZE_NOTICE_LENGTH = 32,
-    GEOMETRY_HEADER_SIZE = 2,
-    GEOMETRY_PLANE_COUNT = 4,
-    PLANE_SIZE = MAP_SIZE * MAP_SIZE,
-    GEOMETRY_SIZE = GEOMETRY_HEADER_SIZE + GEOMETRY_PLANE_COUNT * PLANE_SIZE,
+    NO_WALL = 0,
+    WALL_BITS = 4,
+    WALL_MASK = 15,
+    GATED_MAP_FIRST = 0,
+    GATED_MAP_SECOND = 10,
+    MAP_PLANE_SIZE = MAP_SIZE * MAP_SIZE,
+    MAP_HEADER_SIZE = 2,
+    MAP_GEOMETRY_BLOCK_SIZE = MAP_HEADER_SIZE + 4 * MAP_PLANE_SIZE,
     MAX_CLEAR_STEPS = 2,
-    OBJECT_MARK = 30,
-    ACTOR_MARK = 31,
-    STATUS_ROW = 24,
-    STATUS_ATTRIBUTE = 10
+    MAP_OBJECT_RECORD_SIZE = 19,
+    OBJECT_CELL_MARK = 30,
+    TABLE_CELL_MARK = 31
 };
 
-/* Show the fatal map-size notice, wait for a game key, then quit. */
-static void report_bad_geometry(void)
+/* True when (x, y) is a square on the map grid. */
+bool is_in_map_grid(int x, int y)
 {
-    struct map_bytes message;
-    if (!map_restore_video() ||
-        !map_text(TEXT_MAP_GEOMETRY_BAD_SIZE, &message) ||
-        message.length != BAD_SIZE_NOTICE_LENGTH ||
-        !map_write_output(message, 0) ||
-        !map_finish_output_line() ||
-        !map_read_and_discard_game_key() ||
-        !map_restore_video())
-        return;
-    map_restore_and_quit();
+    return x >= 0 && x < MAP_SIZE && y >= 0 && y < MAP_SIZE;
 }
 
-/* Read a map block using the first decimal digit of the resource file number. */
-static bool read_geometry(uint8_t file_number, uint8_t slot, struct geometry_block *block)
+/* Check whether this map blocks lookups beyond its edges. */
+static bool is_gated_map(uint8_t map_id)
 {
-    struct map_bytes prefix, extension;
-    if (!map_text(TEXT_MAP_GEOMETRY_PREFIX, &prefix) ||
-        prefix.length != ARCHIVE_PREFIX_LENGTH)
-        return false;
-    struct map_line base = {0};
-    append_to_line(&base, prefix);
-    append_file_number(&base, file_number);
-    if (!map_text(TEXT_MAP_GEOMETRY_EXT, &extension) ||
-        extension.length != ARCHIVE_EXTENSION_LENGTH)
-        return false;
-    return map_read_geometry(line_bytes(&base), extension, slot, block);
+    return map_id == GATED_MAP_FIRST || map_id == GATED_MAP_SECOND;
 }
 
-/* Load four planes in file order, then remember the block for saved games. */
-bool load_3d_map_geometry(struct game_state *game, uint8_t slot)
+/* Bring an out-of-bounds row or column to the opposite edge. */
+static int wrap_coordinate(int coordinate)
 {
-    struct geometry_block block;
-    if (!read_geometry(game->resource_file, slot, &block))
-        return false;
-    if (block.reported_size != GEOMETRY_SIZE) {
-        report_bad_geometry();
-        return false;  /* Even a returning quit service must not reach the copies. */
-    }
-    if (!block.data || block.readable < GEOMETRY_SIZE)
+    /* Even a position several squares beyond the edge lands on the edge. */
+    if (coordinate < 0)
+        return MAP_SIZE - 1;
+    if (coordinate >= MAP_SIZE)
+        return 0;
+    return coordinate;
+}
+
+/* Find the square at the given position, wrapping where the map allows it. */
+static bool find_square(const struct map *map, int *x, int *y)
+{
+    if (!map)
         return false;
 
-    const uint8_t *plane = block.data + GEOMETRY_HEADER_SIZE;
-    memcpy(game->map.walls_north_east, plane, PLANE_SIZE);
-    plane += PLANE_SIZE;
-    memcpy(game->map.walls_south_west, plane, PLANE_SIZE);
-    plane += PLANE_SIZE;
-    memcpy(game->map.special, plane, PLANE_SIZE);
-    plane += PLANE_SIZE;
-    memcpy(game->map.doors, plane, PLANE_SIZE);
+    if (is_gated_map(map->id))
+        return is_in_map_grid(*x, *y);
 
-    if (!map_release_geometry(&block))
-        return false;
-    *last_geometry_block(game) = slot;
+    *x = wrap_coordinate(*x);
+    *y = wrap_coordinate(*y);
     return true;
 }
 
-/* Probe at most two walls without moving the party. Only no-picture mode
- * changes the saved approach count; it needs no direction at all. */
-bool probe_clear_steps(struct game_state *game, int8_t x, int8_t y,
-                       uint8_t facing, int *steps)
+/* Read the wall picture on one side of a square within the map. */
+static int wall_at(const struct map *map, int x, int y, enum direction side)
 {
-    if (!game->encounter.area.picture_mode) {
+    switch (side) {
+    case NORTH:
+        return map->walls_north_east[y][x] >> WALL_BITS;
+    case EAST:
+        return map->walls_north_east[y][x] & WALL_MASK;
+    case SOUTH:
+        return map->walls_south_west[y][x] >> WALL_BITS;
+    case WEST:
+        return map->walls_south_west[y][x] & WALL_MASK;
+    }
+
+    return NO_WALL;
+}
+
+/* Return the wall picture on this side of the square, or zero if absent. */
+int map_wall(const struct map *map, int x, int y, enum direction side)
+{
+    if (!find_square(map, &x, &y))
+        return NO_WALL;
+
+    return wall_at(map, x, y, side);
+}
+
+/* Return the door state, treating a side without a wall as open. */
+enum door_state map_door_state(const struct map *map, int x, int y, enum direction side)
+{
+    if (!find_square(map, &x, &y))
+        return 0;
+
+    if (wall_at(map, x, y, side) == NO_WALL)
+        return DOOR_OPEN;
+
+    /* The meaning of packed state 0 is not known yet. */
+    /* Each direction names the first of its two door bits. */
+    return (map->doors[y][x] >> side) & DOOR_STATE_MASK;
+}
+
+/* Return the special value for a map square, or 0 when the square is outside a gated map. */
+int map_special(const struct map *map, int x, int y)
+{
+    if (!is_in_map_grid(x, y) && is_gated_map(map->id))
+        return 0;
+
+    /* The meaning of the stored special byte is not known yet. */
+    return map->special[wrap_coordinate(y)][wrap_coordinate(x)];
+}
+
+/* Load a numbered 3D map geometry block into the four map planes. */
+void load_3d_map_geometry(struct game_state *game, uint8_t slot)
+{
+    char archive_name[64];
+    uint16_t size = 0;
+    uint8_t *buffer = NULL;
+
+    snprintf(archive_name, sizeof archive_name, "%s%u",
+             game_text(TEXT_MAP_GEOMETRY_PREFIX), (unsigned)game->resource_file);
+    load_numbered_dax_block(archive_name, game_text(TEXT_MAP_GEOMETRY_EXT), slot, &size, &buffer);
+
+    if (size == 0 || size != MAP_GEOMETRY_BLOCK_SIZE) {
+        restore_video_mode();
+        console_write_line(game_text(TEXT_MAP_GEOMETRY_BAD_SIZE));
+        (void)read_key_with_hotkeys();
+        restore_video_mode();
+        restore_sound_and_video_then_quit();
+        /* The original falls through and reads four planes even if quitting returns. */
+        assert(size == MAP_GEOMETRY_BLOCK_SIZE && buffer != NULL);
+    }
+
+    const uint8_t *cursor = buffer + MAP_HEADER_SIZE;
+    memcpy(game->map.walls_north_east, cursor, MAP_PLANE_SIZE);
+    cursor += MAP_PLANE_SIZE;
+    memcpy(game->map.walls_south_west, cursor, MAP_PLANE_SIZE);
+    cursor += MAP_PLANE_SIZE;
+    memcpy(game->map.special, cursor, MAP_PLANE_SIZE);
+    cursor += MAP_PLANE_SIZE;
+    memcpy(game->map.doors, cursor, MAP_PLANE_SIZE);
+
+    free_aligned_block((void **)&buffer, size);
+    /* Meaning not known yet; distinct from area.map_number and map.id. */
+    game->encounter.area.unknown_a[197] = slot;
+}
+
+/* Count up to two unobstructed steps without moving the party. */
+int probe_clear_steps(struct game_state *game, int8_t x, int8_t y, uint8_t facing)
+{
+    if (game->encounter.area.picture_mode == 0) {
         game->encounter.variables.approach_remaining = MAX_CLEAR_STEPS;
-        *steps = MAX_CLEAR_STEPS;
-        return true;
+        return MAX_CLEAR_STEPS;
     }
-    if (!cardinal_side(facing))
-        return false;
 
-    struct party cursor = {.x = x, .y = y, .facing = facing};
-    int count = 0;
-    while (count < MAX_CLEAR_STEPS && !map_wall(&game->map, cursor.x, cursor.y, facing)) {
-        ++count;
-        int next_x, next_y;
-        if (!square_beyond(&cursor, &next_x, &next_y))
-            return false;
-        cursor.x = (int8_t)next_x;
-        cursor.y = (int8_t)next_y;
-    }
-    *steps = count;
-    return true;
-}
-
-/* Display the removal notice for one timed interval on the status line. */
-static bool show_removal(void)
-{
-    struct map_bytes message;
-    if (!map_text(TEXT_MAP_OBJECT_REMOVED, &message))
-        return false;
-    struct map_line line = {0};
-    append_to_line(&line, message);
-    return map_clear_text(0, STATUS_ROW, MAP_LINE_LENGTH - 1, STATUS_ROW) &&
-           map_draw_text(0, STATUS_ROW, STATUS_ATTRIBUTE, line_bytes(&line)) &&
-           map_wait_for_message() &&
-           map_clear_text(0, STATUS_ROW, MAP_LINE_LENGTH - 1, STATUS_ROW);
-}
-
-/* Check for an actor at the square, scanning the full marker list. */
-static bool actor_at_square(const struct battle_objects *objects, uint8_t x, uint8_t y)
-{
-    bool found = false;
-    for (size_t i = 0; i < objects->marker_count; ++i) {
-        const struct footprint_marker *marker = &objects->markers[i];
-        if (marker->actor && marker->x == x && marker->y == y)
-            found = true;
-    }
-    return found;
-}
-
-/* Set the battle terrain only if the square is inside the grid. */
-static void place_terrain(struct grid *grid, int x, int y, uint8_t value)
-{
-    if (x >= 0 && x < GRID_WIDTH && y >= 0 && y < GRID_HEIGHT)
-        grid->terrain[y][x] = value;
-}
-
-/* Restore saved terrain at byte coordinates or stamp the object at full coordinates. */
-static bool update_footprint(struct grid *grid, const struct battle_objects *objects,
-                             const struct map_object *object, bool restore)
-{
-    for (size_t i = 0; i < FOOTPRINT_CELLS; ++i) {
-        if (!object->cell_used[i])
-            continue;
-        int dx, dy;
-        if (!map_delta(objects->cell_direction[i], &dx, &dy))
-            return false;
-        int x = object->x + dx;
-        int y = object->y + dy;
-        if (!restore) {
-            place_terrain(grid, x, y, OBJECT_MARK);
-            continue;
+    int cur_x = x;
+    int cur_y = y;
+    int steps = 0;
+    bool blocked = false;
+    while (steps < MAX_CLEAR_STEPS && !blocked) {
+        if (map_wall(&game->map, cur_x, cur_y, (enum direction)facing) != NO_WALL) {
+            blocked = true;
+        } else {
+            steps++;
+            if (facing == NORTH || facing == EAST || facing == SOUTH || facing == WEST) {
+                struct party cursor = {.x = (int8_t)cur_x, .y = (int8_t)cur_y, .facing = facing};
+                square_beyond(&cursor, &cur_x, &cur_y);
+            }
         }
-
-        if (objects->marker_count > objects->marker_capacity ||
-            (objects->marker_count && !objects->markers))
-            return false;
-        uint8_t column = (uint8_t)x;
-        uint8_t row = (uint8_t)y;
-        uint8_t value = actor_at_square(objects, column, row)
-                        ? ACTOR_MARK : object->saved_terrain[i];
-        place_terrain(grid, column, row, value);
     }
-    return true;
+    return steps;
 }
 
-/* Remove the first matching object and stamp survivors after its release. */
-bool remove_keyed_map_object_and_restamp_remaining_cells(
-    struct grid *grid, struct battle_objects *objects, uint8_t type_byte, uint32_t key)
+/* Return true if the object matches the requested key and type. */
+static bool object_matches(const struct map_object *node, const struct character *key, uint8_t wanted_type)
 {
-    uint8_t type = type_byte >> 4;
-    struct map_object **link = &objects->head;
-    while (*link && ((*link)->key != key || (*link)->type != type))
-        link = &(*link)->next;
-    struct map_object *matched = *link;
-    if (!matched)
-        return true;
+    return node->key == key && node->type == wanted_type;
+}
 
-    if (!show_removal() || !update_footprint(grid, objects, matched, true))
-        return false;
-    *link = matched->next;
-    if (!map_destroy_object(matched))
-        return false;
-    for (const struct map_object *node = objects->head; node; node = node->next) {
-        if (!update_footprint(grid, objects, node, false))
-            return false;
+/* Compute one footprint cell coordinate from the object's origin and cell index. */
+static int cell_coordinate(int origin, int cell_index, const int8_t deltas[])
+{
+    uint8_t direction_index = cell_delta_index[cell_index];
+    return origin + deltas[direction_index];
+}
+
+/* Check whether any active combat marker occupies the given byte coordinates. */
+static bool marker_occupies_cell(uint8_t cell_x, uint8_t cell_y)
+{
+    bool occupied = false;
+    for (unsigned i = 1; i <= combat_marker_count; i++) {
+        const struct combat_marker *marker = &combat_markers[i];
+        if (marker->actor != NULL && marker->x == (int)cell_x && marker->y == (int)cell_y)
+            occupied = true;
     }
-    return true;
+    return occupied;
+}
+
+/* Restore each used cell of the removed object from markers or saved terrain. */
+static void restore_object_cells(struct grid *grid, const struct map_object *node)
+{
+    for (int i = 0; i < MAP_OBJECT_CELLS; i++) {
+        if (!node->cell_used[i])
+            continue;
+
+        /* Restoration compares narrowed unsigned coordinates against signed marker bytes. */
+        uint8_t cell_x = (uint8_t)cell_coordinate(node->x, i, step_delta_x);
+        uint8_t cell_y = (uint8_t)cell_coordinate(node->y, i, step_delta_y);
+        bool occupied = marker_occupies_cell(cell_x, cell_y);
+
+        assert(cell_x < GRID_WIDTH && cell_y < GRID_HEIGHT);
+        grid->terrain[cell_y][cell_x] = occupied ? TABLE_CELL_MARK : node->saved_terrain[i];
+    }
+}
+
+/* Unlink the matched object from the singly linked map object list. */
+static void unlink_map_object(struct map_object *matched)
+{
+    if (map_object_list == matched) {
+        map_object_list = matched->next;
+        return;
+    }
+
+    struct map_object *cursor = map_object_list;
+    while (cursor && cursor->next != matched)
+        cursor = cursor->next;
+
+    assert(cursor != NULL);
+    cursor->next = matched->next;
+}
+
+/* Re-stamp every used cell of every remaining object on the battlefield grid. */
+static void restamp_remaining_objects(struct grid *grid)
+{
+    for (const struct map_object *node = map_object_list; node; node = node->next) {
+        for (int i = 0; i < MAP_OBJECT_CELLS; i++) {
+            if (!node->cell_used[i])
+                continue;
+
+            int cell_x = cell_coordinate(node->x, i, step_delta_x);
+            int cell_y = cell_coordinate(node->y, i, step_delta_y);
+            assert(cell_x >= 0 && cell_x < GRID_WIDTH && cell_y >= 0 && cell_y < GRID_HEIGHT);
+            grid->terrain[cell_y][cell_x] = OBJECT_CELL_MARK;
+        }
+    }
+}
+
+/* Remove a keyed map object, restore its cells, and re-stamp the remaining objects. */
+void remove_keyed_map_object_and_restamp_remaining_cells(struct grid *grid,
+                                                         uint8_t object_type_byte,
+                                                         const struct character *key)
+{
+    uint8_t wanted_type = (uint8_t)(object_type_byte >> 4);
+    struct map_object *matched = map_object_list;
+    while (matched && !object_matches(matched, key, wanted_type))
+        matched = matched->next;
+
+    if (!matched)
+        return;
+
+    show_timed_status_message(game_text(TEXT_MAP_OBJECT_REMOVED));
+    restore_object_cells(grid, matched);
+    unlink_map_object(matched);
+
+    void *to_free = matched;
+    free_aligned_block(&to_free, MAP_OBJECT_RECORD_SIZE);
+    restamp_remaining_objects(grid);
 }

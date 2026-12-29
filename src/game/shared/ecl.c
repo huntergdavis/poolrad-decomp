@@ -1,8 +1,8 @@
+#include "../common/runtime.h"
 #include <assert.h>
 #include <string.h>
 
-#include "outside.h"
-#include "shared.h"
+
 
 enum {
     ECL_TEXT_CONTROL_MAX = 31,
@@ -28,11 +28,11 @@ void ecl_print_return(struct encounter *encounter)
 
     encounter->next_instruction++;
     /* The exact meanings of these three print-tracking bytes are not known yet. */
-    if (ecl_print_pending_flag != 0)
-        ecl_print_pending_flag = 0;
+    if (current_vm.glyph_box_active != 0)
+        current_vm.glyph_box_active = 0;
 
-    ecl_print_return_flag = 1;
-    ecl_print_return_count++;
+    current_vm.text_cursor_x = 1;
+    current_vm.text_cursor_y++;
 }
 
 /* Combine a low and high operand byte into an unsigned 16-bit word. */

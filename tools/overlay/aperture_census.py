@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-from model_sources import HEADER_ROOTS, model_files
+from model_sources import HEADER_ROOTS, census_files
 
 ROOT = Path(__file__).resolve().parents[2]
 OBSERVABILITY = ROOT / "docs/re/aperture_observability.csv"
@@ -168,10 +168,15 @@ def models():
     # CALLEE_SCAN above can stand in for every per-name search below.
     assert all(re.fullmatch(r"pr_[a-z0-9_]+", name) for name in flat_functions)
     rows = []
-    for path in model_files(ROOT):
+    for key, path in census_files(ROOT):
         text = read(path)
         code = strip(text)
-        header = headers.get(path.stem + ".h", "")
+        if key == path.name:
+            header = headers.get(path.stem + ".h", "")
+        else:
+            # A bare header leaf is not evidence for either colliding source.
+            mirrored = ROOT / "include/poolrad" / path.relative_to(ROOT / "src").with_suffix(".h")
+            header = read(mirrored) if mirrored.is_file() else ""
         # Join owns its temporary BA:1509 bus and attaches only RAM; U40C 003B likewise hands the credited 02A5 a
         # bus with this flat body's RAM and nothing else (the 02A5 entry rejects an attached EGA); U3CE 04FC does the same for
         # the credited 15C7 (whose entry also rejects an attached EGA). Declared per-source with the marker comment
@@ -179,7 +184,7 @@ def models():
         uses_bus = bool(re.search(r"\bpr_bus\b|pr_bus_(?:read|write)8", code)) and not is_ram_only_bus(text)
         declared = bool(DECLARES.search(header + text[:4000]))
         callees = flat_callees(code, flat_functions, uses_bus)
-        rows.append(dict(model=path.name, kind="bus" if uses_bus else "flat", declared_exclusion="yes" if declared else "no", callees=callees))
+        rows.append(dict(model=key, kind="bus" if uses_bus else "flat", declared_exclusion="yes" if declared else "no", callees=callees))
     return rows
 
 

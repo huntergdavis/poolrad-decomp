@@ -1,6 +1,6 @@
-#include "economy.h"
-#include "../common/texts.h"
-#include "outside.h"
+#include "../common/runtime.h"
+
+
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -85,7 +85,7 @@ static const struct appraisal_band jewelry_bands[] = {
 /* Roll one d20 and return 1 for 1-14, 2 for 15-19, or 3 otherwise (20 on a d20). */
 uint8_t roll_treasure_band(void)
 {
-    uint8_t roll = roll_dice(1, TREASURE_BAND_DIE_SIDES);
+    uint8_t roll = roll_dice(1, TREASURE_BAND_DIE_SIDES, &poolrad_random_seed);
     if (roll >= 1 && roll <= TREASURE_BAND_LOW_MAX)
         return 1;
     if (roll >= TREASURE_BAND_MID_MIN && roll <= TREASURE_BAND_MID_MAX)
@@ -110,7 +110,6 @@ static void clone_loot_item(const struct character *enemy, struct item *source,
 
 /* Collect coins and eligible items from defeated enemies into the pool and loot list. */
 static uint32_t collect_enemy_drops(const struct game_state *game,
-                                    const struct post_combat_state *battle,
                                     int32_t pool[COIN_KIND_COUNT],
                                     struct item **loot_list)
 {
@@ -133,13 +132,13 @@ static uint32_t collect_enemy_drops(const struct game_state *game,
                                                     (uint16_t)member->unknown_f);
         total += enemy_bonus;
 
-        if (battle->skip_item_looting == 1)
+        if (game->encounter.variables.unknown_e[1] == 1)
             continue;
 
         for (struct item *item = member->inventory; item; item = item->next) {
             bool take = item->base_value > 0;
             if (!take && taken_count < ZERO_VALUE_ITEM_CAP)
-                take = roll_dice(1, LOOT_ROLL_SIDES) <= LOOT_ROLL_MAX;
+                take = roll_dice(1, LOOT_ROLL_SIDES, &poolrad_random_seed) <= LOOT_ROLL_MAX;
 
             if (take) {
                 /* The original increments this cap counter for every taken item, not just zero-value ones. */
@@ -154,16 +153,15 @@ static uint32_t collect_enemy_drops(const struct game_state *game,
 
 /* Collect money and items from defeated enemies into the pool and loot list, computing the share value. */
 uint32_t collect_post_combat_treasure(struct game_state *game,
-                                      const struct post_combat_state *battle,
                                       int32_t pool[COIN_KIND_COUNT],
                                       struct item **loot_list)
 {
-    if (alternate_treasure_path_flag && battle->fixed_award_flag != 0) {
+    if (current_vm.force_combat_flag && game->encounter.variables.unknown_e[4] != 0) {
         int32_t award = (int32_t)game->party.active->highest_class_level * FIXED_AWARD_PER_LEVEL;
         return (uint32_t)award;
     }
 
-    uint32_t total = collect_enemy_drops(game, battle, pool, loot_list);
+    uint32_t total = collect_enemy_drops(game, pool, loot_list);
 
     total += (uint32_t)(pool[COIN_COPPER] / COPPER_PER_GOLD_RATIO);
     total += (uint32_t)(pool[COIN_SILVER] / SILVER_PER_GOLD_RATIO);
@@ -178,7 +176,7 @@ uint32_t collect_post_combat_treasure(struct game_state *game,
             total += (uint32_t)((int32_t)node->modifier * MODIFIED_ITEM_VALUE_STEP);
     }
 
-    int32_t divisor = (int32_t)(uint16_t)(battle->share_divisor - party_share_divisor_adjustment);
+    int32_t divisor = (int32_t)(uint16_t)(game->party.size - post_combat_inactive_count);
     return (uint32_t)((int32_t)total / divisor);
 }
 
@@ -187,7 +185,7 @@ void run_treasure_take_menu(struct game_state *game, int32_t pool[COIN_KIND_COUN
                             bool *has_money, bool *has_items)
 {
     if (!*has_money) {
-        take_selected_loot_item();
+        take_selected_loot_items(&game->party);
         return;
     }
     if (!*has_items) {
@@ -210,7 +208,7 @@ void run_treasure_take_menu(struct game_state *game, int32_t pool[COIN_KIND_COUN
             redraw_screen_for_game_mode();
             break;
         case 'I':
-            take_selected_loot_item();
+            take_selected_loot_items(&game->party);
             break;
         case 'E':
         case 0:
@@ -218,14 +216,14 @@ void run_treasure_take_menu(struct game_state *game, int32_t pool[COIN_KIND_COUN
             break;
         case 'G':
         case 'O':
-            select_active_party_member(key);
+            select_active_party_member(&game->party, key);
             break;
         default:
             break;
         }
 
         draw_party_status_list(game->party.active);
-        write_pool_and_item_list_presence_flags(has_money, has_items);
+        check_loot_presence(has_money, has_items);
         if (!*has_money || !*has_items)
             done = true;
     }
@@ -247,24 +245,24 @@ static bool confirm_treasure_exit(void)
 {
     bool has_money = false;
     bool has_items = false;
-    write_pool_and_item_list_presence_flags(&has_money, &has_items);
+    check_loot_presence(&has_money, &has_items);
     if (!has_money && !has_items)
         return true;
 
-    print_wrapped_text_in_window(PANEL_LEFT, PROMPT_TOP, PANEL_RIGHT, PANEL_BOTTOM,
+    print_wrapped_text(PANEL_LEFT, PROMPT_TOP, PANEL_RIGHT, PANEL_BOTTOM,
                                  MENU_ATTR_DIM, BG_ATTR_PANEL,
                                  game_text(TEXT_TREASURE_REMAINING_WARNING));
-    print_wrapped_text_in_window(PANEL_LEFT, PROMPT_TOP, PANEL_RIGHT, PANEL_BOTTOM,
+    print_wrapped_text(PANEL_LEFT, PROMPT_TOP, PANEL_RIGHT, PANEL_BOTTOM,
                                  MENU_ATTR_TEXT, BG_ATTR_DEFAULT,
                                  game_text(TEXT_TREASURE_RETURN_QUESTION));
 
-    uint8_t choice = prompt_for_menu_hotkey_index("", game_text(TEXT_CONFIRM_EXIT_OPTIONS),
+    uint8_t choice = prompt_menu_hotkey_index("", game_text(TEXT_CONFIRM_EXIT_OPTIONS),
                                                   MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM,
                                                   MENU_ATTR_TEXT, 0, 0);
     if (choice == 1)
         return true;
 
-    clear_display_rectangle_0709(PANEL_LEFT, PROMPT_TOP, PANEL_RIGHT, PANEL_BOTTOM);
+    clear_display_rectangle(PANEL_LEFT, PROMPT_TOP, PANEL_RIGHT, PANEL_BOTTOM, CLEAR_LAYER_WINDOW);
     return false;
 }
 
@@ -276,7 +274,7 @@ void run_treasure_menu(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
     while (!done) {
         bool has_money = false;
         bool has_items = false;
-        write_pool_and_item_list_presence_flags(&has_money, &has_items);
+        check_loot_presence(&has_money, &has_items);
 
         uint8_t detect_spell = has_items ? find_detect_magic_spell(game->party.active) : 0;
         char menu[64];
@@ -291,25 +289,25 @@ void run_treasure_menu(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
         }
 
         uint8_t not_selectable = 0;
-        uint8_t key = run_key_menu_with_wrapping_highlight(options,
+        uint8_t key = run_prompted_key_menu_with_wrapping_highlight("", options,
                                                            MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM,
                                                            MENU_ATTR_TEXT, 1, 1, &not_selectable);
         switch (key) {
         case 'V':
-            dispatch_character_view_menu(&not_selectable);
+            { bool done = not_selectable; dispatch_character_view_menu(game, &done); not_selectable = done; }
             break;
         case 'T':
             run_treasure_take_menu(game, pool, &has_money, &has_items);
             break;
         case 'P':
             if (not_selectable == 0)
-                pool_and_clear_eligible_party_resources();
+                pool_and_clear_eligible_party_money(&game->party);
             break;
         case 'S':
-            distribute_pool_to_party();
+            distribute_pool_to_party(&game->party);
             break;
         case 'D':
-            dispatch_selected_spell(detect_spell, false, 0, &not_selectable);
+            { bool ok; dispatch_selected_spell(detect_spell, false, 0, &ok); not_selectable = ok; }
             break;
         case 'E':
         case 0:
@@ -317,7 +315,7 @@ void run_treasure_menu(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
             break;
         case 'G':
         case 'O':
-            select_active_party_member(key);
+            select_active_party_member(&game->party, key);
             draw_party_status_list(game->party.active);
             break;
         default:
@@ -339,48 +337,47 @@ static void free_loot_list(struct item **loot_list)
 }
 
 /* Run post-combat processing and either open the treasure menu or show the battle-end screen. */
-void run_treasure_or_show_end_text(struct game_state *game, struct post_combat_state *battle,
-                                   int32_t pool[COIN_KIND_COUNT], struct item **loot_list)
+void run_treasure_or_show_end_text(struct game_state *game, int32_t pool[COIN_KIND_COUNT], struct item **loot_list)
 {
-    battle->unknown_a = 0;
+    game->encounter.variables.unknown_b[5] = 0;
     loot_found_flag = false;
     game->mode = GAME_MODE_TREASURE;
 
-    process_post_combat_party_state_and_conditional_awards();
-    count_combat_records_and_dispatch_removal_or_sidecar_release();
+    process_post_combat_party_state(game);
+    cleanup_combat_party_and_state(game);
 
-    if (!end_text_flag || alternate_treasure_path_flag) {
-        subtract_party_shares_from_pool();
+    if (!game->encounter.interrupted || current_vm.force_combat_flag) {
+        subtract_npc_shares_from_pool(&game->party);
         display_battle_outcome(battle_outcome_param);
         run_treasure_menu(game, pool);
         free_loot_list(loot_list);
     } else {
-        battle->unknown_a = END_TEXT_UNKNOWN_FLAG;
-        draw_frame_with_optional_centered_caption(PANEL_LEFT, PANEL_TOP,
+        game->encounter.variables.unknown_b[5] = END_TEXT_UNKNOWN_FLAG;
+        draw_frame_with_caption(PANEL_LEFT, PANEL_TOP,
                                                   PANEL_RIGHT, PANEL_BOTTOM,
                                                   BG_ATTR_DEFAULT, MENU_ATTR_TEXT,
                                                   game_text(TEXT_DEFEAT_TITLE));
         text_cursor_x = DEFEAT_LEFT;
         text_cursor_y = DEFEAT_CURSOR_Y;
-        print_wrapped_text_in_window(DEFEAT_LEFT, DEFEAT_TEXT_TOP, DEFEAT_RIGHT, PANEL_BOTTOM,
+        print_wrapped_text(DEFEAT_LEFT, DEFEAT_TEXT_TOP, DEFEAT_RIGHT, PANEL_BOTTOM,
                                      MENU_ATTR_DIM, BG_ATTR_PANEL,
                                      game_text(TEXT_DEFEAT_MESSAGE));
-        prompt_on_status_line_for_key(MENU_ATTR_HIGHLIGHT,
+        prompt_on_status_line(MENU_ATTR_HIGHLIGHT,
                                       game_text(TEXT_DEFEAT_CONTINUE_PROMPT));
     }
 
     glyph_delay_enabled = true;
-    battle->unknown_b = 0;
-    battle->unknown_c = 0;
-    battle->unknown_d = 0;
-    battle->skip_item_looting = 0;
-    battle->fixed_award_flag = 0;
+    game->encounter.variables.unknown_g[49] = 0;
+    game->encounter.variables.unknown_g[50] = 0;
+    game->encounter.variables.unknown_g[51] = 0;
+    game->encounter.variables.unknown_e[1] = 0;
+    game->encounter.variables.unknown_e[4] = 0;
 }
 
 /* Roll a gem or jewelry value from the corresponding d100 table. */
 static uint16_t roll_appraisal_value(const struct appraisal_band *bands, size_t count)
 {
-    uint8_t roll = roll_dice(1, APPRAISAL_DIE_SIDES);
+    uint8_t roll = roll_dice(1, APPRAISAL_DIE_SIDES, &poolrad_random_seed);
     for (size_t i = 0; i < count; ++i) {
         if (roll < bands[i].min_roll || roll > bands[i].max_roll)
             continue;
@@ -408,7 +405,7 @@ static void keep_or_sell_valuable(struct game_state *game, int32_t pool[COIN_KIN
 {
     struct character *active = game->party.active;
     uint16_t remaining = 0;
-    bool full = check_encumbrance_limit_and_output_remainder(active, GEM_UNIT_WEIGHT, &remaining) ||
+    bool full = check_encumbrance_limit(active, GEM_UNIT_WEIGHT, &remaining) ||
                 active->inventory_count >= MAX_INVENTORY_COUNT;
 
     const char *options = full ? game_text(TEXT_APPRAISE_SELL_OPTION)
@@ -464,7 +461,7 @@ static void appraise_one_valuable(struct game_state *game, int32_t pool[COIN_KIN
     snprintf(line, sizeof(line), "%s%u%s",
              is_jewelry ? game_text(TEXT_JEWEL_VALUE_PREFIX) : game_text(TEXT_GEM_VALUE_PREFIX),
              (unsigned)value, game_text(TEXT_VALUE_GOLD_SUFFIX));
-    print_pascal_string_at(PANEL_LEFT, APPRAISE_VALUE_ROW, MENU_ATTR_TEXT, line);
+    print_text_at(PANEL_LEFT, APPRAISE_VALUE_ROW, MENU_ATTR_TEXT, line);
 
     keep_or_sell_valuable(game, pool, value, is_jewelry ? JEWELRY_NAME_PART : GEM_NAME_PART);
 }
@@ -477,7 +474,7 @@ void appraise_gems_and_jewelry(struct game_state *game, int32_t pool[COIN_KIND_C
     *had_valuables = true;
 
     if (active->money.gems == 0 && active->money.jewelry == 0) {
-        show_timed_status_line_message(game_text(TEXT_APPRAISE_NO_VALUABLES));
+        show_timed_status_message(game_text(TEXT_APPRAISE_NO_VALUABLES));
         *had_valuables = false;
         return;
     }
@@ -495,12 +492,12 @@ void appraise_gems_and_jewelry(struct game_state *game, int32_t pool[COIN_KIND_C
                               game_text(TEXT_APPRAISE_ONE_JEWEL),
                               game_text(TEXT_APPRAISE_MANY_JEWELS));
 
-        clear_display_rectangle_0709(PANEL_LEFT, PANEL_TOP, PANEL_RIGHT, PANEL_BOTTOM);
-        print_node_text_with_optional_suffix(active, PANEL_LEFT, APPRAISE_HEADER_ROW, 0);
-        print_pascal_string_at(PANEL_LEFT, APPRAISE_COLLECTION_ROW, MENU_ATTR_TEXT,
+        clear_display_rectangle(PANEL_LEFT, PANEL_TOP, PANEL_RIGHT, PANEL_BOTTOM, CLEAR_LAYER_WINDOW);
+        print_character_name(active, PANEL_LEFT, APPRAISE_HEADER_ROW, 0);
+        print_text_at(PANEL_LEFT, APPRAISE_COLLECTION_ROW, MENU_ATTR_TEXT,
                                game_text(TEXT_APPRAISE_COLLECTION));
-        print_pascal_string_at(PANEL_LEFT, APPRAISE_GEM_ROW, MENU_ATTR_TEXT, gem_line);
-        print_pascal_string_at(PANEL_LEFT, APPRAISE_JEWELRY_ROW, MENU_ATTR_TEXT, jewelry_line);
+        print_text_at(PANEL_LEFT, APPRAISE_GEM_ROW, MENU_ATTR_TEXT, gem_line);
+        print_text_at(PANEL_LEFT, APPRAISE_JEWELRY_ROW, MENU_ATTR_TEXT, jewelry_line);
 
         char options[41] = "";
         if (active->money.gems > 0)
@@ -522,7 +519,7 @@ void appraise_gems_and_jewelry(struct game_state *game, int32_t pool[COIN_KIND_C
         else if (key == 'E' || key == 0)
             done = true;
 
-        rebuild_equipment_slots_and_derived_character_fields(active);
+        rebuild_equipment_and_derived_fields(active);
         if (done)
             break;
     }

@@ -1,5 +1,5 @@
-#include "platform.h"
-#include "../common/texts.h"
+#include "../common/runtime.h"
+
 
 #include <string.h>
 

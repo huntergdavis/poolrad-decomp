@@ -46,7 +46,7 @@ both paths use the [Knock action](../../src/game/map/consume_knock_slot_for_door
 18/91 strength. The names describe the actions, not a claim about what
 holds a particular door shut. Zero is a possible result with no assigned name.
 
-[Direction helpers](../../src/game/map/human/directions.c) compute results,
+[Direction helpers](../../src/game/map/directions.c) compute results,
 not stored records.
 [Bashing a door](../../src/game/map/bash_door.c#L156) uses the full facing
 byte for both signed components after the first open. Only the opposite
