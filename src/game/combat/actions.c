@@ -218,6 +218,7 @@ void apply_blood_drinking_effect(struct game_state *game, struct character *acto
     }
 
     show_character_message(actor, game_text(TEXT_DRINKS_BLOOD), 10, 1);
+    last_dice_count = 1;
     uint8_t amount = roll_dice_sum(1, 4);
     game->damage_flags = 0;
     apply_effect_scaled_damage(game, target, amount, 0, false);
@@ -320,6 +321,7 @@ void execute_acid_spit_effect(struct game_state *game, struct character *actor,
     int8_t ty = (int8_t)read_combat_slot_field(game->battlefield, target, SLOT_FIELD_Y);
     animate_projectile_flight(ax, ay, tx, ty, 1, 0x1E);
 
+    last_dice_count = 8;
     uint8_t dmg = roll_dice_sum(8, 4);
     bool saved = roll_saving_throw(target, 3, 0, NULL);
     apply_effect_scaled_damage(game, target, dmg, 2, saved);

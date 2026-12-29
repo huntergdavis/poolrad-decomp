@@ -282,3 +282,113 @@ rerun those suites.
   spell interruption, or death/recheck.
 - **Historical records:** no replacement of frozen historical evidence
   and no claim for unrerun dependent jobs.
+
+## Entry-9 blood-drain and acid-spit latch repair
+
+This candidate on base `4b780267bb187a8904a4e309df75f63779830af1`
+(which includes PR `#2539` merge `1fad0056f`) updates the two remaining
+non-latching `00B0:004D` (`OVL_009E_0E2E`) callers in
+`src/game/combat/actions.c` noted in the `#2539` section above, against
+readable C reference `dab5bba905ccd3109101f89109940c80b8040d99` and
+entry-9 specification [U9E_ENTRY9_ROLL_LATCH_0E2E.md](U9E_ENTRY9_ROLL_LATCH_0E2E.md).
+No other source, header, test, checker, or credit file is changed.
+
+| Source path | Base SHA-256 | Candidate SHA-256 | Base -> Candidate Git blob |
+| --- | --- | --- | --- |
+| `src/game/combat/actions.c` | `c5634ef8f3a7d992eedd36896703cdcc6e875178c339b0499be59fe1edb6a410` | `ecc411dbb9c2f2d4b054a0556d3da7efc731813e15253982c383e833346d5b86` | `016a5229a0a3a13a6177f2514e5f30d01753aca0` -> `90aa234922b3d9a54996598b246b4937ce285eb8` |
+
+Target hashes documented in `docs/FABLE_AUDIT.md`:
+- `START.EXE`: `d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd`
+- `GAME.OVR`: `872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`
+
+No checker script under `tools/overlay/*_audit.py` or `*_native.py` is
+added or modified by this change, so `CHECKER_ROWS` registration does not
+apply under `tools/overlay/check_body_doc_pairing.py`.
+
+### Behavioral change (`+2 / -0` lines, matching `#2539` precedent)
+
+- `OVL_0038_176F` — `apply_blood_drinking_effect` (`actions.c:221–222`,
+  readable `src/game/spells/apply_blood_drinking_damage_effect.c:119–124`):
+  assigns `last_dice_count = 1;` (`uint8_t`) as a separate statement
+  immediately before `uint8_t amount = roll_dice_sum(1, 4);`. Inactive
+  early exits still skip both latch and roll; `game->damage_flags` is
+  still cleared to `0` before `apply_effect_scaled_damage`; the
+  `uint16_t` charge test `(effect->time_left >> 4) > amount` and
+  `amount << 4` decrement are unchanged.
+- `OVL_0038_2C1C` — `execute_acid_spit_effect` (`actions.c:309, 324–325`,
+  readable `src/game/spells/run_gated_acid_spit_effect.c:44–51, 110–115`):
+  assigns `last_dice_count = 8;` (`uint8_t`) as a separate statement
+  immediately before `uint8_t dmg = roll_dice_sum(8, 4);`. The initial
+  `1d100` chance roll (`roll_dice(1, 100, &poolrad_random_seed)` at line
+  `309`) maps to direct non-latching entry 8 (`00B0:0048`) and remains
+  **unlatched** so chance-fail (`> 25`) and range-fail (`>= 4`) skips
+  preserve the prior `last_dice_count`. `game->damage_flags` is not
+  cleared before `apply_effect_scaled_damage(game, target, dmg, 2, saved)`.
+- Direct entry 8 (`src/game/common/bridge.c:roll_dice_sum`) and the RNG
+  (`src/game/shared/shared.c:roll_dice`) are unchanged.
+
+### Focused synthetic paired evidence (`-O0` and `-O2`)
+
+Independent focused paired run (result seal prefix `21d03856`, wrapper
+plan seal prefix `681334ea`, diff prefix `64c1d624`) compared exact
+baseline `4b780267bb187a8904a4e309df75f63779830af1` and candidate
+`actions.c` (`ecc411db...`) against readable C
+`dab5bba905ccd3109101f89109940c80b8040d99`, running the readable lane
+first in each key. Only the typed `actions.c` source digest differs
+between baseline and candidate compile inputs in both modes. Traces are
+byte-identical across `-O0` and `-O2` within each pin:
+
+- **Baseline (`4b780267`):** `5` equal / `6` latch-only differences per
+  mode (receipt seals `3ce14140` `-O0`, `23ec389d` `-O2`; paired trace
+  `5afef85ccdf762278a65cccd0f968c12b77ef0e7bdd06abf739c17cc2b35a215`).
+- **Candidate (`ecc411db...`):** `11/11` equal per mode (receipt seals
+  `950672eb` `-O0`, `32b5840e` `-O2`; paired trace
+  `2b2b063779b708792530d5fcd084c55d0998cd7ad18d5055b816276271499995`).
+- **Blood `OVL_0038_176F` (4 flag-zero active successes + 2 inactive controls):**
+  each active success rolled real `1d4 = 4` and applied `4`
+  (`HP 80 -> 76`). Baseline kept stale latch `9` through roll,
+  downstream dispatch/application, and return; readable and candidate
+  write `1` before the roll and retain it. Flags are `0x05` at the roll
+  and clear to `0x00` before damage. Sufficient (`0x0053 -> 0x0013`) and
+  high unsigned (`0xFFF3 -> 0xFFB3`) charges drain while preserving the
+  low nibble with no self-removal; exact equality (`0x0047`) and
+  exhausted (`0x003B`) retain the charge and remove `0x4B` after reset.
+  Both inactive controls preserve stale latch `9`, RNG, flags, and HP,
+  removing target `0x3A` then actor `0x4B` after clearing
+  `trigger_on_removal`.
+- **Acid `OVL_0038_2C1C` (5 paired cases across threshold, skip, and save paths):**
+  direct `1d100` returns `25` or `26` with latch still `9` (no initial
+  chance latch). Chance `26` stops before distance; chance `25` with
+  range `4` or unsigned `0x83` stops before sprite/save/damage. Chance
+  `25` and range `3` enter both success paths, executing signed
+  projectile tuple `(-128, 127, 19, -7, 1, 30)` while latch is still
+  `9`. Real `8d4` returns `15`. Baseline sees stale `9` at the damage
+  roll and downstream; readable and candidate write `8` before the roll
+  and retain it through `SAVE`, `APPLY`, and return. Unsaved applies
+  `15` (`HP 80 -> 65`, flags `0x05`); saved mode `2` applies `7`
+  (`HP 80 -> 73`, flags `0x01`). `0x79 -> 0x50` removal order is
+  preserved. Both typed `SAVE` events were emitted via the scripted
+  `--wrap=roll_saving_throw` wrapper with category `3`, modifier `0`,
+  null source, and the two supplied result values (verifying
+  interception and result use, not the real save procedure).
+
+### Limits, unsupported `flag = 1`, and open retests
+
+- **Unsupported readable-only `flag = 1` path (`OVL_0038_176F`):** one
+  additional readable-only active/active case (not paired and not
+  counted in the `11` paired cases) returned with latch `9`, HP `80`,
+  flags `0x05`, unchanged trigger `0xA7`, no roll, target `0x3A`
+  removal request, no actor `0x4B` removal, and actor sidecar `+0x10`
+  set to `1`. The typed `apply_blood_drinking_effect` signature omits
+  the flag parameter; this remains an open ABI gap.
+- **Scripted synthetic boundary only:** real dice and linked `1344`/`2228`
+  damage bodies establish bounded RNG/HP behavior only. Save result,
+  UI, range, reset, projectile, selectors, and removal providers are
+  declared synthetic boundaries. This does not establish native
+  gameplay, the real save procedure, effect-list lifetimes, full-domain
+  charge or damage, whole-file parity, or strict credit.
+- **Whole-file and linked retests pending:** no whole-file selector or
+  linked regression retest result is claimed for this candidate commit.
+- **Unchanged holds and accounting:** `OVL_0038_1CAD`, `OVL_005E_116A`,
+  `OVL_005E_39D2`, and `OVL_0086_30D9` remain holds; no credit table,
+  accounting file, or checker registration is changed.
