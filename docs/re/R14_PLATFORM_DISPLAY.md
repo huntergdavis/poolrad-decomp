@@ -217,3 +217,100 @@ differences.
 - These results do not claim whole-file parity, true effect-countdown
   mutations, full runtime bridge equivalence, filesystem/save/quit execution,
   or end-to-end gameplay equivalence.
+
+## Platform startup follow-up: assets, code-word prompt, gate flag, and bitmap lifetime
+
+All earlier frozen and historical evidence above is preserved verbatim,
+including the prior `RES_0000_00F6` **0/24** failure on its old closure (first
+differing event #7 zero-based: symbol loads `(4,202),(0,203)` vs. palette
+updates `(202,4),(203,0)`; 12 reversed picture pairs; 12 title paths calling
+extra credits instead of the code-word prompt). Earlier unpublished candidates
+(`a5a0c2be` and manifest `bf9fe945`) remain superseded history: the former left
+`gate_title_screen_palette` reading `title_gate_enabled`, and the latter made a
+local bitmap leak reachable on the normal non-`F` path.
+
+### Final source changes over `1fad0056ff03bc22c38ac1ba618467af365a5230`
+
+Reference: `dab5bba905ccd3109101f89109940c80b8040d99`. Candidate manifest
+`64bd280ab54ddf1230cb087f2bb83250f7bdd38e5aea1760fd526e19f8f4f1f5` (6
+insertions, 5 deletions across the two C files; base startup/runtime bytes
+unchanged from `6db1d65b` and `bf871d01`):
+
+- `src/game/platform/startup.c` (`+5/-4`; SHA-256
+  `d3642b5c493995e48f7df945217667cebb0e48165522d81a19e79cc0079805c2` to
+  `b097c519e410708382b6873f443e8282034965e08536d44743f7b545cc6d41df`, blob
+  `54291993874ed90afe229041891768915e636745`):
+  - Lines 389-390: replace two `update_palette_register` calls with
+    `load_symbol_set(4, 202)` and `load_symbol_set(0, 203)`, matching
+    `initialize_startup_windows_and_assets.c:274-280` and `OVL_040C_003B`
+    (`BP+6` slot, `BP+8` disk).
+  - Line 399: swap `load_picture_pair` loop arguments to
+    `((uint8_t)(i + STARTUP_PICTURE_FIRST_SLOT), i)` (slots `13..24`, base IDs
+    `0..11`; final symmetric pair `25, 25` unchanged), matching
+    `initialize_startup_windows_and_assets.c:304-310` and `OVL_03CE_01C8`
+    (`BP+6` slot, `BP+8` base ID).
+  - Line 429: read `fast_mode_flag == 0` instead of `title_gate_enabled == 0`
+    so the consumer reads the same byte written by `initialize_startup_config`
+    at line 339, matching `DS:49D1`
+    (`initialize_startup_configuration_and_display_state.c:345-351`,
+    `gate_title_screen_palette.c:170-172`). Unused `title_gate_enabled` stays
+    untouched to avoid broadening fixture contracts.
+  - Line 432: add `release_bitmap_object(&title_bitmap);` after restoring and
+    terminating `archive_base_path` and before returning on the non-`F` path.
+    Both `release_bitmap_object` (`game/src/device_tables.c:731-738`) and
+    `release_bitmap` (`src/game/display/bitmap.c:63-80`) are null-safe and
+    clear the owning field.
+- `src/game/platform/runtime.c` (`+1/-1`; SHA-256
+  `772e93e2009b981e86d363c3b633177d31f13be14d22ff568888db89319d3c3e` to
+  `728e7f19ac1281f6a6180be7e0f8e02d9860f99541d664640948e42e0e58887f`, blob
+  `e2e1b1785e7934dcc253de10c0885e9078ba9d30`):
+  - Line 46: replace the extra `draw_title_credits()` call with
+    `prompt_startup_code_word()` after `gate_title_screen_palette()`, matching
+    `enter_main_program.c:39-44` and preserving title gating, call order, error
+    handling, and both `&current_game` arguments (`dispatch_main_party_menu`,
+    `run_gameplay_loop`).
+
+### Bounded evidence summary (`O0` and `O2`)
+
+- **Focused native bitmap lifetime regression** (held negative control seal
+  `05c91de19e72ab7bff2cc45fd3e3414f6e2245a8ed510ace3b2aa010816e794e`, successor
+  seal `0dcc385bb9343cc557ef66626618a4b4bbc35eb219ca4d1b64650092aea2f5b2`):
+  forwards real `device_tables.c`, `device_runtime.c`, and `bitmap.c`
+  allocation, replacement, and release code with synthetic archive bytes and a
+  synthetic display sink. Per mode: **16 ordered scenarios** match the sealed
+  reference trace SHA-256
+  `d05b4c26a973cd39cacaf79e226388791743fe8b0e14ec900c66528007cd5ed3` after
+  removing only `LIFETIME ` records, plus **4 separate empty-archive
+  controls** (**20 ownership checks per mode**; ordered and ownership summaries
+  are not additive). Held recorded `14/20` balanced with **6 confirmed non-`F`
+  slot-1 leaks** before teardown per mode; successor recorded **20/20
+  balanced**, zero live owners, zero teardown frees, and heap restored to
+  baseline in every case (6 non-`F` explicit frees, 6 `F` replacement frees
+  before slot-2 fetch plus explicit slot-2 releases, 4 skip cases with no title
+  allocations or frees, and 4 empty controls with no nonexistent frees).
+  Combined logs match across `O0`/`O2` (`cc420cf9...` held, `9cbaf7ff...`
+  successor).
+- **Historical returning floor with cleanup-token guard** (seal
+  `57a3201be41a39a91ec2b90b3d4766371f61ea1d5d67c141b3f091e77a77673f`):
+  **25/25 selectors** and **1063/1063 returning comparisons** per mode across
+  `platform/runtime.c` (`6/192`, incl. `RES_0000_00F6` `24/24`),
+  `platform/startup.c` (`5/120`, incl. assets `24/24` and direct codeword
+  `24/24`), linked `platform/files.c` (`8/463`), and linked `platform/video.c`
+  (`6/288`). The cleanup-token guard checks synthetic object identity, path
+  restoration, and call ordering on the returning disabled path only (`24`
+  direct, `12` composed cleanup, `12` composed skip-zero per mode); it is
+  **not** a native allocator and is not native ownership evidence.
+
+### Limits and boundaries
+
+- External boundaries (file I/O, archive bytes, seeded header, display sink,
+  video, keys, clock, prompt editor, menu, and loop) remain scripted; the
+  script buffer is embedded rather than allocated, and the historical floor
+  exercises only the returning disabled title branch.
+- Not claimed: `048F` execution, real asset decode/media rendering, prompt
+  answer validation, host clock/keyboard timing or rollover, file-miss retry or
+  text-load failure recovery, allocator-failure or nonreturning-exit behavior,
+  game disk writes, live gameplay, whole-file or broad parity, exhaustive
+  coverage, strict credit, or callable-denominator changes.
+- Separate exact-head commit and PR review gates remain required. No checker
+  registration, CI change, header edit, or other source change is included.
