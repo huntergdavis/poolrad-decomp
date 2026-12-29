@@ -197,3 +197,88 @@ remain unchanged (including deterministic `0` for unmatched class bytes in
 pairs in `OVL_0033_0B97`, and the `3` unscored Battle aborts, which are not
 proof of equality). Two non-author exact-head gates remain pending; no
 credit or accounting change is made here.
+
+## Entry-9 damage dice count latch repair
+
+Commit `9004902231c4ba3bb57031d99343e4f63f436dd2` on base
+`bf871d01c7415872997f077927207d355172befe` updates two combat sources
+against the readable C reference `dab5bba905ccd3109101f89109940c80b8040d99`
+and entry-9 specification [U9E_ENTRY9_ROLL_LATCH_0E2E.md](U9E_ENTRY9_ROLL_LATCH_0E2E.md)
+(where `00B0:004D` / `OVL_009E_0E2E` writes the `uint8_t` dice count byte to
+`PR_DAMAGE_DICE_COUNT` / `DS:681C` before reading count/range bytes and
+calling direct entry 8 at `+0DE3`). This docs-only follow-up keeps both
+repaired C files byte-identical:
+
+| Source path | Base SHA-256 | Repaired SHA-256 | Base -> Repaired Git blob |
+| --- | --- | --- | --- |
+| `src/game/combat/actions.c` | `059bca156582b70807175999fb8aa2d5194caa6e85bbe2ebb066d2b5e91fa806` | `c5634ef8f3a7d992eedd36896703cdcc6e875178c339b0499be59fe1edb6a410` | `24fa19b1026f78375679326a8eea284ecfed0d46` -> `016a5229a0a3a13a6177f2514e5f30d01753aca0` |
+| `src/game/combat/damage.c` | `c0d0eaaf9379a6e4dd24175a93d99c3f4463297bba4ab7eb83b256b78f6ef0f2` | `c13e44b4c06f99b5c4ce6cf2b29180f1bc2c5142d04298615b56283cfd0100db` | `419c69e741e1cfe3554666ed67fdd0ca9c259ce3` -> `c5d4fbee3a0f3a94fe9f0b2a6063802766fa0b6e` |
+
+No checker script under `tools/overlay/*_audit.py` or `*_native.py` is
+added or modified by this change, so `CHECKER_ROWS` registration does not
+apply under `tools/overlay/check_body_doc_pairing.py`.
+
+### Behavioral change
+
+- `src/game/combat/damage.c` — `roll_and_dispatch_attack_damage`
+  (`OVL_005E_0191`, lines 58–61): assigns `last_dice_count = atk->dice;`
+  (`uint8_t`) as a separate statement immediately before
+  `roll_dice_sum(atk->dice, atk->sides);`. There is no skip path before
+  the roll; `atk->modifier` remains `int8_t` added mod 256 into
+  `uint8_t game->pending_damage`.
+- `src/game/combat/actions.c` — `apply_weapon_link_damage_bonus(game, false)`
+  (`OVL_0038_2B20`, lines 285–291, [U38_LINK_ROLL_2B20.md](U38_LINK_ROLL_2B20.md)):
+  assigns `last_dice_count = 1;` immediately before `roll_dice_sum(1, 6)`
+  only when `weapon != NULL && weapon->type == LINK_MATCH_DAMAGE_PLUS_ONE`
+  (`0x55`). Null or non-`0x55` weapons skip both latch and roll and leave
+  `last_dice_count` and `game->pending_damage` unchanged.
+- `src/game/combat/actions.c` — `apply_weapon_link_damage_bonus(game, true)`
+  (`OVL_0038_2D38`, lines 293–298, [U38_RECORD_ROLL_2D38.md](U38_RECORD_ROLL_2D38.md)):
+  assigns `last_dice_count = 3;` immediately before `roll_dice_sum(3, 8)`
+  only when `weapon != NULL && weapon->type == LINK_MATCH_ROLL_3D8`
+  (`0x56`). The independent `(game->damage_flags & 0x09) != 0` gate is
+  preserved: on a matching weapon it adds the freshly written `3`, and on
+  a skipped roll (`weapon == NULL` or `weapon->type != 0x56`) it continues
+  to add the pre-existing `last_dice_count` mod 256.
+- Direct entry 8 (`src/game/common/bridge.c:roll_dice_sum`, e.g.
+  `OVL_0038_0FAC` via `00B0:0048`) and the RNG
+  (`src/game/shared/shared.c:roll_dice`) are unchanged. The separate
+  statement sequences the `last_dice_count` store before `roll_dice_sum`
+  without introducing a link dependency on `src/game/spells/damage.c`.
+
+### Synthetic returning pre/post evidence (`-O0` and `-O2`)
+
+All reported suites compare `bf871d01c7415872997f077927207d355172befe`
+and `9004902231c4ba3bb57031d99343e4f63f436dd2` against readable C
+`dab5bba905ccd3109101f89109940c80b8040d99`, repeating the same synthetic
+inputs at `-O0` and `-O2`. The readable fixture executes the actual
+entry-9 latch instead of routing both sides through a non-latching
+service; the typed service does not perform the write. Target hashes
+documented in `docs/FABLE_AUDIT.md` are `START.EXE`
+`d825df2b174675c9088ba1489488bdeebe66ad2a22943f17d3a198e60b6a07bd` and
+`GAME.OVR`
+`872964a32cef0fc32bbf83bab68b15e04ad36d59076f37b00a179dfee7928614`.
+
+| Suite (seal prefix) | Scope | Pre -> Post per mode (`-O0` / `-O2`) | Notes |
+| --- | --- | ---: | --- |
+| Whole-file selector (`2504f477`) | 19 IDs (`actions.c`, `damage.c`) | `2,440/2,560` -> `2,560/2,560` | `actions.c` `808/832` -> `832/832` (`24` diffs in `OVL_0038_2D38`); `damage.c` `1,632/1,728` -> `1,728/1,728` (`96` diffs in `OVL_005E_0191`) |
+| Focused probes (`930d40dd`) | 17 targeted cases (not additional whole-file seeds) | `11/17` -> `17/17` | Historical `OVL_0038_2B20` match started at count `1`, masking the defect; starting at `9` distinguishes the write. Gated `3d8` roll `17` now yields `20` instead of `26`. Direct `0048` and no-roll controls retained the old count. Separate unsaved `OVL_009E_1344` cases applied `7` damage (`HP 19 -> 12`); saved control kept `HP 19` |
+| Linked regression (`bcd474fc`) | 35 previously returning fixture IDs across Aim, Attack, Menu, Tactics, and Targets | `7,150/7,232` -> `7,232/7,232` | `82` baseline call-trace differences split evenly between `005E:1406` and `005E:1884`; does not imply all paths in linked files ran |
+
+This docs-only commit changes only `docs/re/R14_COMBAT.md` and does not
+rerun those suites.
+
+### Limits, held paths, and credit
+
+- **No whole-file parity, native gameplay, or strict-credit claim.** No
+  credit table, accounting file, or checker registration is changed.
+- **Remaining non-latching sites in `src/game/combat/actions.c`:** active
+  blood-drain (`OVL_0038_176F`) and acid-spit (`OVL_0038_2C1C`) damage
+  paths still use non-latching `roll_dice_sum` calls and are outside this
+  repair.
+- **Unresolved coverage holds:** `OVL_005E_116A`, `OVL_005E_39D2`,
+  `OVL_0086_30D9`, and `OVL_0038_1CAD` remain coverage holds.
+- **Focused `OVL_009E_1344` bounds:** those checks do not cover save-half,
+  spell interruption, or death/recheck.
+- **Historical records:** no replacement of frozen historical evidence
+  and no claim for unrerun dependent jobs.
