@@ -31,7 +31,7 @@ void load_tile_set_block(const char *entry_name, uint8_t start_index)
         return;
     }
 
-    load_bitmap_from_archive(&temp, 0, 1, 0, name_buf);
+    load_bitmap_from_archive(&temp, 0, 0, 1, name_buf);
     if (temp && tile_set_primary) {
         uint16_t src_bytes = (uint16_t)(temp->frame_count * temp->frame_bytes);
         uint16_t dst_offset = (uint16_t)(start_index * temp->frame_bytes);
