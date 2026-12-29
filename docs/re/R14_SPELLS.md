@@ -1,0 +1,85 @@
+# Frozen r14 KEEP Spells source import (#30)
+
+This import starts directly from main `8b7cb90fa18d46f2df75353787a53ab355868c08`,
+after the runtime headers, PARTY/Encounters, and Combat landed. It preserves
+30 existing r14 Spells C translation units byte for byte. It adds no headers,
+runtime routes, build registration, checker registrations, or credit. This is
+an import of the existing integration, not new implementation credit.
+
+## Source and retained link evidence
+
+The integration inputs were verified against the freeze manifest (SHA-256
+`732400f5a6fb424974a5e7bdb78a800801aab703984a958e4f00ae2dc05d3d31`).
+The KEEP inventory (`1c537911c0226e008dfcb19bc7c3026dcc6c107cd811fb73fd8336bbb4a53ac7`)
+maps 229 IDs to 193 distinct functions in 27 planned Spells files.
+`handlers.c`, `state.c`, and `target_picker.c` are support units, not
+additional inventory IDs. The archived membership record matches the frozen
+sources and member hashes and places the mapped function symbols in both
+pinned executables. It is not, on its own, an SDL2 link-selection proof.
+
+| Frozen artifact | SHA-256 |
+| --- | --- |
+| Integration archive | `a55a63bebc5c6e37aa5250dd47edf8b07442db08aa002868a866c792f33f9af7` |
+| SDL2 executable | `3b710df28814a1c72a9a9d25f207d66c7f614c593a88daa5851055875d7f088b` |
+| Headless executable | `5d2090f5ac7d1d0eef4f2de846e4827283100dadfb53c21122a0d5ebdfa3e982` |
+
+The retained headless proof described in [the Combat note](R14_COMBAT.md)
+uses the frozen integration export, its `OPT=0` archive and the CMake
+`poolrad_r1` target. The retained archive and executable match the frozen
+hashes above. Its link map selects 121 of the archive's 122 members,
+including all 30 Spells objects exactly once in the archive, byte-matched
+to the frozen objects. Each of the 12 directly linked objects has its own
+compiler depfile; the separate `link.d` is linker metadata, not a thirteenth
+object. The selected archive members and direct objects account for 160
+sealed project inputs, including 26 headers. All 144 integration inputs
+mapped to this staged tree match byte for byte; 16 outer runtime inputs
+remain outside that mapping. This reuses the frozen-overlay link proof,
+not a new standalone main-tree link or execution. It does not establish
+a complete `-O2` build: the retained whole-archive attempt hit the Save
+path-truncation diagnostics ([#2522](https://github.com/huntergdavis/poolrad-decomp/issues/2522)).
+
+## Exact-source comparisons and limits
+
+The earlier area receipts do not establish equality for these frozen
+hashes. The two sealed KEEP passes compared the staged source hashes
+with the readable C reference at `dab5bba905ccd3109101f89109940c80b8040d99`
+using the same 151-file frozen compile closure. The retained per-ID
+receipts and raw returning observations were checked at `-O0` and `-O2`.
+
+| Sealed pass | Distinct matched IDs | Equal observations per mode |
+| --- | ---: | ---: |
+| KEEP29 (`957bb319`): Notices 15, Resistance 7 | 22 | 2,112 |
+| KEEP29b (`2f690b6e`): Attributes 3, Casting 1, Healing 1, Spellbook 5, Strength 3, Study 1, Wards 1 | 15 | 1,440 |
+| Non-overlapping total | 37 | 3,552 |
+
+KEEP29b excluded the 22 earlier matches rather than counting them again.
+Of the 192 IDs outside these matches, 180 were not run and 12 were scoped
+exclusions: 11 prior headless callbacks with a changed runtime header,
+plus `OVL_0077_1A8A`. For that Items row the freeze retains
+`active_in_combat`; this import does not take the separate proposal or
+claim guard credit ([#2520](https://github.com/huntergdavis/poolrad-decomp/issues/2520)).
+The omitted paths include changed target, save, effect, equipment, spell
+row and menu contracts, callback tables, and unsafe drain/restoration probes.
+
+The scoped whole-file read of Notices checked 15 distinct bindings to one
+C function. Its fixtures call the wrapper directly and compare ordered
+calls to an intercepted worker, resolved text and selected state. They do
+not exercise actual dispatch, target iteration, effects, or rendering.
+This source read is not approval of the import. The fixture declaration
+and worker signature agree on that path; differing spell row/candidate
+records were not used by the Notices or selected Resistance cases. This
+is not general ABI parity ([#2521](https://github.com/huntergdavis/poolrad-decomp/issues/2521)).
+Equal means agreement at the exercised scripted boundary, not full DOS
+or gameplay parity. No benchmark or build was rerun. The unlock is
+staging the named frozen sources for review. New checker credit: **0**.
+
+## Required census updates
+
+The aperture observability report adds 30 models and qualifies three
+inherited colliding paths (`checks.c`, `damage.c`, `effects.c`). All 158
+aperture pairs are unchanged. The four new flag groups are author-classified
+as game-data false positives: `avoidance.c:87` reads an item metadata byte;
+`choices.c:94` initializes a menu-node byte and `choices.c:143,166`
+mark headings versus entries; `damage.c:52–58` chooses and stores a
+damage-type mask. None writes modeled x86 FLAGS. No original-byte branch
+scan or instruction agreement is claimed; independent review is pending.
