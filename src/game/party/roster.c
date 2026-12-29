@@ -225,7 +225,7 @@ void dispatch_main_party_menu(struct game_state *game)
             continue;
         }
 
-        if (party_set_contains(key, msg_main_menu_keep_dirty_keys))
+        if (!party_set_contains(key, msg_main_menu_keep_dirty_keys))
             save_dirty_or_quit_guard = 0;
 
         if (dispatch_main_menu_key(game, key))

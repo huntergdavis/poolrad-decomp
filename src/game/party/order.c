@@ -139,7 +139,7 @@ void run_party_order_menu(struct party *party)
             continue;
         }
 
-        if (party_set_contains(key, msg_order_ignore_keys))
+        if (!party_set_contains(key, msg_order_ignore_keys))
             continue;
 
         moving_mode = !moving_mode;

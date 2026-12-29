@@ -1108,7 +1108,7 @@ void dispatch_character_view_menu(struct game_state *game, bool *done)
             display_nonzero_active_character_wealth();
         }
 
-        if (!*done && !party_set_contains(key, msg_view_redraw_keys))
+        if (!*done && party_set_contains(key, msg_view_redraw_keys))
             display_active_character_sheet();
     }
 

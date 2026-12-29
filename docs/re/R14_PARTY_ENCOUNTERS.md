@@ -114,3 +114,50 @@ vertical menu option's UI byte before the picker. Both write the
 `uint8_t` member declared in `common/types.h:149`, not an x86 FLAGS
 register. The inherited Display `camp.c` row changes its file key only;
 its judgment is unchanged. Independent review is pending.
+
+## Party menu set-membership polarity repair
+
+At base `39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad`, the three party menu
+handlers below had inverted `party_set_contains` predicates relative to the
+DOS set-test service `0AF8:0DC0` and the readable C reference at
+`dab5bba905ccd3109101f89109940c80b8040d99`. Service `0AF8:0DC0` executes
+`cmp8(set[key >> 3] & (1 << (key & 7)), 0)`, so `ZF = 1` (`flag_z(c)`) means
+not a member and `ZF = 0` (`!flag_z(c)`) means member (matching the legacy
+inverse helper `char_in_set`, which returned `!bit`). By contrast,
+`party_set_contains` (`src/game/common/runtime.h:623-626`) returns positive
+membership (`(set[key >> 3] & (1u << (key & 7))) != 0`).
+
+Three single-character `!` corrections restore matching decisions:
+
+| Overlay ID | Main site | Readable reference | Service condition | Corrected C predicate |
+| --- | --- | --- | --- | --- |
+| `OVL_006A_1780` | `src/game/party/order.c:142` | `src/game/party/run_party_order_menu_and_dispatch_moves.c:50,86-87` | return early on `flag_z(c)` (non-member) | `if (!party_set_contains(key, msg_order_ignore_keys))` (`+!`) |
+| `OVL_0077_0AB3` | `src/game/party/character.c:1111` | `src/game/party/dispatch_character_view_menu.c:201-204` | redraw via `near 004A` on `!flag_z(c)` (member) | `if (!*done && party_set_contains(key, msg_view_redraw_keys))` (`-!`, retaining `!*done`) |
+| `OVL_006C_0161` | `src/game/party/roster.c:228` | `src/game/party/dispatch_main_party_menu.c:256-260` | clear `DS_557D` on `flag_z(c)` (non-member) | `if (!party_set_contains(key, msg_main_menu_keep_dirty_keys))` (`+!`) |
+
+Re-check counts are per optimization mode (`-O0` and `-O2`, identical per ID)
+against base `39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad` and readable
+`dab5bba905ccd3109101f89109940c80b8040d99` (baseline seal `90c977da`, repair
+re-bench manifest `2a325916`, dependency-closure manifest `ae6d4906`):
+
+- Repair re-bench (22 IDs): `1808` → `2008 / 2008` equal cases per mode
+  - `src/game/party/order.c` (6 IDs): `480` → `576 / 576` (`OVL_006A_1780`: `0` → `96 / 96`)
+  - `src/game/party/character.c` (7 IDs): `560` → `656 / 656` (`OVL_0077_0AB3`: `0` → `96 / 96`)
+  - `src/game/party/roster.c` (9 IDs): `768` → `776 / 776` (`OVL_006C_0161`: `0` → `8 / 8`)
+  - All 19 previously passing IDs (`1808` cases per mode) retained identical
+    stdout hashes and outcome records apart from the candidate source pin.
+- Dependency-closure re-bench (`ae6d4906`): 35 non-overlapping IDs (`3396 / 3396`
+  per mode) unchanged byte-for-byte vs baseline (checks `8/768`, stats `8/768`,
+  equipment `5/516`, loot `6/576`, inventory `8/768`), plus a 6-ID order repeat
+  (`576 / 576` per mode; not additive with the 22-ID repair re-bench).
+
+All bench receipts above ran on `39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad`, not
+as a new run on `5b3afc6a7103dddaebfafdcdd19f3aef46026d6c`. Between those two
+commits only `docs/re/R14_PLATFORM_DISPLAY.md`, `src/game/display/party.c`, and
+`src/game/display/tiles.c` changed; every party source and header recorded in
+the bench dependency tables is byte-identical on
+`5b3afc6a7103dddaebfafdcdd19f3aef46026d6c`.
+
+The documented `OVL_006C_056C` cancellation lifetime exception remains `HOLD`.
+These counts cover the exercised scripted boundaries only and do not claim
+whole-file parity or end-to-end gameplay equivalence.
