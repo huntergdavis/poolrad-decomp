@@ -385,20 +385,21 @@ void video_end_planar_write(void)
 }
 
 /* Clear a packed byte span in CGA or Tandy video memory. */
-void video_clear_packed_span(uint8_t page, uint16_t offset, uint16_t length, uint8_t value)
+void video_clear_packed_span(uint8_t bank, uint16_t row, uint16_t left_byte, uint8_t span_bytes)
 {
-    (void)value;
     if (display_layout_mode == LAYOUT_TWO_BYTE_UNITS) {
-        if (page < 2 && offset < 100) {
-            size_t base = (size_t)offset * 80u;
-            if (base + length <= DEV_PLANE_BYTES)
-                memset(&g_dev.cga_banks[page][base], 0, length);
+        if (bank < 2 && row < 100 && span_bytes > 0 && left_byte < 80u &&
+            span_bytes <= 80u - left_byte) {
+            size_t base = (size_t)row * 80u + left_byte;
+            if (base + span_bytes <= DEV_PLANE_BYTES)
+                memset(&g_dev.cga_banks[bank][base], 0, span_bytes);
         }
     } else if (display_layout_mode == LAYOUT_FOUR_SEPARATE_BYTES) {
-        if (page < 4 && offset < 50) {
-            size_t base = (size_t)offset * 160u;
-            if (base + length <= DEV_PLANE_BYTES)
-                memset(&g_dev.tandy_banks[page][base], 0, length);
+        if (bank < 4 && row < 50 && span_bytes > 0 && left_byte < 160u &&
+            span_bytes <= 160u - left_byte) {
+            size_t base = (size_t)row * 160u + left_byte;
+            if (base + span_bytes <= DEV_PLANE_BYTES)
+                memset(&g_dev.tandy_banks[bank][base], 0, span_bytes);
         }
     }
     g_dev.frame_dirty = true;
