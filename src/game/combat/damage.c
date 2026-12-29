@@ -56,6 +56,7 @@ void roll_and_dispatch_attack_damage(struct game_state *game,
                                      uint8_t attack_index)
 {
     const struct attack *atk = &attacker->attacks[attack_index - 1];
+    last_dice_count = atk->dice;
     uint8_t rolled = roll_dice_sum(atk->dice, atk->sides);
     game->pending_damage = (uint8_t)(rolled + atk->modifier);
 
