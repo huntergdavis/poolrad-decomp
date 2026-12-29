@@ -154,7 +154,7 @@ void cast_charm_person(void)
 {
     struct character *target = spell_target_list[1];
     if (target->creature_type > 1 || target->combat_shape_flags > 1) {
-        show_character_message(target, game_text(TEXT_IS_UNAFFECTED),
+        show_character_message(target, game_text(TEXT_CHARM_PERSON_UNAFFECTED),
                                       CONTROL_MESSAGE_COLOR, 1);
         return;
     }

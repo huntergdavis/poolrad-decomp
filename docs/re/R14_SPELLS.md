@@ -83,3 +83,72 @@ as game-data false positives: `avoidance.c:87` reads an item metadata byte;
 mark headings versus entries; `damage.c:52–58` chooses and stores a
 damage-type mask. None writes modeled x86 FLAGS. No original-byte branch
 scan or instruction agreement is claimed; independent review is pending.
+
+## Targeted `items.c` and `control.c` scripted repairs
+
+Two minimal repairs were applied directly on `6db1d65bcf55f7f977cce672a143e8e770bbf01b`
+(3 changed source lines total; both files' sources were unchanged from
+`39d9f5f29cc40a4f8cba361d2b29c7a4ed4e17ad`, and no other functions were edited):
+
+- `src/game/spells/items.c` (`OVL_0077_1A8A`, lines 185 and 192;
+  [#2520](https://github.com/huntergdavis/poolrad-decomp/issues/2520)):
+  reads `automatic_turn` (offset `271`, `0x010F`) instead of
+  `active_in_combat` (offset `269`, `0x010D`), matching
+  `dab5bba905ccd3109101f89109940c80b8040d99:src/game/spells/dispatch_item_spell_and_conditionally_consume.c:194,212`.
+  Comparisons (`== 0` and `!= 0`), bool conversion, item handling, and turn-end
+  semantics are unchanged.
+- `src/game/spells/control.c` (`OVL_0086_11DD`, line 157):
+  passes `TEXT_CHARM_PERSON_UNAFFECTED` (`0x281DC`, unit `0x86` base `0x27018` + `CS:0x11C4`)
+  instead of generic `TEXT_IS_UNAFFECTED` (`0x2C532`), matching
+  `dab5bba905ccd3109101f89109940c80b8040d99:src/game/spells/gate_charm_dispatch_and_check_effect_0bh.c:22-47`.
+  Both referenced strings are 13 bytes, byte-distinct, and differ only in ASCII case;
+  no game text is copied here.
+
+### Scripted comparison results (`-O0` and `-O2`)
+
+Each file was checked separately against the readable C reference at
+`dab5bba905ccd3109101f89109940c80b8040d99` using the existing sealed fixtures
+and comparators with no added exceptions. No standalone build, test, or rerun
+was executed for this commit.
+
+| File / repair SHA-256 | Repaired ID (before -> after) | Unaffected IDs | Whole-file total per mode | Seal prefix |
+| --- | --- | ---: | ---: | --- |
+| `src/game/spells/items.c` (`69d84e505efe74cd25c17faebb871208ddbbe0b1f247df977be755dfde0cd2a1`) | `OVL_0077_1A8A`: `144/160` -> `160/160` | 6 IDs: `576/576` | 7 IDs: `736/736` | `9e45b141` |
+| `src/game/spells/control.c` (`ebfa498d6a1f38d5343099dd6ad929cfac7f242338f7809bcea96964ce7d97fe`) | `OVL_0086_11DD`: `19/96` -> `96/96` | 8 IDs: `768/768` | 9 IDs: `864/864` | `5f280add` |
+
+Original baseline failures were `OVL_0077_1A8A` at seed `98` (mode `4`,
+participation `1`, automatic `0`; call trace offset `128`, `152/152` bytes) and
+`OVL_0086_11DD` at seed `0` (call trace offset `17`, `58/58` bytes; `77` seeds
+with creature type `> 1` took the unaffected-message branch). Paired outcome
+digests for the 6 unaffected `items.c` IDs (`576/576`) and 8 unaffected
+`control.c` IDs (`768/768`) matched their prior baselines in both `-O0` and `-O2`.
+Each job compiled only its own changed C file, not the other. Both modes shared
+13 byte-identical headers under normalized `exact/` paths, matching main at `6db1d65b`.
+No `drain.c` or other spell repairs are included.
+
+### Retained holds and limits
+
+These comparisons establish scripted boundary agreement only — not gameplay,
+rendering, full-inventory, or blanket parity. No checker credit or live DOS
+gameplay claim is added. All `4 + 6` whole-ID holds remain open:
+
+- **`items.c` (4 holds; 3 supported: `OVL_0038_3134`, `OVL_0038_317A`, `OVL_0086_19C3`)**:
+  - `OVL_0038_07E0`: no existing match, unlink branch, duplicate suppression, or full inventory.
+  - `OVL_0038_2EDA`: effect byte `+3D` forced to `0`; no valid nonzero key.
+  - `OVL_0038_30A5`: effect byte `+3D` forced to `0`; no nonzero high nibble or damage payload.
+  - `OVL_0077_1A8A`: both `#2520` `automatic_turn` edits are supported in the fixture,
+    but positive picker/slot-clear and combat usable/reset output overrides are untested,
+    and unlink is a scripted request only (no real list mutation or freeing).
+- **`control.c` (6 holds; 3 supported follow-ups: `OVL_0038_070F`, `OVL_0038_0B1B`, `OVL_0086_11DD`)**:
+  - `OVL_0038_0400`: signed left shift of negative `combat_side` differs from DOS byte
+    arithmetic; no proven nonnegative caller domain; stored-bit, remove-B3, and
+    morale-preserve cases absent.
+  - `OVL_0038_1E77`: line success forced `false`; flight/attach/find/dispatch unbound or
+    unexecuted; successful coordinate order and live target reloads differ in source.
+  - `OVL_0086_151B`: zero target count throughout; cost, lookup, slot drop, and debit absent.
+  - `OVL_0086_1658`: zero targets and zero nonempty call rows; saves, effect apply,
+    projectiles, and coordinate order untested.
+  - `OVL_0086_190F`: no type-`0E` candidate; debit, count increment, and append untested.
+  - `OVL_0086_206F`: no eligible corpse; conversion, attachment, and coordinate order untested.
+  - Additionally for supported `OVL_0086_11DD`: the fixture checks a stable target slot
+    only; the original reloads the live slot before dispatch, which is not modeled if rewritten.
