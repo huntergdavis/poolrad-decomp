@@ -181,7 +181,7 @@ combined `repair-movement-ea399c3b/REPORT.md`
 `repair-movement-ea399c3b/SHA256SUMS`
 `d647247053089095f8607bdfeb7b27255745bb9185ec220e311547825611a307`;
 independent static review `review-movement-c-ea399c3b/REPORT.md`
-`8ee6921eda9ba28dad3334f83e6e799df652ab7c53e596b3aa9f7eddc0297af`.
+`8ee6921eda9ba28dad3334f83e6e799df652ab7c53e596b3aa9f7eddc0297af6`.
 
 | ID | Cases | `mr2` (`6c613e59`) | Calendar-only (`5d548a29`) | Combined (`ea399c3b`) |
 | --- | ---: | ---: | ---: | ---: |
