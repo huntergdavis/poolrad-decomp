@@ -283,13 +283,17 @@ void apply_weapon_link_damage_bonus(struct game_state *game, bool roll_3d8_mode)
 {
     const struct item *weapon = game->party.active->readied[SLOT_WEAPON];
     if (!roll_3d8_mode) {
-        if (weapon != NULL && weapon->type == LINK_MATCH_DAMAGE_PLUS_ONE)
+        if (weapon != NULL && weapon->type == LINK_MATCH_DAMAGE_PLUS_ONE) {
+            last_dice_count = 1;
             game->pending_damage = (uint8_t)(roll_dice_sum(1, 6) + 1);
+        }
         return;
     }
 
-    if (weapon != NULL && weapon->type == LINK_MATCH_ROLL_3D8)
+    if (weapon != NULL && weapon->type == LINK_MATCH_ROLL_3D8) {
+        last_dice_count = 3;
         game->pending_damage = roll_dice_sum(3, 8);
+    }
     if ((game->damage_flags & DAMAGE_FLAG_COUNT_MASK) != 0)
         game->pending_damage = (uint8_t)(game->pending_damage + last_dice_count);
 }
