@@ -3,7 +3,7 @@
 #include "../common/types.h"
 void format_item_display_line(const struct character *owner, struct item *item, uint8_t col, uint8_t row, bool show_readied, bool print_line);
 void display_battle_outcome(uint32_t amount);
-void show_loot_picker(char *action_out, struct item **selected_out, struct item *owner_unused, uint16_t start_index);
+void show_loot_picker(char *action_out, struct item **selected_out, uint16_t *selected_index);
 void show_combat_speed_menu(void);
 void display_spell_name_by_game_mode(const struct character *caster, const char *action_text, uint8_t spell_index);
 void create_bitmap(struct bitmap **slot, uint16_t height, uint16_t width_units, uint8_t frame_count, uint8_t flags);

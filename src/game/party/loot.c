@@ -2,6 +2,7 @@
 
 
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -113,14 +114,13 @@ static void unlink_loot_item(struct item *target)
 /* Let the player take items from the treasure list into the active character's inventory. */
 void take_selected_loot_items(struct party *party)
 {
-    struct item *selected = NULL;
-    struct item *cursor = current_vm.treasure_items;
-    uint16_t start_index = 0;
+    uint16_t selected_index = 0;
     bool done = false;
 
     while (!done) {
         char action = 0;
-        show_loot_picker(&action, &selected, cursor, start_index);
+        struct item *selected = NULL;
+        show_loot_picker(&action, &selected, &selected_index);
 
         if (action != KEY_TAKE && action != KEY_ENTER)
             break;
@@ -181,9 +181,15 @@ void subtract_npc_shares_from_pool(const struct party *party)
     uint8_t row = 0;
     for (const struct character *member = party->members; member; member = member->next) {
         if (is_npc_hiding_share(member) && member->unknown_c[0] > 0) {
+            char line[256];  /* Pascal string payload plus a C terminator. */
+            size_t name_length = member->name.length;
+            if (name_length > sizeof member->name.text)
+                name_length = sizeof member->name.text;
+            snprintf(line, sizeof line, "%.*s%s", (int)name_length,
+                     (const char *)member->name.text, game_text(TEXT_LOOT_HIDES_SUFFIX));
             print_wrapped_text(LOOT_TEXT_LEFT, (uint8_t)(row + LOOT_TEXT_TOP),
                                          LOOT_TEXT_RIGHT, LOOT_WINDOW_BOTTOM, UI_BG, 1,
-                                         game_text(TEXT_LOOT_HIDES_SUFFIX));
+                                         line);
             row = (uint8_t)(row + LOOT_ROW_STEP);
         }
     }

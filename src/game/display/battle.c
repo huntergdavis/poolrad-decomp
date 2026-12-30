@@ -4,6 +4,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 enum {
@@ -164,26 +165,54 @@ void display_battle_outcome(uint32_t amount)
                  COLOR_BRIGHT, COLOR_BRIGHT, COLOR_BRIGHT, 1, 0, 0, &dummy);
 }
 
-/* Format every loot item, show the loot picker window, and return the chosen action and item. */
-void show_loot_picker(char *action_out, struct item **selected_out,
-                      struct item *owner_unused, uint16_t start_index)
+/* Format the live loot list and return the chosen action, item, and updated index. */
+void show_loot_picker(char *action_out, struct item **selected_out, uint16_t *selected_index)
 {
+    struct loot_row {
+        struct menu_node entry;
+        struct item *item;
+    };
     bool dirty = true;
-    uint16_t chosen_index = start_index;
-    struct item *chosen_item = NULL;
-    (void)owner_unused;
+    struct menu_node *chosen_node = NULL;
+    struct item *head = current_vm.treasure_items;
+    size_t count = 0;
 
     draw_frame_with_caption(1, 1, 38, 22, 0, COLOR_BRIGHT, game_text(TEXT_LOOT_WINDOW_TITLE));
 
-    for (struct item *item = current_vm.treasure_items; item != NULL; item = item->next)
+    for (struct item *item = head; item != NULL; item = item->next)
+        ++count;
+
+    *selected_out = NULL;
+    struct loot_row *rows = count ? calloc(count, sizeof(*rows)) : NULL;
+    if (count && !rows) {
+        *action_out = 0;
+        return;
+    }
+
+    size_t i = 0;
+    for (struct item *item = head; item != NULL; item = item->next, ++i) {
         format_item_display_line(NULL, item, 0, 0, false, false);
+        size_t length = item->display_text.length;
+        memcpy(rows[i].entry.text, item->display_text.text, length);
+        rows[i].entry.text[length] = '\0';
+        /* The original picker reads the byte after the 40-byte Pascal payload. */
+        rows[i].entry.flags = item->unknown_a;
+        rows[i].entry.next = i + 1 < count ? &rows[i + 1].entry : NULL;
+        rows[i].item = item;
+    }
 
     *action_out = (char)pick_linked_list_entry(
         game_text(TEXT_LOOT_PROMPT_A), game_text(TEXT_LOOT_PROMPT_B),
         COLOR_ALT, COLOR_NORMAL, COLOR_BRIGHT,
-        1, 4, 38, 22, (struct menu_node *)current_vm.treasure_items, 1,
-        &dirty, &chosen_index, (struct menu_node **)&chosen_item);
-    *selected_out = chosen_item;
+        1, 4, 38, 22, rows ? &rows[0].entry : NULL, 1,
+        &dirty, selected_index, &chosen_node);
+    for (i = 0; chosen_node && i < count; ++i) {
+        if (chosen_node == &rows[i].entry) {
+            *selected_out = rows[i].item;
+            break;
+        }
+    }
+    free(rows);
 }
 
 /* Show the combat speed menu and increment or decrement the speed byte in response to 'S'/'F'. */
