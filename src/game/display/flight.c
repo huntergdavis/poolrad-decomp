@@ -28,14 +28,23 @@ int16_t signed_word_sign(int16_t value)
     return 0;
 }
 
+static int16_t line_word_difference(int16_t end, int16_t start)
+{
+    uint16_t bits = (uint16_t)((int32_t)end - start);
+    return bits <= INT16_MAX ? (int16_t)bits : (int16_t)((int32_t)bits - INT32_C(65536));
+}
+
 /* Initialize a Bresenham line-stepping record from its start and end coordinates. */
 void init_line_record(struct line_record *line)
 {
+    int16_t dx = line_word_difference(line->end_x, line->start_x);
+    int16_t dy = line_word_difference(line->end_y, line->start_y);
     line->weighted_steps = 0;
-    line->x_span = (int16_t)abs((int)(line->end_x - line->start_x));
-    line->y_span = (int16_t)abs((int)(line->end_y - line->start_y));
-    line->x_step = (int8_t)signed_word_sign((int16_t)(line->end_x - line->start_x));
-    line->y_step = (int8_t)signed_word_sign((int16_t)(line->end_y - line->start_y));
+    /* The absolute value of the minimum signed word stays 0x8000. */
+    line->x_span = dx == INT16_MIN ? dx : (int16_t)abs(dx);
+    line->y_span = dy == INT16_MIN ? dy : (int16_t)abs(dy);
+    line->x_step = (int8_t)signed_word_sign(dx);
+    line->y_step = (int8_t)signed_word_sign(dy);
     line->current_x = line->start_x;
     line->current_y = line->start_y;
 
@@ -336,7 +345,7 @@ void draw_projectile_flight(const struct character *source, const struct charact
             else
                 copy_bitmap_to_sprite_slot((uint8_t)(base_row + 1), 0, 0, dir == 7);
         } else {
-            copy_bitmap_to_sprite_slot((uint8_t)(base_row + dir / 4),
+            copy_bitmap_to_sprite_slot((uint8_t)(base_row + dir % 4),
                                        (uint8_t)(dir / 4), 0, false);
         }
     } else if (kind == 2 || kind == 7 || kind == 20) {
