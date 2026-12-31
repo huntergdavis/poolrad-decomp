@@ -3456,8 +3456,30 @@ if(BUILD_TESTING)
              COMMAND poolrad_overlay_u7f_caller_1010_tests)
     add_executable(poolrad_overlay_u7f_caller_1010_live_cs_tests
                    tests/recovered/test_overlay_u7f_caller_1010_live_cs.c)
+    if(APPLE)
+        # Apple ld lacks --wrap; interpose by compiling the original caller once more
+        # as an OBJECT library so its FillChar calls go to the test's wrapper, which
+        # then calls the real leaf from poolrad_recovered. The library's own
+        # overlay_u7f_caller_1010.o is not pulled because pr_u7f_caller_1010 is already
+        # defined by these objects. Definitions set here never reach poolrad_recovered's
+        # compile of the same file.
+        add_library(poolrad_overlay_u7f_caller_1010_apple_wrap OBJECT
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/recovered/overlay_u7f_caller_1010.c)
+        target_compile_definitions(poolrad_overlay_u7f_caller_1010_apple_wrap PRIVATE
+            pr_system_fillchar_16a8=__wrap_pr_system_fillchar_16a8)
+        target_include_directories(poolrad_overlay_u7f_caller_1010_apple_wrap PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/recovered)
+        target_compile_options(poolrad_overlay_u7f_caller_1010_apple_wrap PRIVATE
+            -Wall -Wextra -Wpedantic)
+        target_sources(poolrad_overlay_u7f_caller_1010_live_cs_tests PRIVATE
+            $<TARGET_OBJECTS:poolrad_overlay_u7f_caller_1010_apple_wrap>)
+        target_compile_definitions(poolrad_overlay_u7f_caller_1010_live_cs_tests PRIVATE
+            __real_pr_system_fillchar_16a8=pr_system_fillchar_16a8)
+    else()
+        target_link_options(poolrad_overlay_u7f_caller_1010_live_cs_tests PRIVATE -Wl,--wrap=pr_system_fillchar_16a8)
+    endif()
     target_link_libraries(poolrad_overlay_u7f_caller_1010_live_cs_tests PRIVATE poolrad_recovered)
-    target_link_options(poolrad_overlay_u7f_caller_1010_live_cs_tests PRIVATE -Wl,--wrap=pr_system_fillchar_16a8)
     add_test(NAME poolrad_overlay_u7f_caller_1010_live_cs_tests
              COMMAND poolrad_overlay_u7f_caller_1010_live_cs_tests)
 

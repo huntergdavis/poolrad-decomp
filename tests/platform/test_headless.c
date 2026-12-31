@@ -1,6 +1,9 @@
 /* Headless backend + demo core: proves include/poolrad/platform.h end to end.
  * Synthetic only; no game data. Files go to a fresh temporary folder (under $TMPDIR). */
 #define _POSIX_C_SOURCE 200809L
+#ifdef __APPLE__
+#define _DARWIN_C_SOURCE  /* Apple headers hide mkdtemp under _POSIX_C_SOURCE alone */
+#endif
 #undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
