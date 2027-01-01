@@ -1723,6 +1723,18 @@ target_link_libraries(poolrad_resident_dax_rle_audit PRIVATE
 
 include(CTest)
 if(BUILD_TESTING)
+    # Real native camp.c; only the tested function and its test doubles are linked.
+    add_executable(poolrad_spell_list_arguments_tests
+                   tests/game/test_spell_list_arguments.c src/game/display/camp.c)
+    target_include_directories(poolrad_spell_list_arguments_tests PRIVATE
+                               include src/game/include src/game)
+    target_compile_options(poolrad_spell_list_arguments_tests PRIVATE -ffunction-sections -fdata-sections)
+    if(APPLE)
+        target_link_options(poolrad_spell_list_arguments_tests PRIVATE -Wl,-dead_strip)
+    else()
+        target_link_options(poolrad_spell_list_arguments_tests PRIVATE -Wl,--gc-sections)
+    endif()
+    add_test(NAME poolrad_spell_list_arguments_tests COMMAND poolrad_spell_list_arguments_tests)
     add_executable(poolrad_map_door_route tests/game/map/door_route.c)
     target_link_libraries(poolrad_map_door_route PRIVATE poolrad_recovered)
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
