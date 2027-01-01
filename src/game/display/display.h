@@ -20,7 +20,7 @@ void flush_dirty_spans(void);
 void draw_clipped_pattern(struct bitmap *dst, const uint8_t pattern[8], uint8_t color, uint16_t width, uint16_t height, int16_t x, int16_t y);
 uint8_t display_memorization_capacity_by_spell_level(void);
 void build_and_show_party_effects_list(void);
-uint8_t show_spell_list_and_select(uint8_t mode_a, uint8_t mode_b, int16_t *selected_slot, bool *has_spells);
+uint8_t show_spell_list_and_select(uint8_t list_kind, uint8_t selector_mode, int16_t *selected_slot, bool *has_spells);
 void format_byte_as_two_digits(uint8_t value, char *out, size_t out_size);
 void draw_rest_time_with_highlight(uint8_t selected_field);
 void refresh_combat_slot_offsets(void);
