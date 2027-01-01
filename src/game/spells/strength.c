@@ -131,8 +131,10 @@ void apply_spell_strength_pair(const struct game_state *game)
                                       NOTICE_COLOR, NOTICE_DELAY);
     }
 
+    /* The original takes the target before it works out the duration. */
+    struct character *target = spell_target_list[1];
     uint16_t duration = compute_spell_duration_or_value(game->current_spell);
-    effect_list_append(spell_target_list[1], EFFECT_KEY_STRENGTH_ALT, duration, displaced, 1);
+    effect_list_append(target, EFFECT_KEY_STRENGTH_ALT, duration, displaced, 1);
 }
 
 /* Show a Strength reduction notice when the target is held and not protected by a save. */
@@ -193,8 +195,10 @@ void spell_fixed_strength_pair(const struct game_state *game)
                                       NOTICE_COLOR, NOTICE_DELAY);
     }
 
+    /* The original takes the target before it works out the duration. */
+    struct character *target = spell_target_list[1];
     uint16_t duration = compute_spell_duration_or_value(game->current_spell);
-    effect_list_append(spell_target_list[1], EFFECT_KEY_STRENGTH, duration, displaced, 1);
+    effect_list_append(target, EFFECT_KEY_STRENGTH, duration, displaced, 1);
 }
 
 /* Encode a Strength and exceptional Strength pair into a single compact byte. */
