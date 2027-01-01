@@ -443,7 +443,7 @@ void cast_spell_in_combat(uint8_t spell_id, uint8_t auto_mode, bool *succeeded)
 
     if (auto_mode == 0) {
         draw_combat_view_layout();
-        update_combatant_direction(current_game.battlefield, caster, 3, 1, 0);
+        redraw_combat_slot_shape(caster, 3, 1);
         draw_combatant_status_box(caster);
     }
 
@@ -453,7 +453,7 @@ void cast_spell_in_combat(uint8_t spell_id, uint8_t auto_mode, bool *succeeded)
     uint8_t delay_rounds = (uint8_t)(spell_table[spell_id].casting_time / 3);
     if (delay_rounds == 0) {
         dispatch_selected_spell(spell_id, auto_mode, 1, succeeded);
-        reset_combat_turn_state(caster);
+        *succeeded = reset_combat_turn_state(caster);
         return;
     }
 
@@ -461,10 +461,10 @@ void cast_spell_in_combat(uint8_t spell_id, uint8_t auto_mode, bool *succeeded)
     show_character_message(caster, game_text(TEXT_BEGINS_CASTING),
                                   CAST_MESSAGE_COLOR, CAST_MESSAGE_MODE);
     caster->combat->pending_spell_index = spell_id;
-    if (caster->combat->movement_left > delay_rounds)
-        caster->combat->movement_left = (uint8_t)(caster->combat->movement_left - delay_rounds);
+    if (caster->combat->turn_rank > delay_rounds)
+        caster->combat->turn_rank = (int8_t)(caster->combat->turn_rank - delay_rounds);
     else
-        caster->combat->movement_left = 1;
+        caster->combat->turn_rank = 1;
 }
 
 /* Repeatedly prompt the active character to select and cast a memorized spell outside combat. */
