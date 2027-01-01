@@ -211,7 +211,7 @@ void show_combat_speed_menu(void)
         append_bounded_string(options, sizeof(options), game_text(TEXT_COMBAT_SPEED_EXIT_OPT));
 
         key = run_key_menu(prompt, options, COLOR_ALT, COLOR_NORMAL, COLOR_BRIGHT,
-                           0, 0, 0, &dummy);
+                           1, 0, 0, &dummy);  /* Enter only shows the menu again */
         if (key == 'S')
             game_speed_setting++;
         else if (key == 'F')
