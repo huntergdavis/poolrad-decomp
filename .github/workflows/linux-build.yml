@@ -33,9 +33,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # Keep every run on main, so each merge has its own result.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A new push replaces the run of the same pull request. Every commit on main keeps its own.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   game:
