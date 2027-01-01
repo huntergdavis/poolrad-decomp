@@ -258,16 +258,28 @@ static void sdl_local_time(void *user, pr_clock *out)
     (void)user;
     if (!out)
         return;
-    time_t now = time(NULL);
-    struct tm *lt = localtime(&now);
-    if (!lt) {
-        *out = (pr_clock){ 12, 0, 0, 0 };
+    *out = (pr_clock){ 12, 0, 0, 0 };
+
+    /* SDL ticks and wall seconds roll over at different times. Use one sample. */
+#if defined(TIME_UTC) && (!defined(__APPLE__) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 101500)
+    struct timespec sample;
+    if (timespec_get(&sample, TIME_UTC) != TIME_UTC)
         return;
-    }
-    out->hour = (uint16_t)lt->tm_hour;
-    out->minute = (uint16_t)lt->tm_min;
-    out->second = (uint16_t)lt->tm_sec;
-    out->hundredths = (uint16_t)(SDL_GetTicks() % 1000u / 10u);
+    time_t now = sample.tv_sec;
+    uint8_t hundredths = (uint8_t)(sample.tv_nsec / 10000000L);
+#else
+    time_t now = time(NULL);
+    if (now == (time_t)-1)
+        return;
+    uint8_t hundredths = 0;
+#endif
+    struct tm *lt = localtime(&now);
+    if (!lt)
+        return;
+    out->hour = (uint8_t)lt->tm_hour;
+    out->minute = (uint8_t)lt->tm_min;
+    out->second = (uint8_t)lt->tm_sec;
+    out->hundredths = hundredths;
 }
 
 /* Run the core inside an SDL2 or SDL3 window. */
