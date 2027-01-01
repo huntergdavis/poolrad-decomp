@@ -373,8 +373,8 @@ void initialize_ecl_script_state(struct ecl_vm *vm)
     vm->wall_tint_a = DEFAULT_TINT_A;
     vm->wall_tint_b = DEFAULT_TINT_B;
     vm->dirty_tint = 1;
-    vm->approach_pic_a = 0;
-    vm->approach_pic_b = 0;
+    vm->pic_state[0] = 0;
+    vm->pic_state[1] = 0;
     vm->monster_picture_slot = DEFAULT_MONSTER_SLOT;
     encounter->next_instruction = ECL_SCRIPT_BASE;
     vm->script_loaded = 0;

@@ -111,8 +111,8 @@ void ecl_enter_combat(struct ecl_vm *vm)
 
     game->mode = (vm->game->unknown_a == MODE_NORMAL) ? GAME_MODE_AREA : GAME_MODE_MAP;
     vars->unknown_b[VARS_COMBAT_MASK_INDEX] &= 1u;
-    vm->approach_pic_a = 0;
-    vm->approach_pic_b = 0;
+    vm->pic_state[0] = 0;
+    vm->pic_state[1] = 0;
     vm->picture_request_active = 0;
     redraw_screen_for_game_mode();
 }
