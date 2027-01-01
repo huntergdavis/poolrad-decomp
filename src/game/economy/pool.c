@@ -381,15 +381,15 @@ void take_selected_pooled_currency(struct game_state *game, int32_t pool[COIN_KI
     for (;;) {
         struct menu_node *menu = build_pool_menu(pool);
         struct menu_node *selected = NULL;
-        bool allow_flag = 1;
+        bool redraw_list = true;  /* cleared by the picker; says nothing about the choice */
 
-        pick_linked_list_entry(game_text(TEXT_SELECT_COIN_PROMPT), "",
-                               MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM, MENU_ATTR_TEXT,
-                               POOL_MENU_LEFT, POOL_MENU_TOP,
-                               POOL_MENU_RIGHT, POOL_MENU_BOTTOM,
-                               menu, SHOW_LIST_CURSOR, &allow_flag,
-                               &selected_index, &selected);
-        if (!selected || allow_flag == 0) {
+        uint8_t key = pick_linked_list_entry(game_text(TEXT_SELECT_COIN_PROMPT), "",
+                                             MENU_ATTR_HIGHLIGHT, MENU_ATTR_DIM, MENU_ATTR_TEXT,
+                                             POOL_MENU_LEFT, POOL_MENU_TOP,
+                                             POOL_MENU_RIGHT, POOL_MENU_BOTTOM,
+                                             menu, SHOW_LIST_CURSOR, &redraw_list,
+                                             &selected_index, &selected);
+        if (!selected || key == 0) {
             free_menu_list(menu);
             break;
         }
