@@ -1726,7 +1726,8 @@ if(BUILD_TESTING)
     # Real script commands with the real text printer; only what they reach is linked.
     add_executable(poolrad_script_text_cursor_tests
                    tests/game/test_script_text_cursor.c src/game/encounters/display.c
-                   src/game/encounters/prompts.c src/game/display/text.c)
+                   src/game/encounters/prompts.c src/game/encounters/flow.c
+                   src/game/encounters/encounter.c src/game/display/text.c)
     target_include_directories(poolrad_script_text_cursor_tests PRIVATE
                                include src/game/include src/game)
     target_compile_options(poolrad_script_text_cursor_tests PRIVATE -ffunction-sections -fdata-sections)

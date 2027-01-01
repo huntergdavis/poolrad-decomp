@@ -1,6 +1,7 @@
 /* Script commands and the text printer share one cursor. Runs the real PRINT, PRINT CLEAR,
- * PRINT RETURN and vertical menu with the real printer and records where each glyph and the
- * menu appear. The two unused cursor fields of struct ecl_vm hold other values throughout. */
+ * PRINT RETURN, EXIT and vertical menu with the real printer and records where each glyph and the
+ * menu appear. The two unused cursor fields of struct ecl_vm hold other values throughout.
+ * Also: script start and COMBAT clear the picture state and keep the chosen pictures. */
 #include "encounters/script.c" /* for its static PRINT RETURN handler */
 
 enum { UNUSED_X = 77, UNUSED_Y = 88, PRINT = 0x11, PRINT_CLEAR = 0x12 };
@@ -45,7 +46,26 @@ void release_menu_list_nodes(struct menu_node **head) { *head = NULL; }
 uint8_t pick_menu_list_with_tildes(const char *prompt, const char *options, uint8_t attr_a, uint8_t attr_b, uint8_t attr_c, uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, struct menu_node *head, uint8_t flag, bool *dirty, uint16_t *selected_index, struct menu_node **selected_node)
 { (void)prompt; (void)options; (void)attr_a; (void)attr_b; (void)attr_c; (void)x1; (void)x2; (void)y2; (void)head; (void)flag; (void)dirty; (void)selected_index; (void)selected_node; menu_row = y1; return 0; }
 
+void run_treasure_or_show_end_text(struct game_state *game, int32_t pool[COIN_KIND_COUNT], struct item **loot_list)
+{ (void)game; (void)pool; (void)loot_list; }
+void redraw_screen_for_game_mode(void)
+{  }
+
 /* Not reached by these commands. */
+void run_shop_menu(struct game_state *game, struct item *shop_items, int32_t pool[COIN_KIND_COUNT])
+{ (void)game; (void)shop_items; (void)pool; abort(); }
+void run_temple_menu(struct game_state *game, int32_t pool[COIN_KIND_COUNT])
+{ (void)game; (void)pool; abort(); }
+int probe_clear_steps(struct game_state *game, int8_t x, int8_t y, uint8_t facing)
+{ (void)game; (void)x; (void)y; (void)facing; abort(); }
+void run_battle_turn_loop(struct game_state *game)
+{ (void)game; abort(); }
+void load_tile_set_block(const char *entry_name, uint8_t start_index)
+{ (void)entry_name; (void)start_index; abort(); }
+void load_picture_pair(const char *name, uint8_t slot, uint8_t base_id)
+{ (void)name; (void)slot; (void)base_id; abort(); }
+void draw_frame_with_caption(uint8_t left, uint8_t top, uint8_t right, uint8_t bottom, uint8_t corner_style, uint8_t caption_color, const char *caption)
+{ (void)left; (void)top; (void)right; (void)bottom; (void)corner_style; (void)caption_color; (void)caption; abort(); }
 void delay_milliseconds(uint32_t ms)
 { (void)ms; abort(); }
 void format_decimal(uint32_t value, bool is_signed, char *out, size_t out_size)
@@ -80,6 +100,20 @@ static void expect(const char *what, const char *glyphs)
     }
 }
 
+static void expect_picture_reset(const char *what, void (*command)(struct ecl_vm *))
+{
+    vm.pic_state[0] = 3;
+    vm.pic_state[1] = 4;
+    vm.approach_pic_a = 5;
+    vm.approach_pic_b = 6;
+    command(&vm);
+    if (vm.pic_state[0] || vm.pic_state[1] || vm.approach_pic_a != 5 || vm.approach_pic_b != 6) {
+        printf("%s: state %d %d, pictures %d %d, expected 0 0 and 5 6\n", what,
+               vm.pic_state[0], vm.pic_state[1], vm.approach_pic_a, vm.approach_pic_b);
+        failed = 1;
+    }
+}
+
 int main(void)
 {
     static const char *const questions[] = {
@@ -108,6 +142,13 @@ int main(void)
             failed = 1;
         }
     }
+    ecl_exit(&vm);
+    run(PRINT, "E");
+    expect("PRINT after EXIT", "17:1 ");
+
+    expect_picture_reset("script start", initialize_ecl_script_state);
+    expect_picture_reset("COMBAT", ecl_enter_combat);
+
     if (vm.text_cursor_x != UNUSED_X || vm.text_cursor_y != UNUSED_Y) {
         printf("an unused cursor field was written\n");
         failed = 1;
