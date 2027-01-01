@@ -1,7 +1,8 @@
 /* show_spell_list_and_select must use its first argument for the list and title and its
  * second for the picker. Runs the real function from src/game/display/camp.c; everything
- * it calls is a recorder. The pairs are the ones its callers pass. The equal pair cannot
- * tell the two arguments apart, so on its own it would prove nothing. */
+ * it calls is a recorder. The table has all five unequal pairs its callers pass and one of
+ * their three equal pairs. An equal pair cannot tell the two arguments apart, so on its
+ * own it would prove nothing. */
 #include "common/runtime.h"
 #include "display/display.h"
 #include "spells/spells.h"
