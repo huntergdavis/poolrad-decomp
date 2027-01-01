@@ -129,7 +129,7 @@ void format_item_display_line(const struct character *owner, struct item *item,
 void display_battle_outcome(uint32_t amount)
 {
     char text[MAX_TEXT_LEN + 1];
-    char num[24];
+    char num[11];  /* ten characters, as in the original: -1000000000 and below lose the last digit */
     bool dummy = false;
 
     draw_frame_with_caption(1, 1, 38, 22, 0, COLOR_BRIGHT, game_text(TEXT_BATTLE_OUTCOME_FRAME));
@@ -152,7 +152,7 @@ void display_battle_outcome(uint32_t amount)
         print_text_at(1, 3, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_DEFAULT));
     }
 
-    format_decimal(amount, false, num, sizeof(num));
+    format_decimal(amount, true, num, sizeof(num));
     copy_bounded_string(text, sizeof(text),
                         battle_special_flag ? game_text(TEXT_BATTLE_VALUE_SPECIAL_PREFIX)
                                             : game_text(TEXT_BATTLE_VALUE_NORMAL_PREFIX));
@@ -161,7 +161,7 @@ void display_battle_outcome(uint32_t amount)
 
     print_text_at(1, 7, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_FOOTER));
     run_key_menu("", game_text(TEXT_BATTLE_OUTCOME_KEY_PROMPT),
-                 COLOR_BRIGHT, COLOR_BRIGHT, COLOR_BRIGHT, 1, 0, 0, &dummy);
+                 COLOR_BRIGHT, COLOR_BRIGHT, COLOR_BRIGHT, 1, 1, 0, &dummy);
 }
 
 /* Format every loot item, show the loot picker window, and return the chosen action and item. */
