@@ -962,6 +962,8 @@ static void run_icon_editor_loop(struct character *character, uint8_t *saved_hea
                     done_part = adjust_icon_part_field(&character->unknown_g[0], saved_head, ICON_HEAD_MAX, key);
                 else if (prev_key == 'W')
                     done_part = adjust_icon_part_field(&character->unknown_g[1], saved_weapon, ICON_WEAPON_MAX, key);
+                if (prev_key == 'H' || prev_key == 'W')
+                    build_active_character_picture(0);
                 if (done_part)
                     state = prev_state;
             } else if (prev_state == ICON_STATE_COLOR_SELECT) {
