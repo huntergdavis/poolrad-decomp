@@ -297,6 +297,7 @@ void rebuild_equipment_and_derived_fields(struct character *character)
         character->attack_rating = (uint8_t)(character->attack_rating + map_strength_modifier(character, STR_MOD_ATTACK));
         character->attacks[0].modifier = (int8_t)(character->attacks[0].modifier + map_strength_modifier(character, STR_MOD_DAMAGE));
     }
+    update_attack_and_damage_from_weapon(character);
 
     for (struct item *node = character->inventory; node; node = node->next) {
         if (node->readied == 0)
