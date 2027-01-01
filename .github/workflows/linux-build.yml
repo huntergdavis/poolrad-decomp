@@ -2,6 +2,8 @@ name: Linux build and tests
 
 on:
   pull_request:
+    # ready_for_review: marking a draft ready tests it again, merged with current main.
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - CMakeLists.txt
       - include/**
