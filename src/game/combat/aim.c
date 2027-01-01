@@ -113,7 +113,7 @@ bool resolve_aim_target(struct game_state *game, uint8_t spell_row,
 
     if (mode == 0) {
         uint8_t range = compute_spell_scaled_range(spell_row);
-        choose_aim_target_or_square(game, actor, 0xFF, 0, allow_empty, range, &ok, result);
+        choose_aim_target_or_square(game, actor, range, 0, allow_empty, allow_empty, &ok, result);
         actor->combat->target = result->target;
     } else if (spell_table[spell_row].target_filter == 0) {
         result->target = actor;
