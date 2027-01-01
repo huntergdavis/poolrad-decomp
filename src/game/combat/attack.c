@@ -352,7 +352,7 @@ void resolve_attack_hits(struct game_state *game,
 
             if (target->active_in_combat != 0)
                 dispatch_effect_sequence(attacker, (uint8_t)(selector + 1));
-            else
+            if (target->active_in_combat == 0) /* The effect can down the target too. */
                 stopped = true;
         }
     }
