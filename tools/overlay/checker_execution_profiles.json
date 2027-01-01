@@ -1,4 +1,9 @@
 {
+  "tests/recovered/check_dos16_handlers.py": {
+    "args": [
+      "all"
+    ]
+  },
   "tests/recovered/check_overlay_u38_effect_match_12b2.py": {
     "args": []
   },
@@ -367,6 +372,9 @@
       67
     ]
   },
+  "tools/overlay/ovl0025_054e_readable_audit.py": {
+    "args": []
+  },
   "tools/overlay/ovl0025_0a74_cpu_audit.py": {
     "args": [
       "--unicorn"
@@ -390,6 +398,15 @@
     "local_compiler_source_counts": [
       60
     ]
+  },
+  "tools/overlay/ovl0025_1a6f_readable_audit.py": {
+    "args": []
+  },
+  "tools/overlay/ovl0025_20cc_readable_audit.py": {
+    "args": []
+  },
+  "tools/overlay/ovl0025_2215_readable_audit.py": {
+    "args": []
   },
   "tools/overlay/ovl0031_02eb_cpu_audit.py": {
     "args": [
@@ -431,6 +448,12 @@
   },
   "tools/overlay/ovl038_10de_cpu_audit.py": {
     "args": []
+  },
+  "tools/overlay/ovl03b4_0000_composed_audit.py": {
+    "args": [
+      "--work-dir",
+      "/tmp"
+    ]
   },
   "tools/overlay/ovl03b6_0000_cpu_audit.py": {
     "args": [
