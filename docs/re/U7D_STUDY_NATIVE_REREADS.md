@@ -22,13 +22,14 @@ redraw. It now reads `member->memorized_spells[i]` after the redraw.
 | Redraw stand-in | Cases | Before | After |
 | --- | ---: | ---: | ---: |
 | Leaves the slots alone | 2,835 | 0 differ | 0 differ |
-| Changes the slot, author's test | 2,835 | 183 differ | 0 differ |
-| Changes the slot, independent test | 2,835 | 210 differ | 0 differ |
+| Changes the slot, independent reviewer | 2,835 | 210 differ | 0 differ |
 
 The 2,835 cases cover five routines of the file; 678 of them are for
 `0925`. Each was run at `-O0` and `-O2`. By reading, neither `+05F0` nor
 `+0565` writes a character record, so no visible change is expected. Not
-settled: where the glyph printer `0709:01DF` writes in every video mode.
+settled: where the glyph printer `0709:01DF` writes in every video mode. Its
+readable form is
+[render_repeated_glyph_by_video_mode.c](../../src/game/display/render_repeated_glyph_by_video_mode.c).
 
 ## OVL_007D_09E7: what is read once a scroll is used up
 
@@ -45,6 +46,12 @@ One scribed spell, in the order of the recovered bodies:
 After step 2 the later slots hold their values from after the clear, and the
 link is `0:0`. The rest of the used-up scroll is therefore still searched, and
 the walk ends there. Later scrolls wait for the next call.
+
+How long they wait depends on the caller. If nothing else is pending, it
+stores a counter of 0, and the next tick makes that 255. A reviewer ran two
+one-spell scrolls: the first was used up at tick 54, the second only at tick
+310. The recovered caller has the same rule. This correction neither causes
+nor changes it.
 
 Native read the released item, which C does not allow. It now works out before
 the clear which slots will be left and whether the scroll is used up, by the
@@ -66,14 +73,21 @@ uncorrected code was run only on the 8 author cases that release nothing.
 This rests on reading, not on a test:
 
 - No routine called in between allocates or releases memory in its readable
-  body. The SYSTEM and CRT routines at the ends were identified by name only.
+  body. For this note the SYSTEM and CRT routines at the ends were identified
+  by name only; several of the SYSTEM ones have recovered models
+  in the repository.
 - The release writes only the first eight bytes of the item
   ([SYSTEM_FREEMEM_0254_CPU.md](SYSTEM_FREEMEM_0254_CPU.md)).
-- The timer handler writes only to its driver's own segment and the stack.
-- The overlay buffer ends at segment `3996h`
-  ([RESIDENT_LOADER_0538.md](RESIDENT_LOADER_0538.md)), and the first
-  allocation found in the startup code is recorded at `3996:0000`. Items lie at
-  or above it.
+- The driver's own timer handler writes only to its segment and the stack. It
+  also passes control to the earlier timer vector
+  ([RES_08AE_VECTOR_137C_CPU.md](RES_08AE_VECTOR_137C_CPU.md)), and it enables
+  interrupts on entry. The message after a scribed spell can wait on a delay,
+  so such interrupts can fall between the release and the reads. That the
+  earlier vector, and anything it calls, leaves the game's heap alone is
+  assumed. The handler's own exit from the program is not considered.
+- Items lie above the overlay buffer. That is an inference:
+  [RESIDENT_LOADER_0538.md](RESIDENT_LOADER_0538.md) records the word
+  `DS:[43F8]=3996`, which is read here as the end of that buffer.
 
 Not covered: a start with the smaller overlay buffer, the recorded value of the
 heap origin, the overlay loader's full range of writes, and programs outside
