@@ -1,6 +1,7 @@
 """Failure paths for the pre-handoff gate, using synthetic checker programs."""
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import unittest
 
@@ -64,11 +65,13 @@ class CheckerBuildGateTest(unittest.TestCase):
         (self.root / "missing.c").write_text(
             'extern int missing_dependency(void);\n'
             'int model(void) { return missing_dependency(); }\n')
+        # Apple's linker rejects the symbol unless told to leave it to the loader, which is what this test is about.
+        late = '"-Wl,-undefined,dynamic_lookup", ' if sys.platform == "darwin" else ""
         self.checker('import ctypes, subprocess\n'
-                     'subprocess.run(["cc", "-shared", "-fPIC", "missing.c", '
+                     'subprocess.run(["cc", "-shared", "-fPIC", "missing.c", ' + late +
                      '"-o", "model.so"], check=True)\n'
                      'ctypes.CDLL("./model.so").model\nprint("CHECKER_BUILD_OK")\n')
-        with self.assertRaisesRegex(ValueError, "undefined symbol: missing_dependency"):
+        with self.assertRaisesRegex(ValueError, "undefined symbol: missing_dependency|symbol not found in flat namespace '_missing_dependency'"):
             gate.run_checker(self.root, self.path)
 
     def test_malformed_registration_blocks(self):

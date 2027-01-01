@@ -152,7 +152,10 @@ class AuditTest(unittest.TestCase):
 
     def test_row_count_and_every_other_raw_prologue_are_unchanged(self):
         rows = self.other()
-        self.assertEqual(len(self.base["rows"]), 145)
+        # 145 discovered starts and the five timer-driver starts listed by FUNCTION_CEILING_CENSUS.md, correction 2.
+        listed = {r["id"] for r in self.base["rows"] if r["kind"] == "owner_listed_start"}
+        self.assertEqual(listed, {"RES_08AE_" + o for o in ("13EA", "1477", "14EC", "157A", "160B")})
+        self.assertEqual(len(self.base["rows"]), 145 + len(listed))
         named = {start for start, r in rows.items() if r["id"].startswith("RES_")}
         image = bytes(rc.unpack(self.exe)[0])
         manifest = rc.manifest_names(image, list(ri.load_reviewed_identities().values()) + rc.credited_without_identity.load())

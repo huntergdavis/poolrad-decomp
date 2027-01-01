@@ -27,7 +27,7 @@ class CensusTest(unittest.TestCase):
         """A complete, valid tree: every committed source symlinked, so only the mutation can make it red."""
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        for path in census.model_files(census.ROOT):
+        for _, path in census.census_files(census.ROOT):
             dest = Path(folder.name) / path.relative_to(census.ROOT)
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.symlink_to(path)
@@ -54,6 +54,15 @@ class CensusTest(unittest.TestCase):
         })
         self.assertEqual(sorted((name, number) for name, number, _, _, _ in census.census(root)),
                          [("a.c", 1), ("b.c", 2)])
+
+    def test_two_files_with_one_name_are_reported_by_path(self):
+        root = self.tree(**{"only.c": "void f(void){ cpu->cs = 0x00BAu; }\n"})
+        for area in ("combat", "display"):
+            folder = Path(root) / "src/game" / area
+            folder.mkdir(parents=True)
+            (folder / "battle.c").write_text("void f(void){ cpu->cs = 0x00BAu; }\n")
+        self.assertEqual(sorted(name for name, *_ in census.census(root)),
+                         ["only.c", "src/game/combat/battle.c", "src/game/display/battle.c"])
 
     def test_the_committed_tree_has_only_the_four_allowed_sites(self):
         _, bad, total = census.check()
