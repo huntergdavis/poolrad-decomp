@@ -265,8 +265,8 @@ static void handle_encounter_mode_2(struct ecl_vm *vm, const struct encounter_me
     }
 
     store_classified_ecl_value(vm, menu->result_dest, 0);
-    vm->text_cursor_x = TEXT_WIN_LEFT;
-    vm->text_cursor_y = TEXT_WIN_TOP;
+    text_cursor_x = TEXT_WIN_LEFT;
+    text_cursor_y = TEXT_WIN_TOP;
     show_encounter_message(game_text(TEXT_ENCOUNTER_MONSTERS_FLEE));
 }
 
@@ -339,8 +339,8 @@ void ecl_run_encounter_choice_loop(struct ecl_vm *vm)
         char menu_prompt[2] = {0};
 
         menu.repeat = false;
-        vm->text_cursor_x = TEXT_WIN_LEFT;
-        vm->text_cursor_y = TEXT_WIN_TOP;
+        text_cursor_x = TEXT_WIN_LEFT;
+        text_cursor_y = TEXT_WIN_TOP;
         pick_encounter_text(vm, &menu);
 
         uint8_t clear_box = (menu.texts[0][0] != '\0') ? 1 : 0;

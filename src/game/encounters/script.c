@@ -212,8 +212,8 @@ void ecl_dispatch_program_selection(struct ecl_vm *vm)
 static void vm_print_return(struct ecl_vm *vm)
 {
     vm->game->encounter.next_instruction++;
-    vm->text_cursor_x = 1;
-    vm->text_cursor_y++;
+    text_cursor_x = 1;
+    text_cursor_y++;
     vm->glyph_box_active = 0;
 }
 

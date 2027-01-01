@@ -264,8 +264,8 @@ static void report_if_party_defeated(struct ecl_vm *vm)
     game->encounter.interrupted = 1;
     draw_frame_with_caption(1, 1, TEXT_WIN_RIGHT, TEXT_WIN_BOTTOM,
                                               0, TEXT_COLOR_WHITE, game_text(TEXT_DEFEAT_TITLE));
-    vm->text_cursor_x = 2;
-    vm->text_cursor_y = 2;
+    text_cursor_x = 2;
+    text_cursor_y = 2;
     print_wrapped_text(1, 1, TEXT_WIN_RIGHT, TEXT_WIN_BOTTOM,
                                  TEXT_COLOR_GREEN, 1, game_text(TEXT_ECL_PARTY_DEFEATED));
     delay_milliseconds(ALL_DEAD_PAUSE_MS);
@@ -337,13 +337,13 @@ void show_ecl_damage_notice_and_forward_amount(struct ecl_vm *vm, struct charact
     }
 
     uint8_t clear_box = 0;
-    if (vm->text_cursor_y > TEXT_WIN_BOTTOM) {
-        vm->text_cursor_y = TEXT_WIN_TOP;
+    if (text_cursor_y > TEXT_WIN_BOTTOM) {
+        text_cursor_y = TEXT_WIN_TOP;
         clear_box = 1;
         prompt_on_status_line(TEXT_COLOR_WHITE, game_text(TEXT_ECL_DAMAGE_MORE));
     }
 
-    vm->text_cursor_x = TEXT_WIN_RIGHT;
+    text_cursor_x = TEXT_WIN_RIGHT;
     print_wrapped_text(TEXT_WIN_LEFT, TEXT_WIN_TOP, TEXT_WIN_RIGHT, TEXT_WIN_BOTTOM,
                                  TEXT_COLOR_WHITE, clear_box, message);
     apply_character_damage(&current_game, actor, (uint8_t)amount);

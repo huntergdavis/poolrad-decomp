@@ -234,8 +234,6 @@ struct ecl_vm {
     uint8_t message_area_cleared;
     uint8_t glyph_delay_enabled;
     uint8_t in_encounter_menu;       /* meaning not known yet */
-    uint8_t text_cursor_x;
-    uint8_t text_cursor_y;
 
     /* Monster roster and party refresh state. */
     uint8_t monster_load_since_reset;

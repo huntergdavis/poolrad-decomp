@@ -79,8 +79,8 @@ void ecl_print_operand_with_optional_window_clear(struct ecl_vm *vm)
             TEXT_WIN_LEFT, TEXT_WIN_TOP, TEXT_WIN_RIGHT, TEXT_WIN_BOTTOM,
             TEXT_COLOR_GREEN, 0, vm->strings[1]);
     } else {
-        vm->text_cursor_y = TEXT_WIN_TOP;
-        vm->text_cursor_x = TEXT_WIN_LEFT;
+        text_cursor_y = TEXT_WIN_TOP;
+        text_cursor_x = TEXT_WIN_LEFT;
         print_wrapped_text(
             TEXT_WIN_LEFT, TEXT_WIN_TOP, TEXT_WIN_RIGHT, TEXT_WIN_BOTTOM,
             TEXT_COLOR_GREEN, 1, vm->strings[1]);
@@ -126,9 +126,9 @@ void draw_ecl_addressed_glyph_run(struct ecl_vm *vm)
     load_tagged_ecl_operands(vm, 1);
     uint16_t base = ecl_pack_word(vm->operand_low[1], vm->operand_high[1]);
 
-    if (vm->script_box_cleared && vm->text_cursor_y > GLYPH_CURSOR_WRAP_Y) {
-        vm->text_cursor_y = GLYPH_RESET_Y;
-        vm->text_cursor_x = GLYPH_RESET_X;
+    if (vm->script_box_cleared && text_cursor_y > GLYPH_CURSOR_WRAP_Y) {
+        text_cursor_y = GLYPH_RESET_Y;
+        text_cursor_x = GLYPH_RESET_X;
         vm->exit_box_redraw_pending = 1;
     }
 
@@ -141,11 +141,11 @@ void draw_ecl_addressed_glyph_run(struct ecl_vm *vm)
             break;
 
         render_repeated_glyph(
-            vm->text_cursor_x, vm->text_cursor_y, TEXT_COLOR_WHITE, 1, glyph, 0);
-        vm->text_cursor_x++;
+            text_cursor_x, text_cursor_y, TEXT_COLOR_WHITE, 1, glyph, 0);
+        text_cursor_x++;
         index++;
     }
-    vm->text_cursor_y++;
+    text_cursor_y++;
 }
 
 /* Cache two portrait/picture selectors, refresh the cache slots, and draw the picture frame. */

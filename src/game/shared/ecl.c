@@ -31,8 +31,8 @@ void ecl_print_return(struct encounter *encounter)
     if (current_vm.glyph_box_active != 0)
         current_vm.glyph_box_active = 0;
 
-    current_vm.text_cursor_x = 1;
-    current_vm.text_cursor_y++;
+    text_cursor_x = 1;
+    text_cursor_y++;
 }
 
 /* Combine a low and high operand byte into an unsigned 16-bit word. */
