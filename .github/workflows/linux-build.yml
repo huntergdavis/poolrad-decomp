@@ -1,0 +1,131 @@
+name: Linux build and tests
+
+on:
+  pull_request:
+    # ready_for_review: marking a draft ready tests it again, merged with current main.
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - CMakeLists.txt
+      - cmake/**
+      - include/**
+      - src/**
+      - game/**
+      - tests/**
+      - tools/qa/**
+      - tools/replay/**
+      - docs/integration/**
+      - .github/workflows/linux-build.yml
+  push:
+    branches:
+      - main
+    paths:
+      - CMakeLists.txt
+      - cmake/**
+      - include/**
+      - src/**
+      - game/**
+      - tests/**
+      - tools/qa/**
+      - tools/replay/**
+      - docs/integration/**
+      - .github/workflows/linux-build.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new push replaces the run of the same pull request. Runs on main are never replaced by a later push,
+  # and a manual run does not replace the push run of the same commit.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build pkg-config libsdl2-dev
+
+      - name: Build game with SDL2
+        run: |
+          set -euo pipefail
+          cmake -G Ninja -S game -B build/linux
+          cmake --build build/linux
+          test -x build/linux/poolrad
+          test -x build/linux/poolrad-headless
+
+      - name: Build game headless
+        run: |
+          set -euo pipefail
+          cmake -G Ninja -S game -B build/headless -DPOOLRAD_SDL2=OFF
+          cmake --build build/headless
+          test -x build/headless/poolrad-headless
+
+      - name: Player uses the sub-second clock
+        run: |
+          set -euo pipefail
+          test -f game/src/main.c
+          if grep -q 'timespec_get' game/src/main.c; then
+            symbols=$(nm -u build/linux/CMakeFiles/poolrad.dir/src/main.c.o)
+            if ! grep -qw 'timespec_get' <<< "$symbols"; then
+              echo "The player was built without timespec_get, so it falls back to whole seconds."
+              exit 1
+            fi
+          else
+            echo "Notice: this revision does not use timespec_get"
+          fi
+
+  root-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build
+
+      - name: Build root
+        run: |
+          set -euo pipefail
+          cmake -G Ninja -S . -B build/root
+          cmake --build build/root
+
+      - name: Run C tests, exclusions listed
+        run: |
+          set -euo pipefail
+          # These tests run reference code of routines under review hold, so they are left out, not passed.
+          excluded_tests=(
+            poolrad_dos16_handlers_tests
+            poolrad_res_08ae_160b_target_tests
+            poolrad_resident_00ba_link_check_2e03_cpu_tests
+            poolrad_resident_00ba_link_flags_2e46_cpu_tests
+            poolrad_resident_character_link_check_tests
+            poolrad_resident_character_link_flags_tests
+          )
+
+          for name in "${excluded_tests[@]}"; do
+            count=$(ctest --test-dir build/root -N -R "^${name}$" | grep -cE "Test +#[0-9]+: ${name}$" || true)
+            if [ "$count" -ne 1 ]; then
+              echo "Error: expected exactly 1 match for $name, got $count. The exclusion list is stale."
+              exit 1
+            fi
+            echo "Not run: $name"
+          done
+
+          # One at a time: some tests have only ever been run that way.
+          regex="^($(IFS='|'; echo "${excluded_tests[*]}"))$"
+          ctest --test-dir build/root --output-on-failure --timeout 120 -E "$regex"
