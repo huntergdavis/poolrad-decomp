@@ -1,5 +1,8 @@
 # The original has one text cursor, the printer's. struct ecl_vm still has two fields of that
 # name, unused until the shared header changes. No game file may read or write them.
+if(NOT GAME)
+    message(FATAL_ERROR "set GAME to the folder of the game files")
+endif()
 file(GLOB_RECURSE files "${GAME}/*.c" "${GAME}/*.h")
 if(NOT files)
     message(FATAL_ERROR "no game files in '${GAME}'")

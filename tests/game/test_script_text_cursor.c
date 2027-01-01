@@ -1,7 +1,7 @@
 /* Script commands and the text printer share one cursor. Runs the real PRINT, PRINT CLEAR,
  * PRINT RETURN, EXIT and vertical menu with the real printer and records where each glyph and the
  * menu appear. The two unused cursor fields of struct ecl_vm hold other values throughout.
- * Also: script start and COMBAT clear the picture state and keep the chosen pictures. */
+ * Also: script start, COMBAT and EXIT clear the picture state and keep the chosen pictures. */
 #include "encounters/script.c" /* for its static PRINT RETURN handler */
 
 enum { UNUSED_X = 77, UNUSED_Y = 88, PRINT = 0x11, PRINT_CLEAR = 0x12 };
@@ -148,6 +148,7 @@ int main(void)
 
     expect_picture_reset("script start", initialize_ecl_script_state);
     expect_picture_reset("COMBAT", ecl_enter_combat);
+    expect_picture_reset("EXIT", ecl_exit);
 
     if (vm.text_cursor_x != UNUSED_X || vm.text_cursor_y != UNUSED_Y) {
         printf("an unused cursor field was written\n");
