@@ -8,9 +8,12 @@ same shape as the real diff but does not need a git repository.
 import contextlib
 import io
 import os
+import re
 import subprocess
 import tempfile
+import time
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import check_body_doc_pairing as gate
@@ -18,6 +21,15 @@ import check_body_doc_pairing as gate
 BODY = "src/recovered/overlay_0068_0294_cpu.c"
 AUDIT = "tools/overlay/u68_roll_gate_0294_audit.py"
 DOC = "docs/re/U68_ROLL_GATE_0294_CPU.md"
+
+
+def iso_stamp(when=None):
+    """Local wall time with whole seconds and a signed offset with a colon,
+    matching GNU date --iso-8601=seconds: 2026-12-31T12:34:56-08:00,
+    +00:00 for UTC, never Z."""
+    if when is None:
+        when = datetime.now()
+    return when.astimezone().isoformat(timespec="seconds")
 
 
 class PairingGateTest(unittest.TestCase):
@@ -375,7 +387,7 @@ class PathOriginTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        stamp = subprocess.check_output(["date", "--iso-8601=seconds"], text=True).strip()
+        stamp = iso_stamp()
         self.env = dict(os.environ, GIT_AUTHOR_NAME="Synthetic fixture",
                         GIT_COMMITTER_NAME="Synthetic fixture",
                         GIT_AUTHOR_EMAIL="fixture@example.invalid",
@@ -497,6 +509,57 @@ class PathOriginTest(unittest.TestCase):
             status = gate.main(["--root", str(self.root), "--changed", AUDIT, DOC])
         self.assertEqual(status, 1)
         self.assertIn("unknown (no Git comparison history)", output.getvalue())
+
+
+class IsoStampTest(unittest.TestCase):
+    """iso_stamp() replaces GNU date --iso-8601=seconds, which macOS lacks."""
+
+    FIXED = datetime(2026, 12, 31, 20, 34, 56, 789000, tzinfo=timezone.utc)
+    FORMAT = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
+
+    def setUp(self):
+        self._old_tz = os.environ.get("TZ")
+
+    def tearDown(self):
+        if self._old_tz is None:
+            os.environ.pop("TZ", None)
+        else:
+            os.environ["TZ"] = self._old_tz
+        time.tzset()
+
+    def _stamp_in(self, zone):
+        os.environ["TZ"] = zone
+        time.tzset()
+        return iso_stamp(self.FIXED)
+
+    def test_stamp_matches_gnu_date_iso8601_seconds_shape(self):
+        stamp = iso_stamp(self.FIXED)
+        self.assertIsNotNone(self.FORMAT.match(stamp), stamp)
+        self.assertNotIn("Z", stamp)
+
+    def test_stamp_offset_utc(self):
+        self.assertEqual(self._stamp_in("UTC"), "2026-12-31T20:34:56+00:00")
+
+    def test_stamp_offset_behind_utc(self):
+        self.assertEqual(self._stamp_in("America/Los_Angeles"),
+                         "2026-12-31T12:34:56-08:00")
+
+    def test_stamp_offset_half_hour(self):
+        self.assertEqual(self._stamp_in("Asia/Kolkata"),
+                         "2027-01-01T02:04:56+05:30")
+
+    def test_call_used_under_half_hour_zone(self):
+        # PathOriginTest.setUp calls iso_stamp() with no argument; check that
+        # live call under a half-hour zone yields +05:30 and the same instant.
+        os.environ["TZ"] = "Asia/Kolkata"
+        time.tzset()
+        before = datetime.now().astimezone().replace(microsecond=0)
+        stamp = iso_stamp()
+        after = datetime.now().astimezone()
+        parsed = datetime.fromisoformat(stamp)
+        self.assertEqual(parsed.utcoffset(), timedelta(hours=5, minutes=30))
+        self.assertTrue(before <= parsed <= after, (before, stamp, after))
+
 
 if __name__ == "__main__":
     unittest.main()

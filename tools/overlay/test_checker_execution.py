@@ -1,8 +1,12 @@
 """Execution must prove a differential ran; source selection must not lose dependencies."""
 from pathlib import Path
+import contextlib
+import io
 import json
+import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import checker_execution as execution
 import model_sources
@@ -99,6 +103,45 @@ class RegisteredProfilesTest(unittest.TestCase):
         registry = gate.discover(gate.ROOT)
         self.assertEqual(set(execution.load_profiles(gate.ROOT)),
                          {str(p) for paths in registry.values() for p in paths})
+
+    def test_every_profile_says_which_rows_it_runs(self):
+        # execute() refuses a checker of several rows without this list, and rows the checker does not register.
+        registry, profiles = gate.discover(gate.ROOT), execution.load_profiles(gate.ROOT)
+        for path, profile in profiles.items():
+            registered = {row for row, paths in registry.items() if Path(path) in paths}
+            with self.subTest(path):
+                self.assertTrue(len(registered) == 1 or "rows" in profile, f"{len(registered)} rows, no list")
+                self.assertLessEqual(set(profile.get("rows", [])), registered)
+
+
+class OneRowCheckerTest(unittest.TestCase):
+    """A request for one row must never start the other rows of the same checker. Nothing is launched here."""
+    ROW, CHECKER = "RES_0464_1B52", Path("tests/recovered/check_dos16_handlers.py")
+
+    def test_execute_refuses_it_by_row_and_by_source(self):
+        registry = gate.discover(gate.ROOT)
+        self.assertIn(self.CHECKER, registry[self.ROW])
+        source = sorted(execution.cmake_sources(gate.ROOT))[0]
+        for command in (["--execute", self.ROW], ["--execute", "--all"], ["--all-touching", str(source)]):
+            out = io.StringIO()
+            with self.subTest(command), contextlib.redirect_stdout(out), \
+                    mock.patch.object(gate, "missing_dependencies", return_value=[]), \
+                    mock.patch.object(gate, "precondition_error", return_value=None), \
+                    mock.patch.object(gate, "git", return_value="0" * 40), \
+                    mock.patch.object(execution, "source_map", return_value={self.CHECKER: {"sources": [str(source)]}}), \
+                    mock.patch.object(execution.subprocess, "Popen") as launch:
+                self.assertEqual(gate.main(command), execution.CANNOT_RUN)
+                launch.assert_not_called()
+            self.assertIn("with one row: " + str(self.CHECKER), out.getvalue())
+
+    def test_write_vm_function_passes_only_the_requested_row(self):
+        import write_vm_function
+        with mock.patch.object(sys, "argv", ["write_vm_function.py", self.ROW]), \
+                mock.patch.object(write_vm_function.subprocess, "run") as launch:
+            write_vm_function.main()
+        commands = [call.args[0][1:] for call in launch.call_args_list]
+        self.assertIn([str(gate.ROOT / self.CHECKER), self.ROW], commands)
+        self.assertFalse(any("all" in command for command in commands), commands)
 
 
 class SourceSelectionTest(unittest.TestCase):

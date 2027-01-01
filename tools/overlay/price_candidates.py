@@ -217,8 +217,8 @@ def input_problem(queue_path, root=ROOT):
     return "\n".join(steps)
 
 
-def generate_queue(queue_path, root=ROOT):
-    """Build the queue input from existing products; returns the completed path."""
+def generate_queue(queue_path, root=ROOT, strict_map=None):
+    """Build the queue input from existing products; returns the completed path. strict_map replaces the credit list."""
     queue_path = Path(queue_path)
     queue_path.parent.mkdir(parents=True, exist_ok=True)
     accounting = root / "resources/function-accounting-current"
@@ -228,6 +228,8 @@ def generate_queue(queue_path, root=ROOT):
                "--near-calls", str(accounting / "near.json"),
                "--ovr", str(root / "resources/DOS/POOLRAD/GAME.OVR"),
                "--repo", str(root), "--json", str(queue_path)]
+    if strict_map is not None:
+        command += ["--strict-map", str(strict_map), "--no-git"]
     print(f"generating the queue input (missing): {queue_path}")
     done = subprocess.run(command, capture_output=True, text=True)
     if done.returncode:

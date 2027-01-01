@@ -38,16 +38,17 @@ class CompareCallerEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "START.EXE hash"):
                 audit.source()
 
-    def test_actual_registry_has_both_owners_and_exact_source_selection(self):
-        # OVL_001C_0126 has two registered checkers (VP ruling 2026-12-13, option a): this candidate audit and the
-        # emitter-generated composition ovl001c_0126_cpu_audit.py. Both run for the row; the source selection below
+    def test_actual_registry_has_its_three_owners_and_exact_source_selection(self):
+        # OVL_001C_0126 has three registered checkers: this candidate audit, the emitter-generated composition
+        # ovl001c_0126_cpu_audit.py (VP ruling 2026-12-13, option a) and, since its readable form joined the dos16
+        # rows on 2026-12-27, check_dos16_handlers.py. All run for the row; the source selection below
         # still pins this audit's own compile set.
         import check_checker_builds
         import checker_execution
         path = Path("tools/overlay/u1c_compare_0126_cpu_audit.py")
         generated = Path("tools/overlay/ovl001c_0126_cpu_audit.py")
         registry = check_checker_builds.discover(audit.ROOT)
-        self.assertEqual(sorted(registry["OVL_001C_0126"]), sorted([path, generated]))
+        self.assertEqual(sorted(registry["OVL_001C_0126"]), sorted([path, generated, Path("tests/recovered/check_dos16_handlers.py")]))
         selected = checker_execution.source_map(audit.ROOT, [path], check_checker_builds._cc_commands)[path]
         self.assertEqual(selected["conservative"], [])
         self.assertEqual(set(selected["sources"]), {"src/recovered/" + name for name in audit.SOURCES})

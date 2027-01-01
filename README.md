@@ -27,3 +27,12 @@ The [local evidence dashboard](tools/dashboard/README.md) shows the function
 triage queue, commit-bound build results, and scoped DOS/C comparisons. Its
 review tags and generated reports stay local; identity evidence is kept
 separate from strict full-C credit.
+
+## Case-sensitive disk required
+
+`main` tracks `docs/re/OVERLAY_CLASSIFICATION.md` and
+`docs/re/overlay_classification.md` as different files. On a case-insensitive
+disk (the usual macOS setup) only one of them can exist, so a fresh clone
+shows a false change. Clone onto a case-sensitive volume, and check that
+`git status` is clean straight after cloning. Do not commit that false change,
+and do not rename or merge the files.
