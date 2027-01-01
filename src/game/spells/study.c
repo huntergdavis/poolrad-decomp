@@ -109,10 +109,10 @@ uint8_t complete_or_scan_memorization(struct character *member, bool *scan_only)
             continue;
         }
 
-        uint8_t spell_id = (uint8_t)(entry - PENDING_BIT);
-        member->memorized_spells[i] = spell_id;
+        member->memorized_spells[i] = (uint8_t)(entry - PENDING_BIT);
         draw_rest_time_with_highlight(0);
-        display_spell_name_by_game_mode(member, game_text(TEXT_MEMORIZATION_COMPLETE), spell_id);
+        /* The original names the spell now in the slot, read after the redraw. */
+        display_spell_name_by_game_mode(member, game_text(TEXT_MEMORIZATION_COMPLETE), member->memorized_spells[i]);
         *scan_only = true;
     }
 
