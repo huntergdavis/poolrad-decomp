@@ -147,7 +147,7 @@ void update_combat_attack_count(struct character *actor)
     struct item *selected_item = NULL;
     if (has_ranged_weapon(actor) && select_attack_item(actor, &selected_item)) {
         uses_item = true;
-        uint8_t rate = item_type_table[selected_item->type].ranged_rate;
+        uint8_t rate = item_type_table[actor->readied[SLOT_WEAPON]->type].ranged_rate;
         if (rate < 2)
             rate = 2;
         attack_count_input = rate;
