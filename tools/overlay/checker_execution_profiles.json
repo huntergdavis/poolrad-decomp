@@ -1,8 +1,7 @@
 {
   "tests/recovered/check_dos16_handlers.py": {
-    "args": [
-      "all"
-    ],
+    "args": [],
+    "one_row_at_a_time": true,
     "rows": [
       "OVL_0016_0042",
       "OVL_0016_00AC",

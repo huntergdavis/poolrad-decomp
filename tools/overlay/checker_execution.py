@@ -183,6 +183,8 @@ def load_profiles(root):
         observe = profile.get('observe')
         if observe is not None and not isinstance(observe, bool):
             raise ValueError(f'invalid observe flag: {path}')
+        if not isinstance(profile.get('one_row_at_a_time', False), bool):
+            raise ValueError(f'invalid one-row flag: {path}')
     return profiles
 
 
@@ -190,6 +192,10 @@ def execute(root, registry, paths, profiles, output=None, *, heavy=HEAVY, timeou
     """Run one checker at a time; preserve every output and name affected rows."""
     if not paths:
         raise ValueError('no checker selected for execution')
+    for path in paths:
+        # It takes one row as its argument. Selecting any of its rows here must never start the others.
+        if profiles.get(str(path), {}).get('one_row_at_a_time'):
+            raise ValueError(f'run this checker directly, with one row: {path}')
     missing = [str(root / p) for p in MEDIA if not (root / p).is_file()]
     if missing:
         raise ValueError('missing owner media: ' + ', '.join(missing))

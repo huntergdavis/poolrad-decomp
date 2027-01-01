@@ -48,7 +48,8 @@ def main():
     if row in registered:
         profiles = checker_execution.load_profiles(root)
         for checker in registered[row]:
-            options = profiles.get(str(checker), {}).get("args", [])
+            profile = profiles.get(str(checker), {})
+            options = [row] if profile.get("one_row_at_a_time") else profile.get("args", [])
             subprocess.run([sys.executable, str(root / checker), *options], cwd=root, check=True)
         return
 
