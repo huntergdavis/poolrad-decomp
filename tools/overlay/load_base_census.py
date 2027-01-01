@@ -26,7 +26,7 @@ import re
 import sys
 from pathlib import Path
 
-from model_sources import model_files
+from model_sources import census_files
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSIGN = re.compile(
@@ -178,7 +178,7 @@ def census(root=ROOT):
     """(file, line, statement, resolved value or None, enclosing function) for every constant-cs assignment."""
     sites = []
     header_cache = {}
-    for path in model_files(root):
+    for name, path in census_files(root):
         text = path.read_text(errors="replace")
         cleaned = strip_noise(text)
         macros = {name: int(value, 16) for name, value in DEFINE.findall(cleaned)}
@@ -197,7 +197,7 @@ def census(root=ROOT):
                     if raw not in header_macros:
                         continue                      # no evidence this identifier is a macro
                     value = None                      # header macro: visible, never implicitly allowlisted
-                sites.append((path.name, number, site_text(match.group(1) + " = " + raw + ";"), value,
+                sites.append((name, number, site_text(match.group(1) + " = " + raw + ";"), value,
                               context_at(incoming, marks, number, match.start())))
     return sites
 
@@ -211,7 +211,7 @@ def classify(root=ROOT):
     parameter of the enclosing function: the host chooses the segment and the model ignores the code word), OTHER (not decided).
     PARAM is the load-base class one step removed: it is right whenever the host passes what the loader put in the word."""
     counts = {"LIVE": [], "PARAM": [], "OTHER": []}
-    for path in model_files(root):
+    for name, path in census_files(root):
         lines = path.read_text(errors="replace").splitlines()
         for i, line in enumerate(lines):
             code = re.sub(r"/\*.*?\*/", "", line.split("//")[0])
@@ -232,7 +232,7 @@ def classify(root=ROOT):
                         if re.search(rf"\b(uint16_t|unsigned|int)\s+{ident}\b", lines[j]) and lines[j].rstrip().endswith((",", ")", "{")):
                             kind = "PARAM"
                             break
-                counts[kind].append((path.name, i + 1, ident))
+                counts[kind].append((name, i + 1, ident))
     return counts
 
 

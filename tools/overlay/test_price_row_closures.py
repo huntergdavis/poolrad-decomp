@@ -105,15 +105,22 @@ class NeverCreditClassesTest(unittest.TestCase):
         (727 B); 0036_002D lost 137C+13B1 (110 B) reached through the deferred 01A5. Pinned as the delta, which is
         stable; the absolute prices move whenever unrelated bodies are credited (recorded with their base in the doc)."""
         from pathlib import Path
+        import contextlib, io, json, tempfile
+        import price_candidates
         root = Path(__file__).resolve().parents[2]
-        exe, export = root / "resources/DOS/POOLRAD/START.EXE", root / "resources/strict-candidate-queue/queue.json"
-        if not exe.is_file() or not export.is_file():
-            self.skipTest("owner media or queue export absent")
-        import json
-        queue = json.loads(export.read_text())
-        if P.sq.stale_inputs(queue, root):
-            self.skipTest("queue export is stale; regenerate it")
-        pricer = P.Pricer(queue, exe.read_bytes())
+        exe = root / "resources/DOS/POOLRAD/START.EXE"
+        if not exe.is_file():
+            self.skipTest("owner media absent")
+        # Both rows, 01A5 and the driver members have credit now, so price them as they stood before it.
+        uncredited = {"OVL_0068_073B", "OVL_0036_002D", "RES_08AE_01A5"} | P.load_driver_members()
+        with tempfile.TemporaryDirectory() as temp:
+            lines = (root / "docs/re/strict_full_c_addresses.csv").read_text().splitlines(keepends=True)
+            strict_map, export = Path(temp) / "strict.csv", Path(temp) / "queue.json"
+            strict_map.write_text("".join(line for line in lines if line.split(",")[0] not in uncredited))
+            with contextlib.redirect_stdout(io.StringIO()):
+                price_candidates.generate_queue(export, root, strict_map)
+            pricer = P.Pricer(json.loads(export.read_text()), exe.read_bytes())
+        pricer.strict -= uncredited
         old_ok = ("strict", "resident_covered", "runtime_covered", "declared_boundary")
         for row, over in (("OVL_0068_073B", 727), ("OVL_0036_002D", 110)):
             with self.subTest(row):
@@ -137,7 +144,8 @@ class RealDisplayRowTest(unittest.TestCase):
         pricer.md, pricer.cache = Cs(CS_ARCH_X86, CS_MODE_16), {}
         # 0193 is strict since its acceptance (par-e); a strict body is a terminal, so walking FROM it would stop at once and
         # this test would go vacuous. The walk treats the root itself as unpriced so that it still enters 0193's body.
-        pricer.strict = {r["id"] for r in P.csv.DictReader(open(P.ROOT / "docs/re/strict_full_c_addresses.csv"))} - {"RES_0802_0193"}
+        # 0175, the member under test, has since been accepted too, and is treated the same way for the same reason.
+        pricer.strict = {r["id"] for r in P.csv.DictReader(open(P.ROOT / "docs/re/strict_full_c_addresses.csv"))} - {"RES_0802_0193", "RES_0802_0175"}
         pricer.covered, pricer.driver_members = set(P.sq.RUNTIME_COVERED_ENDPOINTS), frozenset()
         pricer.runtime_residents = frozenset(members)
         acc = dict(bodies={}, strict=set(), unmapped=set(), driver={}, other={}, bad=set(), dispatch=set(), declared=set())

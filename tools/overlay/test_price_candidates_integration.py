@@ -12,9 +12,11 @@ CI; that is why it cannot replace a human running it on an owner checkout.
 """
 import contextlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import price_candidates as pricer
 
@@ -36,12 +38,16 @@ class HappyPathTest(unittest.TestCase):
                 code = pricer.main(["--queue", str(queue)])
             output = buffer.getvalue()
             self.assertTrue(queue.exists(), "the pricer must create its own input")
+            candidates = json.loads(queue.read_text())["rows"]
         self.assertEqual(code, 0, output[:400])
         self.assertIn("generating the queue input", output)
         self.assertIn("B/row", output)
         rows = [line.split() for line in output.splitlines()
                 if line.startswith("OVL_") or line.startswith("RES_")]
-        self.assertGreaterEqual(len(rows), 5, output[:400])
+        # Every routine has credit, so there may be nothing left to price. Then the tool must say so.
+        self.assertEqual("no candidate priced under the limit" in output, not rows, output[:400])
+        if pricer.sole_blockers(candidates):
+            self.assertTrue(rows, output[:400])
 
     def test_published_figures_are_self_consistent(self):
         """The table must be non-empty and arithmetically self-consistent.
@@ -53,9 +59,15 @@ class HappyPathTest(unittest.TestCase):
         changed, and it turned the pre-push gate red on main for every lane.
         """
         with tempfile.TemporaryDirectory() as temp:
-            queue = Path(temp) / "queue.json"
+            # Every row has credit now and a fully credited tree has nothing to price, so take the credit of six units
+            # away. Only the check that the export matches the committed credit list has to be told to let it pass.
+            units = tuple(f"OVL_{unit}_" for unit in ("0038", "005E", "006C", "0077", "0086", "009E"))
+            lines = (pricer.ROOT / "docs/re/strict_full_c_addresses.csv").read_text().splitlines(keepends=True)
+            strict_map, queue = Path(temp) / "strict.csv", Path(temp) / "queue.json"
+            strict_map.write_text("".join(line for line in lines if not line.startswith(units)))
             buffer = io.StringIO()
-            with contextlib.redirect_stdout(buffer):
+            with contextlib.redirect_stdout(buffer), mock.patch.object(pricer.queue_rules, "load_fresh_export"):
+                pricer.generate_queue(queue, pricer.ROOT, strict_map)
                 code = pricer.main(["--queue", str(queue), "--top", "40"])
         self.assertEqual(code, 0)
         priced = {}
@@ -68,6 +80,7 @@ class HappyPathTest(unittest.TestCase):
             self.assertGreater(rows, 0, f"{rid}: a priced row must unlock at least one row")
             self.assertEqual(per_row, round(cost / rows),
                              f"{rid}: B/row is not the rounded cost/rows")
+
 
 if __name__ == "__main__":
     unittest.main()
