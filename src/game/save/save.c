@@ -33,7 +33,7 @@ enum {
     MODE_ALLOW_ENTER_SAVE = 2,
     WALL_PAIR_FIRST = 1,
     WALL_PAIR_LAST = 3,
-    FALLBACK_PICTURE_KIND = 11,
+    FALLBACK_PICTURE_SLOT = 11,
     CHARACTER_RECORD_SIZE = 285,
     ITEM_RECORD_SIZE = 63,
     EFFECT_RECORD_SIZE = 9
@@ -416,7 +416,7 @@ static void finalize_restored_world(const struct saved_world_header *header)
 
     if (current_game.unknown_a > 1) {
         load_picture_pair(game_text(TEXT_RESTORE_FALLBACK_PICTURE),
-                                    0, FALLBACK_PICTURE_KIND);
+                                    FALLBACK_PICTURE_SLOT, 0);
     } else {
         for (int i = WALL_PAIR_FIRST; i <= WALL_PAIR_LAST; i++) {
             loaded_wall_pairs[i][0] = (uint16_t)header->wall_pairs[i][0];

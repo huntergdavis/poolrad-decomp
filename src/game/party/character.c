@@ -1011,8 +1011,8 @@ void run_icon_editor(struct game_state *game)
         release_picture_pair(ICON_PREVIEW_SLOT);
 
         if (current_game.unknown_a > 1) {
-            load_picture_pair(game_text(TEXT_ICON_TITLE), 0, 11);
-            load_picture_pair(game_text(TEXT_ICON_TITLE), 1, 12);
+            load_picture_pair(game_text(TEXT_ICON_TITLE), 11, 0);
+            load_picture_pair(game_text(TEXT_ICON_TITLE), 12, 1);
         }
 
         if (prompt_yes_no(game_text(TEXT_ICON_CONFIRM), UI_FG, UI_BG, UI_BORDER) == KEY_YES)
