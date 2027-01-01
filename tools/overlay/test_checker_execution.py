@@ -100,6 +100,15 @@ class RegisteredProfilesTest(unittest.TestCase):
         self.assertEqual(set(execution.load_profiles(gate.ROOT)),
                          {str(p) for paths in registry.values() for p in paths})
 
+    def test_every_profile_says_which_rows_it_runs(self):
+        # execute() refuses a checker of several rows without this list, and rows the checker does not register.
+        registry, profiles = gate.discover(gate.ROOT), execution.load_profiles(gate.ROOT)
+        for path, profile in profiles.items():
+            registered = {row for row, paths in registry.items() if Path(path) in paths}
+            with self.subTest(path):
+                self.assertTrue(len(registered) == 1 or "rows" in profile, f"{len(registered)} rows, no list")
+                self.assertLessEqual(set(profile.get("rows", [])), registered)
+
 
 class SourceSelectionTest(unittest.TestCase):
     def setUp(self):
