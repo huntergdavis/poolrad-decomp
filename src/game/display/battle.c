@@ -51,16 +51,16 @@ static bool use_alt_item_separator(const struct item *item, uint8_t mask, uint8_
     if (bit == mask)
         return true;
 
-    if (part_one_based == 1 && mask > 4 && item->name_parts[0] != 0x56)
+    if (part_one_based == 1 && mask > 4 && item->type != 0x56)
         return true;
     if (part_one_based == 2 && (mask & 1u) == 0)
         return true;
-    if (part_one_based == 3 && item->name_parts[0] == 0x56)
+    if (part_one_based == 3 && item->type == 0x56)
         return true;
 
-    if ((item->name_parts[0] == 0x49 || item->name_parts[0] == 0x1C) &&
+    if ((item->type == 0x49 || item->type == 0x1C) &&
         item->name_parts[2] != 0xB1) {
-        /* Original checks name_parts[2] against 0xB1 only for name_parts[0] of 0x49 or 0x1C. */
+        /* The original checks name_parts[2] against 0xB1 only for these two item types. */
         return true;
     }
 
@@ -116,13 +116,14 @@ void format_item_display_line(const struct character *owner, struct item *item,
     size_t len = string_length(text);
     if (len > MAX_ITEM_LINE)
         len = MAX_ITEM_LINE;
+    text[len] = '\0';
     memcpy(item->display_text.text, text, len);
     if (len < MAX_ITEM_LINE)
         item->display_text.text[len] = '\0';
     item->display_text.length = (uint8_t)len;
 
     if (print_line)
-        print_text_at(col, row, COLOR_NORMAL, (const char *)item->display_text.text);
+        print_text_at(col, row, COLOR_NORMAL, text);  /* a full 40-character item text has no end mark */
 }
 
 /* Display the battle outcome box with victory/defeat message and awarded XP/value. */
