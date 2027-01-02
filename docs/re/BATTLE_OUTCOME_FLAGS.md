@@ -31,30 +31,23 @@ at. The writers listed are the direct ones, startup included; other readers exis
 
 ## Tests
 
-One program holds both sides, each with one memory. Real on both sides: the script request,
-entering combat, the post-combat state and the screen. The battle itself is a stand-in.
+The evidence here is an independent reviewer's program: native and both recovered forms,
+each with one memory of its own, the same made-up inputs. Real on all sides: the script
+request, entering combat, the post-combat state and the screen. The battle itself, awards
+and text output are stand-ins with the real declarations.
 
-| Version of the screen | 9 named cases, differences | 100,000 random scripts of 1 to 6 entry calls, differences |
-| --- | --- | --- |
-| Before | 7 | 94,671 |
-| `443B` alone put back | 1 | 30,490 |
-| `84DA` alone put back | 3 | 20,912 |
-| `84D4` alone put back | 4 | 84,969 |
-| `443A` alone put back | 3 | 32,858 |
-| After | 0 | 0 |
+| Runs | Triples of native and both forms | Result after the correction |
+| --- | ---: | --- |
+| The screen directly, 16 settings of the four bytes with four amounts | 64 | all equal |
+| Through the whole entry, the screen nested in it | 14 | all equal |
 
-An entry call is not always a fight. A call without one goes past the battle; the
-reviewer ran no such case.
-
-Compared: the line, the amount and its label in order, the four bytes before the
-screen and after the whole entry call (`84D4` is cleared by then), party conditions and removals. At `-O0` and `-O2`, and with address and
-undefined behaviour sanitizers.
+With address and undefined behaviour sanitizers. Compared: the line, the amount and its
+label in order, and the four bytes. The author's own larger runs are not used here, because
+that program declared some routines it never called with a wrong type.
 
 ## Limits
 
-- An independent reviewer repeated it with an own program: 78 equal triples of native and
-  both recovered forms, 14 of them through the whole entry. The author's program declared
-  some routines it never called with a wrong type; the reviewer's does not.
+- An entry without a fight was not run.
 - **`443A` is unresolved as a pair.** Its real writer is in `economy/treasure.c`, which is
   frozen and was not run. A stand-in with the same variable set it in the test.
 - The wording of the texts was not opened; they were compared by number.
