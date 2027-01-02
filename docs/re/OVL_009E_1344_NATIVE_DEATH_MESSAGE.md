@@ -7,10 +7,15 @@ observed.** It claims no credit, count or original-byte parity.
 
 ## What was wrong
 
-When an attack leaves a character inactive, the original takes the text at
-`9E:1301`. For condition 5 it **appends** the text at `9E:130B`. Native replaced
-the first text with the second. If the condition is in the set at `9E:131A`, both
-then show the text at `9E:133A` instead. Hit points and conditions are unchanged.
+When damage dealt through this routine leaves a character inactive, both recovered
+forms take the text at `9E:1301`. For condition 5 they **append** the text at
+`9E:130B` and hand both on as one message. Native replaced the first text with the
+second. For conditions in the set at `9E:131A` the recovered forms instead select the
+text at `9E:133A`; native keeps selecting `TEXT_IS_DEAD`, a text of the same length
+from another place. The change does not alter hit points or conditions.
+
+This is the damage of effects, not the report of an ordinary weapon hit: that one is in
+`attack.c` and shows its first text already.
 
 ## Tests
 
@@ -31,4 +36,8 @@ At `-O0` and `-O2`, with address and undefined behaviour sanitizers.
   check by the project owner's side found the original's set at `9E:131A` equal to it. So
   condition 5 is not in it, and the appended text is the one shown.
 - Older accepted evidence for this routine never ran this path.
-- The wording of the texts was not opened.
+- The wording of the texts was not opened. Whether `TEXT_IS_DEAD` equals the text at
+  `9E:133A` was not compared.
+- A worker ran the whole corrected routine against both forms: 66,604 cases in each of
+  twelve builds, no difference in the routine itself. Differences of routines it calls
+  were counted apart: the sound number, and line breaks at punctuation.
