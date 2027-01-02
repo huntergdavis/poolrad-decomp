@@ -7,6 +7,7 @@
 enum {
     MEMORIZED_SLOT_COUNT = 21,
     ITEM_EFFECT_SLOTS = 3,
+    SCROLL_KEPT_MIN_COUNT = 0xD2, /* below this the clear releases the scroll */
     PENDING_BIT = 0x80,
     SPELL_ID_MASK = 0x7F,
     TIER_NONE = 0,
@@ -109,27 +110,47 @@ uint8_t complete_or_scan_memorization(struct character *member, bool *scan_only)
             continue;
         }
 
-        uint8_t spell_id = (uint8_t)(entry - PENDING_BIT);
-        member->memorized_spells[i] = spell_id;
+        member->memorized_spells[i] = (uint8_t)(entry - PENDING_BIT);
         draw_rest_time_with_highlight(0);
-        display_spell_name_by_game_mode(member, game_text(TEXT_MEMORIZATION_COMPLETE), spell_id);
+        /* The original names the spell now in the slot, read after the redraw. */
+        display_spell_name_by_game_mode(member, game_text(TEXT_MEMORIZATION_COMPLETE), member->memorized_spells[i]);
         *scan_only = true;
     }
 
     return next_level;
 }
 
-/* Scribe the next pending scroll spell or return the level of the next one waiting. */
+/* Work out the slots a scroll holds once spell_id is cleared from it; true if that uses the scroll up.
+ * Same rule as clear_last_matching_item_spell_slot, for a spell known to be on the scroll. */
+static bool find_slots_after_scribing(const struct item *scroll, uint8_t spell_id,
+                                      uint8_t slots_left[ITEM_EFFECT_SLOTS])
+{
+    int cleared = 0;
+    for (int i = 0; i < ITEM_EFFECT_SLOTS; i++) {
+        slots_left[i] = scroll->effects[i];
+        if ((slots_left[i] & SPELL_ID_MASK) == spell_id)
+            cleared = i;
+    }
+    slots_left[cleared] = 0;
+    return (uint8_t)(scroll->name_parts[1] - 1) < SCROLL_KEPT_MIN_COUNT;
+}
+
+/* Scribe the next pending scroll spell or return the level of the next one waiting.
+ * The original unlinks a used-up scroll and zeroes its next pointer, then still searches its
+ * remaining slots: the walk ends there, and later scrolls wait for another call. */
 uint8_t scribe_or_scan_scribing(struct character *member, bool *scan_only)
 {
     uint8_t next_level = 0;
+    bool used_up = false;
+    uint8_t slots_left[ITEM_EFFECT_SLOTS];
 
-    for (struct item *item = member->inventory; item != NULL && next_level == 0; item = item->next) {
+    for (struct item *item = member->inventory; item != NULL && next_level == 0;
+         item = used_up ? NULL : item->next) {
         if (!is_item_table_byte_in_range(item))
             continue;
 
         for (int i = 0; i < ITEM_EFFECT_SLOTS && next_level == 0; i++) {
-            uint8_t entry = item->effects[i];
+            uint8_t entry = used_up ? slots_left[i] : item->effects[i];
             if (entry <= PENDING_BIT)
                 continue;
 
@@ -141,7 +162,8 @@ uint8_t scribe_or_scan_scribing(struct character *member, bool *scan_only)
 
             assert(spell_id >= 1 && spell_id <= MAX_SPELL_ID);
             member->known_spells[spell_id - 1] = 1;
-            clear_last_matching_item_spell_slot(member, item, spell_id);
+            used_up = find_slots_after_scribing(item, spell_id, slots_left);
+            clear_last_matching_item_spell_slot(member, item, spell_id); /* frees a used-up scroll */
             draw_rest_time_with_highlight(0);
             display_spell_name_by_game_mode(member, game_text(TEXT_SCRIBING_COMPLETE), spell_id);
             *scan_only = true;
