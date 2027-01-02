@@ -38,14 +38,13 @@ enum {
     STARTUP_DATA_BYTES = 2064,
     STARTUP_SOUND_STATE = 100,
     STARTUP_CLOCK_SEED = 39168u,
-    DEFAULT_PARTY_X = 15,
-    DEFAULT_PARTY_Y = 1,
-    DEFAULT_PARTY_FACING = 6,
+    START_PARTY_X = 15,
+    START_PARTY_Y = 1,
+    START_PARTY_FACING = 6, /* west, in eighths of a turn */
     STARTUP_PICTURE_FIRST_SLOT = 13,
     STARTUP_PICTURE_COUNT = 12,
     STARTUP_PICTURE_LAST_PAIR = 25,
 
-    TITLE_ANIMATION_STEP = 5,
     TITLE_WAIT_SECONDS = 5,
     TITLE_CHIME_THRESHOLD = 50000u,
     TITLE_CHIME_RANDOM_SPAN = 4,
@@ -85,6 +84,14 @@ static void read_config_line(char *dst, size_t dst_size)
     dst[dst_size - 1] = '\0';
 }
 
+/* Prompts name the first character of a path. An empty line leaves the letter as it was. */
+static void set_drive_letter(char *letter, const char *path)
+{
+    if (path[0] != '\0') {
+        *letter = path[0];
+    }
+}
+
 /* Configure video mode and screen-clear mode based on the config letter ('E', 'T', or default). */
 static void apply_startup_video_mode(uint8_t choice)
 {
@@ -119,7 +126,7 @@ static void build_video_row_tables(void)
     }
 }
 
-/* Reset startup flags, default party coordinates, and driver parameters. */
+/* Reset startup flags, the party's starting place, and driver parameters. */
 static void reset_startup_defaults(void)
 {
     memset(startup_zero_a, 0, sizeof(startup_zero_a));
@@ -138,15 +145,18 @@ static void reset_startup_defaults(void)
     memset(startup_zero_d, 0, sizeof(startup_zero_d));
     startup_word_a = 0;
     startup_word_b = 0;
-    memset(startup_zero_e, 0, sizeof(startup_zero_e));
 
-    default_party_x = DEFAULT_PARTY_X;
-    default_party_y = DEFAULT_PARTY_Y;
-    default_party_facing = DEFAULT_PARTY_FACING;
+    /* DS:6AAD to DS:6AB1. A game saved before the party sets out keeps this place. */
+    current_game.party.x = START_PARTY_X;
+    current_game.party.y = START_PARTY_Y;
+    current_game.party.facing = START_PARTY_FACING;
+    current_game.party.facing_wall = 0;
+    current_game.party.cell = 0;
     memset(bash_menu_flags, 1, sizeof(bash_menu_flags));
 
-    startup_word_c = 0;
-    startup_word_d = 1;
+    /* DS:6AB2 and DS:6AB4: wall set 0 in slot 1. A game saved before any walls load keeps it. */
+    loaded_wall_pairs[1][0] = 0;
+    loaded_wall_pairs[1][1] = 1;
     for (int i = 2; i <= 3; i++) {
         loaded_wall_pairs[i][0] = UINT16_MAX;
         loaded_wall_pairs[i][1] = UINT16_MAX;
@@ -304,9 +314,11 @@ void initialize_startup_config(void)
     } else {
         char message[256];
         restore_video_mode();
-        snprintf(message, sizeof(message), "%s%lu%s",
+        /* The original asks the buffer size a second time for the message. */
+        needed = REQUIRED_HEAP_BYTES - runtime_heap_size();
+        snprintf(message, sizeof(message), "%s%ld%s",
                  game_text(TEXT_STARTUP_LOW_MEMORY_PREFIX),
-                 (unsigned long)needed,
+                 (long)(int32_t)needed,
                  game_text(TEXT_STARTUP_LOW_MEMORY_SUFFIX));
         console_write_line(message);
         platform_exit_program(0);
@@ -333,6 +345,8 @@ void initialize_startup_config(void)
 
     read_config_line(archive_base_path, sizeof(archive_base_path));
     read_config_line(save_directory_path, sizeof(save_directory_path));
+    set_drive_letter(&active_drive_letter, archive_base_path);
+    set_drive_letter(&save_drive_letter, save_directory_path);
 
     startup_config_choice = (uint8_t)text_read_char(&startup_config_file);
     text_skip_line(&startup_config_file);
@@ -424,7 +438,8 @@ void gate_title_screen_palette(void)
 
     load_bitmap_object_from_archive(game_text(TEXT_TITLE_ASSET_NAME), 1, 0, 0, &title_bitmap);
     blit_bitmap_to_video(0, 0, &title_bitmap);
-    draw_title_animation_step(TITLE_ANIMATION_STEP);
+    /* A key ends this wait but stays queued, so it also ends the title's later waits. */
+    wait_for_key_or_timeout(TITLE_WAIT_SECONDS);
 
     if (fast_mode_flag == 0) {
         strncpy(archive_base_path, saved_path, sizeof(archive_base_path) - 1);
