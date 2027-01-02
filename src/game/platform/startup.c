@@ -84,6 +84,14 @@ static void read_config_line(char *dst, size_t dst_size)
     dst[dst_size - 1] = '\0';
 }
 
+/* Prompts name the first character of a path. An empty line leaves the letter as it was. */
+static void set_drive_letter(char *letter, const char *path)
+{
+    if (path[0] != '\0') {
+        *letter = path[0];
+    }
+}
+
 /* Configure video mode and screen-clear mode based on the config letter ('E', 'T', or default). */
 static void apply_startup_video_mode(uint8_t choice)
 {
@@ -335,6 +343,8 @@ void initialize_startup_config(void)
 
     read_config_line(archive_base_path, sizeof(archive_base_path));
     read_config_line(save_directory_path, sizeof(save_directory_path));
+    set_drive_letter(&active_drive_letter, archive_base_path);
+    set_drive_letter(&save_drive_letter, save_directory_path);
 
     startup_config_choice = (uint8_t)text_read_char(&startup_config_file);
     text_skip_line(&startup_config_file);
