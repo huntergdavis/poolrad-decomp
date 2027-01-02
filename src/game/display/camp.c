@@ -172,7 +172,7 @@ void build_and_show_party_effects_list(void)
 }
 
 /* Show a spell list picker with an optional active-character header and return the choice. */
-uint8_t show_spell_list_and_select(uint8_t mode_a, uint8_t mode_b,
+uint8_t show_spell_list_and_select(uint8_t list_kind, uint8_t selector_mode,
                                    int16_t *selected_slot, bool *has_spells)
 {
     static const enum text_id headers[7] = {
@@ -182,12 +182,12 @@ uint8_t show_spell_list_and_select(uint8_t mode_a, uint8_t mode_b,
     };
     char header[41];
 
-    if (mode_b < 7)
-        copy_bounded_string(header, sizeof(header), game_text(headers[mode_b]));
+    if (list_kind < 7)
+        copy_bounded_string(header, sizeof(header), game_text(headers[list_kind]));
     else
         header[0] = '\0';
 
-    *has_spells = build_spell_choice_list_for_mode(mode_b);
+    *has_spells = build_spell_choice_list_for_mode(list_kind);
     if (!*has_spells)
         return 0;
 
@@ -203,7 +203,7 @@ uint8_t show_spell_list_and_select(uint8_t mode_a, uint8_t mode_b,
         print_text_at((uint8_t)(active->name.length + 4u), 1, COLOR_NORMAL, title);
     }
 
-    return run_spell_choice_selector(selected_slot, mode_a);
+    return run_spell_choice_selector(selected_slot, selector_mode);
 }
 
 /* Format an unsigned byte as two zero-padded decimal digits (keeping the first two characters). */
