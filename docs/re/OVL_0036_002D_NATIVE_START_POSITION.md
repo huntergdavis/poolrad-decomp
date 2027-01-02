@@ -24,6 +24,8 @@ held these values before are unused now and stay, because a shared header declar
 | A script stores it | `0025:0C77` | `store_classified_ecl_value` |
 | Loading a game | `006F:1602` | `restore_selected_saved_game` |
 | Steps and turns | `0068:073B`, `0068:0989` | `movement.c` |
+| A script moves the party one step | `0025:19DB` | `movement.c`, called from `script.c` |
+| Up at the edge of the map | `0068:068D` | `movement.c` |
 | Choosing S when a script asks for another disk: one step back, then save and quit | `006F:22D5` | `movement.c` |
 
 The main menu (`006C:0161`) does not write it. When a script returns to that menu, the
@@ -38,7 +40,9 @@ party stays where it is, in both.
   doors and fights.
 
 Whether the opening script always sets one **cannot be decided without the scripts**.
-If it does, a player sees no difference.
+A player sees no difference if it overwrites
+the whole position before anything reads or saves it. Nothing single is always the first
+reader.
 
 By reading, nothing in native relies on 0, 0, 0. The new place is inside the 16 by 16
 map.
@@ -63,6 +67,8 @@ behaviour sanitizers were on.
 
 ## Limits
 
+- An independent reviewer repeated the start, a save and load of the words in memory and a
+  second start with an own program: pass.
 - The recovered save and load routines were read, not run. The saved bytes were compared
   with the recovered cells.
 - Loading the map and the wall sets was left out. By reading, neither writes the position.

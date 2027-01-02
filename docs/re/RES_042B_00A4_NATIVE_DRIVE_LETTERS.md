@@ -48,6 +48,6 @@ Controls were found: the two letters swapped (70), and an empty line taken as a 
   does the same, and its letter starts as C. What the original's byte holds before the
   read is not known. The test started both sides at C.
 - The write error prompts were read, not run. They use the same variable.
-- The setup routine and the archive opener have one recovered form here. Startup, the
-  character load and the save folder check have two.
+- The test ran one recovered form of the setup routine and of the archive opener, two of
+  startup, the character load and the save folder check.
 - The texts in the test were made up. The player's own setup file was not opened.
