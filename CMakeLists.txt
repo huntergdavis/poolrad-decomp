@@ -1723,6 +1723,23 @@ target_link_libraries(poolrad_resident_dax_rle_audit PRIVATE
 
 include(CTest)
 if(BUILD_TESTING)
+    # Real script commands with the real text printer; only what they reach is linked.
+    add_executable(poolrad_script_text_cursor_tests
+                   tests/game/test_script_text_cursor.c src/game/encounters/display.c
+                   src/game/encounters/prompts.c src/game/encounters/flow.c
+                   src/game/encounters/encounter.c src/game/display/text.c)
+    target_include_directories(poolrad_script_text_cursor_tests PRIVATE
+                               include src/game/include src/game)
+    target_compile_options(poolrad_script_text_cursor_tests PRIVATE -ffunction-sections -fdata-sections)
+    if(APPLE)
+        target_link_options(poolrad_script_text_cursor_tests PRIVATE -Wl,-dead_strip)
+    else()
+        target_link_options(poolrad_script_text_cursor_tests PRIVATE -Wl,--gc-sections)
+    endif()
+    add_test(NAME poolrad_script_text_cursor_tests COMMAND poolrad_script_text_cursor_tests)
+    add_test(NAME poolrad_unused_text_cursor
+             COMMAND ${CMAKE_COMMAND} -DGAME=${CMAKE_CURRENT_SOURCE_DIR}/src/game
+                     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/game/check_unused_text_cursor.cmake)
     add_executable(poolrad_map_door_route tests/game/map/door_route.c)
     target_link_libraries(poolrad_map_door_route PRIVATE poolrad_recovered)
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")

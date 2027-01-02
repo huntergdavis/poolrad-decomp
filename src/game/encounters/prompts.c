@@ -65,8 +65,8 @@ void ecl_run_vertical_menu_and_store_result(struct ecl_vm *vm)
     load_tagged_ecl_operands(vm, count);
 
     struct menu_node *head = allocate_menu_list(count);
-    vm->text_cursor_x = TEXT_WIN_LEFT;
-    vm->text_cursor_y = TEXT_WIN_TOP;
+    text_cursor_x = TEXT_WIN_LEFT;
+    text_cursor_y = TEXT_WIN_TOP;
     print_wrapped_text(
         TEXT_WIN_LEFT, TEXT_WIN_TOP, TEXT_WIN_RIGHT, TEXT_WIN_BOTTOM,
         TEXT_COLOR_GREEN, 1, prompt);
@@ -85,7 +85,7 @@ void ecl_run_vertical_menu_and_store_result(struct ecl_vm *vm)
 
     selection = head;
     pick_menu_list_with_tildes(list_prompt, list_prompt, MENU_ATTR_HIGHLIGHT,
-        TEXT_COLOR_GREEN, TEXT_COLOR_WHITE, 1, (uint8_t)(vm->text_cursor_y + 1),
+        TEXT_COLOR_GREEN, TEXT_COLOR_WHITE, 1, (uint8_t)(text_cursor_y + 1),
         TEXT_WIN_RIGHT, TEXT_WIN_BOTTOM, head, 0, &dirty, &selected_index, &selection);
 
     store_classified_ecl_value(vm, destination, selected_index);

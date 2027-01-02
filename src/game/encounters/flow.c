@@ -87,8 +87,8 @@ void ecl_exit(struct ecl_vm *vm)
         encounter->calls = next;
     }
 
-    vm->text_cursor_y = EXIT_CURSOR_Y;
-    vm->text_cursor_x = EXIT_CURSOR_X;
+    text_cursor_y = EXIT_CURSOR_Y;
+    text_cursor_x = EXIT_CURSOR_X;
     vm->script_box_cleared = 0;
 }
 

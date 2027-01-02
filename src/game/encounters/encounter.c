@@ -111,8 +111,8 @@ void ecl_enter_combat(struct ecl_vm *vm)
 
     game->mode = (vm->game->unknown_a == MODE_NORMAL) ? GAME_MODE_AREA : GAME_MODE_MAP;
     vars->unknown_b[VARS_COMBAT_MASK_INDEX] &= 1u;
-    vm->approach_pic_a = 0;
-    vm->approach_pic_b = 0;
+    vm->pic_state[0] = 0;
+    vm->pic_state[1] = 0;
     vm->picture_request_active = 0;
     redraw_screen_for_game_mode();
 }
@@ -143,7 +143,7 @@ static void init_encounter_menu(struct ecl_vm *vm, struct encounter_menu_state *
     memset(menu, 0, sizeof *menu);
     vm->in_encounter_menu = 1;
     vm->message_area_cleared = 0;
-    vm->glyph_delay_enabled = 1;
+    glyph_delay_enabled = 1;
     bound_party_movement_rates(&game->party, &menu->min_move, &menu->max_move);
 
     load_tagged_ecl_operands(vm, 14);
@@ -265,8 +265,8 @@ static void handle_encounter_mode_2(struct ecl_vm *vm, const struct encounter_me
     }
 
     store_classified_ecl_value(vm, menu->result_dest, 0);
-    vm->text_cursor_x = TEXT_WIN_LEFT;
-    vm->text_cursor_y = TEXT_WIN_TOP;
+    text_cursor_x = TEXT_WIN_LEFT;
+    text_cursor_y = TEXT_WIN_TOP;
     show_encounter_message(game_text(TEXT_ENCOUNTER_MONSTERS_FLEE));
 }
 
@@ -339,8 +339,8 @@ void ecl_run_encounter_choice_loop(struct ecl_vm *vm)
         char menu_prompt[2] = {0};
 
         menu.repeat = false;
-        vm->text_cursor_x = TEXT_WIN_LEFT;
-        vm->text_cursor_y = TEXT_WIN_TOP;
+        text_cursor_x = TEXT_WIN_LEFT;
+        text_cursor_y = TEXT_WIN_TOP;
         pick_encounter_text(vm, &menu);
 
         uint8_t clear_box = (menu.texts[0][0] != '\0') ? 1 : 0;
@@ -366,7 +366,7 @@ void ecl_run_encounter_choice_loop(struct ecl_vm *vm)
     } while (menu.repeat);
 
     clear_display_rectangle(0, STATUS_ROW, SCREEN_RIGHT, STATUS_ROW, CLEAR_LAYER_WINDOW);
-    vm->glyph_delay_enabled = 0;
+    glyph_delay_enabled = 0;
     vm->in_encounter_menu = 0;
 }
 

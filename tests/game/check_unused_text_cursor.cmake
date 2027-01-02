@@ -1,0 +1,16 @@
+# The original has one text cursor and one letter delay switch, the printer's. struct ecl_vm still
+# has fields of those names, unused until the shared header changes. No game file may use them.
+if(NOT GAME)
+    message(FATAL_ERROR "set GAME to the folder of the game files")
+endif()
+file(GLOB_RECURSE files "${GAME}/*.c" "${GAME}/*.h")
+if(NOT files)
+    message(FATAL_ERROR "no game files in '${GAME}'")
+endif()
+foreach(file IN LISTS files)
+    file(READ "${file}" text)
+    string(REGEX REPLACE "[ \t\r\n]+" "" text "${text}")
+    if(text MATCHES "(->|[.])(text_cursor_[xy]|glyph_delay_enabled)")
+        message(SEND_ERROR "${file} uses the unused cursor or delay switch of struct ecl_vm")
+    endif()
+endforeach()

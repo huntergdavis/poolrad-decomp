@@ -212,8 +212,8 @@ void ecl_dispatch_program_selection(struct ecl_vm *vm)
 static void vm_print_return(struct ecl_vm *vm)
 {
     vm->game->encounter.next_instruction++;
-    vm->text_cursor_x = 1;
-    vm->text_cursor_y++;
+    text_cursor_x = 1;
+    text_cursor_y++;
     vm->glyph_box_active = 0;
 }
 
@@ -373,8 +373,8 @@ void initialize_ecl_script_state(struct ecl_vm *vm)
     vm->wall_tint_a = DEFAULT_TINT_A;
     vm->wall_tint_b = DEFAULT_TINT_B;
     vm->dirty_tint = 1;
-    vm->approach_pic_a = 0;
-    vm->approach_pic_b = 0;
+    vm->pic_state[0] = 0;
+    vm->pic_state[1] = 0;
     vm->monster_picture_slot = DEFAULT_MONSTER_SLOT;
     encounter->next_instruction = ECL_SCRIPT_BASE;
     vm->script_loaded = 0;
