@@ -1,45 +1,38 @@
 # `OVL_0017_0206`: how long the title credits stay
 
 This note supports one correction in [scenes.c](../../src/game/display/scenes.c),
-`draw_title_credits`. It compares native C with the repository's two recovered forms of
-the original. **No original instruction ran for it, and no gameplay was observed.** It
-claims no credit, count or original-byte parity.
+`draw_title_credits`. It compares native C with the repository's two recovered
+forms of the original. **No original instruction ran for it, and no gameplay was
+observed.** It claims no credit, count or original-byte parity.
 
 ## What was wrong
 
-After the two boxes and 33 lines, the original calls `0017:0000` with 10: wait ten
-seconds or until a key is pressed. Native passed the 10 on under the name of a colour.
-The device code ignored it and waited for a key without end, so the title never went on
-by itself. Native now calls `wait_for_key_or_timeout(10)`. The argument is in seconds.
+After the two boxes and 33 lines, both recovered forms call `0017:0000` with 10: wait
+nominally ten seconds or until a key is pressed. Native passed the 10 on as a colour; the
+device code ignored it and waited for a key without a limit. Native now calls
+`wait_for_key_or_timeout(10)`.
 
-A key now ends the wait **without being taken** from the queue, as in the recovered
-forms. It reaches the code word prompt as its first key. Before, the credits took it.
+A key now ends the wait **without being taken** from the queue, as in the recovered forms.
+Before, the credits took it.
 
 ## Tests
 
-The author wrote a paired program with a made-up clock, keys and texts. It compares the
-boxes, the lines with place and colour, every clock read and key check, and the time, in
-order. Keys come before the start, at it, during, just before, at and after the end, or
-never.
-
-| Version | Of 108 credits cases, at `-O0` and at `-O2` |
-| --- | --- |
-| Native before | 108 differ, all only in the last wait |
-| Native after | 0 |
-| Control: 9 seconds | 66 |
-
-With the first title wait in `startup.c` corrected as well, the whole title agrees in all
-216 cases. Without any key it then ends by itself: after 5 seconds with one picture,
-after 20 with both. Address and undefined behaviour sanitizers were on. On the headless
-platform, whose clock is simulated, the device code presents the picture at the start of
-the wait and keeps the key.
+The evidence is an independent reviewer's program: native and both recovered forms on the
+same made-up inputs, with a simulated clock and keyboard and recorded calls, address and
+undefined behaviour sanitizers on. 12 credits cases, with a
+key waiting from the start, during, exactly at the end, after it, or none: boxes, lines
+with place and colour, every clock read and key check equal both forms. Together with the
+first title wait in `startup.c`, 64 of 64 cases agree.
 
 ## Limits
 
-- **A wait without a key can be far too long, as in the recovered forms.** The original's
-  clock value falls back five times an hour and at midnight. If that happens during the
-  wait, it lasts minutes, or at midnight most of a day. Any key ends it.
-- `finish_title_credits` in the device code has no caller left. With it goes the "credits"
-  picture of `--dump-milestones`. Nothing in the repository reads that picture.
-- While waiting, the interactive player keeps one processor busy.
+- **A wait without a key can be far too long, as in both recovered forms.** The clock value
+  falls back five times an hour (at minutes 11, 22, 33, 44 and 55) and at midnight. A wait
+  of five seconds begun at ten minutes and 58 seconds past the hour lasted 660.36 seconds
+  on the simulated clock, one begun at 23:59:58 more than 23 hours. Begun at 23:54:58 its
+  end is above every value the clock reaches, so it does not end at all without a key. Any
+  key ends it.
+- `finish_title_credits` in the device code has no caller left, so the developer option
+  `--dump-milestones` writes no picture of the credits any more. Its help speaks of milestone
+  pictures in general; no document, test or workflow here asks for that one.
 - The texts were made up. The real wording was not opened.
