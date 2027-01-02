@@ -21,17 +21,19 @@ The evidence is an independent reviewer's program: native and both recovered for
 same made-up inputs, with a simulated clock and keyboard and recorded calls, address and
 undefined behaviour sanitizers on. 12 credits cases, with a
 key waiting from the start, during, exactly at the end, after it, or none: boxes, lines
-with place and colour, every clock read and key check equal both forms. Together with the
-first title wait in `startup.c`, 64 of 64 cases agree.
+with place and colour, every clock read and key check equal both forms.
 
 ## Limits
 
-- **A wait without a key can be far too long, as in both recovered forms.** The clock value
-  falls back five times an hour (at minutes 11, 22, 33, 44 and 55) and at midnight. A wait
-  of five seconds begun at ten minutes and 58 seconds past the hour lasted 660.36 seconds
-  on the simulated clock, one begun at 23:59:58 more than 23 hours. Begun at 23:54:58 its
-  end is above every value the clock reaches, so it does not end at all without a key. Any
-  key ends it.
+- **The ten seconds are nominal, as in both recovered forms.** The clock value falls back
+  five times an hour (at minutes 11, 22, 33, 44 and 55) and at midnight, and jumps forward
+  at every other full hour. On the simulated clock, without a key, credits begun at ten
+  minutes and 58 seconds past the hour lasted 1,320.72 seconds, credits begun at 09:59:55
+  lasted 5.00. Begun in the last hour from 23:54:50 on, before minute 55, their end is above
+  every value the clock reaches: they do not end at all without a key. Any key ends them.
+- **One key now passes through.** A key pressed at the title ends title and credits and is
+  then read by the code word prompt; Enter submits an empty answer there. Both recovered
+  forms lead there too.
 - `finish_title_credits` in the device code has no caller left, so the developer option
   `--dump-milestones` writes no picture of the credits any more. Its help speaks of milestone
   pictures in general; no document, test or workflow here asks for that one.
