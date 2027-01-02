@@ -153,11 +153,11 @@ static void build_damage_text(char *message, size_t size, uint8_t pending_damage
 /* Report death status and handle combat-mode post-death effects and slot cleanup. */
 static void handle_damage_death(struct game_state *game, struct character *target)
 {
-    const char *msg = game_text(TEXT_COMBAT_DAMAGE_DOWN);
-    if (target->condition == COND_UNCONSCIOUS)
-        msg = game_text(TEXT_COMBAT_DAMAGE_DYING);
+    char msg[MAX_TEXT_LEN + 1];
+    snprintf(msg, sizeof msg, "%s%s", game_text(TEXT_COMBAT_DAMAGE_DOWN),
+             target->condition == COND_UNCONSCIOUS ? game_text(TEXT_COMBAT_DAMAGE_DYING) : "");
     if (condition_in_set(target->condition, death_slain_conditions))
-        msg = game_text(TEXT_IS_DEAD);
+        snprintf(msg, sizeof msg, "%s", game_text(TEXT_IS_DEAD));
 
     show_character_message(target, msg, (uint8_t)(text_cursor_y + 1), 0);
 
