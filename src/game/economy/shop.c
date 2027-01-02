@@ -96,6 +96,10 @@ static struct menu_node *build_shop_menu_entries(const struct item *items)
             len = sizeof(entry->text) - 1;
         memcpy(entry->text, node->display_text.text, len);
 
+        /* Nonzero makes a heading row, which the cursor skips. The original picker reads this
+         * byte, +29h, from the item itself. */
+        entry->flags = node->unknown_a;
+
         *tail = entry;
         tail = &entry->next;
     }
