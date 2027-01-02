@@ -38,9 +38,9 @@ enum {
     STARTUP_DATA_BYTES = 2064,
     STARTUP_SOUND_STATE = 100,
     STARTUP_CLOCK_SEED = 39168u,
-    DEFAULT_PARTY_X = 15,
-    DEFAULT_PARTY_Y = 1,
-    DEFAULT_PARTY_FACING = 6,
+    START_PARTY_X = 15,
+    START_PARTY_Y = 1,
+    START_PARTY_FACING = 6, /* west, in eighths of a turn */
     STARTUP_PICTURE_FIRST_SLOT = 13,
     STARTUP_PICTURE_COUNT = 12,
     STARTUP_PICTURE_LAST_PAIR = 25,
@@ -118,7 +118,7 @@ static void build_video_row_tables(void)
     }
 }
 
-/* Reset startup flags, default party coordinates, and driver parameters. */
+/* Reset startup flags, the party's starting place, and driver parameters. */
 static void reset_startup_defaults(void)
 {
     memset(startup_zero_a, 0, sizeof(startup_zero_a));
@@ -137,11 +137,13 @@ static void reset_startup_defaults(void)
     memset(startup_zero_d, 0, sizeof(startup_zero_d));
     startup_word_a = 0;
     startup_word_b = 0;
-    memset(startup_zero_e, 0, sizeof(startup_zero_e));
 
-    default_party_x = DEFAULT_PARTY_X;
-    default_party_y = DEFAULT_PARTY_Y;
-    default_party_facing = DEFAULT_PARTY_FACING;
+    /* DS:6AAD to DS:6AB1. A game saved before the party sets out keeps this place. */
+    current_game.party.x = START_PARTY_X;
+    current_game.party.y = START_PARTY_Y;
+    current_game.party.facing = START_PARTY_FACING;
+    current_game.party.facing_wall = 0;
+    current_game.party.cell = 0;
     memset(bash_menu_flags, 1, sizeof(bash_menu_flags));
 
     /* DS:6AB2 and DS:6AB4: wall set 0 in slot 1. A game saved before any walls load keeps it. */
