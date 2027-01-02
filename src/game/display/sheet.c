@@ -19,7 +19,20 @@ enum {
     NPC_MORALE_FLAG = 127
 };
 
-/* Draw one stat row (0..5) for the currently viewed character, including exceptional strength. */
+/* Return one ability score by stat row (0 = strength .. 5 = charisma). */
+static uint8_t ability_score(const struct abilities *abilities, uint8_t stat_index)
+{
+    switch (stat_index) {
+    case 1: return abilities->intelligence;
+    case 2: return abilities->wisdom;
+    case 3: return abilities->dexterity;
+    case 4: return abilities->constitution;
+    case 5: return abilities->charisma;
+    default: return abilities->strength;
+    }
+}
+
+/* Draw one stat row (0..5) for the active character, including exceptional strength. */
 void draw_indexed_member_stat_row(uint8_t stat_index, uint8_t highlight)
 {
     uint8_t color = highlight ? COLOR_HIGHLIGHT : COLOR_NORMAL;
@@ -29,17 +42,17 @@ void draw_indexed_member_stat_row(uint8_t stat_index, uint8_t highlight)
 
     clear_display_rectangle(col, row, STAT_CLEAR_RIGHT, row, CLEAR_LAYER_FRAME);
 
-    const uint8_t *stats = &viewed_character->abilities.strength;
-    uint8_t value = stats[(int8_t)stat_index];
+    const struct abilities *abilities = &game_state_ptr->party.active->abilities;
+    uint8_t value = ability_score(abilities, stat_index);
     if (value < 10)
         col++;
 
     format_decimal(value, false, text, sizeof(text));
     print_text_at(col, row, color, text);
 
-    if (stat_index == 0 && viewed_character->abilities.strength == 18 &&
-        viewed_character->abilities.exceptional_strength != 0) {
-        uint8_t exc = viewed_character->abilities.exceptional_strength;
+    if (stat_index == 0 && abilities->strength == 18 &&
+        abilities->exceptional_strength != 0) {
+        uint8_t exc = abilities->exceptional_strength;
         char exc_text[41];
         format_decimal(exc, false, exc_text, sizeof(exc_text));
         if (exc < 10) {
@@ -67,16 +80,16 @@ void dispatch_stat_editor_row_display(uint8_t selector, bool highlight)
         display_current_hp(game_state_ptr->party.active, 4, 18, highlight);
 }
 
-/* Display each nonzero currency/treasure word for the currently viewed character. */
+/* Display each nonzero currency/treasure word for the active character. */
 void display_nonzero_active_character_wealth(void)
 {
-    const uint16_t *wealth = &viewed_character->money.copper;
+    const struct money *purse = &game_state_ptr->party.active->money;
     uint8_t row = 7;
 
     clear_display_rectangle(12, 7, 26, 14, CLEAR_LAYER_FRAME);
 
     for (int8_t denom = 6; denom >= 0; denom--) {
-        uint16_t amount = wealth[denom];
+        uint16_t amount = purse_get(purse, (enum coin_kind)denom);
         if (amount != 0) {
             char label[41];
             char amount_text[MAX_TEXT_LEN + 1];
@@ -133,7 +146,8 @@ void display_active_character_combat_values(void)
 
     col = 8;
     print_text_at((uint8_t)(col + 1u), row, COLOR_BRIGHT, game_text(TEXT_SHEET_THAC0_LABEL));
-    format_decimal((uint16_t)(AC_BASE - member->attack_rating), false, text, sizeof(text));
+    /* The original prints only the low byte, so a rating of 61 shows 255. */
+    format_decimal((uint8_t)(AC_BASE - member->attack_rating), false, text, sizeof(text));
     print_text_at((uint8_t)(col + 7u), row, COLOR_NORMAL, text);
 
     format_primary_damage_text(member, damage, sizeof(damage));
