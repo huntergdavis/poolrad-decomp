@@ -27,19 +27,22 @@ beside it. The test `poolrad_unused_text_cursor` keeps it unused.
 
 ## What a player will see
 
-Script texts and the encounter menu's own texts still come letter by letter, 10 ms a
-letter in native today. After one of them ends, these texts now appear **at once**:
+Script texts and the encounter menu's own texts still come letter by letter; native asks
+for 10 ms a letter today. After one of them ends, these texts come **without a wait for
+each letter**:
 
 - the question above a script's list of choices;
 - damage that a script deals, and the text when the whole party has fallen;
-- a character's name with a message, in and out of combat, such as spell effects;
+- the message shown with a character's name, in and out of combat, such as spell effects
+  (the name itself never waited);
 - the result of an attack, and the weapon in the combat status box;
 - prices, offers and the warning about pooled money in shops and temples;
 - item questions: dropping, losing memorized spells, identifying.
 
-A line of 40 letters took 0.4 seconds. After a treasure screen all of these come letter
-by letter again, until the next script text or encounter menu ends. The same holds from
-the start of the program to the first script text. Menus, the map and the status line
+A line of 40 letters asked for 0.4 seconds. If another writer turns the switch on, all of
+these wait again, until the next script text or encounter menu ends. In the original the
+treasure screen is such a writer; in native that is open, see Limits. From the start of
+the program to the first script text they wait too. Menus, the map and the status line
 never waited.
 
 The list is by reading the callers of `print_wrapped_text`.
@@ -48,7 +51,7 @@ The list is by reading the callers of `print_wrapped_text`.
 
 The author's program runs the real native startup, script commands and printer in one
 program, next to the recovered ones. It records every letter with its place and color,
-every wait, cleared box, menu and answer, in order. The clock only records. Ten
+every wait, cleared box, made-up choice and stored result, in order. The clock only records. Ten
 sequences, three sets of texts and three lengths of the wait make 90 cases. One text
 overflows its window.
 
@@ -73,5 +76,7 @@ before this change.
   older and not corrected here.
 - Native's printer takes the length of the wait from `delay_scale`, which stays at 1. The
   game speed setting does not reach it. That is a separate, known fault.
-- PRINT, the printer and its letter loop have one recovered form here. Startup, the list
-  of choices and the encounter menu have two.
+- The test ran one recovered form of PRINT, the printer and its letter loop, two of
+  startup, the list of choices and the encounter menu.
+- An independent reviewer repeated PRINT, menu and printer in one process with an own
+  program: pass.
