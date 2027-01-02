@@ -135,8 +135,8 @@ void display_battle_outcome(uint32_t amount)
 
     draw_frame_with_caption(1, 1, 38, 22, 0, COLOR_BRIGHT, game_text(TEXT_BATTLE_OUTCOME_FRAME));
 
-    if (battle_won_flag || battle_special_flag) {
-        if (battle_special_flag) {
+    if (battle_won_flag || current_vm.force_combat_flag) {
+        if (current_vm.force_combat_flag) {
             if (!post_combat_awards_due) {
                 print_text_at(1, 3, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_SPECIAL_PENDING));
                 amount = 0;
@@ -155,8 +155,9 @@ void display_battle_outcome(uint32_t amount)
 
     format_decimal(amount, true, num, sizeof(num));
     copy_bounded_string(text, sizeof(text),
-                        battle_special_flag ? game_text(TEXT_BATTLE_VALUE_SPECIAL_PREFIX)
-                                            : game_text(TEXT_BATTLE_VALUE_NORMAL_PREFIX));
+                        current_vm.force_combat_flag
+                            ? game_text(TEXT_BATTLE_VALUE_SPECIAL_PREFIX)
+                            : game_text(TEXT_BATTLE_VALUE_NORMAL_PREFIX));
     append_bounded_string(text, sizeof(text), num);
     print_text_at(1, 5, COLOR_NORMAL, text);
 
