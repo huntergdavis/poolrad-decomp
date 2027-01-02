@@ -188,7 +188,7 @@ void show_debug_triple(const char *prompt, uint8_t first, uint8_t second, uint8_
     char line[MAX_TEXT_LEN + 1];
 
     copy_bounded_string(prompt_buf, sizeof(prompt_buf), prompt ? prompt : "");
-    if (!debug_prompt_enabled)
+    if (!debug_hotkey_flag)
         return;
 
     clear_display_rectangle(0, 0, 39, 0, CLEAR_LAYER_WINDOW);
