@@ -13,8 +13,8 @@ counts eighths of a turn, so 6 is **west**.
 
 Native wrote these values to `default_party_x`, `default_party_y`,
 `default_party_facing` and `startup_zero_e`. Nothing read them, and the party stood at
-0, 0, facing north. Startup now sets `current_game.party` itself. The four unused
-variables are gone.
+0, 0, facing north. Startup now sets `current_game.party` itself. The four variables that
+held these values before are unused now and stay, because a shared header declares them.
 
 ## Who writes the position
 
