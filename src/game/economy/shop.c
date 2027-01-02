@@ -44,12 +44,13 @@ static void format_shop_item_prices(struct item *items)
         char label[SHOP_LABEL_WIDTH];
         memset(label, ' ', sizeof(label));
 
+        memcpy(label + (SHOP_LABEL_WIDTH - price_len), price_text, price_len);
+
+        /* The name goes in last: a long one covers the first digits of the price, as in the original. */
         size_t name_len = node->display_text.length;
         if (name_len > SHOP_LABEL_WIDTH)
             name_len = SHOP_LABEL_WIDTH;
         memcpy(label, node->display_text.text, name_len);
-
-        memcpy(label + (SHOP_LABEL_WIDTH - price_len), price_text, price_len);
 
         node->display_text.length = SHOP_LABEL_WIDTH;
         memcpy(node->display_text.text, label, SHOP_LABEL_WIDTH);
@@ -94,6 +95,10 @@ static struct menu_node *build_shop_menu_entries(const struct item *items)
         if (len > sizeof(entry->text) - 1)
             len = sizeof(entry->text) - 1;
         memcpy(entry->text, node->display_text.text, len);
+
+        /* Nonzero makes a heading row, which the cursor skips. The original picker reads this
+         * byte, +29h, from the item itself. */
+        entry->flags = node->unknown_a;
 
         *tail = entry;
         tail = &entry->next;
