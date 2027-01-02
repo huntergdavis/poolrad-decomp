@@ -14,10 +14,11 @@ enum {
     MAX_SPECIAL_PICTURE_SLOTS = 4,
     MIN_FREE_BYTES_FOR_BITMAP = 0x0F3C,
     FINAL_SCENE_MODE = 7,
+    CREDITS_WAIT_SECONDS = 10,
     BITMAP_NIBBLE_TABLE_BYTES = 8
 };
 
-/* Draw the title credits boxes, all credit lines, and finish with the title helper. */
+/* Draw the title credits boxes and all credit lines, then wait ten seconds or for a key. */
 void draw_title_credits(void)
 {
     static const struct {
@@ -51,7 +52,7 @@ void draw_title_credits(void)
     for (size_t i = 0; i < sizeof(items) / sizeof(items[0]); i++)
         print_text_at(items[i].col, items[i].row, items[i].color, game_text(items[i].text));
 
-    finish_title_credits(COLOR_NORMAL);
+    wait_for_key_or_timeout(CREDITS_WAIT_SECONDS);
 }
 
 /* Sweep a timed picture-frame sequence across loaded frames for the given number of rounds. */
