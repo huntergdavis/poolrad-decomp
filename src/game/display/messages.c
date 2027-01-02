@@ -69,7 +69,7 @@ void show_character_message(const struct character *member, const char *message,
         print_wrapped_text(23, (uint8_t)(top_row + 1u), 38, 21, MSG_COLOR, 1, buf);
     } else {
         uint8_t box_top;
-        if (alternate_message_window_flag) {
+        if (resting_active) {
             box_top = 18;
         } else {
             box_top = 17;

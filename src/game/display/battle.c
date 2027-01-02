@@ -51,16 +51,16 @@ static bool use_alt_item_separator(const struct item *item, uint8_t mask, uint8_
     if (bit == mask)
         return true;
 
-    if (part_one_based == 1 && mask > 4 && item->name_parts[0] != 0x56)
+    if (part_one_based == 1 && mask > 4 && item->type != 0x56)
         return true;
     if (part_one_based == 2 && (mask & 1u) == 0)
         return true;
-    if (part_one_based == 3 && item->name_parts[0] == 0x56)
+    if (part_one_based == 3 && item->type == 0x56)
         return true;
 
-    if ((item->name_parts[0] == 0x49 || item->name_parts[0] == 0x1C) &&
+    if ((item->type == 0x49 || item->type == 0x1C) &&
         item->name_parts[2] != 0xB1) {
-        /* Original checks name_parts[2] against 0xB1 only for name_parts[0] of 0x49 or 0x1C. */
+        /* The original checks name_parts[2] against 0xB1 only for these two item types. */
         return true;
     }
 
@@ -116,27 +116,28 @@ void format_item_display_line(const struct character *owner, struct item *item,
     size_t len = string_length(text);
     if (len > MAX_ITEM_LINE)
         len = MAX_ITEM_LINE;
+    text[len] = '\0';
     memcpy(item->display_text.text, text, len);
     if (len < MAX_ITEM_LINE)
         item->display_text.text[len] = '\0';
     item->display_text.length = (uint8_t)len;
 
     if (print_line)
-        print_text_at(col, row, COLOR_NORMAL, (const char *)item->display_text.text);
+        print_text_at(col, row, COLOR_NORMAL, text);  /* a full 40-character item text has no end mark */
 }
 
 /* Display the battle outcome box with victory/defeat message and awarded XP/value. */
 void display_battle_outcome(uint32_t amount)
 {
     char text[MAX_TEXT_LEN + 1];
-    char num[24];
+    char num[11];  /* ten characters, as in the original: -1000000000 and below lose the last digit */
     bool dummy = false;
 
     draw_frame_with_caption(1, 1, 38, 22, 0, COLOR_BRIGHT, game_text(TEXT_BATTLE_OUTCOME_FRAME));
 
-    if (battle_won_flag || battle_special_flag) {
-        if (battle_special_flag) {
-            if (!battle_special_cleared_flag) {
+    if (loot_found_flag || current_vm.force_combat_flag) {
+        if (current_vm.force_combat_flag) {
+            if (!post_combat_awards_due) {
                 print_text_at(1, 3, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_SPECIAL_PENDING));
                 amount = 0;
             } else {
@@ -145,23 +146,24 @@ void display_battle_outcome(uint32_t amount)
         } else {
             print_text_at(1, 3, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_VICTORY));
         }
-    } else if (battle_fled_flag) {
+    } else if (party_fled_flag) {
         print_text_at(1, 3, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_FLED));
         amount = 0;
     } else {
         print_text_at(1, 3, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_DEFAULT));
     }
 
-    format_decimal(amount, false, num, sizeof(num));
+    format_decimal(amount, true, num, sizeof(num));
     copy_bounded_string(text, sizeof(text),
-                        battle_special_flag ? game_text(TEXT_BATTLE_VALUE_SPECIAL_PREFIX)
-                                            : game_text(TEXT_BATTLE_VALUE_NORMAL_PREFIX));
+                        current_vm.force_combat_flag
+                            ? game_text(TEXT_BATTLE_VALUE_SPECIAL_PREFIX)
+                            : game_text(TEXT_BATTLE_VALUE_NORMAL_PREFIX));
     append_bounded_string(text, sizeof(text), num);
     print_text_at(1, 5, COLOR_NORMAL, text);
 
     print_text_at(1, 7, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_FOOTER));
     run_key_menu("", game_text(TEXT_BATTLE_OUTCOME_KEY_PROMPT),
-                 COLOR_BRIGHT, COLOR_BRIGHT, COLOR_BRIGHT, 1, 0, 0, &dummy);
+                 COLOR_BRIGHT, COLOR_BRIGHT, COLOR_BRIGHT, 1, 1, 0, &dummy);
 }
 
 /* Format every loot item, show the loot picker window, and return the chosen action and item. */
@@ -210,7 +212,7 @@ void show_combat_speed_menu(void)
         append_bounded_string(options, sizeof(options), game_text(TEXT_COMBAT_SPEED_EXIT_OPT));
 
         key = run_key_menu(prompt, options, COLOR_ALT, COLOR_NORMAL, COLOR_BRIGHT,
-                           0, 0, 0, &dummy);
+                           1, 0, 0, &dummy);  /* Enter only shows the menu again */
         if (key == 'S')
             game_speed_setting++;
         else if (key == 'F')
