@@ -1,6 +1,6 @@
-# Startup: title wait, wall pair, start position and drive letters
+# Startup: title wait, wall pair, start position, drive letters and the memory message
 
-This note supports four corrections in [startup.c](../../src/game/platform/startup.c). It
+This note supports five corrections in [startup.c](../../src/game/platform/startup.c). It
 compares native C with the repository's recovered forms of the original. **No original
 instruction ran for it, and no gameplay was observed.** It claims no credit, count or
 original-byte parity. None of the three routines was compared as a whole.
@@ -9,7 +9,7 @@ original-byte parity. None of the three routines was compared as a whole.
 | --- | --- | --- |
 | `OVL_0017_0627` | `gate_title_screen_palette` | The wait at the first title picture |
 | `OVL_0036_002D` | `initialize_startup_windows_and_assets` | The first wall pair, and where a new party stands |
-| `RES_042B_00A4` | `initialize_startup_config` | The drive letters in disk prompts |
+| `RES_042B_00A4` | `initialize_startup_config` | The drive letters in disk prompts, and the message about too little memory |
 
 ## The first title picture
 
@@ -74,6 +74,13 @@ are unchanged. `initialize_startup_config` sets both letters.
 
 After an empty line the letter's byte stays as it was, in both. Native's letter starts as C.
 What the original's byte holds before the read is not known.
+
+## The message about too little memory
+
+If too little memory is free, setup restores the old screen, asks `0AA2:01F2` for the buffer
+size **a second time**, and prints 100352 minus that answer. Native printed the number it had
+worked out before. It now asks again, after the screen is restored. The number differs only if
+the size changes between the two questions, and nothing in native changes it there.
 
 ## Tests
 

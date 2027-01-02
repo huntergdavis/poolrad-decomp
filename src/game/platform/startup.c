@@ -314,6 +314,8 @@ void initialize_startup_config(void)
     } else {
         char message[256];
         restore_video_mode();
+        /* The original asks the buffer size a second time for the message. */
+        needed = REQUIRED_HEAP_BYTES - runtime_heap_size();
         snprintf(message, sizeof(message), "%s%lu%s",
                  game_text(TEXT_STARTUP_LOW_MEMORY_PREFIX),
                  (unsigned long)needed,
