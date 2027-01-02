@@ -27,7 +27,8 @@ At `-O0` and `-O2`, with address and undefined behaviour sanitizers.
 
 ## Limits
 
-- The set at `9E:131A` was not opened. If it holds condition 5, both versions always
-  showed the third text and the fault was never visible.
+- Native's own copy of the set, `death_slain_conditions`, holds 6, 7 and 8. It was not
+  compared with the original's at `9E:131A`. If that one also held 5, the original would
+  show the third text and not the appended one.
 - Older accepted evidence for this routine never ran this path.
 - The wording of the texts was not opened.
