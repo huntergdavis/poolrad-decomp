@@ -137,7 +137,7 @@ void display_battle_outcome(uint32_t amount)
 
     if (battle_won_flag || battle_special_flag) {
         if (battle_special_flag) {
-            if (!battle_special_cleared_flag) {
+            if (!post_combat_awards_due) {
                 print_text_at(1, 3, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_SPECIAL_PENDING));
                 amount = 0;
             } else {
