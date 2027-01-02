@@ -23,7 +23,9 @@ remaining title and credits waits and is still there for the code-word editor.
 **Without a key a wait can be far too long, as in both forms.** The clock value falls back
 five times an hour, at minutes 11, 22, 33, 44 and 55, and at midnight. On a simulated clock
 a wait of five seconds begun at ten minutes and 58 seconds past the hour lasted 660.36
-seconds. Begun at 23:54:58 it does not end at all without a key. Any key ends it.
+seconds. Begun at 23:54:58 it does not end at all without a key. Any key ends it. A wait can
+also be **too short**, because the value jumps forward at most full hours: begun at 14:59:58, the
+five seconds end after two, in both forms and in native.
 
 ## The first wall pair
 
