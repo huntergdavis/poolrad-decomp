@@ -135,7 +135,7 @@ void display_battle_outcome(uint32_t amount)
 
     draw_frame_with_caption(1, 1, 38, 22, 0, COLOR_BRIGHT, game_text(TEXT_BATTLE_OUTCOME_FRAME));
 
-    if (battle_won_flag || current_vm.force_combat_flag) {
+    if (loot_found_flag || current_vm.force_combat_flag) {
         if (current_vm.force_combat_flag) {
             if (!post_combat_awards_due) {
                 print_text_at(1, 3, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_SPECIAL_PENDING));
