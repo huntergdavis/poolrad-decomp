@@ -1,65 +1,52 @@
 # `OVL_0017_0627` and `OVL_0036_002D`: the first title wait and the first wall pair
 
-This note supports two corrections in [startup.c](../../src/game/platform/startup.c).
-It compares native C with the repository's two recovered forms of the original. **No
-original instruction ran for it, and no gameplay was observed.** It claims no credit,
-count or original-byte parity.
+This note supports two corrections in [startup.c](../../src/game/platform/startup.c). It compares native C with the repository's two recovered
+forms of the original. **No original instruction ran for it, and no gameplay was
+observed.** It claims no credit, count or original-byte parity.
 
 ## The first title picture
 
-`gate_title_screen_palette` shows a picture and calls `0017:0000` with 5. That routine
-waits five seconds or until a key is pressed. Native called a placeholder that only
-presented the picture, so the first picture was gone at once. It now calls
-`wait_for_key_or_timeout(5)`, which was already in native and had no caller. The
-argument is in **seconds**. The clock counts hundredths.
+`gate_title_screen_palette` shows a picture and calls `0017:0000` with 5: wait nominally five
+seconds or until a key is pressed. Native called a placeholder that only presented the
+picture. It now calls `wait_for_key_or_timeout(5)`, which was there without a caller.
 
-A key ends the wait but is **not taken** from the queue, in native as in the recovered
-forms. One early key therefore ends every later title wait too, and reaches the code
-word prompt as its first key.
+A key ends the wait but is **not taken** from the queue, as in the recovered forms. With the
+credits corrected too, one early ordinary key ends every later title wait and is the first
+key at the code word prompt.
 
 ## The first wall pair
 
-`initialize_startup_windows_and_assets` sets `DS:6AB2` to 0 and `DS:6AB4` to 1: wall
-set 0, in slot 1. That is `loaded_wall_pairs[1]`. Native wrote the values to
-`startup_word_c` and `startup_word_d`, which nothing reads, and the pair stayed 0, 0.
+`initialize_startup_windows_and_assets` sets `DS:6AB2` to 0 and `DS:6AB4` to 1: wall set 0
+in slot 1, `loaded_wall_pairs[1]`. Native wrote the values to two variables nothing reads.
 
-Loading a wall set overwrites the pair. Saving a game writes it out, and loading that
-game asks for the wall set it names. So it matters in one case: a game saved from the
-main menu **before any walls were loaded**. Native saved slot 0, and `load_wall_set`
-ignores slot 0. Now it saves slot 1, and loading asks for wall set 0 there, as the
-recovered code does. Whether a player sees a difference depends on what the game's
-script loads next. That was not tested.
+Saving a game writes the pairs out; restoring it asks for the wall sets they name if
+`unknown_a` is below 2. An example where it matters: a game saved from the main menu before
+anything has changed the pair. `load_wall_set` ignores slot 0, which native saved; now it
+saves slot 1. No difference in play was observed.
 
 ## Tests
 
-The author wrote a paired program with a made-up clock, keys and texts. It compares
-every clock read, key check, picture, palette change, delay, credit line and path, in
-order, with the time. Starts, steps and screen modes vary. Keys come before the start,
-at it, during, just before, at and after each end, or never.
-
-| Differences, at `-O0` and at `-O2` | Cases | Before | After | After, with the credits correction |
-| --- | --- | --- | --- | --- |
-| The wait alone | 324 | 0 | 0 | 0 |
-| Title with one picture | 108 | 108 | 0 | 0 |
-| Title with both pictures, up to the last wait | 108 | 108 | 0 | 0 |
-| The same, to the end | 108 | 108 | 108 | 0 |
-| Wall pairs 1 to 3 | 3 | 3 | 0 | 0 |
-
-The last wait belongs to the credits, a separate correction in `scenes.c`. Named controls
-were found: a wait of 4 seconds, slot 0, the key checked before the clock, a deadline that
-must be passed, and minutes not cut to 16 bits. Address and undefined behaviour
-sanitizers were on. On the headless platform, whose clock is simulated, the device code
-presents the picture at the start of the wait and keeps the key.
+The evidence is an independent reviewer's program: native and both recovered forms on the
+same made-up inputs, with a simulated clock and keyboard and recorded calls, address and
+undefined behaviour sanitizers on. 12 cases each of the short title, the
+long title and the credits, three jumps of the clock, one start with marked wall pairs.
+Keys wait from the start, arrive during each stage, exactly at an end, after it, or never.
+After the correction native equals both forms in the short title, the clock and the wall
+pairs, and in the long title up to the last credits line; with the credits corrected too, to
+the end. The pair went through the real header code of save and restore in memory, each of
+the six words checked.
 
 ## Limits
 
-- **A wait without a key can be far too long, as in the recovered forms.** The original's
-  clock value falls back five times an hour (minute 10 to 11, 21 to 22, 32 to 33, 43 to
-  44, 54 to 55) and at midnight. If that happens during the wait, it lasts about 11
-  minutes, about 5 minutes at 54 to 55, and about 23 hours at midnight. Any key ends it.
-- The clock routine has one recovered form here, used for both comparisons.
-- Apart from the wall pairs, the startup routine was run but not compared.
-- Saving and loading were read, not run. If wall set 0 is missing from the game's files,
-  loading such a save stops with the wall error, in the recovered code too.
-- With one picture, native also releases it. That difference is older and intended.
-- While waiting, the interactive player keeps one processor busy.
+- **A wait without a key can be far too long, as in both recovered forms.** The clock value
+  falls back five times an hour (at minutes 11, 22, 33, 44 and 55) and at midnight. A wait
+  of five seconds begun at ten minutes and 58 seconds past the hour lasted 660.36 seconds
+  on the simulated clock, one begun at 23:59:58 more than 23 hours. Begun at 23:54:58 its
+  end is above every value the clock reaches, so it does not end at all without a key. Any
+  key ends it.
+- Apart from the wall pairs, the startup routine was not compared.
+- No save file was written and no wall set loaded. If the named set is missing from the
+  game's files, loading it ends in the wall error, by reading in the recovered code too.
+- With one picture, native also releases it. That difference is older.
+- The headless player ends by itself after 20 seconds without a key, so it may not reach the
+  end of a long title.
