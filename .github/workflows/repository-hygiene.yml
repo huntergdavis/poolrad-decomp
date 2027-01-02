@@ -76,11 +76,13 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_update_c_callable_progress.py'
       - name: Verify callable progress topline matches strict CSV
         run: python3 tools/update_c_callable_progress.py --check
-      - name: Check the count of readable C
+      - name: Check readable C count, comparator tests and name catalogue
         run: |
           python3 -m unittest discover -s tools/readable -p 'test_*.py'
           python3 tools/readable/readable_count.py --check
           python3 tools/readable/unknown_names.py --check
+          python3 -m unittest tests.readable.test_same_code
+          python3 tools/readable/names_tool.py --check
       - name: Report stale base (blocking on push)
         run: |
           base=$(git rev-parse --verify 'origin/main^{commit}') || {
