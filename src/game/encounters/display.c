@@ -67,7 +67,7 @@ void ecl_print_operand_with_optional_window_clear(struct ecl_vm *vm)
     struct encounter *encounter = &vm->game->encounter;
     load_tagged_ecl_operands(vm, 1);
     vm->message_area_cleared = 0;
-    vm->glyph_delay_enabled = 1;
+    glyph_delay_enabled = 1;
 
     if (vm->operand_tags[1] < ECL_TAG_INLINE_STRING) {
         uint16_t value = read_tagged_ecl_operand_value(vm, 1);
@@ -86,7 +86,7 @@ void ecl_print_operand_with_optional_window_clear(struct ecl_vm *vm)
             TEXT_COLOR_GREEN, 1, vm->strings[1]);
     }
 
-    vm->glyph_delay_enabled = 0;
+    glyph_delay_enabled = 0;
 }
 
 /* Advance the script PC and run the calibrated display delay. */

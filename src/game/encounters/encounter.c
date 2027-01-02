@@ -143,7 +143,7 @@ static void init_encounter_menu(struct ecl_vm *vm, struct encounter_menu_state *
     memset(menu, 0, sizeof *menu);
     vm->in_encounter_menu = 1;
     vm->message_area_cleared = 0;
-    vm->glyph_delay_enabled = 1;
+    glyph_delay_enabled = 1;
     bound_party_movement_rates(&game->party, &menu->min_move, &menu->max_move);
 
     load_tagged_ecl_operands(vm, 14);
@@ -366,7 +366,7 @@ void ecl_run_encounter_choice_loop(struct ecl_vm *vm)
     } while (menu.repeat);
 
     clear_display_rectangle(0, STATUS_ROW, SCREEN_RIGHT, STATUS_ROW, CLEAR_LAYER_WINDOW);
-    vm->glyph_delay_enabled = 0;
+    glyph_delay_enabled = 0;
     vm->in_encounter_menu = 0;
 }
 

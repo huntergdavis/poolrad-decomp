@@ -1,10 +1,11 @@
 /* Script commands and the text printer share one cursor. Runs the real PRINT, PRINT CLEAR,
  * PRINT RETURN, EXIT and vertical menu with the real printer and records where each glyph and the
- * menu appear. The two unused cursor fields of struct ecl_vm hold other values throughout.
+ * menu appear. Only the letters of PRINT and PRINT CLEAR wait; those of the menu do not. The unused
+ * cursor and delay fields of struct ecl_vm hold other values throughout.
  * Also: script start, COMBAT and EXIT clear the picture state and keep the chosen pictures. */
 #include "encounters/script.c" /* for its static PRINT RETURN handler */
 
-enum { UNUSED_X = 77, UNUSED_Y = 88, PRINT = 0x11, PRINT_CLEAR = 0x12 };
+enum { UNUSED_X = 77, UNUSED_Y = 88, UNUSED_DELAY = 99, PRINT = 0x11, PRINT_CLEAR = 0x12 };
 
 struct game_state current_game;
 uint8_t text_cursor_x = 1, text_cursor_y = 17, glyph_delay_enabled, delay_scale;
@@ -18,7 +19,7 @@ const uint8_t plane_bit_masks[4];
 static struct ecl_vm vm;
 static struct menu_node options[2];
 static char seen[2000];
-static int menu_row, last_row, failed;
+static int menu_row, last_row, waits, failed;
 
 /* One entry "row:column" per glyph, from the writes of the real glyph drawing. */
 void video_write_cga_glyph_word(uint8_t bank, uint16_t row, uint16_t col, uint16_t word)
@@ -67,7 +68,7 @@ void load_picture_pair(const char *name, uint8_t slot, uint8_t base_id)
 void draw_frame_with_caption(uint8_t left, uint8_t top, uint8_t right, uint8_t bottom, uint8_t corner_style, uint8_t caption_color, const char *caption)
 { (void)left; (void)top; (void)right; (void)bottom; (void)corner_style; (void)caption_color; (void)caption; abort(); }
 void delay_milliseconds(uint32_t ms)
-{ (void)ms; abort(); }
+{ (void)ms; waits++; }
 void format_decimal(uint32_t value, bool is_signed, char *out, size_t out_size)
 { (void)value; (void)is_signed; (void)out; (void)out_size; abort(); }
 void poll_system_events(void)
@@ -86,10 +87,15 @@ void video_write_tandy_glyph_byte(uint8_t bank, uint16_t row, uint16_t col, uint
 static void run(uint8_t command, const char *text)
 {
     seen[0] = '\0';
+    waits = 0;
     vm.game->encounter.command = command;
     vm.operand_tags[1] = 0x80;
     strcpy(vm.strings[1], text);
     ecl_print_operand_with_optional_window_clear(&vm);
+    if (waits != (int)strlen(text)) {
+        printf("printing %s: %d waits\n", text, waits);
+        failed = 1;
+    }
 }
 
 static void expect(const char *what, const char *glyphs)
@@ -124,6 +130,7 @@ int main(void)
     vm.game = &current_game;
     vm.text_cursor_x = UNUSED_X;
     vm.text_cursor_y = UNUSED_Y;
+    vm.glyph_delay_enabled = UNUSED_DELAY;
 
     run(PRINT_CLEAR, "AB");
     expect("PRINT CLEAR", "17:1 17:2 ");
@@ -135,8 +142,13 @@ int main(void)
 
     for (int i = 0; i < 3; i++) {
         seen[0] = '\0';
+        waits = 0;
         strcpy(vm.strings[1], questions[i]);
         ecl_run_vertical_menu_and_store_result(&vm);
+        if (waits != 0) {
+            printf("the letters of a menu question waited %d times after a script's text\n", waits);
+            failed = 1;
+        }
         if (last_row != 17 + i || menu_row != last_row + 1) {
             printf("menu starts in row %d under a question that ends in row %d\n", menu_row, last_row);
             failed = 1;
@@ -150,8 +162,8 @@ int main(void)
     expect_picture_reset("COMBAT", ecl_enter_combat);
     expect_picture_reset("EXIT", ecl_exit);
 
-    if (vm.text_cursor_x != UNUSED_X || vm.text_cursor_y != UNUSED_Y) {
-        printf("an unused cursor field was written\n");
+    if (vm.text_cursor_x != UNUSED_X || vm.text_cursor_y != UNUSED_Y || vm.glyph_delay_enabled != UNUSED_DELAY) {
+        printf("an unused cursor or delay field was written\n");
         failed = 1;
     }
     return failed;
