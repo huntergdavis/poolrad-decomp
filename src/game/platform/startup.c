@@ -45,7 +45,6 @@ enum {
     STARTUP_PICTURE_COUNT = 12,
     STARTUP_PICTURE_LAST_PAIR = 25,
 
-    TITLE_ANIMATION_STEP = 5,
     TITLE_WAIT_SECONDS = 5,
     TITLE_CHIME_THRESHOLD = 50000u,
     TITLE_CHIME_RANDOM_SPAN = 4,
@@ -145,8 +144,9 @@ static void reset_startup_defaults(void)
     default_party_facing = DEFAULT_PARTY_FACING;
     memset(bash_menu_flags, 1, sizeof(bash_menu_flags));
 
-    startup_word_c = 0;
-    startup_word_d = 1;
+    /* DS:6AB2 and DS:6AB4: wall set 0 in slot 1. A game saved before any walls load keeps it. */
+    loaded_wall_pairs[1][0] = 0;
+    loaded_wall_pairs[1][1] = 1;
     for (int i = 2; i <= 3; i++) {
         loaded_wall_pairs[i][0] = UINT16_MAX;
         loaded_wall_pairs[i][1] = UINT16_MAX;
@@ -424,7 +424,8 @@ void gate_title_screen_palette(void)
 
     load_bitmap_object_from_archive(game_text(TEXT_TITLE_ASSET_NAME), 1, 0, 0, &title_bitmap);
     blit_bitmap_to_video(0, 0, &title_bitmap);
-    draw_title_animation_step(TITLE_ANIMATION_STEP);
+    /* A key ends this wait but stays queued, so it also ends the title's later waits. */
+    wait_for_key_or_timeout(TITLE_WAIT_SECONDS);
 
     if (fast_mode_flag == 0) {
         strncpy(archive_base_path, saved_path, sizeof(archive_base_path) - 1);
