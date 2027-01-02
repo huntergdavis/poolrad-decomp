@@ -146,7 +146,7 @@ void display_battle_outcome(uint32_t amount)
         } else {
             print_text_at(1, 3, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_VICTORY));
         }
-    } else if (battle_fled_flag) {
+    } else if (party_fled_flag) {
         print_text_at(1, 3, COLOR_NORMAL, game_text(TEXT_BATTLE_OUTCOME_FLED));
         amount = 0;
     } else {
