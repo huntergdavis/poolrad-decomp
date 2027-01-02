@@ -79,10 +79,12 @@ What the original's byte holds before the read is not known.
 
 ## The message about too little memory
 
-If too little memory is free, setup restores the old screen, asks `0AA2:01F2` for the buffer
-size **a second time**, and prints 100352 minus that answer. Native printed the number it had
-worked out before. It now asks again, after the screen is restored. The number differs only if
-the size changes between the two questions, and nothing in native changes it there.
+On the low-memory path the recovered setup restores the video mode, writes the prefix, asks
+`0AA2:01F2` for the buffer size **again** and passes 100352 minus that answer to the signed
+decimal writer, then writes the suffix. Native asked once and printed its first number, unsigned.
+It now asks again after restoring the mode, then writes the whole line at once, with a signed
+number. The number differs only if the size changes between the two questions, and nothing in
+native changes it there.
 
 ## Tests
 
@@ -102,7 +104,8 @@ Address and undefined behaviour sanitizers were on in all of them.
   packing, unpacking and a second start.
 - **Drive letters.** The earlier drive tests crossed nine game paths with nine save paths. Before,
   each of the first five prompts differed in 63 of 81 cases; after, in none, at `-O0` and `-O2`.
-  The write error prompts were read, not run. A reviewer ran 81 path pairs of his own, equal.
+  The write error prompts were read, not run. A reviewer separately checked both letters on 81 path
+  pairs and the native archive prompt.
 
 ## Limits
 
@@ -112,6 +115,9 @@ Address and undefined behaviour sanitizers were on in all of them.
   - `DS:49E2` starts at 1 in the forms. Native saves and restores `delay_calibration`
     (initially 1) for calibrated delays. The speed menus instead edit `game_speed_setting`
     (initially 5), also used for scene timing.
+- Setup passes a far pointer to a copy of the text at 042B:0000 to the overlay manager at
+  0AA2:0012. That callee has no recovered C body here. Native calls an empty stand-in with no
+  argument; initialization and failure effects were not compared.
 - The palette sequence of the long title was not run: the test used the display mode without it.
 - With one picture, native also releases it. The forms do not. That difference is older.
 - The recovered whole-game save and restore routines were inspected, not run. No disk save was
